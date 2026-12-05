@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "assets/product-intake/**"
+      - "research/**"
+      - "catalog/research/**"
       - "catalog/**"
       - "tools/asset-intake/**"
       - "tools/blender/**"
@@ -78,7 +80,7 @@ jobs:
         run: python -m py_compile tools/blender/build_product_scene.py tools/reference-research/analyze-reference.py tools/reference-research/estimate-scale.py
       - name: Validate JSON files
         run: |
-          node --input-type=module -e "import fs from 'node:fs'; const files = ['catalog/koffein_content_model_v7.json','catalog/product-image-index.json','catalog/product_3d_asset_registry.json','catalog/product_3d_prompts_v1.json','catalog/3d-scenes/koffein_3d_scene_system_v1.json','catalog/3d-scenes/product-scene.schema.json','catalog/3d-scenes/product-archetypes.v1.json','catalog/3d-scenes/product-scene.template.json','catalog/3d-scenes/espresso_doble.scene.json','catalog/3d-scenes/reconstruction-standard.v1.json','catalog/3d-scenes/reference-analysis.schema.json','catalog/3d-scenes/image-production-standard.v1.json','catalog/3d-scenes/external-tool-integrations.v1.json','package.json','assets/product-intake/aliases.json']; for (const p of files) JSON.parse(fs.readFileSync(p,'utf8')); console.log('JSON validation passed');"
+          node --input-type=module -e "import fs from 'node:fs'; const files = ['catalog/research/schemas/approval.schema.json','catalog/research/schemas/geometry-spec.schema.json','catalog/research/schemas/production-instructions.schema.json','catalog/research/schemas/quality-report.schema.json','catalog/research/schemas/reference-analysis.schema.json','catalog/research/schemas/research-report.schema.json','catalog/koffein_content_model_v7.json','catalog/product-image-index.json','catalog/product_3d_asset_registry.json','catalog/product_3d_prompts_v1.json','catalog/3d-scenes/koffein_3d_scene_system_v1.json','catalog/3d-scenes/product-scene.schema.json','catalog/3d-scenes/product-archetypes.v1.json','catalog/3d-scenes/product-scene.template.json','catalog/3d-scenes/espresso_doble.scene.json','catalog/3d-scenes/reconstruction-standard.v1.json','catalog/3d-scenes/reference-analysis.schema.json','catalog/3d-scenes/image-production-standard.v1.json','catalog/3d-scenes/external-tool-integrations.v1.json','package.json','assets/product-intake/aliases.json']; for (const p of files) JSON.parse(fs.readFileSync(p,'utf8')); console.log('JSON validation passed');"
       - name: Validate Espresso scene contract
         run: python tools/blender/build_product_scene.py --spec catalog/3d-scenes/espresso_doble.scene.json --mode validate
       - name: Verify product JSON draft generator
