@@ -18,7 +18,10 @@
     "camera_plan",
     "evidence_links",
     "unknowns",
-    "limitations"
+    "limitations",
+    "vessel_profile_curve_mm",
+    "liquid_fill",
+    "vessel_material"
   ],
   "properties": {
     "schema_version": {
@@ -169,6 +172,112 @@
       "type": "array",
       "items": {
         "type": "string"
+      }
+    },
+    "vessel_profile_curve_mm": {
+      "type": "array",
+      "minItems": 5,
+      "description": "Closed radial profile for the Blender lathe adapter, as [radius_mm,z_mm] pairs derived from approved E1 evidence.",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "number",
+            "minimum": 0
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "liquid_fill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fill_height_ratio",
+        "interior_floor_z_mm",
+        "evidence_ids"
+      ],
+      "properties": {
+        "fill_height_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "interior_floor_z_mm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "vessel_material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material_type",
+        "base_color_srgb",
+        "roughness",
+        "evidence_ids"
+      ],
+      "properties": {
+        "material_type": {
+          "enum": [
+            "ceramic",
+            "glass",
+            "metal",
+            "other_confirmed"
+          ]
+        },
+        "base_color_srgb": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "roughness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "metallic": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "transmission": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ior": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
       }
     }
   }
