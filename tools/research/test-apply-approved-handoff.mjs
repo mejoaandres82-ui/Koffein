@@ -73,7 +73,7 @@ test("mapped scene passes the actual Blender final-mode preflight contract",()=>
     fs.writeFileSync(specPath,JSON.stringify(scene,null,2));
     const result=spawnSync(process.env.PYTHON||"python3",[
       path.join(repository,"tools/blender/build_product_scene.py"),
-      "--spec",specPath,"--mode","final","--output-root",f.root
+      "--spec",specPath,"--mode","validate-final","--output-root",f.root
     ],{cwd:repository,encoding:"utf8"});
     assert.equal(result.status,0,(result.stdout||"")+"\n"+(result.stderr||""));
   } finally { fs.rmSync(f.root,{recursive:true,force:true}); }
