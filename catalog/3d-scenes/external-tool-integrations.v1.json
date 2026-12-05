@@ -21,7 +21,6 @@
       "id": "wikimedia_commons_api",
       "name": "Wikimedia Commons API",
       "url": "https://commons.wikimedia.org/w/api.php",
-      "repository_url": "https://github.com/wikimedia/operations-mediawiki-config",
       "role": "reference_discovery_and_provenance",
       "status": "connected_in_code",
       "required": true,
@@ -29,7 +28,8 @@
       "license_note": "Verify the file page and individual file license; metadata API does not grant reuse rights.",
       "used_by": [
         "tools/reference-research/search-references.mjs"
-      ]
+      ],
+      "documentation_url": "https://www.mediawiki.org/wiki/API:Main_page"
     },
     {
       "id": "ollama",
@@ -83,7 +83,7 @@
       "url": "https://gltf-transform.dev/",
       "repository_url": "https://github.com/donmccurdy/glTF-Transform",
       "role": "glb_optimization_and_inspection",
-      "status": "recommended_next_integration",
+      "status": "connected_in_code",
       "required": true,
       "local_or_cloud": "local_cli",
       "license_note": "MIT.",
@@ -97,7 +97,7 @@
       "url": "https://github.com/KhronosGroup/glTF-Validator",
       "repository_url": "https://github.com/KhronosGroup/glTF-Validator",
       "role": "glb_specification_validation",
-      "status": "recommended_next_integration",
+      "status": "connected_in_code",
       "required": true,
       "local_or_cloud": "local_cli_or_web",
       "license_note": "Apache-2.0 npm package; use the Node API through tools/glb/validate-glb.mjs.",
