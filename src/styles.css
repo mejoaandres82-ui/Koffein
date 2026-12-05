@@ -14,3 +14,5 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .product-story{margin:20px 0;padding:16px 17px;border:1px solid rgba(201,149,88,.24);background:linear-gradient(125deg,rgba(201,149,88,.09),rgba(24,20,16,.1))}.product-story .eyebrow{font-size:8px}.product-story p{margin:9px 0 0;color:#d1b996;font-size:11px;line-height:1.8}
+
+.product-story{margin:20px 0;padding:16px 17px;border:1px solid rgba(201,149,88,.24);background:linear-gradient(125deg,rgba(201,149,88,.09),rgba(24,20,16,.1))}.product-story .eyebrow{font-size:8px}.product-story p{margin:9px 0 0;color:#d1b996;font-size:11px;line-height:1.8}
