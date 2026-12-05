@@ -65,6 +65,17 @@ Current working branch: `feat/3d-product-lab-2026-12-05`. The intake folders and
 
 The process researches and records visual/technical patterns per product and per view, then renders a hero and one three-zone lookbook from a single approved Blender asset. The first Blender adapter supports espresso beverages; other archetypes are registered but await their dedicated adapters.
 
+## External reference to 3D reconstruction
+
+- [Reconstruction standard v1](catalog/3d-scenes/reconstruction-standard.v1.json) — evidence classes, scale policy and QA gates.
+- [Visual analysis JSON schema](catalog/3d-scenes/reference-analysis.schema.json)
+- [Reference-to-3D implementation guide](docs/REFERENCE_TO_3D_RECONSTRUCTION.md)
+- [Reference searcher](tools/reference-research/search-references.mjs) — Openverse and Wikimedia Commons metadata, no automatic image downloads.
+- [Local visual analyzer](tools/reference-research/analyze-reference.py) — Ollama vision model with schema-constrained output.
+- [Scale estimator](tools/reference-research/estimate-scale.py) — known metric anchor and same-plane pixel transfer.
+
+The external-reference pipeline is research assistance, not autonomous product approval. Absolute dimensions remain unknown without a verified metric anchor or direct measurement. The current vision stage deliberately cannot certify physical scale.
+
 ## Individual 3D prompt library
 
 - [JSON scene specification — Espresso doble](catalog/3d-scenes/espresso_doble.scene.json) — complete product-specific scene configuration, PBR materials, camera presets, lighting, three-zone lookbook, motion, GLB export and QA gates.
