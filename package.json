@@ -14,9 +14,10 @@
     "research:validate": "node tools/research/validate-research-packet.mjs",
     "research:gate": "node tools/research/validate-research-packet.mjs --gate",
     "research:handoff": "node tools/research/prepare-production-handoff.mjs",
-    "research:test": "node --test tools/research/test-validate-research-packet.mjs tools/research/test-init-research-package.mjs",
+    "research:test": "node --test tools/research/test-validate-research-packet.mjs tools/research/test-init-research-package.mjs tools/research/test-apply-approved-handoff.mjs",
     "research:init": "node tools/research/init-research-package.mjs",
-    "research:check": "npm run research:test && node tools/research/validate-research-packet.mjs --all"
+    "research:check": "npm run research:test && node tools/research/validate-research-packet.mjs --all",
+    "research:scene": "node tools/research/apply-approved-handoff.mjs"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.2.0",
