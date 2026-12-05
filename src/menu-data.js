@@ -1131,7 +1131,7 @@ export const products = [
     "source": "Carta transcrita por el propietario; validar vigencia.",
     "orderable": false
   }
-]
+];
 
 export const segments = [
   { id: 'Bebidas', label: 'Bebidas', eyebrow: 'La barra', title: 'Un ritual para cada momento.', intro: 'Del espresso a las infusiones: encuentra tu próxima taza.' },
