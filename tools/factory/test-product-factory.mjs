@@ -12,3 +12,5 @@ test("returns no changes for identical catalogues", () => {
   const catalog = { items: [{ id: "espresso", price: 40 }] };
   assert.deepEqual(changedProductIds(catalog, catalog), []);
 });
+
+test("does not treat an unchanged catalogue as work", () => {\n  const same = { items: [{ id: "x", name: "X" }] };\n  assert.equal(changedProductIds(same, same).length, 0);\n});\n
