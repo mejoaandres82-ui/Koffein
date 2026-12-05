@@ -42,7 +42,7 @@ function fixture() {
     quality_assurance:{approval_status:"not_started",reviewer_notes:null,approved_by:null,approved_at:null},
     unresolved_fields:["Approved product photographs","Physical vessel dimensions","Liquid fill height","Vessel material","Some unrelated creative task"]
   };
-  const handoff={product_id:"espresso_doble",created_at:"2026-12-05T00:00:00Z",artifact_sha256:{research-report:"aaa"}};
+  const handoff={product_id:"espresso_doble",created_at:"2026-12-05T00:00:00Z",artifact_sha256:{"research-report":"aaa"}};
   return {root,base,handoff,docs,imgA,imgB};
 }
 
