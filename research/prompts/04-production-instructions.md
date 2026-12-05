@@ -14,5 +14,8 @@
 6. Separa blockout de modo final.
 7. Si falta evidencia o el builder no soporta el producto, marca `blocked` o `draft`.
 8. `ready_for_build` solo es posible después de aprobar investigación, geometría, QA y aprobación humana.
+9. Para el arquetipo `espresso_beverage`, el constructor existente espera `vessel_profile_curve_mm`, `dimensions_mm.height_mm`, `dimensions_mm.outer_diameter_mm`, `liquid_fill.fill_height_ratio`, `liquid_fill.interior_floor_z_mm` y `vessel_material`.
+10. El reporte de análisis debe contener al menos una foto E1 local con role `koffein_product_identity`, `approval_status: approved` y licencia comercialmente utilizable.
+11. El handoff se convierte en una escena Blender mediante `tools/research/apply-approved-handoff.mjs`. No marques listo si faltan campos del contrato o si el adapter es parcial.
 
 Usa `catalog/research/schemas/production-instructions.schema.json`. Incluye target_archetype, builder, input_artifacts, preconditions, build_steps, expected_outputs, acceptance_checks, blocked_reasons y source_versions.
