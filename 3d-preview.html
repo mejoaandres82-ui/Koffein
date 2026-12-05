@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koffein · 3D Product Lab</title>
+<script type="importmap">{"imports":{"@google/model-viewer":"https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"}}</script>
+<style>
+:root{color-scheme:dark;--bg:#100d0a;--panel:#1a1510;--line:#493729;--cream:#f1e7d9;--muted:#b5a28e;--copper:#c99558}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,rgba(151,86,35,.18),transparent 40%),var(--bg);color:var(--cream);font:14px/1.5 Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px clamp(18px,4vw,54px);border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(16,13,10,.92);backdrop-filter:blur(16px);z-index:5}
+.brand{font:500 23px Georgia,serif;letter-spacing:.22em}.brand small{display:block;color:var(--copper);font:9px Arial,sans-serif;letter-spacing:.3em;margin-top:3px}.status{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--copper)}
+main{max-width:1500px;margin:auto;padding:28px clamp(18px,4vw,54px) 70px}.intro h1{font:500 clamp(38px,5vw,64px)/.95 Georgia,serif;margin:8px 0}.intro p{color:var(--muted);max-width:650px;margin:8px 0}.eyebrow{color:var(--copper);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.controls input,.controls select{background:#18130f;color:var(--cream);border:1px solid var(--line);padding:12px 14px;min-width:180px}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px}.viewer-panel,.detail{background:linear-gradient(145deg,#211811,#100d0a);border:1px solid var(--line);min-height:490px;position:relative;overflow:hidden}
+model-viewer{width:100%;height:490px;display:block;background:radial-gradient(ellipse at 50% 45%,rgba(168,95,41,.19),transparent 62%);--poster-color:transparent;--progress-bar-color:var(--copper)}
+.hint{position:absolute;left:18px;bottom:15px;background:rgba(0,0,0,.48);padding:7px 10px;color:#d2bea8;font-size:10px;letter-spacing:.08em}
+.detail{padding:clamp(22px,3vw,42px);display:flex;flex-direction:column;justify-content:center}.detail h2{font:500 clamp(32px,4vw,52px)/.98 Georgia,serif;margin:12px 0}.detail p{color:var(--muted);max-width:420px}.file{font:11px monospace;color:#9f8c78;overflow-wrap:anywhere;margin-top:24px}.detail a{color:var(--copper);margin-top:18px;text-decoration:none}
+.gallery-head{display:flex;justify-content:space-between;align-items:center;margin:42px 0 15px}.gallery-head h3{font:500 27px Georgia,serif;margin:0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{background:#19140f;border:1px solid var(--line);color:var(--cream);text-align:left;padding:0;cursor:pointer;transition:transform .25s,border-color .25s;min-width:0}.card:hover,.card[aria-pressed=true]{transform:translateY(-3px);border-color:var(--copper)}.card img{width:100%;aspect-ratio:1;object-fit:cover;background:#241a12}.card span{display:block;padding:10px 12px 12px}.card b{font:500 17px Georgia,serif;display:block}.card small{font-size:9px;color:var(--copper);letter-spacing:.1em;text-transform:uppercase}.empty{color:var(--muted);padding:30px;border:1px dashed var(--line);grid-column:1/-1}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.viewer-panel,.detail{min-height:0}.detail{padding:26px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}model-viewer{height:380px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="brand">KOFFEIN<small>CASA TOSTADORA · 3D PRODUCT LAB</small></div><div class="status">3D Foundry · catálogo automático</div></header>
+<main>
+<section class="intro"><div class="eyebrow">Cinematic product foundry</div><h1>Explora cada objeto.</h1><p>Selecciona una bebida, alimento, café o extra. Arrastra el modelo para girarlo, usa la rueda o pellizca para acercarte. Cada tarjeta utiliza su render individual y cada ficha carga su propio modelo GLB.</p></section>
+<div class="controls"><input id="search" type="search" placeholder="Buscar producto…" aria-label="Buscar producto"><select id="segment"><option value="Todos">Todos los segmentos</option><option>Bebidas</option><option>Alimentos</option><option>Café en grano</option><option>Extras</option></select><select id="category"><option value="Todas">Todas las categorías</option></select></div>
+<section class="layout">
+<div class="viewer-panel"><model-viewer id="viewer" alt="Modelo 3D de producto Koffein" camera-controls auto-rotate rotation-per-second="18deg" shadow-intensity="1.1" exposure="1.15" environment-image="neutral" interaction-prompt="auto" touch-action="pan-y"></model-viewer><div class="hint">ARRASTRA PARA GIRAR · RUEDA PARA ZOOM</div></div>
+<aside class="detail"><div class="eyebrow" id="detail-category">Selecciona un producto</div><h2 id="detail-name">Koffein 3D Lab</h2><p id="detail-description">Modelos 3D conceptuales generados individualmente para explorar la forma, textura y presentación visual de cada producto. Pendientes de aprobación de Koffein.</p><div class="file" id="detail-file"></div><a id="download" href="#" download>Descargar modelo GLB ↗</a></aside>
+</section>
+<section class="gallery-head"><h3>Catálogo 3D</h3><div class="status" id="count">Cargando…</div></section><section class="grid" id="grid"></section>
+</main>
+<script type="module">
+import '@google/model-viewer';
+import { products } from './src/menu-data.js';
+const manifest=await fetch('/models/manifest.json').then(r=>{if(!r.ok)throw new Error('No se pudo cargar el manifiesto 3D');return r.json();});
+const viewer=document.querySelector('#viewer'),grid=document.querySelector('#grid'),search=document.querySelector('#search'),segment=document.querySelector('#segment'),category=document.querySelector('#category');
+let selected=null;
+function selectProduct(p){
+ const asset=manifest.assets?.[p.id];if(!asset?.model)return;
+ selected=p;viewer.src=asset.model;viewer.poster=asset.poster;viewer.alt='Modelo 3D conceptual de '+p.name;
+ document.querySelector('#detail-category').textContent=p.segment+' · '+p.category;
+ document.querySelector('#detail-name').textContent=p.name;
+ document.querySelector('#detail-description').textContent='Modelo procedural individual, generado desde la categoría y el nombre del catálogo. Es una representación conceptual, no una réplica validada de la receta ni del emplatado real.';
+ document.querySelector('#detail-file').textContent=asset.model;document.querySelector('#download').href=asset.model;
+ grid.querySelectorAll('.card').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.id===p.id)));
+}
+function render(){
+ const q=search.value.trim().toLocaleLowerCase('es-MX'),seg=segment.value,cat=category.value;
+ const list=products.filter(p=>(seg==='Todos'||p.segment===seg)&&(cat==='Todas'||p.category===cat)&&(!q||(p.name+' '+p.category+' '+p.segment).toLocaleLowerCase('es-MX').includes(q)));
+ document.querySelector('#count').textContent=list.length+' / '+products.length+' PRODUCTOS';grid.replaceChildren();
+ if(!list.length){const e=document.createElement('div');e.className='empty';e.textContent='No hay productos para ese filtro.';grid.append(e);return;}
+ for(const p of list){const asset=manifest.assets?.[p.id];if(!asset?.poster||!asset?.model)continue;
+ const b=document.createElement('button');b.type='button';b.className='card';b.dataset.id=p.id;b.setAttribute('aria-pressed',String(selected?.id===p.id));
+ const img=document.createElement('img');img.loading='lazy';img.src=asset.poster;img.alt='Render 3D conceptual de '+p.name;
+ const wrap=document.createElement('span'),name=document.createElement('b'),sub=document.createElement('small');name.textContent=p.name;sub.textContent=p.segment+' · '+p.category;wrap.append(name,sub);b.append(img,wrap);b.addEventListener('click',()=>selectProduct(p));grid.append(b);}
+ if(!list.some(p=>p.id===selected?.id))selectProduct(list[0]);
+}
+for(const v of [...new Set(products.map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'))){const o=document.createElement('option');o.value=v;o.textContent=v;category.append(o);}
+search.addEventListener('input',render);segment.addEventListener('change',()=>{category.value='Todas';render();});category.addEventListener('change',render);render();
+</script>
+</body></html>
