@@ -51,6 +51,6 @@ jobs:
       - name: Validate Espresso scene contract
         run: python tools/blender/build_product_scene.py --spec catalog/3d-scenes/espresso_doble.scene.json --mode validate
       - name: Verify product JSON draft generator
-        run: node --input-type=module -e "import {execFileSync} from 'node:child_process'; const out=execFileSync('node',['tools/scene-spec/create-product-scene-draft.mjs','--product-id','americano','--dry-run'],{encoding:'utf8'}); const draft=JSON.parse(out); if(draft.suggested_archetype!=='espresso_long_beverage') throw new Error('Americano archetype mismatch: '+draft.suggested_archetype); console.log('Americano draft classification passed');"
+        run: node tools/scene-spec/test-product-scene-draft.mjs
       - name: Run builder unit tests without Blender
         run: python -m unittest discover -s tools/blender/tests -v
