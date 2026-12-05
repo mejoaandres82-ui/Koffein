@@ -41,7 +41,6 @@ This repository was empty when connected on 2026-12-05. The first commit establi
 8. [V12 implementation roadmap](docs/IMPLEMENTATION_ROADMAP_V12.md)
 9. [GitHub references and licensing](docs/REPOSITORIES_AND_LICENSES.md)
 
-
 ## Manual product-photo intake and 3D production
 
 - Upload real product photographs to [`assets/product-intake/incoming/`](assets/product-intake/incoming/).
@@ -55,7 +54,6 @@ This repository was empty when connected on 2026-12-05. The first commit establi
 
 Current working branch: `feat/3d-product-lab-2026-12-05`. The intake folders and tools are being prepared there for review before merge into `main`.
 
-
 ## Individual 3D prompt library
 
 - [72 copy-ready product-specific Blender prompts](docs/3D_PROMPTS_PER_PRODUCT_V1.md)
@@ -64,11 +62,18 @@ Current working branch: `feat/3d-product-lab-2026-12-05`. The intake folders and
 
 The library keeps the current V7 catalogue separate from earlier menu transcriptions. Unknown products are excluded; uncertain ingredients, serving sizes and packaging remain unasserted. Every identifiable product gets its own Blender scene and GLB.
 
+## Current visual generation system — ChatGPT Images + Canva
 
-## Free local image-generation pipeline
+- [Koffein Image Generation System V2](docs/IMAGE_GENERATION_SYSTEM_V2.md)
+- Current production budget: **two image generations per product** — one standalone editorial hero and one single three-zone editorial lookbook.
+- The existing Koffein visual ruleset and real approved product photographs remain the source of truth.
+- Reference repositories inform reference separation, product-fact locking, editorial layout and quality checks. They are methodological references, not code directly connected to ChatGPT Image Generation.
+- Use Canva for composition, typography, official logo placement, cropping and final exports.
 
-- [ComfyUI local, offline and zero-token image-generation setup](docs/FREE_LOCAL_IMAGE_GENERATION_COMFYUI.md)
-- Default engine: ComfyUI Desktop / portable; model choice (FLUX.1 schnell vs SDXL) depends on confirmed local GPU/VRAM.
+## Optional local image-generation pipeline
+
+- [ComfyUI local/offline generation research and setup](docs/FREE_LOCAL_IMAGE_GENERATION_COMFYUI.md)
+- This is a separate future/local option. It does not replace the current ChatGPT Images + Canva workflow.
 - Generated concepts stay separate from real Koffein product photographs.
 
 ## Safety and data integrity
