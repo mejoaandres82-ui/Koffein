@@ -56,3 +56,17 @@ This repository was empty when connected on 2026-12-05. The first commit establi
 Keep the current lightweight HTML/CSS/JavaScript foundation unless a specific feature justifies a framework migration. Use GSAP/ScrollTrigger and Lenis for motion/scroll, Three.js for selected real 3D scenes, and progressive enhancement so the menu works if WebGL or a CDN is unavailable.
 
 See the implementation roadmap before changing application structure.
+
+## Additional project documentation
+
+- [Growth and conversion strategy](docs/GROWTH_AND_CONVERSION_STRATEGY.md)
+- [Editorial and research policy](docs/EDITORIAL_AND_RESEARCH_POLICY.md)
+- [Data validation register](docs/DATA_VALIDATION_REGISTER.md)
+- [Figma design file specification](docs/FIGMA_DESIGN_FILE_SPEC.md)
+- [Development setup](docs/DEVELOPMENT_SETUP.md)
+- [Current repository status](docs/PROJECT_STATUS.md)
+- [Archive index](docs/ARCHIVE_INDEX.md)
+
+## Historical prototypes
+
+The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in chronological order. They are historical references and should not be treated as production releases. The V12 roadmap describes the intended next implementation.
