@@ -1,15 +1,19 @@
 {
-  "name":"koffein-asset-pipeline",
-  "private":true,
-  "version":"0.1.0",
-  "type":"module",
-  "engines":{"node":">=20"},
-  "scripts":{
-    "glb:validate":"node tools/glb/validate-glb.mjs",
-    "glb:optimize":"powershell -ExecutionPolicy Bypass -File tools/glb/optimize-glb.ps1"
+  "name": "koffein-asset-pipeline",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
   },
-  "devDependencies":{
-    "@gltf-transform/cli":"^4.2.0",
-    "gltf-validator":"^2.0.0-dev.3.10"
+  "scripts": {
+    "glb:validate": "node tools/glb/validate-glb.mjs",
+    "glb:optimize": "powershell -ExecutionPolicy Bypass -File tools/glb/optimize-glb.ps1",
+    "factory:run": "node tools/factory/run-product-factory.mjs",
+    "factory:test": "node --test tools/factory/test-product-factory.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.2.0",
+    "gltf-validator": "^2.0.0-dev.3.10"
   }
 }
