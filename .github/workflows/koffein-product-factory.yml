@@ -7,6 +7,7 @@ on:
     paths:
       - "catalog/koffein_content_model_v7.json"
       - "tools/factory/**"
+      - "tools/factory/dispatch.json"
       - "tools/reference-research/**"
       - "tools/scene-spec/**"
       - ".github/workflows/koffein-product-factory.yml"
@@ -50,6 +51,9 @@ jobs:
           PRODUCT_ID: ${{ inputs.product_id }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            node tools/factory/run-product-factory.mjs --product-id "$PRODUCT_ID"
+          elif [ "$EVENT_BEFORE" != "0000000000000000000000000000000000000000" ] && git diff --name-only "$EVENT_BEFORE" "$GITHUB_SHA" | grep -qx "tools/factory/dispatch.json"; then
+            PRODUCT_ID="$(node -e "const r=require('./tools/factory/dispatch.json'); process.stdout.write(r.product_id)")"
             node tools/factory/run-product-factory.mjs --product-id "$PRODUCT_ID"
           elif [ "$EVENT_BEFORE" != "0000000000000000000000000000000000000000" ]; then
             node tools/factory/run-product-factory.mjs --changed-since "$EVENT_BEFORE"
