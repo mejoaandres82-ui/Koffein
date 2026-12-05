@@ -41,6 +41,18 @@ This repository was empty when connected on 2026-12-05. The first commit establi
 8. [V12 implementation roadmap](docs/IMPLEMENTATION_ROADMAP_V12.md)
 9. [GitHub references and licensing](docs/REPOSITORIES_AND_LICENSES.md)
 
+
+## Manual product-photo intake and 3D production
+
+- Upload real product photographs to [`assets/product-intake/incoming/`](assets/product-intake/incoming/).
+- Follow the filename convention in [Product Image Intake](assets/product-intake/README.md): `matcha__01-front.jpg`, `latte__02-three-quarter.jpg`, etc.
+- Run `node tools/asset-intake/index-assets.mjs` to map files to product IDs and generate `catalog/product-image-index.json`.
+- Read the [Product Image Intake & 3D Pipeline](docs/PRODUCT_IMAGE_INTAKE_AND_3D_PIPELINE.md) and [curated 3D repository research](docs/3D_REPOSITORY_RESEARCH.md).
+- Every product gets its own Blender source/model, GLB export, material and motion brief. The browser uses one shared Three.js viewer; it does not reuse a generic drink mesh.
+- Photos and generated models remain pending review until confirmed against the actual Koffein serving.
+
+Current working branch: `feat/3d-product-lab-2026-12-05`. The intake folders and tools are being prepared there for review before merge into `main`.
+
 ## Safety and data integrity
 
 - Menu prices and names transcribed from images are not automatically current store prices.
