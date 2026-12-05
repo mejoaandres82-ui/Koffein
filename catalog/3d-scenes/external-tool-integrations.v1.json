@@ -150,7 +150,7 @@
       "required": false,
       "local_or_cloud": "local_gpu",
       "license_note": "Check code and model licenses independently.",
-      "why_not_core": "Research reconstruction stack has greater GPU/runtime requirements than the current 6 GB laptop target."
+      "why_not_core": "A multi-view metric reconstruction research stack is not required for the current parametric product-scene workflow; revisit only if calibrated multi-view capture becomes a real input."
     },
     {
       "id": "threejs_product_skills",
