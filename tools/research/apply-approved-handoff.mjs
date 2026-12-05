@@ -160,7 +160,7 @@ export function prepareApprovedScene(root,productId,{build=false}={}){
   const tempPath=path.join(folder,".production-scene.validation.tmp.json");
   fs.writeFileSync(tempPath,JSON.stringify(generated,null,2)+"\n","utf8");
   try{
-    run(process.env.PYTHON||"python3",[BUILDER,"--spec",tempPath,"--mode","final","--output-root",root]);
+    run(process.env.PYTHON||"python3",[BUILDER,"--spec",tempPath,"--mode","validate-final","--output-root",root]);
   }finally{
     if(fs.existsSync(tempPath))fs.unlinkSync(tempPath);
   }
