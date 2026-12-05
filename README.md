@@ -140,3 +140,4 @@ The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in 
 - Prompt files: `research/prompts/`; JSON schemas: `catalog/research/schemas/`.
 - Product research packets live under `assets/product-intake/research/<product_id>/`.
 - Run `npm run research:check` for packet validation and tests. Final handoff remains blocked until independent QA and explicit human approval.
+- Run `npm run research:scene -- --product-id espresso_doble` to apply an approved, hash-verified handoff to a Blender scene; add `--build` only after the evidence and human gates pass.
