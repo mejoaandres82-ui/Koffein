@@ -24,4 +24,4 @@ Cada evidencia de escala, perfil, nivel y material debe ser E1 verificada. Sin e
 
 Una cantidad del menú no es dimensión del recipiente sin saber qué representa y cómo se midió. Una sola imagen sin escala no establece tamaño absoluto.
 
-Usa `catalog/research/schemas/geometry-spec.schema.json`. Estados: `draft_blocked`, `blockout_only`, `ready_for_audit`, `approved`, `rejected`. No apruebes geometría con identidad o dimensiones críticas sin sustento.
+El esquema de borrador puede tener campos de build ausentes; cuando `status` sea `approved` deben existir `vessel_profile_curve_mm`, `liquid_fill` y `vessel_material`. Las dimensiones físicas y el perfil deben estar sustentados en E1 y llevar `dimension_evidence_ids`/`evidence_links`. Usa `catalog/research/schemas/geometry-spec.schema.json`. Estados: `draft_blocked`, `blockout_only`, `ready_for_audit`, `approved`, `rejected`. No apruebes geometría con identidad o dimensiones críticas sin sustento.
