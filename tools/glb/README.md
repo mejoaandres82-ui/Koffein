@@ -10,7 +10,7 @@ From the repository root in PowerShell:
 npm install
 ```
 
-This installs glTF Transform CLI and the official Khronos glTF Validator Node package locally. It does not use a paid cloud service.
+This installs glTF Transform CLI and the official Khronos glTF Validator Node package locally. It does not use a paid cloud service. The first install needs internet access; subsequent optimization and validation run locally.
 
 ## Optimize without overwriting the source
 
