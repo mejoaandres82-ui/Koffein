@@ -308,6 +308,37 @@
           "minItems": 1
         }
       }
+    },
+    "crema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "visibility",
+        "evidence_ids"
+      ],
+      "properties": {
+        "visibility": {
+          "enum": [
+            "confirmed_visible",
+            "confirmed_not_visible",
+            "unknown"
+          ]
+        },
+        "thickness_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      }
     }
   },
   "allOf": [
@@ -326,7 +357,8 @@
         "required": [
           "vessel_profile_curve_mm",
           "liquid_fill",
-          "vessel_material"
+          "vessel_material",
+          "crema"
         ],
         "properties": {
           "dimensions_mm": {
@@ -334,6 +366,7 @@
             "required": [
               "height_mm",
               "outer_diameter_mm",
+              "inner_diameter_mm",
               "wall_thickness_mm"
             ]
           },
