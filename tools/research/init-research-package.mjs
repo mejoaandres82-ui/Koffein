@@ -77,7 +77,7 @@ export function buildStarterPacket(product,manifest={results:[]},date=today()) {
     "geometry-spec.json":{
       schema_version:"1.0.0",document_type:"koffein_geometry_spec",product_id:id,status:"draft_blocked",
       coordinate_system:{up_axis:"Z",units:"metric"},scale_status:"unresolved",
-      dimensions_mm:{height:null,outer_diameter:null,inner_diameter:null,wall_thickness:null,base_diameter:null},
+      dimensions_mm:{height_mm:null,outer_diameter_mm:null,inner_diameter_mm:null,wall_thickness_mm:null,base_diameter_mm:null},
       dimension_evidence_ids:[],
       object_components:[
         {object_name:"VESSEL",purpose:"Recipiente real del servicio",geometry_source:"Pendiente de fotografía aprobada y medición",status:"unknown"},
