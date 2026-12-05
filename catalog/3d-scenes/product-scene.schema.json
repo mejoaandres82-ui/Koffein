@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mejoaandres82-ui/Koffein/blob/main/catalog/3d-scenes/product-scene.schema.json",
+  "title": "Koffein Product 3D Scene Specification",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "document_type",
+    "asset_id",
+    "product_id",
+    "status",
+    "production_stage",
+    "system_reference",
+    "product",
+    "sources_of_truth",
+    "reference_contract",
+    "geometry",
+    "materials",
+    "visual_direction",
+    "scene",
+    "view_research",
+    "image_deliverables",
+    "motion",
+    "web_export",
+    "quality_assurance",
+    "unresolved_fields",
+    "build_sequence"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "document_type": {
+      "const": "koffein_product_3d_scene_spec"
+    },
+    "asset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "product_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "status": {
+      "enum": [
+        "awaiting_individual_reference_photos",
+        "awaiting_measurements",
+        "specification_ready_geometry_pending",
+        "blockout_only",
+        "ready_for_build",
+        "built_pending_qa",
+        "approved",
+        "rejected"
+      ]
+    },
+    "production_stage": {
+      "type": "string"
+    },
+    "system_reference": {
+      "type": "object",
+      "required": [
+        "path",
+        "version"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "product": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "category_id",
+        "menu_facts"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "category_id": {
+          "type": "string"
+        },
+        "menu_facts": {
+          "type": "object"
+        }
+      }
+    },
+    "sources_of_truth": {
+      "type": "object"
+    },
+    "reference_contract": {
+      "type": "object",
+      "required": [
+        "reference_images",
+        "reference_roles"
+      ],
+      "properties": {
+        "reference_images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "approval_status"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "approval_status": {
+                "enum": [
+                  "pending",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "role": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "reference_roles": {
+          "type": "object"
+        }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "required": [
+        "parts"
+      ],
+      "properties": {
+        "parts": {
+          "type": "object",
+          "required": [
+            "vessel",
+            "espresso_liquid"
+          ],
+          "properties": {
+            "vessel": {
+              "type": "object",
+              "properties": {
+                "profile_curve": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    ],
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "dimensions_mm": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "espresso_liquid": {
+              "type": "object",
+              "properties": {
+                "fill_height_ratio": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "materials": {
+      "type": "object"
+    },
+    "visual_direction": {
+      "type": "object"
+    },
+    "scene": {
+      "type": "object"
+    },
+    "view_research": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "view_id",
+          "purpose",
+          "pattern_analysis",
+          "camera_strategy",
+          "lighting_strategy",
+          "evidence_refs",
+          "product_fidelity_constraints",
+          "status"
+        ],
+        "properties": {
+          "view_id": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "pattern_analysis": {
+            "type": "string"
+          },
+          "camera_strategy": {
+            "type": "object"
+          },
+          "lighting_strategy": {
+            "type": "object"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "product_fidelity_constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "researched",
+              "provisional",
+              "awaiting_reference",
+              "approved"
+            ]
+          }
+        }
+      }
+    },
+    "image_deliverables": {
+      "type": "object",
+      "required": [
+        "editorial_hero",
+        "three_zone_lookbook"
+      ]
+    },
+    "motion": {
+      "type": "object"
+    },
+    "web_export": {
+      "type": "object"
+    },
+    "quality_assurance": {
+      "type": "object"
+    },
+    "unresolved_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "build_sequence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}
