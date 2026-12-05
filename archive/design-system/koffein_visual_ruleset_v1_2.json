@@ -1,0 +1,846 @@
+{
+  "system": {
+    "id": "KOFFEIN_DIGITAL_MENU_RULESET",
+    "version": "1.2.1",
+    "language": "es-MX",
+    "purpose": "Sistema de identidad, narrativa, experiencia comercial y diseño digital para Koffein Casa Tostadora.",
+    "scope": [
+      "menu_digital_web",
+      "menu_mobile",
+      "product_cards_and_detail_views",
+      "promotional_banners",
+      "category_navigation",
+      "digital_brand_assets",
+      "brand_storytelling",
+      "origin_coffee_retail_catalog",
+      "visit_and_hours",
+      "community_discovery",
+      "conversion_journey"
+    ],
+    "brand": {
+      "name": "Koffein",
+      "descriptor": "Casa Tostadora",
+      "positioning": [
+        "cafe_de_especialidad",
+        "casa_tostadora",
+        "cocina_artesanal",
+        "oficio_y_origen",
+        "hospitalidad_contemporanea"
+      ],
+      "personality": [
+        "artesanal",
+        "editorial",
+        "culta_sin_ser_solemne",
+        "calida",
+        "segura_de_su_oficio",
+        "contemporanea"
+      ],
+      "brand_statement": "Una casa tostadora con criterio propio: el cafe, la cocina, el origen y el oficio son protagonistas.",
+      "source_confidence": {
+        "observed_from_references": [
+          "uso_de_fondos_crema_y_tonos_tierra",
+          "logotipo_tipografico_de_trazo_caligrafico",
+          "fotografia_gastronomica_de_primer_plano",
+          "alternancia_entre_fotografia_oscura_y_composiciones_editoriales_claras",
+          "uso_de_tipografia_condensada_en_piezas_promocionales",
+          "presencia_de_contenido_sobre_tostado_origen_personal_y_cocina"
+        ],
+        "proposed_for_digital_menu": [
+          "tokens_hex_aproximados",
+          "jerarquia_tipografica_de_interfaz",
+          "estructura_de_navegacion",
+          "reglas_de_componentes_y_responsive",
+          "umbrales_de_accesibilidad"
+        ],
+        "note": "Los colores son aproximaciones visuales tomadas de las referencias compartidas; no constituyen un manual de marca oficial ni sustituyen los archivos originales de identidad."
+      }
+    }
+  },
+  "design_principles": {
+    "core_rules": [
+      "El menu debe sentirse como una extension del universo editorial de Koffein, nunca como una plantilla generica de cafeteria.",
+      "El producto y su fotografia tienen prioridad sobre los adornos de interfaz.",
+      "Usar espacio en blanco, jerarquia tipografica y composicion para organizar; no depender de tarjetas repetidas.",
+      "Comunicar cafe de especialidad, tostado y cocina artesanal con lenguaje concreto y sin exageraciones publicitarias.",
+      "Mantener una identidad reconocible aunque las campañas puedan alternar entre crema, terracota, verde oliva y azul petroleo.",
+      "La interfaz debe ser facil de consultar con una mano y en condiciones reales de cafeteria."
+    ],
+    "visual_balance": {
+      "preferred": [
+        "composicion_editorial",
+        "asimetria_controlada",
+        "margenes_generosos",
+        "bloques_de_texto_cortos",
+        "fotografia_de_producto_en_primer_plano",
+        "separadores_finos"
+      ],
+      "avoid": [
+        "rejillas_de_tarjetas_identicas_en_todas_las_secciones",
+        "sombras_pesadas",
+        "bordes_redondeados_exagerados",
+        "degradados_decorativos_sin_funcion",
+        "iconografia_aleatoria",
+        "estetica_cyberpunk_o_neon",
+        "apariencia_de_app_de_delivery_generica"
+      ]
+    },
+    "visual_density": {
+      "default": "media_baja",
+      "rule": "Dejar respirar cada categoria y cada producto; aumentar densidad solo en listados compactos de bebidas o modificadores.",
+      "maximum_primary_accents_per_view": 2
+    },
+    "commercial_depth": [
+      "Combinar la sobriedad editorial de Koffein con titulares de alto impacto, tipografia condensada y bloques de producto inspirados en sus piezas de comunicacion.",
+      "Usar el impacto para jerarquizar productos y categorias, no como decoracion permanente.",
+      "Crear un recorrido comercial que conecte cafe, cocina y panaderia para promover descubrimiento y venta complementaria.",
+      "Explicar el valor de la casa a traves de origen, tueste, barra y cocina sin inventar datos tecnicos."
+    ]
+  },
+  "tokens": {
+    "color": {
+      "paper_cream": {
+        "hex": "#F3E9DF",
+        "role": "fondo_principal",
+        "usage": "Fondos de menu, paneles editoriales y superficies de lectura."
+      },
+      "warm_white": {
+        "hex": "#FAF8F4",
+        "role": "fondo_alternativo",
+        "usage": "Superficies claras cuando se necesite mas contraste con el crema."
+      },
+      "espresso": {
+        "hex": "#2B211D",
+        "role": "texto_principal",
+        "usage": "Texto principal, titulos pequenos, iconos y elementos de navegacion."
+      },
+      "roastery_terracotta": {
+        "hex": "#A9572B",
+        "role": "acento_principal",
+        "usage": "Precios destacados, enlaces activos, microtitulos y llamadas a la accion."
+      },
+      "olive_leaf": {
+        "hex": "#78865D",
+        "role": "acento_secundario",
+        "usage": "Etiquetas de origen, categorias secundarias y estados sutiles."
+      },
+      "petrol_blue": {
+        "hex": "#19363C",
+        "role": "acento_de_campana",
+        "usage": "Banners especiales o bloques editoriales; no usar como color dominante en todas las pantallas."
+      },
+      "muted_clay": {
+        "hex": "#C9A990",
+        "role": "texto_secundario_y_lineas",
+        "usage": "Metadatos, bordes y separadores sobre fondos claros."
+      },
+      "soft_sand": {
+        "hex": "#E7D7C9",
+        "role": "superficie_secundaria",
+        "usage": "Bloques de apoyo y fondos de contenido destacado."
+      },
+      "color_usage_rules": [
+        "Usar espresso sobre paper_cream o warm_white para texto extenso.",
+        "Usar roastery_terracotta como acento, no como color de parrafos largos.",
+        "No colocar texto pequeno en olive_leaf o muted_clay sobre paper_cream si el contraste resulta insuficiente.",
+        "Limitar cada vista a un fondo dominante, un color de texto y uno o dos acentos.",
+        "Petrol_blue es una variacion editorial aprobada, no un requisito de cada pantalla."
+      ]
+    },
+    "typography": {
+      "logo": {
+        "rule": "Utilizar exclusivamente el archivo oficial del logotipo Koffein proporcionado por la marca.",
+        "prohibitions": [
+          "no_reescribir_el_logotipo_con_una_fuente_parecida",
+          "no_estirar_ni_comprimir",
+          "no_aplicar_sombras_o_contornos",
+          "no_cambiar_su_color_fuera_de_versiones_aprobadas"
+        ]
+      },
+      "roles": {
+        "display": {
+          "style": "sans_serif_condensada_o_grotesca_de_peso_alto",
+          "use": "Titulares de campana, nombres de seccion y mensajes de alto impacto.",
+          "case": "mayusculas_preferentemente",
+          "tracking": "compacto"
+        },
+        "heading": {
+          "style": "sans_serif_editorial_limpia",
+          "use": "Titulos de categoria, nombres de productos y encabezados funcionales.",
+          "case": "sentence_case_o_mayusculas_segun_jerarquia"
+        },
+        "body": {
+          "style": "sans_serif_neutra_de_alta_lectura",
+          "use": "Descripciones, ingredientes confirmados, notas y contenido de navegacion.",
+          "case": "sentence_case"
+        },
+        "editorial_accent": {
+          "style": "serif_editorial_o_script_solo_como_acento",
+          "use": "Frases cortas, citas o pequenos detalles de campana.",
+          "limit": "No usar para precios, descripciones largas, botones ni instrucciones."
+        },
+        "metadata": {
+          "style": "sans_serif_mono_o_sans_serif_compacta",
+          "use": "Origen, proceso, variedad, peso, notas tecnicas y etiquetas breves."
+        }
+      },
+      "hierarchy": {
+        "h1": "Nombre de la experiencia o encabezado principal; una sola instancia dominante por vista.",
+        "h2": "Nombre de categoria o bloque de contenido.",
+        "h3": "Nombre del producto.",
+        "body": "Descripcion y datos del producto.",
+        "caption": "Origen, proceso, notas breves y metadatos."
+      },
+      "rules": [
+        "No usar mas de dos familias tipograficas principales en una misma vista.",
+        "Reservar las tipografias condensadas para titulares breves, no para textos descriptivos.",
+        "No usar script en parrafos, precios ni elementos de navegacion.",
+        "Mantener una jerarquia clara entre nombre, descripcion y precio."
+      ]
+    },
+    "shape_and_surface": {
+      "corner_style": "recto_o_radio_sutil",
+      "border_style": "linea_fina_y_discreta",
+      "shadow_style": "ninguna_o_muy_sutil",
+      "texture": "Texturas de papel, grano o material solo en piezas editoriales; evitar texturas que dificulten la lectura del menu.",
+      "rule": "La interfaz debe sentirse impresa y editorial, pero conservar la claridad y velocidad de una interfaz digital."
+    },
+    "spacing": {
+      "base_unit_px": 4,
+      "scale_px": [
+        4,
+        8,
+        12,
+        16,
+        24,
+        32,
+        48,
+        64
+      ],
+      "rules": [
+        "Usar 16 a 24 px como separacion habitual entre productos.",
+        "Usar 32 a 48 px para separar categorias principales.",
+        "Mantener margenes laterales consistentes en cada breakpoint.",
+        "Evitar que el texto toque los bordes de fotografias o superficies."
+      ]
+    }
+  },
+  "photography": {
+    "priority": "muy_alta",
+    "style": [
+      "fotografia_gastronomica_realista",
+      "texturas_visibles",
+      "encuadres_cercanos",
+      "luz_natural_o_luz_de_estudio_muy_controlada",
+      "color_calido_y_materialidad_real",
+      "producto_como_protagonista"
+    ],
+    "approved_modes": {
+      "food_and_drinks": {
+        "lighting": "Luz lateral suave o luz de ventana; reflejos controlados en vasos y superficies.",
+        "framing": "Primer plano o plano tres cuartos; dejar espacio suficiente para recorte responsive.",
+        "background": "Acero, piedra, papel, madera, crema u otra superficie real coherente con el producto.",
+        "editing": "Color natural, contraste moderado y textura conservada.",
+        "avoid": [
+          "saturacion_excesiva",
+          "brillos_plasticosos",
+          "fondos_futuristas",
+          "props_que_no_pertenecen_al_producto",
+          "composiciones_de_stock_genericas"
+        ]
+      },
+      "people_and_roastery": {
+        "lighting": "Luz ambiental dramatica, contraluz o luz lateral; conservar detalle en sombras.",
+        "mood": "Documental, humano, autentico y ligado al oficio.",
+        "subjects": [
+          "baristas",
+          "tostado",
+          "preparacion",
+          "equipo_de_trabajo",
+          "procesos_reales"
+        ]
+      },
+      "editorial_campaign": {
+        "lighting": "Variable de acuerdo con la campaña, manteniendo coherencia con la paleta.",
+        "composition": "Fotografia combinada con tipografia, espacio negativo y composicion asimetrica."
+      }
+    },
+    "image_rules": [
+      "Priorizar fotografia real de Koffein cuando este disponible.",
+      "No presentar una imagen generada o de stock como fotografia real del producto de Koffein.",
+      "No alterar visualmente ingredientes, porciones o presentaciones de forma que creen una expectativa falsa.",
+      "Mantener el mismo producto reconocible entre miniatura, detalle y promocion.",
+      "No colocar texto esencial dentro de la fotografia; el texto debe permanecer como elemento de interfaz.",
+      "Usar recortes consistentes dentro de una misma categoria, pero permitir formatos distintos en banners editoriales."
+    ],
+    "fallback_policy": "Si no existe fotografia aprobada, usar un placeholder neutro con etiqueta de imagen pendiente; no inventar una foto como si fuera el producto real."
+  },
+  "menu_information_architecture": {
+    "recommended_categories": [
+      {
+        "id": "coffee_bar",
+        "label": "Coffee Bar",
+        "description": "Bebidas a base de espresso y preparaciones de cafe.",
+        "examples": [
+          "Espresso",
+          "Americano",
+          "Cappuccino",
+          "Latte"
+        ]
+      },
+      {
+        "id": "cold_coffee",
+        "label": "Cold Coffee",
+        "description": "Preparaciones frias de cafe.",
+        "examples": [
+          "Iced Coffee",
+          "Cold Brew",
+          "Iced Latte"
+        ]
+      },
+      {
+        "id": "matcha_and_tea",
+        "label": "Matcha & Tea",
+        "description": "Matcha y otras bebidas de te.",
+        "examples": [
+          "Iced Matcha Latte",
+          "Matcha",
+          "Tea"
+        ]
+      },
+      {
+        "id": "bakery",
+        "label": "Bakery",
+        "description": "Panaderia y productos horneados.",
+        "examples": []
+      },
+      {
+        "id": "kitchen",
+        "label": "Kitchen",
+        "description": "Desayunos, platos y cocina artesanal.",
+        "examples": []
+      },
+      {
+        "id": "seasonal",
+        "label": "Seasonal Specials",
+        "description": "Productos temporales y ediciones especiales.",
+        "examples": []
+      }
+    ],
+    "category_rules": [
+      "Mostrar primero las categorias que reflejen la oferta principal confirmada por Koffein.",
+      "No crear categorias vacias en el menu publicado.",
+      "Permitir categorias temporales sin alterar los identificadores permanentes del catalogo.",
+      "Evitar duplicar un producto en varias categorias salvo que exista una razon de navegacion clara."
+    ]
+  },
+  "components": {
+    "header": {
+      "required": [
+        "official_logo",
+        "menu_or_brand_context"
+      ],
+      "layout": "Editorial, limpio y de altura contenida.",
+      "rules": [
+        "Usar el logotipo oficial sin reconstruirlo.",
+        "Mantener suficiente espacio negativo alrededor del logotipo.",
+        "No competir con el nombre de la primera categoria."
+      ]
+    },
+    "category_navigation": {
+      "style": "Texto o pestañas discretas; evitar botones grandes de aspecto de aplicacion generica.",
+      "behavior": [
+        "Mostrar estado activo claramente.",
+        "Permitir desplazamiento horizontal en movil si las categorias no caben.",
+        "Mantener nombres cortos y reconocibles."
+      ]
+    },
+    "category_heading": {
+      "required": [
+        "category_name"
+      ],
+      "optional": [
+        "short_description",
+        "editorial_image"
+      ],
+      "style": "Titular de jerarquia alta con separador fino o espacio negativo."
+    },
+    "product_item": {
+      "required": [
+        "name",
+        "price_or_price_pending_state"
+      ],
+      "optional": [
+        "description",
+        "image",
+        "size",
+        "dietary_labels",
+        "origin_metadata"
+      ],
+      "layout": "Composicion editorial: nombre y precio alineados; descripcion debajo; fotografia solo cuando aporte valor.",
+      "rules": [
+        "El nombre del producto debe leerse antes que la descripcion.",
+        "El precio debe estar visible y alineado de forma consistente.",
+        "Las descripciones deben tener entre una y tres frases cortas.",
+        "No usar una tarjeta con borde para cada producto por defecto.",
+        "Mostrar etiquetas como nuevo, temporal o recomendado solo cuando sean verdaderas y esten aprobadas."
+      ]
+    },
+    "featured_product": {
+      "use": "Producto de temporada, especialidad o producto que Koffein decida destacar.",
+      "layout": "Fotografia protagonista con nombre, descripcion breve y precio claramente separados.",
+      "rule": "Una sola pieza destacada por seccion o vista inicial; no convertir todo el menu en promociones."
+    },
+    "product_detail": {
+      "required": [
+        "name",
+        "price_or_price_pending_state"
+      ],
+      "optional": [
+        "image",
+        "description",
+        "ingredients",
+        "size_options",
+        "modifiers",
+        "allergens",
+        "origin",
+        "process",
+        "tasting_notes"
+      ],
+      "rules": [
+        "Mostrar primero los datos necesarios para decidir y despues los detalles de origen o proceso.",
+        "No mostrar ingredientes, alergenos o notas sensoriales sin confirmacion del negocio.",
+        "Los modificadores deben tener nombre, precio y estado de disponibilidad definidos."
+      ]
+    },
+    "footer": {
+      "optional": [
+        "location",
+        "hours",
+        "social_links",
+        "brand_statement"
+      ],
+      "rules": [
+        "Incluir solo datos verificados por Koffein.",
+        "Mantener el cierre visual discreto y editorial.",
+        "No inventar horarios, direcciones, telefonos ni enlaces."
+      ]
+    }
+  },
+  "content_rules": {
+    "voice": [
+      "cercana",
+      "informada",
+      "artesanal",
+      "precisa",
+      "sin_exageracion"
+    ],
+    "copy_style": {
+      "preferred": [
+        "descripciones_sensoriales_concretas",
+        "menciones_de_origen_y_proceso_si_estan_confirmadas",
+        "frases_breves",
+        "nombres_de_producto_claros"
+      ],
+      "avoid": [
+        "superlativos_vacios",
+        "promesas_de_salud_o_rendimiento",
+        "jerga_de_marketing_excesiva",
+        "emojis_como_recurso_principal",
+        "descripciones_largas_que_oculten_el_producto"
+      ]
+    },
+    "data_integrity": {
+      "never_invent": [
+        "precios",
+        "ingredientes",
+        "alergenos",
+        "origen_del_cafe",
+        "variedad",
+        "metodo_de_procesamiento",
+        "notas_de_cata",
+        "gramaje_o_volumen",
+        "disponibilidad",
+        "horarios_y_direcciones"
+      ],
+      "unknown_values": "Usar null o un estado interno pendiente; nunca mostrar null al cliente final.",
+      "currency": "Configurar la moneda a partir de la confirmacion del negocio; no inferirla solo por el simbolo de precio.",
+      "language": "Usar español como idioma base si Koffein no solicita otro. Conservar nombres de productos en inglés cuando formen parte de su nomenclatura aprobada."
+    },
+    "product_description_template": {
+      "structure": [
+        "que_es_el_producto",
+        "caracteristica_o_preparacion_confirmada",
+        "detalle_sensorial_o_de_origen_si_esta_confirmado"
+      ],
+      "max_sentences": 3,
+      "example_only": "Cafe preparado en frio, servido con hielo. Perfil y origen pendientes de confirmacion.",
+      "warning": "El ejemplo es una estructura de redaccion, no una descripcion aprobada de un producto real."
+    },
+    "storytelling": {
+      "structure": [
+        "territorio",
+        "proceso",
+        "tueste",
+        "extracción",
+        "encuentro"
+      ],
+      "product_card_fields": [
+        "nombre",
+        "origen",
+        "proceso",
+        "rango_de_precio_si_publicado",
+        "enlace_a_ficha_oficial"
+      ],
+      "do_not_invent": [
+        "notas sensoriales",
+        "variedad",
+        "altura",
+        "productor",
+        "finca",
+        "puntaje",
+        "fecha de cosecha",
+        "perfil de tueste",
+        "receta",
+        "alérgenos"
+      ],
+      "price_display": "Cuando la ficha muestra un rango, presentarlo como rango de variantes y enviar a la tienda para seleccionar formato y precio vigente."
+    }
+  },
+  "interaction_and_motion": {
+    "principle": "La interaccion debe sentirse fluida, silenciosa y funcional; no competir con la fotografia ni con el contenido.",
+    "allowed": [
+      "transiciones_cortas_de_opacidad",
+      "desplazamiento_suave_entre_categorias",
+      "realce_sutil_del_estado_activo",
+      "apertura_ligera_de_detalles_de_producto"
+    ],
+    "avoid": [
+      "animaciones_continuas_decorativas",
+      "parallax_intenso",
+      "rebotes_exagerados",
+      "audio_automatico",
+      "transiciones_que_retrasen_el_acceso_al_menu"
+    ],
+    "timing_ms": {
+      "micro_interaction_min": 120,
+      "micro_interaction_max": 220,
+      "panel_transition_max": 280
+    },
+    "reduced_motion": "Respetar la preferencia del sistema para reducir movimiento."
+  },
+  "responsive_rules": {
+    "mobile_first": true,
+    "mobile": [
+      "Una columna principal para listados de productos.",
+      "Controles tactiles con area minima recomendada de 44 por 44 px.",
+      "Precio y nombre visibles sin necesidad de abrir el detalle.",
+      "Navegacion por categorias desplazable horizontalmente cuando sea necesario.",
+      "Evitar texto sobre fotografia cuando afecte la legibilidad."
+    ],
+    "tablet": [
+      "Permitir composicion de dos columnas cuando los productos y fotografias lo justifiquen.",
+      "Conservar el orden de lectura y la jerarquia editorial."
+    ],
+    "desktop": [
+      "Usar una columna de contenido con ancho controlado o una composicion editorial de dos columnas.",
+      "Evitar estirar descripciones a todo el ancho de pantalla.",
+      "Mantener el menu legible a distancia normal de lectura."
+    ],
+    "breakpoints_px": {
+      "mobile_max": 639,
+      "tablet_min": 640,
+      "tablet_max": 1023,
+      "desktop_min": 1024
+    }
+  },
+  "accessibility": {
+    "requirements": [
+      "Contraste suficiente entre texto y fondo; comprobar cada combinacion real antes de publicar.",
+      "No depender unicamente del color para indicar estados o categorias.",
+      "Proporcionar texto alternativo descriptivo para imagenes de producto.",
+      "Mantener foco visible en enlaces y controles interactivos.",
+      "Permitir navegacion por teclado.",
+      "Respetar zoom del navegador y escalado de texto.",
+      "No incrustar precios, ingredientes ni instrucciones esenciales exclusivamente dentro de imagenes."
+    ],
+    "minimum_body_font_px": 14,
+    "recommended_body_font_px": 16,
+    "touch_target_min_px": 44
+  },
+  "brand_guardrails": {
+    "must": [
+      "Mantener el logotipo oficial y su proporcion.",
+      "Priorizar producto, oficio y origen sobre decoracion.",
+      "Usar la paleta con moderacion y consistencia.",
+      "Mantener fotografia honesta y coherente con el producto servido.",
+      "Conservar una jerarquia editorial clara."
+    ],
+    "must_not": [
+      "Usar Kobie Coffee, Brunva, Coaster Collection u otras marcas de referencia dentro de la experiencia Koffein.",
+      "Copiar identidades visuales de otras cafeterias.",
+      "Inventar logotipos, sucursales, precios o datos operativos.",
+      "Aplicar una estetica neon, futurista o de cadena de comida rapida.",
+      "Usar demasiados colores, fuentes o estilos de tarjeta en una sola pantalla.",
+      "Presentar imagenes de referencia o generadas como fotografia oficial de Koffein sin aprobacion."
+    ],
+    "reference_images_policy": "Las capturas compartidas son referencias de direccion visual. Para produccion se deben solicitar los archivos oficiales de logo, fuentes licenciadas y fotografias autorizadas.",
+    "new_rules": [
+      "El tostado con paneles solares se presenta como dato operativo comunicado por Koffein; no convertirlo en afirmaciones ambientales absolutas o certificaciones.",
+      "Los tres cafés de origen deben mantener exactamente el origen y proceso indicados en la ficha compartida.",
+      "Los rangos de precios se identifican como rangos de variantes; el precio final se consulta en la tienda.",
+      "Las bebidas, cocina y panadería mencionadas en reseñas o capturas deben confirmarse como parte de la carta vigente.",
+      "Los enlaces de compra se dirigen a las fichas oficiales de producto de Koffein."
+    ]
+  },
+  "quality_checklist": [
+    {
+      "id": "QC-01",
+      "check": "El logotipo usado es el archivo oficial de Koffein.",
+      "severity": "blocker"
+    },
+    {
+      "id": "QC-02",
+      "check": "La pantalla usa una paleta limitada y coherente con los tokens definidos.",
+      "severity": "high"
+    },
+    {
+      "id": "QC-03",
+      "check": "El nombre, la descripcion y el precio tienen jerarquia clara.",
+      "severity": "high"
+    },
+    {
+      "id": "QC-04",
+      "check": "No hay precios, ingredientes, alergenos ni datos operativos inventados.",
+      "severity": "blocker"
+    },
+    {
+      "id": "QC-05",
+      "check": "Las imagenes representan fielmente el producto y tienen permiso de uso.",
+      "severity": "blocker"
+    },
+    {
+      "id": "QC-06",
+      "check": "La interfaz es legible y operable en movil.",
+      "severity": "high"
+    },
+    {
+      "id": "QC-07",
+      "check": "La composicion evita tarjetas repetitivas y decoracion innecesaria.",
+      "severity": "medium"
+    },
+    {
+      "id": "QC-08",
+      "check": "Las categorias publicadas contienen productos reales y disponibles.",
+      "severity": "high"
+    },
+    "La narrativa diferencia hechos comunicados por Koffein de copy editorial propuesto.",
+    "Cada café de origen muestra procedencia, proceso, rango publicado y enlace a ficha oficial.",
+    "La información de ubicación, contacto y horarios es visible y fácil de accionar.",
+    "La invitación a comunidad enlaza al sitio real y no simula un formulario sin backend.",
+    "No se inventan notas de cata, ingredientes, alérgenos o claims de ventas.",
+    "Las fichas de los cafés de origen usan imágenes oficiales o un fallback gráfico claramente no fotográfico.",
+    "La información práctica para visitar la casa incluye Wi-Fi, consumo en el local, para llevar y medios de pago solo si se mantienen confirmados."
+  ],
+  "implementation_notes": {
+    "recommended_use": "Usar este JSON como system prompt o configuracion de diseno para generar pantallas, componentes y contenido del menu digital de Koffein.",
+    "separation_of_concerns": [
+      "Mantener tokens visuales separados del catalogo de productos.",
+      "Mantener contenido comercial separado de la interfaz.",
+      "Guardar fotografias y logotipos como assets identificados, no como texto incrustado.",
+      "Permitir que otro restaurante tenga su propio ruleset sin cambiar el motor del menu."
+    ],
+    "white_label_note": "Koffein es la marca objetivo de este prototipo. Para vender el sistema a otros restaurantes, convertir este ruleset en un tema configurable por negocio y mantener los datos, assets y tokens de cada cliente aislados."
+  },
+  "commercial_experience": {
+    "primary_goal": "Aumentar el valor percibido y facilitar que el visitante descubra, compre, visite y vuelva; no limitar la interfaz a listar productos.",
+    "customer_journey": [
+      {
+        "step": "Descubrir",
+        "experience": "Portada con la filosofía El arte de hacer café."
+      },
+      {
+        "step": "Comprender",
+        "experience": "Explicar territorio, proceso, tostado eléctrico y energía solar."
+      },
+      {
+        "step": "Explorar",
+        "experience": "Separar barra, cocina, panadería y café de origen para llevar."
+      },
+      {
+        "step": "Elegir",
+        "experience": "Mostrar origen, proceso y rango publicado; no inventar fichas sensoriales."
+      },
+      {
+        "step": "Comprar",
+        "experience": "Conectar con la ficha de producto y variantes de la tienda oficial."
+      },
+      {
+        "step": "Visitar",
+        "experience": "Mostrar dirección, teléfono, mapa y horarios compartidos."
+      },
+      {
+        "step": "Volver",
+        "experience": "Invitar a la comunidad y enlazar nuevos productos y descuentos."
+      }
+    ],
+    "revenue_paths": [
+      "consumo en barra",
+      "acompañamientos de cocina",
+      "café en grano para casa",
+      "ofertas de tienda",
+      "recompra y comunidad"
+    ],
+    "upsell_rules": [
+      "Conectar café en barra con la posibilidad de llevar el grano a casa.",
+      "Presentar cocina y panadería como acompañamientos de la pausa, no como banners intrusivos.",
+      "No sugerir maridajes específicos hasta confirmar recetas y carta vigente.",
+      "Facilitar enlaces directos a compra y a cómo llegar."
+    ],
+    "measurement_plan": [
+      "clicks_product_detail",
+      "clicks_buy_coffee",
+      "clicks_directions",
+      "clicks_call",
+      "category_engagement",
+      "cross_category_exploration",
+      "newsletter_or_community_clicks"
+    ],
+    "conversion_claims": "No afirmar incrementos de venta sin medición antes/después. Instrumentar eventos y comparar periodos equivalentes.",
+    "analytics_integration": {
+      "events_prepared_in_prototype": [
+        "menu_category_selected",
+        "open_product_detail",
+        "view_origin_coffee",
+        "select_retail_coffee",
+        "click_directions",
+        "click_phone",
+        "click_community_site"
+      ],
+      "transport": "Custom browser event `koffein:analytics`; also pushes into `window.dataLayer` only when a dataLayer array already exists.",
+      "status": "Instrumentación preparada; no proveedor de analítica, cuenta, consentimiento ni backend conectado. No se almacenan ni transmiten eventos desde este prototipo."
+    }
+  },
+  "brand_philosophy": {
+    "central_idea": "El arte de hacer café",
+    "positioning_statement": "Koffein no se presenta solamente como una cafetería: es una casa tostadora donde territorio, proceso, tecnología, cocina y hospitalidad se encuentran.",
+    "pillars": [
+      {
+        "name": "Territorio",
+        "meaning": "Cada café se comunica con su lugar de origen y la información geográfica disponible."
+      },
+      {
+        "name": "Proceso",
+        "meaning": "El proceso natural o lavado se explica como parte de la historia del grano, sin inventar resultados sensoriales."
+      },
+      {
+        "name": "Energía y tecnología",
+        "meaning": "Comunicar de forma concreta que Koffein utiliza paneles solares y un tostador eléctrico de tecnología avanzada."
+      },
+      {
+        "name": "Oficio",
+        "meaning": "Poner en valor las decisiones y el conocimiento que conectan origen, tueste y extracción."
+      },
+      {
+        "name": "Hospitalidad y cultura",
+        "meaning": "La experiencia incluye café, cocina, conversación, lectura, trabajo y comunidad."
+      }
+    ],
+    "editorial_narrative": {
+      "headline": "El arte de hacer café",
+      "supporting_line": "El café no empieza en la taza. Nace en un territorio, toma carácter en el tueste y se convierte en una experiencia en la barra y en la cocina.",
+      "voice": [
+        "culta sin solemnidad",
+        "informada y accesible",
+        "sensorial sin exageración",
+        "orgullosa del oficio sin grandilocuencia"
+      ],
+      "avoid": [
+        "copy publicitario vacío",
+        "promesas ambientales absolutas",
+        "adjetivos de sabor no documentados",
+        "romantizar el origen sin nombrar lugares y procesos",
+        "afirmar que un producto es best seller sin datos"
+      ]
+    },
+    "verified_or_user_supplied_facts": {
+      "solar_roasting": "Usan paneles solares para tostar su café en un tostador eléctrico de tecnología avanzada.",
+      "open_365_days": true,
+      "community_offer": "Conoce los nuevos productos y descuentos.",
+      "product_origins_and_processes": "Puebla / natural; Veracruz / lavado; Zapotitlán de Méndez, Puebla / lavado.",
+      "source_note": "Datos incorporados desde el contenido y las referencias compartidas por el usuario; corroborar en sitio antes del lanzamiento."
+    },
+    "hospitality_experience": {
+      "visitor_contexts": [
+        "conversar",
+        "leer",
+        "trabajar",
+        "consumir en el local",
+        "pedir para llevar"
+      ],
+      "service_statement": "Atendemos cada una de tus solicitudes de forma inmediata.",
+      "service_statement_note": "Promesa reproducida del contenido compartido; confirmar capacidad operativa y alcance antes de publicar."
+    }
+  },
+  "information_architecture": {
+    "sections": [
+      "La casa",
+      "Carta",
+      "Café de origen para casa",
+      "El arte de hacer café",
+      "Visítanos",
+      "Comunidad"
+    ],
+    "retail_coffee_collection": [
+      {
+        "name": "Bourbune Ámbar",
+        "origin": "Puebla",
+        "process": "Natural",
+        "price_range": "$150–$2,125",
+        "url": "https://koffein.mx/product/cafe-bourbune-ambar-natural-puebla/"
+      },
+      {
+        "name": "Dinastía Altamirano",
+        "origin": "Veracruz",
+        "process": "Lavado",
+        "price_range": "$200–$1,600",
+        "sale": true,
+        "url": "https://koffein.mx/product/cafe-dinastia-altamirano-lavado-veracruz/"
+      },
+      {
+        "name": "El Mirador",
+        "origin": "Zapotitlán de Méndez, Puebla",
+        "process": "Lavado",
+        "price_range": "$220–$1,650",
+        "sale": true,
+        "url": "https://koffein.mx/product/cafe-el-mirador-lavado-puebla/"
+      }
+    ],
+    "business_details": {
+      "address": "Calle Vicente Guerrero Nte. 10, Centro, 76000 Santiago de Querétaro, Qro., México",
+      "phone": "+52 442 458 0046",
+      "hours": {
+        "lunes": "08:00–21:00",
+        "martes": "08:00–21:00",
+        "miércoles": "08:00–21:00",
+        "jueves": "08:00–21:00",
+        "viernes": "08:00–22:00",
+        "sábado": "08:00–22:00",
+        "domingo": "09:00–20:00"
+      },
+      "open_365_days_claim": true,
+      "confirmation_required": "Horarios y precios deben confirmarse antes de publicar; puede haber cambios por festivos o variantes.",
+      "reported_rating": 4.7,
+      "visit_features": [
+        "Wi-Fi",
+        "consumo en el local",
+        "para llevar",
+        "pagos con tarjeta",
+        "pagos NFC",
+        "espacio tranquilo para conversar, leer o trabajar"
+      ]
+    }
+  },
+  "internal_operational_considerations": [
+    "Las reseñas resumidas por el usuario incluyen menciones aisladas de servicio inconsistente. No usarlo como copy público; evaluar consistencia de atención y seguimiento de solicitudes durante una prueba piloto."
+  ]
+}
