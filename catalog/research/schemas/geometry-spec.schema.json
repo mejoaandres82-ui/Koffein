@@ -71,13 +71,45 @@
     },
     "dimensions_mm": {
       "type": "object",
-      "additionalProperties": {
-        "type": [
-          "number",
-          "null"
-        ],
-        "minimum": 0
-      }
+      "additionalProperties": false,
+      "properties": {
+        "height_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "outer_diameter_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "inner_diameter_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "wall_thickness_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "base_diameter_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "description": "Physical dimensions in millimeters. Null means unmeasured."
     },
     "dimension_evidence_ids": {
       "type": "array",
@@ -295,7 +327,21 @@
           "vessel_profile_curve_mm",
           "liquid_fill",
           "vessel_material"
-        ]
+        ],
+        "properties": {
+          "dimensions_mm": {
+            "type": "object",
+            "required": [
+              "height_mm",
+              "outer_diameter_mm",
+              "wall_thickness_mm"
+            ]
+          },
+          "vessel_profile_curve_mm": {
+            "type": "array",
+            "minItems": 5
+          }
+        }
       }
     }
   ]
