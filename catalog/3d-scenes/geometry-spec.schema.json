@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Koffein Geometry Specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "document_type",
+    "product_id",
+    "spec_status",
+    "units",
+    "overall_dimensions_mm",
+    "geometry_components",
+    "material_specification",
+    "fill_specification",
+    "evidence_refs",
+    "unresolved_fields"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "document_type": {
+      "const": "koffein_geometry_specification"
+    },
+    "product_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "source_report_version": {
+      "type": "string"
+    },
+    "spec_status": {
+      "enum": [
+        "not_ready",
+        "blockout_only",
+        "ready_for_build",
+        "approved"
+      ]
+    },
+    "units": {
+      "const": "mm"
+    },
+    "overall_dimensions_mm": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "width": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "depth": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "width",
+        "depth",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "scale_method": {
+      "enum": [
+        "none",
+        "direct_measurement",
+        "manufacturer_specification",
+        "known_anchor_same_plane",
+        "multi_view_relative_only",
+        "archetype_prior"
+      ]
+    },
+    "geometry_components": {
+      "type": "array"
+    },
+    "material_specification": {
+      "type": "array"
+    },
+    "fill_specification": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "camera_lighting": {
+      "type": "object"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unresolved_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "builder_compatibility": {
+      "type": "object",
+      "required": [
+        "archetype_id",
+        "adapter_available"
+      ],
+      "properties": {
+        "archetype_id": {
+          "type": "string"
+        },
+        "adapter_available": {
+          "type": "boolean"
+        },
+        "adapter_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
