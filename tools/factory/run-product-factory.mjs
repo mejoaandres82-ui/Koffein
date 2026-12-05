@@ -123,14 +123,14 @@ function attachResearch(scenePath, product, manifests) {
   scene.research_record.vision_analysis_status = "not_run_no_free_remote_vision_runtime_configured";
   scene.research_record.external_references_are_not_product_identity = true;
   scene.research_record.scale_status = "unresolved_until_metric_anchor_or_direct_measurement";
-  scene.research_record.research_queries = manifests.map((manifest) => manifest.query);
+  scene.research_record.research_queries = manifests.map((manifest) => manifest.query);\n  for (const view of scene.view_research || []) {\n    view.evidence_refs = references.map((ref) => ref.id);\n    view.status = "provisional";\n  }
   scene.unresolved_fields = [...new Set([
     ...(scene.unresolved_fields || []),
     "Análisis visual automatizado pendiente de un runtime de visión configurado",
     "Identidad de la presentación real de Koffein pendiente de fotografía aprobada",
     "Dimensiones absolutas pendientes de medición o ancla métrica"
   ])];
-  scene.status = "draft_references_found_pending_visual_analysis_and_product_verification";
+  scene.status = "awaiting_individual_reference_photos";\n  scene.factory_status = "reference_discovery_completed_scene_draft_pending_vision";
   scene.production_stage = "reference_discovery_completed_scene_draft_pending_vision";
   fs.writeFileSync(scenePath, JSON.stringify(scene, null, 2) + "\n", "utf8");
   return { reference_count: references.length, scene_path: path.relative(ROOT, scenePath), product_id: product.id };
