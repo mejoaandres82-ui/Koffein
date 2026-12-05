@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mejoaandres82-ui/Koffein/blob/main/catalog/3d-scenes/research-reference-analysis.schema.json",
+  "title": "Koffein Product-level Reference Analysis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "product_id",
+    "analysis_status",
+    "analyzed_references",
+    "cross_reference_findings",
+    "missing_views",
+    "unresolved_questions",
+    "scale_assessment",
+    "next_stage"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "product_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "analysis_status": {
+      "enum": [
+        "pending_references",
+        "analyzed_pending_review",
+        "analysis_failed",
+        "human_reviewed"
+      ]
+    },
+    "analyzed_references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reference_id",
+          "reference_role",
+          "approval_status",
+          "observations"
+        ],
+        "properties": {
+          "reference_id": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "local_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference_role": {
+            "enum": [
+              "actual_product_identity",
+              "geometry_analogue",
+              "composition",
+              "lighting"
+            ]
+          },
+          "approval_status": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "relative_proportions": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "scale_assessment": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "cross_reference_findings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "missing_views": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unresolved_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scale_assessment": {
+      "type": "object",
+      "required": [
+        "absolute_scale_recoverable",
+        "method",
+        "dimensions_mm",
+        "limitations"
+      ],
+      "properties": {
+        "absolute_scale_recoverable": {
+          "type": "boolean"
+        },
+        "method": {
+          "enum": [
+            "none",
+            "direct_measurement",
+            "known_reference_same_plane",
+            "multi_view_only",
+            "archetype_prior"
+          ]
+        },
+        "dimensions_mm": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "next_stage": {
+      "type": "string"
+    }
+  }
+}
