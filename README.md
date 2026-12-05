@@ -55,6 +55,15 @@ This repository was empty when connected on 2026-12-05. The first commit establi
 
 Current working branch: `feat/3d-product-lab-2026-12-05`. The intake folders and tools are being prepared there for review before merge into `main`.
 
+
+## Individual 3D prompt library
+
+- [72 copy-ready product-specific Blender prompts](docs/3D_PROMPTS_PER_PRODUCT_V1.md)
+- [Structured prompt data with full_prompt per product](catalog/product_3d_prompts_v1.json)
+- [Prompt-to-Blender workflow](docs/3D_PROMPT_WORKFLOW.md)
+
+The library keeps the current V7 catalogue separate from earlier menu transcriptions. Unknown products are excluded; uncertain ingredients, serving sizes and packaging remain unasserted. Every identifiable product gets its own Blender scene and GLB.
+
 ## Safety and data integrity
 
 - Menu prices and names transcribed from images are not automatically current store prices.
