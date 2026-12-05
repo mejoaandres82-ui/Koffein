@@ -29,7 +29,8 @@ node tools/research/prepare-production-handoff.mjs --product-id espresso_doble
 node --test tools/research/test-validate-research-packet.mjs
 ```
 
-`research:init` crea únicamente los archivos faltantes y preserva reportes ya editados. `--all` comprueba contrato y trazabilidad. `--gate` exige todas las aprobaciones. El handoff solo se crea si el gate pasa; no ejecuta Blender.
+`research:init` crea únicamente los archivos faltantes y preserva reportes ya editados. `--all` comprueba contrato y trazabilidad. `--gate` exige todas las aprobaciones. El handoff solo se crea si el gate pasa; no ejecuta Blender. Para convertirlo a la escena específica de Blender usa `npm run research:scene -- --product-id <id>`; añade `--build` únicamente cuando quieras ejecutar Blender y validar GLB.
+El adaptador actual soporta solo `espresso_beverage` y exige perfil, escala, llenado, material y foto E1 aprobada.
 
 ## Evidencia y autoridad
 - E1: dato Koffein confirmado por fuente primaria válida o medición directa. Una transcripción confirma lo que el menú transcribe, no que receta/precio sigan vigentes.
