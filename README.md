@@ -86,19 +86,15 @@ The external-reference pipeline is research assistance, not autonomous product a
 
 The library keeps the current V7 catalogue separate from earlier menu transcriptions. Unknown products are excluded; uncertain ingredients, serving sizes and packaging remain unasserted. Every identifiable product gets its own Blender scene and GLB.
 
-## Current visual generation system — ChatGPT Images + Canva
+## Standard image and 3D asset production
 
-- [Koffein Image Generation System V2](docs/IMAGE_GENERATION_SYSTEM_V2.md)
-- Current production budget: **two image generations per product** — one standalone editorial hero and one single three-zone editorial lookbook.
-- The existing Koffein visual ruleset and real approved product photographs remain the source of truth.
-- Reference repositories inform reference separation, product-fact locking, editorial layout and quality checks. They are methodological references, not code directly connected to ChatGPT Image Generation.
-- Use Canva for composition, typography, official logo placement, cropping and final exports.
-
-## Optional local image-generation pipeline
-
-- [ComfyUI local/offline generation research and setup](docs/FREE_LOCAL_IMAGE_GENERATION_COMFYUI.md)
-- This is a separate future/local option. It does not replace the current ChatGPT Images + Canva workflow.
-- Generated concepts stay separate from real Koffein product photographs.
+- [Image and 3D production standard](docs/IMAGE_ASSET_PRODUCTION_STANDARD.md)
+- [External repository integrations](docs/EXTERNAL_REPOSITORY_INTEGRATIONS.md)
+- [Machine-readable production rules](catalog/3d-scenes/image-production-standard.v1.json)
+- [Upstream integration registry](catalog/3d-scenes/external-tool-integrations.v1.json)
+- Default output: one Blender-rendered editorial hero and one three-zone lookbook from the same approved 3D model; no image-generation model is required.
+- The official logo and typography are layered separately in the frontend/design composition.
+- ComfyUI and generative image tools remain optional concept-art experiments, not part of the default product-image pipeline.
 
 ## Safety and data integrity
 
