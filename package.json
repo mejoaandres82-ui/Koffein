@@ -18,10 +18,11 @@
     "research:init": "node tools/research/init-research-package.mjs",
     "research:check": "npm run research:test && node tools/research/validate-research-packet.mjs --all",
     "research:scene": "node tools/research/apply-approved-handoff.mjs",
-    "editorial3d:discover": "node tools/reference-research/build-editorial-corpus.mjs",
+    "editorial3d:discover": "node tools/reference-research/build-editorial-corpus.mjs --execute",
     "editorial3d:analyze": "python tools/reference-research/analyze-editorial-corpus.py",
     "editorial3d:stats": "python tools/reference-research/aggregate-editorial-statistics.py",
-    "editorial3d:test": "node --test tools/reference-research/tests/test_editorial_corpus.mjs"
+    "editorial3d:test": "node --test tools/reference-research/tests/test_editorial_corpus.mjs",
+    "editorial3d:discover:dry-run": "node tools/reference-research/build-editorial-corpus.mjs --execute --dry-run"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.2.0",
