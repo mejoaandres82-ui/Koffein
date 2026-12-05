@@ -44,7 +44,7 @@ def blender_arguments(argv: Sequence[str]) -> List[str]:
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec", required=True, help="Product scene JSON path")
-    parser.add_argument("--mode", choices=("validate", "preview", "final"), default="validate")
+    parser.add_argument("--mode", choices=("validate", "validate-final", "preview", "final"), default="validate")
     parser.add_argument("--output-root", default=".", help="Repository root for generated artifacts")
     parser.add_argument("--render-lookbook", action="store_true", help="Render hero, QA views and 3-zone lookbook")
     parser.add_argument("--no-save-blend", action="store_true")
@@ -742,14 +742,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     root = Path(args.output_root).resolve()
     spec = load_json(spec_path)
 
-    if args.mode == "validate":
-        errors = validate_spec(spec, "validate", root)
+    if args.mode in ("validate", "validate-final"):
+        validation_mode = "final" if args.mode == "validate-final" else "validate"
+        errors = validate_spec(spec, validation_mode, root)
         if errors:
-            print("Koffein scene spec invalid:")
+            print("Koffein scene spec rejected:")
             for error in errors:
                 print(" - " + error)
             return 2
-        print("Koffein scene spec valid: {}".format(spec["product_id"]))
+        label = "final production contract valid" if validation_mode == "final" else "scene spec valid"
+        print("Koffein {}: {}".format(label, spec["product_id"]))
         return 0
 
     errors = validate_spec(spec, args.mode, root)
