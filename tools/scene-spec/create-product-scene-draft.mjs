@@ -46,12 +46,14 @@ function inferArchetype(item) {
   const ingredients = (item.ingredients || []).map((value) => String(value).toLowerCase());
   if (category === "infusiones") return "tea_or_infusion";
   if (category === "cacao") return "cacao_or_chocolate_beverage";
+  if (ingredients.some((value) => value.includes("tónica") || value.includes("tonic") || value.includes("soda"))) return "carbonated_beverage";
+  if (category === "barra" && ingredients.includes("espresso") && ingredients.includes("agua")) return "espresso_long_beverage";
   if (category === "barra" && ingredients.includes("leche")) return "espresso_milk_beverage";
   if (category === "barra" && ingredients.includes("espresso")) return "espresso_beverage";
   if (category === "frio" && (ingredients.some((value) => value.includes("tónica")))) return "carbonated_beverage";
   if (category === "frio") return "cold_beverage";
   if (category === "comida" || category === "alimentos") return "plated_food";
-  return "other";
+  return "other_unclassified";
 }
 
 function replaceTokens(value, product) {
