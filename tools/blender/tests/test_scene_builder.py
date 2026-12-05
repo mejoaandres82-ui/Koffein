@@ -17,6 +17,7 @@ def fixture():
         "schema_version": "1.0.0",
         "document_type": "koffein_product_3d_scene_spec",
         "product_id": "espresso_doble",
+        "product_archetype": "espresso_beverage",
         "asset_id": "KOF-3D-ESPRESSO_DOBLE",
         "product": {"id": "espresso_doble", "name": "Espresso doble", "category_id": "barra"},
         "reference_contract": {"reference_images": [], "reference_roles": {}},
@@ -68,6 +69,12 @@ class SceneSpecValidationTests(unittest.TestCase):
             (root / "approved").mkdir()
             (root / "approved" / "espresso-front.jpg").write_bytes(b"test-placeholder")
             self.assertEqual(BUILDER.validate_spec(spec, "final", root), [])
+
+    def test_final_mode_rejects_unimplemented_archetype(self):
+        spec = fixture()
+        spec["product_archetype"] = "espresso_milk_beverage"
+        errors = BUILDER.validate_spec(spec, "final")
+        self.assertTrue(any("no Blender builder adapter is implemented" in item for item in errors))
 
     def test_invalid_profile_point_is_rejected(self):
         spec = fixture()
