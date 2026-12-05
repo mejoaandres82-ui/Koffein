@@ -134,11 +134,9 @@ The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in 
 - The workflow records source provenance and keeps external images as visual inspiration only; image downloads, automated vision inference and final product approval are separate gates.
 
 
-## Research-to-production protocol
+## ChatGPT-assisted research and production gate
 
-- [Research-to-Production Protocol](docs/RESEARCH_TO_PRODUCTION_PROTOCOL.md) — staged ChatGPT research, evidence, audit and production handoff.
-- [ChatGPT Research Workflow](docs/CHATGPT_RESEARCH_WORKFLOW.md) — manual/free workflow to generate dossier files and save them in GitHub.
-- [Research Dossier Schema](docs/RESEARCH_DOSSIER_SCHEMA.md) — responsibility of each report.
-- [Copy-ready prompts](prompts/research/) — orchestration, research, visual analysis, geometry, audit and handoff.
-- [Espresso doble dossier](assets/product-intake/research/espresso_doble/).
-- Run `npm run research:check` to test the validator and all dossiers.
+- [Research-to-Production guide](research/README.md) — prompts, evidence levels, report contract, human approval and production handoff.
+- Prompt files: `research/prompts/`; JSON schemas: `catalog/research/schemas/`.
+- Product research packets live under `assets/product-intake/research/<product_id>/`.
+- Run `npm run research:check` for packet validation and tests. Final handoff remains blocked until independent QA and explicit human approval.
