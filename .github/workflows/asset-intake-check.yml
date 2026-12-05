@@ -1,0 +1,38 @@
+name: Product asset intake validation
+
+on:
+  pull_request:
+    paths:
+      - "assets/product-intake/**"
+      - "catalog/**"
+      - "tools/asset-intake/**"
+      - ".github/workflows/asset-intake-check.yml"
+  push:
+    branches:
+      - "feat/3d-product-lab-2026-12-05"
+    paths:
+      - "assets/product-intake/**"
+      - "catalog/**"
+      - "tools/asset-intake/**"
+      - ".github/workflows/asset-intake-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check indexer syntax
+        run: node --check tools/asset-intake/index-assets.mjs
+      - name: Check asset filename mapping
+        run: node tools/asset-intake/index-assets.mjs --check
+      - name: Validate JSON files
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; for (const p of ['catalog/koffein_content_model_v7.json','catalog/product-image-index.json','catalog/product_3d_asset_registry.json','assets/product-intake/aliases.json']) JSON.parse(fs.readFileSync(p,'utf8')); console.log('JSON validation passed');"
