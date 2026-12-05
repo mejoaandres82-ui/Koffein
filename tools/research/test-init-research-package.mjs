@@ -23,7 +23,7 @@ test("starter packet follows canonical packet contract and keeps final build blo
   for(const name of ["research-report","reference-analysis","geometry-spec","production-instructions","quality-report","approval"]) packet[name]=docs[name+".json"];
   assert.equal(packet["research-report"].status,"draft");
   assert.equal(packet["approval"].status,"pending");
-  assert.equal(packet["geometry-spec"].dimensions_mm.height,null);
+  assert.equal(packet["geometry-spec"].dimensions_mm.height_mm,null);
   assert.equal(packet["production-instructions"].status,"blocked");
   assert.equal(packet["quality-report"].independent_review,false);
 });
