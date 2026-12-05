@@ -7,7 +7,7 @@ on:
       - "catalog/**"
       - "tools/asset-intake/**"
       - "tools/blender/**"
-      - "tools/scene-spec/**"
+      - "tools/scene-spec/**"\n      - "tools/factory/**"
       - "tools/reference-research/**"
       - "tools/glb/**"
       - "package.json"
@@ -58,7 +58,7 @@ jobs:
       - name: Check asset indexer and scene draft generator syntax
         run: |
           node --check tools/asset-intake/index-assets.mjs
-          node --check tools/scene-spec/create-product-scene-draft.mjs
+          node --check tools/scene-spec/create-product-scene-draft.mjs\n          node --check tools/factory/run-product-factory.mjs\n          node --test tools/factory/test-product-factory.mjs
           node --check tools/reference-research/search-references.mjs
           node --check tools/glb/validate-glb.mjs
           node --test tools/reference-research/tests/test_reference_tools.mjs
