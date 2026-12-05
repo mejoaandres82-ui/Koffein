@@ -15,7 +15,7 @@ Separar investigación, especificación, autorización y ejecución. ChatGPT pre
 7. Handoff: `node tools/research/prepare-production-handoff.mjs --product-id <id>`.
 
 ## Prompts
-Usa en orden `prompts/00-orchestrator.md` a `prompts/06-human-approval.md`. Adjunta catálogo, manifiesto de referencias, imágenes realmente disponibles y reportes anteriores. Pide archivos JSON completos y guárdalos en `assets/product-intake/research/<product_id>/`.
+Usa en orden `research/prompts/00-orchestrator.md` a `research/prompts/06-human-approval.md`. Adjunta catálogo, manifiesto de referencias, imágenes realmente disponibles y reportes anteriores. Pide archivos JSON completos y guárdalos en `assets/product-intake/research/<product_id>/`.
 
 ## Comandos
 ```bash
@@ -40,5 +40,21 @@ El adaptador `tools/research/apply-approved-handoff.mjs` convierte el handoff co
 
 Dimensiones desconocidas permanecen `null`. Una imagen sin ancla métrica no define escala absoluta. Una referencia sin licencia clara no se considera autorizada para redistribución comercial. ChatGPT no puede aprobarse a sí mismo: la aprobación humana está en un archivo separado.
 
-## Límites actuales
-El sistema produce un expediente validable y un handoff JSON. No conecta automáticamente esta conversación, no realiza análisis visual si las imágenes no se entregan al modelo, no instala Blender en Actions y no afirma que renders/GLB existen si no se han generado. La conexión del handoff con los adaptadores Blender será una integración posterior.
+## Flujo manual con ChatGPT (sin API)
+1. En GitHub abre `research/prompts/00-orchestrator.md` y el prompt de la etapa que corresponda.
+2. Copia el prompt en esta conversación de ChatGPT y adjunta el contenido actual del expediente, el registro de referencias y fotografías disponibles.
+3. Pide que ChatGPT devuelva el archivo completo, con su ruta exacta y JSON válido. Para análisis visual, las imágenes deben estar realmente adjuntas o accesibles; un enlace no inspeccionado no cuenta como análisis.
+4. Copia la salida en el archivo correspondiente de `assets/product-intake/research/<product_id>/`, conservando los anteriores en el historial de Git.
+5. Sube los cambios a la rama de trabajo y deja que GitHub Actions ejecute las validaciones.
+
+Este modo usa ChatGPT como autor de reportes; GitHub Actions no puede invocar esta conversación por sí mismo. La automatización futura con API es opcional y requiere una integración y credenciales independientes.
+
+## Conexión con Blender
+El handoff de investigación ya tiene un adaptador para `espresso_beverage`: `tools/research/apply-approved-handoff.mjs`. Verifica las aprobaciones y hashes, traduce la geometría al contrato de la escena, y ejecuta `validate-final` sin renderizar. El render real y el GLB se generan únicamente con `--build` después de la autorización completa. Otros arquetipos requieren sus propios adaptadores Blender.
+
+El workflow `KOFFEIN | APPROVED 3D PRODUCTION` permite preparar la escena o ejecutar Blender y exportar GLB desde GitHub Actions. Para usar `workflow_dispatch` debe integrarse primero este PR en la rama por defecto; no se ha fusionado automáticamente.
+
+## Estado real del piloto `espresso_doble`
+El expediente inicial está en `draft`, con ocho incógnitas, cero resultados en el manifiesto Openverse/Wikimedia, dimensiones `null`, QA sin ejecutar y aprobación pendiente. Por eso el build final sigue bloqueado correctamente. No hay todavía fotografías reales aprobadas ni medidas suficientes para afirmar que un modelo 3D fiel a Koffein existe.
+
+El bloqueo no es un fallo del sistema: es la protección contra crear una taza, nivel de llenado o presentación ficticia.
