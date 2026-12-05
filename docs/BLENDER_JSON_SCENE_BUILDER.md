@@ -2,91 +2,129 @@
 
 ## Purpose
 
-`tools/blender/build_product_scene.py` reads one product scene JSON and builds a dedicated Blender scene. It creates named vessel/liquid meshes, PBR materials, a Koffein camera/light rig, an editorial hero render and a single composed three-zone lookbook image. Final mode can export a GLB.
+This is the first executable bridge from a product-specific JSON scene specification to a Blender scene. The generalized workflow is:
 
-The script supports ordinary CPython validation without Blender installed. Preview/final scene creation requires Blender.
+**Product research + per-view pattern analysis → shared Koffein scene system → product-specific JSON → Blender scene → same-model camera renders → one 3-zone lookbook → QA → GLB → Three.js.**
 
-## Current Espresso status
+No generative image service is called. The editorial hero and lookbook are rendered from the same scene and geometry.
 
-The current Espresso JSON deliberately has no approved product photographs, no vessel profile and no measured dimensions. Therefore:
+## Source files
 
-- `validate` checks the JSON contract only.
-- `preview` builds a visibly marked neutral proxy for camera, lighting and lookbook layout tests. It is NOT the real Koffein serving and must never be published as such.
-- `final` is blocked until approved reference photos, vessel dimensions/profile and liquid fill information are supplied.
+- Global standard: `catalog/3d-scenes/koffein_3d_scene_system_v1.json`
+- Shared scene schema: `catalog/3d-scenes/product-scene.schema.json`
+- Physical product archetypes: `catalog/3d-scenes/product-archetypes.v1.json`
+- Reusable JSON draft template: `catalog/3d-scenes/product-scene.template.json`
+- Catalogue-driven draft generator: `tools/scene-spec/create-product-scene-draft.mjs`
+- Espresso pilot: `catalog/3d-scenes/espresso_doble.scene.json`
+- Blender builder: `tools/blender/build_product_scene.py`
 
-## 1. Validate the scene JSON (no Blender required)
+## Current capability boundary
+
+The first builder adapter implements **`espresso_beverage` only**. It creates a rotational vessel from a measured radial profile, a static liquid volume constrained to the vessel interior, optional crema only when the approved references confirm it, a camera/light rig, an editorial hero render, technical inspection renders and a single three-zone composite.
+
+Other product archetypes are already registered in `product-archetypes.v1.json`, but their Blender adapters are not yet implemented. The final-mode validator refuses unsupported archetypes instead of silently reusing an Espresso cup mesh.
+
+## 1. Generate a draft JSON for another catalogue item
 
 From the repository root:
 
 ```powershell
-python tools/blender/build_product_scene.py --spec catalog/3d-scenes/espresso_doble.scene.json --mode validate
+node tools/scene-spec/create-product-scene-draft.mjs --product-id americano
 ```
 
-Expected result: `Koffein scene spec valid: espresso_doble`.
+Optional explicit archetype:
 
-## 2. Build a composition blockout
+```powershell
+node tools/scene-spec/create-product-scene-draft.mjs --product-id flat_white --archetype espresso_milk_beverage
+```
 
-After Blender is installed and the `blender` command is available in PowerShell:
+The generator copies verified catalogue facts and creates six empty per-view research slots. It does **not** invent geometry or claim the research is finished. ChatGPT must investigate and fill each view's pattern analysis, camera, lighting, source references and product-fidelity constraints before the spec is ready for final production.
+
+Use `--dry-run` to preview the proposed file path and archetype. Existing specs are never overwritten unless `--force` is supplied.
+
+## 2. Validate JSON and tests without Blender
+
+```powershell
+python tools/blender/build_product_scene.py --spec catalog/3d-scenes/espresso_doble.scene.json --mode validate
+python -m unittest discover -s tools/blender/tests -v
+```
+
+This step does not require Blender. GitHub Actions runs these checks automatically on relevant commits and pull requests.
+
+## 3. Create a clearly marked blockout
+
+After Blender is installed and its command is available in PowerShell:
 
 ```powershell
 blender -b --python tools/blender/build_product_scene.py -- --spec catalog/3d-scenes/espresso_doble.scene.json --mode preview --output-root . --render-lookbook
 ```
 
-Preview outputs:
+Preview output:
 
 - `assets/products/espresso_doble/model/espresso_doble__BLOCKOUT.blend`
 - `assets/products/espresso_doble/renders/espresso_doble__editorial-hero.png`
 - `assets/products/espresso_doble/renders/espresso_doble__three-zone-lookbook.png`
-- Intermediate camera panels under the same renders folder.
+- Front, side, top and macro QA views.
 - `assets/products/espresso_doble/qa/espresso_doble__build-report.json`
 
-The proxy vessel is neutral and explicitly marked `BLOCKOUT_ONLY`. It is used to validate camera framing, light placement and the three-zone composition. It is not a photorealistic product model.
+When real geometry is unavailable, the preview uses an orange wireframe envelope with arbitrary scale. It is labelled `BLOCKOUT_ONLY`, is not a cup, and must never be used as Koffein product artwork. It only checks camera, lighting and composition.
 
-For a no-render blockout, omit `--render-lookbook`.
+## 4. Complete Espresso geometry from approved references
 
-## 3. Supply real product geometry before final build
+The current catalogue reports Espresso and transcribes 2 oz, but the serving vessel, dimensions, dry dose, beverage yield, fill height and crema appearance are not all confirmed. Do not convert the reported 2 oz into model dimensions.
 
-Do not estimate the vessel from the menu name. First upload the actual drink photographs to `assets/product-intake/incoming/`, review them, then move/copy approved source references into the approved workflow.
+To enable final mode, first provide approved photographs and measured or scale-calibrated geometry in `espresso_doble.scene.json`:
 
-When measured or reconstructed from approved photographs, update the scene JSON:
+- `geometry.parts.vessel.profile_curve`: ordered wall cross-section points `[radius_mm, z_mm]`, including outer and inner wall and actual thickness.
+- `geometry.parts.vessel.dimensions_mm`: measured `height_mm` and `max_diameter_mm`.
+- `geometry.parts.espresso_liquid.interior_floor_z_mm`: confirmed interior floor height in millimetres.
+- `geometry.parts.espresso_liquid.fill_height_ratio`: confirmed fill height relative to the interior vessel height; do not infer from the menu's transcribed ounces.
+- `reference_contract.reference_images`: at least one existing image with `approval_status: "approved"` and a repository-relative file path.
+- `materials.vessel`: confirmed `material_type` (`ceramic` or `glass`), color and roughness; for glass, also confirm transmission and IOR.
 
-- `geometry.parts.vessel.profile_curve`: closed vessel wall cross-section in millimetres. Each point is `[radius_mm, z_mm]`. Walk around the wall section in order: outer bottom/foot, outer wall, rim, inner wall, inner floor, then close.
-- `geometry.parts.vessel.dimensions_mm`: measured dimensions as a JSON object (for example height and maximum diameter; do not invent these values).
-- `geometry.parts.espresso_liquid.fill_height_ratio` or `height_mm`: confirmed liquid fill. Use one measured/approved value; do not convert the transcribed 2 oz into an assumed fill height.
-- `reference_contract.reference_images`: include at least one object with the relative file path and `"approval_status": "approved"`, e.g. `{"path":"assets/product-intake/approved/espresso_doble__01-front.jpg","approval_status":"approved"}`.
-- `materials.vessel`: set the correct vessel material parameters only after the material is identified from photographs. Ceramic and glass must not share the same transmission settings.
-- `geometry.parts.crema.visibility`: set to `confirmed_visible_in_approved_photos` only if crema is actually visible in the approved serving references.
+Crema is a separate optional surface object. It is created only after approved photos confirm that the real serving visibly has crema and its surface representation has been reviewed.
 
-The profile polygon is revolved around Z. The liquid boundary is generated from the inner profile and the explicitly supplied fill level. The mesh remains a product-specific scene, not a recolored generic cup.
+## 5. Final build and GLB
 
-## 4. Final build and GLB
-
-Only after the final-mode checks pass:
+Only after final-mode validation passes:
 
 ```powershell
 blender -b --python tools/blender/build_product_scene.py -- --spec catalog/3d-scenes/espresso_doble.scene.json --mode final --output-root . --render-lookbook
 ```
 
-This writes the editable `.blend`, both image deliverables, the QA report and `assets/products/espresso_doble/exports/espresso_doble.glb`.
+Final outputs:
 
-The GLB exporter is Blender's glTF 2.0 exporter. If it is not available, enable Blender's bundled glTF 2.0 I/O extension and rerun.
+- Editable Blender source: `assets/products/espresso_doble/model/espresso_doble.blend`
+- Hero render: one standalone 4:5 image.
+- Lookbook: one landscape 3:2 image with exactly three zones.
+- Inspection renders and QA report.
+- GLB: `assets/products/espresso_doble/exports/espresso_doble.glb`
 
-## Lookbook composition
+The lookbook is assembled from three camera renders of the same model: three-quarter hero, overhead and surface/macro detail. It is not a collage of separately generated AI images.
 
-The output is exactly one landscape image (2400×1600) with three zones:
+## 6. Physical and rendering standard
 
-- Left, full height: three-quarter hero view.
-- Top-right: overhead view.
-- Bottom-right: macro surface/detail view.
+- Use metric units and measured scale wherever possible.
+- Build vessel geometry from a real radial profile when the shape is rotationally symmetric.
+- Keep vessel, contents, crema/foam and accessories as separate named objects.
+- Use physically based materials; do not apply glass transmission to ceramic or make the drink transparent because the vessel is transparent.
+- Static drink surfaces use a contained mesh; use fluid simulation only for a separate process animation that genuinely requires it.
+- Cycles is the final path-traced renderer. Blender's render uses geometry, materials, lighting and cameras to create 2D outputs.
+- Preserve one exposure/color-management setup across the product's views.
 
-The standalone editorial hero is rendered separately at 4:5. The lookbook's left zone has its own render dimensions, so the standalone image is not stretched to fit the grid. The image is composed from the same Blender scene; no image-generation API or Pillow dependency is required.
+## 7. QA and publication
 
-## Safety and approval
+A successful builder run means the scene was generated, not that it is approved. The QA report keeps `final_approval: false`. A reviewer must compare the model and every view to the approved product references, review the GLB in the browser, and approve before publication.
 
-A successful script exit means the scene was built, not that the model is approved. Review vessel shape, wall thickness, fill level, liquid surface, material behavior and mobile GLB performance against the real photographs. The QA report always sets `final_approval: false`; a human must approve the asset before publishing.
+The lookbook must contain exactly three distinct views of the same approved asset. If a view is unsupported or unknown, leave it out or keep it explicitly pending; never substitute an invented ingredient or process.
 
-## Implementation limits
+## Technical references used
 
-- The builder currently supports rotationally symmetric vessel cross-sections described by a radial profile. Irregular handles, asymmetric ceramics, complex saucers or custom equipment may require additional meshes/geometry nodes.
-- The current Espresso scene contains a generic preview proxy only; no real Koffein cup/glass has been modeled yet.
-- Blender itself is not installed or executed by this documentation commit. CI validates Python syntax and JSON contract without pretending to validate a Blender render.
+- Blender: https://github.com/blender/blender
+- Blender render/camera and glTF export docs: https://docs.blender.org/manual/en/latest/
+- Three.js product viewer patterns: https://github.com/ahmettasdemirusa/threejs-product-skills
+- Three.js GLTFLoader: https://threejs.org/docs/pages/GLTFLoader.html
+- glTF Transform: https://github.com/donmccurdy/glTF-Transform
+- Khronos glTF 2.0 PBR: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
+
+The sources establish tool and material behavior; approved Koffein photographs and facts remain the authority for each actual product.
