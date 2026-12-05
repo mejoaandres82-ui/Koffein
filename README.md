@@ -1,72 +1,51 @@
 # KOFFEIN — Casa Tostadora
 
-**Cinematic Interactive Menu · Project documentation and prototypes**
+**Cinematic Interactive Menu · V12 implementation foundation**
 
-Koffein is a specialty coffee roastery and café in Centro, Santiago de Querétaro, Mexico. This repository consolidates the product direction, customer experience, menu transcription, design system, prototypes, research, technical architecture and implementation plan developed for its digital menu.
+Koffein is a specialty coffee roastery and café in Centro, Santiago de Querétaro, Mexico. This repository contains the digital menu implementation, its source catalogue, design system, research and historic prototypes.
 
-## Project direction
+## Run the menu locally
 
-Create a premium, editorial, cinematic and interactive experience inspired by the reference menu supplied by the project owner:
+Requirements: Node.js 18 or newer.
 
-- Espresso-black surfaces, warm ivory type, copper and coffee-gold accents.
-- Large, photographic product presentation rather than dense menu tables.
-- Simple category navigation, fast product discovery, clear prices and accessible ordering.
-- Cultural and technical education as an optional layer — customers can learn, but never need to complete an educational flow to order.
-- Photography-led 2.5D interactions for the full catalogue, with real Three.js objects for a small number of hero products.
+\`\`\`bash
+npm install
+npm run dev
+\`\`\`
 
-## Current implementation status
+Open http://127.0.0.1:4173 in your browser. The project has no runtime dependencies; \`npm install\` is optional. Run the catalogue checks with:
 
-This repository was empty when connected on 2026-12-05. The first commit establishes its documentation and prototype archive.
+\`\`\`bash
+npm test
+\`\`\`
 
-**Important:** the V12 implementation plan is a plan, not evidence that Figma, WooCommerce, production hosting or checkout have already been integrated. The latest prototype source currently available in the project archive is V10. The later V11 segmented-menu specification and V12 plan are documented, but the V11 HTML/catalog artifact was not present in the available file library when this repository was initialized.
+## V12 experience
+
+- Four primary sections: **Bebidas**, **Alimentos**, **Café en grano**, **Extras**.
+- Secondary filters, search, product details, optional learning context, and a locally saved selection.
+- 62 catalogue entries: 37 beverages, 14 foods, 6 coffee records and 5 extras.
+- Dark espresso / ivory / copper visual system, official Koffein logo, generated concept photography and lightweight 2.5D card motion.
+- Responsive layout and reduced-motion fallback.
+
+## Data integrity and ordering
+
+- Transcribed prices are provisional, not live WooCommerce prices.
+- The two conflicting bagel and dessert price lists are kept visible as conflicts; no value is silently selected.
+- Unreadable names, ingredients and bulk-coffee prices stay marked for confirmation.
+- Three coffee-origin cards link to their product pages on the official store.
+- The current “Mi selección” feature is local only and copies a consultation request for the café bar. It does **not** create an order.
+- WooCommerce Store API, product/variation IDs, stock, cart nonce/token, checkout and payment must be configured and tested separately before accepting digital orders.
+- Concept images require Koffein approval before publication.
+- Real GLB/GLTF models and Figma source file are not included in this first frontend cut.
+
+## Source provenance
+
+The V12 plan references \`koffein_segmented_premium_menu_v11.html\` and \`koffein_menu_catalog_v11.json\`, but those exact files were not accessible in the working file set during implementation. The prior V10 prototype remains archived. This V12 app is newly implemented from the available V11/V12 architecture, the owner-provided menu transcription and available design references; it is not presented as a verbatim V11 import.
 
 ## Repository map
 
-- `docs/` — project brief, visual system, menu architecture, menu transcription, coffee-lab content rules, WooCommerce integration plan, roadmap and repository/license notes.
-- `catalog/` — source menu transcription and structured educational product model.
-- `archive/prototypes/` — chronological HTML prototypes V7–V10.
-- `archive/research/` — research-source register and prior motion/design manifests.
-- `archive/design-system/` — prior visual rulesets and foundational content models.
-- `assets/reference/` — supplied visual references and generated photographic studies, when approved for inclusion.
-
-## Recommended reading order
-
-1. [Project overview](docs/PROJECT_OVERVIEW.md)
-2. [Visual design system](docs/BRAND_AND_DESIGN_SYSTEM.md)
-3. [Menu information architecture](docs/MENU_INFORMATION_ARCHITECTURE.md)
-4. [Transcribed menu and data caveats](docs/MENU_TRANSCRIPTION.md)
-5. [Consumer Coffee Laboratory](docs/CONSUMER_COFFEE_LAB.md)
-6. [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md)
-7. [WooCommerce integration](docs/WOOCOMMERCE_INTEGRATION.md)
-8. [V12 implementation roadmap](docs/IMPLEMENTATION_ROADMAP_V12.md)
-9. [GitHub references and licensing](docs/REPOSITORIES_AND_LICENSES.md)
-
-## Safety and data integrity
-
-- Menu prices and names transcribed from images are not automatically current store prices.
-- WooCommerce must be the source of truth for live price, product variants, stock and checkout.
-- Unclear products, ingredient lists, recipe parameters and conflicting prices remain marked for confirmation.
-- Generated product photographs are concept imagery until Koffein approves that they faithfully represent the served product.
-- Never generate or alter the official Koffein logo inside an AI-generated photograph; layer the official logo as a separate brand asset.
-- Never expose WooCommerce REST API secrets in browser JavaScript.
-- Do not claim an order succeeded until WooCommerce confirms it.
-
-## Development principle
-
-Keep the current lightweight HTML/CSS/JavaScript foundation unless a specific feature justifies a framework migration. Use GSAP/ScrollTrigger and Lenis for motion/scroll, Three.js for selected real 3D scenes, and progressive enhancement so the menu works if WebGL or a CDN is unavailable.
-
-See the implementation roadmap before changing application structure.
-
-## Additional project documentation
-
-- [Growth and conversion strategy](docs/GROWTH_AND_CONVERSION_STRATEGY.md)
-- [Editorial and research policy](docs/EDITORIAL_AND_RESEARCH_POLICY.md)
-- [Data validation register](docs/DATA_VALIDATION_REGISTER.md)
-- [Figma design file specification](docs/FIGMA_DESIGN_FILE_SPEC.md)
-- [Development setup](docs/DEVELOPMENT_SETUP.md)
-- [Current repository status](docs/PROJECT_STATUS.md)
-- [Archive index](docs/ARCHIVE_INDEX.md)
-
-## Historical prototypes
-
-The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in chronological order. They are historical references and should not be treated as production releases. The V12 roadmap describes the intended next implementation.
+- \`index.html\`, \`src/\`, \`server.mjs\` — runnable menu frontend.
+- \`tests/\` — catalogue integrity smoke test.
+- \`docs/\` — product, design, validation and integration specifications.
+- \`catalog/\` — structured menu and educational content source.
+- \`archive/\` — historic prototypes and research references.
