@@ -411,7 +411,9 @@
     "spec_directory": "catalog/3d-scenes/",
     "builder": "tools/blender/build_product_scene.py",
     "qa_report": "assets/products/<product_id>/qa/<product_id>__build-report.json",
-    "github_mode": "Every approved research/system/spec update is committed to the working branch; do not push generated binaries or source images without owner intent and appropriate asset review."
+    "github_mode": "Every approved research/system/spec update is committed to the working branch; do not push generated binaries or source images without owner intent and appropriate asset review.",
+    "product_spec_template": "catalog/3d-scenes/product-scene.template.json",
+    "product_spec_draft_generator": "tools/scene-spec/create-product-scene-draft.mjs"
   },
   "research_references": [
     {
@@ -460,5 +462,22 @@
     "No derivar medidas, recetas ni recipientes a partir del nombre del producto.",
     "No usar NeRF/Gaussian Splatting como sustituto de un GLB limpio cuando se necesite rotación y geometría por piezas.",
     "No instalar todos los repositorios externos; reutilizar solo patrones o herramientas que cubran una función definida."
-  ]
+  ],
+  "product_archetypes_reference": "catalog/3d-scenes/product-archetypes.v1.json",
+  "builder_capability_status": {
+    "implemented": [
+      "espresso_beverage"
+    ],
+    "planned": [
+      "espresso_milk_beverage",
+      "cold_beverage",
+      "carbonated_beverage",
+      "tea_or_infusion",
+      "cacao_or_chocolate_beverage",
+      "plated_food",
+      "bowl_or_plated_bowl",
+      "retail_coffee_package"
+    ],
+    "policy": "Do not route a product to the Espresso geometry adapter merely because it is also a drink. Implement and validate a dedicated adapter for each archetype before final mode is enabled."
+  }
 }
