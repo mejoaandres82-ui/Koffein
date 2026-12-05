@@ -1,0 +1,750 @@
+{
+  "system": {
+    "id": "KOFFEIN_LIVING_COFFEE_SYSTEM",
+    "version": "5.0.0",
+    "name": "Koffein · Casa Tostadora",
+    "purpose": "Un sistema dinámico que conecta filosofía, producción, ciencia, hospitalidad, experiencia digital y crecimiento comercial.",
+    "north_star": "El café es una materia viva: su historia comienza en el territorio, continúa en la transformación y vuelve a comenzar en la experiencia de quien lo comparte.",
+    "tagline": "La casa tostadora como sistema vivo: cada dato sostiene una experiencia y cada experiencia retroalimenta la casa."
+  },
+  "philosophy": [
+    {
+      "id": "territorio",
+      "principle": "Cada café tiene lugar, gente y contexto.",
+      "foundation": "Geografía, agronomía y trazabilidad de lote.",
+      "experience": "Ficha de origen, productor/procedencia, variedad, cosecha y proceso cuando estén confirmados.",
+      "business_effect": "Diferenciar producto y fundamentar la compra."
+    },
+    {
+      "id": "transformacion",
+      "principle": "El fruto cambia por procesos medibles.",
+      "foundation": "Beneficio poscosecha, fermentación, secado, almacenamiento y tueste.",
+      "experience": "Comparador natural/lavado, explicación del tueste y memoria de lote.",
+      "business_effect": "Elevar percepción de valor y ayudar a elegir."
+    },
+    {
+      "id": "conocimiento",
+      "principle": "El sabor puede describirse, probarse y discutirse.",
+      "foundation": "Análisis sensorial, extracción, agua y control estadístico de proceso.",
+      "experience": "Coffee Journal, fichas educativas, laboratorio interactivo y formación.",
+      "business_effect": "Confianza, aprendizaje y recurrencia."
+    },
+    {
+      "id": "energia",
+      "principle": "La tecnología debe comunicarse con transparencia.",
+      "foundation": "Medición de energía solar, autoconsumo, electricidad de red y consumo por lote.",
+      "experience": "Trazabilidad energética si los medidores y límites están documentados.",
+      "business_effect": "Diferenciación verificable sin greenwashing."
+    },
+    {
+      "id": "comunidad",
+      "principle": "Una casa tostadora también es un espacio de encuentro.",
+      "foundation": "Hospitalidad, sociología de los terceros lugares, lectura y conversación.",
+      "experience": "Agenda cultural y comunidad opt-in, sujeta a programación real.",
+      "business_effect": "Visitas, permanencia y relación a largo plazo."
+    }
+  ],
+  "dynamic_loop": [
+    "productor_y_lote_verde",
+    "recepcion_y_caracterizacion",
+    "perfil_de_tueste",
+    "registro_de_lote",
+    "control_fisico_y_sensorial",
+    "receta_de_barra",
+    "experiencia_del_cliente",
+    "venta_y_feedback",
+    "planificacion_de_demanda"
+  ],
+  "visitor_experience": {
+    "journey": [
+      "Casa",
+      "Carta",
+      "Origen",
+      "Laboratorio",
+      "Coffee Discovery",
+      "Comunidad",
+      "Proyectos"
+    ],
+    "content_rules": [
+      "Cada producto debe responder qué es, de dónde viene si se sabe, cómo se prepara si se valida y cuánto cuesta.",
+      "Cada microhistoria debe enseñar una sola idea concreta.",
+      "La información técnica aparece en capas: resumen simple y detalle opcional.",
+      "La compra, llamada, visita y solicitud comercial deben tener llamadas a la acción diferenciadas.",
+      "No bloquear consulta de precio o disponibilidad detrás de narrativa larga."
+    ],
+    "conversion_paths": [
+      "barra_en_sitio",
+      "llevar_cafe_a_casa",
+      "visita_al_local",
+      "comunidad_y_eventos",
+      "proyecto_comercial"
+    ]
+  },
+  "roast_engineering": {
+    "purpose": "Registrar, comparar y mejorar lotes de tueste de manera reproducible; no eliminar la contribución del operador.",
+    "integration_options": [
+      {
+        "tool": "Cropster Roasting Intelligence",
+        "use": "Registro, visualización de curvas, eventos, referencias y, en máquinas compatibles, lecturas/control de variables.",
+        "condition": "Verificar modelo exacto, año, controlador, conectividad y lista de integración por fabricante."
+      },
+      {
+        "tool": "Artisan Scope",
+        "use": "Registro y análisis de perfiles con data logger, termopares o interfaces compatibles; open source.",
+        "condition": "Verificar sensores, driver, canales y configuración eléctrica/seguridad para la máquina exacta."
+      }
+    ],
+    "required_equipment_audit": [
+      "fabricante y modelo de tostador",
+      "número de serie y año",
+      "tipo de controlador/PLC",
+      "sensores instalados y calibración",
+      "salidas de datos/puertos/protocolos",
+      "lecturas de temperatura",
+      "posibilidad de leer flujo de aire/potencia",
+      "seguridad y política del fabricante"
+    ],
+    "record_fields": [
+      "roast_id",
+      "green_lot_id",
+      "profile_id",
+      "machine_id",
+      "operator_id",
+      "date_time",
+      "batch_charge_kg",
+      "batch_drop_kg",
+      "bean_temperature_curve",
+      "environment_or_exhaust_curve",
+      "rate_of_rise",
+      "charge_event",
+      "turning_point",
+      "dry_end",
+      "first_crack",
+      "drop_event",
+      "airflow_or_fan_setting_if_available",
+      "heater_or_power_setting_if_available",
+      "drum_speed_if_available",
+      "cooling_duration",
+      "roast_loss_percent",
+      "Agtron_whole_bean",
+      "Agtron_ground",
+      "post_roast_density_if_method_defined",
+      "notes"
+    ],
+    "profile_archetypes": [
+      {
+        "id": "house_espresso",
+        "name": "House Espresso",
+        "status": "propuesto, no perfil actual confirmado",
+        "validation": "Curvas de prueba, cata, consistencia en espresso y validación del responsable de tueste."
+      },
+      {
+        "id": "origin_filter",
+        "name": "Filtro de origen",
+        "status": "propuesto, no perfil actual confirmado",
+        "validation": "Ensayos con cafés y métodos filtrados seleccionados."
+      },
+      {
+        "id": "cold_brew_base",
+        "name": "Base Cold Brew",
+        "status": "propuesto, no perfil actual confirmado",
+        "validation": "Validar tueste junto con molienda, relación, tiempo, temperatura, rendimiento, vida útil y seguridad alimentaria."
+      },
+      {
+        "id": "decaf",
+        "name": "Descafeinado",
+        "status": "condicional; publicar solo si Koffein lo maneja",
+        "validation": "Confirmar oferta, proveedor, método de descafeinización y comportamiento de tueste."
+      }
+    ],
+    "control_policy": [
+      "Establecer baseline de lote y máquina antes de fijar tolerancias.",
+      "Usar curvas de referencia por producto/receta, con tolerancias derivadas de datos y catación.",
+      "Agtron debe medir muestras preparadas de manera consistente; no sustituye evaluación sensorial.",
+      "Registrar humedad y densidad del café verde como caracterización de lote; definir método y equipo.",
+      "Registrar densidad del café tostado solo si existe método repetible y uso de control definido.",
+      "No imponer límites universales de densidad o Agtron sin ensayos propios."
+    ]
+  },
+  "quality_lab": {
+    "framework": "SCA Coffee Value Assessment (CVA)",
+    "standards": [
+      "SCA-102 Sample Preparation and Tasting Mechanics",
+      "SCA-103 Descriptive Assessment",
+      "SCA-104 Affective Assessment",
+      "SCA-105 Extrinsic Assessment"
+    ],
+    "internal_cadence": "Cata interna ciega semanal como propuesta, sujeta a capacidad, personal y aprobación.",
+    "green_lot_checks": [
+      "identidad y trazabilidad",
+      "variedad/cosecha si se conoce",
+      "humedad",
+      "densidad bulk con método registrado",
+      "actividad de agua cuando el plan de almacenamiento lo justifique",
+      "tamaño/defectos según el programa de compra"
+    ],
+    "roast_checks": [
+      "curva y eventos",
+      "pérdida de masa",
+      "Agtron de grano entero y molido, con método controlado",
+      "densidad post-tueste solo con metodología validada",
+      "catación y decisión de liberación"
+    ],
+    "release_gate": [
+      "lote identificado",
+      "registro completo o faltantes explícitos",
+      "evaluación sensorial registrada",
+      "perfil aprobado por responsable",
+      "etiqueta y disponibilidad sincronizadas"
+    ]
+  },
+  "water_and_extraction": {
+    "water_variables": [
+      "TDS",
+      "pH",
+      "alcalinidad",
+      "dureza cálcica",
+      "cloro residual",
+      "temperatura",
+      "olor/color",
+      "punto de muestreo",
+      "fecha/hora"
+    ],
+    "policy": "Analizar agua real del sitio. Definir tratamiento y remineralización con base en mediciones, equipo, mantenimiento y pruebas en taza. No establecer receta universal a partir de valores históricos.",
+    "recipe_fields": [
+      "recipe_id",
+      "beverage_id",
+      "coffee_lot_id",
+      "grinder_id",
+      "machine_id",
+      "dose_g",
+      "beverage_yield_g",
+      "brew_ratio",
+      "grind_setting",
+      "water_temperature_c",
+      "pressure_bar_if_applicable",
+      "time_s",
+      "water_profile_id",
+      "TDS_percent_if_measured",
+      "extraction_yield_percent_if_measured",
+      "sensory_result",
+      "operator",
+      "revision"
+    ],
+    "rule": "La carta en onzas no se convierte automáticamente a gramos. La receta paramétrica requiere medición y aprobación de barra."
+  },
+  "barista_academy": {
+    "status": "modelo interno propuesto; no certificación oficial externa",
+    "levels": [
+      {
+        "level": "foundation",
+        "skills": [
+          "origen y procesos",
+          "higiene/seguridad",
+          "limpieza y mantenimiento",
+          "hospitalidad",
+          "lenguaje de carta"
+        ]
+      },
+      {
+        "level": "calibration",
+        "skills": [
+          "molienda y dosis",
+          "yield y tiempo",
+          "temperatura y presión cuando aplica",
+          "ajuste por lote",
+          "evaluación sensorial y registro"
+        ]
+      },
+      {
+        "level": "service",
+        "skills": [
+          "mise en place",
+          "flujo de barra",
+          "consistencia en picos",
+          "comunicación con clientes",
+          "manejo de incidencias"
+        ]
+      },
+      {
+        "level": "trainer",
+        "skills": [
+          "demostración",
+          "observación",
+          "evaluación práctica",
+          "feedback y recertificación interna"
+        ]
+      }
+    ],
+    "assessment_metrics": [
+      "tasa de aprobación práctica",
+      "consistencia de receta",
+      "errores/reprocesos",
+      "tiempo de preparación sin sacrificar calidad",
+      "evaluación de hospitalidad",
+      "incidencias de higiene/equipo"
+    ],
+    "claim_guardrail": "No prometer reducción de curva de aprendizaje ni eliminación de variabilidad humana sin medición comparativa."
+  },
+  "energy_traceability": {
+    "measurements": [
+      "kWh fotovoltaicos generados",
+      "kWh fotovoltaicos autoconsumidos por el tostador",
+      "kWh importados de red atribuibles al tostador",
+      "kWh exportados si aplica",
+      "kWh totales del tostador",
+      "kg de café tostado",
+      "periodo de medición",
+      "medidor y límite de sistema"
+    ],
+    "derived_metrics": {
+      "solar_share": "kWh FV consumidos por tostador / kWh totales del tostador × 100",
+      "energy_intensity": "kWh totales del tostador / kg de café tostado"
+    },
+    "claim_guardrail": "No afirmar cero emisiones o carbono neutralidad solo por usar energía solar. Para huella de carbono se requiere límite, fuentes, factores de emisión, tratamiento de energía exportada/importada, alcance y periodo."
+  },
+  "packaging_and_ip": {
+    "bag_fields": [
+      "marca y denominación",
+      "peso neto",
+      "café/lote",
+      "origen confirmado",
+      "productor/finca si autorizado",
+      "variedad si confirmada",
+      "proceso",
+      "fecha/lote de tueste",
+      "notas sensoriales validadas",
+      "guía de preparación verificada",
+      "QR a ficha digital",
+      "datos obligatorios de etiquetado revisados"
+    ],
+    "qr_destination": "Página del lote que comparte la misma fuente de datos que el sistema interno.",
+    "ip_actions": [
+      "revisión de titularidad y registro de marca ante IMPI",
+      "revisión de nombres de blends y productos",
+      "licencias de fotografía y diseño",
+      "asesoría jurídica antes de expansión internacional"
+    ]
+  },
+  "growth_engine": {
+    "baseline_user_supplied": {
+      "google_rating": 4.7,
+      "google_reviews": 435,
+      "google_spend_band_mxn": "100–200",
+      "peak_hypotheses": [
+        "viernes noche",
+        "sábado tarde-noche",
+        "domingo tarde"
+      ],
+      "valley_hypotheses": [
+        "lunes-mañana",
+        "martes-mañana",
+        "martes-noche"
+      ]
+    },
+    "guardrail": "Las horas populares son una señal de afluencia aproximada, no transacciones, ocupación ni ventas. Reemplazar hipótesis con datos de POS y conteos.",
+    "experiments": [
+      "Ritual de mañana",
+      "Martes de origen",
+      "Click & collect piloto",
+      "El origen en casa",
+      "Proyectos B2B",
+      "Coffee Journal / comunidad"
+    ],
+    "metrics": [
+      "ventas atribuibles",
+      "ticket real por franja",
+      "unidades por ticket",
+      "margen de contribución",
+      "tiempo de espera",
+      "conversión de fichas de producto",
+      "recompra 30/60/90 días",
+      "leads B2B calificados",
+      "coste por adquisición"
+    ]
+  },
+  "data_governance": {
+    "product_status": [
+      "confirmed",
+      "needs_validation",
+      "proposal",
+      "unavailable",
+      "out_of_stock"
+    ],
+    "every_metric_requires": [
+      "source",
+      "unit",
+      "measurement_period",
+      "owner",
+      "last_updated",
+      "status"
+    ],
+    "privacy": [
+      "consentimiento claro y separado para newsletter y proyectos",
+      "propósito y retención de datos",
+      "mecanismo de baja",
+      "acceso restringido a CRM",
+      "no reutilizar leads entre Koffein y el proveedor del sistema sin autorización"
+    ],
+    "marketing_claims": [
+      "no claims ambientales absolutos sin evidencia",
+      "no notas de cata inventadas",
+      "no existencia o entrega no confirmadas",
+      "no eventos, mayoreo o cursos como servicios activos sin aprobación"
+    ]
+  },
+  "integration_architecture": {
+    "principle": "Una fuente de verdad por lote, receta, producto y cliente. La web pública consume vistas aprobadas; la operación interna conserva detalle y permisos.",
+    "pipeline": [
+      "Tostador + sensores / controlador",
+      "Cropster o Artisan cuando exista compatibilidad; en otro caso registro manual validado",
+      "Exportación/API/CSV o captura controlada de batch_id y curvas",
+      "Base de datos central: green_lot, roast_batch, quality_sample, water_sample, recipe, energy_record",
+      "Reglas de liberación y permisos por rol",
+      "Página del lote / QR / carta / e-commerce",
+      "POS y e-commerce devuelven ventas, recompra y feedback",
+      "Growth Studio analiza demanda y propone nuevos ensayos"
+    ],
+    "interfaces": [
+      {
+        "system": "WooCommerce",
+        "purpose": "precios, presentaciones, stock, pedido y compra confirmada de café empacado",
+        "mode": "API/plugin; reconciliación de inventario"
+      },
+      {
+        "system": "POS",
+        "purpose": "ventas por producto, hora, ticket, canal y tienda",
+        "mode": "exportación programada/API según proveedor"
+      },
+      {
+        "system": "GA4 o analítica equivalente",
+        "purpose": "eventos de visita, producto, origen y CTA",
+        "mode": "dataLayer/eventos con consentimiento donde aplique"
+      },
+      {
+        "system": "CRM",
+        "purpose": "leads de proyectos y suscripciones autorizadas",
+        "mode": "formulario + consentimiento + fuente/UTM"
+      },
+      {
+        "system": "Cropster / Artisan",
+        "purpose": "curvas, eventos y parámetros de tueste",
+        "mode": "integración condicionada al hardware; importación manual alternativa"
+      },
+      {
+        "system": "Medidores FV y tostador",
+        "purpose": "energía generada, autoconsumida e importada",
+        "mode": "lectura de medidores o captura de facturas/lecturas"
+      },
+      {
+        "system": "Laboratorio / instrumentos",
+        "purpose": "Agtron, humedad, densidad, agua y datos de catación",
+        "mode": "registro manual validado o exportación del instrumento"
+      }
+    ],
+    "roles": [
+      {
+        "role": "Roaster",
+        "access": "green lots, profiles, roast batches, machine setup, roast notes"
+      },
+      {
+        "role": "Quality lead",
+        "access": "sample intake, physical checks, CVA, water and release decisions"
+      },
+      {
+        "role": "Barista trainer",
+        "access": "approved recipes, calibration results, competency records"
+      },
+      {
+        "role": "Store manager",
+        "access": "menu availability, POS, hours, staff schedule and service operations"
+      },
+      {
+        "role": "Marketing/editorial",
+        "access": "approved product stories, campaigns, community consent and analytics"
+      },
+      {
+        "role": "Owner/admin",
+        "access": "commercial settings, integrations, permissions, audit and all operational dashboards"
+      }
+    ],
+    "failure_modes": [
+      "If roast software is unavailable, keep batch traceability with a controlled manual log; never lose batch_id.",
+      "If POS is unavailable, mark sales metrics incomplete and do not estimate conversions as actual sales.",
+      "If WooCommerce stock sync fails, hide or label availability as unconfirmed rather than claiming in-stock.",
+      "If energy meters are unavailable, show “sin medición” and do not infer solar share.",
+      "If sensory notes are missing, show origin/process facts only; suppress tasting descriptors."
+    ]
+  },
+  "data_model": {
+    "entities": [
+      {
+        "entity": "green_lot",
+        "purpose": "identidad y caracterización del café verde",
+        "key_fields": [
+          "green_lot_id",
+          "supplier",
+          "producer_if_known",
+          "farm_if_known",
+          "origin_region",
+          "country",
+          "variety_if_known",
+          "harvest_if_known",
+          "process",
+          "arrival_date",
+          "green_weight_kg",
+          "moisture_pct",
+          "water_activity_if_measured",
+          "bulk_density_with_method",
+          "screen_size_if_measured",
+          "defect_record",
+          "documents",
+          "validation_status"
+        ]
+      },
+      {
+        "entity": "roast_batch",
+        "purpose": "historial de transformación de un lote",
+        "key_fields": [
+          "roast_id",
+          "green_lot_id",
+          "profile_id",
+          "machine_id",
+          "operator_id",
+          "roast_datetime",
+          "charge_weight_kg",
+          "drop_weight_kg",
+          "temperature_curves",
+          "ROR_curve",
+          "airflow_power_settings_if_available",
+          "roast_events",
+          "cooling_time",
+          "roast_loss_pct",
+          "Agtron_whole",
+          "Agtron_ground",
+          "batch_notes",
+          "status"
+        ]
+      },
+      {
+        "entity": "quality_sample",
+        "purpose": "evaluación física y sensorial",
+        "key_fields": [
+          "sample_id",
+          "green_lot_id",
+          "roast_id",
+          "sample_roast_protocol",
+          "SCA_CVA_version",
+          "SCA102_mechanics",
+          "SCA103_descriptive",
+          "SCA104_affective",
+          "SCA105_extrinsic",
+          "evaluators",
+          "blind_code",
+          "decision",
+          "release_status"
+        ]
+      },
+      {
+        "entity": "water_sample",
+        "purpose": "perfil del agua por punto de uso y fecha",
+        "key_fields": [
+          "water_sample_id",
+          "location",
+          "sampling_point",
+          "sample_datetime",
+          "TDS",
+          "pH",
+          "alkalinity",
+          "calcium_hardness",
+          "chlorine",
+          "temperature",
+          "odor_color",
+          "instrument",
+          "calibration_date",
+          "result_status"
+        ]
+      },
+      {
+        "entity": "bar_recipe",
+        "purpose": "receta paramétrica aprobada",
+        "key_fields": [
+          "recipe_id",
+          "menu_item_id",
+          "coffee_lot_or_profile",
+          "machine_id",
+          "grinder_id",
+          "dose_g",
+          "yield_g",
+          "ratio",
+          "grind_setting",
+          "temperature_c",
+          "pressure_if_applicable",
+          "time_s",
+          "water_profile_id",
+          "TDS_if_measured",
+          "extraction_yield_if_measured",
+          "sensory_approval",
+          "version",
+          "valid_from",
+          "trainer_approval"
+        ]
+      },
+      {
+        "entity": "energy_record",
+        "purpose": "balance de energía por periodo y zona medida",
+        "key_fields": [
+          "energy_record_id",
+          "period_start",
+          "period_end",
+          "solar_generated_kWh",
+          "solar_self_consumed_by_roaster_kWh",
+          "grid_imported_by_roaster_kWh",
+          "roaster_total_kWh",
+          "roasted_coffee_kg",
+          "meter_ids",
+          "measurement_boundary",
+          "record_owner"
+        ]
+      },
+      {
+        "entity": "pack_lot",
+        "purpose": "etiqueta y QR asociados a datos reales",
+        "key_fields": [
+          "pack_lot_id",
+          "roast_id",
+          "green_lot_id",
+          "net_weight",
+          "roast_date",
+          "label_version",
+          "approved_story",
+          "approved_cupping_notes",
+          "qr_url",
+          "price",
+          "stock_status"
+        ]
+      },
+      {
+        "entity": "staff_competency",
+        "purpose": "formación y evaluación práctica",
+        "key_fields": [
+          "staff_id",
+          "module_id",
+          "trainer_id",
+          "assessment_date",
+          "rubric_version",
+          "observed_skills",
+          "result",
+          "remediation",
+          "next_review"
+        ]
+      },
+      {
+        "entity": "commercial_lead",
+        "purpose": "solicitud comercial autorizada",
+        "key_fields": [
+          "lead_id",
+          "business_name",
+          "business_type",
+          "city",
+          "need",
+          "contact_channel",
+          "consent_timestamp",
+          "source_utm",
+          "stage",
+          "owner",
+          "next_action",
+          "outcome"
+        ]
+      }
+    ],
+    "state_machines": [
+      {
+        "entity": "green_lot",
+        "states": [
+          "received",
+          "sampled",
+          "approved",
+          "hold",
+          "rejected",
+          "assigned_to_roast"
+        ]
+      },
+      {
+        "entity": "roast_batch",
+        "states": [
+          "planned",
+          "roasted",
+          "resting",
+          "quality_pending",
+          "released",
+          "rework",
+          "rejected",
+          "packed"
+        ]
+      },
+      {
+        "entity": "menu_product",
+        "states": [
+          "draft",
+          "needs_validation",
+          "approved",
+          "available",
+          "sold_out",
+          "archived"
+        ]
+      },
+      {
+        "entity": "commercial_lead",
+        "states": [
+          "new",
+          "consent_verified",
+          "qualified",
+          "contacted",
+          "meeting",
+          "sample_or_proposal",
+          "won",
+          "lost",
+          "closed"
+        ]
+      }
+    ],
+    "invariants": [
+      "No publish without validation status approved for price, stock, ingredients and claims.",
+      "Every roast batch references a green lot and machine.",
+      "Every packaged bag has traceable batch/lot or explicit exemption.",
+      "Only released lots may appear as current retail/espresso offering.",
+      "All energy metrics require meter source and period.",
+      "All contacts require explicit consent and a documented purpose."
+    ]
+  },
+  "dynamic_experience": {
+    "personalization_inputs": [
+      "preparation_method",
+      "process_interest",
+      "caffeine_preference_if_available",
+      "coffee_format",
+      "product_availability",
+      "approved_sensory_profile"
+    ],
+    "recommendation_rules": [
+      "Never recommend a coffee for a method without a confirmed compatibility or explain that it is a suggested experiment.",
+      "Never infer tasting notes from origin or natural/washed process alone.",
+      "Use stock and price from WooCommerce when connected; otherwise label as last updated or confirm on site.",
+      "Contextual pairings require actual food menu item, price, stock and allergen approval."
+    ],
+    "cultural_microlearning": [
+      "one concept per interaction",
+      "plain language first, optional technical detail second",
+      "distinguish general coffee science from specific Koffein lot data",
+      "always connect learning to an action: ask the barista, compare, visit, or buy"
+    ],
+    "conversion_rules": [
+      "menu prices remain directly visible",
+      "origin product cards link to exact store product",
+      "visit CTA provides verified map and hours",
+      "B2B CTA only exposes confirmed commercial offer",
+      "newsletter is opt-in with clear expectation and unsubscribe"
+    ]
+  }
+}
