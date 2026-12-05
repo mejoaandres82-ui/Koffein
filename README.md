@@ -126,3 +126,9 @@ See the implementation roadmap before changing application structure.
 ## Historical prototypes
 
 The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in chronological order. They are historical references and should not be treated as production releases. The V12 roadmap describes the intended next implementation.
+
+## Automated product factory (GitHub-first)
+
+- Product reference discovery and JSON scene drafts: [docs/KOFFEIN_PRODUCT_FACTORY.md](docs/KOFFEIN_PRODUCT_FACTORY.md).
+- No local installation is required for the initial Openverse/Wikimedia discovery and draft-generation stage.
+- The workflow records source provenance and keeps external images as visual inspiration only; image downloads, automated vision inference and final product approval are separate gates.
