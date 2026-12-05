@@ -65,17 +65,29 @@ export function mapApprovedHandoffToScene(baseScene,handoff,docs,root){
   if(instructions.builder?.tool!=="Blender"||instructions.builder?.adapter_status!=="implemented")fail("Las instrucciones no declaran un adaptador Blender implementado.");
   if(geometry.status!=="approved"||geometry.scale_status!=="measured")fail("La geometría debe estar aprobada y tener escala medida para build final.");
   const dimensions=geometry.dimensions_mm||{};
-  for(const key of ["height_mm","outer_diameter_mm","wall_thickness_mm"])if(!finitePositive(dimensions[key]))fail("Falta dimensión positiva medida: dimensions_mm."+key);
+  for(const key of ["height_mm","outer_diameter_mm","inner_diameter_mm","wall_thickness_mm"])if(!finitePositive(dimensions[key]))fail("Falta dimensión positiva medida: dimensions_mm."+key);
   if(!Array.isArray(geometry.vessel_profile_curve_mm)||geometry.vessel_profile_curve_mm.length<5)fail("vessel_profile_curve_mm debe contener al menos cinco puntos.");
   for(let i=0;i<geometry.vessel_profile_curve_mm.length;i++){
     const point=geometry.vessel_profile_curve_mm[i];
     if(!Array.isArray(point)||point.length!==2||!point.every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=0))fail("Perfil radial inválido en punto "+i+".");
   }
+  if(dimensions.inner_diameter_mm>=dimensions.outer_diameter_mm)fail("El diámetro interior debe ser menor que el exterior.");
+  const profileMaxRadius=Math.max(...geometry.vessel_profile_curve_mm.map(point=>point[0]));
+  const profileMaxZ=Math.max(...geometry.vessel_profile_curve_mm.map(point=>point[1]));
+  if(Math.abs(profileMaxRadius*2-dimensions.outer_diameter_mm)>Math.max(1,dimensions.outer_diameter_mm*0.05))fail("El perfil no coincide con el diámetro exterior medido.");
+  if(Math.abs(profileMaxZ-dimensions.height_mm)>Math.max(1,dimensions.height_mm*0.05))fail("El perfil no coincide con la altura medida.");
   requireEvidenceIds(geometry.dimension_evidence_ids,report.source_register,"Dimensiones");
   requireEvidenceIds(geometry.evidence_links,report.source_register,"Perfil geométrico");
   const fill=geometry.liquid_fill;
   if(!fill||!Number.isFinite(fill.fill_height_ratio)||fill.fill_height_ratio<=0||fill.fill_height_ratio>=1||!Number.isFinite(fill.interior_floor_z_mm)||fill.interior_floor_z_mm<0)fail("liquid_fill requiere ratio e interior_floor_z_mm medidos.");
+  if(fill.interior_floor_z_mm>=dimensions.height_mm)fail("El piso interior debe estar por debajo del borde del recipiente.");
   requireEvidenceIds(fill.evidence_ids,report.source_register,"Nivel de líquido");
+  const crema=geometry.crema;
+  if(!crema||!["confirmed_visible","confirmed_not_visible"].includes(crema.visibility))fail("La presencia/ausencia de crema debe resolverse con evidencia antes del build final.");
+  if(crema.visibility==="confirmed_visible"){
+    if(!finitePositive(crema.thickness_mm))fail("Crema visible confirmada requiere thickness_mm medido.");
+    requireEvidenceIds(crema.evidence_ids,report.source_register,"Capa de crema");
+  }
   const vesselMaterial=geometry.vessel_material;
   if(!vesselMaterial||!["ceramic","glass","metal","other_confirmed"].includes(vesselMaterial.material_type))fail("vessel_material.material_type debe estar confirmado.");
   if(typeof vesselMaterial.base_color_srgb!=="string"||!/^#[0-9a-f]{6}$/i.test(vesselMaterial.base_color_srgb)||!Number.isFinite(vesselMaterial.roughness)||vesselMaterial.roughness<0||vesselMaterial.roughness>1)fail("Material del recipiente incompleto o inválido.");
@@ -116,6 +128,8 @@ export function mapApprovedHandoffToScene(baseScene,handoff,docs,root){
   scene.geometry.parts.espresso_liquid.fill_height_ratio=fill.fill_height_ratio;
   scene.geometry.parts.espresso_liquid.interior_floor_z_mm=fill.interior_floor_z_mm;
   scene.geometry.parts.espresso_liquid.status="measured_and_human_approved";
+  scene.geometry.parts.crema.visibility=crema.visibility==="confirmed_visible"?"confirmed_visible_in_approved_photos":"not_visible_in_approved_photos";
+  if(crema.visibility==="confirmed_visible")scene.geometry.parts.crema.thickness_mm=crema.thickness_mm;
   scene.materials.vessel={
     material_type:vesselMaterial.material_type,
     base_color_srgb:vesselMaterial.base_color_srgb,
