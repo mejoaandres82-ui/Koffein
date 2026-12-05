@@ -32,13 +32,13 @@ A GitHub URL is not a dependency. Cloning large or experimental repositories inc
 1. Install Blender locally; confirm `blender --version`.
 2. Install Ollama and pull Moondream; confirm local image analysis.
 3. Generate the first approved Espresso GLB.
-4. Install glTF Transform and Khronos Validator globally with Node.js:
+4. From the repository root, install the local Node tools:
    ```powershell
-   npm install --global @gltf-transform/cli gltf-validator
-   gltf-transform --help
-   gltf_validator --help
+   npm install
+   npx gltf-transform --help
+   npm run glb:validate -- --help
    ```
-5. Run optimize + validate scripts after they are added to the project.
+5. Optimize and validate using the scripts in tools/glb/README.md.
 6. Integrate the optimized GLB into the shared Three.js viewer.
 
 The npm packages above are local CLI tools, not cloud services. The first installation requires internet access; subsequent optimization/validation can run locally.
