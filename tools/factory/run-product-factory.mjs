@@ -160,8 +160,10 @@ async function main() {
       continue;
     }
     const manifest = searchReferences(product, manifestPath);
-    const draftResult = runNode(DRAFT, ["--product-id", product.id, "--force"]);
-    if (draftResult.status !== 0) throw new Error("Falló el borrador JSON para " + product.id + ": " + (draftResult.stderr || draftResult.stdout));
+    if (!fs.existsSync(scenePath)) {
+      const draftResult = runNode(DRAFT, ["--product-id", product.id]);
+      if (draftResult.status !== 0) throw new Error("Falló el borrador JSON para " + product.id + ": " + (draftResult.stderr || draftResult.stdout));
+    }
     results.push({
       ...attachResearch(scenePath, product, [manifest]),
       query: manifest.query,
