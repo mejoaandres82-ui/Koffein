@@ -113,6 +113,9 @@ def validate_spec(spec: Dict[str, Any], mode: str = "validate", root: Optional[P
         errors.append("three_zone_lookbook.exact_zone_count must equal 3")
 
     if mode == "final":
+        archetype_id = spec.get("product_archetype")
+        if archetype_id != "espresso_beverage":
+            errors.append("Final mode blocked: no Blender builder adapter is implemented for product_archetype={!r}; only espresso_beverage is supported by this first builder".format(archetype_id))
         if not profile:
             errors.append("Final mode blocked: vessel profile_curve is unresolved")
         if not vessel.get("dimensions_mm"):
