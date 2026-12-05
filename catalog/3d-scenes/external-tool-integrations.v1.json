@@ -87,9 +87,9 @@
       "required": true,
       "local_or_cloud": "local_cli",
       "license_note": "MIT.",
-      "install_command": "npm install --global @gltf-transform/cli",
-      "validation_command": "gltf-transform inspect <input.glb>",
-      "optimization_command": "gltf-transform optimize <input.glb> <output.glb> --texture-compress webp"
+      "install_command": "npm install",
+      "validation_command": "npm run glb:validate -- <input.glb>",
+      "optimization_command": "npm run glb:optimize -- -InputGlb <input.glb> -OutputGlb <output.glb>"
     },
     {
       "id": "gltf_validator",
@@ -100,9 +100,9 @@
       "status": "recommended_next_integration",
       "required": true,
       "local_or_cloud": "local_cli_or_web",
-      "license_note": "Review upstream license and release package before redistribution.",
-      "install_command": "npm install --global gltf-validator",
-      "validation_command": "gltf_validator <input.glb>"
+      "license_note": "Apache-2.0 npm package; use the Node API through tools/glb/validate-glb.mjs.",
+      "install_command": "npm install",
+      "validation_command": "npm run glb:validate -- <input.glb>"
     },
     {
       "id": "blenderproc",
