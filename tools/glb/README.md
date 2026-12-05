@@ -1,21 +1,16 @@
 # GLB quality gate
 
-The final GLB path is not publishable until it passes Khronos validation and is inspected after optimization.
+The final GLB is not publishable until it passes Khronos validation and is inspected after optimization.
 
-## Install local CLI tools
+## Install the local project tools
 
-Open PowerShell and run:
-
-```powershell
-npm install --global @gltf-transform/cli gltf-validator
-```
-
-Close and reopen PowerShell, then check:
+From the repository root in PowerShell:
 
 ```powershell
-gltf-transform --help
-gltf_validator --help
+npm install
 ```
+
+This installs glTF Transform CLI and the official Khronos glTF Validator Node package locally. It does not use a paid cloud service.
 
 ## Optimize without overwriting the source
 
@@ -23,19 +18,25 @@ gltf_validator --help
 powershell -ExecutionPolicy Bypass -File tools/glb/optimize-glb.ps1 -InputGlb assets/products/espresso_doble/exports/espresso_doble.glb -OutputGlb assets/products/espresso_doble/exports/espresso_doble.optimized.glb
 ```
 
-The script keeps the source GLB and writes a separate optimized file. Review the optimized materials, textures, mesh names and animation before using it.
+The script first runs glTF Transform optimization and then Meshopt compression. It keeps the source GLB and writes a separate optimized file.
 
 ## Validate
+
+```powershell
+npm run glb:validate -- assets/products/espresso_doble/exports/espresso_doble.optimized.glb
+```
+
+Or use the PowerShell wrapper:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/glb/validate-glb.ps1 -InputGlb assets/products/espresso_doble/exports/espresso_doble.optimized.glb
 ```
 
-The validator writes a JSON report beside the asset by default. A non-zero exit code blocks publication.
+The validator writes a JSON report beside the asset by default. Any validation error returns a non-zero exit code and blocks publication.
 
 ## Important
 
-- The scripts do not generate a model or render; they run only after Blender exports a GLB.
+- These scripts do not generate a model or render; they run only after Blender exports a GLB.
 - Keep a copy of the unoptimized source.
-- WebP texture conversion may change browser compatibility or material appearance; compare in the Three.js viewer.
+- WebP texture conversion and Meshopt must be checked in the actual Three.js viewer.
 - Do not optimize before the model has passed product-identity review.
