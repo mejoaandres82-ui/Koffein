@@ -9,11 +9,11 @@
   },
   "scale_status": "unresolved",
   "dimensions_mm": {
-    "height": null,
-    "outer_diameter": null,
-    "inner_diameter": null,
-    "wall_thickness": null,
-    "base_diameter": null
+    "height_mm": null,
+    "outer_diameter_mm": null,
+    "inner_diameter_mm": null,
+    "wall_thickness_mm": null,
+    "base_diameter_mm": null
   },
   "dimension_evidence_ids": [],
   "object_components": [
