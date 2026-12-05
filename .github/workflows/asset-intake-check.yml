@@ -19,11 +19,16 @@ on:
       - "docs/IMAGE_ASSET_PRODUCTION_STANDARD.md"
       - "docs/EXTERNAL_REPOSITORY_INTEGRATIONS.md"
       - ".github/workflows/asset-intake-check.yml"
+      - ".github/workflows/koffein-approved-production.yml"
+      - ".github/workflows/koffein-research-gate.yml"
   push:
     branches:
       - "feat/3d-product-lab-2026-12-05"
     paths:
       - "assets/product-intake/**"
+      - "research/**"
+      - "catalog/research/**"
+      - "tools/research/**"
       - "catalog/**"
       - "tools/asset-intake/**"
       - "tools/blender/**"
@@ -72,7 +77,8 @@ jobs:
           node --check tools/research/init-research-package.mjs
           node --check tools/research/validate-research-packet.mjs
           node --check tools/research/prepare-production-handoff.mjs
-          node --test tools/research/test-validate-research-packet.mjs tools/research/test-init-research-package.mjs
+          node --check tools/research/apply-approved-handoff.mjs
+          node --test tools/research/test-validate-research-packet.mjs tools/research/test-init-research-package.mjs tools/research/test-apply-approved-handoff.mjs
           node tools/research/validate-research-packet.mjs --all
           node --check tools/glb/validate-glb.mjs
           node --test tools/reference-research/tests/test_reference_tools.mjs
