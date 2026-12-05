@@ -124,7 +124,10 @@ function attachResearch(scenePath, product, manifests) {
   scene.research_record.external_references_are_not_product_identity = true;
   scene.research_record.scale_status = "unresolved_until_metric_anchor_or_direct_measurement";
   scene.research_record.research_queries = manifests.map((manifest) => manifest.query);
-  for (const view of scene.view_research || []) {\n    view.evidence_refs = references.map((ref) => ref.id);\n    view.status = "provisional";\n  }
+  for (const view of scene.view_research || []) {
+    view.evidence_refs = references.map((ref) => ref.id);
+    view.status = "provisional";
+  }
   scene.unresolved_fields = [...new Set([
     ...(scene.unresolved_fields || []),
     "Análisis visual automatizado pendiente de un runtime de visión configurado",
