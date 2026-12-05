@@ -132,3 +132,13 @@ The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in 
 - Product reference discovery and JSON scene drafts: [docs/KOFFEIN_PRODUCT_FACTORY.md](docs/KOFFEIN_PRODUCT_FACTORY.md).
 - No local installation is required for the initial Openverse/Wikimedia discovery and draft-generation stage.
 - The workflow records source provenance and keeps external images as visual inspiration only; image downloads, automated vision inference and final product approval are separate gates.
+
+
+## Research-to-production protocol
+
+- [Research-to-Production Protocol](docs/RESEARCH_TO_PRODUCTION_PROTOCOL.md) — staged ChatGPT research, evidence, audit and production handoff.
+- [ChatGPT Research Workflow](docs/CHATGPT_RESEARCH_WORKFLOW.md) — manual/free workflow to generate dossier files and save them in GitHub.
+- [Research Dossier Schema](docs/RESEARCH_DOSSIER_SCHEMA.md) — responsibility of each report.
+- [Copy-ready prompts](prompts/research/) — orchestration, research, visual analysis, geometry, audit and handoff.
+- [Espresso doble dossier](assets/product-intake/research/espresso_doble/).
+- Run `npm run research:check` to test the validator and all dossiers.
