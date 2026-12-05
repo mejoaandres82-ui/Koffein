@@ -1,0 +1,231 @@
+{
+  "program": "KOFFEIN GROWTH ENGINE · LIVING SYSTEM V5",
+  "version": "5.0.0",
+  "principle": "Cada iniciativa debe unir fundamento cultural o técnico, hipótesis comercial, mecanismo, métrica, responsable, coste y criterio de decisión.",
+  "baseline": {
+    "google_rating": {
+      "value": 4.7,
+      "reviews": 435,
+      "source": "Ficha de Google compartida por el usuario; reconfirmar en el lanzamiento."
+    },
+    "google_price_band_mxn": "100–200 por persona; rango reportado por Google, no ticket POS medido.",
+    "traffic_windows": {
+      "peak_hypotheses": [
+        "viernes noche",
+        "sábado tarde-noche",
+        "domingo tarde"
+      ],
+      "valley_hypotheses": [
+        "lunes mañana",
+        "martes mañana",
+        "martes noche"
+      ],
+      "warning": "Popular Times no es evidencia de ventas o rentabilidad."
+    }
+  },
+  "flywheel": [
+    "historias auténticas y educación",
+    "descubrimiento de productos",
+    "visita o compra",
+    "experiencia y servicio",
+    "recompra y comunidad",
+    "feedback y planificación",
+    "mejora de calidad y oferta"
+  ],
+  "experiments": [
+    {
+      "id": "EXP-01",
+      "name": "Ritual de mañana",
+      "hypothesis": "Una sugerencia contextual de café + alimento ayuda a dar motivo de visita en horas valle.",
+      "mechanism": "QR segmentado por mesa/mostrador, selección editorial y recomendación de barra.",
+      "success_metrics": [
+        "transacciones por hora",
+        "ticket medio real",
+        "margen de contribución",
+        "mix bebida-alimento"
+      ],
+      "dependencies": [
+        "POS con hora y líneas de producto",
+        "disponibilidad de cocina",
+        "margen y precio aprobados"
+      ],
+      "stop_or_scale": "Escalar solo si mejora contribución neta sin empeorar tiempos o calidad."
+    },
+    {
+      "id": "EXP-02",
+      "name": "Martes de origen",
+      "hypothesis": "Una conversación/cata breve ofrece un motivo cultural para visitar una franja menos concurrida.",
+      "mechanism": "Registro opcional, cupo aprobado, ficha de lote, experiencia dirigida y enlace a compra.",
+      "success_metrics": [
+        "registros",
+        "asistencia",
+        "ventas vinculadas",
+        "recompra a 30 días"
+      ],
+      "dependencies": [
+        "anfitrión",
+        "capacidad",
+        "calendario y presupuesto",
+        "consentimiento"
+      ],
+      "stop_or_scale": "Repetir si la contribución y retorno justifican el coste de operación."
+    },
+    {
+      "id": "EXP-03",
+      "name": "Click & collect piloto",
+      "hypothesis": "La recogida de pedidos puede resolver compras de paso en picos.",
+      "mechanism": "Primero piloto de pocos artículos y franjas de recogida, con stock y tiempos visibles.",
+      "success_metrics": [
+        "pedidos recogidos",
+        "tiempo de entrega",
+        "errores",
+        "cancelaciones",
+        "margen"
+      ],
+      "dependencies": [
+        "checkout/POS",
+        "disponibilidad real",
+        "capacidad de barra"
+      ],
+      "stop_or_scale": "No abrir a toda la carta hasta que el piloto cumpla tiempos y calidad."
+    },
+    {
+      "id": "EXP-04",
+      "name": "El origen en casa",
+      "hypothesis": "Una ficha de origen más educativa aumenta la comprensión y la conversión de bolsa.",
+      "mechanism": "QR en menú/bolsa a producto, proceso, lote, receta validada y tienda.",
+      "success_metrics": [
+        "visitas a ficha",
+        "clic a tienda",
+        "checkout iniciado",
+        "compra completada",
+        "recompra"
+      ],
+      "dependencies": [
+        "stock y precios sincronizados",
+        "WooCommerce",
+        "tracking compra"
+      ],
+      "stop_or_scale": "Escalar el contenido de orígenes con conversión y margen positivos."
+    },
+    {
+      "id": "EXP-05",
+      "name": "Coffee Journal",
+      "hypothesis": "Contenido con valor educativo puede crear una relación opt-in, no una lista de descuentos.",
+      "mechanism": "Suscripción voluntaria con novedades de lotes, agenda y guías; frecuencia moderada.",
+      "success_metrics": [
+        "suscripciones válidas",
+        "aperturas/clics",
+        "bajas",
+        "visitas/ventas atribuibles"
+      ],
+      "dependencies": [
+        "aviso privacidad",
+        "proveedor email",
+        "consentimiento"
+      ],
+      "stop_or_scale": "Ajustar o suspender si las bajas/quejas exceden umbral acordado."
+    },
+    {
+      "id": "EXP-06",
+      "name": "Koffein para proyectos",
+      "hypothesis": "Un punto de entrada B2B cualifica demanda profesional relacionada con café.",
+      "mechanism": "Landing y formulario para cafeterías, restaurantes, hoteles y oficinas.",
+      "success_metrics": [
+        "leads válidos",
+        "leads calificados",
+        "reuniones",
+        "muestras",
+        "ventas B2B"
+      ],
+      "dependencies": [
+        "oferta B2B aprobada",
+        "capacidad/stock/precio",
+        "CRM y responsable"
+      ],
+      "stop_or_scale": "No activar campañas hasta tener servicios, capacidad y condiciones comerciales definidas."
+    }
+  ],
+  "technical_workstreams": [
+    {
+      "id": "TECH-01",
+      "name": "Auditoría de tostador",
+      "deliverables": [
+        "marca/modelo/serie/controlador",
+        "mapa de sensores y señales",
+        "prueba de conexión y seguridad",
+        "selección Cropster/Artisan o registro manual"
+      ],
+      "gate": "No comprar software o adaptadores hasta confirmar compatibilidad."
+    },
+    {
+      "id": "TECH-02",
+      "name": "Perfiles y trazabilidad de lote",
+      "deliverables": [
+        "ficha de lote verde",
+        "curva por roast_id",
+        "baseline y curvas de referencia",
+        "muestra de control y Agtron cuando aplique"
+      ],
+      "gate": "Los perfiles maestros se aprueban con ensayos repetidos y cata."
+    },
+    {
+      "id": "TECH-03",
+      "name": "Calidad y agua",
+      "deliverables": [
+        "SCA CVA workflow",
+        "plan de catación",
+        "análisis de agua",
+        "calibración de instrumentos"
+      ],
+      "gate": "No establecer tolerancias universales sin baseline de Koffein."
+    },
+    {
+      "id": "TECH-04",
+      "name": "Academia de barra",
+      "deliverables": [
+        "recetas en gramos y rendimiento",
+        "manual limpieza y calibración",
+        "rúbricas prácticas",
+        "matriz de competencias"
+      ],
+      "gate": "No sustituye formación oficial externa ni garantías de velocidad."
+    },
+    {
+      "id": "TECH-05",
+      "name": "Energía y empaque",
+      "deliverables": [
+        "submedición de tostador y FV",
+        "intensidad kWh/kg",
+        "plantilla de empaque con QR",
+        "revisión de claims y etiquetado"
+      ],
+      "gate": "No comunicar impacto climático absoluto sin inventario y método."
+    }
+  ],
+  "funnel_metrics": [
+    "menu_open",
+    "origin_view",
+    "product_view",
+    "store_click",
+    "purchase_complete_from_ecommerce",
+    "directions_click",
+    "phone_click",
+    "journal_opt_in",
+    "event_signup",
+    "project_lead_submit",
+    "qualified_lead",
+    "b2b_order"
+  ],
+  "analytics_rule": "purchase_complete solo puede dispararse desde confirmación real de WooCommerce o POS; click no equivale a compra.",
+  "privacy_rule": "Los datos de clientes pertenecen a Koffein. El implementador solo procesa lo autorizado y no los reutiliza para prospectar otros restaurantes.",
+  "launch_gates": [
+    "validar carta/precios/tamaños/alérgenos",
+    "confirmar fichas de origen/precios/stock",
+    "aprobar narrativa y fotografía",
+    "conectar analytics y e-commerce",
+    "publicar aviso de privacidad/consentimientos",
+    "definir oferta comercial y responsable B2B",
+    "levantar baseline POS y plan de medición"
+  ]
+}
