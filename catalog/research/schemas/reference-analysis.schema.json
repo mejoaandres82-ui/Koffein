@@ -38,7 +38,6 @@
         "type": "object",
         "required": [
           "reference_id",
-          "source_url",
           "role",
           "evidence_class",
           "analysis_status",
@@ -46,14 +45,18 @@
           "inferences",
           "unknowns",
           "scale_assessment",
-          "license_status"
+          "license_status",
+          "approval_status"
         ],
         "properties": {
           "reference_id": {
             "type": "string"
           },
           "source_url": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uri"
           },
           "source_id": {
@@ -169,6 +172,20 @@
               "verified_restricted",
               "unknown",
               "not_applicable"
+            ]
+          },
+          "local_path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Repository-relative path to an inspected image."
+          },
+          "approval_status": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
             ]
           }
         }
