@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Koffein Independent Quality Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "document_type",
+    "product_id",
+    "status",
+    "auditor",
+    "independent_review",
+    "reviewed_at",
+    "checked_artifacts",
+    "checks",
+    "findings",
+    "limitations",
+    "release_blockers"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "document_type": {
+      "const": "koffein_quality_report"
+    },
+    "product_id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "not_run",
+        "approved",
+        "approved_with_limitations",
+        "needs_revision",
+        "blocked"
+      ]
+    },
+    "auditor": {
+      "type": "string"
+    },
+    "independent_review": {
+      "type": "boolean"
+    },
+    "reviewed_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "checked_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "severity",
+          "artifact",
+          "field",
+          "finding",
+          "required_action"
+        ],
+        "properties": {
+          "severity": {
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ]
+          },
+          "artifact": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "finding": {
+            "type": "string"
+          },
+          "required_action": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "release_blockers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -10,7 +10,11 @@
     "glb:validate": "node tools/glb/validate-glb.mjs",
     "glb:optimize": "powershell -ExecutionPolicy Bypass -File tools/glb/optimize-glb.ps1",
     "factory:run": "node tools/factory/run-product-factory.mjs",
-    "factory:test": "node --test tools/factory/test-product-factory.mjs"
+    "factory:test": "node --test tools/factory/test-product-factory.mjs",
+    "research:validate": "node tools/research/validate-research-packet.mjs --all",
+    "research:gate": "node tools/research/validate-research-packet.mjs --gate",
+    "research:handoff": "node tools/research/prepare-production-handoff.mjs",
+    "research:test": "node --test tools/research/test-validate-research-packet.mjs"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.2.0",

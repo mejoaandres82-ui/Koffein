@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Koffein Geometry Specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "document_type",
+    "product_id",
+    "status",
+    "coordinate_system",
+    "scale_status",
+    "dimensions_mm",
+    "dimension_evidence_ids",
+    "object_components",
+    "modeling_strategy",
+    "material_plan",
+    "camera_plan",
+    "evidence_links",
+    "unknowns",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "document_type": {
+      "const": "koffein_geometry_spec"
+    },
+    "product_id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "draft_blocked",
+        "blockout_only",
+        "ready_for_audit",
+        "approved",
+        "rejected"
+      ]
+    },
+    "coordinate_system": {
+      "type": "object",
+      "required": [
+        "up_axis",
+        "units"
+      ],
+      "properties": {
+        "up_axis": {
+          "enum": [
+            "Z",
+            "Y"
+          ]
+        },
+        "units": {
+          "enum": [
+            "metric",
+            "imperial"
+          ]
+        }
+      }
+    },
+    "scale_status": {
+      "enum": [
+        "unresolved",
+        "relative_only",
+        "provisional",
+        "calibrated_estimate",
+        "measured"
+      ]
+    },
+    "dimensions_mm": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0
+      }
+    },
+    "dimension_evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "object_components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "object_name",
+          "purpose",
+          "geometry_source",
+          "status"
+        ],
+        "properties": {
+          "object_name": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "geometry_source": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "e1_supported",
+              "e2_observed",
+              "e3_blockout_only",
+              "conditional",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "modeling_strategy": {
+      "type": "string"
+    },
+    "material_plan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "material_id",
+          "basis",
+          "status"
+        ],
+        "properties": {
+          "material_id": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "evidence_based",
+              "lookdev_estimate",
+              "unknown",
+              "conditional"
+            ]
+          }
+        }
+      }
+    },
+    "camera_plan": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_links": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "koffein_product_research_report",
+  "product_id": "espresso_doble",
+  "product_name": "Espresso doble",
+  "report_version": "0.1.0",
+  "created_at": "2026-12-05",
+  "status": "draft",
+  "prompt_version": "1.0.0",
+  "research_methodology": [
+    "Registro inicial desde el catálogo canónico; no se declara investigación externa ni verificación en barra.",
+    "Los datos transcritos se separan de hechos actualmente verificados.",
+    "Las dimensiones desconocidas permanecen null."
+  ],
+  "source_register": [
+    {
+      "source_id": "catalogue-v7",
+      "source_type": "catalogue_transcription",
+      "title": "Catálogo Koffein V7 del repositorio",
+      "source_url": null,
+      "source_path": "catalog/koffein_content_model_v7.json#/items/espresso_doble",
+      "creator": "Koffein repository",
+      "license": null,
+      "date_accessed": "2026-12-05",
+      "evidence_class": "E1",
+      "verification_status": "verified",
+      "use_limit": "Confirma únicamente lo que la transcripción del catálogo registra; no confirma vigencia de precio, receta, servicio ni dimensiones."
+    }
+  ],
+  "confirmed_facts": [],
+  "reported_catalogue_facts": [
+    {
+      "claim": "Nombre registrado en catálogo",
+      "value": "Espresso doble",
+      "evidence_ids": [
+        "catalogue-v7"
+      ],
+      "status": "transcribed_not_live_verified"
+    },
+    {
+      "claim": "Descripción transcrita",
+      "value": "Dos onzas de espresso. La forma más directa de encontrarse con el café.",
+      "evidence_ids": [
+        "catalogue-v7"
+      ],
+      "status": "transcribed_not_live_verified"
+    },
+    {
+      "claim": "Precio transcrito",
+      "value": {
+        "amount": 49,
+        "currency": "MXN"
+      },
+      "evidence_ids": [
+        "catalogue-v7"
+      ],
+      "status": "transcribed_not_live_verified"
+    },
+    {
+      "claim": "Ingrediente registrado",
+      "value": [
+        "Espresso"
+      ],
+      "evidence_ids": [
+        "catalogue-v7"
+      ],
+      "status": "transcribed_not_live_verified"
+    },
+    {
+      "claim": "Cantidad técnica reportada",
+      "value": {
+        "amount": 2,
+        "unit": "oz"
+      },
+      "evidence_ids": [
+        "catalogue-v7"
+      ],
+      "status": "transcribed_not_live_verified"
+    }
+  ],
+  "external_evidence": [],
+  "estimates": [],
+  "unknowns": [
+    "Identidad y material del recipiente real.",
+    "Dimensiones físicas del recipiente y espesor de pared.",
+    "Volumen real servido y altura de llenado.",
+    "Receta vigente: dosis, rendimiento, tiempo y temperatura.",
+    "Apariencia de superficie y presencia de crema en el servicio real.",
+    "Accesorios o acompañantes.",
+    "Fotografías propias desde vistas frontal, lateral, tres cuartos y superior.",
+    "Ancla métrica o medición directa."
+  ],
+  "contradictions": [],
+  "decisions": [
+    {
+      "decision": "No iniciar geometría final ni atribuir una taza genérica al producto.",
+      "basis": "No existe fotografía aprobada ni medición del recipiente real en el expediente inicial.",
+      "reversible": true
+    }
+  ],
+  "recommendations": [
+    "Solicitar fotos del mismo servicio desde varias vistas.",
+    "Medir recipiente con regla o calibre y registrar método/unidades.",
+    "Confirmar con barra qué representa 2 oz.",
+    "Consultar fuentes técnicas solo cuando sean necesarias para reconstrucción."
+  ],
+  "next_stage": "Completar evidencia primaria y ejecutar análisis visual; mantener draft hasta auditoría."
+}
