@@ -30,9 +30,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Checkout
+      - name: Checkout factory development branch
         uses: actions/checkout@v4
         with:
+          ref: feat/3d-product-lab-2026-12-05
           fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -70,4 +71,4 @@ jobs:
             exit 0
           fi
           git commit -m "build: discover references and draft product scene specs"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git push origin "HEAD:feat/3d-product-lab-2026-12-05"
