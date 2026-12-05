@@ -410,11 +410,28 @@ def create_area_light(name: str, location: Tuple[float, float, float], target: T
     return obj
 
 
-def configure_render(scene: Any, spec: Dict[str, Any]) -> None:
+def configure_render(scene: Any, spec: Dict[str, Any], mode: str) -> str:
     settings = spec.get("scene", {}).get("blender", {}).get("render_settings", {})
-    scene.render.engine = "CYCLES"
-    scene.cycles.samples = int(settings.get("samples", 96))
-    scene.cycles.use_denoising = bool(settings.get("denoise", True))
+    if mode == "preview":
+        # Use Eevee Next for fast layout/lookdev checks on modest GPUs.
+        try:
+            scene.render.engine = "BLENDER_EEVEE_NEXT"
+            try:
+                scene.eevee.taa_render_samples = 16
+            except Exception:
+                pass
+            engine_label = "BLENDER_EEVEE_NEXT"
+        except Exception:
+            # Compatibility fallback for older Blender builds.
+            scene.render.engine = "CYCLES"
+            scene.cycles.samples = 16
+            scene.cycles.use_denoising = True
+            engine_label = "CYCLES_PREVIEW_16_SAMPLES"
+    else:
+        scene.render.engine = "CYCLES"
+        scene.cycles.samples = int(settings.get("samples", 96))
+        scene.cycles.use_denoising = bool(settings.get("denoise", True))
+        engine_label = "CYCLES_FINAL"
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.resolution_percentage = 100
