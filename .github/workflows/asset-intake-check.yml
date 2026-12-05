@@ -35,4 +35,4 @@ jobs:
         run: node tools/asset-intake/index-assets.mjs --check
       - name: Validate JSON files
         run: |
-          node --input-type=module -e "import fs from 'node:fs'; for (const p of ['catalog/koffein_content_model_v7.json','catalog/product-image-index.json','catalog/product_3d_asset_registry.json','assets/product-intake/aliases.json']) JSON.parse(fs.readFileSync(p,'utf8')); console.log('JSON validation passed');"
+          node --input-type=module -e "import fs from 'node:fs'; for (const p of ['catalog/koffein_content_model_v7.json','catalog/product-image-index.json','catalog/product_3d_asset_registry.json','catalog/product_3d_prompts_v1.json','assets/product-intake/aliases.json']) JSON.parse(fs.readFileSync(p,'utf8')); console.log('JSON validation passed');"
