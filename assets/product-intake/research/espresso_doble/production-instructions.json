@@ -7,12 +7,16 @@
   "builder": {
     "tool": "Blender",
     "entrypoint": "tools/blender/build_product_scene.py",
-    "adapter_status": "partial"
+    "adapter_status": "implemented"
   },
   "input_artifacts": [
     "research-report.json",
     "reference-analysis.json",
     "geometry-spec.json",
+    "production-instructions.json",
+    "quality-report.json",
+    "approval.json",
+    "production-handoff.json",
     "catalog/3d-scenes/espresso_doble.scene.json"
   ],
   "preconditions": [
@@ -20,8 +24,7 @@
     "Recipiente identificado y dimensiones críticas medidas o justificadas.",
     "Geometría y propiedades materiales aprobadas.",
     "Auditoría independiente aprobada.",
-    "Aprobación humana registrada.",
-    "Confirmar que adaptador espresso_beverage cubre la escena."
+    "Aprobación humana registrada."
   ],
   "build_steps": [
     {
@@ -52,19 +55,24 @@
   ],
   "expected_outputs": [
     {
-      "path": "assets/products/espresso_doble/espresso_doble.blend",
+      "path": "assets/products/espresso_doble/model/espresso_doble.blend",
       "required": true,
       "description": "Escena Blender editable."
     },
     {
-      "path": "assets/products/espresso_doble/espresso_doble.glb",
+      "path": "assets/products/espresso_doble/exports/espresso_doble.glb",
       "required": true,
       "description": "Modelo web validado."
     },
     {
       "path": "assets/products/espresso_doble/renders/",
       "required": true,
-      "description": "Hero y vistas técnicas."
+      "description": "Hero, vistas técnicas y lookbook."
+    },
+    {
+      "path": "assets/products/espresso_doble/qa/espresso_doble__build-report.json",
+      "required": true,
+      "description": "Reporte de validación del build."
     }
   ],
   "acceptance_checks": [
@@ -75,9 +83,8 @@
     "Sin piezas o ingredientes no documentados."
   ],
   "blocked_reasons": [
-    "Fotos propias y dimensiones pendientes.",
-    "Investigación no auditada ni aprobada.",
-    "Adaptador Blender actual parcial; CI no equivale a render final."
+    "Fotografías propias aprobadas y dimensiones físicas pendientes.",
+    "Investigación, auditoría y aprobación humana aún no completadas."
   ],
   "source_versions": {
     "catalogue": "catalog/koffein_content_model_v7.json",
