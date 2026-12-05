@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0.0",
+  "research_id": "KOFFEIN_EDITORIAL_3D",
+  "language": "es-MX",
+  "created_at": "2026-12-05",
+  "target": {
+    "min_unique_references": 350,
+    "max_unique_references": 550,
+    "minimum_visually_inspected": 300,
+    "min_per_archetype": 25,
+    "target_per_archetype": 30,
+    "max_per_archetype": 40,
+    "total_planned": 375
+  },
+  "collection": {
+    "providers": [
+      "openverse",
+      "wikimedia_commons"
+    ],
+    "license_filter": "commercial",
+    "family_query_limit_per_provider": 10,
+    "supplemental_query_limit_per_provider": 5,
+    "page_depth": 1,
+    "policy": "Respect official API rate limits; no scraping. Search result != opened image != visually analyzed image."
+  },
+  "families": [
+    {
+      "id": "espresso_beverage",
+      "target_count": 30,
+      "role": "geometry_inspiration",
+      "queries": [
+        "espresso cup ceramic product photography front three quarter",
+        "espresso demitasse coffee surface product photography"
+      ]
+    },
+    {
+      "id": "espresso_long_beverage",
+      "target_count": 30,
+      "role": "geometry_inspiration",
+      "queries": [
+        "americano coffee cup product photography side view",
+        "long black coffee in ceramic mug editorial product photography"
+      ]
+    },
+    {
+      "id": "espresso_milk_beverage",
+      "target_count": 30,
+      "role": "geometry_inspiration",
+      "queries": [
+        "cappuccino latte flat white product photography glass cup",
+        "latte art milk coffee beverage three quarter product photography"
+      ]
+    },
+    {
+      "id": "cold_beverage",
+      "target_count": 30,
+      "role": "geometry_inspiration",
+      "queries": [
+        "iced coffee cold brew glass product photography",
+        "cold coffee beverage ice glass side view editorial photography"
+      ]
+    },
+    {
+      "id": "carbonated_beverage",
+      "target_count": 30,
+      "role": "geometry_inspiration",
+      "queries": [
+        "espresso tonic sparkling coffee glass product photography",
+        "coffee tonic carbonation bubbles beverage photography"
+      ]
+    },
+    {
+      "id": "tea_or_infusion",
+      "target_count": 30,
+      "role": "geometry_inspiration",
+      "queries": [
+        "tea infusion cup glass product photography",
+        "herbal tea botanical infusion beverage editorial photography"
+      ]
+    },
+    {
+      "id": "cacao_or_chocolate_beverage",
+      "target_count": 30,
+      "role": "geometry_inspiration",
+      "queries": [
+        "hot chocolate cacao beverage cup product photography",
+        "drinking chocolate surface close up editorial photography"
+      ]
+    },
+    {
+      "id": "plated_food",
+      "target_count": 30,
+      "role": "geometry_inspiration",
+      "queries": [
+        "croissant pastry sandwich plated food editorial product photography",
+        "bakery pastry macro texture product photography side view"
+      ]
+    },
+    {
+      "id": "bowl_or_plated_bowl",
+      "target_count": 30,
+      "role": "geometry_inspiration",
+      "queries": [
+        "breakfast bowl plated food top down editorial photography",
+        "grain bowl food styling three quarter product photography"
+      ]
+    },
+    {
+      "id": "retail_coffee_package",
+      "target_count": 30,
+      "role": "geometry_inspiration",
+      "queries": [
+        "specialty coffee bag packaging product photography front view",
+        "coffee retail pouch package three quarter studio photography"
+      ]
+    }
+  ],
+  "editorial_sets": [
+    {
+      "id": "composition",
+      "target_count": 25,
+      "role": "lighting_composition",
+      "queries": [
+        "editorial food product photography negative space composition",
+        "minimal food styling editorial composition product photography",
+        "commercial food photography asymmetrical composition"
+      ]
+    },
+    {
+      "id": "lighting",
+      "target_count": 25,
+      "role": "lighting_composition",
+      "queries": [
+        "food photography softbox side lighting shadow study",
+        "glass product photography rim light reflection studio",
+        "food photography natural window light directional shadows"
+      ]
+    },
+    {
+      "id": "materials",
+      "target_count": 25,
+      "role": "material_inspiration",
+      "queries": [
+        "ceramic glaze glass material product photography macro texture",
+        "food surface texture bread crust pastry chocolate macro",
+        "coffee packaging paper foil material macro product photography"
+      ]
+    }
+  ],
+  "excluded_family_policy": {
+    "archetype_id": "other_unclassified",
+    "action": "manual_classification_required",
+    "target_count": 0
+  }
+}

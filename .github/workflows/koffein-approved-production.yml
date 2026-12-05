@@ -1,0 +1,105 @@
+name: KOFFEIN | APPROVED 3D PRODUCTION
+
+on:
+  workflow_dispatch:
+    inputs:
+      product_id:
+        description: "ID del producto aprobado, por ejemplo espresso_doble"
+        required: true
+        type: string
+      build_assets:
+        description: "Ejecutar Blender, renders y exportación GLB (requiere Blender disponible)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: koffein-approved-production-${{ inputs.product_id }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  approved-production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install project validation dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Enforce research, QA and human approval gate
+        env:
+          PRODUCT_ID: ${{ inputs.product_id }}
+        run: node tools/research/validate-research-packet.mjs --gate --product-id "$PRODUCT_ID"
+
+      - name: Create hash-bound production handoff
+        env:
+          PRODUCT_ID: ${{ inputs.product_id }}
+        run: node tools/research/prepare-production-handoff.mjs --product-id "$PRODUCT_ID"
+
+      - name: Install Blender
+        if: inputs.build_assets
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+
+      - name: Generate and validate Blender scene from approved handoff
+        env:
+          PRODUCT_ID: ${{ inputs.product_id }}
+          BUILD_ASSETS: ${{ inputs.build_assets }}
+          PYTHON: python3
+          BLENDER: blender
+          NODE: node
+        run: |
+          if [ "$BUILD_ASSETS" = "true" ]; then
+            node tools/research/apply-approved-handoff.mjs --product-id "$PRODUCT_ID" --build
+          else
+            node tools/research/apply-approved-handoff.mjs --product-id "$PRODUCT_ID"
+          fi
+
+      - name: Upload approved scene and production outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: koffein-${{ inputs.product_id }}-approved-production
+          path: |
+            assets/product-intake/research/${{ inputs.product_id }}/production-handoff.json
+            assets/product-intake/research/${{ inputs.product_id }}/production-scene.generated.json
+            assets/products/${{ inputs.product_id }}/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Commit generated scene and validated assets
+        env:
+          PRODUCT_ID: ${{ inputs.product_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "assets/product-intake/research/$PRODUCT_ID/production-handoff.json"
+          git add "assets/product-intake/research/$PRODUCT_ID/production-scene.generated.json"
+          if [ -d "assets/products/$PRODUCT_ID" ]; then
+            git add "assets/products/$PRODUCT_ID"
+          fi
+          if git diff --cached --quiet; then
+            echo "No generated production changes to commit."
+            exit 0
+          fi
+          git commit -m "build: generate approved 3D assets for $PRODUCT_ID"
+          git push origin "HEAD:$GITHUB_REF_NAME"

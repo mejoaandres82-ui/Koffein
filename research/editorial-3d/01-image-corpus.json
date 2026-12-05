@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "research_id": "KOFFEIN_EDITORIAL_3D",
+  "status": "baseline_empty_pending_discovery",
+  "as_of": "2026-12-05",
+  "query_plan": "research/editorial-3d/query-plan.v1.json",
+  "target": {
+    "min_unique_references": 350,
+    "max_unique_references": 550,
+    "minimum_visually_inspected": 300,
+    "min_per_archetype": 25,
+    "target_per_archetype": 30,
+    "max_per_archetype": 40,
+    "total_planned": 375
+  },
+  "progress": {
+    "metadata_candidates": 0,
+    "unique_licensed_references_selected": 0,
+    "downloaded_images": 0,
+    "visually_analyzed_unique_images": 0,
+    "human_reviewed_images": 0,
+    "exploratory_visual_probes": 6,
+    "exploratory_probes_counted_in_corpus": 0
+  },
+  "existing_pilot": {
+    "product_id": "espresso_doble",
+    "prior_manifest_path": "assets/product-intake/research/espresso_doble/reference-manifest.json",
+    "prior_result_count": 0,
+    "status": "no_open_license_reference_results_recorded"
+  },
+  "providers": [
+    {
+      "id": "openverse",
+      "url": "https://api.openverse.org/v1/",
+      "access": "free_anonymous_with_rate_limits",
+      "license_filter": "commercial"
+    },
+    {
+      "id": "wikimedia_commons",
+      "url": "https://commons.wikimedia.org/w/api.php",
+      "access": "free_public_api",
+      "license_review": "required"
+    }
+  ],
+  "policy": {
+    "no_scraping": true,
+    "no_automatic_redistribution": true,
+    "image_cache_path": ".cache/koffein-editorial-3d/images/",
+    "do_not_commit_cached_images": true,
+    "search_result_is_not_visual_analysis": true,
+    "uninspected_is_metadata_only": true,
+    "external_references_do_not_establish_koffein_product_identity": true
+  },
+  "references": [],
+  "exploratory_visual_probes": [
+    {
+      "reference_id": "exploratory-01",
+      "search_ref": "turn734228image0",
+      "archetype_id": "retail_coffee_package",
+      "title": "Catálogo de Cafés - Casa Colombia",
+      "source_url": "https://casacolombia.coffee/catalogo",
+      "image_url": "https://casacolombia.coffee/assets/img/bags/devocion_bag_v2.png",
+      "view": "front",
+      "license_status": "unknown_not_eligible_for_corpus",
+      "observed": "Bolsa vertical oscura, composición centrada, superficie de fondo oscura y luz lateral suave cálida.",
+      "limitations": "No acredita dimensiones ni empaque Koffein; licencia sin verificar."
+    },
+    {
+      "reference_id": "exploratory-02",
+      "search_ref": "turn734228image1",
+      "archetype_id": "espresso_beverage",
+      "title": "Bebidas Calientes - Petronio Cocina De Autor",
+      "source_url": "https://www.petroniococinadeautor.com/bebidas-calientes",
+      "image_url": null,
+      "view": "three_quarter",
+      "license_status": "unknown_not_eligible_for_corpus",
+      "observed": "Taza cerámica pequeña con asa y plato, superficie visible, encuadre elevado a tres cuartos y fondo oscuro.",
+      "limitations": "No inferir taza, plato ni material para Espresso doble Koffein."
+    },
+    {
+      "reference_id": "exploratory-03",
+      "search_ref": "turn734228image2",
+      "archetype_id": "plated_food",
+      "title": "Glazed croissant macro detail",
+      "source_url": "https://www.gettyimages.com/",
+      "image_url": null,
+      "view": "macro",
+      "license_status": "unknown_not_eligible_for_corpus",
+      "observed": "Macro de masa laminada, bordes irregulares y reflejos de glaseado aparentes.",
+      "limitations": "Resultado Getty; no se incorpora ni redistribuye."
+    },
+    {
+      "reference_id": "exploratory-04",
+      "search_ref": "turn734228image3",
+      "archetype_id": "carbonated_beverage",
+      "title": "Cold brew coffee tonic",
+      "source_url": "https://www.gettyimages.com/",
+      "image_url": null,
+      "view": "three_quarter",
+      "license_status": "unknown_not_eligible_for_corpus",
+      "observed": "Vaso alto transparente, hielo, gradación tonal y sombras direccionales.",
+      "limitations": "No transferir hielo/cítrico/garnish a Koffein; licencia sin verificar."
+    },
+    {
+      "reference_id": "exploratory-05",
+      "search_ref": "turn734228image4",
+      "archetype_id": "espresso_milk_beverage",
+      "title": "Latte in glass - IMPALA COFFEE",
+      "source_url": "https://wolt.com/de/deu/berlin/restaurant/impala-coffee-prenzlauer-berg",
+      "image_url": "https://imageproxy.wolt.com/assets/690df64192a5029f7c93e661",
+      "view": "front",
+      "license_status": "unknown_not_eligible_for_corpus",
+      "observed": "Vaso facetado transparente, bebida láctea y latte art visible, frontal centrado y fondo cálido.",
+      "limitations": "No inferir latte art ni vaso para Koffein."
+    },
+    {
+      "reference_id": "exploratory-06",
+      "search_ref": "turn734228image5",
+      "archetype_id": "bowl_or_plated_bowl",
+      "title": "Breakfast and brunch bowl - Snooze",
+      "source_url": "https://www.snoozeeatery.com/catering",
+      "image_url": "https://popmenucloud.com/cdn-cgi/image/width%3D1920%2Cheight%3D1920%2Cformat%3Dauto%2Cfit%3Dscale-down/ayeizqgd/67680c53-4a29-4b7e-b47d-4aed7d3e8650.jpg",
+      "view": "top",
+      "license_status": "unknown_not_eligible_for_corpus",
+      "observed": "Composición cenital, bowl circular e ingredientes separados en masas cromáticas.",
+      "limitations": "Referencia editorial externa, no ingredientes ni geometría de Koffein."
+    }
+  ],
+  "errors": [],
+  "note": "Estado inicial verificable; no corpus completado. Ejecutar editorial3d:discover para poblar metadatos y abrir/procesar cada imagen antes de contarla."
+}

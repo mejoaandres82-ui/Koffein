@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "koffein_quality_report",
+  "product_id": "espresso_doble",
+  "status": "not_run",
+  "auditor": "not_assigned",
+  "independent_review": false,
+  "reviewed_at": null,
+  "checked_artifacts": [
+    "research-report.json",
+    "reference-analysis.json",
+    "geometry-spec.json",
+    "production-instructions.json"
+  ],
+  "checks": {},
+  "findings": [],
+  "limitations": [
+    "No se ha ejecutado auditoría independiente; este archivo es una plantilla, no un certificado."
+  ],
+  "release_blockers": [
+    "Investigación pendiente.",
+    "Fotos propias y escala métrica pendientes.",
+    "Geometría no aprobada.",
+    "Aprobación humana pendiente."
+  ]
+}

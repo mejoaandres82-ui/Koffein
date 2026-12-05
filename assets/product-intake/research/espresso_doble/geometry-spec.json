@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "koffein_geometry_spec",
+  "product_id": "espresso_doble",
+  "status": "draft_blocked",
+  "coordinate_system": {
+    "up_axis": "Z",
+    "units": "metric"
+  },
+  "scale_status": "unresolved",
+  "dimensions_mm": {
+    "height_mm": null,
+    "outer_diameter_mm": null,
+    "inner_diameter_mm": null,
+    "wall_thickness_mm": null,
+    "base_diameter_mm": null
+  },
+  "dimension_evidence_ids": [],
+  "object_components": [
+    {
+      "object_name": "VESSEL",
+      "purpose": "Recipiente real del servicio",
+      "geometry_source": "Pendiente de fotografía aprobada y medición",
+      "status": "unknown"
+    },
+    {
+      "object_name": "ESPRESSO_LIQUID",
+      "purpose": "Líquido servido",
+      "geometry_source": "Pendiente de geometría interior y nivel real",
+      "status": "unknown"
+    },
+    {
+      "object_name": "SURFACE_LAYER",
+      "purpose": "Capa superficial, solo si existe y es visible",
+      "geometry_source": "Activar únicamente con evidencia real",
+      "status": "conditional"
+    }
+  ],
+  "modeling_strategy": "No construir geometría final. Cuando existan fotos y medidas, derivar perfil del recipiente y superficie del líquido contenida, con mallas separadas. Blockout solo si se etiqueta provisional.",
+  "material_plan": [
+    {
+      "material_id": "VESSEL_MATERIAL",
+      "basis": "No identificado en el servicio real.",
+      "status": "unknown"
+    },
+    {
+      "material_id": "ESPRESSO_LOOKDEV",
+      "basis": "Dirección visual provisional, ajustar con fotos reales.",
+      "status": "lookdev_estimate"
+    }
+  ],
+  "camera_plan": [
+    "Hero 4:5 tres cuartos",
+    "Frontal técnico",
+    "Lateral técnico",
+    "Cenital técnico",
+    "Macro condicional"
+  ],
+  "evidence_links": [
+    "catalogue-v7"
+  ],
+  "unknowns": [
+    "Recipiente y dimensiones desconocidos",
+    "Altura de llenado desconocida",
+    "Material desconocido"
+  ],
+  "limitations": [
+    "No inferir dimensiones a partir de 2 oz transcritas.",
+    "No agregar plato, cuchara, vapor, crema ni guarnición sin referencia."
+  ]
+}

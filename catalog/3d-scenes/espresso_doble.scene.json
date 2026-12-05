@@ -1,0 +1,687 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "koffein_product_3d_scene_spec",
+  "asset_id": "KOF-3D-ESPRESSO_DOBLE",
+  "product_id": "espresso_doble",
+  "status": "awaiting_individual_reference_photos",
+  "production_stage": "reference_discovery_completed_scene_draft_pending_vision",
+  "system_intent": {
+    "summary": "Especificación autónoma para construir un único modelo 3D fiel del Espresso doble de Koffein y generar sus dos composiciones visuales desde el mismo activo.",
+    "generation_strategy": "JSON_TO_BLENDER_TO_GLB_TO_THREE_JS",
+    "image_generation_required": false,
+    "outputs_per_product": [
+      "Una imagen editorial individual del producto",
+      "Un lookbook en una sola imagen con tres zonas fotográficas"
+    ],
+    "principle": "La fidelidad al servicio real de Koffein tiene prioridad sobre el impacto visual."
+  },
+  "sources_of_truth": {
+    "brand_ruleset": {
+      "path": "archive/design-system/koffein_visual_ruleset_v1_2.json",
+      "role": "Autoridad visual principal de Koffein"
+    },
+    "product_catalogue": {
+      "path": "catalog/koffein_content_model_v7.json",
+      "role": "Fuente de datos del producto",
+      "catalogue_version": "V7"
+    },
+    "existing_3d_registry": {
+      "path": "catalog/product_3d_asset_registry.json",
+      "role": "Registro de identidad y estado del activo"
+    },
+    "individual_model_brief": {
+      "path": "catalog/product_3d_prompts_v1.json",
+      "role": "Brief 3D específico previo"
+    },
+    "real_product_photographs": {
+      "path": "assets/product-intake/incoming/",
+      "role": "Autoridad visual para recipiente, perfil, nivel, superficie y presentación",
+      "current_state": "No se han registrado fotografías aprobadas para este producto"
+    },
+    "precedence": [
+      "Fotografías reales aprobadas del Espresso doble servido por Koffein",
+      "Datos confirmados por Koffein y catálogo V7",
+      "Ruleset visual de Koffein",
+      "Esta especificación técnica",
+      "Referencias externas de modelado y render"
+    ],
+    "product_archetypes": "catalog/3d-scenes/product-archetypes.v1.json"
+  },
+  "product": {
+    "id": "espresso_doble",
+    "name": "Espresso doble",
+    "category_id": "barra",
+    "brand": "Koffein",
+    "descriptor": "Casa Tostadora",
+    "menu_facts": {
+      "ingredients": {
+        "value": [
+          "Espresso"
+        ],
+        "status": "recorded_in_catalogue_transcription"
+      },
+      "reported_description": "Dos onzas de espresso. La forma más directa de encontrarse con el café.",
+      "reported_technical_volume": {
+        "value": 2,
+        "unit": "oz",
+        "status": "transcribed_not_live_verified",
+        "constraint": "No utilizar como dimensión de geometría ni como instrucción de llenado hasta confirmación de barra."
+      },
+      "transcribed_price": {
+        "value": 49,
+        "currency": "MXN",
+        "status": "not_live_verified",
+        "use_in_3d_scene": false
+      },
+      "recipe_parameters": {
+        "dry_dose_g": null,
+        "beverage_yield_g": null,
+        "extraction_time_s": null,
+        "water_temperature_c": null,
+        "pressure_bar": null,
+        "status": "unknown_do_not_infer"
+      }
+    },
+    "content": {
+      "story": "Una preparación breve en la que la molienda, la dosis, la presión y el tiempo de extracción se vuelven visibles en la taza.",
+      "learning_is_optional": true,
+      "educational_layer_reference": "catalog/koffein_content_model_v7.json#/items/espresso_doble/educational_layer"
+    }
+  },
+  "reference_contract": {
+    "minimum_for_first_blockout": [
+      "Una fotografía frontal o tres cuartos de la bebida real"
+    ],
+    "recommended_for_model_approval": [
+      "Una fotografía frontal a la altura del recipiente",
+      "Una fotografía tres cuartos de la misma porción",
+      "Una fotografía lateral de la misma porción",
+      "Una fotografía cenital de la misma porción",
+      "Un detalle de la superficie / crema si existe y se ve en el servicio real"
+    ],
+    "consistency": "Todas las fotos deben mostrar el mismo servicio, recipiente, nivel y presentación.",
+    "reference_images": [],
+    "reference_roles": {
+      "product_identity": "Controla únicamente el producto real, recipiente, silueta, proporciones, nivel de líquido, superficie y detalles visibles.",
+      "composition": "Controla únicamente encuadre, jerarquía, recorte y ubicación en el lienzo.",
+      "lighting_material": "Controla únicamente dirección, dureza, temperatura y carácter de la luz, y apariencia de las superficies.",
+      "rule": "Una referencia de iluminación o composición nunca puede alterar la identidad física del producto."
+    }
+  },
+  "geometry": {
+    "status": "pending_reference_photographs",
+    "coordinate_system": {
+      "up_axis": "Z",
+      "units": "metric",
+      "real_world_scale": "unresolved_until_measurement_or_scale_reference"
+    },
+    "modeling_strategy": "Create an individual product scene. Derive the vessel profile from approved source photographs. Keep vessel, espresso liquid and any confirmed surface layer as separate named meshes.",
+    "parts": {
+      "vessel": {
+        "object_name": "ESPRESSO_VESSEL",
+        "geometry_type": "derive_from_reference",
+        "profile_curve": null,
+        "dimensions_mm": null,
+        "wall_thickness_mm": null,
+        "base_geometry": null,
+        "rim_geometry": null,
+        "material_id": null,
+        "status": "unknown_do_not_assume_cup_or_glass"
+      },
+      "espresso_liquid": {
+        "object_name": "ESPRESSO_LIQUID",
+        "geometry_type": "contained_liquid_surface",
+        "boundary_source": "inner_vessel_geometry",
+        "fill_height_ratio": null,
+        "liquid_surface_profile": "derive_from_reference",
+        "meniscus": "subtle_physical_contact_with_vessel_wall_only_if_supported_by_reference",
+        "status": "blockout_possible_after_vessel_reference",
+        "interior_floor_z_mm": null
+      },
+      "crema": {
+        "object_name": "ESPRESSO_CREMA",
+        "separate_mesh": true,
+        "visibility": "enable_only_if_visible_in_approved_product_photographs",
+        "thickness_mm": null,
+        "surface_pattern": "derive_from_reference_not_synthesized",
+        "status": "conditional_pending_reference"
+      },
+      "steam": {
+        "object_name": "OPTIONAL_HEAT_ATMOSPHERE",
+        "enabled_by_default": false,
+        "rule": "No exaggerated steam. Enable only as a subtle optional render effect if the real serving is visibly hot and the effect does not obscure the product."
+      },
+      "saucer_or_accessories": {
+        "objects": [],
+        "rule": "Create only if present in approved real product photographs."
+      }
+    },
+    "topology_requirements": {
+      "clean_normals": true,
+      "non_manifold_geometry_allowed": false,
+      "intersecting_meshes_allowed": false,
+      "vessel_wall_thickness_required_when_applicable": true,
+      "separate_product_parts": true,
+      "avoid": [
+        "Rim deformation",
+        "Floating liquid",
+        "Impossible meniscus",
+        "Crema as a thick solid disk",
+        "Unreferenced saucer or spoon",
+        "Generic demitasse assumption",
+        "Overly smooth or melted silhouette"
+      ]
+    },
+    "archetype_id": "espresso_beverage",
+    "model_method": "vessel_lathe_profile_plus_contained_liquid"
+  },
+  "materials": {
+    "status": "art_direction_defined_physical_tuning_pending_reference",
+    "espresso_liquid": {
+      "material_id": "MAT_ESPRESSO_LIQUID",
+      "shader": "Principled BSDF",
+      "base_color_srgb": "#2B160F",
+      "roughness": 0.2,
+      "metallic": 0,
+      "ior": 1.333,
+      "transmission": 0,
+      "coat": 0.08,
+      "note": "Valores iniciales de lookdev, no mediciones físicas de la receta. Ajustar mediante fotografía real y render.",
+      "values_status": "initial_lookdev_estimates_only_not_measured_physical_properties"
+    },
+    "crema": {
+      "material_id": "MAT_ESPRESSO_CREMA",
+      "enabled_condition": "only_if_confirmed_by_reference",
+      "base_color_srgb": "#A85F32",
+      "roughness": 0.32,
+      "metallic": 0,
+      "note": "Color y rugosidad son valores provisionales de lookdev. La presencia, cobertura y patrón deben copiar la referencia real.",
+      "values_status": "initial_lookdev_estimates_only_enable_only_if_visible_in_approved_reference"
+    },
+    "vessel": {
+      "material_type": null,
+      "base_color_srgb": null,
+      "roughness": null,
+      "metallic": 0,
+      "transmission": null,
+      "ior": null,
+      "evidence_status": "awaiting_photographic_identification"
+    },
+    "material_rules": [
+      "No hacer transparente el líquido porque el recipiente sea transparente.",
+      "Si el recipiente es cerámica, no asignar transmisión de vidrio.",
+      "Si el recipiente es vidrio, modelar espesor físico y refracción de borde.",
+      "Conservar microimperfecciones naturales; evitar brillo plástico.",
+      "No inventar esmalte, color o acabado del recipiente."
+    ]
+  },
+  "visual_direction": {
+    "source": "Koffein visual ruleset V1.2.1",
+    "brand_personality": [
+      "artesanal",
+      "editorial",
+      "culta_sin_ser_solemne",
+      "calida",
+      "segura_de_su_oficio",
+      "contemporanea"
+    ],
+    "key_concept": "El arte de hacer café",
+    "style": "Fotografía gastronómica realista, textura visible, encuadre cercano, producto protagonista y luz natural o de estudio muy controlada.",
+    "primary_render_preset": "dark_roastery_editorial",
+    "alternate_render_preset": "warm_paper_editorial",
+    "palette": {
+      "paper_cream": "#F3E9DF",
+      "warm_white": "#FAF8F4",
+      "espresso": "#2B211D",
+      "roastery_terracotta": "#A9572B",
+      "olive_leaf": "#78865D",
+      "petrol_blue": "#19363C",
+      "muted_clay": "#C9A990",
+      "soft_sand": "#E7D7C9"
+    },
+    "dark_roastery_editorial": {
+      "background": "Charcoal / dark roasted-stone surface, material texture visible",
+      "lighting": "Soft directional key light from upper-left, warm amber character; restrained copper edge highlight; subtle fill to preserve shadow detail.",
+      "mood": "Precise, intimate, crafted, cinematic and restrained",
+      "props": "None by default; only accessories present in approved references"
+    },
+    "warm_paper_editorial": {
+      "background": "Paper cream or warm neutral surface",
+      "lighting": "Soft window-like side light with controlled reflections and natural color",
+      "mood": "Quiet, tactile, contemporary and welcoming",
+      "props": "None by default; only accessories present in approved references"
+    },
+    "prohibitions": [
+      "Generic stock coffee-shop styling",
+      "Cyberpunk or neon environment",
+      "Excessive saturation",
+      "Plastic-looking highlights",
+      "Heavy bloom",
+      "Unreferenced props",
+      "Fake Koffein logo or invented typography",
+      "Visual alterations that create a false expectation of the served product"
+    ]
+  },
+  "scene": {
+    "blender": {
+      "project_file": "assets/products/espresso_doble/model/espresso_doble.blend",
+      "render_engine": "Cycles",
+      "collections": [
+        "PRODUCT",
+        "VESSEL",
+        "LIQUID_AND_CREMA",
+        "MATERIALS",
+        "LIGHTS_CAMERAS",
+        "MOTION"
+      ],
+      "object_naming": "Use stable uppercase names with product-specific prefixes.",
+      "render_settings": {
+        "hero_resolution_px": [
+          2048,
+          2560
+        ],
+        "lookbook_resolution_px": [
+          2400,
+          1600
+        ],
+        "samples": 96,
+        "denoise": true,
+        "transparent_background_variant": true,
+        "color_management": {
+          "view_transform": "AgX",
+          "exposure": 0,
+          "look": "Medium High Contrast"
+        },
+        "note": "Render values are initial production settings; lower samples may be used for previews."
+      }
+    },
+    "camera_presets": {
+      "hero_three_quarter": {
+        "purpose": "Imagen editorial individual",
+        "projection": "perspective",
+        "focal_length_mm": 70,
+        "relative_elevation_degrees": 18,
+        "azimuth": "choose_best_readable_side_from_reference",
+        "framing": "Complete vessel and serving visible; product fills approximately 68–78% of image height.",
+        "output_aspect_ratio": "4:5"
+      },
+      "front_inspection": {
+        "purpose": "QA silhouette and fill level",
+        "projection": "orthographic",
+        "framing": "Full vessel visible, centered, no perspective distortion"
+      },
+      "side_inspection": {
+        "purpose": "QA height, rim, base and liquid level",
+        "projection": "orthographic",
+        "framing": "Full vessel visible, centered, no perspective distortion"
+      },
+      "top_inspection": {
+        "purpose": "QA surface and vessel opening",
+        "projection": "orthographic",
+        "framing": "Camera perpendicular to liquid surface"
+      },
+      "macro_surface": {
+        "purpose": "Lookbook detail zone",
+        "projection": "perspective",
+        "focal_length_mm": 100,
+        "framing": "Surface detail, crema only if confirmed, realistic depth of field"
+      }
+    },
+    "lighting_rig": {
+      "key": {
+        "type": "large_softbox",
+        "relative_position": "upper_left_45_degrees",
+        "temperature_kelvin": 3800,
+        "intensity": "calibrate_to_exposure"
+      },
+      "fill": {
+        "type": "large_diffuse_card",
+        "relative_position": "front_right_low_power",
+        "temperature_kelvin": 4600,
+        "intensity": "low; preserve contrast without crushing detail"
+      },
+      "rim": {
+        "type": "narrow_soft_strip",
+        "relative_position": "rear_side",
+        "temperature_kelvin": 3200,
+        "intensity": "subtle; no artificial metallic outline"
+      },
+      "environment": {
+        "strength": "low",
+        "rule": "Keep natural reflections and visible shadow detail."
+      }
+    }
+  },
+  "image_deliverables": {
+    "generation_strategy": "render_from_one_approved_3d_scene",
+    "ai_image_generation_required": false,
+    "editorial_hero": {
+      "file": "assets/products/espresso_doble/renders/espresso_doble__editorial-hero.png",
+      "type": "single_standalone_render",
+      "aspect_ratio": "4:5",
+      "camera": "hero_three_quarter",
+      "background_preset": "dark_roastery_editorial",
+      "requirements": [
+        "One product only",
+        "Complete original vessel visible",
+        "Product dominates the composition",
+        "No text, logo or watermark"
+      ]
+    },
+    "three_zone_lookbook": {
+      "file": "assets/products/espresso_doble/renders/espresso_doble__three-zone-lookbook.png",
+      "type": "single_composite_image",
+      "canvas_aspect_ratio": "3:2",
+      "exact_zone_count": 3,
+      "gutters": {
+        "width_px_at_2400": 10,
+        "color": "#2B211D"
+      },
+      "layout": {
+        "left": {
+          "x": 0,
+          "y": 0,
+          "width_ratio": 0.5,
+          "height_ratio": 1,
+          "camera": "hero_three_quarter",
+          "purpose": "Vista principal completa del producto"
+        },
+        "top_right": {
+          "x": 0.5,
+          "y": 0,
+          "width_ratio": 0.5,
+          "height_ratio": 0.5,
+          "camera": "top_inspection",
+          "purpose": "Vista cenital de la superficie y abertura"
+        },
+        "bottom_right": {
+          "x": 0.5,
+          "y": 0.5,
+          "width_ratio": 0.5,
+          "height_ratio": 0.5,
+          "camera": "macro_surface",
+          "purpose": "Detalle de textura o crema únicamente si está presente en la referencia"
+        }
+      },
+      "requirements": [
+        "Una sola imagen final, no tres archivos",
+        "Exactamente tres zonas fotográficas",
+        "Cada zona debe proceder del mismo modelo aprobado",
+        "No repetir ni duplicar recortes",
+        "Sin títulos, captions, números, logos ni marcas de agua"
+      ]
+    }
+  },
+  "motion": {
+    "web_interaction": {
+      "orbit_controls": true,
+      "user_rotation": true,
+      "zoom": false,
+      "auto_rotation_on_load": false,
+      "stop_auto_rotation_after_user_input": true,
+      "rotation_limits": "Prevent camera clipping through vessel",
+      "reduced_motion_support": true
+    },
+    "product_animation": {
+      "enabled_by_default": false,
+      "steam": {
+        "enabled": false,
+        "activation": "Only after real serving and visual review confirm hot beverage and steam treatment is desired.",
+        "style": "Subtle, slow, low-opacity thermal movement; never a decorative cloud."
+      },
+      "liquid_motion": {
+        "enabled": false,
+        "note": "No animated pour or splashes in this static double-espresso product scene."
+      },
+      "idle_motion": "None; the product should remain still until the customer interacts."
+    }
+  },
+  "web_export": {
+    "runtime": "Three.js",
+    "format": "glTF 2.0 Binary (.glb)",
+    "output_file": "assets/products/espresso_doble/exports/espresso_doble.glb",
+    "optimizer": "glTF Transform",
+    "recommended_compression": "Meshopt",
+    "target_compressed_size_mb": 3,
+    "preferred_triangle_budget": 100000,
+    "texture_max_dimension_px": 2048,
+    "requirements": [
+      "Preserve named meshes and material names",
+      "Validate normals and material assignments",
+      "Test mobile performance",
+      "Lazy-load the model",
+      "Provide editorial hero fallback when WebGL is unavailable",
+      "Dispose scene resources when viewer closes"
+    ]
+  },
+  "quality_assurance": {
+    "approval_status": "not_started",
+    "required_checks": [
+      "Vessel shape matches approved Koffein photographs",
+      "Rim, wall thickness and base are not guessed",
+      "Liquid level matches the actual serving",
+      "Crema exists only if visible in approved references",
+      "No unconfirmed saucer, spoon, garnish or accessory",
+      "Materials look physically plausible and do not appear plastic",
+      "Hero render shows the entire serving",
+      "Lookbook contains exactly three distinct views of the same model",
+      "Dark and warm-paper looks both remain compatible with Koffein identity",
+      "GLB opens correctly in a browser and on a mobile device",
+      "Cada vista renderizada tiene un registro de investigación y una función definida",
+      "Las cámaras de hero, inspección y lookbook comparten el mismo modelo y configuración de escala",
+      "El lookbook es una composición única de tres renders del mismo activo",
+      "Product archetype matches the physical serving and has been reviewed",
+      "The Blender builder adapter matches the selected product archetype"
+    ],
+    "rejection_conditions": [
+      "Generic demitasse or generic cup substituted for actual vessel",
+      "Invented recipe or serving size encoded into geometry",
+      "Fake crema or exaggerated steam",
+      "Unsupported prop or altered presentation",
+      "Lookbook zones show inconsistent vessels or liquid levels",
+      "Logo, label or generated text inserted into the model or render"
+    ],
+    "reviewer_notes": null,
+    "approved_by": null,
+    "approved_at": null
+  },
+  "unresolved_fields": [
+    "Tipo y geometría exacta del recipiente",
+    "Dimensiones reales del recipiente",
+    "Espesor de pared y geometría de la base",
+    "Nivel real de llenado",
+    "Presencia, espesor, cobertura y patrón de crema",
+    "Dosis seca y rendimiento en gramos",
+    "Receta de extracción confirmada por barra",
+    "Si el servicio incluye plato u otro accesorio",
+    "Análisis visual automatizado pendiente de un runtime de visión configurado",
+    "Identidad de la presentación real de Koffein pendiente de fotografía aprobada",
+    "Dimensiones absolutas pendientes de medición o ancla métrica"
+  ],
+  "build_sequence": [
+    "Upload and approve real Espresso doble reference photographs.",
+    "Resolve vessel geometry and actual fill level from the references.",
+    "Create the individual Blender blockout and product meshes.",
+    "Tune espresso and optional crema materials against real photographs.",
+    "Render the editorial hero camera.",
+    "Render the overhead and macro cameras.",
+    "Compose the three-zone lookbook from those same approved renders.",
+    "Run visual and geometry QA.",
+    "Export and validate the optimized GLB.",
+    "Integrate the GLB into the shared Three.js product viewer."
+  ],
+  "repository_references": {
+    "blender": "https://github.com/blender/blender",
+    "three_js": "https://github.com/mrdoob/three.js",
+    "gltf_transform": "https://github.com/donmccurdy/glTF-Transform",
+    "threejs_product_skills": "https://github.com/ahmettasdemirusa/threejs-product-skills",
+    "source_research_document": "docs/3D_REPOSITORY_RESEARCH.md"
+  },
+  "limitations": [
+    "Este archivo es una especificación estructurada; no es todavía una malla .blend ni un GLB terminado.",
+    "El modelo final requiere fotografías aprobadas para no inventar el recipiente o la presentación.",
+    "Los materiales numéricos son valores iniciales de lookdev y deben ajustarse contra la referencia real.",
+    "El volumen de 2 oz y el precio de MXN 49 provienen de una transcripción; no deben publicarse como datos vigentes sin confirmación."
+  ],
+  "system_reference": {
+    "path": "catalog/3d-scenes/koffein_3d_scene_system_v1.json",
+    "schema_path": "catalog/3d-scenes/product-scene.schema.json",
+    "version": "1.0.0",
+    "archetypes_path": "catalog/3d-scenes/product-archetypes.v1.json"
+  },
+  "view_research": [
+    {
+      "view_id": "hero_editorial",
+      "purpose": "Representar el Espresso doble en la ficha de menú mediante una única vista comercial.",
+      "pattern_analysis": "Las plantillas de Three.js Product Skills recomiendan auto-encuadrar el GLB, usar iluminación de estudio y no fijar una cámara que corte o minimice los modelos. Para la identidad Koffein, la guía visual prioriza fotografía gastronómica realista, encuadre cercano, materiales naturales y producto protagonista. Se adopta cámara de tres cuartos con focal moderada para evitar deformar el recipiente.",
+      "camera_strategy": {
+        "type": "perspective",
+        "preset": "hero_three_quarter",
+        "focal_length_mm": 70,
+        "elevation_degrees": 18,
+        "framing": "recipiente completo y producto como foco principal",
+        "aspect_ratio": "4:5"
+      },
+      "lighting_strategy": {
+        "preset": "dark_roastery_editorial",
+        "key": "soft directional warm light",
+        "fill": "low-level detail-preserving fill",
+        "rim": "subtle copper edge separation"
+      },
+      "evidence_refs": [],
+      "product_fidelity_constraints": [
+        "No asumir taza demitasse",
+        "No derivar dimensiones a partir de 2 oz transcritas",
+        "Crema y nivel solo según foto real"
+      ],
+      "status": "provisional"
+    },
+    {
+      "view_id": "inspection_front",
+      "purpose": "Inspección de silueta y altura del recipiente para QA geométrica.",
+      "pattern_analysis": "La proyección ortográfica elimina la convergencia perspectiva y permite comparar contorno y proporciones con vistas frontales medidas. Es una vista técnica, no una fotografía de marketing.",
+      "camera_strategy": {
+        "type": "orthographic",
+        "angle": "front",
+        "distortion": "none",
+        "aspect_ratio": "1:1"
+      },
+      "lighting_strategy": {
+        "preset": "neutral_review",
+        "key": "large diffuse area light",
+        "fill": "balanced"
+      },
+      "evidence_refs": [],
+      "product_fidelity_constraints": [
+        "La silueta debe derivarse de la fotografía aprobada y/o mediciones",
+        "Mostrar el recipiente completo"
+      ],
+      "status": "provisional"
+    },
+    {
+      "view_id": "inspection_side",
+      "purpose": "Inspección lateral del perfil, base, pared, borde y altura de llenado.",
+      "pattern_analysis": "Una vista lateral ortográfica facilita revisar espesor, conicidad y posición del líquido sin distorsión de perspectiva. El perfil se genera desde una sección radial medida, no desde una taza genérica.",
+      "camera_strategy": {
+        "type": "orthographic",
+        "angle": "side",
+        "distortion": "none",
+        "aspect_ratio": "1:1"
+      },
+      "lighting_strategy": {
+        "preset": "neutral_review",
+        "key": "large diffuse area light",
+        "fill": "balanced"
+      },
+      "evidence_refs": [],
+      "product_fidelity_constraints": [
+        "Perfil exterior e interior medido",
+        "Base y borde no inferidos",
+        "Nivel coincide con el servicio real"
+      ],
+      "status": "provisional"
+    },
+    {
+      "view_id": "inspection_top",
+      "purpose": "Inspeccionar abertura del recipiente y superficie de espresso.",
+      "pattern_analysis": "La cámara ortográfica vertical elimina perspectiva y permite comparar contorno de boca y superficie. Esta vista se reutiliza en el panel superior derecho del lookbook.",
+      "camera_strategy": {
+        "type": "orthographic",
+        "angle": "top_down_90_degrees",
+        "distortion": "none",
+        "aspect_ratio": "1:1"
+      },
+      "lighting_strategy": {
+        "preset": "controlled_surface_reflection",
+        "key": "large softbox reflection",
+        "fill": "low fill"
+      },
+      "evidence_refs": [],
+      "product_fidelity_constraints": [
+        "No añadir latte art",
+        "Patrón y presencia de crema solo si son visibles en la referencia"
+      ],
+      "status": "provisional"
+    },
+    {
+      "view_id": "surface_macro",
+      "purpose": "Mostrar detalle de crema/superficie en el panel inferior derecho del lookbook.",
+      "pattern_analysis": "Una focal macro larga y profundidad de campo controlada permite mostrar microtextura sin deformar la superficie. La textura no se sintetiza como patrón decorativo: se deriva de fotos aprobadas.",
+      "camera_strategy": {
+        "type": "perspective_macro",
+        "focal_length_mm": 100,
+        "depth_of_field": "controlled",
+        "aspect_ratio": "3:2"
+      },
+      "lighting_strategy": {
+        "preset": "grazing_soft_light",
+        "key": "warm grazing area light",
+        "fill": "minimal"
+      },
+      "evidence_refs": [],
+      "product_fidelity_constraints": [
+        "Crema condicional; si no está aprobada, usar solo superficie del líquido",
+        "No introducir burbujas exageradas ni espuma artificial"
+      ],
+      "status": "provisional"
+    },
+    {
+      "view_id": "three_zone_lookbook",
+      "purpose": "Componer una sola imagen editorial con tres zonas usando renders del mismo modelo.",
+      "pattern_analysis": "Se adopta un sistema editorial asimétrico de una columna principal y dos paneles de apoyo. La coherencia se garantiza al renderizar las tres zonas desde la misma escena 3D, con el mismo activo y materiales; no se generan imágenes independientes por IA.",
+      "camera_strategy": {
+        "layout": "left_50_percent_full_height_plus_right_two_equal_stacked_zones",
+        "source_views": [
+          "hero_three_quarter",
+          "top_inspection",
+          "macro_surface"
+        ],
+        "distortion": "each panel keeps its assigned camera"
+      },
+      "lighting_strategy": {
+        "preset": "same_scene_same_lighting_same_color_management"
+      },
+      "evidence_refs": [],
+      "product_fidelity_constraints": [
+        "Exactamente tres zonas",
+        "Los tres paneles deben proceder del mismo modelo aprobado",
+        "No deformar ni estirar los renders",
+        "Sin texto, logo o marca de agua"
+      ],
+      "status": "provisional"
+    }
+  ],
+  "product_archetype": "espresso_beverage",
+  "archetype_status": "classified_from_catalogue_pending_real_photo_confirmation",
+  "research_record": {
+    "inspiration_sources": [],
+    "reference_search_status": "no_references_found",
+    "vision_analysis_status": "not_run_no_free_remote_vision_runtime_configured",
+    "external_references_are_not_product_identity": true,
+    "scale_status": "unresolved_until_metric_anchor_or_direct_measurement",
+    "research_queries": [
+      "Espresso doble barra coffee shop menu product serving reference"
+    ]
+  },
+  "factory_status": "reference_discovery_completed_scene_draft_pending_vision"
+}

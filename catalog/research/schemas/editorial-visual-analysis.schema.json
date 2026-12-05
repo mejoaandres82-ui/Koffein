@@ -1,0 +1,21 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"Koffein Editorial 3D Visual Analysis",
+ "type":"object",
+ "required":["schema_version","reference_id","analysis_status","archetype_id","view","composition","camera","geometry","materials","lighting","scale_assessment","unknowns","model_disclaimer"],
+ "properties":{
+  "schema_version":{"const":"1.0.0"},
+  "reference_id":{"type":"string"},
+  "analysis_status":{"enum":["analyzed_pending_review","analysis_failed","human_reviewed"]},
+  "archetype_id":{"enum":["espresso_beverage","espresso_long_beverage","espresso_milk_beverage","cold_beverage","carbonated_beverage","tea_or_infusion","cacao_or_chocolate_beverage","plated_food","bowl_or_plated_bowl","retail_coffee_package","other_unclassified"]},
+  "view":{"enum":["front","side","three_quarter","top","macro","unknown"]},
+  "composition":{"type":"object","properties":{"subject_occupancy_ratio":{"type":["number","null"],"minimum":0,"maximum":1},"negative_space_ratio":{"type":["number","null"],"minimum":0,"maximum":1},"visual_center_x":{"type":["number","null"],"minimum":0,"maximum":1},"visual_center_y":{"type":["number","null"],"minimum":0,"maximum":1}}},
+  "camera":{"type":"object","properties":{"projection":{"enum":["perspective","orthographic","unknown"]},"azimuth_degrees":{"type":["number","null"]},"elevation_degrees":{"type":["number","null"]},"focal_length_mm":{"type":["number","null"]},"depth_of_field":{"enum":["shallow","moderate","deep","unknown"]},"estimate_status":{"enum":["exif_measured","visual_estimate","unknown"]}}},
+  "geometry":{"type":"object","properties":{"visible_parts":{"type":"array","items":{"type":"string"}},"silhouette_description":{"type":"string"},"height_to_width_ratio":{"type":["number","null"]},"width_to_depth_ratio":{"type":["number","null"]}}},
+  "materials":{"type":"object","properties":{"observed_material_classes":{"type":"array","items":{"type":"string"}},"surface_cues":{"type":"array","items":{"type":"string"}},"pbr_numeric_values_inferable":{"const":false}}},
+  "lighting":{"type":"object","properties":{"key_direction":{"type":"string"},"source_size_class":{"type":"string"},"shadow_hardness":{"type":"string"},"contrast_class":{"type":"string"},"color_temperature_appearance":{"type":"string"},"apparent_source_count":{"type":["integer","null"]},"rim_or_edge_light":{"type":"boolean"}}},
+  "scale_assessment":{"type":"object","properties":{"absolute_scale_recoverable":{"type":"boolean"},"method":{"enum":["none","direct_measurement","known_reference_same_plane","multi_view_only","archetype_prior"]},"known_reference":{"type":["string","null"]},"dimensions_mm":{"type":"object"},"status":{"enum":["unresolved","relative_only","provisional","calibrated_estimate","measured"]},"limitations":{"type":"array","items":{"type":"string"}}}},
+  "unknowns":{"type":"array","items":{"type":"string"}},
+  "model_disclaimer":{"const":"Visual observations only. This external reference does not establish the actual Koffein product, recipe, vessel, or physical dimensions."}
+ }
+}

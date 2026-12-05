@@ -1,0 +1,308 @@
+{
+  "standard_id": "KOFFEIN_IMAGE_AND_3D_ASSET_PRODUCTION",
+  "version": "1.0.0",
+  "status": "active_project_standard",
+  "language": "es-MX",
+  "principles": {
+    "one_product_one_source_spec": true,
+    "one_shared_scene_engine_many_product_adapters": true,
+    "no_generic_mesh_reuse_between_distinct_products": true,
+    "no_image_generation_model_required_for_standard_renders": true,
+    "rendered_images_must_come_from_approved_3d_scene": true,
+    "unknown_product_facts_remain_null": true,
+    "human_approval_required_before_publication": true
+  },
+  "source_of_truth_order": [
+    "approved_current_koffein_product_facts",
+    "direct_measurements_or_manufacturer_specifications",
+    "approved_koffein_photographs",
+    "licensed_external_visual_references",
+    "archetype_priors_for_blockout_only",
+    "art_direction"
+  ],
+  "evidence_classes": {
+    "E1": {
+      "meaning": "Hecho Koffein verificado o medición directa",
+      "can_define_final_product": true
+    },
+    "E2": {
+      "meaning": "Observación visible en referencia externa con procedencia",
+      "can_define_final_product": false
+    },
+    "E3": {
+      "meaning": "Prior de arquetipo o rango provisional",
+      "can_define_final_product": false
+    },
+    "E4": {
+      "meaning": "Dirección artística: cámara, iluminación, fondo, encuadre",
+      "can_define_final_product": false
+    }
+  },
+  "uncertainty": {
+    "required_per_parameter": [
+      "value",
+      "unit",
+      "evidence_class",
+      "evidence_ids",
+      "method",
+      "uncertainty_or_range",
+      "status",
+      "assumptions",
+      "limitations"
+    ],
+    "statuses": [
+      "verified",
+      "measured",
+      "calibrated_estimate",
+      "relative_only",
+      "provisional_blockout",
+      "unresolved",
+      "not_applicable"
+    ],
+    "unknown_value": null,
+    "forbid_fake_percent_confidence": true,
+    "never_upgrade_E2_E3_E4_to_E1_without_new_evidence": true
+  },
+  "scale": {
+    "unit": "mm",
+    "priority": [
+      "direct_measurement",
+      "manufacturer_specification",
+      "known_metric_anchor_same_plane_after_perspective_correction",
+      "multi_view_relative_geometry",
+      "archetype_prior_blockout_only"
+    ],
+    "single_uncalibrated_image_absolute_scale": "forbidden",
+    "relative_depth_to_mm_conversion": "forbidden",
+    "known_anchor_formula": "target_mm = known_anchor_mm * target_pixel_span / anchor_pixel_span",
+    "anchor_requirements": [
+      "known_dimension_has_reliable_source",
+      "anchor_and_target_share_plane_or_depth_is_corrected",
+      "camera_perspective_is_corrected_or_error_is_recorded",
+      "pixel_edges_are_defined_consistently"
+    ],
+    "uncertainty_must_include": [
+      "anchor_measurement_error",
+      "pixel_edge_selection_error",
+      "perspective_or_plane_error"
+    ],
+    "no_anchor_behavior": "keep_absolute_dimensions_null; allow ratios and labeled blockout only"
+  },
+  "reference_research": {
+    "default_result_count_per_query": 8,
+    "maximum_result_count_per_query": 20,
+    "views": [
+      "front",
+      "side",
+      "three_quarter",
+      "top",
+      "macro",
+      "context"
+    ],
+    "roles": [
+      "geometry_inspiration",
+      "material_inspiration",
+      "lighting_composition",
+      "technical_reference"
+    ],
+    "minimum_manifest_fields": [
+      "reference_id",
+      "query",
+      "provider",
+      "title",
+      "creator",
+      "source_url",
+      "image_url",
+      "license",
+      "license_url",
+      "attribution",
+      "retrieved_at",
+      "assigned_role",
+      "approval_status"
+    ],
+    "approval_states": [
+      "pending_review",
+      "approved_for_internal_analysis",
+      "approved_for_commercial_use",
+      "rejected"
+    ],
+    "rules": [
+      "Prefer Openverse and Wikimedia Commons APIs.",
+      "No scraping of search engine result pages.",
+      "No bulk image downloads.",
+      "Inspect original landing page and exact license before commercial reuse.",
+      "A public image URL is not permission for commercial reuse.",
+      "External references inform transferable visual properties, never Koffein serving identity."
+    ]
+  },
+  "vision_analysis": {
+    "runtime": "Ollama local",
+    "candidate_model": "moondream",
+    "model_output": "reference-analysis.schema.json",
+    "allowed_observations": [
+      "object_category",
+      "visible_parts",
+      "silhouette",
+      "relative_proportions",
+      "material_cues",
+      "surface_cues",
+      "view_type",
+      "occlusions",
+      "unknowns"
+    ],
+    "forbidden_inferences": [
+      "absolute_scale_without_metric_anchor",
+      "hidden_geometry_as_fact",
+      "recipe_or_ingredient_identity",
+      "Koffein_product_identity",
+      "unseen_accessories_or_garnishes"
+    ],
+    "analysis_is_advisory": true,
+    "human_review_required": true
+  },
+  "product_scene_spec": {
+    "one_json_per_product": true,
+    "required_sections": [
+      "identity",
+      "catalogue_facts",
+      "archetype",
+      "evidence_ledger",
+      "geometry",
+      "materials",
+      "views",
+      "lighting",
+      "render_profile",
+      "motion",
+      "outputs",
+      "qa",
+      "approval"
+    ],
+    "geometry_components_must_be_separate": [
+      "vessel_or_container",
+      "primary_contents",
+      "secondary_layers_if_confirmed",
+      "surface_foam_or_crema_if_confirmed",
+      "accessories_if_confirmed"
+    ],
+    "units": {
+      "length": "mm",
+      "angles": "degrees",
+      "mass": "g",
+      "volume": "ml"
+    },
+    "coordinate_system": "right_handed_z_up",
+    "naming": "<product_id>__<component>__<role>",
+    "no_unconfirmed_parts": true
+  },
+  "view_standard": {
+    "hero": {
+      "required": true,
+      "purpose": "product identity and premium first impression",
+      "camera": "three_quarter unless product archetype requires another",
+      "aspect_ratio": "4:5",
+      "background": "one approved Koffein preset"
+    },
+    "technical_views": {
+      "required": [
+        "front",
+        "side",
+        "top"
+      ],
+      "purpose": "shape and geometry review",
+      "aspect_ratio": "1:1"
+    },
+    "macro": {
+      "required": true,
+      "purpose": "surface/material detail",
+      "aspect_ratio": "1:1"
+    },
+    "lookbook": {
+      "required": true,
+      "output_count": 1,
+      "zone_count": 3,
+      "source_asset": "same approved 3D model",
+      "zones": [
+        "hero_three_quarter",
+        "top_or_surface",
+        "macro"
+      ],
+      "layout": "left_half_full_height_plus_two_right_quadrants"
+    },
+    "all_views_share": [
+      "same_model_revision",
+      "same_material_revision",
+      "same_color_management",
+      "same_product_fact_revision"
+    ],
+    "view_specific_research_required": true
+  },
+  "material_standard": {
+    "workflow": "metallic_roughness_PBR",
+    "separate_physical_objects": true,
+    "transparent_vessel_does_not_imply_transparent_liquid": true,
+    "glass_parameters_require_evidence_or_explicit_lookdev_label": true,
+    "roughness_metallic_transmission_ior_must_be_recorded": true,
+    "no_fake_condensation_or_bubbles_without_evidence": true
+  },
+  "render_profiles": {
+    "preview": {
+      "engine": "EEVEE_NEXT",
+      "samples_target": 32,
+      "denoise": true,
+      "resolution_scale": 0.5,
+      "label": "PREVIEW_NOT_FINAL"
+    },
+    "final": {
+      "engine": "CYCLES",
+      "samples_target": 64,
+      "denoise": true,
+      "resolution_scale": 1,
+      "adaptive_sampling": true,
+      "gpu_fallback": "CPU_if_GPU_unavailable"
+    },
+    "gpu_budget": {
+      "target_class": "NVIDIA RTX 3050 Laptop 6GB",
+      "texture_max_dimension_px": 2048,
+      "avoid_unnecessary_subdivision": true,
+      "render_one_camera_at_a_time": true,
+      "keep_scene_memory_bounded": true
+    }
+  },
+  "deliverables": {
+    "per_product": [
+      "source_blend",
+      "hero_png",
+      "lookbook_three_zone_png",
+      "front_qa_png",
+      "side_qa_png",
+      "top_qa_png",
+      "macro_qa_png",
+      "build_report_json",
+      "glb"
+    ],
+    "glb_must_pass": [
+      "Khronos_glTF_Validator",
+      "glTF_Transform_info"
+    ],
+    "web_viewer": "single_shared_Three.js_GLTFLoader_viewer",
+    "fallback": "approved_hero_still_if_WebGL_unavailable",
+    "publication_gate": "human_approval_and_no_glTF_errors"
+  },
+  "file_layout": {
+    "source_spec": "catalog/3d-scenes/<product_id>.scene.json",
+    "references": "assets/product-intake/research/<product_id>/",
+    "model": "assets/products/<product_id>/model/",
+    "renders": "assets/products/<product_id>/renders/",
+    "exports": "assets/products/<product_id>/exports/",
+    "qa": "assets/products/<product_id>/qa/"
+  },
+  "automation_policy": {
+    "search_and_manifest_can_be_automated": true,
+    "vision_analysis_can_be_automated": true,
+    "draft_spec_can_be_automated": true,
+    "blockout_can_be_automated": true,
+    "final_product_identity_approval_can_be_automated": false,
+    "commercial_license_approval_can_be_automated": false,
+    "final_publication_can_be_automated": false
+  }
+}

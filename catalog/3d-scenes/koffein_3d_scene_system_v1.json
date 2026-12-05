@@ -1,0 +1,484 @@
+{
+  "system_id": "KOFFEIN_3D_SCENE_SYSTEM",
+  "version": "1.0.0",
+  "status": "active_production_standard",
+  "language": "es-MX",
+  "goal": "Convertir hechos de catálogo y referencias reales en especificaciones JSON trazables que produzcan escenas Blender, renders y GLB físicamente plausibles, con vistas y composiciones coherentes para Koffein.",
+  "source_hierarchy": [
+    {
+      "rank": 1,
+      "source": "approved_product_photographs",
+      "path": "assets/product-intake/approved/",
+      "authority": "Identidad visual del servicio real, recipiente, proporciones, superficie, nivel y presentación."
+    },
+    {
+      "rank": 2,
+      "source": "confirmed_brand_or_bar_facts",
+      "path": "catalog/koffein_content_model_v7.json",
+      "authority": "Ingredientes, receta, medidas y datos del producto confirmados."
+    },
+    {
+      "rank": 3,
+      "source": "koffein_visual_ruleset",
+      "path": "archive/design-system/koffein_visual_ruleset_v1_2.json",
+      "authority": "Identidad de marca, tono fotográfico, paleta y composición editorial."
+    },
+    {
+      "rank": 4,
+      "source": "product_scene_spec",
+      "path": "catalog/3d-scenes/",
+      "authority": "Decisiones de modelado y rendering específicas del producto, con estado y evidencia."
+    },
+    {
+      "rank": 5,
+      "source": "external_repositories_and_standards",
+      "authority": "Métodos, APIs, estándares PBR y optimización; nunca deciden cómo se sirve el producto."
+    }
+  ],
+  "production_flow": [
+    {
+      "step": 1,
+      "id": "product_fact_lock",
+      "action": "Leer el producto y sus banderas de verificación del catálogo; separar hechos confirmados, transcripciones y campos desconocidos."
+    },
+    {
+      "step": 2,
+      "id": "inspiration_research",
+      "action": "Investigar patrones técnicos y visuales para el producto y para cada vista requerida. Registrar referencias, fecha, patrón observado, decisión aplicada y límite de la referencia."
+    },
+    {
+      "step": 3,
+      "id": "reference_roles",
+      "action": "Asignar cada imagen a identidad de producto, composición/cámara o iluminación/material. No mezclar responsabilidades."
+    },
+    {
+      "step": 4,
+      "id": "scene_json",
+      "action": "Consolidar los hallazgos en un JSON del producto que cumpla el esquema común y contenga vistas, geometría, materiales, iluminación, cámaras, movimiento, entregables y QA."
+    },
+    {
+      "step": 5,
+      "id": "spec_validation",
+      "action": "Validar JSON, hechos, unidades, vistas requeridas, perfil geométrico y condiciones para preview o final."
+    },
+    {
+      "step": 6,
+      "id": "blender_build",
+      "action": "Crear una escena individual desde JSON con piezas nombradas y materiales físicos. Preview usa proxies marcados; final requiere referencias aprobadas y geometría resuelta."
+    },
+    {
+      "step": 7,
+      "id": "render_views",
+      "action": "Renderizar todas las vistas desde el mismo activo 3D y misma escena aprobada."
+    },
+    {
+      "step": 8,
+      "id": "lookbook_composition",
+      "action": "Componer una única imagen de tres zonas a partir de tres renders de cámara; no generar tres imágenes independientes ni recurrir a un generador de imágenes."
+    },
+    {
+      "step": 9,
+      "id": "qa_and_export",
+      "action": "Comparar contra referencias, validar materiales/geometría, exportar GLB, optimizar y comprobar el modelo en Three.js."
+    },
+    {
+      "step": 10,
+      "id": "github_archive",
+      "action": "Guardar sistema, investigación, JSON de producto, renders, Blender source, GLB y reporte QA en GitHub mediante commits identificables."
+    }
+  ],
+  "image_generation_policy": {
+    "generative_image_calls_per_product": 0,
+    "method": "Blender geometry and physically based rendering",
+    "outputs": [
+      "editorial_hero",
+      "three_zone_lookbook"
+    ],
+    "note": "Las fotografías reales del producto siguen siendo necesarias como referencia de identidad. No se generan imágenes artificiales por IA; los renders salen de la geometría y los materiales del modelo."
+  },
+  "research_method": {
+    "minimum_per_product": [
+      "Revisar los hechos y estados de verificación del producto en el catálogo.",
+      "Identificar tipología física del producto sin inferir recipiente ni receta.",
+      "Investigar un patrón de composición por cada vista que se vaya a renderizar.",
+      "Investigar materiales y fenómenos ópticos relevantes para los materiales realmente observados.",
+      "Registrar fuentes técnicas/repositorios y qué decisión concreta se tomó de cada una.",
+      "Separar decisiones fundamentadas de valores provisionales de look-development."
+    ],
+    "per_view_record": {
+      "required_fields": [
+        "view_id",
+        "purpose",
+        "pattern_analysis",
+        "camera_strategy",
+        "lighting_strategy",
+        "evidence_refs",
+        "product_fidelity_constraints",
+        "status"
+      ],
+      "statuses": [
+        "researched",
+        "provisional",
+        "awaiting_reference",
+        "approved"
+      ]
+    },
+    "reference_role_contract": {
+      "product_identity": "Fotografías reales aprobadas; gobiernan forma, proporciones, recipiente, nivel y superficie.",
+      "composition": "Referencias editoriales; gobiernan encuadre, balance, retícula y jerarquía, nunca la identidad física.",
+      "lighting_material": "Referencias de iluminación/material; gobiernan luz, contraste y ambiente, nunca geometría ni receta.",
+      "technical": "Documentación de estándares, API y repositorios; gobierna el método de construcción, no la identidad comercial."
+    }
+  },
+  "brand_design": {
+    "source": "archive/design-system/koffein_visual_ruleset_v1_2.json",
+    "identity": [
+      "artesanal",
+      "editorial",
+      "culta_sin_ser_solemne",
+      "calida",
+      "contemporanea",
+      "segura_de_su_oficio"
+    ],
+    "concept": "El arte de hacer café",
+    "colors": {
+      "paper_cream": "#F3E9DF",
+      "warm_white": "#FAF8F4",
+      "espresso": "#2B211D",
+      "roastery_terracotta": "#A9572B",
+      "olive_leaf": "#78865D",
+      "petrol_blue": "#19363C",
+      "muted_clay": "#C9A990",
+      "soft_sand": "#E7D7C9"
+    },
+    "photography": {
+      "required": "Fotografía gastronómica realista, texturas visibles, encuadres cercanos, luz natural o de estudio controlada y producto protagonista.",
+      "backgrounds": [
+        "paper cream",
+        "warm white",
+        "stone",
+        "wood",
+        "steel",
+        "charcoal / roasted stone"
+      ],
+      "rules": [
+        "Color natural",
+        "Reflejos controlados",
+        "Contraste con detalle en sombras",
+        "Asimetría controlada",
+        "Márgenes editoriales",
+        "No props sin evidencia"
+      ],
+      "avoid": [
+        "stock genérico",
+        "neón/cyberpunk",
+        "saturación extrema",
+        "brillo plástico",
+        "bloom exagerado",
+        "logos generados",
+        "texto dentro de la imagen"
+      ]
+    },
+    "note": "El tratamiento oscuro ámbar/cobre es un preset editorial y no el único aspecto aprobado. Alternar con fondos crema y luz natural cuando convenga al producto."
+  },
+  "view_library": [
+    {
+      "view_id": "hero_editorial",
+      "purpose": "Imagen individual principal para menú y ficha comercial.",
+      "camera": {
+        "type": "perspective",
+        "angle": "three_quarter",
+        "elevation_degrees": {
+          "min": 12,
+          "max": 24
+        },
+        "focal_length_mm": {
+          "min": 65,
+          "max": 85
+        },
+        "framing": "Producto completo y recipiente visible; llenar 68–78% de la altura sin cortar bordes.",
+        "lens_rule": "Evitar gran angular y deformación de recipientes."
+      },
+      "composition": {
+        "aspect_ratio": "4:5",
+        "product_occupancy": "0.68-0.78",
+        "layout": "one_product_hero",
+        "negative_space": "moderate"
+      },
+      "lighting": {
+        "key": "large soft area light at upper-left",
+        "fill": "subtle frontal fill",
+        "rim": "restrained edge separation",
+        "rule": "preservar color y detalle natural del producto"
+      },
+      "research_basis": [
+        "Blender camera focal length and perspective documentation",
+        "Koffein visual ruleset: food/drink close-up and product-first framing"
+      ],
+      "output": "One standalone editorial render."
+    },
+    {
+      "view_id": "inspection_front",
+      "purpose": "Validar silueta, altura, simetría y forma del recipiente.",
+      "camera": {
+        "type": "orthographic",
+        "angle": "front",
+        "distortion": "none"
+      },
+      "composition": {
+        "aspect_ratio": "1:1",
+        "framing": "producto completo centrado"
+      },
+      "research_basis": [
+        "Orthographic inspection convention for dimensional modeling"
+      ],
+      "output": "Technical QA render, not a customer-facing hero."
+    },
+    {
+      "view_id": "inspection_side",
+      "purpose": "Validar perfil, espesor visible, base, borde y nivel de líquido.",
+      "camera": {
+        "type": "orthographic",
+        "angle": "side",
+        "distortion": "none"
+      },
+      "composition": {
+        "aspect_ratio": "1:1",
+        "framing": "producto completo centrado"
+      },
+      "research_basis": [
+        "Orthographic inspection convention for dimensional modeling"
+      ],
+      "output": "Technical QA render."
+    },
+    {
+      "view_id": "inspection_top",
+      "purpose": "Validar abertura, forma de la superficie y relación recipiente/líquido.",
+      "camera": {
+        "type": "orthographic",
+        "angle": "top_down_90_degrees",
+        "distortion": "none"
+      },
+      "composition": {
+        "aspect_ratio": "1:1",
+        "framing": "superficie y borde completos"
+      },
+      "research_basis": [
+        "Orthographic camera practice",
+        "Koffein close-up product photography rule"
+      ],
+      "output": "Technical QA render and optional lookbook panel."
+    },
+    {
+      "view_id": "surface_macro",
+      "purpose": "Mostrar textura, crema, espuma o capas reales solo cuando estén confirmadas.",
+      "camera": {
+        "type": "perspective_macro",
+        "focal_length_mm": {
+          "min": 85,
+          "max": 105
+        },
+        "depth_of_field": "controlled"
+      },
+      "composition": {
+        "aspect_ratio": "3:2",
+        "framing": "detalle real sin añadir patrones inexistentes"
+      },
+      "research_basis": [
+        "Macro product photography optics pattern",
+        "Physically plausible PBR materials"
+      ],
+      "output": "Lookbook detail panel."
+    },
+    {
+      "view_id": "three_zone_lookbook",
+      "purpose": "Una única composición editorial que reutiliza tres renders del mismo modelo.",
+      "layout": {
+        "canvas_aspect_ratio": "3:2",
+        "exact_zone_count": 3,
+        "gutter_px_at_2400": 10,
+        "zones": [
+          {
+            "id": "left_hero",
+            "x": 0,
+            "y": 0,
+            "width_ratio": 0.5,
+            "height_ratio": 1,
+            "source_view": "hero_editorial",
+            "role": "producto completo"
+          },
+          {
+            "id": "top_right",
+            "x": 0.5,
+            "y": 0,
+            "width_ratio": 0.5,
+            "height_ratio": 0.5,
+            "source_view": "inspection_top",
+            "role": "vista cenital o textura superior"
+          },
+          {
+            "id": "bottom_right",
+            "x": 0.5,
+            "y": 0.5,
+            "width_ratio": 0.5,
+            "height_ratio": 0.5,
+            "source_view": "surface_macro",
+            "role": "detalle material/superficie"
+          }
+        ]
+      },
+      "rule": "La tercera zona se puede reasignar a una vista de proceso solo si el proceso real está documentado y se modela como escena derivada; no inventar receta ni equipo.",
+      "output": "One composite PNG from Blender renders; no separate AI images."
+    }
+  ],
+  "physical_modeling_standard": {
+    "units": "metric",
+    "scale": "Use measured dimensions or a documented scale reference. Never infer physical size from a product name.",
+    "vessel": {
+      "supported_default": "Rotational radial profile for cups/glasses without non-rotational features.",
+      "profile_format": "Ordered cross-section points [radius_mm, z_mm], closed around wall thickness.",
+      "extra_geometry": "Handles, lips, irregular bases, saucers and accessories are separate meshes only if visible and approved.",
+      "wall_thickness": "Model actual wall thickness; do not use a single infinitely thin surface."
+    },
+    "liquid": {
+      "default": "Static contained liquid mesh constrained to inner vessel geometry.",
+      "constraints": [
+        "No floating surface",
+        "No penetration through walls",
+        "Consistent fill height",
+        "Physically plausible meniscus only where visually supported",
+        "No invented ice, foam or bubbles"
+      ],
+      "simulation": "Use fluid simulation only for a separate pouring/process scene when the motion is genuinely needed; do not simulate a static drink unnecessarily."
+    },
+    "topology": [
+      "Correct normals",
+      "No non-manifold edges in final closed solids",
+      "No intersecting parts",
+      "Stable bevels",
+      "Named meshes",
+      "Separate vessel/liquid/crema/foam"
+    ],
+    "materials": {
+      "pbr_model": "glTF 2.0 metallic-roughness",
+      "principle": "Use measured/observed material class and physically plausible values; every numeric estimate has source/confidence/status.",
+      "glass": "Use true wall thickness and transmission/IOR settings only if the actual vessel is glass.",
+      "ceramic": "Opaque dielectric; do not assign glass transmission.",
+      "liquids": "Keep liquid material separate from vessel; do not make the drink transparent because the container is transparent.",
+      "values": "Unmeasured appearance parameters remain lookdev estimates, not scientific measurements."
+    },
+    "render": {
+      "preview_engine": "EEVEE or low-sample Cycles",
+      "final_engine": "Cycles path tracing",
+      "color_management": "AgX recommended; maintain consistent exposure across a product's views",
+      "render_passes": [
+        "beauty",
+        "normal",
+        "depth",
+        "object_mask"
+      ],
+      "denoising": "Enable only after samples and detail retention are checked"
+    }
+  },
+  "web_delivery": {
+    "master": "Editable .blend retained per product",
+    "browser": "GLB / glTF 2.0",
+    "optimization": "glTF Transform; inspect before applying transforms that merge meshes or remove names.",
+    "viewer": "One shared Three.js viewer, auto-framed, render on demand, with touch controls and still fallback.",
+    "performance_targets": {
+      "hero_model_compressed_mb": 3,
+      "triangle_budget_preferred": 100000,
+      "texture_max_dimension_px": 2048,
+      "note": "Targets, not a hard correctness limit. Preserve visible quality and named parts first."
+    }
+  },
+  "quality_gates": {
+    "schema_valid": true,
+    "facts_status_checked": true,
+    "product_photo_approved_required_for_final": true,
+    "real_dimensions_or_scaled_reference_required_for_final": true,
+    "all_views_reference_same_asset": true,
+    "three_zone_count_exactly_3": true,
+    "no_invented_recipe_or_vessel": true,
+    "pbr_review_required": true,
+    "glb_validation_required": true,
+    "mobile_viewer_test_required": true,
+    "human_approval_required_for_publication": true
+  },
+  "automation": {
+    "repository": "mejoaandres82-ui/Koffein",
+    "working_branch": "feat/3d-product-lab-2026-12-05",
+    "spec_directory": "catalog/3d-scenes/",
+    "builder": "tools/blender/build_product_scene.py",
+    "qa_report": "assets/products/<product_id>/qa/<product_id>__build-report.json",
+    "github_mode": "Every approved research/system/spec update is committed to the working branch; do not push generated binaries or source images without owner intent and appropriate asset review.",
+    "product_spec_template": "catalog/3d-scenes/product-scene.template.json",
+    "product_spec_draft_generator": "tools/scene-spec/create-product-scene-draft.mjs"
+  },
+  "research_references": [
+    {
+      "id": "blender_core",
+      "url": "https://github.com/blender/blender",
+      "role": "Modelado, geometría, materiales, cámaras, iluminación, animación y render. Blender soporta el pipeline 3D completo.",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "id": "threejs_product_skills",
+      "url": "https://github.com/ahmettasdemirusa/threejs-product-skills",
+      "role": "Auto-framing de GLB, estudio de luces, render on demand, touch controls, Meshopt/KTX2 decoding y presupuestos de rendimiento para viewers.",
+      "license": "MIT"
+    },
+    {
+      "id": "threejs",
+      "url": "https://github.com/mrdoob/three.js",
+      "role": "Runtime interactivo de producto; GLTFLoader y controles de cámara.",
+      "license": "MIT"
+    },
+    {
+      "id": "gltf_transform",
+      "url": "https://github.com/donmccurdy/glTF-Transform",
+      "role": "Optimización reproducible, inspección, reducción/compresión y preservación controlada de nombres/partes.",
+      "license": "MIT"
+    },
+    {
+      "id": "khronos_gltf_spec",
+      "url": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html",
+      "role": "Contrato interoperable glTF 2.0 y PBR metallic-roughness."
+    },
+    {
+      "id": "khronos_ior",
+      "url": "https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_ior",
+      "role": "IOR como propiedad material física; valor por defecto glTF del modelo de extensión 1.5."
+    },
+    {
+      "id": "khronos_transmission",
+      "url": "https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_transmission",
+      "role": "Modelo de transmisión para materiales dieléctricos transparentes, relevante solo si se confirma recipiente de vidrio."
+    }
+  ],
+  "rejected_shortcuts": [
+    "No usar una sola imagen IA como sustituto de la geometría final.",
+    "No recolorear una malla genérica para fingir un producto distinto.",
+    "No derivar medidas, recetas ni recipientes a partir del nombre del producto.",
+    "No usar NeRF/Gaussian Splatting como sustituto de un GLB limpio cuando se necesite rotación y geometría por piezas.",
+    "No instalar todos los repositorios externos; reutilizar solo patrones o herramientas que cubran una función definida."
+  ],
+  "product_archetypes_reference": "catalog/3d-scenes/product-archetypes.v1.json",
+  "builder_capability_status": {
+    "implemented": [
+      "espresso_beverage"
+    ],
+    "planned": [
+      "espresso_long_beverage",
+      "espresso_milk_beverage",
+      "cold_beverage",
+      "carbonated_beverage",
+      "tea_or_infusion",
+      "cacao_or_chocolate_beverage",
+      "plated_food",
+      "bowl_or_plated_bowl",
+      "retail_coffee_package"
+    ],
+    "policy": "Do not route a product to the Espresso geometry adapter merely because it is also a drink. Implement and validate a dedicated adapter for each archetype before final mode is enabled. The Americano has its own long-beverage archetype because its final volume and presentation cannot be treated as a short espresso shot."
+  }
+}
