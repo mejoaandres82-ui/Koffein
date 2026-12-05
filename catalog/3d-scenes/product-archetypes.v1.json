@@ -48,6 +48,48 @@
       ]
     },
     {
+      "id": "espresso_long_beverage",
+      "label": "Bebida larga de espresso",
+      "status": "design_pending",
+      "applicable_examples": [
+        "americano"
+      ],
+      "geometry_parts": [
+        "vessel",
+        "final_coffee_liquid",
+        "crema_optional_if_confirmed"
+      ],
+      "model_method": "measured_vessel_profile_plus_contained_final_beverage",
+      "required_evidence": [
+        "approved_product_photos",
+        "vessel_profile_and_dimensions",
+        "actual_fill_level",
+        "confirmed_whether_water_and_espresso_are_mixed_or_visibly_separate"
+      ],
+      "optional_evidence": [
+        "top_surface_reference",
+        "side_profile_reference"
+      ],
+      "materials": [
+        "vessel_material",
+        "final_coffee_liquid"
+      ],
+      "motion": "static_product_by_default",
+      "special_constraints": [
+        "Do not assume espresso/water ratio from menu transcription",
+        "Do not create separate visible layers unless the real serving visibly contains them",
+        "Do not confuse the transcribed serving size with a measured vessel dimension"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
       "id": "espresso_milk_beverage",
       "label": "Bebida de espresso con leche",
       "status": "design_pending",
@@ -395,6 +437,32 @@
         "inspection_side",
         "inspection_back",
         "package_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "other_unclassified",
+      "label": "Producto sin arquetipo clasificado",
+      "status": "manual_classification_required",
+      "applicable_examples": [],
+      "geometry_parts": [],
+      "model_method": "no_automatic_builder",
+      "required_evidence": [
+        "product_photos",
+        "manual_product_specific_research"
+      ],
+      "optional_evidence": [],
+      "materials": [],
+      "motion": "none",
+      "special_constraints": [
+        "Do not build until a human/agent classifies the physical product family"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "detail_macro",
         "three_zone_lookbook"
       ]
     }
