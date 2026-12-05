@@ -4,7 +4,7 @@
   "asset_id": "KOF-3D-ESPRESSO_DOBLE",
   "product_id": "espresso_doble",
   "status": "awaiting_individual_reference_photos",
-  "production_stage": "specification_ready_geometry_pending",
+  "production_stage": "reference_discovery_completed_scene_draft_pending_vision",
   "system_intent": {
     "summary": "Especificación autónoma para construir un único modelo 3D fiel del Espresso doble de Koffein y generar sus dos composiciones visuales desde el mismo activo.",
     "generation_strategy": "JSON_TO_BLENDER_TO_GLB_TO_THREE_JS",
@@ -493,7 +493,10 @@
     "Presencia, espesor, cobertura y patrón de crema",
     "Dosis seca y rendimiento en gramos",
     "Receta de extracción confirmada por barra",
-    "Si el servicio incluye plato u otro accesorio"
+    "Si el servicio incluye plato u otro accesorio",
+    "Análisis visual automatizado pendiente de un runtime de visión configurado",
+    "Identidad de la presentación real de Koffein pendiente de fotografía aprobada",
+    "Dimensiones absolutas pendientes de medición o ancla métrica"
   ],
   "build_sequence": [
     "Upload and approve real Espresso doble reference photographs.",
@@ -545,17 +548,13 @@
         "fill": "low-level detail-preserving fill",
         "rim": "subtle copper edge separation"
       },
-      "evidence_refs": [
-        "https://github.com/ahmettasdemirusa/threejs-product-skills",
-        "https://docs.blender.org/manual/en/latest/render/cameras.html",
-        "archive/design-system/koffein_visual_ruleset_v1_2.json"
-      ],
+      "evidence_refs": [],
       "product_fidelity_constraints": [
         "No asumir taza demitasse",
         "No derivar dimensiones a partir de 2 oz transcritas",
         "Crema y nivel solo según foto real"
       ],
-      "status": "awaiting_reference"
+      "status": "provisional"
     },
     {
       "view_id": "inspection_front",
@@ -572,9 +571,7 @@
         "key": "large diffuse area light",
         "fill": "balanced"
       },
-      "evidence_refs": [
-        "https://docs.blender.org/manual/en/latest/render/cameras.html"
-      ],
+      "evidence_refs": [],
       "product_fidelity_constraints": [
         "La silueta debe derivarse de la fotografía aprobada y/o mediciones",
         "Mostrar el recipiente completo"
@@ -596,15 +593,13 @@
         "key": "large diffuse area light",
         "fill": "balanced"
       },
-      "evidence_refs": [
-        "https://docs.blender.org/manual/en/latest/render/cameras.html"
-      ],
+      "evidence_refs": [],
       "product_fidelity_constraints": [
         "Perfil exterior e interior medido",
         "Base y borde no inferidos",
         "Nivel coincide con el servicio real"
       ],
-      "status": "awaiting_reference"
+      "status": "provisional"
     },
     {
       "view_id": "inspection_top",
@@ -621,15 +616,12 @@
         "key": "large softbox reflection",
         "fill": "low fill"
       },
-      "evidence_refs": [
-        "https://docs.blender.org/manual/en/latest/render/cameras.html",
-        "archive/design-system/koffein_visual_ruleset_v1_2.json"
-      ],
+      "evidence_refs": [],
       "product_fidelity_constraints": [
         "No añadir latte art",
         "Patrón y presencia de crema solo si son visibles en la referencia"
       ],
-      "status": "awaiting_reference"
+      "status": "provisional"
     },
     {
       "view_id": "surface_macro",
@@ -646,15 +638,12 @@
         "key": "warm grazing area light",
         "fill": "minimal"
       },
-      "evidence_refs": [
-        "https://docs.blender.org/manual/en/latest/render/cameras.html",
-        "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html"
-      ],
+      "evidence_refs": [],
       "product_fidelity_constraints": [
         "Crema condicional; si no está aprobada, usar solo superficie del líquido",
         "No introducir burbujas exageradas ni espuma artificial"
       ],
-      "status": "awaiting_reference"
+      "status": "provisional"
     },
     {
       "view_id": "three_zone_lookbook",
@@ -672,10 +661,7 @@
       "lighting_strategy": {
         "preset": "same_scene_same_lighting_same_color_management"
       },
-      "evidence_refs": [
-        "https://github.com/eliodengdeng/editorial-ui-design-tokens",
-        "https://github.com/ahmettasdemirusa/threejs-product-skills"
-      ],
+      "evidence_refs": [],
       "product_fidelity_constraints": [
         "Exactamente tres zonas",
         "Los tres paneles deben proceder del mismo modelo aprobado",
@@ -686,5 +672,16 @@
     }
   ],
   "product_archetype": "espresso_beverage",
-  "archetype_status": "classified_from_catalogue_pending_real_photo_confirmation"
+  "archetype_status": "classified_from_catalogue_pending_real_photo_confirmation",
+  "research_record": {
+    "inspiration_sources": [],
+    "reference_search_status": "no_references_found",
+    "vision_analysis_status": "not_run_no_free_remote_vision_runtime_configured",
+    "external_references_are_not_product_identity": true,
+    "scale_status": "unresolved_until_metric_anchor_or_direct_measurement",
+    "research_queries": [
+      "Espresso doble barra coffee shop menu product serving reference"
+    ]
+  },
+  "factory_status": "reference_discovery_completed_scene_draft_pending_vision"
 }
