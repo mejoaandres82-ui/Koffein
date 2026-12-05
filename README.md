@@ -1,0 +1,58 @@
+# KOFFEIN — Casa Tostadora
+
+**Cinematic Interactive Menu · Project documentation and prototypes**
+
+Koffein is a specialty coffee roastery and café in Centro, Santiago de Querétaro, Mexico. This repository consolidates the product direction, customer experience, menu transcription, design system, prototypes, research, technical architecture and implementation plan developed for its digital menu.
+
+## Project direction
+
+Create a premium, editorial, cinematic and interactive experience inspired by the reference menu supplied by the project owner:
+
+- Espresso-black surfaces, warm ivory type, copper and coffee-gold accents.
+- Large, photographic product presentation rather than dense menu tables.
+- Simple category navigation, fast product discovery, clear prices and accessible ordering.
+- Cultural and technical education as an optional layer — customers can learn, but never need to complete an educational flow to order.
+- Photography-led 2.5D interactions for the full catalogue, with real Three.js objects for a small number of hero products.
+
+## Current implementation status
+
+This repository was empty when connected on 2026-12-05. The first commit establishes its documentation and prototype archive.
+
+**Important:** the V12 implementation plan is a plan, not evidence that Figma, WooCommerce, production hosting or checkout have already been integrated. The latest prototype source currently available in the project archive is V10. The later V11 segmented-menu specification and V12 plan are documented, but the V11 HTML/catalog artifact was not present in the available file library when this repository was initialized.
+
+## Repository map
+
+- `docs/` — project brief, visual system, menu architecture, menu transcription, coffee-lab content rules, WooCommerce integration plan, roadmap and repository/license notes.
+- `catalog/` — source menu transcription and structured educational product model.
+- `archive/prototypes/` — chronological HTML prototypes V7–V10.
+- `archive/research/` — research-source register and prior motion/design manifests.
+- `archive/design-system/` — prior visual rulesets and foundational content models.
+- `assets/reference/` — supplied visual references and generated photographic studies, when approved for inclusion.
+
+## Recommended reading order
+
+1. [Project overview](docs/PROJECT_OVERVIEW.md)
+2. [Visual design system](docs/BRAND_AND_DESIGN_SYSTEM.md)
+3. [Menu information architecture](docs/MENU_INFORMATION_ARCHITECTURE.md)
+4. [Transcribed menu and data caveats](docs/MENU_TRANSCRIPTION.md)
+5. [Consumer Coffee Laboratory](docs/CONSUMER_COFFEE_LAB.md)
+6. [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md)
+7. [WooCommerce integration](docs/WOOCOMMERCE_INTEGRATION.md)
+8. [V12 implementation roadmap](docs/IMPLEMENTATION_ROADMAP_V12.md)
+9. [GitHub references and licensing](docs/REPOSITORIES_AND_LICENSES.md)
+
+## Safety and data integrity
+
+- Menu prices and names transcribed from images are not automatically current store prices.
+- WooCommerce must be the source of truth for live price, product variants, stock and checkout.
+- Unclear products, ingredient lists, recipe parameters and conflicting prices remain marked for confirmation.
+- Generated product photographs are concept imagery until Koffein approves that they faithfully represent the served product.
+- Never generate or alter the official Koffein logo inside an AI-generated photograph; layer the official logo as a separate brand asset.
+- Never expose WooCommerce REST API secrets in browser JavaScript.
+- Do not claim an order succeeded until WooCommerce confirms it.
+
+## Development principle
+
+Keep the current lightweight HTML/CSS/JavaScript foundation unless a specific feature justifies a framework migration. Use GSAP/ScrollTrigger and Lenis for motion/scroll, Three.js for selected real 3D scenes, and progressive enhancement so the menu works if WebGL or a CDN is unavailable.
+
+See the implementation roadmap before changing application structure.
