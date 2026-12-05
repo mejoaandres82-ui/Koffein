@@ -7,6 +7,7 @@ on:
       - "catalog/**"
       - "tools/asset-intake/**"
       - "tools/blender/**"
+      - "tools/scene-spec/**"
       - "docs/BLENDER_JSON_SCENE_BUILDER.md"
       - ".github/workflows/asset-intake-check.yml"
   push:
@@ -17,6 +18,7 @@ on:
       - "catalog/**"
       - "tools/asset-intake/**"
       - "tools/blender/**"
+      - "tools/scene-spec/**"
       - "docs/BLENDER_JSON_SCENE_BUILDER.md"
       - ".github/workflows/asset-intake-check.yml"
 
@@ -37,14 +39,18 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check asset indexer syntax
-        run: node --check tools/asset-intake/index-assets.mjs
+      - name: Check asset indexer and scene draft generator syntax
+        run: |
+          node --check tools/asset-intake/index-assets.mjs
+          node --check tools/scene-spec/create-product-scene-draft.mjs
       - name: Check Blender builder Python syntax
         run: python -m py_compile tools/blender/build_product_scene.py
       - name: Validate JSON files
         run: |
-          node --input-type=module -e "import fs from 'node:fs'; const files = ['catalog/koffein_content_model_v7.json','catalog/product-image-index.json','catalog/product_3d_asset_registry.json','catalog/product_3d_prompts_v1.json','catalog/3d-scenes/koffein_3d_scene_system_v1.json','catalog/3d-scenes/product-scene.schema.json','catalog/3d-scenes/espresso_doble.scene.json','assets/product-intake/aliases.json']; for (const p of files) JSON.parse(fs.readFileSync(p,'utf8')); console.log('JSON validation passed');"
+          node --input-type=module -e "import fs from 'node:fs'; const files = ['catalog/koffein_content_model_v7.json','catalog/product-image-index.json','catalog/product_3d_asset_registry.json','catalog/product_3d_prompts_v1.json','catalog/3d-scenes/koffein_3d_scene_system_v1.json','catalog/3d-scenes/product-scene.schema.json','catalog/3d-scenes/product-archetypes.v1.json','catalog/3d-scenes/product-scene.template.json','catalog/3d-scenes/espresso_doble.scene.json','assets/product-intake/aliases.json']; for (const p of files) JSON.parse(fs.readFileSync(p,'utf8')); console.log('JSON validation passed');"
       - name: Validate Espresso scene contract
         run: python tools/blender/build_product_scene.py --spec catalog/3d-scenes/espresso_doble.scene.json --mode validate
+      - name: Verify product JSON draft generator
+        run: node tools/scene-spec/create-product-scene-draft.mjs --product-id americano --dry-run
       - name: Run builder unit tests without Blender
         run: python -m unittest discover -s tools/blender/tests -v
