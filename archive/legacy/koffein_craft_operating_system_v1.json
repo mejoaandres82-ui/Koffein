@@ -1,0 +1,412 @@
+{
+  "system": "Koffein Craft & Growth Operating System",
+  "version": "1.0.0",
+  "purpose": "Convert the public philosophy of Casa Tostadora into a measurable operating system and a customer-facing educational experience.",
+  "status_legend": {
+    "confirmed_public_communication": "Published by Koffein or supplied by user; should still be rechecked before launch.",
+    "provided_by_user": "Transcribed or described by user; needs owner approval.",
+    "proposed": "Recommended operating design, not yet confirmed as current practice.",
+    "requires_measurement": "Cannot be claimed until measured and documented.",
+    "conditional": "Only applies if the company offers or implements it."
+  },
+  "confirmed_or_reported_context": [
+    {
+      "item": "Koffein describes itself as Casa Tostadora.",
+      "status": "provided_by_user"
+    },
+    {
+      "item": "Koffein communicates electric roasting equipment and use of solar panels.",
+      "status": "provided_by_user"
+    },
+    {
+      "item": "Three retail coffees: Bourbune Ámbar (Puebla, natural), Dinastía Altamirano (Veracruz, washed), El Mirador (Zapotitlán de Méndez, Puebla, washed).",
+      "status": "provided_by_user"
+    },
+    {
+      "item": "Coffee menu and prices transcribed from user-provided menu.",
+      "status": "provided_by_user"
+    }
+  ],
+  "modules": [
+    {
+      "id": "M01",
+      "name": "Roast engineering and telemetry",
+      "philosophical_meaning": "The roast is a sequence of decisions, not a mysterious gesture. Recording the curve lets the team compare decisions with the cup.",
+      "workflow": [
+        "receive green coffee lot",
+        "assign immutable lot and batch IDs",
+        "audit roaster controls and sensor compatibility",
+        "record temperature curves and supported machine readouts",
+        "calculate roast loss and record drop event",
+        "attach batch energy data",
+        "compare with validated master profile",
+        "send sample to QC"
+      ],
+      "software_candidates": {
+        "cropster": "Commercial roast tracking and inventory/QC workflow; supported readouts depend on machine and connection.",
+        "artisan": "Open-source roast profile recording and analysis using compatible thermocouples/logger/PID; verify specific machine interface."
+      },
+      "master_profiles": [
+        {
+          "name": "House Espresso",
+          "state": "template_pending"
+        },
+        {
+          "name": "Filter / Origin",
+          "state": "template_pending"
+        },
+        {
+          "name": "Cold Brew",
+          "state": "needs_validation"
+        },
+        {
+          "name": "Decaf",
+          "state": "conditional"
+        }
+      ],
+      "required_fields": [
+        "green_lot_id",
+        "batch_id",
+        "roaster_id",
+        "operator",
+        "batch_weight_in",
+        "batch_weight_out",
+        "BT_curve",
+        "ET_curve_if_available",
+        "RoR",
+        "airflow_if_supported",
+        "timestamps_and_events",
+        "profile_version",
+        "notes"
+      ],
+      "outputs": [
+        "roast_batch_record",
+        "roast_loss",
+        "profile_deviation_report",
+        "QR_traceability_data"
+      ],
+      "acceptance_criteria": [
+        "every batch has a unique record",
+        "sensors are calibrated or checked under a documented procedure",
+        "profile is approved against cup outcomes",
+        "no unmeasured values are entered as fact"
+      ]
+    },
+    {
+      "id": "M02",
+      "name": "Quality laboratory",
+      "philosophical_meaning": "The cup is the final test of the technical story. Measurement and sensory judgement are complementary.",
+      "workflow": [
+        "blind sample coding",
+        "sample preparation per chosen protocol",
+        "physical assessment where applicable",
+        "descriptive assessment",
+        "affective assessment",
+        "extrinsic information assessment",
+        "decision to release, adjust or hold",
+        "archive sample and result"
+      ],
+      "frameworks": [
+        "SCA CVA physical assessment",
+        "SCA CVA descriptive assessment / SCA-103",
+        "SCA CVA affective assessment / SCA-104",
+        "SCA CVA extrinsic assessment / SCA-105",
+        "SCA-102 sample preparation and tasting mechanics"
+      ],
+      "cadence": "Weekly blind calibration proposed; routine production QC needs its own shorter validated SOP.",
+      "instrumentation": [
+        "Agtron or equivalent, if acquired",
+        "moisture meter, if acquired",
+        "density measurement method, if adopted",
+        "scales",
+        "water temperature control"
+      ],
+      "outputs": [
+        "lot sensory profile",
+        "quality release status",
+        "reference comparison"
+      ]
+    },
+    {
+      "id": "M03",
+      "name": "Water laboratory",
+      "philosophical_meaning": "The water is an ingredient and an operating variable; reproducing it starts with measuring it.",
+      "workflow": [
+        "sample Centro water at source",
+        "sample post-treatment water at brew point",
+        "test pH, TDS, hardness, alkalinity, chlorine and temperature",
+        "repeat under documented conditions",
+        "compare espresso and filter extraction",
+        "design treatment if necessary",
+        "record machine maintenance impacts"
+      ],
+      "treatment_policy": "RO/remineralization is a design option, not an automatic specification. Use water analysis and machine manufacturer requirements first."
+    },
+    {
+      "id": "M04",
+      "name": "Bar academy",
+      "philosophical_meaning": "Consistency comes from shared craft, recipes and judgement—not from hiding the barista behind automation.",
+      "recipe_parameters": [
+        "dose_g",
+        "yield_g_or_ml",
+        "ratio",
+        "water_temp_c",
+        "time_s",
+        "grind_reference",
+        "machine_id",
+        "milk_type",
+        "cup_size",
+        "ice_weight",
+        "allergens",
+        "recipe_version",
+        "approval_date"
+      ],
+      "skills": [
+        "calibration",
+        "espresso repeatability",
+        "milk texturing",
+        "filter and cold brew preparation",
+        "hygiene and allergen handling",
+        "service and storytelling",
+        "peak service"
+      ],
+      "training_policy": "Internal certification proposed; define skills matrix, assessors, remediation and recertification. No assumed reduction in training time."
+    },
+    {
+      "id": "M05",
+      "name": "Energy traceability",
+      "philosophical_meaning": "Solar energy is not a decorative claim. It is a measurable input to production.",
+      "measurements": [
+        "PV generation",
+        "PV self-consumption",
+        "roaster electricity use",
+        "grid import/export",
+        "kg coffee roasted",
+        "meter calibration and period",
+        "allocation method per batch"
+      ],
+      "calculations": {
+        "solar_share": "kWh solar allocated to roaster / total roaster electricity",
+        "energy_intensity": "total roaster kWh / kg roasted",
+        "scope_2_location_based": "grid electricity kWh × applicable grid emission factor",
+        "scope_2_market_based": "apply only when market-based criteria and contractual instruments are met"
+      },
+      "claim_policy": "Never assert zero carbon or carbon neutral from solar panels alone. Report scope, method, factor, period and uncertainty; do not confuse Scope 2 with full product footprint."
+    },
+    {
+      "id": "M06",
+      "name": "Brand, packaging and IP",
+      "philosophical_meaning": "The bag carries the house into another place; the label should let the customer understand what they are carrying.",
+      "package_fields": [
+        "brand",
+        "coffee_name",
+        "net_weight",
+        "origin",
+        "producer_if_verified",
+        "variety_if_verified",
+        "harvest_if_verified",
+        "process",
+        "lot_id",
+        "roast_date",
+        "profile",
+        "measured_color_if_available",
+        "approved_tasting_descriptors",
+        "brew_guide",
+        "QR_url"
+      ],
+      "ip_actions": [
+        "confirm trademark ownership",
+        "search existing marks and similar signs",
+        "map appropriate Nice classes using IMPI tools",
+        "review word/logo mark",
+        "evaluate commercial slogan",
+        "evaluate trade dress and packaging appearance",
+        "map target jurisdictions",
+        "protect confidential recipes/process know-how via agreements where appropriate"
+      ],
+      "note": "Use qualified IP counsel; a trademark registration does not itself protect a secret recipe or all packaging elements."
+    }
+  ],
+  "data_model": {
+    "green_lot": [
+      "green_lot_id",
+      "producer",
+      "origin",
+      "region",
+      "farm_or_coop",
+      "variety",
+      "harvest",
+      "process",
+      "elevation",
+      "purchase_date",
+      "moisture",
+      "density",
+      "supporting_documents"
+    ],
+    "roast_batch": [
+      "batch_id",
+      "green_lot_id",
+      "profile_id",
+      "roaster_id",
+      "operator_id",
+      "batch_weight_in",
+      "batch_weight_out",
+      "curve_uri",
+      "events",
+      "energy_kwh",
+      "roast_date",
+      "status"
+    ],
+    "quality_record": [
+      "quality_id",
+      "batch_id",
+      "protocol_version",
+      "blind_code",
+      "physical_results",
+      "descriptive_results",
+      "affective_results",
+      "extrinsic_results",
+      "agtron_whole",
+      "agtron_ground",
+      "water_profile_id",
+      "release_status",
+      "evaluator_ids"
+    ],
+    "water_profile": [
+      "water_profile_id",
+      "sample_point",
+      "sample_date",
+      "pH",
+      "TDS",
+      "calcium_hardness",
+      "magnesium_hardness",
+      "alkalinity",
+      "chlorine",
+      "temperature",
+      "instrument",
+      "calibration_date"
+    ],
+    "bar_recipe": [
+      "recipe_id",
+      "product_id",
+      "version",
+      "dose_g",
+      "yield_g_or_ml",
+      "ratio",
+      "water_temp_c",
+      "time_s",
+      "grind_reference",
+      "equipment_id",
+      "milk_spec",
+      "allergens",
+      "approved_by"
+    ],
+    "packaging_sku": [
+      "sku",
+      "green_lot_id",
+      "roast_batch_id",
+      "roast_date",
+      "net_weight",
+      "label_version",
+      "QR_url",
+      "public_fields_approved"
+    ],
+    "training_record": [
+      "employee_id",
+      "skill_id",
+      "assessment_date",
+      "assessor_id",
+      "result",
+      "retraining_due"
+    ],
+    "energy_record": [
+      "meter_id",
+      "period",
+      "pv_generation_kwh",
+      "pv_self_consumption_kwh",
+      "roaster_kwh",
+      "grid_import_kwh",
+      "grid_export_kwh",
+      "roasted_kg",
+      "emission_factor_source",
+      "method"
+    ]
+  },
+  "public_to_internal_lineage": "Origin story → lot → roast batch → quality release → packaging SKU → QR page → menu / WooCommerce → POS order → analytics → retention.",
+  "security_and_governance": [
+    "role-based access to process details",
+    "protect supplier and producer data where contracts require",
+    "document measurement source and calibration",
+    "record who approves each public claim",
+    "version recipes and roast profiles",
+    "keep customer marketing consent separate from purchase/visit analytics"
+  ],
+  "phased_delivery": [
+    {
+      "phase": "P0 · Fact baseline",
+      "deliverables": [
+        "equipment and sensor inventory",
+        "confirm solar system and metering",
+        "supplier lot sheets",
+        "current recipe audit",
+        "water analysis",
+        "brand and IP ownership checklist"
+      ],
+      "exit": "No technical target is published without a baseline."
+    },
+    {
+      "phase": "P1 · Manual traceability",
+      "deliverables": [
+        "green lot register",
+        "roast batch form",
+        "quality release form",
+        "recipe versioning",
+        "QR traceability page"
+      ],
+      "exit": "Every retail bag can be traced to a green lot and roast batch."
+    },
+    {
+      "phase": "P2 · Connected measurement",
+      "deliverables": [
+        "roast software integration",
+        "energy metering",
+        "Agtron or alternative color measurement",
+        "water lab records"
+      ],
+      "exit": "The chosen sensors and data are calibrated and reproducible."
+    },
+    {
+      "phase": "P3 · Academy and operational consistency",
+      "deliverables": [
+        "bar recipe cards",
+        "skills matrix",
+        "training evaluation",
+        "shift handover checklist"
+      ],
+      "exit": "Recipes and training standards are approved by the head barista/roaster."
+    },
+    {
+      "phase": "P4 · Customer experience and growth",
+      "deliverables": [
+        "packaging QR",
+        "origin stories",
+        "menu product journeys",
+        "community/event sign-up",
+        "B2B project capture if approved",
+        "analytics and sales attribution"
+      ],
+      "exit": "Campaigns are measured against sales, customer return and lead outcomes."
+    }
+  ],
+  "open_decisions": [
+    "Exact roaster manufacturer/model and connection interfaces",
+    "Whether Cropster or Artisan better fits hardware, staff and budget",
+    "Which roast profiles are actual SKUs vs internal test profiles",
+    "Whether Agtron equipment is purchased or outsourced",
+    "Water chemistry at source and after filtration",
+    "SCA CVA scope and training plan",
+    "Energy metering and carbon accounting boundary",
+    "Whether decaf or wholesale/B2B is in the actual offer",
+    "Packaging regulatory review and IP ownership"
+  ]
+}
