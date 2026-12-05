@@ -19,6 +19,9 @@ Usa en orden `prompts/00-orchestrator.md` a `prompts/06-human-approval.md`. Adju
 
 ## Comandos
 ```bash
+npm run research:init -- --product-id espresso_doble
+npm run research:test
+npm run research:validate -- --all
 node tools/research/validate-research-packet.mjs --all
 node tools/research/validate-research-packet.mjs --product-id espresso_doble
 node tools/research/validate-research-packet.mjs --gate --product-id espresso_doble
@@ -26,7 +29,7 @@ node tools/research/prepare-production-handoff.mjs --product-id espresso_doble
 node --test tools/research/test-validate-research-packet.mjs
 ```
 
-`--all` comprueba sintaxis, contrato y trazabilidad. `--gate` exige todas las aprobaciones. El handoff solo se crea si el gate pasa; no ejecuta Blender.
+`research:init` crea únicamente los archivos faltantes y preserva reportes ya editados. `--all` comprueba contrato y trazabilidad. `--gate` exige todas las aprobaciones. El handoff solo se crea si el gate pasa; no ejecuta Blender.
 
 ## Evidencia y autoridad
 - E1: dato Koffein confirmado por fuente primaria válida o medición directa. Una transcripción confirma lo que el menú transcribe, no que receta/precio sigan vigentes.
