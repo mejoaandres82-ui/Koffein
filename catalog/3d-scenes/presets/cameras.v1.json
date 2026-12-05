@@ -1,0 +1,316 @@
+{
+  "preset_version": "1.0.0",
+  "status": "experiment_brackets_not_final",
+  "units": {
+    "focal_length": "mm",
+    "angles": "degrees",
+    "distance": "derived_from_bounding_box"
+  },
+  "framing_policy": {
+    "distance_method": "solve_from_bounding_box_fov_aspect_ratio_and_target_occupancy",
+    "target_method": "bbox_center_or_documented_surface_target",
+    "no_fixed_distance_for_all_products": true,
+    "physical_camera_focal_not_claimed_without_exif": true
+  },
+  "shared_views": {
+    "editorial_hero": {
+      "projection": "perspective",
+      "aspect_ratio": "4:5",
+      "focal_test_mm": [
+        55,
+        70,
+        85
+      ],
+      "selected_focal_mm": null
+    },
+    "front_inspection": {
+      "projection": "orthographic",
+      "aspect_ratio": "1:1"
+    },
+    "side_inspection": {
+      "projection": "orthographic",
+      "aspect_ratio": "1:1"
+    },
+    "top_inspection": {
+      "projection": "orthographic",
+      "aspect_ratio": "1:1"
+    },
+    "macro_detail": {
+      "projection": "perspective_macro",
+      "focal_test_mm": [
+        85,
+        100,
+        105
+      ],
+      "selected_focal_mm": null
+    },
+    "interactive_default": {
+      "projection": "perspective",
+      "camera_target": "auto auto auto",
+      "field_of_view": "auto",
+      "orbit_radius": "100%",
+      "distance_method": "bounding_box_auto_fit"
+    }
+  },
+  "archetype_brackets": {
+    "espresso_beverage": {
+      "elevation_test_degrees": [
+        12,
+        18,
+        24
+      ],
+      "focal_test_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_ratio": [
+        0.68,
+        0.73,
+        0.78
+      ],
+      "selected": {
+        "elevation_degrees": null,
+        "focal_mm": null,
+        "occupancy": null
+      },
+      "lighting_rig": "ceramic_opaque_liquid_surface",
+      "status": "provisional_experiment_bracket"
+    },
+    "espresso_long_beverage": {
+      "elevation_test_degrees": [
+        8,
+        15,
+        22
+      ],
+      "focal_test_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_ratio": [
+        0.7,
+        0.75,
+        0.8
+      ],
+      "selected": {
+        "elevation_degrees": null,
+        "focal_mm": null,
+        "occupancy": null
+      },
+      "lighting_rig": "ceramic_opaque_liquid_surface",
+      "status": "provisional_experiment_bracket"
+    },
+    "espresso_milk_beverage": {
+      "elevation_test_degrees": [
+        18,
+        28,
+        38
+      ],
+      "focal_test_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_ratio": [
+        0.68,
+        0.74,
+        0.8
+      ],
+      "selected": {
+        "elevation_degrees": null,
+        "focal_mm": null,
+        "occupancy": null
+      },
+      "lighting_rig": "ceramic_or_glass_liquid_surface",
+      "status": "provisional_experiment_bracket"
+    },
+    "cold_beverage": {
+      "elevation_test_degrees": [
+        8,
+        16,
+        24
+      ],
+      "focal_test_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_ratio": [
+        0.72,
+        0.78,
+        0.84
+      ],
+      "selected": {
+        "elevation_degrees": null,
+        "focal_mm": null,
+        "occupancy": null
+      },
+      "lighting_rig": "glass_transmission_controlled_reflections",
+      "status": "provisional_experiment_bracket"
+    },
+    "carbonated_beverage": {
+      "elevation_test_degrees": [
+        8,
+        15,
+        22
+      ],
+      "focal_test_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_ratio": [
+        0.72,
+        0.78,
+        0.84
+      ],
+      "selected": {
+        "elevation_degrees": null,
+        "focal_mm": null,
+        "occupancy": null
+      },
+      "lighting_rig": "glass_transmission_controlled_reflections",
+      "status": "provisional_experiment_bracket"
+    },
+    "tea_or_infusion": {
+      "elevation_test_degrees": [
+        15,
+        25,
+        35
+      ],
+      "focal_test_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_ratio": [
+        0.68,
+        0.75,
+        0.82
+      ],
+      "selected": {
+        "elevation_degrees": null,
+        "focal_mm": null,
+        "occupancy": null
+      },
+      "lighting_rig": "translucent_liquid_or_ceramic",
+      "status": "provisional_experiment_bracket"
+    },
+    "cacao_or_chocolate_beverage": {
+      "elevation_test_degrees": [
+        12,
+        22,
+        32
+      ],
+      "focal_test_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_ratio": [
+        0.68,
+        0.74,
+        0.8
+      ],
+      "selected": {
+        "elevation_degrees": null,
+        "focal_mm": null,
+        "occupancy": null
+      },
+      "lighting_rig": "opaque_liquid_texture",
+      "status": "provisional_experiment_bracket"
+    },
+    "plated_food": {
+      "elevation_test_degrees": [
+        20,
+        35,
+        50
+      ],
+      "focal_test_mm": [
+        50,
+        70,
+        85
+      ],
+      "occupancy_test_ratio": [
+        0.68,
+        0.76,
+        0.84
+      ],
+      "selected": {
+        "elevation_degrees": null,
+        "focal_mm": null,
+        "occupancy": null
+      },
+      "lighting_rig": "textured_food_raking_soft_key",
+      "status": "provisional_experiment_bracket"
+    },
+    "bowl_or_plated_bowl": {
+      "elevation_test_degrees": [
+        32,
+        48,
+        62
+      ],
+      "focal_test_mm": [
+        50,
+        70,
+        85
+      ],
+      "occupancy_test_ratio": [
+        0.7,
+        0.78,
+        0.84
+      ],
+      "selected": {
+        "elevation_degrees": null,
+        "focal_mm": null,
+        "occupancy": null
+      },
+      "lighting_rig": "bowl_top_surface_soft_directional",
+      "status": "provisional_experiment_bracket"
+    },
+    "retail_coffee_package": {
+      "elevation_test_degrees": [
+        0,
+        8,
+        16
+      ],
+      "focal_test_mm": [
+        70,
+        85,
+        100
+      ],
+      "occupancy_test_ratio": [
+        0.74,
+        0.8,
+        0.86
+      ],
+      "selected": {
+        "elevation_degrees": null,
+        "focal_mm": null,
+        "occupancy": null
+      },
+      "lighting_rig": "paper_packaging_controlled_reflections",
+      "status": "provisional_experiment_bracket"
+    },
+    "other_unclassified": {
+      "elevation_test_degrees": [],
+      "focal_test_mm": [],
+      "occupancy_test_ratio": [],
+      "selected": {
+        "elevation_degrees": null,
+        "focal_mm": null,
+        "occupancy": null
+      },
+      "lighting_rig": "manual_classification_required",
+      "status": "manual"
+    }
+  },
+  "requirements": [
+    "minimum 25 visually inspected references per active archetype",
+    "20% holdout",
+    "reference roles recorded",
+    "camera estimates separated from EXIF facts",
+    "render validation required before selection"
+  ]
+}

@@ -141,3 +141,18 @@ The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in 
 - Product research packets live under `assets/product-intake/research/<product_id>/`.
 - Run `npm run research:check` for packet validation and tests. Final handoff remains blocked until independent QA and explicit human approval.
 - Run `npm run research:scene -- --product-id espresso_doble` to apply an approved, hash-verified handoff to a Blender scene; add `--build` only after the evidence and human gates pass.
+
+
+## Editorial 3D Research & Optimization Engine
+
+- Research plan and verified progress: [research/editorial-3d/00-research-plan.md](research/editorial-3d/00-research-plan.md).
+- Corpus target: [query-plan.v1.json](research/editorial-3d/query-plan.v1.json) — 375 candidate references across 10 physical archetypes and 3 editorial sets.
+- Metadata inventory and visual analysis remain separate: `01-image-corpus.json` and `02-visual-analysis.json`.
+- Per-family profiles: [catalog/3d-scenes/profiles/](catalog/3d-scenes/profiles/).
+- Reusable presets: [catalog/3d-scenes/presets/](catalog/3d-scenes/presets/), governed by [editorial-3d-standard.v1.json](catalog/3d-scenes/editorial-3d-standard.v1.json).
+- Discover metadata: `npm run editorial3d:discover`.
+- Analyze a local batch with Ollama: `npm run editorial3d:analyze -- --batch-size 25`.
+- Aggregate per-archetype statistics: `npm run editorial3d:stats`.
+- Run helper tests: `npm run editorial3d:test`.
+
+Current baseline: six exploratory visual probes, zero license-verified corpus references and zero statistical observations. Third-party images remain in the local `.cache/koffein-editorial-3d/` directory and are excluded from Git. Candidate ranges are not final parameter selections until evidence, holdout and Blender render gates pass.

@@ -1,0 +1,178 @@
+{
+  "preset_version": "1.0.0",
+  "status": "archetype_methods_and_constraints",
+  "units": {
+    "length": "mm",
+    "axes": {
+      "x": "width",
+      "y": "depth",
+      "z": "height"
+    },
+    "origin": "center_bottom_unless_documented"
+  },
+  "evidence_policy": {
+    "dimensions_from_photo_without_metric_anchor": "relative_only",
+    "unknown_dimensions": "null",
+    "final_dimensions": "direct_measurement_or_documented_scale_anchor"
+  },
+  "archetypes": {
+    "espresso_beverage": {
+      "method": "vessel_lathe_profile_plus_contained_liquid",
+      "parts": [
+        "vessel",
+        "espresso_liquid",
+        "crema_optional"
+      ],
+      "dimensions_mm": null,
+      "bounding_box_mm": null,
+      "proportions_only_until_scale_anchor": true,
+      "note": "Perfil radial solo si el recipiente real es axisimétrico; crema condicional.",
+      "status": "awaiting_reference_and_adapter"
+    },
+    "espresso_long_beverage": {
+      "method": "measured_vessel_profile_plus_contained_final_beverage",
+      "parts": [
+        "vessel",
+        "final_coffee_liquid",
+        "crema_optional"
+      ],
+      "dimensions_mm": null,
+      "bounding_box_mm": null,
+      "proportions_only_until_scale_anchor": true,
+      "note": "No convertir onzas transcritas en dimensiones.",
+      "status": "awaiting_reference_and_adapter"
+    },
+    "espresso_milk_beverage": {
+      "method": "vessel_profile_plus_separate_layered_liquid_and_surface_meshes",
+      "parts": [
+        "vessel",
+        "espresso_base",
+        "milk",
+        "microfoam_optional",
+        "latte_art_optional",
+        "topping_optional"
+      ],
+      "dimensions_mm": null,
+      "bounding_box_mm": null,
+      "proportions_only_until_scale_anchor": true,
+      "note": "Latte art/espuma/toppings solo si se observan.",
+      "status": "awaiting_reference_and_adapter"
+    },
+    "cold_beverage": {
+      "method": "vessel_profile_plus_contained_liquid_and_separate_ice_meshes",
+      "parts": [
+        "vessel",
+        "liquid",
+        "ice_optional",
+        "garnish_optional",
+        "condensation_optional"
+      ],
+      "dimensions_mm": null,
+      "bounding_box_mm": null,
+      "proportions_only_until_scale_anchor": true,
+      "note": "Hielo, condensación y garnish son condicionales.",
+      "status": "awaiting_reference_and_adapter"
+    },
+    "carbonated_beverage": {
+      "method": "vessel_plus_separate_liquid_regions_and_optional_instanced_bubbles",
+      "parts": [
+        "vessel",
+        "liquid_regions_if_visible",
+        "bubbles_if_visible",
+        "ice_optional"
+      ],
+      "dimensions_mm": null,
+      "bounding_box_mm": null,
+      "proportions_only_until_scale_anchor": true,
+      "note": "Burbujas y capas solo si están documentadas.",
+      "status": "awaiting_reference_and_adapter"
+    },
+    "tea_or_infusion": {
+      "method": "vessel_profile_plus_liquid_and_optional_botanical_meshes",
+      "parts": [
+        "vessel",
+        "infusion",
+        "botanicals_if_visible"
+      ],
+      "dimensions_mm": null,
+      "bounding_box_mm": null,
+      "proportions_only_until_scale_anchor": true,
+      "note": "No asumir transparencia ni botánicos por el nombre.",
+      "status": "awaiting_reference_and_adapter"
+    },
+    "cacao_or_chocolate_beverage": {
+      "method": "vessel_profile_plus_liquid_and_optional_surface_mesh",
+      "parts": [
+        "vessel",
+        "cacao_liquid",
+        "surface_optional"
+      ],
+      "dimensions_mm": null,
+      "bounding_box_mm": null,
+      "proportions_only_until_scale_anchor": true,
+      "note": "Toppings, espuma y polvo requieren evidencia.",
+      "status": "awaiting_reference_and_adapter"
+    },
+    "plated_food": {
+      "method": "custom_separate_meshes_from_approved_views_and_dimensions",
+      "parts": [
+        "plate_if_present",
+        "food_components_separate",
+        "crumbs_or_sauce_if_visible"
+      ],
+      "dimensions_mm": null,
+      "bounding_box_mm": null,
+      "proportions_only_until_scale_anchor": true,
+      "note": "Geometría orgánica y asimétrica; no usar lathe universal.",
+      "status": "awaiting_reference_and_adapter"
+    },
+    "bowl_or_plated_bowl": {
+      "method": "container_mesh_plus_individually_named_food_meshes",
+      "parts": [
+        "bowl",
+        "food_components_separate",
+        "sauce_or_garnish_if_visible"
+      ],
+      "dimensions_mm": null,
+      "bounding_box_mm": null,
+      "proportions_only_until_scale_anchor": true,
+      "note": "Preservar interior, borde y profundidad.",
+      "status": "awaiting_reference_and_adapter"
+    },
+    "retail_coffee_package": {
+      "method": "package_profile_from_front_side_back_photos",
+      "parts": [
+        "package_body",
+        "gussets",
+        "seals",
+        "folds",
+        "valve_if_visible",
+        "label_surface_separate"
+      ],
+      "dimensions_mm": null,
+      "bounding_box_mm": null,
+      "proportions_only_until_scale_anchor": true,
+      "note": "Requiere fotos frontales/laterales/traseras para final; no generar logo.",
+      "status": "awaiting_reference_and_adapter"
+    },
+    "other_unclassified": {
+      "method": "manual_classification_required",
+      "parts": [],
+      "dimensions_mm": null,
+      "bounding_box_mm": null,
+      "proportions_only_until_scale_anchor": true,
+      "note": "Clasificación manual; no constructor automático.",
+      "status": "manual_classification_required"
+    }
+  },
+  "quality_constraints": [
+    "closed solids where required",
+    "consistent normals",
+    "no non-manifold geometry in final solids",
+    "no unintended intersections",
+    "wall thickness modeled when applicable",
+    "named product-specific mesh objects",
+    "liquid containment verified",
+    "no component without evidence"
+  ]
+}

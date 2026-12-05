@@ -58,3 +58,14 @@ El workflow `KOFFEIN | APPROVED 3D PRODUCTION` permite preparar la escena o ejec
 El expediente inicial está en `draft`, con ocho incógnitas, cero resultados en el manifiesto Openverse/Wikimedia, dimensiones `null`, QA sin ejecutar y aprobación pendiente. Por eso el build final sigue bloqueado correctamente. No hay todavía fotografías reales aprobadas ni medidas suficientes para afirmar que un modelo 3D fiel a Koffein existe.
 
 El bloqueo no es un fallo del sistema: es la protección contra crear una taza, nivel de llenado o presentación ficticia.
+
+
+## Editorial 3D corpus research
+
+The corpus study is separate from approval of individual Koffein products. Its method is in `research/editorial-3d/00-research-plan.md`; target queries are in `query-plan.v1.json`.
+
+- `npm run editorial3d:discover` searches Openverse and Wikimedia Commons and writes metadata-only results.
+- `npm run editorial3d:analyze -- --batch-size 25` downloads license-prechecked references to a local cache and sends them only to a local Ollama runtime.
+- `npm run editorial3d:stats` calculates robust summaries per archetype.
+- The local image cache is excluded from Git. Metadata-only records never count as visually analyzed.
+- Automatic vision analysis is not human approval; final selection requires holdout comparison and Blender render validation.

@@ -1,0 +1,68 @@
+{
+  "preset_version": "1.0.0",
+  "status": "viewer_defaults_and_validation_contract",
+  "viewer": "Google model-viewer",
+  "default_attributes": {
+    "camera_controls": true,
+    "camera_target": "auto auto auto",
+    "camera_orbit": "0deg 75deg 100%",
+    "field_of_view": "auto",
+    "min_camera_orbit": "auto auto 5%",
+    "min_field_of_view": "25deg",
+    "auto_rotate": false,
+    "shadow_intensity": "calibrate per scene",
+    "environment_image": "licensed neutral studio HDRI to be selected"
+  },
+  "framing": {
+    "use_model_bounding_box": true,
+    "target": "auto bounding-box center unless reviewed surface target is required",
+    "radius": "percentage-based; validate portrait and landscape",
+    "recalculate_after_orientation_or_scale_change": "updateFraming()"
+  },
+  "interactive_tests": {
+    "viewport_width_px": [
+      360,
+      390,
+      768,
+      1440
+    ],
+    "check": [
+      "first-frame composition",
+      "camera limits",
+      "zoom does not clip",
+      "touch scrolling",
+      "keyboard and screen-reader access",
+      "loading/poster state",
+      "WebGL fallback"
+    ],
+    "auto_rotate_policy": "off by default"
+  },
+  "gltf": {
+    "core": "glTF 2.0 metallic-roughness",
+    "optional_extensions": [
+      "KHR_materials_ior",
+      "KHR_materials_transmission",
+      "KHR_materials_volume",
+      "KHR_texture_basisu",
+      "KHR_draco_mesh_compression",
+      "EXT_meshopt_compression"
+    ],
+    "policy": "Verify deployed viewer support and run Khronos Validator after export."
+  },
+  "performance_budgets": {
+    "status": "not_established_pending_device_benchmark",
+    "per_archetype_triangle_budget": null,
+    "per_archetype_texture_budget_bytes": null,
+    "per_archetype_glb_budget_bytes": null,
+    "measure": [
+      "triangles",
+      "materials",
+      "draw_calls",
+      "texture dimensions",
+      "GLB bytes",
+      "cold load ms",
+      "GPU memory estimate",
+      "interaction frame time"
+    ]
+  }
+}

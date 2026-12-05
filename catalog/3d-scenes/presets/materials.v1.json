@@ -1,0 +1,100 @@
+{
+  "preset_version": "1.0.0",
+  "status": "material_contract_and_lookdev_ranges_only",
+  "pbr_model": "glTF 2.0 metallic-roughness",
+  "color_policy": {
+    "stored_color": "sRGB hex or calibrated texture",
+    "blender_shader_input": "convert sRGB to linear",
+    "glTF_base_color_texture": "sRGB encoded",
+    "metallic_roughness_texture": "linear data",
+    "physical_color_measurement": "requires color-managed capture or calibrated reference"
+  },
+  "rules": [
+    "Do not assign transmission to a drink because the container is transparent.",
+    "Ceramic, milk, coffee, bread, paper and most foods are dielectrics unless metal is confirmed.",
+    "Do not infer exact roughness, IOR, subsurface or transmission from uncalibrated photography.",
+    "Keep vessel, liquid, foam, ice, garnish and package label distinct.",
+    "Final PBR values require review against approved Koffein photos."
+  ],
+  "materials": {
+    "ceramic": {
+      "class": "dielectric_opaque",
+      "metallic": 0,
+      "roughness": null,
+      "transmission": 0,
+      "base_color_srgb": null
+    },
+    "glass": {
+      "class": "dielectric_transmissive",
+      "metallic": 0,
+      "roughness": null,
+      "transmission": null,
+      "ior_reference_prior": 1.52,
+      "wall_thickness_required": true,
+      "extensions": [
+        "KHR_materials_transmission",
+        "KHR_materials_volume",
+        "KHR_materials_ior"
+      ]
+    },
+    "coffee_liquid": {
+      "class": "liquid_dielectric",
+      "metallic": 0,
+      "transmission": 0,
+      "roughness": null,
+      "base_color_srgb": null
+    },
+    "water_or_tonic": {
+      "class": "liquid_dielectric",
+      "ior_reference_prior": 1.33,
+      "selected_ior": null,
+      "transmission": null,
+      "base_color_srgb": null,
+      "note": "Water prior only; not a Koffein recipe fact."
+    },
+    "milk_or_foam": {
+      "class": "dielectric_soft_surface",
+      "metallic": 0,
+      "roughness": null,
+      "subsurface": null,
+      "base_color_srgb": null
+    },
+    "ice": {
+      "class": "translucent_solid",
+      "transmission": null,
+      "roughness": null,
+      "geometry": "individual irregular volumes only when visible"
+    },
+    "baked_crust": {
+      "class": "organic_dielectric",
+      "roughness": null,
+      "normal_or_bump": "derive only from inspected references"
+    },
+    "crumb_or_pastry_interior": {
+      "class": "organic_dielectric",
+      "subsurface": null,
+      "roughness": null
+    },
+    "chocolate_or_cacao": {
+      "class": "dielectric_surface",
+      "roughness": null,
+      "coat": null
+    },
+    "paper_packaging": {
+      "class": "dielectric_fibrous",
+      "roughness": null,
+      "base_color_srgb": null
+    },
+    "foil_or_metal_component": {
+      "class": "metal_only_if_confirmed",
+      "metallic": 1,
+      "roughness": null
+    }
+  },
+  "extension_policy": {
+    "transmission": "KHR_materials_transmission applies to material transmission; confirm exporter/viewer support.",
+    "volume": "KHR_materials_volume describes thickness/attenuation; does not replace vessel wall geometry.",
+    "ior": "KHR_materials_ior; do not assume all transparent surfaces share one IOR.",
+    "compatibility": "Run Khronos Validator and inspect exact deployed model-viewer version."
+  }
+}

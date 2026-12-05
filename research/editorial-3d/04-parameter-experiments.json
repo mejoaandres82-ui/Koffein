@@ -1,0 +1,269 @@
+{
+  "schema_version": "1.0.0",
+  "research_id": "KOFFEIN_EDITORIAL_3D",
+  "status": "experiment_plan_not_executed",
+  "as_of": "2026-12-05",
+  "experiment_policy": "Los valores son brackets de diseño experimental; no son selecciones ni resultados de render.",
+  "camera_matrix": [
+    {
+      "archetype_id": "espresso_beverage",
+      "elevation_test_values_degrees": null,
+      "focal_length_test_values_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_values_ratio": [
+        0.68,
+        0.75,
+        0.82
+      ],
+      "selected_value": null,
+      "status": "awaiting_visual_statistics"
+    },
+    {
+      "archetype_id": "espresso_long_beverage",
+      "elevation_test_values_degrees": null,
+      "focal_length_test_values_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_values_ratio": [
+        0.68,
+        0.75,
+        0.82
+      ],
+      "selected_value": null,
+      "status": "awaiting_visual_statistics"
+    },
+    {
+      "archetype_id": "espresso_milk_beverage",
+      "elevation_test_values_degrees": null,
+      "focal_length_test_values_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_values_ratio": [
+        0.68,
+        0.75,
+        0.82
+      ],
+      "selected_value": null,
+      "status": "awaiting_visual_statistics"
+    },
+    {
+      "archetype_id": "cold_beverage",
+      "elevation_test_values_degrees": null,
+      "focal_length_test_values_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_values_ratio": [
+        0.68,
+        0.75,
+        0.82
+      ],
+      "selected_value": null,
+      "status": "awaiting_visual_statistics"
+    },
+    {
+      "archetype_id": "carbonated_beverage",
+      "elevation_test_values_degrees": null,
+      "focal_length_test_values_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_values_ratio": [
+        0.68,
+        0.75,
+        0.82
+      ],
+      "selected_value": null,
+      "status": "awaiting_visual_statistics"
+    },
+    {
+      "archetype_id": "tea_or_infusion",
+      "elevation_test_values_degrees": null,
+      "focal_length_test_values_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_values_ratio": [
+        0.68,
+        0.75,
+        0.82
+      ],
+      "selected_value": null,
+      "status": "awaiting_visual_statistics"
+    },
+    {
+      "archetype_id": "cacao_or_chocolate_beverage",
+      "elevation_test_values_degrees": null,
+      "focal_length_test_values_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_values_ratio": [
+        0.68,
+        0.75,
+        0.82
+      ],
+      "selected_value": null,
+      "status": "awaiting_visual_statistics"
+    },
+    {
+      "archetype_id": "plated_food",
+      "elevation_test_values_degrees": null,
+      "focal_length_test_values_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_values_ratio": [
+        0.68,
+        0.75,
+        0.82
+      ],
+      "selected_value": null,
+      "status": "awaiting_visual_statistics"
+    },
+    {
+      "archetype_id": "bowl_or_plated_bowl",
+      "elevation_test_values_degrees": null,
+      "focal_length_test_values_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_values_ratio": [
+        0.68,
+        0.75,
+        0.82
+      ],
+      "selected_value": null,
+      "status": "awaiting_visual_statistics"
+    },
+    {
+      "archetype_id": "retail_coffee_package",
+      "elevation_test_values_degrees": null,
+      "focal_length_test_values_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_values_ratio": [
+        0.68,
+        0.75,
+        0.82
+      ],
+      "selected_value": null,
+      "status": "awaiting_visual_statistics"
+    }
+  ],
+  "lighting_matrix": {
+    "normalization": "D = maximum bounding-box dimension",
+    "key_emitter_size_test_ratio_D": [
+      0.55,
+      0.8,
+      1.05
+    ],
+    "fill_to_key_energy_ratio": [
+      0.12,
+      0.22,
+      0.32
+    ],
+    "rim_to_key_energy_ratio": [
+      0.08,
+      0.18,
+      0.28
+    ],
+    "note": "Ratios are test values; wattage calibrated per scene."
+  },
+  "material_matrix": {
+    "roughness_test_values": [
+      0.2,
+      0.35,
+      0.5,
+      0.65
+    ],
+    "dielectric_metallic_constraint": 0,
+    "exact_values": "calibration_required"
+  },
+  "rendering_matrix": {
+    "hero_aspect_ratio": "4:5",
+    "resolution_test_values_px": [
+      [
+        1024,
+        1280
+      ],
+      [
+        1536,
+        1920
+      ],
+      [
+        2048,
+        2560
+      ]
+    ],
+    "cycles_samples": [
+      32,
+      64,
+      96,
+      128
+    ],
+    "adaptive_noise_thresholds": [
+      0.03,
+      0.01,
+      0.005
+    ],
+    "denoisers": [
+      "OpenImageDenoise",
+      "OptiX_when_available"
+    ]
+  },
+  "optimization_matrix": {
+    "geometry": [
+      "source",
+      "meshopt",
+      "draco"
+    ],
+    "textures": [
+      "original",
+      "webp",
+      "ktx2_uastc",
+      "ktx2_etc1s"
+    ],
+    "metrics": [
+      "glb_bytes",
+      "triangles",
+      "draw_calls",
+      "texture_bytes",
+      "gpu_memory_estimate",
+      "cold_load_ms",
+      "interaction_fps",
+      "silhouette_deviation"
+    ]
+  },
+  "score_weights": {
+    "geometric_fidelity": 0.25,
+    "silhouette_legibility": 0.2,
+    "material_quality": 0.15,
+    "editorial_composition": 0.15,
+    "interaction_presentation": 0.1,
+    "web_performance": 0.1,
+    "evidence_traceability": 0.05
+  },
+  "execution": {
+    "blender_available_in_runtime": false,
+    "renders_executed": 0,
+    "holdout_images_reserved": 0,
+    "glb_benchmarks_executed": 0,
+    "status": "not_run"
+  }
+}
