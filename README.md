@@ -47,6 +47,8 @@ This repository was empty when connected on 2026-12-05. The first commit establi
 - Upload real product photographs to [`assets/product-intake/incoming/`](assets/product-intake/incoming/).
 - Follow the filename convention in [Product Image Intake](assets/product-intake/README.md): `matcha__01-front.jpg`, `latte__02-three-quarter.jpg`, etc.
 - Run `node tools/asset-intake/index-assets.mjs` to map files to product IDs and generate `catalog/product-image-index.json`.
+- Open [`tools/asset-intake/review.html`](tools/asset-intake/review.html) from a local HTTP server to inspect photos grouped by product and angle.
+- Each of the 27 current beverage/catalogue entries has a separate record in [`catalog/product_3d_asset_registry.json`](catalog/product_3d_asset_registry.json); models remain pending until references arrive.
 - Read the [Product Image Intake & 3D Pipeline](docs/PRODUCT_IMAGE_INTAKE_AND_3D_PIPELINE.md) and [curated 3D repository research](docs/3D_REPOSITORY_RESEARCH.md).
 - Every product gets its own Blender source/model, GLB export, material and motion brief. The browser uses one shared Three.js viewer; it does not reuse a generic drink mesh.
 - Photos and generated models remain pending review until confirmed against the actual Koffein serving.
