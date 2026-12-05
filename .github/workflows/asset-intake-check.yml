@@ -1,4 +1,4 @@
-name: Product asset intake validation
+name: Product asset and scene validation
 
 on:
   pull_request:
@@ -6,6 +6,8 @@ on:
       - "assets/product-intake/**"
       - "catalog/**"
       - "tools/asset-intake/**"
+      - "tools/blender/**"
+      - "docs/BLENDER_JSON_SCENE_BUILDER.md"
       - ".github/workflows/asset-intake-check.yml"
   push:
     branches:
@@ -14,6 +16,8 @@ on:
       - "assets/product-intake/**"
       - "catalog/**"
       - "tools/asset-intake/**"
+      - "tools/blender/**"
+      - "docs/BLENDER_JSON_SCENE_BUILDER.md"
       - ".github/workflows/asset-intake-check.yml"
 
 permissions:
@@ -29,10 +33,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Check indexer syntax
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check asset indexer syntax
         run: node --check tools/asset-intake/index-assets.mjs
       - name: Check asset filename mapping
         run: node tools/asset-intake/index-assets.mjs --check
       - name: Validate JSON files
         run: |
-          node --input-type=module -e "import fs from 'node:fs'; for (const p of ['catalog/koffein_content_model_v7.json','catalog/product-image-index.json','catalog/product_3d_asset_registry.json','catalog/product_3d_prompts_v1.json','assets/product-intake/aliases.json']) JSON.parse(fs.readFileSync(p,'utf8')); console.log('JSON validation passed');"
+          node --input-type=module -e "import fs from 'node:fs'; for (const p of ['catalog/koffein_content_model_v7.json','catalog/product-image-index.json','catalog/product_3d_asset_registry.json','catalog/product_3d_prompts_v1.json','catalog/3d-scenes/espresso_doble.scene.json','assets/product-intake/aliases.json']) JSON.parse(fs.readFileSync(p,'utf8')); console.log('JSON validation passed');"
+      - name: Check Blender builder Python syntax
+        run: python -m py_compile tools/blender/build_product_scene.py
+      - name: Run Blender scene spec tests without Blender
+        run: python -m unittest discover -s tools/blender/tests -v
+      - name: Validate Espresso scene specification
+        run: python tools/blender/build_product_scene.py --spec catalog/3d-scenes/espresso_doble.scene.json --mode validate
