@@ -11,14 +11,14 @@ if ($inputPath -eq $outputPath) { throw "El archivo optimizado debe tener una ru
 if ([IO.Path]::GetExtension($inputPath).ToLowerInvariant() -ne ".glb" -or [IO.Path]::GetExtension($outputPath).ToLowerInvariant() -ne ".glb") {
   throw "Entrada y salida deben ser archivos .glb."
 }
-$cli = Get-Command "gltf-transform" -ErrorAction SilentlyContinue
-if (-not $cli) { throw "No encuentro gltf-transform. Instala @gltf-transform/cli y vuelve a abrir PowerShell." }
+$cli = Join-Path (Get-Location) "node_modules/.bin/gltf-transform.cmd"
+if (-not (Test-Path -LiteralPath $cli)) { throw "No encuentro gltf-transform local. Desde la raíz del repositorio ejecuta: npm install" }
 New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($outputPath)) | Out-Null
 $tempPath = "$outputPath.optimizing.glb"
 try {
-  & $cli.Source optimize $inputPath $tempPath --texture-compress webp
+  & $cli optimize $inputPath $tempPath --texture-compress webp
   if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $tempPath)) { throw "Falló la optimización general de glTF Transform." }
-  & $cli.Source meshopt $tempPath $outputPath --level $Level
+  & $cli meshopt $tempPath $outputPath --level $Level
   if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $outputPath)) { throw "Falló la compresión Meshopt." }
 }
 finally {
