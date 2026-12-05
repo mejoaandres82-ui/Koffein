@@ -10,7 +10,10 @@ on:
       - "tools/scene-spec/**"
       - "tools/reference-research/**"
       - "tools/glb/**"
+      - "package.json"
       - "docs/BLENDER_JSON_SCENE_BUILDER.md"
+      - "docs/IMAGE_ASSET_PRODUCTION_STANDARD.md"
+      - "docs/EXTERNAL_REPOSITORY_INTEGRATIONS.md"
       - ".github/workflows/asset-intake-check.yml"
   push:
     branches:
@@ -23,10 +26,10 @@ on:
       - "tools/scene-spec/**"
       - "tools/reference-research/**"
       - "tools/glb/**"
+      - "package.json"
       - "docs/BLENDER_JSON_SCENE_BUILDER.md"
       - "docs/IMAGE_ASSET_PRODUCTION_STANDARD.md"
       - "docs/EXTERNAL_REPOSITORY_INTEGRATIONS.md"
-      - "docs/GLB_QUALITY_GATE.md"
       - "catalog/3d-scenes/**"
       - ".github/workflows/asset-intake-check.yml"
 
