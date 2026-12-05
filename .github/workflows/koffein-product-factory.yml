@@ -10,6 +10,10 @@ on:
       - "tools/factory/dispatch.json"
       - "tools/reference-research/**"
       - "tools/scene-spec/**"
+      - "tools/research/**"
+      - "assets/product-intake/research/**"
+      - "prompts/research/**"
+      - "catalog/3d-scenes/*schema.json"
       - ".github/workflows/koffein-product-factory.yml"
   workflow_dispatch:
     inputs:
@@ -44,6 +48,9 @@ jobs:
           node --test tools/factory/test-product-factory.mjs
           node --check tools/reference-research/search-references.mjs
           node --check tools/scene-spec/create-product-scene-draft.mjs
+          node --check tools/research/init-research-package.mjs
+          node --check tools/research/validate-research-package.mjs
+          node --test tools/research/tests/test-research-package.mjs
       - name: Discover references and create product JSON drafts
         env:
           EVENT_BEFORE: ${{ github.event.before }}
@@ -60,6 +67,8 @@ jobs:
           else
             echo "Initial push detected; dispatch one product manually to avoid a 62-product API burst."
           fi
+      - name: Validate research dossiers
+        run: node tools/research/validate-research-package.mjs --all
       - name: Commit generated research and scene specifications
         run: |
           git config user.name "github-actions[bot]"
