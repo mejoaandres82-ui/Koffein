@@ -10,6 +10,12 @@
 2. Identifica qué está sustentado por E1, qué es observación E2 y qué solo puede ser blockout E3.
 3. Define sistema de coordenadas, unidades, topología y estrategia procedural.
 4. Cada dimensión debe tener valor, unidad, método, evidencia y estado. Usa `null` cuando no se conozca.
+Para el adaptador Blender espresso_beverage, entrega obligatoriamente:
+- `vessel_profile_curve_mm`: mínimo cinco pares [radio_mm, altura_z_mm] en secuencia de perfil radial cerrado, derivados de medición/fotos aprobadas.
+- `dimensions_mm`: `height_mm`, `outer_diameter_mm` y `wall_thickness_mm` cuando sean medidos.
+- `liquid_fill`: `fill_height_ratio`, `interior_floor_z_mm` y `evidence_ids`.
+- `vessel_material`: `material_type`, color sRGB hexadecimal, roughness y evidence_ids; para vidrio agregar transmission e IOR.
+Cada evidencia de escala, perfil, nivel y material debe ser E1 verificada. Sin estos campos deja la geometría bloqueada.
 5. Separa geometría del producto de cámara, fondo, iluminación y dirección artística.
 6. Define materiales solo hasta donde lo permitan evidencia y propósito.
 7. No agregues accesorios, ingredientes, espuma, hielo, crema o vapor no confirmados.
