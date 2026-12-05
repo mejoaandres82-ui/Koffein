@@ -109,7 +109,8 @@ The lookbook is assembled from three camera renders of the same model: three-qua
 - Keep vessel, contents, crema/foam and accessories as separate named objects.
 - Use physically based materials; do not apply glass transmission to ceramic or make the drink transparent because the vessel is transparent.
 - Static drink surfaces use a contained mesh; use fluid simulation only for a separate process animation that genuinely requires it.
-- Cycles is the final path-traced renderer. Blender's render uses geometry, materials, lighting and cameras to create 2D outputs.
+- Preview mode uses EEVEE Next where available (or a 16-sample Cycles fallback) for fast blockout/layout review on modest GPUs.
+- Final mode uses Cycles path tracing with the configured sample count for higher-quality physical rendering. Blender's render uses geometry, materials, lighting and cameras to create 2D outputs.
 - Preserve one exposure/color-management setup across the product's views.
 
 ## 7. QA and publication
