@@ -134,7 +134,8 @@
         "fill_height_ratio": null,
         "liquid_surface_profile": "derive_from_reference",
         "meniscus": "subtle_physical_contact_with_vessel_wall_only_if_supported_by_reference",
-        "status": "blockout_possible_after_vessel_reference"
+        "status": "blockout_possible_after_vessel_reference",
+        "interior_floor_z_mm": null
       },
       "crema": {
         "object_name": "ESPRESSO_CREMA",
@@ -182,7 +183,8 @@
       "ior": 1.333,
       "transmission": 0,
       "coat": 0.08,
-      "note": "Valores iniciales de lookdev, no mediciones físicas de la receta. Ajustar mediante fotografía real y render."
+      "note": "Valores iniciales de lookdev, no mediciones físicas de la receta. Ajustar mediante fotografía real y render.",
+      "values_status": "initial_lookdev_estimates_only_not_measured_physical_properties"
     },
     "crema": {
       "material_id": "MAT_ESPRESSO_CREMA",
@@ -190,17 +192,17 @@
       "base_color_srgb": "#A85F32",
       "roughness": 0.32,
       "metallic": 0,
-      "note": "Color y rugosidad son valores provisionales de lookdev. La presencia, cobertura y patrón deben copiar la referencia real."
+      "note": "Color y rugosidad son valores provisionales de lookdev. La presencia, cobertura y patrón deben copiar la referencia real.",
+      "values_status": "initial_lookdev_estimates_only_enable_only_if_visible_in_approved_reference"
     },
     "vessel": {
-      "material_id": "MAT_VESSEL_FROM_REFERENCE",
-      "shader": "Principled BSDF",
+      "material_type": null,
       "base_color_srgb": null,
       "roughness": null,
-      "metallic": null,
+      "metallic": 0,
       "transmission": null,
       "ior": null,
-      "status": "unknown_until_vessel_is_identified"
+      "evidence_status": "awaiting_photographic_identification"
     },
     "material_rules": [
       "No hacer transparente el líquido porque el recipiente sea transparente.",
@@ -461,7 +463,10 @@
       "Hero render shows the entire serving",
       "Lookbook contains exactly three distinct views of the same model",
       "Dark and warm-paper looks both remain compatible with Koffein identity",
-      "GLB opens correctly in a browser and on a mobile device"
+      "GLB opens correctly in a browser and on a mobile device",
+      "Cada vista renderizada tiene un registro de investigación y una función definida",
+      "Las cámaras de hero, inspección y lookbook comparten el mismo modelo y configuración de escala",
+      "El lookbook es una composición única de tres renders del mismo activo"
     ],
     "rejection_conditions": [
       "Generic demitasse or generic cup substituted for actual vessel",
@@ -509,5 +514,169 @@
     "El modelo final requiere fotografías aprobadas para no inventar el recipiente o la presentación.",
     "Los materiales numéricos son valores iniciales de lookdev y deben ajustarse contra la referencia real.",
     "El volumen de 2 oz y el precio de MXN 49 provienen de una transcripción; no deben publicarse como datos vigentes sin confirmación."
+  ],
+  "system_reference": {
+    "path": "catalog/3d-scenes/koffein_3d_scene_system_v1.json",
+    "schema_path": "catalog/3d-scenes/product-scene.schema.json",
+    "version": "1.0.0"
+  },
+  "view_research": [
+    {
+      "view_id": "hero_editorial",
+      "purpose": "Representar el Espresso doble en la ficha de menú mediante una única vista comercial.",
+      "pattern_analysis": "Las plantillas de Three.js Product Skills recomiendan auto-encuadrar el GLB, usar iluminación de estudio y no fijar una cámara que corte o minimice los modelos. Para la identidad Koffein, la guía visual prioriza fotografía gastronómica realista, encuadre cercano, materiales naturales y producto protagonista. Se adopta cámara de tres cuartos con focal moderada para evitar deformar el recipiente.",
+      "camera_strategy": {
+        "type": "perspective",
+        "preset": "hero_three_quarter",
+        "focal_length_mm": 70,
+        "elevation_degrees": 18,
+        "framing": "recipiente completo y producto como foco principal",
+        "aspect_ratio": "4:5"
+      },
+      "lighting_strategy": {
+        "preset": "dark_roastery_editorial",
+        "key": "soft directional warm light",
+        "fill": "low-level detail-preserving fill",
+        "rim": "subtle copper edge separation"
+      },
+      "evidence_refs": [
+        "https://github.com/ahmettasdemirusa/threejs-product-skills",
+        "https://docs.blender.org/manual/en/latest/render/cameras.html",
+        "archive/design-system/koffein_visual_ruleset_v1_2.json"
+      ],
+      "product_fidelity_constraints": [
+        "No asumir taza demitasse",
+        "No derivar dimensiones a partir de 2 oz transcritas",
+        "Crema y nivel solo según foto real"
+      ],
+      "status": "awaiting_reference"
+    },
+    {
+      "view_id": "inspection_front",
+      "purpose": "Inspección de silueta y altura del recipiente para QA geométrica.",
+      "pattern_analysis": "La proyección ortográfica elimina la convergencia perspectiva y permite comparar contorno y proporciones con vistas frontales medidas. Es una vista técnica, no una fotografía de marketing.",
+      "camera_strategy": {
+        "type": "orthographic",
+        "angle": "front",
+        "distortion": "none",
+        "aspect_ratio": "1:1"
+      },
+      "lighting_strategy": {
+        "preset": "neutral_review",
+        "key": "large diffuse area light",
+        "fill": "balanced"
+      },
+      "evidence_refs": [
+        "https://docs.blender.org/manual/en/latest/render/cameras.html"
+      ],
+      "product_fidelity_constraints": [
+        "La silueta debe derivarse de la fotografía aprobada y/o mediciones",
+        "Mostrar el recipiente completo"
+      ],
+      "status": "provisional"
+    },
+    {
+      "view_id": "inspection_side",
+      "purpose": "Inspección lateral del perfil, base, pared, borde y altura de llenado.",
+      "pattern_analysis": "Una vista lateral ortográfica facilita revisar espesor, conicidad y posición del líquido sin distorsión de perspectiva. El perfil se genera desde una sección radial medida, no desde una taza genérica.",
+      "camera_strategy": {
+        "type": "orthographic",
+        "angle": "side",
+        "distortion": "none",
+        "aspect_ratio": "1:1"
+      },
+      "lighting_strategy": {
+        "preset": "neutral_review",
+        "key": "large diffuse area light",
+        "fill": "balanced"
+      },
+      "evidence_refs": [
+        "https://docs.blender.org/manual/en/latest/render/cameras.html"
+      ],
+      "product_fidelity_constraints": [
+        "Perfil exterior e interior medido",
+        "Base y borde no inferidos",
+        "Nivel coincide con el servicio real"
+      ],
+      "status": "awaiting_reference"
+    },
+    {
+      "view_id": "inspection_top",
+      "purpose": "Inspeccionar abertura del recipiente y superficie de espresso.",
+      "pattern_analysis": "La cámara ortográfica vertical elimina perspectiva y permite comparar contorno de boca y superficie. Esta vista se reutiliza en el panel superior derecho del lookbook.",
+      "camera_strategy": {
+        "type": "orthographic",
+        "angle": "top_down_90_degrees",
+        "distortion": "none",
+        "aspect_ratio": "1:1"
+      },
+      "lighting_strategy": {
+        "preset": "controlled_surface_reflection",
+        "key": "large softbox reflection",
+        "fill": "low fill"
+      },
+      "evidence_refs": [
+        "https://docs.blender.org/manual/en/latest/render/cameras.html",
+        "archive/design-system/koffein_visual_ruleset_v1_2.json"
+      ],
+      "product_fidelity_constraints": [
+        "No añadir latte art",
+        "Patrón y presencia de crema solo si son visibles en la referencia"
+      ],
+      "status": "awaiting_reference"
+    },
+    {
+      "view_id": "surface_macro",
+      "purpose": "Mostrar detalle de crema/superficie en el panel inferior derecho del lookbook.",
+      "pattern_analysis": "Una focal macro larga y profundidad de campo controlada permite mostrar microtextura sin deformar la superficie. La textura no se sintetiza como patrón decorativo: se deriva de fotos aprobadas.",
+      "camera_strategy": {
+        "type": "perspective_macro",
+        "focal_length_mm": 100,
+        "depth_of_field": "controlled",
+        "aspect_ratio": "3:2"
+      },
+      "lighting_strategy": {
+        "preset": "grazing_soft_light",
+        "key": "warm grazing area light",
+        "fill": "minimal"
+      },
+      "evidence_refs": [
+        "https://docs.blender.org/manual/en/latest/render/cameras.html",
+        "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html"
+      ],
+      "product_fidelity_constraints": [
+        "Crema condicional; si no está aprobada, usar solo superficie del líquido",
+        "No introducir burbujas exageradas ni espuma artificial"
+      ],
+      "status": "awaiting_reference"
+    },
+    {
+      "view_id": "three_zone_lookbook",
+      "purpose": "Componer una sola imagen editorial con tres zonas usando renders del mismo modelo.",
+      "pattern_analysis": "Se adopta un sistema editorial asimétrico de una columna principal y dos paneles de apoyo. La coherencia se garantiza al renderizar las tres zonas desde la misma escena 3D, con el mismo activo y materiales; no se generan imágenes independientes por IA.",
+      "camera_strategy": {
+        "layout": "left_50_percent_full_height_plus_right_two_equal_stacked_zones",
+        "source_views": [
+          "hero_three_quarter",
+          "top_inspection",
+          "macro_surface"
+        ],
+        "distortion": "each panel keeps its assigned camera"
+      },
+      "lighting_strategy": {
+        "preset": "same_scene_same_lighting_same_color_management"
+      },
+      "evidence_refs": [
+        "https://github.com/eliodengdeng/editorial-ui-design-tokens",
+        "https://github.com/ahmettasdemirusa/threejs-product-skills"
+      ],
+      "product_fidelity_constraints": [
+        "Exactamente tres zonas",
+        "Los tres paneles deben proceder del mismo modelo aprobado",
+        "No deformar ni estirar los renders",
+        "Sin texto, logo o marca de agua"
+      ],
+      "status": "provisional"
+    }
   ]
 }
