@@ -53,8 +53,16 @@ export function evaluatePacket(packet,productId,{gate=false}={}) {
  for(const estimate of report.estimates||[])if(!estimate.basis||!estimate.uncertainty||!["blockout_only","not_for_final","editorial_only"].includes(estimate.allowed_use))errors.push("Cada estimate requiere basis, uncertainty y uso limitado.");
  const refs=packet["reference-analysis"];
  for(const ref of refs.references||[]){
-  if(!isUrl(ref.source_url))errors.push("reference-analysis: URL inválida en "+(ref.reference_id||"referencia"));
-  if(ref.evidence_class==="E1")errors.push("reference-analysis: referencia externa no puede ser E1.");
+  if(ref.source_url!==null&&!isUrl(ref.source_url))errors.push("reference-analysis: URL inválida en "+(ref.reference_id||"referencia"));
+  if(!ref.source_url&&!ref.local_path)errors.push("reference-analysis: se requiere source_url o local_path en "+(ref.reference_id||"referencia"));
+  if(ref.role==="koffein_product_identity"){
+   if(ref.evidence_class!=="E1")errors.push("reference-analysis: las fotos de identidad Koffein deben ser E1.");
+   const source=sourceIds.get(ref.source_id);
+   if(!source||source.evidence_class!=="E1"||source.verification_status!=="verified")errors.push("reference-analysis: identidad Koffein requiere fuente E1 verificada en source_register.");
+   if(ref.approval_status!=="approved"||ref.analysis_status!=="human_reviewed")errors.push("reference-analysis: foto de identidad Koffein requiere análisis y aprobación humana.");
+   if(!ref.local_path)errors.push("reference-analysis: foto real aprobada requiere local_path dentro del repositorio.");
+  } else if(ref.evidence_class==="E1")errors.push("reference-analysis: referencia externa/no-identidad no puede ser E1.");
+
   if(!Array.isArray(ref.observations)||!Array.isArray(ref.unknowns))errors.push("reference-analysis: observations y unknowns deben ser arrays.");
  }
  const geometry=packet["geometry-spec"];
