@@ -36,7 +36,8 @@ jobs:
           node --check tools/research/validate-research-packet.mjs
           node --check tools/research/prepare-production-handoff.mjs
           node --check tools/research/init-research-package.mjs
-          node --test tools/research/test-validate-research-packet.mjs tools/research/test-init-research-package.mjs
+          node --check tools/research/apply-approved-handoff.mjs
+          node --test tools/research/test-validate-research-packet.mjs tools/research/test-init-research-package.mjs tools/research/test-apply-approved-handoff.mjs
       - name: Validate all packets
         if: github.event_name != 'workflow_dispatch'
         run: node tools/research/validate-research-packet.mjs --all
