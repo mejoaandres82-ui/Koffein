@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Koffein Product Factory orchestrator.
+ * Koffein Product Factory orchestrator. Runs only for an explicit product or a catalogue diff.
  * Searches openly licensed references, records provenance, creates one scene
  * draft per changed product, and explicitly preserves all unverified facts.
  *
