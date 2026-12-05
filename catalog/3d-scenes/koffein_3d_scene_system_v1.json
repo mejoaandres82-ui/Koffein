@@ -469,6 +469,7 @@
       "espresso_beverage"
     ],
     "planned": [
+      "espresso_long_beverage",
       "espresso_milk_beverage",
       "cold_beverage",
       "carbonated_beverage",
@@ -478,6 +479,6 @@
       "bowl_or_plated_bowl",
       "retail_coffee_package"
     ],
-    "policy": "Do not route a product to the Espresso geometry adapter merely because it is also a drink. Implement and validate a dedicated adapter for each archetype before final mode is enabled."
+    "policy": "Do not route a product to the Espresso geometry adapter merely because it is also a drink. Implement and validate a dedicated adapter for each archetype before final mode is enabled. The Americano has its own long-beverage archetype because its final volume and presentation cannot be treated as a short espresso shot."
   }
 }
