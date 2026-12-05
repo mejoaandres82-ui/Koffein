@@ -64,6 +64,13 @@ Current working branch: `feat/3d-product-lab-2026-12-05`. The intake folders and
 
 The library keeps the current V7 catalogue separate from earlier menu transcriptions. Unknown products are excluded; uncertain ingredients, serving sizes and packaging remain unasserted. Every identifiable product gets its own Blender scene and GLB.
 
+
+## Free local image-generation pipeline
+
+- [ComfyUI local, offline and zero-token image-generation setup](docs/FREE_LOCAL_IMAGE_GENERATION_COMFYUI.md)
+- Default engine: ComfyUI Desktop / portable; model choice (FLUX.1 schnell vs SDXL) depends on confirmed local GPU/VRAM.
+- Generated concepts stay separate from real Koffein product photographs.
+
 ## Safety and data integrity
 
 - Menu prices and names transcribed from images are not automatically current store prices.
