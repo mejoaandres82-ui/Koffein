@@ -11,15 +11,11 @@ on:
       - "tools/factory/**"
       - "tools/reference-research/**"
       - "tools/research/**"
-      - "prompts/research/**"
       - "tools/glb/**"
       - "package.json"
       - "docs/BLENDER_JSON_SCENE_BUILDER.md"
       - "docs/IMAGE_ASSET_PRODUCTION_STANDARD.md"
       - "docs/EXTERNAL_REPOSITORY_INTEGRATIONS.md"
-      - "docs/RESEARCH_TO_PRODUCTION_PROTOCOL.md"
-      - "docs/CHATGPT_RESEARCH_WORKFLOW.md"
-      - "docs/RESEARCH_DOSSIER_SCHEMA.md"
       - ".github/workflows/asset-intake-check.yml"
   push:
     branches:
@@ -72,16 +68,17 @@ jobs:
           node --test tools/factory/test-product-factory.mjs
           node --check tools/reference-research/search-references.mjs
           node --check tools/research/init-research-package.mjs
-          node --check tools/research/validate-research-package.mjs
-          node --test tools/research/tests/test-research-package.mjs
-          node tools/research/validate-research-package.mjs --all
+          node --check tools/research/validate-research-packet.mjs
+          node --check tools/research/prepare-production-handoff.mjs
+          node --test tools/research/test-validate-research-packet.mjs tools/research/test-init-research-package.mjs
+          node tools/research/validate-research-packet.mjs --all
           node --check tools/glb/validate-glb.mjs
           node --test tools/reference-research/tests/test_reference_tools.mjs
       - name: Check Blender builder Python syntax
         run: python -m py_compile tools/blender/build_product_scene.py tools/reference-research/analyze-reference.py tools/reference-research/estimate-scale.py
       - name: Validate JSON files
         run: |
-          node --input-type=module -e "import fs from 'node:fs'; const files = ['catalog/koffein_content_model_v7.json','catalog/product-image-index.json','catalog/product_3d_asset_registry.json','catalog/product_3d_prompts_v1.json','catalog/3d-scenes/koffein_3d_scene_system_v1.json','catalog/3d-scenes/product-scene.schema.json','catalog/3d-scenes/product-archetypes.v1.json','catalog/3d-scenes/product-scene.template.json','catalog/3d-scenes/espresso_doble.scene.json','catalog/3d-scenes/reconstruction-standard.v1.json','catalog/3d-scenes/reference-analysis.schema.json','catalog/3d-scenes/research-report.schema.json','catalog/3d-scenes/research-reference-analysis.schema.json','catalog/3d-scenes/geometry-spec.schema.json','catalog/3d-scenes/production-instructions.schema.json','catalog/3d-scenes/research-quality-report.schema.json','catalog/3d-scenes/image-production-standard.v1.json','catalog/3d-scenes/external-tool-integrations.v1.json','package.json','assets/product-intake/aliases.json']; for (const p of files) JSON.parse(fs.readFileSync(p,'utf8')); console.log('JSON validation passed');"
+          node --input-type=module -e "import fs from 'node:fs'; const files = ['catalog/koffein_content_model_v7.json','catalog/product-image-index.json','catalog/product_3d_asset_registry.json','catalog/product_3d_prompts_v1.json','catalog/3d-scenes/koffein_3d_scene_system_v1.json','catalog/3d-scenes/product-scene.schema.json','catalog/3d-scenes/product-archetypes.v1.json','catalog/3d-scenes/product-scene.template.json','catalog/3d-scenes/espresso_doble.scene.json','catalog/3d-scenes/reconstruction-standard.v1.json','catalog/3d-scenes/reference-analysis.schema.json','catalog/3d-scenes/image-production-standard.v1.json','catalog/3d-scenes/external-tool-integrations.v1.json','package.json','assets/product-intake/aliases.json']; for (const p of files) JSON.parse(fs.readFileSync(p,'utf8')); console.log('JSON validation passed');"
       - name: Validate Espresso scene contract
         run: python tools/blender/build_product_scene.py --spec catalog/3d-scenes/espresso_doble.scene.json --mode validate
       - name: Verify product JSON draft generator
