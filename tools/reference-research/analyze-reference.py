@@ -22,10 +22,16 @@ def main():
     except urllib.error.URLError as e: raise RuntimeError("No se pudo conectar con Ollama. Comprueba que esté abierto y el modelo instalado.") from e
     result=json.loads(body.get("message",{}).get("content",""))
     result.update({"schema_version":"1.0.0","reference_id":a.reference_id,"analysis_status":"analyzed_pending_review","model_disclaimer":DISCLAIMER})
+    # A VLM cannot certify metric calibration from an image. Keep all physical
+    # dimensions unresolved here; the separate scale tool requires human-supplied
+    # anchor measurements and explicit perspective confirmation.
     scale=result.get("scale_assessment",{})
-    if scale.get("method")=="none":
-        scale["absolute_scale_recoverable"]=False;scale["status"]="unresolved"
-        scale["dimensions_mm"]={k:None for k in scale.get("dimensions_mm",{"height":None,"width":None})}
+    scale["absolute_scale_recoverable"]=False
+    scale["method"]="none"
+    scale["known_reference"]=None
+    scale["status"]="unresolved"
+    scale["dimensions_mm"]={k:None for k in (scale.get("dimensions_mm") or {"height":None,"width":None})}
+    scale["limitations"]=list(scale.get("limitations") or [])+["La etapa de visión no calibra escala métrica. Usa estimate-scale.py solo después de verificar manualmente un ancla coplanar."]
     text=json.dumps(result,ensure_ascii=False,indent=2)+"\n"
     if a.out:
         out=pathlib.Path(a.out).expanduser().resolve();out.parent.mkdir(parents=True,exist_ok=True);out.write_text(text,encoding="utf-8")
