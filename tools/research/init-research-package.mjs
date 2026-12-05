@@ -98,7 +98,7 @@ export function buildStarterPacket(product,manifest={results:[]},date=today()) {
     "production-instructions.json":{
       schema_version:"1.0.0",document_type:"koffein_production_instructions",product_id:id,status:"blocked",
       target_archetype:id==="espresso_doble"?"espresso_beverage":"pending_classification",
-      builder:{tool:"Blender",entrypoint:"tools/blender/build_product_scene.py",adapter_status:id==="espresso_doble"?"partial":"unknown"},
+      builder:{tool:"Blender",entrypoint:"tools/blender/build_product_scene.py",adapter_status:id==="espresso_doble"?"implemented":"unknown"},
       input_artifacts:["research-report.json","reference-analysis.json","geometry-spec.json","quality-report.json","approval.json","catalog/3d-scenes/"+id+".scene.json"],
       preconditions:[
         "Fotografías reales revisadas y aprobadas.",
@@ -116,8 +116,8 @@ export function buildStarterPacket(product,manifest={results:[]},date=today()) {
         {step:5,action:"Exportar y validar GLB.",success_criteria:"Validación glTF sin errores y revisión visual."}
       ],
       expected_outputs:[
-        {path:"assets/products/"+id+"/"+id+".blend",required:true,description:"Escena Blender editable."},
-        {path:"assets/products/"+id+"/"+id+".glb",required:true,description:"Modelo web validado."},
+        {path:"assets/products/"+id+"/model/"+id+".blend",required:true,description:"Escena Blender editable."},
+        {path:"assets/products/"+id+"/exports/"+id+".glb",required:true,description:"Modelo web validado."},
         {path:"assets/products/"+id+"/renders/",required:true,description:"Hero y vistas técnicas."}
       ],
       acceptance_checks:["Geometría coincide con evidencia aprobada.","Unidades y escala documentadas.","GLB sin errores de validación.","Renders desde la misma escena.","Sin piezas o ingredientes no documentados."],
