@@ -124,7 +124,7 @@ async function main(){
     queryResults.push({query:job.query,archetype_id:job.archetype_id||null,
      editorial_set_id:job.editorial_set_id||null,result_count:data.result_count||0,errors:data.errors||[]});
     for(const r of data.results||[])raw.push({...r,archetype_id:job.archetype_id,editorial_set_id:job.editorial_set_id});
-    if(data.errors?.length)console.log("[editorial3d] Aviso: "+data.errors.length+" proveedor(es) reportaron error en esta consulta.");
+    if(data.errors?.length){console.log("[editorial3d] Aviso: "+data.errors.length+" proveedor(es) reportaron error en esta consulta.");for(const providerError of data.errors)errors.push({query:job.query,...providerError});}
    }else{
     const message=run.error?.message||run.stderr||"No se escribió el manifiesto";
     errors.push({query:job.query,error:message});
