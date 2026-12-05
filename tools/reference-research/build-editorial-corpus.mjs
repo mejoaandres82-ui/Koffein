@@ -41,7 +41,7 @@ export function mergeReferences(items){
    source_url:s.source_url||"",image_url:s.image_url||"",thumbnail_url:s.thumbnail_url||"",
    license:s.license||"",license_version:s.license_version||"",license_url:s.license_url||"",
    attribution:s.attribution||"",width:s.width??null,height:s.height??null,
-   retrieved_at:s.retrieved_at||[],selected_buckets:[],selected_for_analysis:false,
+   retrieved_at:s.retrieved_at||null,selected_buckets:[],selected_for_analysis:false,
    inspection_status:"metadata_only",license_status:"metadata_recorded_pending_verification"
   });
   const t=map.get(key),add=(f,v)=>{if(v&&!t[f].includes(v))t[f].push(v);};
@@ -92,7 +92,7 @@ async function main(){
  };
  const interim={
   schema_version:"1.0.0",research_id:"KOFFEIN_EDITORIAL_3D",status:"metadata_collection_in_progress",
-  generated_at:new Date().toISOString(),query_plan:path.relative(ROOT,planPath).replaceAll("\\\\","/"),
+  generated_at:new Date().toISOString(),query_plan:path.relative(ROOT,planPath).replaceAll("\\","/"),
   target:plan.target,progress,bucket_counts:[],query_results:queryResults,references:[],
   exploratory_visual_probes:old.exploratory_visual_probes||[],errors,
   policy:{metadata_is_not_visual_analysis:true,license_metadata_requires_source_review:true,
@@ -171,8 +171,8 @@ async function main(){
  console.log(JSON.stringify({status,progress:result.progress,bucket_counts:counts,error_count:errors.length},null,2));
  if(selected.length<plan.target.min_unique_references)process.exitCode=2;
 }
-const invokedPath=process.argv[1]?path.resolve(process.argv[1]).replaceAll("\\\\","/").toLowerCase():"";
-const modulePath=path.resolve(fileURLToPath(import.meta.url)).replaceAll("\\\\","/").toLowerCase();
+const invokedPath=process.argv[1]?path.resolve(process.argv[1]).replaceAll("\\","/").toLowerCase():"";
+const modulePath=path.resolve(fileURLToPath(import.meta.url)).replaceAll("\\","/").toLowerCase();
 const knownCliPath="/tools/reference-research/build-editorial-corpus.mjs";
 if(process.argv.includes("--execute")||invokedPath===modulePath||invokedPath.endsWith(knownCliPath))
  main().catch(e=>{console.error("[editorial-corpus] "+e.stack);process.exitCode=1;});
