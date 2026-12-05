@@ -14,6 +14,7 @@ Para el adaptador Blender espresso_beverage, entrega obligatoriamente:
 - `vessel_profile_curve_mm`: mínimo cinco pares [radio_mm, altura_z_mm] en secuencia de perfil radial cerrado, derivados de medición/fotos aprobadas.
 - `dimensions_mm`: `height_mm`, `outer_diameter_mm` y `wall_thickness_mm` cuando sean medidos.
 - `liquid_fill`: `fill_height_ratio`, `interior_floor_z_mm` y `evidence_ids`.
+- `crema`: declarar `confirmed_visible` o `confirmed_not_visible`; si está visible, agregar `thickness_mm` y `evidence_ids`. No dejar su presencia ambigua en un paquete aprobado.
 - `vessel_material`: `material_type`, color sRGB hexadecimal, roughness y evidence_ids; para vidrio agregar transmission e IOR.
 Cada evidencia de escala, perfil, nivel y material debe ser E1 verificada. Sin estos campos deja la geometría bloqueada.
 5. Separa geometría del producto de cámara, fondo, iluminación y dirección artística.
