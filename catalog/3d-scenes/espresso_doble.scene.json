@@ -44,7 +44,8 @@
       "Ruleset visual de Koffein",
       "Esta especificación técnica",
       "Referencias externas de modelado y render"
-    ]
+    ],
+    "product_archetypes": "catalog/3d-scenes/product-archetypes.v1.json"
   },
   "product": {
     "id": "espresso_doble",
@@ -170,7 +171,9 @@
         "Generic demitasse assumption",
         "Overly smooth or melted silhouette"
       ]
-    }
+    },
+    "archetype_id": "espresso_beverage",
+    "model_method": "vessel_lathe_profile_plus_contained_liquid"
   },
   "materials": {
     "status": "art_direction_defined_physical_tuning_pending_reference",
@@ -466,7 +469,9 @@
       "GLB opens correctly in a browser and on a mobile device",
       "Cada vista renderizada tiene un registro de investigación y una función definida",
       "Las cámaras de hero, inspección y lookbook comparten el mismo modelo y configuración de escala",
-      "El lookbook es una composición única de tres renders del mismo activo"
+      "El lookbook es una composición única de tres renders del mismo activo",
+      "Product archetype matches the physical serving and has been reviewed",
+      "The Blender builder adapter matches the selected product archetype"
     ],
     "rejection_conditions": [
       "Generic demitasse or generic cup substituted for actual vessel",
@@ -518,7 +523,8 @@
   "system_reference": {
     "path": "catalog/3d-scenes/koffein_3d_scene_system_v1.json",
     "schema_path": "catalog/3d-scenes/product-scene.schema.json",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "archetypes_path": "catalog/3d-scenes/product-archetypes.v1.json"
   },
   "view_research": [
     {
@@ -678,5 +684,7 @@
       ],
       "status": "provisional"
     }
-  ]
+  ],
+  "product_archetype": "espresso_beverage",
+  "archetype_status": "classified_from_catalogue_pending_real_photo_confirmation"
 }
