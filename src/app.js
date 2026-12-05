@@ -1,5 +1,6 @@
 import { products, segments, categories } from './menu-data.js';
 import { PHOTO_ATLAS } from './photo-atlas.js';
+import { FOOD_PHOTO_ATLAS } from './food-photo-atlas.js';
 
 const $ = (selector) => document.querySelector(selector);
 const state = { segment: 'Bebidas', category: 'Todo', search: '', selection: readSelection() };
@@ -36,9 +37,10 @@ function photoPosition(index) {
   const y = Math.floor(index / 3) * 50;
   return x + '% ' + y + '%';
 }
-function applyPhoto(element,index) {
+function applyPhoto(element,index,segment) {
   if (!element) return;
-  element.style.backgroundImage = 'url("' + PHOTO_ATLAS + '")';
+  const atlas = segment === 'Alimentos' ? FOOD_PHOTO_ATLAS : PHOTO_ATLAS;
+  element.style.backgroundImage = 'url("' + atlas + '")';
   element.style.backgroundPosition = photoPosition(index ?? 0);
 }
 function showToast(message) {
@@ -82,7 +84,7 @@ function renderHero() {
   if (state.segment === 'Extras') title.innerHTML = 'Tu manera de<br><em>disfrutar.</em>';
   $('#heroIntro').textContent = segment.intro;
   const first = products.find(product => product.segment === state.segment) || products[0];
-  applyPhoto($('#heroArt'),first.image);
+  applyPhoto($('#heroArt'),first.image,first.segment);
   applyPhoto($('#storyArt'),1);
 }
 function renderMenu() {
@@ -103,7 +105,7 @@ function renderMenu() {
   }).join('');
   document.querySelectorAll('.card-visual').forEach((el,index) => {
     const product = getProduct(el.closest('[data-product]').dataset.product);
-    applyPhoto(el,product.image);
+    applyPhoto(el,product.image,product.segment);
   });
 }
 function renderAll() {
@@ -115,7 +117,7 @@ function renderAll() {
 function openProduct(id) {
   const product = getProduct(id);
   if (!product) return;
-  applyPhoto($('#modalArt'),product.image);
+  applyPhoto($('#modalArt'),product.image,product.segment);
   const ingredients = product.ingredients.length ? '<div class="ingredient-list">'+product.ingredients.map(item=>'<span>'+escapeHtml(item)+'</span>').join('')+'</div>' : '';
   const priceAudit = product.pricesMentioned.length ? '<p class="modal-note">La transcripción contiene estos precios: '+product.pricesMentioned.map(formatMoney).join(' y ')+'. No se eligió uno para evitar publicar un dato incorrecto.</p>' : '';
   const note = product.note ? '<p class="modal-note">'+escapeHtml(product.note)+'</p>' : '';
@@ -240,15 +242,17 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape'){closeProduct();closeCart();}
   if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();$('#searchInput').focus();}
 });
-document.querySelectorAll('.card-visual').forEach(el=>{
-  el.addEventListener('pointermove',event=>{
-    if(event.pointerType!=='mouse')return;
-    const rect=el.getBoundingClientRect();
-    const x=(event.clientX-rect.left)/rect.width-.5;
-    const y=(event.clientY-rect.top)/rect.height-.5;
-    el.style.transform='perspective(700px) rotateX('+(-y*4)+'deg) rotateY('+(x*4)+'deg) scale(1.025)';
-  });
-  el.addEventListener('pointerleave',()=>{el.style.transform='';});
+document.addEventListener('pointermove',event=>{
+  const el=event.target.closest('.card-visual');
+  if(!el||event.pointerType!=='mouse')return;
+  const rect=el.getBoundingClientRect();
+  const x=(event.clientX-rect.left)/rect.width-.5;
+  const y=(event.clientY-rect.top)/rect.height-.5;
+  el.style.transform='perspective(700px) rotateX('+(-y*4)+'deg) rotateY('+(x*4)+'deg) scale(1.025)';
+});
+document.addEventListener('pointerout',event=>{
+  const el=event.target.closest('.card-visual');
+  if(el&&!el.contains(event.relatedTarget))el.style.transform='';
 });
 renderAll();
 renderCart();
