@@ -25,6 +25,7 @@ on:
       - "tools/asset-intake/**"
       - "tools/blender/**"
       - "tools/scene-spec/**"
+      - "tools/factory/**"
       - "tools/reference-research/**"
       - "tools/glb/**"
       - "package.json"
