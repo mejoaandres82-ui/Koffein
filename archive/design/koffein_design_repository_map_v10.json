@@ -1,0 +1,38 @@
+{
+  "project": "Koffein Premium Design Experience",
+  "version": "10.0.0",
+  "architecture": "Vanilla HTML/CSS/JavaScript with progressive enhancement",
+  "repositories": [
+    {"name":"greensock/GSAP","url":"https://github.com/greensock/GSAP","role":"Animation timelines and ScrollTrigger","status":"retained-from-v9","integration":"CDN script tags"},
+    {"name":"darkroomengineering/lenis","url":"https://github.com/darkroomengineering/lenis","version":"1.3.30","license":"MIT","role":"Smooth scrolling","status":"retained-from-v9","integration":"CDN script and CSS"},
+    {"name":"mrdoob/three.js","url":"https://github.com/mrdoob/three.js","version":"0.187.0","license":"MIT","role":"Real-time WebGL 3D object","status":"integrated-v10","integration":"ES module from jsDelivr; interactive coffee bean geometry"},
+    {"name":"codrops/ScrollBasedLayoutAnimations","url":"https://github.com/codrops/ScrollBasedLayoutAnimations","license":"MIT","role":"Editorial image/layout transition reference","status":"patterns-adapted","integration":"Native CSS/IntersectionObserver; not a framework port"},
+    {"name":"codrops/Staggered3DGridAnimations","url":"https://github.com/codrops/Staggered3DGridAnimations","license":"MIT","role":"Staggered 3D grid reference","status":"reference-only","note":"README mentions GSAP SplitText trial / GSAP Club; SplitText is not included"},
+    {"name":"magicuidesign/magicui","url":"https://github.com/magicuidesign/magicui","license":"MIT","role":"Component interaction and visual design reference","status":"reference-only","note":"React and Tailwind stack; patterns adapted to the existing vanilla HTML site"},
+    {"name":"DavidHDev/react-bits","url":"https://github.com/DavidHDev/react-bits","license":"MIT + Commons Clause per repository README","role":"Animated component design reference","status":"reference-only","note":"No source code copied; review license before any commercial reuse"},
+    {"name":"ibelick/motion-primitives","url":"https://github.com/ibelick/motion-primitives","license":"MIT","role":"Microinteraction design reference","status":"reference-only","note":"Motion/Tailwind React components; not directly compatible with current architecture"},
+    {"name":"davidjerleke/embla-carousel","url":"https://github.com/davidjerleke/embla-carousel","license":"MIT","role":"Future touch carousel option","status":"evaluated-not-integrated","note":"Current product and origin navigation do not require another carousel dependency"}
+  ],
+  "features": {
+    "threejs_coffee_bean": true,
+    "photo_perspective_tilt": true,
+    "photo_parallax": true,
+    "photo_lightbox": true,
+    "cinematic_scroll_reveals": true,
+    "scroll_progress": true,
+    "active_navigation_state": true,
+    "product_and_origin_card_tilt": true,
+    "reduced_motion_support": true,
+    "webgl_fallback": true
+  },
+  "asset_truth": {
+    "three_d_scene": "Actual WebGL mesh geometry",
+    "photographs": "2D image assets with CSS perspective and parallax presentation; not reconstructed GLB models",
+    "per_sku_glb_models": "Not yet available; requires authorized source models or photogrammetry"
+  },
+  "runtime": {
+    "needs_network_for_cdn": true,
+    "recommended_serving": "HTTPS static hosting or local HTTP server; direct file:// may block remote ES modules",
+    "three_cdn": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"
+  }
+}
