@@ -45,12 +45,13 @@ async function main(){
   const a=parseArgs(process.argv.slice(2));
   if(a.help){console.log("Openverse + Wikimedia Commons metadata search. No image downloads.");return;}
   const query=a.query.trim(), provider=a.provider||"both", limit=Math.max(1,Math.min(20,Number(a.limit||8))), role=a.role||"geometry_inspiration";
-  const jobs=[];
-  if(provider==="both"||provider==="openverse") jobs.push(["openverse",openverse(query,limit)]);
-  if(provider==="both"||provider==="wikimedia") jobs.push(["wikimedia",wikimedia(query,limit)]);
-  if(!jobs.length) throw new Error("--provider debe ser both, openverse o wikimedia");
+  const providers=[];
+  if(provider==="both"||provider==="openverse") providers.push(["openverse",openverse]);
+  if(provider==="both"||provider==="wikimedia") providers.push(["wikimedia",wikimedia]);
+  if(!providers.length) throw new Error("--provider debe ser both, openverse o wikimedia");
   const results=[],errors=[];
-  for(const [name,promise] of jobs){try{results.push(...(await promise).map(x=>({...x,assigned_role:role,approval_status:"pending_review"})));}catch(e){errors.push({provider:name,error:e.message});}}
+  // Run sequentially: Wikimedia Commons asks clients not to parallelize API calls.
+  for(const [name,search] of providers){try{results.push(...(await search(query,limit)).map(x=>({...x,assigned_role:role,approval_status:"pending_review"})));}catch(e){errors.push({provider:name,error:e.message});}}
   const unique=[...new Map(results.map(x=>[x.id,x])).values()];
   const manifest={manifest_version:"1.0.0",query,retrieved_at:now(),policy:"Metadata only. Verify license and attribution before commercial reuse. External references do not establish Koffein product identity.",errors,result_count:unique.length,results:unique};
   const output=a.out?path.resolve(a.out):null;
