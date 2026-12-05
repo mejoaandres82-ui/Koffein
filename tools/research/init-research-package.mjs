@@ -49,7 +49,7 @@ export function buildStarterPacket(product,manifest={results:[]},date=today()) {
     "Ancla métrica o medición directa para escala absoluta."
   ];
   const packet={
-    "research-report":{
+    "research-report.json":{
       schema_version:"1.0.0",document_type:"koffein_product_research_report",product_id:id,product_name:product.name,
       report_version:"1.0.0",created_at:date,status:"draft",prompt_version:"1.0.0",
       research_methodology:[
@@ -68,13 +68,13 @@ export function buildStarterPacket(product,manifest={results:[]},date=today()) {
       ],
       next_stage:"Completar evidencia primaria y ejecutar análisis visual; mantener draft hasta auditoría."
     },
-    "reference-analysis":{
+    "reference-analysis.json":{
       schema_version:"1.0.0",document_type:"koffein_reference_analysis",product_id:id,analysis_status:"not_started",references:[],
       missing_views:["Fotografía frontal del servicio real","Fotografía lateral del mismo servicio","Fotografía tres cuartos del mismo servicio","Fotografía superior del mismo servicio","Macro de superficie, si aplica"],
       global_unknowns:["No se han inspeccionado imágenes reales en esta etapa.","Sin ancla métrica no se puede determinar escala absoluta."],
       limitations:["URLs del manifiesto no significan que la imagen haya sido abierta o analizada.","Las imágenes externas son inspiración E2/E3/E4 y no identidad Koffein."]
     },
-    "geometry-spec":{
+    "geometry-spec.json":{
       schema_version:"1.0.0",document_type:"koffein_geometry_spec",product_id:id,status:"draft_blocked",
       coordinate_system:{up_axis:"Z",units:"metric"},scale_status:"unresolved",
       dimensions_mm:{height:null,outer_diameter:null,inner_diameter:null,wall_thickness:null,base_diameter:null},
@@ -95,7 +95,7 @@ export function buildStarterPacket(product,manifest={results:[]},date=today()) {
         "No agregar plato, cuchara, vapor, crema ni guarnición sin evidencia."
       ]
     },
-    "production-instructions":{
+    "production-instructions.json":{
       schema_version:"1.0.0",document_type:"koffein_production_instructions",product_id:id,status:"blocked",
       target_archetype:id==="espresso_doble"?"espresso_beverage":"pending_classification",
       builder:{tool:"Blender",entrypoint:"tools/blender/build_product_scene.py",adapter_status:id==="espresso_doble"?"partial":"unknown"},
@@ -124,7 +124,7 @@ export function buildStarterPacket(product,manifest={results:[]},date=today()) {
       blocked_reasons:["Fotos reales y dimensiones pendientes.","Investigación no auditada ni aprobada.","Aprobación humana pendiente.","Adaptador Blender sujeto a validación del modelo real."],
       source_versions:{catalogue:"catalog/koffein_content_model_v7.json",scene_spec:"catalog/3d-scenes/"+id+".scene.json",builder:"tools/blender/build_product_scene.py"}
     },
-    "quality-report":{
+    "quality-report.json":{
       schema_version:"1.0.0",document_type:"koffein_quality_report",product_id:id,status:"not_run",auditor:"not_assigned",
       independent_review:false,reviewed_at:null,
       checked_artifacts:["research-report.json","reference-analysis.json","geometry-spec.json","production-instructions.json","approval.json"],
@@ -132,7 +132,7 @@ export function buildStarterPacket(product,manifest={results:[]},date=today()) {
       limitations:["No se ha ejecutado auditoría independiente; este archivo es plantilla y no constituye certificado."],
       release_blockers:["Investigación pendiente.","Fotos propias y escala métrica pendientes.","Geometría no aprobada.","Aprobación humana pendiente."]
     },
-    "approval":{
+    "approval.json":{
       schema_version:"1.0.0",document_type:"koffein_human_approval",product_id:id,status:"pending",
       approved_by:null,approved_at:null,scope:"Sin aprobación. Plantilla para control humano del paquete de investigación y especificación 3D.",
       artifact_versions:{},notes:"No cambiar a approved sin revisión explícita y registro de las versiones exactas."
