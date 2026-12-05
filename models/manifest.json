@@ -1,0 +1,442 @@
+{
+  "schemaVersion": 1,
+  "generator": "Koffein 3D Product Foundry / Blender procedural geometry",
+  "catalogCount": 62,
+  "assets": {
+    "doble": {
+      "status": "ready",
+      "model": "/models/doble.glb",
+      "poster": "/assets/products/doble.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "americano": {
+      "status": "ready",
+      "model": "/models/americano.glb",
+      "poster": "/assets/products/americano.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "cappuccino": {
+      "status": "ready",
+      "model": "/models/cappuccino.glb",
+      "poster": "/assets/products/cappuccino.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "flat-white": {
+      "status": "ready",
+      "model": "/models/flat-white.glb",
+      "poster": "/assets/products/flat-white.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "latte": {
+      "status": "ready",
+      "model": "/models/latte.glb",
+      "poster": "/assets/products/latte.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "mocha": {
+      "status": "ready",
+      "model": "/models/mocha.glb",
+      "poster": "/assets/products/mocha.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "affogato": {
+      "status": "ready",
+      "model": "/models/affogato.glb",
+      "poster": "/assets/products/affogato.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "chemex": {
+      "status": "ready",
+      "model": "/models/chemex.glb",
+      "poster": "/assets/products/chemex.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "aeropress": {
+      "status": "ready",
+      "model": "/models/aeropress.glb",
+      "poster": "/assets/products/aeropress.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "v60": {
+      "status": "ready",
+      "model": "/models/v60.glb",
+      "poster": "/assets/products/v60.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "prensa-francesa": {
+      "status": "ready",
+      "model": "/models/prensa-francesa.glb",
+      "poster": "/assets/products/prensa-francesa.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "cold-brew": {
+      "status": "ready",
+      "model": "/models/cold-brew.glb",
+      "poster": "/assets/products/cold-brew.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "jazmin": {
+      "status": "ready",
+      "model": "/models/jazmin.glb",
+      "poster": "/assets/products/jazmin.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "good-feeling": {
+      "status": "ready",
+      "model": "/models/good-feeling.glb",
+      "poster": "/assets/products/good-feeling.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "golden-lavanda": {
+      "status": "ready",
+      "model": "/models/golden-lavanda.glb",
+      "poster": "/assets/products/golden-lavanda.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "abril-en-mexico": {
+      "status": "ready",
+      "model": "/models/abril-en-mexico.glb",
+      "poster": "/assets/products/abril-en-mexico.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "chai-herbal": {
+      "status": "ready",
+      "model": "/models/chai-herbal.glb",
+      "poster": "/assets/products/chai-herbal.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "maracuya": {
+      "status": "ready",
+      "model": "/models/maracuya.glb",
+      "poster": "/assets/products/maracuya.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "moras-selva": {
+      "status": "ready",
+      "model": "/models/moras-selva.glb",
+      "poster": "/assets/products/moras-selva.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "taro-caliente": {
+      "status": "ready",
+      "model": "/models/taro-caliente.glb",
+      "poster": "/assets/products/taro-caliente.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "p-spice": {
+      "status": "ready",
+      "model": "/models/p-spice.glb",
+      "poster": "/assets/products/p-spice.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "chai-caliente": {
+      "status": "ready",
+      "model": "/models/chai-caliente.glb",
+      "poster": "/assets/products/chai-caliente.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "agua-mineral": {
+      "status": "ready",
+      "model": "/models/agua-mineral.glb",
+      "poster": "/assets/products/agua-mineral.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "soda": {
+      "status": "ready",
+      "model": "/models/soda.glb",
+      "poster": "/assets/products/soda.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "frappe-chai": {
+      "status": "ready",
+      "model": "/models/frappe-chai.glb",
+      "poster": "/assets/products/frappe-chai.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "frappe-taro": {
+      "status": "ready",
+      "model": "/models/frappe-taro.glb",
+      "poster": "/assets/products/frappe-taro.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "frappe-pumpkin": {
+      "status": "ready",
+      "model": "/models/frappe-pumpkin.glb",
+      "poster": "/assets/products/frappe-pumpkin.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "smoothie-mango": {
+      "status": "ready",
+      "model": "/models/smoothie-mango.glb",
+      "poster": "/assets/products/smoothie-mango.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "smoothie-fresa": {
+      "status": "ready",
+      "model": "/models/smoothie-fresa.glb",
+      "poster": "/assets/products/smoothie-fresa.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "smoothie-pendiente": {
+      "status": "ready",
+      "model": "/models/smoothie-pendiente.glb",
+      "poster": "/assets/products/smoothie-pendiente.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "usucha": {
+      "status": "ready",
+      "model": "/models/usucha.glb",
+      "poster": "/assets/products/usucha.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "koicha": {
+      "status": "ready",
+      "model": "/models/koicha.glb",
+      "poster": "/assets/products/koicha.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "matcha-frappe": {
+      "status": "ready",
+      "model": "/models/matcha-frappe.glb",
+      "poster": "/assets/products/matcha-frappe.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "matcha-caliente": {
+      "status": "ready",
+      "model": "/models/matcha-caliente.glb",
+      "poster": "/assets/products/matcha-caliente.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "cacao-clasico": {
+      "status": "ready",
+      "model": "/models/cacao-clasico.glb",
+      "poster": "/assets/products/cacao-clasico.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "cacao-fermentado": {
+      "status": "ready",
+      "model": "/models/cacao-fermentado.glb",
+      "poster": "/assets/products/cacao-fermentado.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "cacao-cardamomo": {
+      "status": "ready",
+      "model": "/models/cacao-cardamomo.glb",
+      "poster": "/assets/products/cacao-cardamomo.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "bagel-serrano": {
+      "status": "ready",
+      "model": "/models/bagel-serrano.glb",
+      "poster": "/assets/products/bagel-serrano.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "bagel-vegetariano": {
+      "status": "ready",
+      "model": "/models/bagel-vegetariano.glb",
+      "poster": "/assets/products/bagel-vegetariano.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "bagel-pavo": {
+      "status": "ready",
+      "model": "/models/bagel-pavo.glb",
+      "poster": "/assets/products/bagel-pavo.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "bagel-roast-beef": {
+      "status": "ready",
+      "model": "/models/bagel-roast-beef.glb",
+      "poster": "/assets/products/bagel-roast-beef.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "bagel-salmon": {
+      "status": "ready",
+      "model": "/models/bagel-salmon.glb",
+      "poster": "/assets/products/bagel-salmon.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "bowl-mediterraneo": {
+      "status": "ready",
+      "model": "/models/bowl-mediterraneo.glb",
+      "poster": "/assets/products/bowl-mediterraneo.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "bowl-cesar": {
+      "status": "ready",
+      "model": "/models/bowl-cesar.glb",
+      "poster": "/assets/products/bowl-cesar.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "strudel": {
+      "status": "ready",
+      "model": "/models/strudel.glb",
+      "poster": "/assets/products/strudel.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "cheesecake": {
+      "status": "ready",
+      "model": "/models/cheesecake.glb",
+      "poster": "/assets/products/cheesecake.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "panque": {
+      "status": "ready",
+      "model": "/models/panque.glb",
+      "poster": "/assets/products/panque.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "brownie": {
+      "status": "ready",
+      "model": "/models/brownie.glb",
+      "poster": "/assets/products/brownie.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "galleta-una": {
+      "status": "ready",
+      "model": "/models/galleta-una.glb",
+      "poster": "/assets/products/galleta-una.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "galletas-tres": {
+      "status": "ready",
+      "model": "/models/galletas-tres.glb",
+      "poster": "/assets/products/galletas-tres.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "pie-limon": {
+      "status": "ready",
+      "model": "/models/pie-limon.glb",
+      "poster": "/assets/products/pie-limon.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "bourbune-ambar": {
+      "status": "ready",
+      "model": "/models/bourbune-ambar.glb",
+      "poster": "/assets/products/bourbune-ambar.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "dinastia-altamirano": {
+      "status": "ready",
+      "model": "/models/dinastia-altamirano.glb",
+      "poster": "/assets/products/dinastia-altamirano.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "el-mirador": {
+      "status": "ready",
+      "model": "/models/el-mirador.glb",
+      "poster": "/assets/products/el-mirador.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "granel-1kg": {
+      "status": "ready",
+      "model": "/models/granel-1kg.glb",
+      "poster": "/assets/products/granel-1kg.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "granel-500g": {
+      "status": "ready",
+      "model": "/models/granel-500g.glb",
+      "poster": "/assets/products/granel-500g.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "granel-250g": {
+      "status": "ready",
+      "model": "/models/granel-250g.glb",
+      "poster": "/assets/products/granel-250g.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "helado": {
+      "status": "ready",
+      "model": "/models/helado.glb",
+      "poster": "/assets/products/helado.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "carga-espresso": {
+      "status": "ready",
+      "model": "/models/carga-espresso.glb",
+      "poster": "/assets/products/carga-espresso.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "leche-vegetal": {
+      "status": "ready",
+      "model": "/models/leche-vegetal.glb",
+      "poster": "/assets/products/leche-vegetal.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "chiles-soya": {
+      "status": "ready",
+      "model": "/models/chiles-soya.glb",
+      "poster": "/assets/products/chiles-soya.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    },
+    "honey-mustard": {
+      "status": "ready",
+      "model": "/models/honey-mustard.glb",
+      "poster": "/assets/products/honey-mustard.jpg",
+      "kind": "procedural-concept",
+      "approval": "pending-koffein-review"
+    }
+  },
+  "notice": "Concept models and rendered posters. Not verified photographs or exact replicas of Koffein recipes, glassware, portions, or plating."
+}
