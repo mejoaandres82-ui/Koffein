@@ -90,6 +90,7 @@ The library keeps the current V7 catalogue separate from earlier menu transcript
 
 - [Image and 3D production standard](docs/IMAGE_ASSET_PRODUCTION_STANDARD.md)
 - [External repository integrations](docs/EXTERNAL_REPOSITORY_INTEGRATIONS.md)
+- [GLB optimization and validation tools](tools/glb/README.md)
 - [Machine-readable production rules](catalog/3d-scenes/image-production-standard.v1.json)
 - [Upstream integration registry](catalog/3d-scenes/external-tool-integrations.v1.json)
 - Default output: one Blender-rendered editorial hero and one three-zone lookbook from the same approved 3D model; no image-generation model is required.
