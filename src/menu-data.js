@@ -956,7 +956,8 @@ export const products = [
     "note": "Rango publicado en la tienda; depende de la presentación/variación disponible.",
     "url": "https://koffein.mx/product/cafe-bourbune-ambar-natural-puebla/",
     "source": "Carta transcrita por el propietario; validar vigencia.",
-    "orderable": true
+    "orderable": true,
+    "story": "Puebla · 1,300 msnm · variedad Bourbune · proceso natural. Koffein describe notas de fresa, zarzamora y mandarina, con dulzor de chocolate con leche. La tienda permite elegir peso y molienda."
   },
   {
     "id": "dinastia-altamirano",
@@ -973,7 +974,8 @@ export const products = [
     "note": "Rango publicado en la tienda; depende de la presentación/variación disponible.",
     "url": "https://koffein.mx/product/cafe-dinastia-altamirano-lavado-veracruz/",
     "source": "Carta transcrita por el propietario; validar vigencia.",
-    "orderable": true
+    "orderable": true,
+    "story": "Veracruz · Finca El Estribo · 1,300 msnm · proceso lavado. Koffein presenta una mezcla de Típica, Bourbon, Caturra y Geisha, con notas de frutos rojos, dulce de leche, chocolate y nueces."
   },
   {
     "id": "el-mirador",
@@ -990,7 +992,8 @@ export const products = [
     "note": "Rango publicado en la tienda; depende de la presentación/variación disponible.",
     "url": "https://koffein.mx/product/cafe-el-mirador-lavado-puebla/",
     "source": "Carta transcrita por el propietario; validar vigencia.",
-    "orderable": true
+    "orderable": true,
+    "story": "Zapotitlán de Méndez, Puebla · proceso lavado. Koffein destaca un perfil balanceado y versátil, adecuado para espresso, métodos de filtrado o cold brew."
   },
   {
     "id": "granel-1kg",
@@ -1128,7 +1131,7 @@ export const products = [
     "source": "Carta transcrita por el propietario; validar vigencia.",
     "orderable": false
   }
-];
+]
 
 export const segments = [
   { id: 'Bebidas', label: 'Bebidas', eyebrow: 'La barra', title: 'Un ritual para cada momento.', intro: 'Del espresso a las infusiones: encuentra tu próxima taza.' },
