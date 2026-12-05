@@ -121,6 +121,7 @@ function openProduct(id) {
   const ingredients = product.ingredients.length ? '<div class="ingredient-list">'+product.ingredients.map(item=>'<span>'+escapeHtml(item)+'</span>').join('')+'</div>' : '';
   const priceAudit = product.pricesMentioned.length ? '<p class="modal-note">La transcripción contiene estos precios: '+product.pricesMentioned.map(formatMoney).join(' y ')+'. No se eligió uno para evitar publicar un dato incorrecto.</p>' : '';
   const note = product.note ? '<p class="modal-note">'+escapeHtml(product.note)+'</p>' : '';
+  const story = product.story ? '<section class="product-story"><div class="eyebrow">DEL ORIGEN A LA TAZA</div><p>'+escapeHtml(product.story)+'</p></section>' : '';
   const sourceStatus = product.status === 'range' ? 'Precio visible en la tienda oficial. Confirma la variación en el sitio.' : 'Precio transcrito; vigencia y disponibilidad pendientes de validación.';
   const action = product.url
     ? '<a class="button button-gold" href="'+escapeHtml(product.url)+'" target="_blank" rel="noreferrer">Ver en tienda ↗</a>'
@@ -130,7 +131,7 @@ function openProduct(id) {
     '<h2 id="modalTitle">'+escapeHtml(product.name)+'</h2>'+
     '<p class="modal-description">'+escapeHtml(product.description)+'</p>'+
     '<div class="modal-price">'+escapeHtml(priceText(product))+'<small>'+escapeHtml(priceCaption(product))+'</small></div>'+
-    ingredients+priceAudit+note+
+    ingredients+story+priceAudit+note+
     '<p class="modal-description">La capa de aprendizaje es opcional: pregunta en barra por el origen, la preparación o los ingredientes confirmados de este producto.</p>'+
     '<p class="modal-note">'+escapeHtml(sourceStatus)+' Esta vista es un prototipo; todavía no envía pedidos a WooCommerce.</p>'+
     '<div class="modal-actions">'+action+'<button class="text-link" data-action="close-product">Seguir explorando</button></div>';
