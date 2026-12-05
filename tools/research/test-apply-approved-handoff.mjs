@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { mapApprovedHandoffToScene } from "./apply-approved-handoff.mjs";
 
 function fixture() {
@@ -58,6 +59,23 @@ test("maps approved E1 geometry/photos to the Blender espresso adapter contract"
     assert.equal(scene.reference_contract.reference_images.length,2);
     assert.equal(scene.reference_contract.reference_images[0].approval_status,"approved");
     assert.equal(scene.sources_of_truth.production_handoff.path,"assets/product-intake/research/espresso_doble/production-handoff.json");
+  } finally { fs.rmSync(f.root,{recursive:true,force:true}); }
+});
+
+
+test("mapped scene passes the actual Blender final-mode preflight contract",()=>{
+  const f=fixture();
+  try{
+    const repository=process.cwd();
+    const base=JSON.parse(fs.readFileSync(path.join(repository,"catalog/3d-scenes/espresso_doble.scene.json"),"utf8"));
+    const scene=mapApprovedHandoffToScene(base,f.handoff,f.docs,f.root);
+    const specPath=path.join(f.root,"production-scene.generated.json");
+    fs.writeFileSync(specPath,JSON.stringify(scene,null,2));
+    const result=spawnSync(process.env.PYTHON||"python3",[
+      path.join(repository,"tools/blender/build_product_scene.py"),
+      "--spec",specPath,"--mode","final","--output-root",f.root
+    ],{cwd:repository,encoding:"utf8"});
+    assert.equal(result.status,0,(result.stdout||"")+"\n"+(result.stderr||""));
   } finally { fs.rmSync(f.root,{recursive:true,force:true}); }
 });
 
