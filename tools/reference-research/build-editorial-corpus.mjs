@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
-import {fileURLToPath,pathToFileURL} from "node:url";
+import {fileURLToPath} from "node:url";
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../..");
 const SEARCH=path.join(ROOT,"tools/reference-research/search-references.mjs");
 const PLAN=path.join(ROOT,"research/editorial-3d/query-plan.v1.json");
@@ -49,4 +49,6 @@ async function main(){
  fs.mkdirSync(path.dirname(outPath),{recursive:true});fs.writeFileSync(outPath,JSON.stringify(result,null,2)+"\n","utf8");console.log(JSON.stringify({status,progress:result.progress,bucket_counts:counts,error_count:errors.length},null,2));
  if(selected.length<plan.target.min_unique_references)process.exitCode=2;
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href)main().catch(e=>{console.error("[editorial-corpus] "+e.message);process.exitCode=1;});
+const invokedPath=process.argv[1]?path.resolve(process.argv[1]):"";
+const modulePath=path.resolve(fileURLToPath(import.meta.url));
+if(invokedPath&&modulePath.toLowerCase()===invokedPath.toLowerCase())main().catch(e=>{console.error("[editorial-corpus] "+e.message);process.exitCode=1;});
