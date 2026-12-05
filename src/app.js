@@ -1,6 +1,5 @@
 import { products, segments, categories } from './menu-data.js';
-import { PHOTO_ATLAS } from './photo-atlas.js';
-import { FOOD_PHOTO_ATLAS } from './food-photo-atlas.js';
+import { mountProductModel, productPosterUrl } from './product-models.js';
 
 const $ = (selector) => document.querySelector(selector);
 const state = { segment: 'Bebidas', category: 'Todo', search: '', selection: readSelection() };
@@ -32,16 +31,16 @@ function priceCaption(product) {
   if (product.price == null) return 'PRECIO NO LEGIBLE';
   return 'TRANSCRITO · VALIDAR VIGENCIA';
 }
-function photoPosition(index) {
-  const x = (index % 3) * 50;
-  const y = Math.floor(index / 3) * 50;
-  return x + '% ' + y + '%';
-}
-function applyPhoto(element,index,segment) {
-  if (!element) return;
-  const atlas = segment === 'Alimentos' ? FOOD_PHOTO_ATLAS : PHOTO_ATLAS;
-  element.style.backgroundImage = 'url("' + atlas + '")';
-  element.style.backgroundPosition = photoPosition(index ?? 0);
+function applyPhoto(element, product) {
+  if (!element || !product) return;
+  if (element.querySelector('model-viewer')) element.replaceChildren();
+  const poster = productPosterUrl(product);
+  element.style.backgroundImage = 'url("' + poster + '")';
+  element.style.backgroundSize = 'cover';
+  element.style.backgroundPosition = 'center';
+  element.dataset.productId = product.id;
+  element.setAttribute('aria-label', 'Render 3D conceptual de ' + product.name);
+  element.classList.add('has-unique-product-render');
 }
 function showToast(message) {
   const toast = $('#toast');
@@ -84,8 +83,10 @@ function renderHero() {
   if (state.segment === 'Extras') title.innerHTML = 'Tu manera de<br><em>disfrutar.</em>';
   $('#heroIntro').textContent = segment.intro;
   const first = products.find(product => product.segment === state.segment) || products[0];
-  applyPhoto($('#heroArt'),first.image,first.segment);
-  applyPhoto($('#storyArt'),1);
+  applyPhoto($('#heroArt'),first);
+  mountProductModel($('#heroArt'), first).catch(() => {});
+  const originProduct = products.find(product => product.segment === 'Café en grano') || first;
+  applyPhoto($('#storyArt'),originProduct);
 }
 function renderMenu() {
   const items = filteredProducts();
@@ -105,7 +106,7 @@ function renderMenu() {
   }).join('');
   document.querySelectorAll('.card-visual').forEach((el,index) => {
     const product = getProduct(el.closest('[data-product]').dataset.product);
-    applyPhoto(el,product.image,product.segment);
+    applyPhoto(el,product);
   });
 }
 function renderAll() {
@@ -117,7 +118,8 @@ function renderAll() {
 function openProduct(id) {
   const product = getProduct(id);
   if (!product) return;
-  applyPhoto($('#modalArt'),product.image,product.segment);
+  applyPhoto($('#modalArt'),product);
+  mountProductModel($('#modalArt'), product).catch(() => {});
   const ingredients = product.ingredients.length ? '<div class="ingredient-list">'+product.ingredients.map(item=>'<span>'+escapeHtml(item)+'</span>').join('')+'</div>' : '';
   const priceAudit = product.pricesMentioned.length ? '<p class="modal-note">La transcripción contiene estos precios: '+product.pricesMentioned.map(formatMoney).join(' y ')+'. No se eligió uno para evitar publicar un dato incorrecto.</p>' : '';
   const note = product.note ? '<p class="modal-note">'+escapeHtml(product.note)+'</p>' : '';
