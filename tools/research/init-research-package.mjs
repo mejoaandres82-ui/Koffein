@@ -59,7 +59,7 @@ Esta ficha inicial deriva únicamente de la transcripción del catálogo. No con
 
 ## Datos transcritos (no verificados)
 
-${transcription.map(([k,v])=>"- **"+k+":** "+JSON.stringify(v)).join("\n")}
+${transcription.map(x=>"- **"+x.field+":** "+JSON.stringify(x.value)).join("\n")}
 
 ## Desconocidos
 
