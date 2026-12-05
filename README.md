@@ -56,6 +56,8 @@ Current working branch: `feat/3d-product-lab-2026-12-05`. The intake folders and
 
 ## Individual 3D prompt library
 
+- [JSON scene specification — Espresso doble](catalog/3d-scenes/espresso_doble.scene.json) — complete product-specific scene configuration, PBR materials, camera presets, lighting, three-zone lookbook, motion, GLB export and QA gates.
+
 - [72 copy-ready product-specific Blender prompts](docs/3D_PROMPTS_PER_PRODUCT_V1.md)
 - [Structured prompt data with full_prompt per product](catalog/product_3d_prompts_v1.json)
 - [Prompt-to-Blender workflow](docs/3D_PROMPT_WORKFLOW.md)
