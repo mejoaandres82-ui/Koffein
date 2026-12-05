@@ -43,3 +43,16 @@ No single image-to-3D repository can guarantee a faithful, production-ready reco
 - https://github.com/alicevision/Meshroom
 - https://github.com/colmap/colmap
 - https://github.com/nerfstudio-project/nerfstudio
+
+
+## Additional pipeline repositories evaluated (2026-12-05)
+
+- [DLR-RM/BlenderProc](https://github.com/DLR-RM/BlenderProc): synthetic camera sampling and RGB/depth/segmentation output. GPL-3.0. Optional future QA dataset tool, not required because the current bpy builder already renders product views.
+- [donmccurdy/glTF-Transform](https://github.com/donmccurdy/glTF-Transform): MIT CLI for GLB inspection, optimization, Meshopt and texture compression. Selected as required next local export integration.
+- [KhronosGroup/glTF-Validator](https://github.com/KhronosGroup/glTF-Validator): validates glTF 2.0 structure, buffers, images and extensions and returns JSON reports. Selected as required publication gate.
+- [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender): optional live Blender control/inspection bridge. It can execute arbitrary Python in Blender; security and telemetry review required.
+- [nortikin/sverchok](https://github.com/nortikin/sverchok): GPL-3.0 node-based parametric geometry authoring. Optional for visual exploration; JSON-to-bpy remains canonical.
+- [facebookresearch/map-anything](https://github.com/facebookresearch/map-anything): metric multi-view reconstruction research. Not selected for the current 6 GB laptop workflow.
+- [gaoypeng/opentopos](https://github.com/gaoypeng/opentopos): experimental agentic procedural modeling; reference only until maturity and licensing are verified.
+
+The complete machine-readable status is maintained in catalog/3d-scenes/external-tool-integrations.v1.json. A registry entry is not a clone, installed dependency, or license approval.
