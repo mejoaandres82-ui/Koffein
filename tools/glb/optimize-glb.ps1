@@ -12,13 +12,17 @@ if ([IO.Path]::GetExtension($inputPath).ToLowerInvariant() -ne ".glb" -or [IO.Pa
   throw "Entrada y salida deben ser archivos .glb."
 }
 $cli = Get-Command "gltf-transform" -ErrorAction SilentlyContinue
-if (-not $cli) {
-  throw "No encuentro gltf-transform. Instala @gltf-transform/cli y vuelve a abrir PowerShell."
-}
+if (-not $cli) { throw "No encuentro gltf-transform. Instala @gltf-transform/cli y vuelve a abrir PowerShell." }
 New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($outputPath)) | Out-Null
-& $cli.Source optimize $inputPath $outputPath --texture-compress webp --compress meshopt --level $Level
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $outputPath)) {
-  throw "Falló la optimización GLB; conserva el archivo original y revisa la salida."
+$tempPath = "$outputPath.optimizing.glb"
+try {
+  & $cli.Source optimize $inputPath $tempPath --texture-compress webp
+  if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $tempPath)) { throw "Falló la optimización general de glTF Transform." }
+  & $cli.Source meshopt $tempPath $outputPath --level $Level
+  if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $outputPath)) { throw "Falló la compresión Meshopt." }
+}
+finally {
+  if (Test-Path -LiteralPath $tempPath) { Remove-Item -LiteralPath $tempPath -Force }
 }
 $before = (Get-Item -LiteralPath $inputPath).Length
 $after = (Get-Item -LiteralPath $outputPath).Length
