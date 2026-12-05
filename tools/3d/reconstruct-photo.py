@@ -15,7 +15,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--id", required=True)
     parser.add_argument("--image", required=True)
-    parser.add_argument("--output", default="public/models")
+    parser.add_argument("--output", default="models")
     parser.add_argument("--texture-resolution", type=int, default=2048)
     args = parser.parse_args()
 
@@ -46,6 +46,25 @@ def main():
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / (args.id + ".glb")
     shutil.copy2(generated[0], target)
+
+    poster_dir = ROOT / "assets" / "products"
+    poster_dir.mkdir(parents=True, exist_ok=True)
+    poster = poster_dir / (args.id + ".jpg")
+    try:
+        from PIL import Image
+        Image.open(image).convert("RGB").save(poster, quality=90)
+    except Exception:
+        shutil.copy2(image, poster)
+
+    manifest_path = ROOT / "models" / "manifest.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf8"))
+        manifest.setdefault("assets", {})[args.id] = {
+            "status": "ready", "model": "/models/" + target.name,
+            "poster": "/assets/products/" + poster.name,
+            "kind": "triposr-reconstruction", "approval": "pending-koffein-review"
+        }
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf8")
 
     provenance = {
         "productId": args.id,

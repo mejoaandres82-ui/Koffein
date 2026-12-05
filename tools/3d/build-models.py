@@ -16,8 +16,8 @@ def get_args():
     raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser()
     parser.add_argument("--catalog", required=True)
-    parser.add_argument("--models", default="public/models")
-    parser.add_argument("--posters", default="public/assets/products")
+    parser.add_argument("--models", default="models")
+    parser.add_argument("--posters", default="assets/products")
     return parser.parse_args(raw)
 
 

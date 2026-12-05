@@ -6,9 +6,9 @@ This repository has an automated, catalog-driven 3D asset pipeline.
 
 1. Reads all menu entries from src/menu-data.js.
 2. Uses Blender Python to build a separate procedural 3D object for every product.
-3. Exports one GLB per product to public/models.
-4. Renders one unique dark-studio JPEG poster from that same model to public/assets/products.
-5. Writes public/models/manifest.json to map each product ID to its own GLB and poster.
+3. Exports one GLB per product to models.
+4. Renders one unique dark-studio JPEG poster from that same model to assets/products.
+5. Writes models/manifest.json to map each product ID to its own GLB and poster.
 6. The web app uses the unique poster on each card and loads the actual GLB in the product detail view.
 
 The generator does not use a shared image atlas.
@@ -29,7 +29,7 @@ The standard GitHub-hosted Linux runner and Blender are enough for procedural ge
 Install Blender 4.x and Node.js. From the repository root, run:
 
     node tools/3d/export-catalog.mjs /tmp/koffein-products.json
-    blender --background --factory-startup --python tools/3d/build-models.py -- --catalog /tmp/koffein-products.json --models public/models --posters public/assets/products
+    blender --background --factory-startup --python tools/3d/build-models.py -- --catalog /tmp/koffein-products.json --models models --posters assets/products
     node tools/3d/verify-assets.mjs
 
 ## Visual and commercial boundary
@@ -58,8 +58,8 @@ The frontend uses Google's @google/model-viewer web component. Product cards use
 
 ## Asset paths
 
-- public/models/{id}.glb — interactive 3D model
-- public/assets/products/{id}.jpg — unique rendered poster
-- public/models/manifest.json — product-to-model mapping
+- models/{id}.glb — interactive 3D model
+- assets/products/{id}.jpg — unique rendered poster
+- models/manifest.json — product-to-model mapping
 
 Generated assets should not be edited manually.

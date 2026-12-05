@@ -17,3 +17,8 @@ One catalog ID always gets its own model and poster. The frontend no longer choo
 ## Approval
 
 All automatically generated procedural models are labelled procedural-concept and pending-koffein-review. Do not describe them as exact product photographs. Confirm real ingredients, glassware, portions, serving styles, and availability before publishing.
+
+
+## Server path convention
+
+The current Node static server serves from the repository root. Generated files therefore live in `models/` and `assets/products/`, matching the browser URLs `/models/...` and `/assets/products/...`. Do not move them under a `public/` directory unless the server root is changed too.
