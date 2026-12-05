@@ -64,7 +64,7 @@ def main():
             "poster": "/assets/products/" + poster.name,
             "kind": "triposr-reconstruction", "approval": "pending-koffein-review"
         }
-        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf8")
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
 
     provenance = {
         "productId": args.id,
