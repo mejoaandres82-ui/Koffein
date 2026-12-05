@@ -23,7 +23,7 @@ const CATALOG = path.join(ROOT, "catalog/koffein_content_model_v7.json");
 const SEARCH = path.join(ROOT, "tools/reference-research/search-references.mjs");
 const DRAFT = path.join(ROOT, "tools/scene-spec/create-product-scene-draft.mjs");
 const RESEARCH_INIT = path.join(ROOT, "tools/research/init-research-package.mjs");
-const RESEARCH_VALIDATE = path.join(ROOT, "tools/research/validate-research-package.mjs");
+const RESEARCH_VALIDATE = path.join(ROOT, "tools/research/validate-research-packet.mjs");
 const RESEARCH_ROOT = path.join(ROOT, "assets/product-intake/research");
 
 function argsOf(argv) {
