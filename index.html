@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100f0d">
+  <meta name="description" content="Explora la carta de Koffein Casa Tostadora: bebidas, alimentos, café en grano y extras.">
+  <title>Koffein — Casa Tostadora | Menú interactivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <div class="topline"><span>Casa Tostadora</span><i></i><span>Querétaro · México</span><i></i><span>El café se vive</span></div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Koffein, inicio">
+      <img src="https://koffein.mx/wp-content/uploads/2026/09/Koffein-logo-trans.png" alt="Koffein">
+      <span class="brand-caption">CASA TOSTADORA</span>
+    </a>
+    <nav class="main-nav" aria-label="Categorías principales" id="segmentTabs">
+      <button class="segment-tab is-active" data-segment="Bebidas" aria-pressed="true">Bebidas</button>
+      <button class="segment-tab" data-segment="Alimentos" aria-pressed="false">Alimentos</button>
+      <button class="segment-tab" data-segment="Café en grano" aria-pressed="false">Café en grano</button>
+      <button class="segment-tab" data-segment="Extras" aria-pressed="false">Extras</button>
+    </nav>
+    <button class="cart-trigger" id="openCart" aria-label="Abrir mi selección">
+      <span>Mi selección</span><b id="cartCount">0</b>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero-shell">
+      <div class="hero-copy">
+        <div class="eyebrow"><span id="heroEyebrow">LA BARRA</span><b></b><span>MENÚ · 2026</span></div>
+        <h1 id="heroTitle">Un ritual para<br><em>cada momento.</em></h1>
+        <p id="heroIntro">Del espresso a las infusiones: encuentra tu próxima taza.</p>
+        <div class="hero-actions">
+          <button class="button button-gold" id="jumpToMenu">Explorar carta <span>↘</span></button>
+          <a class="text-link" href="https://koffein.mx/" target="_blank" rel="noreferrer">Conoce Koffein <span>↗</span></a>
+        </div>
+        <div class="hero-index"><span>01</span><b></b><span>DESCUBRE · ELIGE · DISFRUTA</span></div>
+      </div>
+      <div class="hero-visual-wrap">
+        <div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div>
+        <div class="hero-visual" id="heroArt" aria-label="Fotografía conceptual de bebidas Koffein" role="img"></div>
+        <div class="hero-caption"><span>01 / 09</span><b>IMAGEN CONCEPTUAL</b><span>FOTOGRAFÍA DE ESTUDIO</span></div>
+        <div class="hero-float"><span>COFFEE</span><strong>with<br>character.</strong></div>
+      </div>
+      <div class="hero-side-note">QUERÉTARO · 20°35' N</div>
+    </section>
+
+    <section class="menu-section" id="menu">
+      <div class="menu-heading">
+        <div>
+          <div class="eyebrow"><span>LA CARTA</span><b></b><span id="resultCount">37 PRODUCTOS</span></div>
+          <h2 id="menuTitle">Encuentra tu <em>favorito.</em></h2>
+        </div>
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" id="searchInput" placeholder="Buscar en la carta…" autocomplete="off" aria-label="Buscar productos">
+          <kbd>⌘ K</kbd>
+        </label>
+      </div>
+      <div class="filter-row" id="categoryFilters" aria-label="Filtrar por subcategoría"></div>
+      <div class="menu-meta"><span id="activeFilterLabel">MOSTRANDO TODA LA CARTA</span><span>PRECIOS EN MXN · VALIDAR EN BARRA</span></div>
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <span>✳</span><h3>No encontramos ese producto.</h3><p>Prueba con otro nombre o cambia la categoría.</p>
+      </div>
+    </section>
+
+    <section class="story-section">
+      <div class="story-image" id="storyArt" role="img" aria-label="Café preparado en método de filtrado"></div>
+      <div class="story-content">
+        <div class="eyebrow"><span>KOFFEIN · CASA TOSTADORA</span><b></b><span>DESDE EL ORIGEN HASTA LA TAZA</span></div>
+        <h2>El café no<br>empieza en la <em>taza.</em></h2>
+        <p>Empieza en el territorio, en el trabajo de quienes lo cultivan y en las decisiones que transforman un grano. En Koffein, la curiosidad también forma parte de la experiencia.</p>
+        <p class="story-note">La tostadora eléctrica de Koffein recibe energía de paneles solares, según la información compartida por la casa tostadora.</p>
+        <a class="text-link" href="https://koffein.mx/" target="_blank" rel="noreferrer">Explorar nuestra casa <span>↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand"><img src="https://koffein.mx/wp-content/uploads/2026/09/Koffein-logo-trans.png" alt="Koffein"><span>CASA TOSTADORA</span></div>
+    <div class="footer-details"><span>Vicente Guerrero Nte. 10 · Centro · Querétaro</span><a href="tel:+524424580046">+52 442 458 0046</a><a href="https://koffein.mx/" target="_blank" rel="noreferrer">koffein.mx ↗</a></div>
+    <div class="footer-bottom"><span>MENÚ DIGITAL · PROPUESTA INTERACTIVA</span><span>FOTOGRAFÍAS CONCEPTUALES · VALIDAR CON KOFFEIN</span></div>
+  </footer>
+
+  <div class="modal-backdrop" id="productBackdrop" hidden>
+    <section class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="icon-button modal-close" id="closeProduct" aria-label="Cerrar detalle">×</button>
+      <div class="modal-art" id="modalArt" role="img" aria-label="Imagen conceptual del producto"></div>
+      <div class="modal-content" id="modalContent"></div>
+    </section>
+  </div>
+
+  <div class="drawer-backdrop" id="cartBackdrop" hidden>
+    <aside class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <div class="drawer-heading"><div><div class="eyebrow">TU EXPERIENCIA</div><h2 id="cartTitle">Mi selección<span>.</span></h2></div><button class="icon-button" id="closeCart" aria-label="Cerrar selección">×</button></div>
+      <p class="drawer-copy">Guarda lo que te gustaría probar y lleva tu selección a la barra.</p>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-footer"><div class="cart-total"><span>Referencia de precios legibles</span><strong id="cartTotal">$0</strong></div><p>Los importes son transcripciones provisionales, no una cotización ni un pedido enviado.</p><button class="button button-gold full-button" id="copySelection">Copiar selección para barra ↗</button></div>
+    </aside>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>
