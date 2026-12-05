@@ -84,10 +84,8 @@ export function mapApprovedHandoffToScene(baseScene,handoff,docs,root){
   requireEvidenceIds(fill.evidence_ids,report.source_register,"Nivel de líquido");
   const crema=geometry.crema;
   if(!crema||!["confirmed_visible","confirmed_not_visible"].includes(crema.visibility))fail("La presencia/ausencia de crema debe resolverse con evidencia antes del build final.");
-  if(crema.visibility==="confirmed_visible"){
-    if(!finitePositive(crema.thickness_mm))fail("Crema visible confirmada requiere thickness_mm medido.");
-    requireEvidenceIds(crema.evidence_ids,report.source_register,"Capa de crema");
-  }
+  requireEvidenceIds(crema.evidence_ids,report.source_register,"Presencia/ausencia de crema");
+  if(crema.visibility==="confirmed_visible"&&!finitePositive(crema.thickness_mm))fail("Crema visible confirmada requiere thickness_mm medido.");
   const vesselMaterial=geometry.vessel_material;
   if(!vesselMaterial||!["ceramic","glass","metal","other_confirmed"].includes(vesselMaterial.material_type))fail("vessel_material.material_type debe estar confirmado.");
   if(typeof vesselMaterial.base_color_srgb!=="string"||!/^#[0-9a-f]{6}$/i.test(vesselMaterial.base_color_srgb)||!Number.isFinite(vesselMaterial.roughness)||vesselMaterial.roughness<0||vesselMaterial.roughness>1)fail("Material del recipiente incompleto o inválido.");
