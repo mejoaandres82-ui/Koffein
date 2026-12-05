@@ -54,6 +54,17 @@ This repository was empty when connected on 2026-12-05. The first commit establi
 
 Current working branch: `feat/3d-product-lab-2026-12-05`. The intake folders and tools are being prepared there for review before merge into `main`.
 
+## JSON-driven 3D scene system
+
+- [Global 3D scene generation system](catalog/3d-scenes/koffein_3d_scene_system_v1.json)
+- [Product archetypes](catalog/3d-scenes/product-archetypes.v1.json)
+- [Shared JSON schema](catalog/3d-scenes/product-scene.schema.json)
+- [JSON draft template](catalog/3d-scenes/product-scene.template.json)
+- [Espresso doble scene specification](catalog/3d-scenes/espresso_doble.scene.json)
+- [Blender JSON scene builder guide](docs/BLENDER_JSON_SCENE_BUILDER.md)
+
+The process researches and records visual/technical patterns per product and per view, then renders a hero and one three-zone lookbook from a single approved Blender asset. The first Blender adapter supports espresso beverages; other archetypes are registered but await their dedicated adapters.
+
 ## Individual 3D prompt library
 
 - [JSON scene specification — Espresso doble](catalog/3d-scenes/espresso_doble.scene.json) — complete product-specific scene configuration, PBR materials, camera presets, lighting, three-zone lookbook, motion, GLB export and QA gates.
