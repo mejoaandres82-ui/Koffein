@@ -16,3 +16,28 @@
 .product-story{margin:20px 0;padding:16px 17px;border:1px solid rgba(201,149,88,.24);background:linear-gradient(125deg,rgba(201,149,88,.09),rgba(24,20,16,.1))}.product-story .eyebrow{font-size:8px}.product-story p{margin:9px 0 0;color:#d1b996;font-size:11px;line-height:1.8}
 
 .product-story{margin:20px 0;padding:16px 17px;border:1px solid rgba(201,149,88,.24);background:linear-gradient(125deg,rgba(201,149,88,.09),rgba(24,20,16,.1))}.product-story .eyebrow{font-size:8px}.product-story p{margin:9px 0 0;color:#d1b996;font-size:11px;line-height:1.8}
+
+@keyframes koffeinProductReveal{
+  from{opacity:0;transform:translate3d(0,24px,0) scale(.985);filter:blur(5px)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+.product-card{
+  animation:koffeinProductReveal .72s cubic-bezier(.2,.72,.2,1) both;
+  animation-delay:calc(var(--card-index,0)*38ms);
+  transform-origin:center bottom;
+}
+.card-visual{
+  transition:background-image .4s ease,filter .55s ease,transform .65s cubic-bezier(.2,.75,.25,1);
+  will-change:transform;
+}
+.hero-visual.has-unique-product-render{
+  animation:koffeinHeroDrift 10s ease-in-out infinite alternate;
+}
+@keyframes koffeinHeroDrift{
+  from{transform:perspective(1200px) rotateY(-5deg) translateY(0) scale(1)}
+  to{transform:perspective(1200px) rotateY(-2deg) translateY(-8px) scale(1.012)}
+}
+@media(prefers-reduced-motion:reduce){
+  .product-card,.hero-visual.has-unique-product-render{animation:none!important}
+  .card-visual{transition:none!important}
+}

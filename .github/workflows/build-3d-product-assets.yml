@@ -1,0 +1,63 @@
+name: Build Koffein 3D product assets
+
+on:
+  push:
+    branches:
+      - main
+      - feat/v13-3d-model-foundry
+    paths:
+      - "src/menu-data.js"
+      - "tools/3d/**"
+      - "package.json"
+      - ".github/workflows/build-3d-product-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: koffein-3d-assets-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+
+      - name: Export catalog
+        run: node tools/3d/export-catalog.mjs /tmp/koffein-products.json
+
+      - name: Generate one GLB and poster per product
+        run: |
+          blender --background --factory-startup --python tools/3d/build-models.py --             --catalog /tmp/koffein-products.json             --models public/models             --posters public/assets/products
+
+      - name: Verify unique assets
+        run: node tools/3d/verify-assets.mjs
+
+      - name: Commit generated models and posters
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/models public/assets/products
+          if git diff --cached --quiet; then
+            echo "No generated asset changes."
+            exit 0
+          fi
+          git commit -m "build: generate unique 3D models and posters for Koffein menu"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

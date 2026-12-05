@@ -93,9 +93,9 @@ function renderMenu() {
   $('#activeFilterLabel').textContent = state.category === 'Todo' ? 'MOSTRANDO TODA LA CARTA' : 'CATEGORÍA · '+state.category.toUpperCase();
   $('#menuTitle').innerHTML = state.search ? 'Resultados para <em>tu búsqueda.</em>' : 'Encuentra tu <em>favorito.</em>';
   $('#emptyState').hidden = items.length !== 0;
-  $('#productGrid').innerHTML = items.map(product => {
+  $('#productGrid').innerHTML = items.map((product,index) => {
     const priceMeta = product.status === 'conflict' || product.price == null ? '<small>'+priceCaption(product)+'</small>' : '<small>'+priceCaption(product)+'</small>';
-    return '<article class="product-card" data-product="'+product.id+'">'+
+    return '<article class="product-card" style="--card-index:'+Math.min(index,12)+'" data-product="'+product.id+'">'+
       '<button class="card-visual" type="button" data-action="detail" data-id="'+product.id+'" aria-label="Ver detalles de '+escapeHtml(product.name)+'">'+
       '<span class="visual-tag">'+escapeHtml(product.category)+'</span></button>'+
       '<div class="card-content"><div class="card-topline"><span>'+escapeHtml(product.segment)+'</span><span class="status-chip">'+(product.status==='conflict'?'VALIDAR':product.priceRange?'TIENDA':product.price==null?'POR CONFIRMAR':'CARTA')+'</span></div>'+
