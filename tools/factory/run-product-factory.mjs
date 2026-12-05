@@ -22,6 +22,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const CATALOG = path.join(ROOT, "catalog/koffein_content_model_v7.json");
 const SEARCH = path.join(ROOT, "tools/reference-research/search-references.mjs");
 const DRAFT = path.join(ROOT, "tools/scene-spec/create-product-scene-draft.mjs");
+const RESEARCH_INIT = path.join(ROOT, "tools/research/init-research-package.mjs");
+const RESEARCH_VALIDATE = path.join(ROOT, "tools/research/validate-research-package.mjs");
 const RESEARCH_ROOT = path.join(ROOT, "assets/product-intake/research");
 
 function argsOf(argv) {
@@ -164,8 +166,15 @@ async function main() {
       const draftResult = runNode(DRAFT, ["--product-id", product.id]);
       if (draftResult.status !== 0) throw new Error("Falló el borrador JSON para " + product.id + ": " + (draftResult.stderr || draftResult.stdout));
     }
+    const attached = attachResearch(scenePath, product, [manifest]);
+    const initResult = runNode(RESEARCH_INIT, ["--product-id", product.id]);
+    if (initResult.status !== 0) throw new Error("No se pudo inicializar el expediente de investigación para " + product.id + ": " + (initResult.stderr || initResult.stdout));
+    const validationResult = runNode(RESEARCH_VALIDATE, ["--product-id", product.id]);
+    if (validationResult.status !== 0) throw new Error("El expediente de investigación no pasó validación estructural para " + product.id + ": " + (validationResult.stderr || validationResult.stdout));
     results.push({
-      ...attachResearch(scenePath, product, [manifest]),
+      ...attached,
+      research_package: "assets/product-intake/research/" + product.id,
+      research_package_validation: "passed_structural_only",
       query: manifest.query,
       providers_with_errors: (manifest.errors || []).map((entry) => entry.provider),
       image_downloads: 0,
