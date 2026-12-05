@@ -20,7 +20,7 @@ function parseArgs(argv) {
 const str=v=>typeof v==="string"?v:"";
 const now=()=>new Date().toISOString();
 async function getJson(url) {
-  const res=await fetch(url,{headers:{"Accept":"application/json","User-Agent":"Koffein3DResearch/1.0"},signal:AbortSignal.timeout(20000)});
+  const res=await fetch(url,{headers:{"Accept":"application/json","User-Agent":"Koffein3DResearch/1.0 (https://github.com/mejoaandres82-ui/Koffein)"},signal:AbortSignal.timeout(20000)});
   if(!res.ok) throw new Error("HTTP "+res.status+" para "+url);
   return res.json();
 }
