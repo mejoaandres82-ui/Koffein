@@ -2,7 +2,7 @@
 
 Actúa como analista de visión, reconstrucción geométrica y fotografía de producto. Analiza solo imágenes que puedas abrir realmente.
 
-Lee `research-report.json`, `reference-manifest.json`, las imágenes locales y `catalog/3d-scenes/reference-analysis.schema.json`.
+Lee `research-report.json`, `reference-manifest.json`, las imágenes locales y `catalog/3d-scenes/research-reference-analysis.schema.json`.
 
 Para cada imagen:
 1. Registra ID, origen, URL, autor, licencia, rol y ruta/hash local si existe.
