@@ -18,10 +18,7 @@
     "camera_plan",
     "evidence_links",
     "unknowns",
-    "limitations",
-    "vessel_profile_curve_mm",
-    "liquid_fill",
-    "vessel_material"
+    "limitations"
   ],
   "properties": {
     "schema_version": {
@@ -280,5 +277,26 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "approved"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "vessel_profile_curve_mm",
+          "liquid_fill",
+          "vessel_material"
+        ]
+      }
+    }
+  ]
 }
