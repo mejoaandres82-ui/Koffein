@@ -8,8 +8,8 @@
     "document_type",
     "asset_id",
     "product_id",
+    "product_archetype",
     "status",
-    "production_stage",
     "system_reference",
     "product",
     "sources_of_truth",
@@ -41,6 +41,14 @@
       "type": "string",
       "pattern": "^[a-z0-9_]+$"
     },
+    "product_archetype": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Must match an entry in product-archetypes.v1.json."
+    },
+    "archetype_status": {
+      "type": "string"
+    },
     "status": {
       "enum": [
         "awaiting_individual_reference_photos",
@@ -53,17 +61,21 @@
         "rejected"
       ]
     },
-    "production_stage": {
-      "type": "string"
-    },
     "system_reference": {
       "type": "object",
       "required": [
         "path",
+        "schema_path",
         "version"
       ],
       "properties": {
         "path": {
+          "type": "string"
+        },
+        "schema_path": {
+          "type": "string"
+        },
+        "archetypes_path": {
           "type": "string"
         },
         "version": {
@@ -76,8 +88,7 @@
       "required": [
         "id",
         "name",
-        "category_id",
-        "menu_facts"
+        "category_id"
       ],
       "properties": {
         "id": {
@@ -140,58 +151,14 @@
         "parts"
       ],
       "properties": {
+        "archetype_id": {
+          "type": "string"
+        },
         "parts": {
           "type": "object",
-          "required": [
-            "vessel",
-            "espresso_liquid"
-          ],
-          "properties": {
-            "vessel": {
-              "type": "object",
-              "properties": {
-                "profile_curve": {
-                  "type": [
-                    "array",
-                    "null"
-                  ],
-                  "items": {
-                    "type": "array",
-                    "prefixItems": [
-                      {
-                        "type": "number",
-                        "minimum": 0
-                      },
-                      {
-                        "type": "number",
-                        "minimum": 0
-                      }
-                    ],
-                    "minItems": 2,
-                    "maxItems": 2
-                  }
-                },
-                "dimensions_mm": {
-                  "type": [
-                    "object",
-                    "null"
-                  ]
-                }
-              }
-            },
-            "espresso_liquid": {
-              "type": "object",
-              "properties": {
-                "fill_height_ratio": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
-                  "minimum": 0,
-                  "maximum": 1
-                }
-              }
-            }
+          "description": "Polymorphic parts map. Required mesh roles depend on product_archetype.",
+          "additionalProperties": {
+            "type": "object"
           }
         }
       }
