@@ -57,7 +57,7 @@ export function buildStarterPacket(product,manifest={results:[]},date=today()) {
         "No se declara investigación web, inspección visual ni verificación en barra en esta etapa.",
         "Los datos transcritos se separan de hechos confirmados; las dimensiones desconocidas permanecen null."
       ],
-      source_register,confirmed_facts:[],reported_catalogue_facts:reported,external_evidence,estimates:[],unknowns,
+      source_register:sourceRegister,confirmed_facts:[],reported_catalogue_facts:reported,external_evidence,estimates:[],unknowns,
       contradictions:[],
       decisions:[{decision:"No autorizar geometría final ni atribuir un recipiente genérico al producto.",basis:"No existe fotografía aprobada ni medición del recipiente real en este expediente inicial.",reversible:true}],
       recommendations:[
