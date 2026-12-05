@@ -12,4 +12,5 @@ assert.equal(categories.Alimentos.length,3,'Alimentos debe tener 3 subcategoría
 assert.ok(products.find(item=>item.id==='bagel-serrano').price===null,'No debe elegirse uno de los precios conflictivos');
 assert.ok(products.find(item=>item.id==='smoothie-pendiente').status==='pending','El sabor ilegible debe permanecer por confirmar');
 assert.ok(products.find(item=>item.id==='bourbune-ambar').url.startsWith('https://koffein.mx/'),'El café de origen debe enlazar a la tienda oficial');
+assert.ok(products.filter(item=>item.segment==='Café en grano'&&item.category==='Orígenes').every(item=>Boolean(item.story)),'Los tres cafés de origen deben tener contexto verificado.');
 console.log('PASS — 62 productos, 4 segmentos, IDs únicos y ambigüedades preservadas.');
