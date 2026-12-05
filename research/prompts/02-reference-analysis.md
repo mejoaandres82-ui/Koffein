@@ -14,6 +14,9 @@
 6. Calcula escala solo con ancla métrica válida en el mismo plano o con corrección de perspectiva documentada.
 7. Clasifica cada referencia: identidad real Koffein, inspiración geométrica, material, iluminación/composición o técnica.
 8. Las imágenes externas nunca prueban identidad del producto Koffein.
-9. Si no recibiste imágenes, usa `analysis_status: "not_started"` y enumera las vistas pendientes.
+9. Las fotografías del servicio real aportadas por Koffein se clasifican como E1, role `koffein_product_identity`, se vinculan con un `source_id` E1 verificado en research-report.json y se registran con `local_path` dentro del repositorio.
+10. Para cada foto real agrega `approval_status: "pending"` hasta que un humano la apruebe; el expediente completo solo pasa a `human_reviewed` tras revisión de todas las imágenes.
+11. Registra `source_url: null` cuando la evidencia sea una fotografía local aportada por Koffein.
+12. Si no recibiste imágenes, usa `analysis_status: "not_started"` y enumera las vistas pendientes.
 
 Usa `catalog/research/schemas/reference-analysis.schema.json`. Estados: `not_started`, `partial`, `analyzed_pending_review`, `human_reviewed`, `analysis_failed`.
