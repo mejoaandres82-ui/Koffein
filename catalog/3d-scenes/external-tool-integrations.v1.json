@@ -1,0 +1,179 @@
+{
+  "registry_id": "KOFFEIN_EXTERNAL_3D_TOOL_INTEGRATIONS",
+  "version": "1.0.0",
+  "policy": "Registry of upstream projects and APIs. A linked repository is not a vendored dependency or a claim that it has been installed.",
+  "integrations": [
+    {
+      "id": "openverse_api",
+      "name": "Openverse API",
+      "url": "https://api.openverse.org/v1/",
+      "repository_url": "https://github.com/WordPress/openverse",
+      "role": "licensed_reference_discovery",
+      "status": "connected_in_code",
+      "required": true,
+      "local_or_cloud": "public_api",
+      "license_note": "API terms and rate limits apply; each image has its own license and attribution metadata.",
+      "used_by": [
+        "tools/reference-research/search-references.mjs"
+      ]
+    },
+    {
+      "id": "wikimedia_commons_api",
+      "name": "Wikimedia Commons API",
+      "url": "https://commons.wikimedia.org/w/api.php",
+      "repository_url": "https://github.com/wikimedia/operations-mediawiki-config",
+      "role": "reference_discovery_and_provenance",
+      "status": "connected_in_code",
+      "required": true,
+      "local_or_cloud": "public_api",
+      "license_note": "Verify the file page and individual file license; metadata API does not grant reuse rights.",
+      "used_by": [
+        "tools/reference-research/search-references.mjs"
+      ]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "url": "https://ollama.com/",
+      "repository_url": "https://github.com/ollama/ollama",
+      "role": "local_vision_model_runtime",
+      "status": "documented_pending_local_install",
+      "required": true,
+      "local_or_cloud": "local",
+      "model_candidates": [
+        {
+          "id": "moondream",
+          "url": "https://ollama.com/library/moondream",
+          "status": "first_candidate"
+        }
+      ],
+      "license_note": "Review selected model license separately from Ollama software.",
+      "used_by": [
+        "tools/reference-research/analyze-reference.py"
+      ]
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "url": "https://www.blender.org/",
+      "repository_url": "https://github.com/blender/blender",
+      "role": "parametric_modeling_materials_lighting_rendering",
+      "status": "current_builder_target",
+      "required": true,
+      "local_or_cloud": "local",
+      "license_note": "Blender application is GPL; output asset licensing is separate.",
+      "used_by": [
+        "tools/blender/build_product_scene.py"
+      ]
+    },
+    {
+      "id": "threejs",
+      "name": "Three.js",
+      "url": "https://threejs.org/",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "role": "browser_3d_viewer",
+      "status": "current_frontend_architecture",
+      "required": true,
+      "local_or_cloud": "browser",
+      "license_note": "MIT."
+    },
+    {
+      "id": "gltf_transform",
+      "name": "glTF Transform",
+      "url": "https://gltf-transform.dev/",
+      "repository_url": "https://github.com/donmccurdy/glTF-Transform",
+      "role": "glb_optimization_and_inspection",
+      "status": "recommended_next_integration",
+      "required": true,
+      "local_or_cloud": "local_cli",
+      "license_note": "MIT.",
+      "install_command": "npm install --global @gltf-transform/cli",
+      "validation_command": "gltf-transform inspect <input.glb>",
+      "optimization_command": "gltf-transform optimize <input.glb> <output.glb> --texture-compress webp"
+    },
+    {
+      "id": "gltf_validator",
+      "name": "Khronos glTF-Validator",
+      "url": "https://github.com/KhronosGroup/glTF-Validator",
+      "repository_url": "https://github.com/KhronosGroup/glTF-Validator",
+      "role": "glb_specification_validation",
+      "status": "recommended_next_integration",
+      "required": true,
+      "local_or_cloud": "local_cli_or_web",
+      "license_note": "Review upstream license and release package before redistribution.",
+      "install_command": "npm install --global gltf-validator",
+      "validation_command": "gltf_validator <input.glb>"
+    },
+    {
+      "id": "blenderproc",
+      "name": "BlenderProc",
+      "url": "https://github.com/DLR-RM/BlenderProc",
+      "repository_url": "https://github.com/DLR-RM/BlenderProc",
+      "role": "synthetic_multiview_render_and_dataset_qa",
+      "status": "optional_research_only",
+      "required": false,
+      "local_or_cloud": "local",
+      "license_note": "GPL-3.0; review before bundling.",
+      "why_not_core": "Substantial dependency; current Blender builder already renders camera views."
+    },
+    {
+      "id": "blender_mcp",
+      "name": "MCP for Blender",
+      "url": "https://github.com/ahujasid/mcp-for-blender",
+      "repository_url": "https://github.com/ahujasid/mcp-for-blender",
+      "role": "interactive_local_scene_inspection_and_agent_control",
+      "status": "optional_manual_developer_tool",
+      "required": false,
+      "local_or_cloud": "local",
+      "license_note": "Review current license and telemetry terms; disable telemetry if not required.",
+      "security": "Can execute arbitrary Python inside Blender; connect trusted clients only."
+    },
+    {
+      "id": "sverchok",
+      "name": "Sverchok",
+      "url": "https://github.com/nortikin/sverchok",
+      "repository_url": "https://github.com/nortikin/sverchok",
+      "role": "visual_parametric_geometry_prototyping",
+      "status": "optional_manual_authoring_tool",
+      "required": false,
+      "local_or_cloud": "local",
+      "license_note": "GPL-3.0; optional.",
+      "why_not_core": "JSON-to-bpy builder remains canonical reproducible pipeline."
+    },
+    {
+      "id": "map_anything",
+      "name": "MapAnything",
+      "url": "https://github.com/facebookresearch/map-anything",
+      "repository_url": "https://github.com/facebookresearch/map-anything",
+      "role": "future_metric_multiview_reconstruction_research",
+      "status": "research_only_not_for_current_laptop_pipeline",
+      "required": false,
+      "local_or_cloud": "local_gpu",
+      "license_note": "Check code and model licenses independently.",
+      "why_not_core": "Research reconstruction stack has greater GPU/runtime requirements than the current 6 GB laptop target."
+    },
+    {
+      "id": "threejs_product_skills",
+      "name": "Three.js Product Skills",
+      "url": "https://github.com/ahmettasdemirusa/threejs-product-skills",
+      "repository_url": "https://github.com/ahmettasdemirusa/threejs-product-skills",
+      "role": "viewer_patterns_and_performance_reference",
+      "status": "reference_only",
+      "required": false,
+      "local_or_cloud": "documentation",
+      "license_note": "MIT per upstream notes; verify before copying code."
+    },
+    {
+      "id": "opentopos",
+      "name": "OpenTopos",
+      "url": "https://github.com/gaoypeng/opentopos",
+      "repository_url": "https://github.com/gaoypeng/opentopos",
+      "role": "experimental_agentic_procedural_modeling_research",
+      "status": "experimental_reference_only",
+      "required": false,
+      "local_or_cloud": "local_agent_orchestration",
+      "license_note": "Review current repository license and dependencies before reuse.",
+      "why_not_core": "Research preview; deterministic product JSON is preferred for production."
+    }
+  ]
+}
