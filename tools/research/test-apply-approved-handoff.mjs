@@ -25,11 +25,12 @@ function fixture() {
     },
     "geometry-spec":{
       product_id:"espresso_doble",status:"approved",scale_status:"measured",
-      dimensions_mm:{height_mm:40,outer_diameter_mm:60,wall_thickness_mm:2},
-      vessel_profile_curve_mm:[[5,0],[25,0],[30,5],[30,35],[24,40],[5,40]],
+      dimensions_mm:{height_mm:40,outer_diameter_mm:60,inner_diameter_mm:48,wall_thickness_mm:2},
+      vessel_profile_curve_mm:[[0,0],[25,0],[30,5],[30,35],[24,40],[24,5],[0,5]],
       dimension_evidence_ids:["measurements"],evidence_links:["measurements"],
       liquid_fill:{fill_height_ratio:0.65,interior_floor_z_mm:2,evidence_ids:["measurements"]},
-      vessel_material:{material_type:"ceramic",base_color_srgb:"#E8E0D2",roughness:0.32,metallic:0,evidence_ids:["material"]}
+      vessel_material:{material_type:"ceramic",base_color_srgb:"#E8E0D2",roughness:0.32,metallic:0,evidence_ids:["material"]},
+      crema:{visibility:"confirmed_not_visible",evidence_ids:["front-photo"]}
     },
     "production-instructions":{product_id:"espresso_doble",target_archetype:"espresso_beverage",builder:{tool:"Blender",adapter_status:"implemented"}}
   };
