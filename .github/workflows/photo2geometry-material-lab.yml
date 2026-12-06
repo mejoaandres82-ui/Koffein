@@ -1,0 +1,97 @@
+name: PHOTO2GEOMETRY Blender Material Lab
+
+on:
+  push:
+    branches:
+      - feat/photo2geometry-realism-pack-2026-12-06
+    paths:
+      - "photo2geometry/materials/**"
+      - "photo2geometry/library/vessels/mug_with_handle/**"
+      - ".github/workflows/photo2geometry-material-lab.yml"
+  workflow_dispatch:
+    inputs:
+      preset:
+        description: Blender render preset
+        type: choice
+        required: true
+        default: preview_fast
+        options:
+          - preview_fast
+          - product_final
+          - hero_quality
+      views:
+        description: Comma-separated camera IDs
+        type: string
+        required: true
+        default: hero_three_quarter
+
+permissions:
+  contents: read
+
+jobs:
+  material-comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      P2G_PRESET: ${{ github.event.inputs.preset || 'preview_fast' }}
+      P2G_VIEWS: ${{ github.event.inputs.views || 'hero_three_quarter' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 \
+            libgl1 libegl1 libx11-6 libxext6 libxxf86vm1
+
+      - name: Download and verify Blender 5.2.4
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://download.blender.org/release/Blender5.2"
+          archive="blender-5.2.4-linux-x64.tar.xz"
+          curl --fail --location --retry 3 --retry-delay 2 "$base/$archive" --output "$RUNNER_TEMP/$archive"
+          curl --fail --location --retry 3 "$base/blender-5.2.4.sha256" --output "$RUNNER_TEMP/blender-5.2.4.sha256"
+          grep "$archive" "$RUNNER_TEMP/blender-5.2.4.sha256" > "$RUNNER_TEMP/blender-5.2.4-linux.sha256"
+          cd "$RUNNER_TEMP"
+          sha256sum --check blender-5.2.4-linux.sha256
+          tar -xf "$archive"
+          echo "$RUNNER_TEMP/blender-5.2.4-linux-x64" >> "$GITHUB_PATH"
+
+      - name: Record Blender version
+        run: blender --background --factory-startup --version
+
+      - name: Run pure-Python material profile tests
+        run: python3 -m unittest discover -s photo2geometry/materials/tests -v
+
+      - name: Compile Python modules
+        run: |
+          python3 -m py_compile \
+            photo2geometry/materials/material_profiles.py \
+            photo2geometry/materials/blender_pbr.py \
+            photo2geometry/materials/material_lab.py \
+            photo2geometry/library/vessels/mug_with_handle/builder.py
+
+      - name: Render controlled ceramic finish comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background --factory-startup --threads 2 --python-exit-code 17 \
+            --python photo2geometry/materials/material_lab.py -- \
+            --preset "$P2G_PRESET" \
+            --device CPU \
+            --views "$P2G_VIEWS"
+
+      - name: Upload comparison outputs and execution report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: photo2geometry-material-lab-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            photo2geometry/library/vessels/mug_with_handle/model/mug_material_finish_lab.blend
+            photo2geometry/library/vessels/mug_with_handle/renders/material_lab/**
+            photo2geometry/library/vessels/mug_with_handle/material_lab_report.json
