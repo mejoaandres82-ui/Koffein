@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "asset_id": "p2g.mug.obsidian_marble.v1",
+  "name": "Obsidian — Dark Marble Ceramic Mug",
+  "purpose": "Procedural hero product asset; Blender-native construction with GLB export",
+  "units": {
+    "system": "SI",
+    "length": "m",
+    "display": "mm"
+  },
+  "dimensions": {
+    "overall_height_mm": 92,
+    "outer_diameter_top_mm": 86,
+    "outer_diameter_base_mm": 64,
+    "wall_thickness_nominal_mm": 4,
+    "base_thickness_mm": 6,
+    "rim_profile": "soft rolled ceramic lip",
+    "handle_outer_reach_from_axis_mm": 94,
+    "handle_tube_diameter_mm": 13
+  },
+  "geometry": {
+    "body": "lathed hollow vessel from explicit radial cross-section; 192 radial segments; separate inner and outer surfaces",
+    "handle": "continuous swept Bezier loop, round ceramic section, ends embedded into body",
+    "surface_smoothing": "smooth polygons; preserve silhouette; no destructive decimation in master",
+    "uv_policy": "preserve procedural Generated coordinates for shader; create production UV unwrap before texture baking",
+    "origin": "world center at vessel axis; base z=0"
+  },
+  "material": {
+    "name": "Obsidian black marble glaze",
+    "shader": "Principled BSDF",
+    "base_color_hex": "#111315",
+    "mineral_vein_hex": "#777B80",
+    "metallic": 0,
+    "roughness_target": 0.19,
+    "roughness_range": [
+      0.145,
+      0.265
+    ],
+    "ior": 1.48,
+    "coat_weight": 0.32,
+    "coat_roughness": 0.12,
+    "bump_strength": 0.075,
+    "bump_distance_m": 0.00018,
+    "vein_character": "irregular fine grey mineral hairlines; low coverage; avoid white webbing or high-contrast zebra pattern",
+    "notes": "Procedural look-development shader. Not a calibrated physical scan or baked texture set."
+  },
+  "outputs": [
+    "dark_marble_mug.blend",
+    "dark_marble_mug.glb",
+    "dark_marble_mug_preview.png"
+  ],
+  "validation": {
+    "geometry": "inspect rim continuity, wall thickness, handle attachment, non-manifold edges",
+    "material": "inspect vein scale and highlight clipping under neutral studio lighting",
+    "physical_prototype": "dimensions and handle ergonomics require real-world validation"
+  }
+}
