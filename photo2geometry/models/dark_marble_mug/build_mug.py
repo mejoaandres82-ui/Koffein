@@ -26,7 +26,7 @@ SPEC = {
 }
 
 def clear_scene():
-    bpy.ops.object.select_all(action="SELECT)
+    bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
     for datablocks in (bpy.data.materials, bpy.data.curves, bpy.data.meshes, bpy.data.cameras, bpy.data.lights):
         pass
@@ -54,6 +54,9 @@ def make_body():
         for i in range(n):
             i2 = (i + 1) % n
             faces.append((j*n+i, j*n+i2, j2*n+i2, j2*n+i))
+    # Close the underside and inner floor: a hollow cup must still be watertight.
+    faces.append(tuple(range(n)))
+    faces.append(tuple((len(profile)-1)*n+i for i in range(n)))
     mesh = bpy.data.meshes.new("MugBody_precision_revolved_mesh")
     mesh.from_pydata(verts, [], faces)
     mesh.update()
@@ -216,6 +219,32 @@ def main():
     mat = make_marble_material()
     body.data.materials.append(mat)
     handle.data.materials.append(mat)
+    # Convert the swept handle and union it into the vessel so the exported
+    # product is one connected ceramic shell rather than intersecting parts.
+    bpy.context.view_layer.objects.active = handle
+    handle.select_set(True)
+    body.select_set(False)
+    bpy.ops.object.convert(target="MESH")
+    handle_mesh = bpy.context.object
+    bpy.context.view_layer.objects.active = body
+    boolean = body.modifiers.new("JOIN | handle-to-vessel ceramic union", "BOOLEAN")
+    boolean.operation = "UNION"
+    boolean.solver = "EXACT"
+    boolean.object = handle_mesh
+    try:
+        bpy.ops.object.modifier_apply(modifier=boolean.name)
+        bpy.data.objects.remove(handle_mesh, do_unlink=True)
+        for poly in body.data.polygons:
+            poly.use_smooth = True
+        print("Handle boolean union: applied")
+    except Exception as exc:
+        print("WARNING: handle union failed; exporting overlapping handle component:", exc)
+        if boolean.name in body.modifiers:
+            body.modifiers.remove(boolean)
+        handle_mesh.name = "MUG_HANDLE | fallback separate mesh"
+        handle_mesh.data.materials.clear()
+        handle_mesh.data.materials.append(mat)
+        handle = handle_mesh
     make_studio(out)
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT"
