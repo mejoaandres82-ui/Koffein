@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "asset_id": "p2g.mug.obsidian_marble.v1",
-  "name": "Obsidian — Dark Marble Ceramic Mug",
+  "asset_id": "p2g.mug.obisidian_arch_v2",
+  "name": "Obsidian ARC — Architectural Dark Marble Mug",
   "purpose": "Procedural hero product asset; Blender-native construction with GLB export",
   "units": {
     "system": "SI",
@@ -9,20 +9,24 @@
     "display": "mm"
   },
   "dimensions": {
-    "overall_height_mm": 92,
-    "outer_diameter_top_mm": 86,
-    "outer_diameter_base_mm": 64,
+    "overall_height_mm": 94,
+    "outer_width_top_mm": 78.8,
+    "outer_depth_top_mm": 74.1,
+    "outer_width_base_mm": 66.8,
+    "outer_depth_base_mm": 62.8,
     "wall_thickness_nominal_mm": 4,
-    "base_thickness_mm": 6,
-    "rim_profile": "soft rolled ceramic lip",
-    "handle_outer_reach_from_axis_mm": 94,
-    "handle_tube_diameter_mm": 13
+    "base_thickness_nominal_mm": 6,
+    "rim_profile": "fine eased rim with crisp silhouette",
+    "handle_type": "architectural D-loop",
+    "handle_outer_reach_from_axis_mm": 100,
+    "handle_tube_diameter_mm": 13.6
   },
   "geometry": {
-    "body": "lathed hollow vessel from explicit radial cross-section; 192 radial segments; separate inner and outer surfaces",
-    "handle": "continuous swept Bezier loop, round ceramic section, ends embedded into body",
-    "surface_smoothing": "smooth polygons; preserve silhouette; no destructive decimation in master",
-    "uv_policy": "preserve procedural Generated coordinates for shader; create production UV unwrap before texture baking",
+    "body": "hollow soft-square superellipse vessel, exponent 3.25, 192 perimeter samples per ring; near-vertical sides, slight outward flare, closed base and inner floor",
+    "handle": "geometric D-loop with flatter upper/lower runs and softened bevel; swept ceramic tube, Boolean union into vessel when supported",
+    "silhouette": "architectural, compact, restrained taper; no conventional circular lathed profile",
+    "surface_smoothing": "smooth shading with controlled bevel transitions",
+    "uv_policy": "preserve procedural Generated coordinates for shader; production UV unwrap before texture baking",
     "origin": "world center at vessel axis; base z=0"
   },
   "material": {
@@ -41,7 +45,7 @@
     "coat_roughness": 0.12,
     "bump_strength": 0.075,
     "bump_distance_m": 0.00018,
-    "vein_character": "irregular fine grey mineral hairlines; low coverage; avoid white webbing or high-contrast zebra pattern",
+    "vein_character": "fine irregular graphite-grey mineral filaments, restrained coverage and low contrast; no zebra stripes or dense white webbing",
     "notes": "Procedural look-development shader. Not a calibrated physical scan or baked texture set."
   },
   "outputs": [
@@ -53,5 +57,6 @@
     "geometry": "inspect rim continuity, wall thickness, handle attachment, non-manifold edges",
     "material": "inspect vein scale and highlight clipping under neutral studio lighting",
     "physical_prototype": "dimensions and handle ergonomics require real-world validation"
-  }
+  },
+  "design_direction": "Contemporary architectural tableware; sculptural soft-square body and geometric D handle, not a conventional round mug."
 }
