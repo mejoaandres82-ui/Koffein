@@ -233,6 +233,8 @@ def main():
     body.select_set(False)
     bpy.ops.object.convert(target="MESH")
     handle_mesh = bpy.context.object
+    body.select_set(True)
+    handle_mesh.select_set(False)
     bpy.context.view_layer.objects.active = body
     boolean = body.modifiers.new("JOIN | handle-to-vessel ceramic union", "BOOLEAN")
     boolean.operation = "UNION"
