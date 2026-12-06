@@ -53,3 +53,13 @@ El entorno de preparación no tiene ejecutable `blender`. La sintaxis Python, la
 - [Material specification schema](schemas/material_spec.schema.json) — initial material JSON contract.
 
 The current mug material recipe remains the control. The Matter Library porcelain recipe is marked draft upstream and must pass a controlled Blender render comparison before promotion. MCP is treated as a Blender automation interface, not as a photorealism engine.
+
+## Controlled ceramic material lab
+
+- [Blender PBR Material Lab](materials/README.md) — editable Principled BSDF materials and controlled comparison of existing control, glossy, satin and matte finishes.
+- [Ceramic finish variants](materials/ceramic_finish_variants.v0.1.0.json) — shared colour, physical material values and microtexture.
+- [Blender material author](materials/blender_pbr.py) — optional PBR image maps plus procedural micro-bump and subtle roughness variation.
+- [Material comparison builder](materials/material_lab.py) — builds one mug geometry and swaps materials under a fixed camera/light/render rig.
+- [Material Lab CI](../.github/workflows/photo2geometry-material-lab.yml) — headless Blender 5.2.4 render workflow; stores the .blend, PNGs and JSON report as a GitHub Actions artifact.
+
+The existing mug PBR recipe remains the control. Glossy/satin/matte are look-development variants, not calibrated measurements. A successful render is not visual QA; render_inspected and visual_qa_passed remain false until the images have been reviewed.
