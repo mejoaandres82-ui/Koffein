@@ -1,0 +1,49 @@
+name: PHOTO2GEOMETRY External Integrations
+
+on:
+  push:
+    branches:
+      - feat/photo2geometry-realism-pack-2026-12-06
+    paths:
+      - "photo2geometry/integrations/**"
+      - ".github/workflows/photo2geometry-integrations.yml"
+  pull_request:
+    paths:
+      - "photo2geometry/integrations/**"
+      - ".github/workflows/photo2geometry-integrations.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration-contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile integration adapters
+        run: python -m py_compile photo2geometry/integrations/*.py
+
+      - name: Validate JSON registries and Open Painter examples
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          paths = [
+              Path("photo2geometry/integrations/tool_registry.v0.1.0.json"),
+              *Path("photo2geometry/integrations/examples/open_painter").glob("*.openpaintmaterial"),
+          ]
+          for path in paths:
+              json.loads(path.read_text(encoding="utf-8"))
+              print("VALID", path)
+          PY
+
+      - name: Run pure-Python integration tests
+        run: python -m unittest discover -s photo2geometry/integrations/tests -v
