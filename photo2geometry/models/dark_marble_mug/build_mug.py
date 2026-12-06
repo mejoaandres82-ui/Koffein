@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import bpy
+import bmesh
 from mathutils import Vector
 
 SPEC = {
@@ -59,6 +60,11 @@ def make_body():
     faces.append(tuple((len(profile)-1)*n+i for i in range(n)))
     mesh = bpy.data.meshes.new("MugBody_precision_revolved_mesh")
     mesh.from_pydata(verts, [], faces)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
     mesh.update()
     obj = bpy.data.objects.new("MUG_BODY | hollow ceramic vessel", mesh)
     bpy.context.collection.objects.link(obj)
@@ -219,6 +225,7 @@ def main():
     mat = make_marble_material()
     body.data.materials.append(mat)
     handle.data.materials.append(mat)
+    export_objects = [body, handle]
     # Convert the swept handle and union it into the vessel so the exported
     # product is one connected ceramic shell rather than intersecting parts.
     bpy.context.view_layer.objects.active = handle
@@ -234,6 +241,7 @@ def main():
     try:
         bpy.ops.object.modifier_apply(modifier=boolean.name)
         bpy.data.objects.remove(handle_mesh, do_unlink=True)
+        export_objects = [body]
         for poly in body.data.polygons:
             poly.use_smooth = True
         print("Handle boolean union: applied")
@@ -245,6 +253,7 @@ def main():
         handle_mesh.data.materials.clear()
         handle_mesh.data.materials.append(mat)
         handle = handle_mesh
+        export_objects = [body, handle_mesh]
     make_studio(out)
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT"
@@ -258,8 +267,8 @@ def main():
     scene.render.filepath = str(out / "dark_marble_mug_preview.png")
     # Select product only for export; keep studio objects out of the GLB.
     bpy.ops.object.select_all(action="DESELECT")
-    body.select_set(True)
-    handle.select_set(True)
+    for product_obj in export_objects:
+        product_obj.select_set(True)
     bpy.context.view_layer.objects.active = body
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "dark_marble_mug.blend"))
     try:
