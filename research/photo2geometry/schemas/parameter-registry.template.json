@@ -1,0 +1,38 @@
+{
+  "document_type": "photo2geometry_parameter_registry",
+  "schema_version": "2.0.0",
+  "archetype_id": "replace_with_catalog_id",
+  "display_name_es": "Nombre del arquetipo",
+  "parameter_limit": 1000,
+  "parameter_counts": {
+    "global_referenced": 0,
+    "inherited_referenced": 0,
+    "archetype_specific": 0,
+    "active_total": 0,
+    "optional": 0,
+    "not_applicable": 0,
+    "unknown": 0,
+    "duplicates_removed": 0
+  },
+  "coordinate_system": {
+    "units": "metric",
+    "length_unit": "m",
+    "angle_unit": "deg",
+    "origin": "object_base_center",
+    "up_axis": "Z",
+    "forward_axis": "Y"
+  },
+  "components": [],
+  "parameters": [],
+  "dependency_graph": [],
+  "evidence_register_path": "evidence_register.json",
+  "qa_recipe_path": "qa_recipe.json",
+  "execution_status": {
+    "research": "not_started",
+    "recipes": "not_started",
+    "python_syntax": "not_run",
+    "blender_execution": "not_run",
+    "render": "not_run",
+    "visual_qa": "not_run"
+  }
+}
