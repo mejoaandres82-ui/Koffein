@@ -43,3 +43,13 @@ No se deben marcar `blender_executed`, `blend_saved`, `render_created`, `render_
 ## Blender actual
 
 El entorno de preparación no tiene ejecutable `blender`. La sintaxis Python, las pruebas estáticas y el esquema JSON sí se validaron; no se ha construido ningún `.blend` ni se ha generado un render en este entorno.
+
+## Realism research and material fidelity
+
+- [Realism research hub](research/realism/README.md) — material realism rules, evaluated resources, internal skill contracts and integration decisions.
+- [Realism rulebook](research/realism/REALISM_RULEBOOK.md) — physically based ceramic shading, texture scale, microdetail, lighting, camera and validation.
+- [Matter Library ceramic candidate](profiles/ceramic_glazed_material_profile.v0.1.0.json) — experimental profile; it does not replace the existing mug material baseline.
+- [Neutral product studio profile](profiles/product_studio_render_profile.v0.1.0.json) — reproducible comparison rig.
+- [Material specification schema](schemas/material_spec.schema.json) — initial material JSON contract.
+
+The current mug material recipe remains the control. The Matter Library porcelain recipe is marked draft upstream and must pass a controlled Blender render comparison before promotion. MCP is treated as a Blender automation interface, not as a photorealism engine.
