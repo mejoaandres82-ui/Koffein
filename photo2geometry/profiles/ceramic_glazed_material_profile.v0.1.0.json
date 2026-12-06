@@ -1,0 +1,108 @@
+{
+  "profile_id": "ceramic_glazed_porcelain_reference_001",
+  "profile_version": "0.1.0",
+  "material_class": "ceramic_glazed",
+  "status": "reference_starting_point_not_calibrated",
+  "source_reference": {
+    "name": "Matter Library - Porcelain_Glazed_Clean_Base_s01_v01",
+    "url": "https://github.com/Imrsv-tools/Matter-Library/blob/main/MatterLibrary/materials/engineered/ceramic/Porcelain_Glazed_Clean_Base_s01_v01.mtlx",
+    "recipe_url": "https://github.com/Imrsv-tools/Matter-Library/blob/main/tools/converters/recipes/Porcelain_Glazed_Clean_Base_s01_v01.json",
+    "content_license": "CC0-1.0",
+    "upstream_recipe_status": "draft",
+    "notes": "Reference recipe; values are not universal physical measurements and are not calibrated to a Koffein cup."
+  },
+  "physical_classification": {
+    "opaque": true,
+    "metallic": 0,
+    "transmission": 0,
+    "dielectric": true,
+    "base_ior_reference": 1.5
+  },
+  "principled_bsdf": {
+    "base_color_linear_rgb": null,
+    "roughness": {
+      "reference_value": 0.4,
+      "mode": "calibrate_from_reference",
+      "spatial_variation": "low_amplitude_evidence_driven"
+    },
+    "metallic": 0,
+    "ior": 1.5,
+    "coat": {
+      "weight_reference": 1,
+      "roughness_reference": 0.03,
+      "ior_reference": 1.52,
+      "mode": "calibrate_from_reference"
+    },
+    "normal_source": null
+  },
+  "maps": {
+    "base_color": {
+      "path": null,
+      "color_space": "sRGB",
+      "required": true
+    },
+    "roughness": {
+      "path": null,
+      "color_space": "Non-Color",
+      "required": true
+    },
+    "normal": {
+      "path": null,
+      "color_space": "Non-Color",
+      "required": false,
+      "tangent_convention": "OpenGL_Y_plus"
+    },
+    "height": {
+      "path": null,
+      "color_space": "Non-Color",
+      "required": false,
+      "bit_depth_minimum": 16
+    },
+    "ambient_occlusion": {
+      "path": null,
+      "color_space": "Non-Color",
+      "required": false
+    }
+  },
+  "surface_features": {
+    "glaze_pooling": {
+      "enabled": false,
+      "evidence_required": true
+    },
+    "crazing": {
+      "enabled": false,
+      "evidence_required": true
+    },
+    "pinholes": {
+      "enabled": false,
+      "evidence_required": true
+    },
+    "fingerprints": {
+      "enabled": false,
+      "evidence_required": true
+    },
+    "scratches": {
+      "enabled": false,
+      "evidence_required": true
+    },
+    "dust": {
+      "enabled": false,
+      "evidence_required": true
+    }
+  },
+  "scale": {
+    "meters_per_texture_tile": null,
+    "status": "unknown_until_reference_or_measurement"
+  },
+  "calibration": {
+    "reference_photography": null,
+    "neutral_lighting_rig": null,
+    "camera_white_balance": null,
+    "status": "pending"
+  },
+  "provenance": {
+    "profile_values": "reference_library_and_engineering_defaults",
+    "object_specific_measurements": false,
+    "human_review_required": true
+  }
+}
