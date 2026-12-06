@@ -22,6 +22,7 @@
     "noise_scale_per_meter": 100000,
     "bump_distance_m": 0.000008,
     "bump_strength": 0.035,
+    "roughness_variation_amplitude": 0.012,
     "detail": 2,
     "roughness": 0.55,
     "note": "Subtle shared microrelief on all variants. At standard product views this is close to subpixel and must not be exaggerated to simulate dirty ceramic."
