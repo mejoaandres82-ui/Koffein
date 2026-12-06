@@ -208,11 +208,37 @@ def create_ceramic_material(
         noise = nodes.new("ShaderNodeTexNoise")
         noise.name = "P2G_CERAMIC_MICRO_NOISE"
         noise.location = (-620, -650)
+        # Scale metric position coordinates before Noise Texture so the
+        # physical feature scale is not limited by the Noise Scale UI range.
+        vector_scale = nodes.new("ShaderNodeVectorMath")
+        vector_scale.name = "P2G_MICRO_COORDINATE_SCALE"
+        vector_scale.operation = "SCALE"
+        vector_scale.location = (-760, -650)
+        vector_scale.inputs["Scale"].default_value = float(microtexture["noise_scale_per_meter"])
+        links.new(geometry.outputs["Position"], vector_scale.inputs["Vector"])
+
         noise.noise_dimensions = "3D"
-        noise.inputs["Scale"].default_value = float(microtexture["noise_scale_per_meter"])
+        noise.inputs["Scale"].default_value = 1.0
         noise.inputs["Detail"].default_value = float(microtexture.get("detail", 2.0))
         noise.inputs["Roughness"].default_value = float(microtexture.get("roughness", 0.55))
-        links.new(geometry.outputs["Position"], noise.inputs["Vector"])
+        links.new(vector_scale.outputs["Vector"], noise.inputs["Vector"])
+
+        # Roughness modulation is intentionally low amplitude and uses the
+        # same noise field for every finish. An authored roughness map takes
+        # precedence when one is supplied.
+        roughness_variation = float(microtexture.get("roughness_variation_amplitude", 0.0))
+        if rough_tex is None and roughness_variation > 0.0:
+            base_roughness = float(variant["base_roughness"])
+            roughness_range = nodes.new("ShaderNodeMapRange")
+            roughness_range.name = "P2G_CERAMIC_MICRO_ROUGHNESS"
+            roughness_range.location = (-80, 180)
+            roughness_range.clamp = True
+            roughness_range.inputs["From Min"].default_value = 0.0
+            roughness_range.inputs["From Max"].default_value = 1.0
+            roughness_range.inputs["To Min"].default_value = max(0.0, base_roughness - roughness_variation)
+            roughness_range.inputs["To Max"].default_value = min(1.0, base_roughness + roughness_variation)
+            links.new(noise.outputs["Fac"], roughness_range.inputs["Value"])
+            links.new(roughness_range.outputs["Result"], shader.inputs["Roughness"])
 
         bump = nodes.new("ShaderNodeBump")
         bump.name = "P2G_CERAMIC_MICRO_BUMP"
@@ -231,6 +257,7 @@ def create_ceramic_material(
             "noise_scale_per_meter": float(microtexture["noise_scale_per_meter"]),
             "bump_distance_m": float(microtexture["bump_distance_m"]),
             "bump_strength": float(microtexture["bump_strength"]),
+            "roughness_variation_amplitude": float(microtexture.get("roughness_variation_amplitude", 0.0)),
             "note": microtexture.get("note"),
         }
     if previous_normal is not None:
