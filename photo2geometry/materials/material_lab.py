@@ -225,6 +225,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
             variant=variant,
             microtexture=microtexture,
             material_name=f"MAT_MUG_{variant['variant_id'].upper()}",
+            target_object=mug,
         )
         materials[variant["variant_id"]] = material
         material_reports[variant["variant_id"]] = material_report
