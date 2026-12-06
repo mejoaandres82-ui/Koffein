@@ -1,6 +1,15 @@
-# Obsidian — Dark Marble Mug
+# Obsidian ARC — Architectural Dark Marble Mug
 
-Procedural Blender construction for a contemporary black-marble ceramic mug.
+Second design pass for PHOTO2GEOMETRY. This replaces the conventional rotational mug silhouette with an architectural soft-square vessel and a geometric D-shaped handle.
+
+## Design language
+
+- Contemporary sculptural tableware; compact, deliberate proportions.
+- Soft-square (superellipse) body rather than a standard cylinder.
+- Near-vertical walls with a restrained outward flare.
+- Fine eased rim and clean foot transition.
+- Geometric D-loop handle with flatter top/bottom runs and softened edges.
+- Black obsidian ceramic glaze with restrained grey mineral filaments.
 
 ## Build
 
@@ -10,22 +19,16 @@ Requires Blender 4.2+ (Blender 5.x recommended).
 blender -b --python photo2geometry/models/dark_marble_mug/build_mug.py -- --output-dir build/dark_marble_mug
 ```
 
-Outputs:
-- `dark_marble_mug.blend` — editable native scene
-- `dark_marble_mug.glb` — product geometry and material when the glTF exporter is available
-- `dark_marble_mug_preview.png` — studio render
+Outputs: editable `.blend`, export `.glb`, and studio preview `.png`.
 
-## Construction
+## Dimensions
 
-- 92 mm height; 86 mm upper diameter; 64 mm base diameter.
-- Hollow revolved vessel with explicit inner/outer surfaces, nominal 4 mm wall, closed underside and inner floor.
-- Rolled lip and 6 mm nominal base thickness.
-- Swept handle with 13 mm round section; Boolean union into the vessel where supported.
-- Obsidian ceramic glaze: charcoal base, restrained grey mineral veins, dielectric response, clear coat and subtle micro-bump.
-- Graphite studio, softbox strips and neutral/warm rim lighting.
+- Height: 94 mm
+- Top width/depth: approximately 78.8 × 74.1 mm
+- Base width/depth: approximately 66.8 × 62.8 mm
+- Nominal wall thickness: 4 mm
+- Handle tube diameter: 13.6 mm
 
-## Realism boundary
+## Realism and validation boundary
 
-This is a first procedural design pass, not a measured replica. The marble pattern is a procedural look-development shader, not a physically sampled stone texture or calibrated ceramic glaze. Review the generated preview before approving the visual result. For manufacturing, validate wall thickness, handle clearance, center of mass, rim comfort, shrinkage and food-contact glaze separately.
-
-The machine-readable design contract is `mug_spec.v1.json`.
+This is a procedural design model, not a measured physical scan. The material is a procedural look-development shader, not a calibrated production glaze. Inspect the new render before visual approval. Confirm Boolean handle union, wall thickness, mesh normals, rim comfort, handle ergonomics, center of mass and food-contact glaze before manufacturing.
