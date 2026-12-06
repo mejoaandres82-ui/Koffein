@@ -63,3 +63,12 @@ The current mug material recipe remains the control. The Matter Library porcelai
 - [Material Lab CI](../.github/workflows/photo2geometry-material-lab.yml) — headless Blender 5.2.4 render workflow; stores the .blend, PNGs and JSON report as a GitHub Actions artifact.
 
 The existing mug PBR recipe remains the control. Glossy/satin/matte are look-development variants, not calibrated measurements. A successful render is not visual QA; render_inspected and visual_qa_passed remain false until the images have been reviewed.
+
+## External tool integrations
+
+- [External integration hub](integrations/README.md) — pinned repositories, adapters, install instructions and pipeline handoff.
+- [Tool registry](integrations/tool_registry.v0.1.0.json) — release tags, commits, licences, exchange formats and integration status.
+- [Integration contract tests](../.github/workflows/photo2geometry-integrations.yml) — pure-Python tests and JSON validation.
+- [Open Painter starter materials](integrations/examples/open_painter/) — glossy, satin and matte ceramic material documents.
+
+Connected adapters: MaterialCreator procedural PBR CLI, Open Painter portable smart materials, UV Toolkit with Blender-native fallback, Auto Bake synchronous PBR baking, and COLMAP multi-view reconstruction. External applications and Blender extensions remain optional installations; PHOTO2GEOMETRY does not vendor or silently install them.
