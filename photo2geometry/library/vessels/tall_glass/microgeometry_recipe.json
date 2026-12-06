@@ -1,0 +1,52 @@
+{
+  "document_type": "photo2geometry_microgeometry_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "default_state": "clean_new_studio_object",
+  "representation_policy": {
+    "macro_and_silhouette_features": "geometry",
+    "subpixel_features": "normal_or_roughness_only_if_visible",
+    "never_add_microgeometry_without_output_scale_reason": true
+  },
+  "controls": {
+    "roughness_variation": {
+      "amount": 0.008,
+      "frequency_scale": "very_fine",
+      "distribution": "low_amplitude_non_repeating"
+    },
+    "normal_perturbation": {
+      "strength": 0.01,
+      "scale": "fine",
+      "displacement_geometry": false
+    },
+    "scratches": {
+      "enabled_by_default": false,
+      "when_used": "Only for visibly handled, aged, or intentionally imperfect glass.",
+      "density": "very_low",
+      "depth": "subtle"
+    },
+    "fingerprints": {
+      "enabled_by_default": false,
+      "when_used": "Optional localized roughness/oil marks, not a uniform dirt layer."
+    },
+    "dust": {
+      "enabled_by_default": false,
+      "when_used": "Only when the scene calls for a non-pristine product."
+    },
+    "condensation": {
+      "enabled_by_default": false,
+      "when_used": "Enable only for a cold drink or refrigerated glass.",
+      "implementation": "procedural droplets instanced on exterior surface with variable radius, clustering, and gravity-aware distribution"
+    }
+  },
+  "lod_policy": {
+    "preview": "no scratches/fingerprints/dust/condensation; no physical displacement below 2 px",
+    "final": "enable only visually justified defects; displacement only for features that change silhouette/shadow",
+    "macro": "separate geometry or instances for droplets larger than the subpixel threshold"
+  },
+  "physical_state_constraints": [
+    "A dry, clean empty glass has no condensation droplets by default.",
+    "Dust and fingerprints describe surface condition, not base geometry.",
+    "Scratches require a used/damaged state or direct evidence."
+  ]
+}

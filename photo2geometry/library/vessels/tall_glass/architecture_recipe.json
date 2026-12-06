@@ -1,0 +1,160 @@
+{
+  "document_type": "photo2geometry_architecture_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "display_name_es": "Vaso alto transparente",
+  "semantic_definition": {
+    "what_it_is": "Recipiente para beber, alto, de sección circular, transparente, abierto en la parte superior, cerrado en la parte inferior y con una cavidad interior capaz de contener líquido.",
+    "identity_essential_features": [
+      "Tiene una abertura superior accesible.",
+      "Tiene una cavidad interior continua.",
+      "Tiene fondo inferior cerrado.",
+      "Tiene una pared lateral que separa la cavidad del exterior.",
+      "Tiene un espesor físico distinto de cero en paredes y base.",
+      "Su volumen interior es positivo y está conectado con la abertura superior.",
+      "Su geometría es estable al apoyarse sobre una superficie plana."
+    ],
+    "nonessential_or_optional_features": [
+      "Contenido líquido.",
+      "Cubos de hielo.",
+      "Condensación exterior.",
+      "Logotipo o grabado.",
+      "Estrías decorativas.",
+      "Coloración del vidrio.",
+      "Burbujas o imperfecciones internas."
+    ],
+    "shape_family": [
+      "axisymmetric_vessel",
+      "hollow_shell",
+      "slightly_tapered_cylinder",
+      "surface_of_revolution"
+    ]
+  },
+  "component_tree": [
+    {
+      "component_id": "glass_shell",
+      "display_name_es": "Carcasa monolítica de vidrio",
+      "function": "Forma cuerpo hueco, pared y fondo cerrado; sostiene la silueta principal.",
+      "geometry_role": "closed_surface_of_revolution",
+      "material_id": "clear_glass_generic",
+      "parent_id": null,
+      "evidence_ids": [
+        "EV-TG-006",
+        "EV-TG-007",
+        "EV-TG-008"
+      ],
+      "status": "provisional"
+    },
+    {
+      "component_id": "rim",
+      "display_name_es": "Borde superior integrado",
+      "function": "Conecta las superficies exterior e interior y forma el borde de bebida.",
+      "geometry_role": "integrated_profile_transition",
+      "material_id": "clear_glass_generic",
+      "parent_id": "glass_shell",
+      "evidence_ids": [
+        "EV-TG-009"
+      ],
+      "status": "provisional"
+    },
+    {
+      "component_id": "glass_material",
+      "display_name_es": "Material dieléctrico transparente",
+      "function": "Respuesta óptica de vidrio; el IOR es un preset de grado genérico, no una medición del vaso.",
+      "geometry_role": "surface_and_volume_shader",
+      "material_id": "clear_glass_generic",
+      "parent_id": null,
+      "evidence_ids": [
+        "EV-TG-001",
+        "EV-TG-002",
+        "EV-TG-003"
+      ],
+      "status": "preset"
+    },
+    {
+      "component_id": "glass_surface",
+      "display_name_es": "Estado de superficie",
+      "function": "Microtextura y defectos opcionales según estado y escala final.",
+      "geometry_role": "procedural_surface_controls",
+      "material_id": "clear_glass_generic",
+      "parent_id": "glass_shell",
+      "evidence_ids": [],
+      "status": "optional"
+    },
+    {
+      "component_id": "optional_contents",
+      "display_name_es": "Contenido opcional",
+      "function": "Líquido, menisco e hielo; desactivados en el arquetipo vacío base.",
+      "geometry_role": "optional_subassembly",
+      "material_id": null,
+      "parent_id": null,
+      "evidence_ids": [],
+      "status": "not_applicable_by_default"
+    }
+  ],
+  "coordinate_system": {
+    "units": "SI",
+    "length_unit": "m",
+    "recipe_length_unit": "mm",
+    "angle_unit": "deg",
+    "origin": "center_of_bottom_outer_face",
+    "up_axis": "Z",
+    "forward_axis": "Y",
+    "blender_unit_conversion": "1 mm = 0.001 m"
+  },
+  "assembly": {
+    "component_count": 1,
+    "primary_solid": "glass_shell",
+    "removable_parts": [],
+    "optional_subassemblies": [
+      "liquid",
+      "ice",
+      "foam",
+      "condensation"
+    ],
+    "contact_regions": [
+      "bottom_support_plane",
+      "outer_wall",
+      "rim"
+    ],
+    "interfaces": [
+      "glass_shell_rim_integrated_transition"
+    ]
+  },
+  "state_model": {
+    "default": "empty_clean_dry",
+    "state_dependent_features": [
+      "liquid",
+      "ice",
+      "condensation",
+      "scratches",
+      "fingerprints",
+      "dust"
+    ]
+  },
+  "uncertainty": {
+    "measured_dimensions": 0,
+    "assumed_dimensions": 5,
+    "calibrated_photo": false,
+    "limitations": {
+      "overall_geometry_confidence": 0.45,
+      "confidence_reason": "Arquetipo genérico sin imagen fuente calibrada ni objeto físico de referencia.",
+      "observed_facts": [
+        "Se solicitó modelar el vaso alto y transparente de las referencias visuales anteriores."
+      ],
+      "inferred_properties": [
+        "Simetría radial.",
+        "Cuerpo ligeramente más ancho en la parte superior.",
+        "Pared transparente con grosor físico.",
+        "Base inferior cerrada y más gruesa que la pared."
+      ],
+      "assumed_properties": [
+        "Altura de 160 mm.",
+        "Diámetro exterior máximo de 76 mm.",
+        "Capacidad útil objetivo de 470 ml.",
+        "Índice de refracción inicial de 1.5."
+      ],
+      "replacement_policy": "Cuando se disponga de una fotografía calibrada o medidas físicas, sustituir los parámetros asumidos, conservar el historial de procedencia y volver a ejecutar las pruebas geométricas."
+    }
+  }
+}

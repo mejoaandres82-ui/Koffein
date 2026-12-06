@@ -1,0 +1,51 @@
+{
+  "document_type": "photo2geometry_render_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "engine": "CYCLES",
+  "device": "GPU_IF_AVAILABLE_OTHERWISE_CPU",
+  "samples": {
+    "preview": 64,
+    "final_starting_point": 256,
+    "adaptive": true,
+    "noise_threshold_starting_point": 0.01
+  },
+  "denoising": true,
+  "denoising_data_passes": [
+    "ALBEDO",
+    "NORMAL"
+  ],
+  "light_paths": {
+    "total_bounces": 12,
+    "transmission_bounces": 8,
+    "glossy_bounces": 4,
+    "transparent_bounces": 8,
+    "refractive_caustics": "test_on_and_off; retain only when visually useful and computationally stable"
+  },
+  "color_management": {
+    "view_transform": "AgX_or_current_supported_high_dynamic_range_transform",
+    "exposure": 0.0,
+    "look": "neutral_or_medium_high_contrast_after_visual_review",
+    "white_balance": "neutral_reference"
+  },
+  "profiles": {
+    "preview_fast": {
+      "engine": "BLENDER_EEVEE_NEXT",
+      "samples": 16,
+      "resolution_scale": 0.5
+    },
+    "product_final": {
+      "engine": "CYCLES",
+      "samples": 128,
+      "adaptive_sampling": true,
+      "resolution_scale": 1.0
+    },
+    "hero_quality": {
+      "engine": "CYCLES",
+      "samples": 256,
+      "adaptive_sampling": true,
+      "resolution_scale": 1.0
+    }
+  },
+  "status": "starting_profiles_not_benchmarked_on_target_hardware"
+}

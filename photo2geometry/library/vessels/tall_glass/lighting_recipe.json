@@ -1,0 +1,58 @@
+{
+  "document_type": "photo2geometry_lighting_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "status": "art_direction_studio_preset",
+  "source_legacy_recipe": "tall_glass_realism_recipe.v1.json",
+  "required_for_readable_clear_glass": true,
+  "setup": "controlled_product_studio",
+  "key_light": {
+    "type": "large_rectangular_area_light_or_emission_card",
+    "shape": "vertical_strip",
+    "position_relative_to_camera": "front_left_30_to_45_degrees",
+    "size_relative_to_object": {
+      "width_in_glass_diameters": 1.0,
+      "height_in_glass_heights": 2.5
+    },
+    "purpose": "create a long controlled reflection that reveals the cylindrical contour"
+  },
+  "fill_light": {
+    "type": "large_soft_area_or_reflector",
+    "position": "opposite_side_lower_intensity",
+    "intensity_relative_to_key": 0.25,
+    "purpose": "maintain visible transmission without flattening the glass"
+  },
+  "rim_light": {
+    "enabled": true,
+    "type": "vertical_strip_area_light",
+    "position": "rear_side",
+    "purpose": "separate the far contour and reveal the glass edge"
+  },
+  "negative_fill": {
+    "enabled": true,
+    "purpose": "dark cards or flags create dark reflection bands that make clear glass legible"
+  },
+  "background": {
+    "recommended": "neutral_mid_gray_or_soft_gradient",
+    "test_variants": [
+      "light_neutral",
+      "mid_gray",
+      "dark_neutral"
+    ],
+    "pure_white_only": false
+  },
+  "ground_plane": {
+    "enabled": true,
+    "roughness": 0.35,
+    "purpose": "produce a subtle contact shadow and restrained reflection"
+  },
+  "validation": {
+    "test_backgrounds": [
+      "neutral_light",
+      "dark_graphite",
+      "mid_gray"
+    ],
+    "ensure_reflection_gradients_are_environment_not_geometry": true,
+    "avoid_front_fill_washing_out_edges": true
+  }
+}

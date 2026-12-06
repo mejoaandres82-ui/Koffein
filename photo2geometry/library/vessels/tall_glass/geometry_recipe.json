@@ -1,0 +1,278 @@
+{
+  "document_type": "photo2geometry_geometry_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "status": "provisional_archetype_geometry",
+  "coordinate_system": {
+    "units": "SI",
+    "length_unit": "m",
+    "recipe_length_unit": "mm",
+    "angle_unit": "deg",
+    "origin": "center_of_bottom_outer_face",
+    "up_axis": "Z",
+    "forward_axis": "Y",
+    "blender_unit_conversion": "1 mm = 0.001 m"
+  },
+  "source_truth": {
+    "dimensions_status": "art_direction_archetype_prior_not_measured",
+    "calibrated_reference_available": false,
+    "source_recipe": "tall_glass_geometry_recipe.v1.json",
+    "source_sha256": "c7c167a078080abaf15518e11fd51ddfc4488694df1f43271b4c6d439a7550ce",
+    "note": "The 160 mm height, 76 mm maximum diameter, 67 mm lower wall diameter, 2.2 mm wall and 5 mm base remain generic editable defaults, not measurements."
+  },
+  "shape_class": {
+    "family": [
+      "axisymmetric_vessel",
+      "hollow_shell",
+      "slightly_tapered_cylinder",
+      "surface_of_revolution"
+    ],
+    "function": "open top, connected inner cavity, closed bottom, finite wall thickness, stable support plane",
+    "symmetry": "nominal_axial",
+    "revolution_axis": "Z"
+  },
+  "dimensions_mm": {
+    "overall_height": 160.0,
+    "maximum_outer_diameter": 76.0,
+    "maximum_outer_radius": 38.0,
+    "outer_diameter_at_base_wall": 67.0,
+    "outer_radius_at_base_wall": 33.5,
+    "inner_diameter_at_rim": 71.4,
+    "inner_radius_at_rim": 35.7,
+    "nominal_side_wall_thickness": 2.2,
+    "nominal_bottom_thickness": 5.0,
+    "rim_radial_thickness": 2.1,
+    "target_fill_height": 140.72,
+    "target_usable_capacity_ml": 470.0
+  },
+  "derived_geometry": {
+    "height_to_max_diameter": 2.1053,
+    "max_diameter_to_height": 0.475,
+    "body_taper_angle_deg": 1.6110191079416034,
+    "taper_formula": "atan((r_top-r_base_wall)/H) * 180/pi",
+    "taper_legacy_starter_deg": 1.0,
+    "taper_note": "The old 1.0 deg starter does not exactly match the authored 25-point profile; v2 derives ~1.61 deg from that profile. This is still derived from artistic inputs."
+  },
+  "profile": {
+    "type": "closed_radial_cross_section",
+    "interpolation": "linear_control_polygon_preserving authored control points; optional Catmull-Rom/Bezier smoothing must be tested for wall thickness",
+    "revolution_angle_deg": 360.0,
+    "revolution_axis": "Z",
+    "control_point_count": 25,
+    "points": [
+      {
+        "point_id": "P00",
+        "radius_mm": 0.0,
+        "height_mm": 0.0,
+        "zone": "underside_center",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P01",
+        "radius_mm": 31.0,
+        "height_mm": 0.0,
+        "zone": "underside_flat",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P02",
+        "radius_mm": 32.0,
+        "height_mm": 0.5,
+        "zone": "bottom_outer_round",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P03",
+        "radius_mm": 33.0,
+        "height_mm": 1.5,
+        "zone": "bottom_outer_round",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P04",
+        "radius_mm": 33.5,
+        "height_mm": 3.0,
+        "zone": "outer_base_transition",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P05",
+        "radius_mm": 33.5,
+        "height_mm": 5.0,
+        "zone": "outer_lower_wall",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P06",
+        "radius_mm": 33.6,
+        "height_mm": 10.0,
+        "zone": "outer_lower_wall",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P07",
+        "radius_mm": 34.0,
+        "height_mm": 30.0,
+        "zone": "outer_wall",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P08",
+        "radius_mm": 35.0,
+        "height_mm": 60.0,
+        "zone": "outer_wall",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P09",
+        "radius_mm": 36.1,
+        "height_mm": 100.0,
+        "zone": "outer_wall",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P10",
+        "radius_mm": 37.4,
+        "height_mm": 140.0,
+        "zone": "outer_upper_wall",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P11",
+        "radius_mm": 38.0,
+        "height_mm": 157.0,
+        "zone": "outer_rim_approach",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P12",
+        "radius_mm": 38.0,
+        "height_mm": 159.0,
+        "zone": "outer_rim_edge",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P13",
+        "radius_mm": 37.8,
+        "height_mm": 160.0,
+        "zone": "rim_outer_round",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P14",
+        "radius_mm": 35.7,
+        "height_mm": 160.0,
+        "zone": "rim_top",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P15",
+        "radius_mm": 35.5,
+        "height_mm": 159.0,
+        "zone": "rim_inner_round",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P16",
+        "radius_mm": 35.6,
+        "height_mm": 157.0,
+        "zone": "inner_rim_approach",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P17",
+        "radius_mm": 35.1,
+        "height_mm": 140.0,
+        "zone": "inner_upper_wall",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P18",
+        "radius_mm": 34.1,
+        "height_mm": 100.0,
+        "zone": "inner_wall",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P19",
+        "radius_mm": 33.0,
+        "height_mm": 60.0,
+        "zone": "inner_wall",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P20",
+        "radius_mm": 31.9,
+        "height_mm": 30.0,
+        "zone": "inner_lower_wall",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P21",
+        "radius_mm": 30.7,
+        "height_mm": 10.0,
+        "zone": "inner_lower_wall",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P22",
+        "radius_mm": 30.2,
+        "height_mm": 6.0,
+        "zone": "inner_floor_transition",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P23",
+        "radius_mm": 29.8,
+        "height_mm": 5.0,
+        "zone": "inner_floor",
+        "source_class": "art_direction"
+      },
+      {
+        "point_id": "P24",
+        "radius_mm": 0.0,
+        "height_mm": 5.0,
+        "zone": "inner_floor_center",
+        "source_class": "art_direction"
+      }
+    ],
+    "zones": {
+      "outer_profile": "P01 through P13",
+      "rim_bridge": "P13 through P15",
+      "inner_profile": "P15 through P24",
+      "bottom_shell": "P24 through P00",
+      "note": "La lista describe una sección cerrada de material que se revoluciona alrededor de Z. El espacio entre la pared interior y el eje constituye la cavidad del vaso; no debe añadirse una tapa superior."
+    }
+  },
+  "constraints": [
+    "radius_mm >= 0",
+    "height_mm >= 0",
+    "profile closes at the axis without creating a top cap",
+    "inner profile remains inside outer profile",
+    "wall_thickness > 0",
+    "bottom_thickness > 0",
+    "opening remains unobstructed",
+    "no self_intersections",
+    "watertight_manifold_when built as a solid"
+  ],
+  "tolerances_mm": {
+    "general_profile": 0.5,
+    "wall_thickness": 0.35,
+    "rim_level": 0.25,
+    "base_flatness": 0.2,
+    "status": "art_direction_tolerances_not_manufacturing_tolerances"
+  },
+  "lod": {
+    "preview_radial_segments": 64,
+    "final_radial_segments": 128,
+    "micro_geometry_policy": "disable subpixel displacement at final output scale"
+  },
+  "builder_mapping": {
+    "profile_input": "geometry_recipe.profile.points",
+    "axis": "Z",
+    "unit_scale": 0.001,
+    "method": "revolve_profile_mesh",
+    "normal_policy": "recalculate_outside",
+    "validation": "mesh_validate_and_section_check"
+  }
+}

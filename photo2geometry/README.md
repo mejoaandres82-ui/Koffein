@@ -1,1 +1,43 @@
-"# Photo2Geometry v2.0 — biblioteca procedural reproducible\n\nEste módulo mantiene conocimiento geométrico, físico, óptico, visual y procedural separado del código de aplicación de Koffein. No requiere fotografías del cliente para construir arquetipos genéricos.\n\n## Flujo\n\n`evidencia → arquitectura → registro paramétrico → recetas → builder.py → Blender → render → QA`\n\n## Estado inicial\n\n- `tall_glass`: 72 registros heredados auditados; sin IDs duplicados; requiere migración al contrato v2 porque la forma anterior no incluye los campos nuevos y usa dependencias no normalizadas.\n- `low_tumbler`: arquetipo Libbey Heavy Base Rocks 916CD documentado; 8 oz, 3.25 in de alto y 3 in de diámetro exterior nominal del fabricante. La base y pared internas siguen siendo controles artísticos.\n- El builder del vaso bajo está escrito. Python y Blender deben validarse en entornos distintos; Blender no está instalado en el entorno que preparó estos archivos.\n\n## Parámetros y procedencia\n\nEl registro global vive en `catalog/parameter_registry_global.json`. Cada asset contiene únicamente sus parámetros propios y referencia los universales por ID. Los puntajes de confianza expresan soporte de la procedencia declarada, no similitud visual. `art_direction` significa un valor elegido para producir una imagen, nunca una medida del producto.\n\n## Pruebas estáticas\n\n```bash\npython -m unittest discover -s library/vessels/low_tumbler/tests -v\npython -m py_compile library/vessels/low_tumbler/builder.py\n```\n\n## Ejecutar Blender\n\n```bash\nblender -b --python library/vessels/low_tumbler/builder.py -- --preset preview_fast\nblender -b --python library/vessels/low_tumbler/builder.py -- --preset product_final --render\n```\n\nNo se deben marcar `blender_executed`, `blend_saved`, `render_created`, `render_inspected` o `qa_passed` hasta comprobar el reporte y los archivos generados.\n\n## Licencias\n\n`research/source_register.json` registra los enlaces y metadatos. Los usos comerciales de las referencias están sin verificar; el repositorio no conserva imágenes de terceros.\n"
+# Photo2Geometry v2.0 — biblioteca procedural reproducible
+
+Este módulo mantiene conocimiento geométrico, físico, óptico y visual separado de la aplicación Koffein. La biblioteca inicial no requiere fotografías del cliente; las fotos posteriores sirven para personalizar una instancia real, no para inventar lo que no sea observable.
+
+## Flujo de producción
+
+`fuentes → evidencia → arquitectura → parámetros → recetas → builder.py → Blender → render → inspección → QA`
+
+## Estado por arquetipo
+
+- `tall_glass`: 72 registros heredados migrados al contrato v2; 72 IDs únicos; 212 relaciones históricas preservadas y normalizadas; 0 relaciones sin resolver; 71 inputs de contexto declarados; 14 registros de evidencia; recetas completas y builder escrito. El perfil dimensional sigue siendo un blockout genérico de dirección artística, no una medición de un vaso físico.
+- `low_tumbler`: 75 parámetros locales, 14 referencias globales, recetas y builder escritos; 9 pruebas estáticas aprobadas. Arquetipo de referencia Libbey Heavy Base Rocks 916CD; no se ha ejecutado Blender.
+- `mug_with_handle`: siguiente arquetipo de investigación.
+
+## Procedencia
+
+Los valores `measured`, `observed_visual`, `inferred`, `derived`, `literature_range`, `material_preset`, `art_direction`, `unknown` y `not_applicable` se mantienen diferenciados. Una variable `art_direction` solo controla la construcción/render y no describe necesariamente un producto comercial específico.
+
+Las referencias visuales conservan enlaces y metadatos; no se guardan imágenes web en el repositorio. Ninguna de las referencias comerciales visuales tiene autorización de redistribución verificada.
+
+## Pruebas estáticas
+
+```bash
+python -m unittest discover -s library/vessels/low_tumbler/tests -v
+python -m unittest discover -s library/vessels/tall_glass/tests -v
+python -m py_compile library/vessels/low_tumbler/builder.py
+python -m py_compile library/vessels/tall_glass/builder.py
+python -m py_compile tools/migrate_tall_glass_v1_to_v2.py
+```
+
+## Ejecutar Blender
+
+```bash
+blender -b --python library/vessels/tall_glass/builder.py -- --preset preview_fast
+blender -b --python library/vessels/tall_glass/builder.py -- --preset product_final --render
+blender -b --python library/vessels/low_tumbler/builder.py -- --preset preview_fast
+```
+
+No se deben marcar `blender_executed`, `blend_saved`, `render_created`, `render_inspected` o `qa_passed` hasta comprobar el reporte y los archivos realmente generados.
+
+## Blender actual
+
+El entorno de preparación no tiene ejecutable `blender`. La sintaxis Python y las pruebas estáticas sí se validaron; no se ha construido ningún `.blend` ni se ha generado un render en este entorno.

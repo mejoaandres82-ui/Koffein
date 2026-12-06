@@ -1,0 +1,18 @@
+{
+  "archetype_id": "tall_glass",
+  "legacy_source_files": [
+    {
+      "path": "tall_glass_parameter_dictionary.v2.json",
+      "sha256": "518bd6ee862ccb68b66eff6b9684e798d53d27b626eb87056e7d66d47cc1208c"
+    },
+    {
+      "path": "tall_glass_geometry_recipe.v1.json",
+      "sha256": "c7c167a078080abaf15518e11fd51ddfc4488694df1f43271b4c6d439a7550ce"
+    },
+    {
+      "path": "tall_glass_realism_recipe.v1.json",
+      "sha256": "09cfcd79561f2d80b06d473d67e743f4c2a7d27738d5163cec8e18392f1e8936"
+    }
+  ],
+  "migration_script": "tools/migrate_tall_glass_v1_to_v2.py"
+}

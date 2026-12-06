@@ -1,0 +1,63 @@
+{
+  "document_type": "photo2geometry_physical_materials_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "materials": [
+    {
+      "material_id": "clear_glass_generic",
+      "component_id": "glass_shell",
+      "material_class": "clear_dielectric_glass",
+      "composition": "unknown; generic transparent glass archetype",
+      "density_kg_m3": {
+        "value": 2500,
+        "source_class": "literature_range",
+        "evidence_ids": [
+          "EV-TG-001"
+        ],
+        "note": "Matsunami's normal soda-lime grade lists 2.50 g/cm3; not proof of this model's composition."
+      },
+      "refractive_index": {
+        "value": 1.515,
+        "unit": "nD at 589.3 nm",
+        "source_class": "material_preset",
+        "evidence_ids": [
+          "EV-TG-001"
+        ],
+        "uncertainty": {
+          "lower": 1.515,
+          "upper": 1.525,
+          "note": "Acuitik's distinct soda-lime dataset reports 1.5249 at 589.3 nm; treat as grade variation, not average."
+        }
+      },
+      "hardness": {
+        "value": null,
+        "unit": null,
+        "source_class": "unknown",
+        "evidence_ids": []
+      },
+      "elastic_modulus": {
+        "value": null,
+        "unit": null,
+        "source_class": "unknown",
+        "evidence_ids": []
+      },
+      "thermal_properties": {
+        "value": null,
+        "source_class": "unknown",
+        "note": "Not required for a static product render."
+      },
+      "physical_status": "generic material preset; specimen composition not identified"
+    }
+  ],
+  "not_inferred_from_photography": [
+    "exact chemical composition",
+    "actual density of the hypothetical vessel",
+    "actual elastic modulus or hardness",
+    "actual spectral absorption coefficient"
+  ],
+  "calibration_requirements": [
+    "manufacturer grade or material certificate",
+    "spectral reflectance/transmittance if exact color matters",
+    "actual sample IOR or batch composition if metrology is required"
+  ]
+}

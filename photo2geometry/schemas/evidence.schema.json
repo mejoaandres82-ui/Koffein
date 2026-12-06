@@ -1,26 +1,28 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Photo2Geometry Evidence Record",
+  "title": "Photo2Geometry v2 evidence record",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "evidence_id",
     "title",
     "url",
-    "publisher",
+    "source_type",
+    "creator_or_holder",
     "consulted_at",
-    "license_status",
-    "commercial_use",
-    "evidence_type",
     "view_type",
+    "evidence_type",
     "supports",
     "does_not_support",
+    "quality",
+    "commercial_use",
+    "usage_rights",
     "limitations"
   ],
   "properties": {
     "evidence_id": {
       "type": "string",
-      "pattern": "^EV-[A-Z0-9_-]+$"
+      "pattern": "^EV-[A-Z0-9-]+$"
     },
     "title": {
       "type": "string"
@@ -29,13 +31,16 @@
       "type": "string",
       "format": "uri"
     },
-    "publisher": {
+    "source_type": {
+      "type": "string"
+    },
+    "creator_or_holder": {
       "type": [
         "string",
         "null"
       ]
     },
-    "published_at": {
+    "publication_date": {
       "type": [
         "string",
         "null"
@@ -45,20 +50,11 @@
       "type": "string",
       "format": "date"
     },
-    "license_status": {
-      "type": "string"
-    },
-    "commercial_use": {
+    "view_type": {
       "type": "string"
     },
     "evidence_type": {
       "type": "string"
-    },
-    "view_type": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
     },
     "supports": {
       "type": "array",
@@ -72,16 +68,29 @@
         "type": "string"
       }
     },
-    "limitations": {
+    "quality": {
       "type": "string"
     },
-    "confidence": {
+    "commercial_use": {
+      "type": "string"
+    },
+    "license_url": {
       "type": [
-        "number",
+        "string",
         "null"
-      ],
-      "minimum": 0,
-      "maximum": 1
+      ]
+    },
+    "usage_rights": {
+      "type": "string"
+    },
+    "confidence_scope": {
+      "type": "string"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   }
 }

@@ -1,0 +1,33 @@
+{
+  "document_type": "photo2geometry_state_and_contents_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "base_state": "empty_clean_dry_vessel",
+  "contents": {
+    "liquid": {
+      "enabled": false,
+      "type": null,
+      "fill_height_mm": null,
+      "reason": "No beverage is part of the generic vessel archetype."
+    },
+    "ice": {
+      "enabled": false,
+      "reason": "No ice is part of the base archetype."
+    },
+    "foam": {
+      "enabled": false,
+      "reason": "No foam is part of the base archetype."
+    },
+    "condensation": {
+      "enabled": false,
+      "reason": "No cold liquid or thermal/humidity simulation is specified."
+    }
+  },
+  "future_state_overrides": [
+    "filled_clear_water",
+    "filled_coffee_or_tonic",
+    "cold_condensed",
+    "used_with_fingerprints",
+    "damaged_scratched"
+  ]
+}

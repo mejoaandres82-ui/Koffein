@@ -100,6 +100,29 @@
       "unit": "policy",
       "definition": "Do not claim Blender execution/render without actual outputs.",
       "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_AIR_IOR_APPROX",
+      "value": 1.0,
+      "unit": "1",
+      "definition": "Simplified outside-medium refractive index used for the air-to-glass Fresnel starter calculation; actual refractive index of air varies with conditions.",
+      "shared": true,
+      "source_class": "material_preset",
+      "evidence_ids": [],
+      "status": "approximation"
+    },
+    {
+      "parameter_id": "GLOBAL_SODIUM_D_LINE_WAVELENGTH_NM",
+      "value": 589.3,
+      "unit": "nm",
+      "definition": "Sodium D-line reference wavelength convention for nD refractive-index values.",
+      "shared": true,
+      "source_class": "literature_range",
+      "evidence_ids": [
+        "EV-TG-001",
+        "EV-TG-002"
+      ],
+      "status": "reference_convention"
     }
   ]
 }

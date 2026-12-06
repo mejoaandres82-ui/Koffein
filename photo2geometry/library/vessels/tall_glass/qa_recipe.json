@@ -1,0 +1,62 @@
+{
+  "document_type": "photo2geometry_qa_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "status": "not_executed",
+  "parameter_checks": [
+    "72 legacy IDs preserved and unique",
+    "all schema-required fields present",
+    "all evidence IDs resolve",
+    "all relationships resolve",
+    "all computational dependencies resolve",
+    "no cycles in computational dependency graph",
+    "no NaN/Infinity",
+    "all numeric recommended ranges contain starter values when numeric"
+  ],
+  "geometry_checks": [
+    "overall height and diameter follow authored profile",
+    "top opening is open",
+    "inner cavity is connected",
+    "wall thickness remains positive",
+    "base has finite thickness",
+    "support plane is flat",
+    "mesh is manifold",
+    "normals consistent",
+    "no self intersections"
+  ],
+  "render_checks": [
+    "front silhouette",
+    "side silhouette",
+    "top opening and rim",
+    "three-quarter glass readability",
+    "dark and light background edge contrast",
+    "no white shader stripe pretending to be geometry",
+    "no duplicated procedural noise pattern",
+    "material preserves glass transmission and reflections"
+  ],
+  "visual_qa_dimensions": [
+    "silhouette_and_proportions",
+    "assembly_and_topology",
+    "macro_and_meso_geometry",
+    "microdetail_scale",
+    "physical_material_coherence",
+    "optical_response",
+    "contents_and_state",
+    "lighting_and_reflections",
+    "camera_projection",
+    "noise_aliasing_artifacts",
+    "color_and_exposure",
+    "procedural_pattern_absence",
+    "evidence_fidelity",
+    "performance_and_reproducibility"
+  ],
+  "execution_truth": {
+    "schema_validated": false,
+    "python_syntax_validated": false,
+    "blender_executed": false,
+    "blend_saved": false,
+    "render_created": false,
+    "render_inspected": false,
+    "visual_qa_passed": false
+  }
+}

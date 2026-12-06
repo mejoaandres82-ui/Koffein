@@ -1,0 +1,30 @@
+{
+  "document_type": "photo2geometry_camera_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "status": "art_direction_preset_not_exif",
+  "camera_type": "perspective",
+  "focal_length_mm": 85,
+  "focal_length_test_range_mm": [
+    70,
+    105
+  ],
+  "sensor_width_mm": 36,
+  "elevation_relative_to_object_center_deg": 5,
+  "view_angle_range_deg": [
+    0,
+    10
+  ],
+  "framing": "full_object_with_small_margin",
+  "depth_of_field": {
+    "enabled_by_default": false,
+    "reason": "Keep the complete glass and its rim/base readable in a catalog render.",
+    "optional_fstop": 8.0
+  },
+  "fov_formula": "FOV_h=2*atan(sensor_width/(2*focal_length))",
+  "constraints": [
+    "Do not claim this camera reproduces an unknown reference photograph.",
+    "Keep technical inspection views in focus; use DOF only in editorial hero views.",
+    "Solve distance from object bounds and desired frame occupancy rather than fixing an arbitrary distance."
+  ]
+}

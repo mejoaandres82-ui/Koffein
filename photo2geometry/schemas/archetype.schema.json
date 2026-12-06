@@ -1,66 +1,72 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Photo2Geometry Archetype",
+  "title": "Photo2Geometry v2 architecture recipe",
   "type": "object",
-  "required": [
-    "archetype_id",
-    "category",
-    "display_name_es",
-    "status",
-    "components",
-    "parameter_limit",
-    "parameter_registry_path",
-    "recipes",
-    "evidence_register_path",
-    "execution_status"
-  ],
   "additionalProperties": true,
+  "required": [
+    "document_type",
+    "schema_version",
+    "archetype_id",
+    "display_name_es",
+    "semantic_definition",
+    "component_tree",
+    "coordinate_system",
+    "assembly",
+    "state_model",
+    "uncertainty"
+  ],
   "properties": {
-    "archetype_id": {
-      "type": "string",
-      "pattern": "^[a-z0-9_]+$"
+    "document_type": {
+      "const": "photo2geometry_architecture_recipe"
     },
-    "category": {
+    "schema_version": {
+      "type": "string"
+    },
+    "archetype_id": {
       "type": "string"
     },
     "display_name_es": {
       "type": "string"
     },
-    "status": {
-      "enum": [
-        "not_started",
-        "research_in_progress",
-        "evidence_reviewed",
-        "architecture_complete",
-        "parameterization_complete",
-        "recipes_complete",
-        "builder_written",
-        "python_syntax_passed",
-        "blender_executed",
-        "blend_saved",
-        "render_created",
-        "render_inspected",
-        "qa_passed",
-        "blocked"
-      ]
-    },
-    "components": {
-      "type": "array"
-    },
-    "parameter_limit": {
-      "type": "integer",
-      "maximum": 1000
-    },
-    "parameter_registry_path": {
-      "type": "string"
-    },
-    "recipes": {
+    "semantic_definition": {
       "type": "object"
     },
-    "evidence_register_path": {
-      "type": "string"
+    "component_tree": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "component_id",
+          "display_name_es",
+          "function",
+          "geometry_role"
+        ],
+        "properties": {
+          "component_id": {
+            "type": "string"
+          },
+          "display_name_es": {
+            "type": "string"
+          },
+          "function": {
+            "type": "string"
+          },
+          "geometry_role": {
+            "type": "string"
+          }
+        }
+      }
     },
-    "execution_status": {
+    "coordinate_system": {
+      "type": "object"
+    },
+    "assembly": {
+      "type": "object"
+    },
+    "state_model": {
+      "type": "object"
+    },
+    "uncertainty": {
       "type": "object"
     }
   }

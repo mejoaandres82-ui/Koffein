@@ -1,0 +1,2564 @@
+{
+  "document_type": "photo2geometry_dependency_normalization",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "legacy_edge_count": 212,
+  "unique_legacy_alias_count": 130,
+  "resolved_edge_count": 212,
+  "unresolved_edge_count": 0,
+  "self_reference_edges_omitted": 0,
+  "context_input_count": 71,
+  "directed_computational_edge_count": 9,
+  "acyclic_computational_graph": true,
+  "policy": "Legacy free-text edges are retained as typed relationships or context inputs. Only verified derivation edges are placed in dependencies; this prevents false cycles from shot-design couplings.",
+  "context_inputs": [
+    {
+      "input_id": "INPUT_CAMERA_POSE",
+      "legacy_label": "camera_pose",
+      "display_name_es": "Camera pose",
+      "definition": "Contexto externo requerido por una relación heredada: Camera pose. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "camera_or_projection_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_OBJECT_POSE",
+      "legacy_label": "object_pose",
+      "display_name_es": "Object pose",
+      "definition": "Contexto externo requerido por una relación heredada: Object pose. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_SCALE_REFERENCE",
+      "legacy_label": "scale_reference",
+      "display_name_es": "Scale reference",
+      "definition": "Contexto externo requerido por una relación heredada: Scale reference. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_CAMERA_CALIBRATION",
+      "legacy_label": "camera_calibration",
+      "display_name_es": "Camera calibration",
+      "definition": "Contexto externo requerido por una relación heredada: Camera calibration. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "camera_or_projection_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_INNER_FLOOR_GEOMETRY",
+      "legacy_label": "inner_floor",
+      "display_name_es": "Inner floor",
+      "definition": "Contexto externo requerido por una relación heredada: Inner floor. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_OUTER_FLOOR_GEOMETRY",
+      "legacy_label": "outer_floor",
+      "display_name_es": "Outer floor",
+      "definition": "Contexto externo requerido por una relación heredada: Outer floor. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_HIGHLIGHT_SHAPE",
+      "legacy_label": "highlight_shape",
+      "display_name_es": "Highlight shape",
+      "definition": "Contexto externo requerido por una relación heredada: Highlight shape. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "lighting_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_OBJECT_SCALE",
+      "legacy_label": "object_scale",
+      "display_name_es": "Object scale",
+      "definition": "Contexto externo requerido por una relación heredada: Object scale. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_EXPORT_TARGET",
+      "legacy_label": "export_target",
+      "display_name_es": "Export target",
+      "definition": "Contexto externo requerido por una relación heredada: Export target. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_PROFILE_CONTINUITY",
+      "legacy_label": "profile_continuity",
+      "display_name_es": "Profile continuity",
+      "definition": "Contexto externo requerido por una relación heredada: Profile continuity. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_CAMERA_STATE",
+      "legacy_label": "camera",
+      "display_name_es": "Camera",
+      "definition": "Contexto externo requerido por una relación heredada: Camera. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "camera_or_projection_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_OUTSIDE_MEDIUM_IOR",
+      "legacy_label": "outside_medium_ior",
+      "display_name_es": "Outside medium ior",
+      "definition": "Contexto externo requerido por una relación heredada: Outside medium ior. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_SURFACE_FINISH",
+      "legacy_label": "surface_finish",
+      "display_name_es": "Surface finish",
+      "definition": "Contexto externo requerido por una relación heredada: Surface finish. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_LIGHTING_STATE",
+      "legacy_label": "lighting",
+      "display_name_es": "Lighting",
+      "definition": "Contexto externo requerido por una relación heredada: Lighting. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "lighting_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_COLOR_MANAGEMENT_PIPELINE",
+      "legacy_label": "color_management",
+      "display_name_es": "Color management",
+      "definition": "Contexto externo requerido por una relación heredada: Color management. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "render_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_RENDER_METHOD",
+      "legacy_label": "render_method",
+      "display_name_es": "Render method",
+      "definition": "Contexto externo requerido por una relación heredada: Render method. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "render_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_GLASS_COMPOSITION",
+      "legacy_label": "glass_composition",
+      "display_name_es": "Glass composition",
+      "definition": "Contexto externo requerido por una relación heredada: Glass composition. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_RAY_ANGLE",
+      "legacy_label": "ray_angle",
+      "display_name_es": "Ray angle",
+      "definition": "Contexto externo requerido por una relación heredada: Ray angle. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_ABSORPTION_COEFFICIENT",
+      "legacy_label": "absorption_coefficient",
+      "display_name_es": "Absorption coefficient",
+      "definition": "Contexto externo requerido por una relación heredada: Absorption coefficient. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_SURFACE_COATING",
+      "legacy_label": "surface_coating",
+      "display_name_es": "Surface coating",
+      "definition": "Contexto externo requerido por una relación heredada: Surface coating. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_FILM_THICKNESS",
+      "legacy_label": "film_thickness",
+      "display_name_es": "Film thickness",
+      "definition": "Contexto externo requerido por una relación heredada: Film thickness. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_FILM_IOR",
+      "legacy_label": "film_ior",
+      "display_name_es": "Film ior",
+      "definition": "Contexto externo requerido por una relación heredada: Film ior. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_VIEW_ANGLE",
+      "legacy_label": "view_angle",
+      "display_name_es": "View angle",
+      "definition": "Contexto externo requerido por una relación heredada: View angle. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "camera_or_projection_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_CONDITION_STATE",
+      "legacy_label": "condition_state",
+      "display_name_es": "Condition state",
+      "definition": "Contexto externo requerido por una relación heredada: Condition state. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_MACRO_CAMERA_MODE",
+      "legacy_label": "camera_macro",
+      "display_name_es": "Camera macro",
+      "definition": "Contexto externo requerido por una relación heredada: Camera macro. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "camera_or_projection_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_LIGHTING_GRAZING",
+      "legacy_label": "lighting_grazing",
+      "display_name_es": "Lighting grazing",
+      "definition": "Contexto externo requerido por una relación heredada: Lighting grazing. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "lighting_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_SURFACE_CONDITION",
+      "legacy_label": "surface_condition",
+      "display_name_es": "Surface condition",
+      "definition": "Contexto externo requerido por una relación heredada: Surface condition. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_HAND_CONTACT_ZONES",
+      "legacy_label": "hand_contact_zones",
+      "display_name_es": "Hand contact zones",
+      "definition": "Contexto externo requerido por una relación heredada: Hand contact zones. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_ENVIRONMENT_STATE",
+      "legacy_label": "environment",
+      "display_name_es": "Environment",
+      "definition": "Contexto externo requerido por una relación heredada: Environment. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "lighting_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_BEVERAGE_TEMPERATURE",
+      "legacy_label": "beverage_temperature",
+      "display_name_es": "Beverage temperature",
+      "definition": "Contexto externo requerido por una relación heredada: Beverage temperature. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "physical_environment_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_AMBIENT_HUMIDITY",
+      "legacy_label": "ambient_humidity",
+      "display_name_es": "Ambient humidity",
+      "definition": "Contexto externo requerido por una relación heredada: Ambient humidity. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "physical_environment_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_GRAVITY_VECTOR",
+      "legacy_label": "gravity",
+      "display_name_es": "Gravity",
+      "definition": "Contexto externo requerido por una relación heredada: Gravity. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "physical_environment_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_SURFACE_WETTABILITY",
+      "legacy_label": "surface_wettability",
+      "display_name_es": "Surface wettability",
+      "definition": "Contexto externo requerido por una relación heredada: Surface wettability. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "physical_environment_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_KEY_LIGHT_DISTANCE",
+      "legacy_label": "key_distance",
+      "display_name_es": "Key distance",
+      "definition": "Contexto externo requerido por una relación heredada: Key distance. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_HIGHLIGHT_WIDTH",
+      "legacy_label": "highlight_width",
+      "display_name_es": "Highlight width",
+      "definition": "Contexto externo requerido por una relación heredada: Highlight width. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "lighting_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_HIGHLIGHT_LOCATION",
+      "legacy_label": "highlight_location",
+      "display_name_es": "Highlight location",
+      "definition": "Contexto externo requerido por una relación heredada: Highlight location. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "lighting_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_SHADOW_DIRECTION",
+      "legacy_label": "shadow_direction",
+      "display_name_es": "Shadow direction",
+      "definition": "Contexto externo requerido por una relación heredada: Shadow direction. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "lighting_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_KEY_LIGHT_ENERGY",
+      "legacy_label": "key_energy",
+      "display_name_es": "Key energy",
+      "definition": "Contexto externo requerido por una relación heredada: Key energy. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_DISPLAY_CONTRAST",
+      "legacy_label": "contrast",
+      "display_name_es": "Contrast",
+      "definition": "Contexto externo requerido por una relación heredada: Contrast. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "lighting_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_BACKGROUND_LUMINANCE",
+      "legacy_label": "background_luminance",
+      "display_name_es": "Background luminance",
+      "definition": "Contexto externo requerido por una relación heredada: Background luminance. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "lighting_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_LIGHT_DIRECTION",
+      "legacy_label": "light_direction",
+      "display_name_es": "Light direction",
+      "definition": "Contexto externo requerido por una relación heredada: Light direction. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "lighting_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_COMPOSITION_TARGET",
+      "legacy_label": "composition",
+      "display_name_es": "Composition",
+      "definition": "Contexto externo requerido por una relación heredada: Composition. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_OUTPUT_ASPECT_RATIO",
+      "legacy_label": "resolution_aspect_ratio",
+      "display_name_es": "Resolution aspect ratio",
+      "definition": "Contexto externo requerido por una relación heredada: Resolution aspect ratio. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "render_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_RIM_ELLIPSE_OBSERVATION",
+      "legacy_label": "rim_ellipse",
+      "display_name_es": "Rim ellipse",
+      "definition": "Contexto externo requerido por una relación heredada: Rim ellipse. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "camera_or_projection_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_FRAME_MARGIN",
+      "legacy_label": "frame_margin",
+      "display_name_es": "Frame margin",
+      "definition": "Contexto externo requerido por una relación heredada: Frame margin. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_DOF_ENABLED",
+      "legacy_label": "dof_enabled",
+      "display_name_es": "Dof enabled",
+      "definition": "Contexto externo requerido por una relación heredada: Dof enabled. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_FOCUS_DISTANCE",
+      "legacy_label": "focus_distance",
+      "display_name_es": "Focus distance",
+      "definition": "Contexto externo requerido por una relación heredada: Focus distance. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "camera_or_projection_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_CAMERA_FOV",
+      "legacy_label": "camera_fov",
+      "display_name_es": "Camera fov",
+      "definition": "Contexto externo requerido por una relación heredada: Camera fov. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "camera_or_projection_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_TARGET_QUALITY",
+      "legacy_label": "target_quality",
+      "display_name_es": "Target quality",
+      "definition": "Contexto externo requerido por una relación heredada: Target quality. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "render_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_GPU_MODEL",
+      "legacy_label": "gpu_model",
+      "display_name_es": "Gpu model",
+      "definition": "Contexto externo requerido por una relación heredada: Gpu model. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "runtime_capability",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_GPU_MEMORY",
+      "legacy_label": "vram",
+      "display_name_es": "Vram",
+      "definition": "Contexto externo requerido por una relación heredada: Vram. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "runtime_capability",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_GPU_DRIVER",
+      "legacy_label": "driver",
+      "display_name_es": "Driver",
+      "definition": "Contexto externo requerido por una relación heredada: Driver. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "runtime_capability",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_SCENE_COMPLEXITY",
+      "legacy_label": "scene_complexity",
+      "display_name_es": "Scene complexity",
+      "definition": "Contexto externo requerido por una relación heredada: Scene complexity. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_GLASS_REFLECTION_STATE",
+      "legacy_label": "glass_reflections",
+      "display_name_es": "Glass reflections",
+      "definition": "Contexto externo requerido por una relación heredada: Glass reflections. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_DENOISING_NORMAL_PASS",
+      "legacy_label": "normal_pass",
+      "display_name_es": "Normal pass",
+      "definition": "Contexto externo requerido por una relación heredada: Normal pass. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_DENOISING_ALBEDO_PASS",
+      "legacy_label": "albedo_pass",
+      "display_name_es": "Albedo pass",
+      "definition": "Contexto externo requerido por una relación heredada: Albedo pass. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_MICRODETAILS",
+      "legacy_label": "microdetails",
+      "display_name_es": "Microdetails",
+      "definition": "Contexto externo requerido por una relación heredada: Microdetails. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_SCENE_DEPTH",
+      "legacy_label": "scene_depth",
+      "display_name_es": "Scene depth",
+      "definition": "Contexto externo requerido por una relación heredada: Scene depth. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_LIQUID_PRESENT",
+      "legacy_label": "liquid",
+      "display_name_es": "Liquid",
+      "definition": "Contexto externo requerido por una relación heredada: Liquid. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "optional_contents_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_DISPLAY_DEVICE",
+      "legacy_label": "display_device",
+      "display_name_es": "Display device",
+      "definition": "Contexto externo requerido por una relación heredada: Display device. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "runtime_capability",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_LIGHT_ENERGY",
+      "legacy_label": "light_energy",
+      "display_name_es": "Light energy",
+      "definition": "Contexto externo requerido por una relación heredada: Light energy. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "lighting_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_LIGHTING_COLOR",
+      "legacy_label": "lighting_color",
+      "display_name_es": "Lighting color",
+      "definition": "Contexto externo requerido por una relación heredada: Lighting color. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "lighting_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_DISPLAY_PROFILE",
+      "legacy_label": "display_profile",
+      "display_name_es": "Display profile",
+      "definition": "Contexto externo requerido por una relación heredada: Display profile. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_FILL_LEVEL_TARGET",
+      "legacy_label": "fill_level",
+      "display_name_es": "Fill level",
+      "definition": "Contexto externo requerido por una relación heredada: Fill level. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "optional_contents_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_BEVERAGE_TYPE",
+      "legacy_label": "beverage_type",
+      "display_name_es": "Beverage type",
+      "definition": "Contexto externo requerido por una relación heredada: Beverage type. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "optional_contents_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_LIQUID_SURFACE",
+      "legacy_label": "liquid_surface",
+      "display_name_es": "Liquid surface",
+      "definition": "Contexto externo requerido por una relación heredada: Liquid surface. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "optional_contents_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_LIQUID_TYPE",
+      "legacy_label": "liquid_type",
+      "display_name_es": "Liquid type",
+      "definition": "Contexto externo requerido por una relación heredada: Liquid type. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "optional_contents_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_CONTACT_ANGLE",
+      "legacy_label": "contact_angle",
+      "display_name_es": "Contact angle",
+      "definition": "Contexto externo requerido por una relación heredada: Contact angle. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "physical_environment_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_GLASS_SURFACE_CONDITION",
+      "legacy_label": "glass_surface",
+      "display_name_es": "Glass surface",
+      "definition": "Contexto externo requerido por una relación heredada: Glass surface. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_GLASS_CAPACITY",
+      "legacy_label": "glass_capacity",
+      "display_name_es": "Glass capacity",
+      "definition": "Contexto externo requerido por una relación heredada: Glass capacity. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "scene_or_geometry_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    },
+    {
+      "input_id": "INPUT_ICE_STYLE",
+      "legacy_label": "ice_style",
+      "display_name_es": "Ice style",
+      "definition": "Contexto externo requerido por una relación heredada: Ice style. El valor no se inventa ni se activa hasta tener fuente o estado de escena.",
+      "input_kind": "optional_contents_context",
+      "value": null,
+      "unit": null,
+      "source_class": "unknown",
+      "evidence_ids": [],
+      "resolution_status": "declared_not_measured"
+    }
+  ],
+  "edge_map": [
+    {
+      "source_parameter_id": "GEO_AXIS",
+      "legacy_dependency_label": "camera_pose",
+      "resolved_ref_id": "INPUT_CAMERA_POSE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_AXIS",
+      "legacy_dependency_label": "object_pose",
+      "resolved_ref_id": "INPUT_OBJECT_POSE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_HEIGHT",
+      "legacy_dependency_label": "scale_reference",
+      "resolved_ref_id": "INPUT_SCALE_REFERENCE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_HEIGHT",
+      "legacy_dependency_label": "camera_calibration",
+      "resolved_ref_id": "INPUT_CAMERA_CALIBRATION",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_DIAMETER_RIM",
+      "legacy_dependency_label": "camera_calibration",
+      "resolved_ref_id": "INPUT_CAMERA_CALIBRATION",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_DIAMETER_RIM",
+      "legacy_dependency_label": "rim_profile",
+      "resolved_ref_id": "GEO_PROFILE_POINTS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_DIAMETER_BASE",
+      "legacy_dependency_label": "base_profile",
+      "resolved_ref_id": "GEO_PROFILE_POINTS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_DIAMETER_BASE",
+      "legacy_dependency_label": "camera_pose",
+      "resolved_ref_id": "INPUT_CAMERA_POSE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_WALL_THICKNESS",
+      "legacy_dependency_label": "outer_profile",
+      "resolved_ref_id": "GEO_PROFILE_POINTS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_WALL_THICKNESS",
+      "legacy_dependency_label": "inner_profile",
+      "resolved_ref_id": "GEO_PROFILE_POINTS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_WALL_THICKNESS",
+      "legacy_dependency_label": "ior",
+      "resolved_ref_id": "OPT_IOR",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_BASE_THICKNESS",
+      "legacy_dependency_label": "inner_floor",
+      "resolved_ref_id": "INPUT_INNER_FLOOR_GEOMETRY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_BASE_THICKNESS",
+      "legacy_dependency_label": "outer_floor",
+      "resolved_ref_id": "INPUT_OUTER_FLOOR_GEOMETRY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_TAPER",
+      "legacy_dependency_label": "outer_profile",
+      "resolved_ref_id": "GEO_PROFILE_POINTS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_TAPER",
+      "legacy_dependency_label": "camera_calibration",
+      "resolved_ref_id": "INPUT_CAMERA_CALIBRATION",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_RIM_RADIUS",
+      "legacy_dependency_label": "rim_profile",
+      "resolved_ref_id": "GEO_PROFILE_POINTS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_RIM_RADIUS",
+      "legacy_dependency_label": "wall_thickness",
+      "resolved_ref_id": "GEO_WALL_THICKNESS",      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_RIM_RADIUS",
+      "legacy_dependency_label": "highlight_shape",
+      "resolved_ref_id": "INPUT_HIGHLIGHT_SHAPE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_BOTTOM_FILLET",
+      "legacy_dependency_label": "base_thickness",
+      "resolved_ref_id": "GEO_BASE_THICKNESS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_BOTTOM_FILLET",
+      "legacy_dependency_label": "wall_thickness",
+      "resolved_ref_id": "GEO_WALL_THICKNESS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_PROFILE_POINTS",
+      "legacy_dependency_label": "height",
+      "resolved_ref_id": "GEO_HEIGHT",
+      "resolved_ref_type": "parameter",
+      "relation_type": "derived_from",
+      "included_in_dependencies_array": true
+    },
+    {
+      "source_parameter_id": "GEO_PROFILE_POINTS",
+      "legacy_dependency_label": "diameter",
+      "resolved_ref_id": "GEO_DIAMETER_RIM",
+      "resolved_ref_type": "parameter",
+      "relation_type": "derived_from",
+      "included_in_dependencies_array": true
+    },
+    {
+      "source_parameter_id": "GEO_PROFILE_POINTS",
+      "legacy_dependency_label": "wall_thickness",
+      "resolved_ref_id": "GEO_WALL_THICKNESS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "derived_from",
+      "included_in_dependencies_array": true
+    },
+    {
+      "source_parameter_id": "GEO_PROFILE_POINTS",
+      "legacy_dependency_label": "rim_radius",
+      "resolved_ref_id": "GEO_RIM_RADIUS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "derived_from",
+      "included_in_dependencies_array": true
+    },
+    {
+      "source_parameter_id": "GEO_RADIAL_SEGMENTS",
+      "legacy_dependency_label": "output_resolution",
+      "resolved_ref_id": "CAM_RESOLUTION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_RADIAL_SEGMENTS",
+      "legacy_dependency_label": "object_scale",
+      "resolved_ref_id": "INPUT_OBJECT_SCALE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_RADIAL_SEGMENTS",
+      "legacy_dependency_label": "export_target",
+      "resolved_ref_id": "INPUT_EXPORT_TARGET",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_NORMALS",
+      "legacy_dependency_label": "mesh_topology",
+      "resolved_ref_id": "GEO_MANIFOLD",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_NORMALS",
+      "legacy_dependency_label": "profile_continuity",
+      "resolved_ref_id": "INPUT_PROFILE_CONTINUITY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_MANIFOLD",
+      "legacy_dependency_label": "profile_points",
+      "resolved_ref_id": "GEO_PROFILE_POINTS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "GEO_MANIFOLD",
+      "legacy_dependency_label": "wall_thickness",
+      "resolved_ref_id": "GEO_WALL_THICKNESS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_MATERIAL_CLASS",
+      "legacy_dependency_label": "ior",
+      "resolved_ref_id": "OPT_IOR",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_MATERIAL_CLASS",
+      "legacy_dependency_label": "transmission",
+      "resolved_ref_id": "OPT_TRANSMISSION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_MATERIAL_CLASS",
+      "legacy_dependency_label": "absorption",
+      "resolved_ref_id": "OPT_ABSORPTION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_IOR",
+      "legacy_dependency_label": "material_class",
+      "resolved_ref_id": "OPT_MATERIAL_CLASS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_IOR",
+      "legacy_dependency_label": "wavelength",
+      "resolved_ref_id": "GLOBAL_SODIUM_D_LINE_WAVELENGTH_NM",
+      "resolved_ref_type": "global_parameter",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_IOR",
+      "legacy_dependency_label": "camera",
+      "resolved_ref_id": "INPUT_CAMERA_STATE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_IOR",
+      "legacy_dependency_label": "wall_thickness",
+      "resolved_ref_id": "GEO_WALL_THICKNESS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_FRESNEL_F0",
+      "legacy_dependency_label": "ior",
+      "resolved_ref_id": "OPT_IOR",
+      "resolved_ref_type": "parameter",
+      "relation_type": "derived_from",
+      "included_in_dependencies_array": true
+    },
+    {
+      "source_parameter_id": "OPT_FRESNEL_F0",
+      "legacy_dependency_label": "outside_medium_ior",
+      "resolved_ref_id": "INPUT_OUTSIDE_MEDIUM_IOR",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_TRANSMISSION",
+      "legacy_dependency_label": "material_class",
+      "resolved_ref_id": "OPT_MATERIAL_CLASS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_TRANSMISSION",
+      "legacy_dependency_label": "ior",
+      "resolved_ref_id": "OPT_IOR",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_TRANSMISSION",
+      "legacy_dependency_label": "thickness",
+      "resolved_ref_id": "GEO_WALL_THICKNESS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_TRANSMISSION",
+      "legacy_dependency_label": "absorption",
+      "resolved_ref_id": "OPT_ABSORPTION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_METALLIC",
+      "legacy_dependency_label": "material_class",
+      "resolved_ref_id": "OPT_MATERIAL_CLASS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ROUGHNESS",
+      "legacy_dependency_label": "surface_finish",
+      "resolved_ref_id": "INPUT_SURFACE_FINISH",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ROUGHNESS",
+      "legacy_dependency_label": "light_size",
+      "resolved_ref_id": "LGT_KEY_SIZE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ROUGHNESS",
+      "legacy_dependency_label": "camera",
+      "resolved_ref_id": "INPUT_CAMERA_STATE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ROUGHNESS",
+      "legacy_dependency_label": "denoising",
+      "resolved_ref_id": "REN_DENOISING",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_BASE_COLOR",
+      "legacy_dependency_label": "white_balance",
+      "resolved_ref_id": "REN_WHITE_BALANCE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_BASE_COLOR",
+      "legacy_dependency_label": "lighting",
+      "resolved_ref_id": "INPUT_LIGHTING_STATE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_BASE_COLOR",
+      "legacy_dependency_label": "absorption",
+      "resolved_ref_id": "OPT_ABSORPTION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_BASE_COLOR",
+      "legacy_dependency_label": "color_management",
+      "resolved_ref_id": "INPUT_COLOR_MANAGEMENT_PIPELINE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ALPHA",
+      "legacy_dependency_label": "transmission",
+      "resolved_ref_id": "OPT_TRANSMISSION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ALPHA",
+      "legacy_dependency_label": "render_method",
+      "resolved_ref_id": "INPUT_RENDER_METHOD",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ABSORPTION",
+      "legacy_dependency_label": "glass_composition",
+      "resolved_ref_id": "INPUT_GLASS_COMPOSITION",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ABSORPTION",
+      "legacy_dependency_label": "path_length",
+      "resolved_ref_id": "OPT_ABSORPTION_PATH",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ABSORPTION",
+      "legacy_dependency_label": "base_color",
+      "resolved_ref_id": "OPT_BASE_COLOR",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ABSORPTION",
+      "legacy_dependency_label": "ior",
+      "resolved_ref_id": "OPT_IOR",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ABSORPTION_PATH",
+      "legacy_dependency_label": "wall_thickness",
+      "resolved_ref_id": "GEO_WALL_THICKNESS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "derived_from",
+      "included_in_dependencies_array": true
+    },
+    {
+      "source_parameter_id": "OPT_ABSORPTION_PATH",
+      "legacy_dependency_label": "ior",
+      "resolved_ref_id": "OPT_IOR",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ABSORPTION_PATH",
+      "legacy_dependency_label": "ray_angle",
+      "resolved_ref_id": "INPUT_RAY_ANGLE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_ABSORPTION_PATH",
+      "legacy_dependency_label": "absorption_coefficient",
+      "resolved_ref_id": "INPUT_ABSORPTION_COEFFICIENT",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_DISPERSION",
+      "legacy_dependency_label": "glass_composition",
+      "resolved_ref_id": "INPUT_GLASS_COMPOSITION",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_DISPERSION",
+      "legacy_dependency_label": "wavelength",
+      "resolved_ref_id": "GLOBAL_SODIUM_D_LINE_WAVELENGTH_NM",
+      "resolved_ref_type": "global_parameter",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_DISPERSION",
+      "legacy_dependency_label": "camera_lens",
+      "resolved_ref_id": "CAM_FOCAL_LENGTH",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_COAT",
+      "legacy_dependency_label": "surface_coating",
+      "resolved_ref_id": "INPUT_SURFACE_COATING",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_COAT",
+      "legacy_dependency_label": "roughness",
+      "resolved_ref_id": "OPT_ROUGHNESS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_THIN_FILM",
+      "legacy_dependency_label": "film_thickness",
+      "resolved_ref_id": "INPUT_FILM_THICKNESS",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_THIN_FILM",
+      "legacy_dependency_label": "film_ior",
+      "resolved_ref_id": "INPUT_FILM_IOR",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "OPT_THIN_FILM",
+      "legacy_dependency_label": "view_angle",
+      "resolved_ref_id": "INPUT_VIEW_ANGLE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_ROUGHNESS_VARIATION",
+      "legacy_dependency_label": "optical_roughness",
+      "resolved_ref_id": "OPT_ROUGHNESS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_ROUGHNESS_VARIATION",
+      "legacy_dependency_label": "texture_scale",
+      "resolved_ref_id": "MICRO_BUMP_SCALE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_ROUGHNESS_VARIATION",
+      "legacy_dependency_label": "light_size",
+      "resolved_ref_id": "LGT_KEY_SIZE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_BUMP_STRENGTH",
+      "legacy_dependency_label": "micro_texture_scale",
+      "resolved_ref_id": "MICRO_BUMP_SCALE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_BUMP_STRENGTH",
+      "legacy_dependency_label": "camera_distance",
+      "resolved_ref_id": "CAM_DISTANCE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_BUMP_SCALE",
+      "legacy_dependency_label": "object_scale",
+      "resolved_ref_id": "INPUT_OBJECT_SCALE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_BUMP_SCALE",
+      "legacy_dependency_label": "output_resolution",
+      "resolved_ref_id": "CAM_RESOLUTION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_SCRATCHES",
+      "legacy_dependency_label": "condition_state",
+      "resolved_ref_id": "INPUT_CONDITION_STATE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_SCRATCHES",
+      "legacy_dependency_label": "camera_macro",
+      "resolved_ref_id": "INPUT_MACRO_CAMERA_MODE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_SCRATCHES",
+      "legacy_dependency_label": "lighting_grazing",
+      "resolved_ref_id": "INPUT_LIGHTING_GRAZING",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_FINGERPRINTS",
+      "legacy_dependency_label": "surface_condition",
+      "resolved_ref_id": "INPUT_SURFACE_CONDITION",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_FINGERPRINTS",
+      "legacy_dependency_label": "lighting",
+      "resolved_ref_id": "INPUT_LIGHTING_STATE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_FINGERPRINTS",
+      "legacy_dependency_label": "hand_contact_zones",
+      "resolved_ref_id": "INPUT_HAND_CONTACT_ZONES",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_DUST",
+      "legacy_dependency_label": "environment",
+      "resolved_ref_id": "INPUT_ENVIRONMENT_STATE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_DUST",
+      "legacy_dependency_label": "camera_resolution",
+      "resolved_ref_id": "CAM_RESOLUTION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_DUST",
+      "legacy_dependency_label": "surface_condition",
+      "resolved_ref_id": "INPUT_SURFACE_CONDITION",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_CONDENSATION",
+      "legacy_dependency_label": "beverage_temperature",
+      "resolved_ref_id": "INPUT_BEVERAGE_TEMPERATURE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_CONDENSATION",
+      "legacy_dependency_label": "ambient_humidity",
+      "resolved_ref_id": "INPUT_AMBIENT_HUMIDITY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_CONDENSATION",
+      "legacy_dependency_label": "gravity",
+      "resolved_ref_id": "INPUT_GRAVITY_VECTOR",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_CONDENSATION",
+      "legacy_dependency_label": "surface_wettability",
+      "resolved_ref_id": "INPUT_SURFACE_WETTABILITY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_DROPLET_SIZE",
+      "legacy_dependency_label": "condensation",
+      "resolved_ref_id": "MICRO_CONDENSATION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_DROPLET_SIZE",
+      "legacy_dependency_label": "output_resolution",
+      "resolved_ref_id": "CAM_RESOLUTION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_DROPLET_SIZE",
+      "legacy_dependency_label": "camera_distance",
+      "resolved_ref_id": "CAM_DISTANCE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_DROPLET_CLUSTERING",
+      "legacy_dependency_label": "condensation",
+      "resolved_ref_id": "MICRO_CONDENSATION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_DROPLET_CLUSTERING",
+      "legacy_dependency_label": "gravity",
+      "resolved_ref_id": "INPUT_GRAVITY_VECTOR",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_DROPLET_CLUSTERING",
+      "legacy_dependency_label": "surface_wettability",
+      "resolved_ref_id": "INPUT_SURFACE_WETTABILITY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_DROPLET_GRAVITY",
+      "legacy_dependency_label": "object_pose",
+      "resolved_ref_id": "INPUT_OBJECT_POSE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_DROPLET_GRAVITY",
+      "legacy_dependency_label": "condensation",
+      "resolved_ref_id": "MICRO_CONDENSATION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "MICRO_DROPLET_GRAVITY",
+      "legacy_dependency_label": "surface_wettability",
+      "resolved_ref_id": "INPUT_SURFACE_WETTABILITY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_KEY_TYPE",
+      "legacy_dependency_label": "highlight_shape",
+      "resolved_ref_id": "INPUT_HIGHLIGHT_SHAPE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_KEY_TYPE",
+      "legacy_dependency_label": "camera_pose",
+      "resolved_ref_id": "INPUT_CAMERA_POSE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_KEY_TYPE",
+      "legacy_dependency_label": "object_pose",
+      "resolved_ref_id": "INPUT_OBJECT_POSE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_KEY_SIZE",
+      "legacy_dependency_label": "key_distance",
+      "resolved_ref_id": "INPUT_KEY_LIGHT_DISTANCE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_KEY_SIZE",
+      "legacy_dependency_label": "highlight_width",
+      "resolved_ref_id": "INPUT_HIGHLIGHT_WIDTH",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_KEY_SIZE",
+      "legacy_dependency_label": "camera_pose",
+      "resolved_ref_id": "INPUT_CAMERA_POSE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_KEY_POSITION",
+      "legacy_dependency_label": "camera_pose",
+      "resolved_ref_id": "INPUT_CAMERA_POSE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_KEY_POSITION",
+      "legacy_dependency_label": "highlight_location",
+      "resolved_ref_id": "INPUT_HIGHLIGHT_LOCATION",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_KEY_POSITION",
+      "legacy_dependency_label": "shadow_direction",
+      "resolved_ref_id": "INPUT_SHADOW_DIRECTION",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_FILL_RATIO",
+      "legacy_dependency_label": "key_energy",
+      "resolved_ref_id": "INPUT_KEY_LIGHT_ENERGY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_FILL_RATIO",
+      "legacy_dependency_label": "background",
+      "resolved_ref_id": "LGT_BACKGROUND",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_FILL_RATIO",
+      "legacy_dependency_label": "contrast",
+      "resolved_ref_id": "INPUT_DISPLAY_CONTRAST",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_RIM",
+      "legacy_dependency_label": "background_luminance",
+      "resolved_ref_id": "INPUT_BACKGROUND_LUMINANCE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_RIM",
+      "legacy_dependency_label": "camera_pose",
+      "resolved_ref_id": "INPUT_CAMERA_POSE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_RIM",
+      "legacy_dependency_label": "key_light",
+      "resolved_ref_id": "LGT_KEY_TYPE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_NEGATIVE_FILL",
+      "legacy_dependency_label": "key_light",
+      "resolved_ref_id": "LGT_KEY_TYPE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_NEGATIVE_FILL",
+      "legacy_dependency_label": "camera_pose",
+      "resolved_ref_id": "INPUT_CAMERA_POSE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_NEGATIVE_FILL",
+      "legacy_dependency_label": "glass_curvature",
+      "resolved_ref_id": "GEO_TAPER",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_WORLD_STRENGTH",
+      "legacy_dependency_label": "exposure",
+      "resolved_ref_id": "REN_EXPOSURE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_WORLD_STRENGTH",
+      "legacy_dependency_label": "key_energy",
+      "resolved_ref_id": "INPUT_KEY_LIGHT_ENERGY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_WORLD_STRENGTH",
+      "legacy_dependency_label": "background",
+      "resolved_ref_id": "LGT_BACKGROUND",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_BACKGROUND",
+      "legacy_dependency_label": "camera",
+      "resolved_ref_id": "INPUT_CAMERA_STATE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_BACKGROUND",
+      "legacy_dependency_label": "world_strength",
+      "resolved_ref_id": "LGT_WORLD_STRENGTH",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_BACKGROUND",
+      "legacy_dependency_label": "exposure",
+      "resolved_ref_id": "REN_EXPOSURE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_GROUND",
+      "legacy_dependency_label": "object_origin",
+      "resolved_ref_id": "GLOBAL_ORIGIN",
+      "resolved_ref_type": "global_parameter",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_GROUND",
+      "legacy_dependency_label": "light_direction",
+      "resolved_ref_id": "INPUT_LIGHT_DIRECTION",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "LGT_GROUND",
+      "legacy_dependency_label": "camera",
+      "resolved_ref_id": "INPUT_CAMERA_STATE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_TYPE",
+      "legacy_dependency_label": "focal_length",
+      "resolved_ref_id": "CAM_FOCAL_LENGTH",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_TYPE",
+      "legacy_dependency_label": "sensor_size",
+      "resolved_ref_id": "CAM_SENSOR_WIDTH",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_TYPE",
+      "legacy_dependency_label": "camera_distance",
+      "resolved_ref_id": "CAM_DISTANCE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_FOCAL_LENGTH",
+      "legacy_dependency_label": "sensor_width",
+      "resolved_ref_id": "CAM_SENSOR_WIDTH",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_FOCAL_LENGTH",
+      "legacy_dependency_label": "camera_distance",
+      "resolved_ref_id": "CAM_DISTANCE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_FOCAL_LENGTH",
+      "legacy_dependency_label": "composition",
+      "resolved_ref_id": "INPUT_COMPOSITION_TARGET",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_SENSOR_WIDTH",
+      "legacy_dependency_label": "focal_length",
+      "resolved_ref_id": "CAM_FOCAL_LENGTH",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_SENSOR_WIDTH",
+      "legacy_dependency_label": "resolution_aspect_ratio",
+      "resolved_ref_id": "INPUT_OUTPUT_ASPECT_RATIO",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_ELEVATION",
+      "legacy_dependency_label": "rim_ellipse",
+      "resolved_ref_id": "INPUT_RIM_ELLIPSE_OBSERVATION",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_ELEVATION",
+      "legacy_dependency_label": "camera_distance",
+      "resolved_ref_id": "CAM_DISTANCE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_ELEVATION",
+      "legacy_dependency_label": "object_height",
+      "resolved_ref_id": "GEO_HEIGHT",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_DISTANCE",
+      "legacy_dependency_label": "focal_length",
+      "resolved_ref_id": "CAM_FOCAL_LENGTH",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_DISTANCE",
+      "legacy_dependency_label": "sensor_width",
+      "resolved_ref_id": "CAM_SENSOR_WIDTH",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_DISTANCE",
+      "legacy_dependency_label": "object_height",
+      "resolved_ref_id": "GEO_HEIGHT",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_DISTANCE",
+      "legacy_dependency_label": "frame_margin",
+      "resolved_ref_id": "INPUT_FRAME_MARGIN",      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_FOCUS",
+      "legacy_dependency_label": "camera_distance",
+      "resolved_ref_id": "CAM_DISTANCE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_FOCUS",
+      "legacy_dependency_label": "dof_enabled",
+      "resolved_ref_id": "INPUT_DOF_ENABLED",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_FOCUS",
+      "legacy_dependency_label": "f_stop",
+      "resolved_ref_id": "CAM_FSTOP",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_DOF",
+      "legacy_dependency_label": "focus_distance",
+      "resolved_ref_id": "INPUT_FOCUS_DISTANCE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_DOF",
+      "legacy_dependency_label": "f_stop",
+      "resolved_ref_id": "CAM_FSTOP",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_DOF",
+      "legacy_dependency_label": "focal_length",
+      "resolved_ref_id": "CAM_FOCAL_LENGTH",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_DOF",
+      "legacy_dependency_label": "sensor_width",
+      "resolved_ref_id": "CAM_SENSOR_WIDTH",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_FSTOP",
+      "legacy_dependency_label": "dof_enabled",
+      "resolved_ref_id": "INPUT_DOF_ENABLED",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_FSTOP",
+      "legacy_dependency_label": "focus_distance",
+      "resolved_ref_id": "INPUT_FOCUS_DISTANCE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_FSTOP",
+      "legacy_dependency_label": "focal_length",
+      "resolved_ref_id": "CAM_FOCAL_LENGTH",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_RESOLUTION",
+      "legacy_dependency_label": "microdetail_scale",
+      "resolved_ref_id": "MICRO_BUMP_SCALE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_RESOLUTION",
+      "legacy_dependency_label": "samples",
+      "resolved_ref_id": "REN_SAMPLES",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CAM_RESOLUTION",
+      "legacy_dependency_label": "camera_fov",
+      "resolved_ref_id": "INPUT_CAMERA_FOV",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_ENGINE",
+      "legacy_dependency_label": "material_transmission",
+      "resolved_ref_id": "OPT_TRANSMISSION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_ENGINE",
+      "legacy_dependency_label": "gpu",
+      "resolved_ref_id": "REN_DEVICE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_ENGINE",
+      "legacy_dependency_label": "target_quality",
+      "resolved_ref_id": "INPUT_TARGET_QUALITY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_DEVICE",
+      "legacy_dependency_label": "gpu_model",
+      "resolved_ref_id": "INPUT_GPU_MODEL",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_DEVICE",
+      "legacy_dependency_label": "vram",
+      "resolved_ref_id": "INPUT_GPU_MEMORY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_DEVICE",
+      "legacy_dependency_label": "driver",
+      "resolved_ref_id": "INPUT_GPU_DRIVER",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_DEVICE",
+      "legacy_dependency_label": "scene_complexity",
+      "resolved_ref_id": "INPUT_SCENE_COMPLEXITY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_SAMPLES",
+      "legacy_dependency_label": "noise_threshold",
+      "resolved_ref_id": "REN_NOISE_THRESHOLD",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_SAMPLES",
+      "legacy_dependency_label": "caustics",
+      "resolved_ref_id": "REN_CAUSTICS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_SAMPLES",
+      "legacy_dependency_label": "transmission",
+      "resolved_ref_id": "OPT_TRANSMISSION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_SAMPLES",
+      "legacy_dependency_label": "gpu_memory",
+      "resolved_ref_id": "INPUT_GPU_MEMORY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_ADAPTIVE",
+      "legacy_dependency_label": "samples",
+      "resolved_ref_id": "REN_SAMPLES",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_ADAPTIVE",
+      "legacy_dependency_label": "noise_threshold",
+      "resolved_ref_id": "REN_NOISE_THRESHOLD",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_NOISE_THRESHOLD",
+      "legacy_dependency_label": "samples",
+      "resolved_ref_id": "REN_SAMPLES",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_NOISE_THRESHOLD",
+      "legacy_dependency_label": "denoising",
+      "resolved_ref_id": "REN_DENOISING",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_NOISE_THRESHOLD",
+      "legacy_dependency_label": "glass_reflections",
+      "resolved_ref_id": "INPUT_GLASS_REFLECTION_STATE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_DENOISING",
+      "legacy_dependency_label": "samples",
+      "resolved_ref_id": "REN_SAMPLES",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_DENOISING",
+      "legacy_dependency_label": "normal_pass",
+      "resolved_ref_id": "INPUT_DENOISING_NORMAL_PASS",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_DENOISING",
+      "legacy_dependency_label": "albedo_pass",
+      "resolved_ref_id": "INPUT_DENOISING_ALBEDO_PASS",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_DENOISING",
+      "legacy_dependency_label": "microdetails",
+      "resolved_ref_id": "INPUT_MICRODETAILS",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_TOTAL_BOUNCES",
+      "legacy_dependency_label": "transmission_bounces",
+      "resolved_ref_id": "REN_TRANSMISSION_BOUNCES",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_TOTAL_BOUNCES",
+      "legacy_dependency_label": "glossy_bounces",
+      "resolved_ref_id": "REN_GLOSSY_BOUNCES",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_TOTAL_BOUNCES",
+      "legacy_dependency_label": "scene_depth",
+      "resolved_ref_id": "INPUT_SCENE_DEPTH",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_TRANSMISSION_BOUNCES",
+      "legacy_dependency_label": "wall_thickness",
+      "resolved_ref_id": "GEO_WALL_THICKNESS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_TRANSMISSION_BOUNCES",
+      "legacy_dependency_label": "liquid",
+      "resolved_ref_id": "INPUT_LIQUID_PRESENT",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_TRANSMISSION_BOUNCES",
+      "legacy_dependency_label": "ior",
+      "resolved_ref_id": "OPT_IOR",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_TRANSMISSION_BOUNCES",
+      "legacy_dependency_label": "total_bounces",
+      "resolved_ref_id": "REN_TOTAL_BOUNCES",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_GLOSSY_BOUNCES",
+      "legacy_dependency_label": "key_light",
+      "resolved_ref_id": "LGT_KEY_TYPE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_GLOSSY_BOUNCES",
+      "legacy_dependency_label": "negative_fill",
+      "resolved_ref_id": "LGT_NEGATIVE_FILL",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_GLOSSY_BOUNCES",
+      "legacy_dependency_label": "roughness",
+      "resolved_ref_id": "OPT_ROUGHNESS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_CAUSTICS",
+      "legacy_dependency_label": "glass_geometry",
+      "resolved_ref_id": "GEO_PROFILE_POINTS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_CAUSTICS",
+      "legacy_dependency_label": "light_size",
+      "resolved_ref_id": "LGT_KEY_SIZE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_CAUSTICS",
+      "legacy_dependency_label": "samples",
+      "resolved_ref_id": "REN_SAMPLES",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_CAUSTICS",
+      "legacy_dependency_label": "transmission",
+      "resolved_ref_id": "OPT_TRANSMISSION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_COLOR_TRANSFORM",
+      "legacy_dependency_label": "exposure",
+      "resolved_ref_id": "REN_EXPOSURE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_COLOR_TRANSFORM",
+      "legacy_dependency_label": "display_device",
+      "resolved_ref_id": "INPUT_DISPLAY_DEVICE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_COLOR_TRANSFORM",
+      "legacy_dependency_label": "base_color",
+      "resolved_ref_id": "OPT_BASE_COLOR",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_EXPOSURE",
+      "legacy_dependency_label": "light_energy",
+      "resolved_ref_id": "INPUT_LIGHT_ENERGY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_EXPOSURE",
+      "legacy_dependency_label": "white_balance",
+      "resolved_ref_id": "REN_WHITE_BALANCE",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_EXPOSURE",
+      "legacy_dependency_label": "view_transform",
+      "resolved_ref_id": "REN_COLOR_TRANSFORM",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_WHITE_BALANCE",
+      "legacy_dependency_label": "lighting_color",
+      "resolved_ref_id": "INPUT_LIGHTING_COLOR",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_WHITE_BALANCE",
+      "legacy_dependency_label": "base_color",
+      "resolved_ref_id": "OPT_BASE_COLOR",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_WHITE_BALANCE",
+      "legacy_dependency_label": "display_profile",
+      "resolved_ref_id": "INPUT_DISPLAY_PROFILE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_OUTPUT_FORMAT",
+      "legacy_dependency_label": "color_management",
+      "resolved_ref_id": "INPUT_COLOR_MANAGEMENT_PIPELINE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "REN_OUTPUT_FORMAT",
+      "legacy_dependency_label": "resolution",
+      "resolved_ref_id": "CAM_RESOLUTION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CTX_LIQUID_LEVEL",
+      "legacy_dependency_label": "inner_profile",
+      "resolved_ref_id": "GEO_PROFILE_POINTS",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CTX_LIQUID_LEVEL",
+      "legacy_dependency_label": "fill_level",
+      "resolved_ref_id": "INPUT_FILL_LEVEL_TARGET",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CTX_LIQUID_LEVEL",
+      "legacy_dependency_label": "camera_elevation",
+      "resolved_ref_id": "CAM_ELEVATION",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CTX_LIQUID_IOR",
+      "legacy_dependency_label": "beverage_type",
+      "resolved_ref_id": "INPUT_BEVERAGE_TYPE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CTX_LIQUID_IOR",
+      "legacy_dependency_label": "glass_ior",
+      "resolved_ref_id": "OPT_IOR",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CTX_LIQUID_IOR",
+      "legacy_dependency_label": "liquid_surface",
+      "resolved_ref_id": "INPUT_LIQUID_SURFACE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CTX_MENISCUS",
+      "legacy_dependency_label": "liquid_type",
+      "resolved_ref_id": "INPUT_LIQUID_TYPE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CTX_MENISCUS",
+      "legacy_dependency_label": "contact_angle",
+      "resolved_ref_id": "INPUT_CONTACT_ANGLE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CTX_MENISCUS",
+      "legacy_dependency_label": "glass_surface",
+      "resolved_ref_id": "INPUT_GLASS_SURFACE_CONDITION",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CTX_ICE",
+      "legacy_dependency_label": "liquid_level",
+      "resolved_ref_id": "CTX_LIQUID_LEVEL",
+      "resolved_ref_type": "parameter",
+      "relation_type": "contextual_coupling",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CTX_ICE",
+      "legacy_dependency_label": "glass_capacity",
+      "resolved_ref_id": "INPUT_GLASS_CAPACITY",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    },
+    {
+      "source_parameter_id": "CTX_ICE",
+      "legacy_dependency_label": "ice_style",
+      "resolved_ref_id": "INPUT_ICE_STYLE",
+      "resolved_ref_type": "context_input",
+      "relation_type": "requires_context",
+      "included_in_dependencies_array": false
+    }
+  ]
+}

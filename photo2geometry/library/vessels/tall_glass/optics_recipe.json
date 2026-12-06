@@ -1,0 +1,44 @@
+{
+  "document_type": "photo2geometry_optics_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "material_id": "clear_glass_generic",
+  "assumptions": {
+    "outside_medium_ior": 1.0,
+    "outside_medium_status": "simplified air approximation",
+    "glass_ior": 1.515,
+    "glass_ior_status": "material preset from one normal soda-lime grade; not exact for unknown glass"
+  },
+  "models": [
+    {
+      "id": "fresnel_normal_incidence",
+      "equation": "F0=((n1-n2)/(n1+n2))^2",
+      "inputs": {
+        "n1": 1.0,
+        "n2": 1.515
+      },
+      "output": 0.04193131469631514,
+      "unit": "fraction",
+      "status": "derived"
+    },
+    {
+      "id": "snell_refraction",
+      "equation": "n1*sin(theta1)=n2*sin(theta2)",
+      "angle_unit": "rad in trigonometric implementation; recipe display may use deg",
+      "status": "physics_rule"
+    },
+    {
+      "id": "beer_lambert",
+      "equation": "T(lambda,d)=exp(-alpha(lambda)*d)",
+      "alpha_unit": "m^-1",
+      "path_length_unit": "m",
+      "status": "disabled_until_absorption_data"
+    }
+  ],
+  "effects": {
+    "dispersion": "off unless glass-specific wavelength/Abbe data exist",
+    "thin_film": "not_applicable unless a coating is identified",
+    "caustics": "optional render cost feature; compare against clean preview",
+    "volume_absorption": "off unless tint is visible and material-specific data exist"
+  }
+}

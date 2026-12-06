@@ -1,178 +1,215 @@
 {
+  "document_type": "photo2geometry_validation_report",
+  "schema_version": "2.0.0",
   "project": "Photo2Geometry",
+  "validated_at": "2026-12-05",
   "schema_validated": true,
-  "parameter_records": 75,
-  "active_parameters_including_global_refs": 89,
-  "parameter_limit": 1000,
-  "duplicate_parameter_ids": 0,
-  "dependency_cycles": 0,
-  "all_local_dependencies_resolve": true,
-  "evidence_records": 12,
   "python_syntax_validated": true,
-  "python_unit_tests": {
-    "returncode": 0,
-    "stdout": "",
-    "stderr": "test_base_contact_diameter_matches_profile (test_recipes.LowTumblerRecipeTests.test_base_contact_diameter_matches_profile) ... ok\ntest_dependencies_resolve (test_recipes.LowTumblerRecipeTests.test_dependencies_resolve) ... ok\ntest_evidence_references_resolve (test_recipes.LowTumblerRecipeTests.test_evidence_references_resolve) ... ok\ntest_geometry_profile_bounds (test_recipes.LowTumblerRecipeTests.test_geometry_profile_bounds) ... ok\ntest_nominal_capacity_conversion (test_recipes.LowTumblerRecipeTests.test_nominal_capacity_conversion) ... ok\ntest_numeric_ranges (test_recipes.LowTumblerRecipeTests.test_numeric_ranges) ... ok\ntest_parameter_ids_unique_and_under_limit (test_recipes.LowTumblerRecipeTests.test_parameter_ids_unique_and_under_limit) ... ok\ntest_profile_ring_parameter_matches_geometry (test_recipes.LowTumblerRecipeTests.test_profile_ring_parameter_matches_geometry) ... ok\ntest_seed_has_integer_type (test_recipes.LowTumblerRecipeTests.test_seed_has_integer_type) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.007s\n\nOK\n"
+  "archetypes": {
+    "tall_glass": {
+      "legacy_parameter_records": 72,
+      "unique_parameter_ids": 72,
+      "duplicate_parameter_ids": 0,
+      "active_local_parameters": 61,
+      "global_parameter_refs": 16,
+      "active_parameters_including_global_refs": 77,
+      "legacy_dependency_edges": 212,
+      "unique_legacy_dependency_labels": 130,
+      "resolved_relationships": 212,
+      "unresolved_relationships": 0,
+      "context_inputs_declared": 71,
+      "directed_computational_edges": 9,
+      "computational_graph_acyclic": true,
+      "evidence_records": 14,
+      "commercial_use_verified_references": 0,
+      "python_tests": {
+        "passed": 12,
+        "failed": 0
+      },
+      "builder_syntax": "passed",
+      "blender_executed": false,
+      "blend_saved": false,
+      "render_created": false,
+      "render_inspected": false,
+      "visual_qa_passed": false,
+      "status": "builder_written"
+    },
+    "low_tumbler": {
+      "local_parameter_records": 75,
+      "global_parameter_refs": 14,
+      "active_parameters_including_global_refs": 89,
+      "duplicate_parameter_ids": 0,
+      "unresolved_local_dependencies": 0,
+      "evidence_records": 12,
+      "python_tests": {
+        "passed": 9,
+        "failed": 0
+      },
+      "builder_syntax": "passed",
+      "blender_executed": false,
+      "blend_saved": false,
+      "render_created": false,
+      "render_inspected": false,
+      "visual_qa_passed": false,
+      "status": "builder_written"
+    }
   },
-  "blender_executed": false,
-  "blend_saved": false,
-  "render_created": false,
-  "render_inspected": false,
-  "visual_qa_passed": false,
-  "blender_blocker": "Blender executable is not installed in the current environment.",
-  "tall_glass_audit": {
-    "legacy_records": 72,
-    "unique_ids": 72,
-    "duplicate_ids": 0,
-    "missing_v2_fields": [
-      "component_id",
-      "confidence",
-      "data_type",
-      "display_name_es",
-      "evidence_ids",
-      "family",
-      "parameter_id",
-      "source_class",
-      "status",
-      "value"
-    ],
-    "unresolved_dependency_count": 212
+  "runtime": {
+    "blender_executable_available": false,
+    "blender_blocker": "Blender is not installed in the current execution environment.",
+    "note": "Do not claim .blend, render, inspection or visual QA until run in a Blender installation."
   },
+  "test_commands": [
+    "python -m unittest discover -s library/vessels/low_tumbler/tests -v",
+    "python -m unittest discover -s library/vessels/tall_glass/tests -v",
+    "python -m py_compile library/vessels/low_tumbler/builder.py",
+    "python -m py_compile library/vessels/tall_glass/builder.py"
+  ],
   "files": [
     {
       "path": "README.md",
-      "size_bytes": 2138,
-      "sha256": "76b9e5cc0089b43789a9ab3112d2267b3dff5922990d8c3d4fa50ecc67d79b4b"
-    },
-    {
-      "path": "catalog/catalog_master.json",
-      "size_bytes": 7420,
-      "sha256": "d4af15d622e14c5846423976c845eaade2ff58168587564f2449cc89e440f855"
+      "size_bytes": 2736,
+      "sha256": "ebc403288a3b955baba6c2d1337faf5e7772a295d45ed49960d281fb05c47954"
     },
     {
       "path": "catalog/parameter_registry_global.json",
-      "size_bytes": 3421,
-      "sha256": "0090baf0c1728b8d032f45f6adac97d10aa0c132af4b2469aa3a7407ceab67a0"
-    },
-    {
-      "path": "catalog/progress_dashboard.json",
-      "size_bytes": 1214,
-      "sha256": "a21876599766b9229323b27a4f3ed74608467984b05b76ddad50ed4b0c37a663"
-    },
-    {
-      "path": "library/vessels/low_tumbler/README.md",
-      "size_bytes": 1840,
-      "sha256": "dad9edd652a11202c9c3afcd588be29517763ff222a6f143f0afc0a5de480606"
-    },
-    {
-      "path": "library/vessels/low_tumbler/architecture_recipe.json",
-      "size_bytes": 3749,
-      "sha256": "a3c011c1a1911939e214ebb31fb63343d78585cc3b3bb938df46c0ec18e37481"
-    },
-    {
-      "path": "library/vessels/low_tumbler/builder.py",
-      "size_bytes": 10695,
-      "sha256": "542ee384f6fbf7c2444096bf54652c56bbbcee2672c6ac47c730c506364fa4a4"
-    },
-    {
-      "path": "library/vessels/low_tumbler/camera_recipe.json",
-      "size_bytes": 1569,
-      "sha256": "0d45e15d309b881d36660cf652548f7856b949e159d857ee1c00ab2f0542b01d"
-    },
-    {
-      "path": "library/vessels/low_tumbler/evidence_register.json",
-      "size_bytes": 12263,
-      "sha256": "a2fa7d51da3f2be9fbed738e030f94835005a92ebc7308659e048f2407fc5c7b"
-    },
-    {
-      "path": "library/vessels/low_tumbler/geometry_recipe.json",
-      "size_bytes": 3628,
-      "sha256": "31363614363457c95bb7eec541ee7b4b26f8f06ba0ffbd7dda00f7bc196507c4"
-    },
-    {
-      "path": "library/vessels/low_tumbler/lighting_recipe.json",
-      "size_bytes": 2147,
-      "sha256": "217bd2474c5193a051e69072cb2063c0dad2c99c5766ca7d1be36eb22b619f5a"
-    },
-    {
-      "path": "library/vessels/low_tumbler/microgeometry_recipe.json",
-      "size_bytes": 2788,
-      "sha256": "0c11a3f146f35314ac4c4b80c57e633c4eba14ab0db51135fb470643307857dd"
-    },
-    {
-      "path": "library/vessels/low_tumbler/optics_recipe.json",
-      "size_bytes": 1143,
-      "sha256": "e2ca07aa4d98f4075db3db8a830f4ac741620bbdc4d6528d1bc6ef39d93aac54"
-    },
-    {
-      "path": "library/vessels/low_tumbler/parameter_registry.json",
-      "size_bytes": 99001,
-      "sha256": "d269f953d3d92de9cea5a830861e4ed9e61d2cc5b119088c9b623ce444833806"
-    },
-    {
-      "path": "library/vessels/low_tumbler/pbr_shader_recipe.json",
-      "size_bytes": 1835,
-      "sha256": "a0fa63a797ab5430beaf0c3776c06de7359bbad4e00ced34a673c4894a702331"
-    },
-    {
-      "path": "library/vessels/low_tumbler/physical_materials_recipe.json",
-      "size_bytes": 2208,
-      "sha256": "347567252c35aa08a026419ea9a1f5b56b0d1630a4caa97c30b019e8bc24282a"
-    },
-    {
-      "path": "library/vessels/low_tumbler/qa_recipe.json",
-      "size_bytes": 2938,
-      "sha256": "e320f1a43fa1d40eea9a9b0304fd596b3bb81776f892708c3f5c1179cc118737"
-    },
-    {
-      "path": "library/vessels/low_tumbler/render_recipe.json",
-      "size_bytes": 2051,
-      "sha256": "80772a4add28c191bcd79b75978f7986026e55023038e75a7cec35964a83d615"
-    },
-    {
-      "path": "library/vessels/low_tumbler/state_and_contents_recipe.json",
-      "size_bytes": 738,
-      "sha256": "fe3e210aac0840197b8f83b64518c5e6fa4e3c9b2fd30f09d922298dc9317e9f"
-    },
-    {
-      "path": "library/vessels/low_tumbler/tests/test_recipes.py",
-      "size_bytes": 2873,
-      "sha256": "145beced52c4e58f35d5ec1be6431f54901480318315cba11a3759477c58d03a"
+      "size_bytes": 4210,
+      "sha256": "fb88123ae2b0297a42c36a0d00afdade6e2af2a3db343b12db6e937cecb7dea7"
     },
     {
       "path": "library/vessels/tall_glass/README.md",
-      "size_bytes": 814,
-      "sha256": "c69117d51389499e40fe5ee4ec74772222b9cf6f0c42fc6357fce4af45e71b61"
+      "size_bytes": 2192,
+      "sha256": "ad6e823a430a73b4adadc7a971fa6514f55230e5f4614cbe6f3967af9f78dacc"
+    },
+    {
+      "path": "library/vessels/tall_glass/architecture_recipe.json",
+      "size_bytes": 5334,
+      "sha256": "b0f940448bd219f896d1fc5d89a8b204a3bfbe6b6e58cde22a5ebc59aa3473f5"
+    },
+    {
+      "path": "library/vessels/tall_glass/builder.py",
+      "size_bytes": 11027,
+      "sha256": "fb75fd7832e67d568b717176d2f3f5a868d4e7155ec12fb480c013a08a1e1a94"
+    },
+    {
+      "path": "library/vessels/tall_glass/camera_recipe.json",
+      "size_bytes": 973,
+      "sha256": "c1cf857a2decefeecbbd027526a56627bfb1de1f121bdfcda4756de216d216f2"
+    },
+    {
+      "path": "library/vessels/tall_glass/dependency_normalization.json",
+      "size_bytes": 97438,
+      "sha256": "e82c080c63020d0332d71f5911125855d9ca78057af34ad7310b8b3da284d7a4"
+    },
+    {
+      "path": "library/vessels/tall_glass/evidence_register.json",
+      "size_bytes": 16032,
+      "sha256": "f8f450e9a5894336a4a862f77a90898d92e027da8c15c97e81387d83d5cffb3a"
+    },
+    {
+      "path": "library/vessels/tall_glass/formula_registry.json",
+      "size_bytes": 3122,
+      "sha256": "3b3c2883cddf88ad71deaf2a53ea2311be0dcaabd0df5f308ebfcf275f253724"
+    },
+    {
+      "path": "library/vessels/tall_glass/geometry_recipe.json",
+      "size_bytes": 8133,
+      "sha256": "6b4fb69af96c342857c7c4ddaa2e90de5fc857f92559f1b737ec29266d4611ec"
+    },
+    {
+      "path": "library/vessels/tall_glass/lighting_recipe.json",
+      "size_bytes": 1829,
+      "sha256": "6e58edb4b222a6e75311b7594fba065a20b4284362741a09b923e0d84be3c250"
+    },
+    {
+      "path": "library/vessels/tall_glass/microgeometry_recipe.json",
+      "size_bytes": 2017,
+      "sha256": "cfe5036a12be113e2bfd0e177084b09e3ef6e25e78ad00a281ddf1e953e535ec"
+    },
+    {
+      "path": "library/vessels/tall_glass/optics_recipe.json",
+      "size_bytes": 1412,
+      "sha256": "2dbcf4c6229c688ee5e8a42508024138385658b4789a07ce806a7db954975c73"
     },
     {
       "path": "library/vessels/tall_glass/parameter_audit.json",
-      "size_bytes": 24454,
-      "sha256": "cf68e867abc70c2f6e24260f74c06eea23b4c997b4efd733ed3378c035a4c8b9"
+      "size_bytes": 2019,
+      "sha256": "7b66323c3c6314b7f41274ae98e8fc42ea3cadc7433b5558a7da1105e0e1e883"
     },
     {
-      "path": "research/source_register.json",
-      "size_bytes": 12017,
-      "sha256": "57f7e77256c2289407db7dff69d2b4fbe29a0c77224dd2da9e7d9657281e8008"
+      "path": "library/vessels/tall_glass/parameter_registry.json",
+      "size_bytes": 267952,
+      "sha256": "8fe2dbb9a7976cd2615f457e32e640764fcc24b26152164fb773ad73ba3117cc"
+    },
+    {
+      "path": "library/vessels/tall_glass/pbr_shader_recipe.json",
+      "size_bytes": 1262,
+      "sha256": "40b9f193669661b0bb5730dc8058906911d571dd5b7610ce145727280e7e4343"
+    },
+    {
+      "path": "library/vessels/tall_glass/physical_materials_recipe.json",
+      "size_bytes": 1997,
+      "sha256": "5814ad2e155f010d9fa67da23abb45601bab5e14f26f3b629a986cb104da90d3"
+    },
+    {
+      "path": "library/vessels/tall_glass/qa_recipe.json",
+      "size_bytes": 1877,
+      "sha256": "fcc67338d38d880c6377e3ae2f7e640f06bcbd791ea4b31370b54dbda1ed631a"
+    },
+    {
+      "path": "library/vessels/tall_glass/render_recipe.json",
+      "size_bytes": 1367,
+      "sha256": "26c1bdc2a50c3f6a6e2bda218aad1b66f3307c54a1fd10e8dbe4ffd4e6f5604b"
+    },
+    {
+      "path": "library/vessels/tall_glass/state_and_contents_recipe.json",
+      "size_bytes": 857,
+      "sha256": "e93a5feaf58ed9a1fe2b6da26a0bd2688f42bfa1b2b2b55a75841f3f01404cef"
+    },
+    {
+      "path": "library/vessels/tall_glass/tests/test_migration.py",
+      "size_bytes": 5381,
+      "sha256": "2e55b2083177bff4723b5f514a14effa446c6d95720f162dfe58672422060b1d"
+    },
+    {
+      "path": "research/legacy/source_manifest.json",
+      "size_bytes": 576,
+      "sha256": "bb9604a6ffe9c9eb365f980080de6e8439c41da505066d93b677f00595eb5e66"
+    },
+    {
+      "path": "research/legacy/tall_glass_geometry_recipe.v1.json",
+      "size_bytes": 20022,
+      "sha256": "c7c167a078080abaf15518e11fd51ddfc4488694df1f43271b4c6d439a7550ce"
+    },
+    {
+      "path": "research/legacy/tall_glass_parameter_dictionary.v2.json",
+      "size_bytes": 80602,
+      "sha256": "518bd6ee862ccb68b66eff6b9684e798d53d27b626eb87056e7d66d47cc1208c"
+    },
+    {
+      "path": "research/legacy/tall_glass_realism_recipe.v1.json",
+      "size_bytes": 9766,
+      "sha256": "09cfcd79561f2d80b06d473d67e743f4c2a7d27738d5163cec8e18392f1e8936"
     },
     {
       "path": "schemas/archetype.schema.json",
-      "size_bytes": 1387,
-      "sha256": "9c36673148e953b5b8918172233c4d82e382133a9638ca7428a29929a28f823f"
+      "size_bytes": 1487,
+      "sha256": "2e9177db733a8289c5af5c360ac82e1dfcf4cf82be14badbc6f6324b627b036c"
     },
     {
       "path": "schemas/evidence.schema.json",
-      "size_bytes": 1508,
-      "sha256": "ad96a5e019ddad1b29ce151a2fccb267a5074cddcf7da1603c4bdaff74b9b3f5"
+      "size_bytes": 1675,
+      "sha256": "0ce9a13fdf7a078ac48daf7b9c50d3eb2a17606b799f8f0dca196e4891e31b6a"
     },
     {
       "path": "schemas/parameter.schema.json",
-      "size_bytes": 3796,
-      "sha256": "aefddeae52a6c8538f48861fc6f0eb53826761ef92c70f54cbdc4d0c7f04649d"
+      "size_bytes": 5598,
+      "sha256": "3f87838e06518784ce5bf4aa4f6206bf54a1334e55ef50d939b9ba6b3ae759bb"
     },
     {
-      "path": "validation_report.json",
-      "size_bytes": 6484,
-      "sha256": "a52e6573a7437ff0160b2474870d5635c7648446e3171fea905df3472bf8a671"
+      "path": "tools/migrate_tall_glass_v1_to_v2.py",
+      "size_bytes": 76340,
+      "sha256": "3b90739d4585f5474111a7e3752ee08a0a3b90c121995e9cf315edefb9496392"
     }
   ]
 }

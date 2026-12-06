@@ -1,0 +1,122 @@
+{
+  "document_type": "photo2geometry_formula_registry",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "formulas": [
+    {
+      "formula_id": "FRESNEL_F0",
+      "formula": "F0=((n1-n2)/(n1+n2))^2",
+      "inputs": [
+        {
+          "ref": "GLOBAL_AIR_IOR_APPROX",
+          "unit": "1"
+        },
+        {
+          "ref": "OPT_IOR",
+          "unit": "1"
+        }
+      ],
+      "output": "OPT_FRESNEL_F0",
+      "unit": "fraction",
+      "status": "derived",
+      "notes": "n1=1.0 is a simplified air approximation; IOR is a soda-lime grade prior."
+    },
+    {
+      "formula_id": "SNELL_LAW",
+      "formula": "n1*sin(theta1)=n2*sin(theta2)",
+      "inputs": [
+        {
+          "ref": "INPUT_INCIDENT_IOR",
+          "unit": "1"
+        },
+        {
+          "ref": "INPUT_TRANSMITTED_IOR",
+          "unit": "1"
+        },
+        {
+          "ref": "INPUT_INCIDENT_ANGLE",
+          "unit": "deg"
+        }
+      ],
+      "output": "INPUT_REFRACTED_ANGLE",
+      "unit": "deg",
+      "status": "physics_rule",
+      "notes": "Convert angle inputs to radians inside numerical trigonometric functions."
+    },
+    {
+      "formula_id": "BEER_LAMBERT",
+      "formula": "T(lambda,d)=exp(-alpha(lambda)*d)",
+      "inputs": [
+        {
+          "ref": "INPUT_ABSORPTION_COEFFICIENT",
+          "unit": "m^-1"
+        },
+        {
+          "ref": "OPT_ABSORPTION_PATH",
+          "unit": "m"
+        }
+      ],
+      "output": "INPUT_SPECTRAL_TRANSMITTANCE",
+      "unit": "fraction",
+      "status": "disabled_until_calibrated",
+      "notes": "Do not fabricate an absorption coefficient for the generic glass."
+    },
+    {
+      "formula_id": "CAMERA_FOV_HORIZONTAL",
+      "formula": "FOV_h=2*atan(sensor_width/(2*focal_length))",
+      "inputs": [
+        {
+          "ref": "CAM_SENSOR_WIDTH",
+          "unit": "mm"
+        },
+        {
+          "ref": "CAM_FOCAL_LENGTH",
+          "unit": "mm"
+        }
+      ],
+      "output": "INPUT_CAMERA_FOV",
+      "unit": "deg",
+      "status": "derived_rule"
+    },
+    {
+      "formula_id": "BODY_TAPER_ANGLE",
+      "formula": "atan((r_top-r_base_wall)/H)*180/pi",
+      "inputs": [
+        {
+          "ref": "GEO_DIAMETER_RIM",
+          "unit": "mm"
+        },
+        {
+          "ref": "GEO_DIAMETER_BASE",
+          "unit": "mm"
+        },
+        {
+          "ref": "GEO_HEIGHT",
+          "unit": "mm"
+        }
+      ],
+      "output": "GEO_TAPER",
+      "unit": "deg",
+      "status": "derived_from_art_direction_inputs",
+      "notes": "v2 corrects the mismatch between the legacy 1 degree starter and the authored profile."
+    },
+    {
+      "formula_id": "AXISYMMETRIC_CAPACITY",
+      "formula": "V=pi*integral(r(z)^2 dz)",
+      "inputs": [
+        {
+          "ref": "geometry_recipe.profile.points",
+          "unit": "mm"
+        },
+        {
+          "ref": "CTX_LIQUID_LEVEL",
+          "unit": "mm"
+        }
+      ],
+      "output": "capacity_ml",
+      "unit": "mL",
+      "status": "requires_profile_integration_test",
+      "notes": "Integrate the inner radius only; do not use outer silhouette."
+    }
+  ]
+}

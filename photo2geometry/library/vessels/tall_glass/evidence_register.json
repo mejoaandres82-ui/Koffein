@@ -1,0 +1,369 @@
+{
+  "document_type": "photo2geometry_evidence_register",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "evidence_policy": "References are not redistributed. All commercial image-use rights remain unverified unless the rights holder provides explicit terms.",
+  "evidence": [
+    {
+      "evidence_id": "EV-TG-001",
+      "title": "Glass Specification — normal soda-lime glass",
+      "url": "https://www.matsunami-sp.com/smartphone/glass-specification.html",
+      "source_type": "manufacturer_technical_specification",
+      "creator_or_holder": "Matsunami Glass Industry Co., Ltd.",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "technical_data",
+      "evidence_type": "material_reference",
+      "supports": [
+        "normal soda-lime glass nD=1.515",
+        "normal soda-lime density 2.50 g/cm3",
+        "variation between listed glass grades"
+      ],
+      "does_not_support": [
+        "composition of the hypothetical tall glass",
+        "wall thickness, geometry or product dimensions"
+      ],
+      "quality": "high for its listed glass grades; not specimen-specific",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "unknown; metadata and citation only",
+      "confidence_scope": "material-class prior only",
+      "limitations": [
+        "manufacturer's specification covers particular glass codes, not all beverage glassware"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-002",
+      "title": "Soda-lime refractive index optical constants",
+      "url": "https://www.acuitik.com/en/materials/soda-lime.html",
+      "source_type": "optical_constants_database",
+      "creator_or_holder": "Acuitik database; underlying dataset attribution not fully specified on inspected page",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "spectral_data",
+      "evidence_type": "material_reference",
+      "supports": [
+        "n=1.5249 at 589.3 nm for the database's soda-lime entry",
+        "wavelength-dependent refractive index values"
+      ],
+      "does_not_support": [
+        "the exact composition of the hypothetical object",
+        "a universal refractive index for every soda-lime glass"
+      ],
+      "quality": "medium; useful cross-check; provenance of underlying sample not fully disclosed",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "unknown; metadata and citation only",
+      "confidence_scope": "cross-check only",
+      "limitations": [
+        "value differs from the manufacturer's nD=1.515 glass grade; preserve as material variation rather than averaging"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-003",
+      "title": "Principled BSDF — Blender 4.5 LTS Manual",
+      "url": "https://docs.blender.org/manual/en/4.5/render/shader_nodes/shader/principled.html",
+      "source_type": "official_software_documentation",
+      "creator_or_holder": "Blender Foundation",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "technical_documentation",
+      "evidence_type": "shader_reference",
+      "supports": [
+        "Principled shader IOR, metallic, roughness, transmission, thin-film and related shader controls"
+      ],
+      "does_not_support": [
+        "physical material values for the hypothetical vessel"
+      ],
+      "quality": "high for documented Blender behavior",
+      "commercial_use": "not_applicable_to_code_parameters",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "usage_rights": "documentation metadata and links only",
+      "confidence_scope": "Blender parameter mapping",
+      "limitations": [
+        "check actual target Blender version and node sockets at runtime"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-004",
+      "title": "Blender 4.5 LTS Manual — Cameras",
+      "url": "https://docs.blender.org/manual/en/4.5/render/cameras.html",
+      "source_type": "official_software_documentation",
+      "creator_or_holder": "Blender Foundation",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "technical_documentation",
+      "evidence_type": "camera_reference",
+      "supports": [
+        "focal length, sensor, focus and depth-of-field controls"
+      ],
+      "does_not_support": [
+        "a real camera's EXIF or lens settings for a hypothetical product photo"
+      ],
+      "quality": "high for Blender mapping",
+      "commercial_use": "not_applicable_to_code_parameters",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "usage_rights": "documentation metadata and links only",
+      "confidence_scope": "Blender camera mapping",
+      "limitations": [
+        "camera values in the recipe are art direction unless calibrated"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-005",
+      "title": "Blender 4.5 LTS Manual — Cycles sampling and light paths",
+      "url": "https://docs.blender.org/manual/en/4.5/render/cycles/render_settings/sampling.html",
+      "source_type": "official_software_documentation",
+      "creator_or_holder": "Blender Foundation",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "technical_documentation",
+      "evidence_type": "render_reference",
+      "supports": [
+        "samples, adaptive sampling, denoising and noise threshold controls"
+      ],
+      "does_not_support": [
+        "a guaranteed render time or quality score for this scene"
+      ],
+      "quality": "high for documented Blender behavior",
+      "commercial_use": "not_applicable_to_code_parameters",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "usage_rights": "documentation metadata and links only",
+      "confidence_scope": "render settings mapping",
+      "limitations": [
+        "actual settings must be profiled on the target GPU and Blender version"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-006",
+      "title": "Pasabahce Side 9.75 oz Tall Highball Glass product page",
+      "url": "https://www.webstaurantstore.com/pasabahce-side-975-oz-tall-highball-glass-case/543P42469.html",
+      "source_type": "retailer_product_page",
+      "creator_or_holder": "WebstaurantStore / product rights holders",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "front_and_three_quarter_product_photo",
+      "evidence_type": "physical_reference",
+      "supports": [
+        "visual silhouette of a commercial straight-sided highball",
+        "heavy base and rolled rim are described in product text"
+      ],
+      "does_not_support": [
+        "dimensions of the generic tall_glass arquetype",
+        "dimensions of any Koffein glass"
+      ],
+      "quality": "medium; visible product photo and separate stated product specs",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "unknown; do not download, embed or redistribute the image",
+      "confidence_scope": "qualitative morphology only",
+      "limitations": [
+        "different model from the generic archetype; product dimensions must not be transplanted"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-007",
+      "title": "Libbey Straight Sided Zombie Glass product image",
+      "url": "https://www.metro-textile.com/productdetail.aspx?id=1188",
+      "source_type": "retailer_product_page",
+      "creator_or_holder": "Metro Textile / Libbey and image rights holders",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "front_product_photo",
+      "evidence_type": "physical_reference",
+      "supports": [
+        "straight-sided cylindrical glass form and base silhouette"
+      ],
+      "does_not_support": [
+        "precise wall thickness or dimensions of the tall_glass model"
+      ],
+      "quality": "medium; single view",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "unknown; metadata and URL only",
+      "confidence_scope": "qualitative morphology only",
+      "limitations": [
+        "single perspective view; no scale calibration"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-008",
+      "title": "Libbey 44 Straight Sided 8 oz Highball product page",
+      "url": "https://www.webstaurantstore.com/libbey-44-straight-sided-8-oz-hi-ball-glass-case/55144.html",
+      "source_type": "retailer_product_page",
+      "creator_or_holder": "WebstaurantStore / Libbey and image rights holders",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "front_product_photo",
+      "evidence_type": "physical_reference",
+      "supports": [
+        "clean straight-sided silhouette, rolled rim and clear-glass appearance"
+      ],
+      "does_not_support": [
+        "generic tall_glass dimensions or wall thickness"
+      ],
+      "quality": "medium; product visual and product-specific dimensions available on page",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "unknown; metadata and URL only",
+      "confidence_scope": "qualitative morphology only",
+      "limitations": [
+        "different product and shorter capacity; not a scale source for this archetype"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-009",
+      "title": "Japanese multi-view clear tumbler product page image",
+      "url": "https://anamall.ana.co.jp/shop/g/g0042-415077/",
+      "source_type": "retailer_product_page",
+      "creator_or_holder": "ANA Mall / manufacturer and image rights holders",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "front_top_rim_and_bottom_detail",
+      "evidence_type": "physical_reference",
+      "supports": [
+        "rim, top opening and base-detail examples across distinct views"
+      ],
+      "does_not_support": [
+        "exact material thickness, composition or tall_glass dimensions"
+      ],
+      "quality": "medium-high for complementary visual views",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "unknown; metadata and URL only",
+      "confidence_scope": "qualitative details only",
+      "limitations": [
+        "different object family and non-calibrated images"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-010",
+      "title": "Libbey 2518 Chicago Tall Highball Glass product page",
+      "url": "https://www.webstaurantstore.com/libbey-2518-chicago-10-5-oz-tall-hi-ball-glass-case/5512518.html",
+      "source_type": "retailer_product_page",
+      "creator_or_holder": "WebstaurantStore / Libbey and image rights holders",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "three_quarter_product_photo",
+      "evidence_type": "physical_reference",
+      "supports": [
+        "base thickness appearance and long-body silhouette under studio lighting"
+      ],
+      "does_not_support": [
+        "actual studio rig or camera parameters"
+      ],
+      "quality": "medium; single product photo and specifications",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "unknown; metadata and URL only",
+      "confidence_scope": "visual geometry and lighting inspiration only",
+      "limitations": [
+        "different product; highlights depend on studio environment"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-011",
+      "title": "Wasserstrom Libbey Chicago Hi-Ball product page",
+      "url": "https://www.wasserstrom.com/restaurant-supplies-equipment/libbey%C2%AE-chicago-7-1-2-oz-hi-ball-glass-293179",
+      "source_type": "retailer_product_page",
+      "creator_or_holder": "Wasserstrom / Libbey and image rights holders",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "front_product_photo",
+      "evidence_type": "physical_reference",
+      "supports": [
+        "straight cylindrical highball silhouette and thick base example"
+      ],
+      "does_not_support": [
+        "generic tall_glass dimensions or wall thickness"
+      ],
+      "quality": "medium; single view and listed product specs",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "unknown; metadata and URL only",
+      "confidence_scope": "qualitative morphology only",
+      "limitations": [
+        "different product SKU and proportions"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-012",
+      "title": "Libbey Modern Bar Highball glass product page",
+      "url": "https://www.bedbathandbeyond.com/Home-Garden/Libbey-Modern-Bar-Boozy-Brunch-Entertaining-Set-with-6-Highball-Glasses-and-Pitcher/18590754/product.html",
+      "source_type": "retailer_product_page",
+      "creator_or_holder": "Bed Bath & Beyond / Libbey and image rights holders",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "front_product_photo",
+      "evidence_type": "physical_reference",
+      "supports": [
+        "slight taper and body-to-base silhouette variation"
+      ],
+      "does_not_support": [
+        "generic dimensions or material thickness"
+      ],
+      "quality": "medium; single view",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "unknown; metadata and URL only",
+      "confidence_scope": "qualitative morphology only",
+      "limitations": [
+        "different model; taper should remain optional"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-013",
+      "title": "Vancouver 7.7 oz Highball glass multi-view/dimension product page",
+      "url": "https://nationaleventsupply.com/vancouver-7-7oz-highball-glass-6-pack/",
+      "source_type": "retailer_product_page",
+      "creator_or_holder": "National Event Supply / manufacturer and image rights holders",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "dimensioned_product_diagram",
+      "evidence_type": "technical_drawing",
+      "supports": [
+        "a distinct commercial highball has a straight body, heavy base and rolled rim",
+        "manufacturer/retailer-specific dimensions 5.125 in high and 2.25 in mouth diameter are listed for this product"
+      ],
+      "does_not_support": [
+        "dimensions of the generic tall_glass archetype",
+        "internal wall thickness or composition"
+      ],
+      "quality": "medium; diagram and specifications are product-specific",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "unknown; metadata and URL only",
+      "confidence_scope": "comparative morphology only; do not transfer dimensions",
+      "limitations": [
+        "different 7.7 oz model; all measurements remain attached to this SKU only"
+      ]
+    },
+    {
+      "evidence_id": "EV-TG-014",
+      "title": "Pasabahce Istanbul Raki & Lemonade glass dimension drawing",
+      "url": "https://www.napevltd.com/products/pasabahce-i%CC%87stanbul-raki-lemonade-200ml-pack-of-6",
+      "source_type": "retailer_product_page",
+      "creator_or_holder": "Napev / Pasabahce and image rights holders",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "dimensioned_line_drawing",
+      "evidence_type": "technical_drawing",
+      "supports": [
+        "example of a separate straight-sided highball-like glass with a rolled rim and base",
+        "product-specific drawing labels 55 mm top diameter and 123 mm height"
+      ],
+      "does_not_support": [
+        "dimensions of the generic tall_glass archetype",
+        "material composition or wall thickness"
+      ],
+      "quality": "medium; product-specific illustration and dimensions",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "unknown; metadata and URL only",
+      "confidence_scope": "comparative morphology only; do not transfer dimensions",
+      "limitations": [
+        "different 200 mL product; use only for comparative shape cues"
+      ]
+    }
+  ]
+}

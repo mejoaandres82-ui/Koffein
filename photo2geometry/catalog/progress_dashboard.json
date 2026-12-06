@@ -9,15 +9,15 @@
   "blocked": 0,
   "not_started": 62,
   "next_asset": "mug_with_handle",
-  "current_asset": "low_tumbler",
+  "current_asset": "mug_with_handle",
   "completion_by_stage": {
     "research": 2,
     "evidence_audit": 2,
-    "architecture": 1,
-    "parameter_dictionary": 1,
-    "recipes": 1,
-    "builder_written": 1,
-    "python_syntax_passed": 0,
+    "architecture": 2,
+    "parameter_dictionary": 2,
+    "recipes": 2,
+    "builder_written": 2,
+    "python_syntax_passed": 2,
     "blender_execution": 0,
     "blend_saved": 0,
     "render_created": 0,
@@ -27,17 +27,24 @@
   "assets": [
     {
       "id": "tall_glass",
-      "status": "evidence_reviewed",
+      "status": "builder_written",
       "local_parameter_count": 72,
-      "notes": "Legacy structure audited; migration required."
+      "active_local_parameters": 61,
+      "global_references": 16,
+      "evidence_records": 14,
+      "legacy_dependency_edges": 212,
+      "unresolved_dependency_edges": 0,
+      "notes": "Migrated to v2; 12 static tests pass; Blender runtime and visual QA pending."
     },
     {
       "id": "low_tumbler",
       "status": "builder_written",
       "local_parameter_count": 75,
       "global_references": 14,
-      "notes": "Builder syntax/static recipe tests are separate from Blender execution."
+      "evidence_records": 12,
+      "notes": "9 static tests passed in previous checkpoint; Blender runtime and visual QA pending."
     }
   ],
-  "next_action": "Migrate tall_glass to v2 contract before extending its dictionary; continue with mug_with_handle after this low_tumbler checkpoint."
+  "next_action": "Research and parameterize mug_with_handle; preserve family-specific handle geometry and ceramic/glaze material separation.",
+  "last_checkpoint": "2026-12-05 — tall_glass v2 migration"
 }

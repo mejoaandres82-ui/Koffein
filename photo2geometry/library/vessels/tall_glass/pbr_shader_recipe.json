@@ -1,0 +1,48 @@
+{
+  "document_type": "photo2geometry_pbr_shader_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "shader": "Principled BSDF",
+  "model": "dielectric transmissive solid shell",
+  "controls": {
+    "base_color_linear": [
+      0.98,
+      0.99,
+      1.0,
+      1.0
+    ],
+    "metallic": 0.0,
+    "roughness": 0.025,
+    "ior": 1.5,
+    "transmission_weight": 1.0,
+    "coat_weight": 0.0,
+    "alpha": 1.0
+  },
+  "selected_status": {
+    "metallic": "material_preset",
+    "roughness": "art_direction",
+    "ior": "material_preset",
+    "transmission_weight": "material_preset",
+    "alpha": "render_policy"
+  },
+  "rules": [
+    "Do not assign metallic to clear dielectric glass.",
+    "Do not use alpha as a replacement for refraction/transmission.",
+    "The physical wall is modeled in geometry; shader transmission does not replace wall thickness.",
+    "No volume absorption tint without composition or calibrated transmission evidence."
+  ],
+  "blender_mapping": {
+    "node": "ShaderNodeBsdfPrincipled",
+    "output": "Material Output.Surface",
+    "socket_fallbacks": {
+      "transmission": [
+        "Transmission Weight",
+        "Transmission"
+      ],
+      "coat": [
+        "Coat Weight",
+        "Coat"
+      ]
+    }
+  }
+}

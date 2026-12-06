@@ -1,0 +1,255 @@
+{
+  "schema_version": "1.0.0",
+  "asset_id": "VSL-TALL-CLR-001-REALISM",
+  "asset_name": "Tall clear tumbler realism profile",
+  "purpose": "Procedural realism settings for a tall transparent glass generated directly in Blender without requiring an input photograph.",
+  "source_geometry": {
+    "recipe_id": "VSL-TALL-CLR-001",
+    "dimensions_status": "illustrative_assumptions_not_measured",
+    "height_mm": 160,
+    "maximum_diameter_mm": 76,
+    "wall_thickness_mm": 2.2,
+    "bottom_thickness_mm": 5.0
+  },
+  "realism_model": {
+    "principle": "realism_is_the_combination_of_geometry_optics_surface_condition_lighting_camera_and_rendering",
+    "separate_signal_classes": [
+      "true_geometry",
+      "material_response",
+      "surface_microstructure",
+      "illumination_and_reflections",
+      "camera_and_projection",
+      "render_sampling_and_color_management"
+    ],
+    "do_not_confuse": [
+      "Do not model a bright reflection stripe as a white geometric strip.",
+      "Do not model a cast shadow as a dark surface or cavity.",
+      "Do not interpret every edge highlight as a bevel; first test whether it is Fresnel reflection.",
+      "Do not use opacity alpha as a substitute for physically refractive glass when rendering a solid vessel."
+    ]
+  },
+  "geometry_realism": {
+    "units": "millimeters",
+    "wall_thickness": {
+      "nominal_mm": 2.2,
+      "acceptable_procedural_range_mm": [1.8, 2.6],
+      "variation_mode": "subtle_and_continuous",
+      "variation_enabled_by_default": false
+    },
+    "base_thickness": {
+      "nominal_mm": 5.0,
+      "acceptable_procedural_range_mm": [4.0, 7.0]
+    },
+    "rim": {
+      "edge_round_radius_mm": 0.45,
+      "acceptable_range_mm": [0.2, 0.8],
+      "profile": "rounded_continuous_lip",
+      "sharp_edge_forbidden": true
+    },
+    "bottom_transition": {
+      "fillet_radius_mm": 2.0,
+      "acceptable_range_mm": [1.0, 3.5]
+    },
+    "body_profile": {
+      "shape": "near_cylindrical_with_optional_subtle_taper",
+      "taper_angle_degrees": 1.0,
+      "taper_angle_range_degrees": [0.0, 3.0],
+      "radial_symmetry": true,
+      "axis": "Z"
+    },
+    "surface_normals": {
+      "smooth_shading": true,
+      "preserve_hard_transitions_at": ["rim_profile_breaks_if_present", "base_contact_transition_if_required"],
+      "normal_orientation": "consistent_outward_for_exterior_and_correct_for_interior"
+    },
+    "mesh_validation": {
+      "manifold_closed_shell": true,
+      "self_intersections": false,
+      "zero_area_faces": false,
+      "flipped_normals": false,
+      "wall_thickness_minimum_mm": 1.5
+    }
+  },
+  "optical_material": {
+    "shader": "Principled BSDF",
+    "material_class": "dielectric_clear_glass",
+    "base_color_linear": [0.98, 0.99, 1.0, 1.0],
+    "metallic": 0.0,
+    "roughness": 0.025,
+    "roughness_range": [0.01, 0.06],
+    "ior": 1.5,
+    "ior_range_for_generic_glass": [1.45, 1.55],
+    "transmission_weight": 1.0,
+    "coat_weight": 0.0,
+    "alpha": 1.0,
+    "volume_absorption": {
+      "enabled_by_default": false,
+      "purpose": "Use only for visible tint or absorption through thick glass, calibrated to the specific glass type and path length.",
+      "color": [0.98, 1.0, 0.99],
+      "density": 0.0
+    },
+    "dispersion": {
+      "enabled_by_default": false,
+      "note": "Optional advanced optical effect; do not add colored fringes unless the source material and shot justify them."
+    }
+  },
+  "surface_microstructure": {
+    "enabled_by_default": true,
+    "micro_roughness_variation": {
+      "amount": 0.008,
+      "frequency_scale": "very_fine",
+      "distribution": "low_amplitude_non_repeating"
+    },
+    "normal_perturbation": {
+      "strength": 0.01,
+      "scale": "fine",
+      "displacement_geometry": false
+    },
+    "scratches": {
+      "enabled_by_default": false,
+      "when_used": "Only for visibly handled, aged, or intentionally imperfect glass.",
+      "density": "very_low",
+      "depth": "subtle"
+    },
+    "fingerprints": {
+      "enabled_by_default": false,
+      "when_used": "Optional localized roughness/oil marks, not a uniform dirt layer."
+    },
+    "dust": {
+      "enabled_by_default": false,
+      "when_used": "Only when the scene calls for a non-pristine product."
+    },
+    "condensation": {
+      "enabled_by_default": false,
+      "when_used": "Enable only for a cold drink or refrigerated glass.",
+      "implementation": "procedural droplets instanced on exterior surface with variable radius, clustering, and gravity-aware distribution"
+    }
+  },
+  "lighting_environment": {
+    "required_for_readable_clear_glass": true,
+    "setup": "controlled_product_studio",
+    "key_light": {
+      "type": "large_rectangular_area_light_or_emission_card",
+      "shape": "vertical_strip",
+      "position_relative_to_camera": "front_left_30_to_45_degrees",
+      "size_relative_to_object": {
+        "width_in_glass_diameters": 1.0,
+        "height_in_glass_heights": 2.5
+      },
+      "purpose": "create a long controlled reflection that reveals the cylindrical contour"
+    },
+    "fill_light": {
+      "type": "large_soft_area_or_reflector",
+      "position": "opposite_side_lower_intensity",
+      "intensity_relative_to_key": 0.25,
+      "purpose": "maintain visible transmission without flattening the glass"
+    },
+    "rim_light": {
+      "enabled": true,
+      "type": "vertical_strip_area_light",
+      "position": "rear_side",
+      "purpose": "separate the far contour and reveal the glass edge"
+    },
+    "negative_fill": {
+      "enabled": true,
+      "purpose": "dark cards or flags create dark reflection bands that make clear glass legible"
+    },
+    "background": {
+      "recommended": "neutral_mid_gray_or_soft_gradient",
+      "test_variants": ["light_neutral", "mid_gray", "dark_neutral"],
+      "pure_white_only": false
+    },
+    "ground_plane": {
+      "enabled": true,
+      "roughness": 0.35,
+      "purpose": "produce a subtle contact shadow and restrained reflection"
+    }
+  },
+  "camera": {
+    "type": "perspective",
+    "focal_length_mm": 85,
+    "focal_length_range_mm": [70, 105],
+    "sensor_width_mm": 36,
+    "elevation_relative_to_object_center_degrees": 5,
+    "view_angle_range_degrees": [0, 10],
+    "framing": "full_object_with_small_margin",
+    "depth_of_field": {
+      "enabled_by_default": false,
+      "reason": "Keep the complete glass and its rim/base readable in a catalog render.",
+      "optional_fstop": 8.0
+    }
+  },
+  "rendering": {
+    "engine": "CYCLES",
+    "device": "GPU_IF_AVAILABLE_OTHERWISE_CPU",
+    "samples_preview": 64,
+    "samples_final_starting_point": 256,
+    "adaptive_sampling": true,
+    "noise_threshold_starting_point": 0.01,
+    "denoising": true,
+    "denoising_data_passes": ["ALBEDO", "NORMAL"],
+    "light_paths": {
+      "total_bounces": 12,
+      "transmission_bounces": 8,
+      "glossy_bounces": 4,
+      "transparent_bounces": 8,
+      "refractive_caustics": "test_on_and_off; retain only when visually useful and computationally stable"
+    },
+    "color_management": {
+      "view_transform": "AgX_or_current_supported_high_dynamic_range_transform",
+      "exposure": 0.0,
+      "look": "neutral_or_medium_high_contrast_after_visual_review",
+      "white_balance": "neutral_reference"
+    }
+  },
+  "optional_contents": {
+    "liquid": {
+      "enabled_by_default": false,
+      "parameters": ["fill_height", "liquid_ior", "liquid_roughness", "meniscus_curvature", "surface_waves", "absorption_color", "absorption_distance"]
+    },
+    "ice": {
+      "enabled_by_default": false,
+      "parameters": ["count", "size_distribution", "shape_irregularity", "transparency", "internal_bubbles", "edge_rounding"]
+    },
+    "foam": {
+      "enabled_by_default": false,
+      "parameters": ["layer_height", "bubble_radius_distribution", "bubble_density", "surface_roughness", "edge_profile"]
+    }
+  },
+  "visual_validation": {
+    "render_test_backgrounds": 3,
+    "checks": [
+      "The rim thickness is visible and continuous.",
+      "The side walls transmit and refract the background rather than appearing as invisible alpha surfaces.",
+      "Highlights describe the glass curvature and do not look like painted white stripes.",
+      "The thick base produces a plausible optical distortion.",
+      "The contact shadow anchors the object without turning transparent glass opaque.",
+      "No doubled or inverted inner/outer surfaces are visible.",
+      "The object remains readable against light, medium, and dark backgrounds.",
+      "Micro imperfections are subtle and do not look like plastic or frosted glass unless intended."
+    ],
+    "failure_rules": [
+      "If the glass is invisible, revise the reflection environment before increasing opacity.",
+      "If it looks like plastic, inspect transmission, IOR, wall thickness, rim geometry, and reflection cards.",
+      "If it looks cloudy, inspect shader roughness, surface normal noise, volume absorption, and render noise.",
+      "If highlights look painted, change light-card placement and size rather than adding geometry."
+    ]
+  },
+  "parameter_provenance": {
+    "measured_from_reference": [],
+    "derived_from_previous_illustrative_geometry": [
+      "height_mm",
+      "maximum_diameter_mm",
+      "wall_thickness_mm",
+      "bottom_thickness_mm"
+    ],
+    "physically_motivated_defaults": ["ior", "transmission_weight", "dielectric_material_class"],
+    "art_direction_defaults": ["roughness", "micro_roughness_variation", "lighting_environment", "camera", "rendering"],
+    "must_be_calibrated_for_exact_product": [
+      "actual glass composition and IOR",
+      "actual wall and base thickness",
+      "surface finish and manufacturing defects",
+      "real studio lighting and camera parameters"
+    ]
+  }
+}

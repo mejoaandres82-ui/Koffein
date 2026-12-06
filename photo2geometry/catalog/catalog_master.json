@@ -22,9 +22,12 @@
     {
       "id": "tall_glass",
       "category": "vessels",
-      "status": "evidence_reviewed",
-      "completion_note": "72 legacy parameter records audited; v2 migration pending",
-      "artifact_path": "library/vessels/tall_glass/parameter_audit.json"
+      "status": "builder_written",
+      "completion_note": "72 legacy records migrated to v2; 212 historical relationships normalized (0 unresolved); 71 context inputs declared; 14 evidence records; recipes and Blender builder written. Generic profile dimensions remain art-direction controls. Blender runtime pending.",
+      "artifact_path": "library/vessels/tall_glass/parameter_registry.json",
+      "parameter_count_local": 72,
+      "active_local_parameters": 61,
+      "global_references": 16
     },
     {
       "id": "low_tumbler",

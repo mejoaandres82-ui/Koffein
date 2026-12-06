@@ -1,0 +1,1927 @@
+{
+  "format": "photo2geometry.parameter_dictionary",
+  "version": "2.0.0",
+  "language": "es-MX",
+  "asset_id": "VSL-TALL-CLR-001",
+  "asset_name": "Vaso alto transparente — diccionario exhaustivo de parámetros",
+  "generated_on": "2026-12-05",
+  "purpose": "Desglosar cada parámetro que afecta la geometría, óptica, microestructura, iluminación, cámara y render de un vaso, con reglas de extracción y traducción a Blender. Permite iniciar sin fotografía y refinar con referencias opcionales.",
+  "truth_policy": {
+    "never_present_starter_values_as_measurements": true,
+    "each_parameter_must_have_provenance": true,
+    "photo_observation_does_not_equal_physical_measurement": true,
+    "separate_object_geometry_from_material_response_and_illumination": true,
+    "unknown_values_must_remain_unknown_or_use_explicit_prior": true,
+    "physical_units_are_required_where_applicable": true
+  },
+  "provenance_classes": [
+    "measured",
+    "inferred",
+    "derived",
+    "physical_material_preset",
+    "art_direction",
+    "unknown",
+    "not_applicable"
+  ],
+  "parameter_groups": [
+    {
+      "id": "01_geometry_and_microgeometry",
+      "name_es": "Geometría y microgeometría",
+      "purpose": "Define la forma física real y la topología del recipiente."
+    },
+    {
+      "id": "02_optical_material",
+      "name_es": "Material y óptica",
+      "purpose": "Define reflexión, refracción, transmisión y absorción."
+    },
+    {
+      "id": "03_surface_microstructure",
+      "name_es": "Microestructura superficial",
+      "purpose": "Define defectos y fenómenos pequeños de la superficie."
+    },
+    {
+      "id": "04_lighting_and_environment",
+      "name_es": "Iluminación y entorno",
+      "purpose": "Define qué se refleja y cómo se dibuja el vidrio en la imagen."
+    },
+    {
+      "id": "05_camera_and_projection",
+      "name_es": "Cámara y proyección",
+      "purpose": "Define perspectiva, encuadre, foco y resolución."
+    },
+    {
+      "id": "06_rendering_and_color",
+      "name_es": "Render y gestión de color",
+      "purpose": "Define la solución numérica, ruido y transformación de salida."
+    },
+    {
+      "id": "07_context_if_beverage_is_present",
+      "name_es": "Contenido opcional",
+      "purpose": "Define líquido, menisco e hielo cuando formen parte del producto."
+    }
+  ],
+  "parameters": [
+    {
+      "id": "GEO_AXIS",
+      "name_es": "Eje y orientación",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Eje local que organiza el recipiente y su revolución; determina qué se considera vertical y radial.",
+      "parameter_class": "physical_geometry",
+      "unit": "vector",
+      "starter_value": "Z-up / eje Z",
+      "recommended_range_or_modes": [
+        "Z-up para vaso vertical",
+        "rotación completa alrededor de Z"
+      ],
+      "provenance_policy": "definition_from_object_class",
+      "photo_extraction": "Puede inferirse por la dirección de gravedad, postura y simetría; en una fotografía aislada no siempre se distingue inclinación de cámara.",
+      "blender_mapping": "Objeto orientado con eje local Z; perfil de revolución en plano XZ.",
+      "dependencies": [
+        "camera_pose",
+        "object_pose"
+      ],
+      "validation_rule": "El eje del vaso coincide con la vertical del sistema de coordenadas de construcción.",
+      "failure_modes": "Eje inclinado por error o perfil construido en plano equivocado."
+    },
+    {
+      "id": "GEO_HEIGHT",
+      "name_es": "Altura total",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Distancia desde el plano de apoyo inferior hasta el punto más alto del borde.",
+      "parameter_class": "physical_dimension",
+      "unit": "mm",
+      "starter_value": 160,
+      "recommended_range_or_modes": [
+        120,
+        190
+      ],
+      "provenance_policy": "illustrative_archetype_not_measured",
+      "photo_extraction": "Medible en píxeles solo con escala o dimensión de referencia; sin escala es una proporción aparente.",
+      "blender_mapping": "Dimensión de objeto; convertir mm a metros al crear geometría.",
+      "dependencies": [
+        "scale_reference",
+        "camera_calibration"
+      ],
+      "validation_rule": "El punto inferior y el superior concuerdan con la dimensión declarada dentro de tolerancia.",
+      "failure_modes": "Confundir altura proyectada con altura real por perspectiva."
+    },
+    {
+      "id": "GEO_DIAMETER_RIM",
+      "name_es": "Diámetro exterior de boca",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Diámetro máximo exterior en el plano del borde superior.",
+      "parameter_class": "physical_dimension",
+      "unit": "mm",
+      "starter_value": 76,
+      "recommended_range_or_modes": [
+        65,
+        95
+      ],
+      "provenance_policy": "illustrative_archetype_not_measured",
+      "photo_extraction": "La elipse de la boca aporta evidencia del diámetro proyectado, pero requiere corrección de perspectiva y escala.",
+      "blender_mapping": "Radio del perfil exterior superior = diámetro/2.",
+      "dependencies": [
+        "camera_calibration",
+        "rim_profile"
+      ],
+      "validation_rule": "La boca es circular en 3D y proyecta una elipse coherente con la cámara.",
+      "failure_modes": "Medir ancho de elipse como diámetro real sin corregir inclinación."
+    },
+    {
+      "id": "GEO_DIAMETER_BASE",
+      "name_es": "Diámetro exterior inferior",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Diámetro exterior en la zona de contacto/base del cuerpo.",
+      "parameter_class": "physical_dimension",
+      "unit": "mm",
+      "starter_value": 67,
+      "recommended_range_or_modes": [
+        55,
+        85
+      ],
+      "provenance_policy": "illustrative_archetype_not_measured",
+      "photo_extraction": "Extraíble con vista lateral y escala; oculto parcialmente en fotos desde arriba.",
+      "blender_mapping": "Perfil radial exterior cerca de z=0.",
+      "dependencies": [
+        "base_profile",
+        "camera_pose"
+      ],
+      "validation_rule": "El vaso se apoya de forma estable y el contorno inferior coincide con el perfil.",
+      "failure_modes": "Base demasiado estrecha, flotante o con intersecciones."
+    },
+    {
+      "id": "GEO_WALL_THICKNESS",
+      "name_es": "Espesor de pared",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Distancia normal entre superficie exterior e interior del vidrio.",
+      "parameter_class": "physical_dimension",
+      "unit": "mm",
+      "starter_value": 2.2,
+      "recommended_range_or_modes": [
+        1.2,
+        3.5
+      ],
+      "provenance_policy": "illustrative_starter_not_measured",
+      "photo_extraction": "Difícil de medir en una sola fotografía; el borde superior y la distorsión ayudan, pero no identifican de manera única el espesor.",
+      "blender_mapping": "Doble perfil de revolución: exterior e interior; mantener separación normal aproximada.",
+      "dependencies": [
+        "outer_profile",
+        "inner_profile",
+        "ior"
+      ],
+      "validation_rule": "Espesor positivo, continuo y visualmente legible en el borde y refracción.",
+      "failure_modes": "Pared sin espesor, espesor invertido o grosor excesivo tipo plástico."
+    },
+    {
+      "id": "GEO_BASE_THICKNESS",
+      "name_es": "Espesor de base",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Distancia vertical entre la cara inferior de apoyo y el piso interior del recipiente.",
+      "parameter_class": "physical_dimension",
+      "unit": "mm",
+      "starter_value": 5.0,
+      "recommended_range_or_modes": [
+        3.0,
+        9.0
+      ],
+      "provenance_policy": "illustrative_starter_not_measured",
+      "photo_extraction": "Normalmente se infiere del borde/base visible; no puede medirse con fiabilidad sin vista inferior, sección o escala.",
+      "blender_mapping": "Geometría de fondo con cara interna y externa separadas.",
+      "dependencies": [
+        "inner_floor",
+        "outer_floor"
+      ],
+      "validation_rule": "El líquido no atraviesa la base y el grosor aparece en transmisión/reflexión.",
+      "failure_modes": "Base infinitamente delgada o bloque macizo excesivo."
+    },
+    {
+      "id": "GEO_TAPER",
+      "name_es": "Ángulo de conicidad",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Cambio angular de la pared lateral respecto al eje vertical; define si el vaso se abre o estrecha hacia arriba.",
+      "parameter_class": "physical_geometry",
+      "unit": "degree",
+      "starter_value": 1.0,
+      "recommended_range_or_modes": [
+        0.0,
+        4.0
+      ],
+      "provenance_policy": "art_direction_starter",
+      "photo_extraction": "Puede estimarse de una vista lateral rectificada; la perspectiva puede simular conicidad.",
+      "blender_mapping": "Pendiente del perfil radial con respecto a Z.",
+      "dependencies": [
+        "outer_profile",
+        "camera_calibration"
+      ],
+      "validation_rule": "El perfil mantiene variación radial monotónica y la inclinación coincide con la especificación.",
+      "failure_modes": "Cambiar el ángulo para compensar una cámara mal calibrada."
+    },
+    {
+      "id": "GEO_RIM_RADIUS",
+      "name_es": "Radio de redondeo del borde",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Radio local del labio del vaso; evita un borde matemáticamente afilado y modifica el brillo especular.",
+      "parameter_class": "physical_microgeometry",
+      "unit": "mm",
+      "starter_value": 0.45,
+      "recommended_range_or_modes": [
+        0.15,
+        1.0
+      ],
+      "provenance_policy": "illustrative_starter_not_measured",
+      "photo_extraction": "Requiere macro/vista cercana; un highlight por sí solo no permite medir el radio.",
+      "blender_mapping": "Arco o spline de perfil; bevel controlado si procede.",
+      "dependencies": [
+        "rim_profile",
+        "wall_thickness",
+        "highlight_shape"
+      ],
+      "validation_rule": "El borde tiene continuidad y no crea una arista aguda artificial.",
+      "failure_modes": "Borde demasiado bulboso, cortante o sin grosor visible."
+    },
+    {
+      "id": "GEO_BOTTOM_FILLET",
+      "name_es": "Radio de transición inferior",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Radio que une pared lateral y fondo interior/exterior.",
+      "parameter_class": "physical_microgeometry",
+      "unit": "mm",
+      "starter_value": 2.0,
+      "recommended_range_or_modes": [
+        0.5,
+        4.0
+      ],
+      "provenance_policy": "illustrative_starter_not_measured",
+      "photo_extraction": "Estimable con vista lateral o sección; sombras pueden ocultar la transición.",
+      "blender_mapping": "Spline tangente o fillet en el perfil de revolución.",
+      "dependencies": [
+        "base_thickness",
+        "wall_thickness"
+      ],
+      "validation_rule": "No hay esquina imposible ni autointersección en el codo inferior.",
+      "failure_modes": "Transición abrupta o cavidad con esquina no fabricable."
+    },
+    {
+      "id": "GEO_PROFILE_POINTS",
+      "name_es": "Puntos del perfil de revolución",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Lista ordenada de puntos (radio,z) que codifica la sección transversal cerrada del vidrio.",
+      "parameter_class": "procedural_geometry",
+      "unit": "array of mm coordinates",
+      "starter_value": 25,
+      "recommended_range_or_modes": [
+        12,
+        80
+      ],
+      "provenance_policy": "derived_model_definition",
+      "photo_extraction": "Se pueden trazar a partir de siluetas/secciones; las zonas ocultas requieren inferencia.",
+      "blender_mapping": "Curve Poly/Spline en XZ y Screw/Spin o malla de revolución.",
+      "dependencies": [
+        "height",
+        "diameter",
+        "wall_thickness",
+        "rim_radius"
+      ],
+      "validation_rule": "Perfil ordenado, sin cruces; zona interna y externa conectadas en borde y base.",
+      "failure_modes": "Puntos desordenados, autocruce o perfil no cerrado."
+    },
+    {
+      "id": "GEO_RADIAL_SEGMENTS",
+      "name_es": "Resolución radial",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Número de segmentos alrededor del eje; controla redondez geométrica de la malla, no el detalle óptico.",
+      "parameter_class": "mesh_resolution",
+      "unit": "segments",
+      "starter_value": 128,
+      "recommended_range_or_modes": [
+        48,
+        256
+      ],
+      "provenance_policy": "technical_quality_preset",
+      "photo_extraction": "No se extrae de una foto; se decide según tamaño final, silueta y destino.",
+      "blender_mapping": "Número de pasos en revolución/curve resolution.",
+      "dependencies": [
+        "output_resolution",
+        "object_scale",
+        "export_target"
+      ],
+      "validation_rule": "No se aprecia faceteado en la silueta a la resolución objetivo.",
+      "failure_modes": "Malla pesada sin mejora visible o facetas perceptibles."
+    },
+    {
+      "id": "GEO_NORMALS",
+      "name_es": "Normales y suavizado",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Orientación de normales de superficie y tratamiento de sombreado entre caras.",
+      "parameter_class": "mesh_topology",
+      "unit": "boolean plus policy",
+      "starter_value": "consistent normals + smooth shading",
+      "recommended_range_or_modes": [
+        "outside normals outward",
+        "inside normals correct",
+        "smooth side walls",
+        "preserve real breaks"
+      ],
+      "provenance_policy": "computed_from_mesh",
+      "photo_extraction": "No se obtiene con certeza de la fotografía; se valida desde topología y sombreado.",
+      "blender_mapping": "Recalculate normals; smooth shading; auto smooth/weighted normals only where appropriate.",
+      "dependencies": [
+        "mesh_topology",
+        "profile_continuity"
+      ],
+      "validation_rule": "No hay caras invertidas, manchas de sombreado ni discontinuidades accidentales.",
+      "failure_modes": "Artefactos negros, luz inconsistente, normales invertidas."
+    },
+    {
+      "id": "GEO_MANIFOLD",
+      "name_es": "Integridad topológica",
+      "group": "01_geometry_and_microgeometry",
+      "definition": "Valida que la malla represente una pared cerrada coherente, sin bordes abiertos involuntarios ni autointersecciones.",
+      "parameter_class": "mesh_topology",
+      "unit": "boolean",
+      "starter_value": true,
+      "recommended_range_or_modes": [
+        true,
+        false
+      ],
+      "provenance_policy": "computed_validation",
+      "photo_extraction": "No es propiedad visual directa; es una comprobación del modelo.",
+      "blender_mapping": "Mesh validation / bmesh checks; intersect tests.",
+      "dependencies": [
+        "profile_points",
+        "wall_thickness"
+      ],
+      "validation_rule": "Pared cerrada y conectividad consistente; abertura superior es intencional y su borde está sellado por el labio.",
+      "failure_modes": "Fugas de líquido simuladas, render artefactado, exportación defectuosa."
+    },
+    {
+      "id": "OPT_MATERIAL_CLASS",
+      "name_es": "Clase óptica del material",
+      "group": "02_optical_material",
+      "definition": "Clasificación dieléctrica del vidrio; diferencia vidrio de metal, plástico transparente o superficie alfa.",
+      "parameter_class": "physical_material_class",
+      "unit": "enum",
+      "starter_value": "clear_dielectric_glass",
+      "recommended_range_or_modes": [
+        "soda_lime_clear",
+        "borosilicate_clear",
+        "low_iron_clear",
+        "colored_glass",
+        "frosted_glass"
+      ],
+      "provenance_policy": "archetype_prior_until_material_known",
+      "photo_extraction": "La apariencia ayuda a clasificar, pero no identifica con seguridad composición química exacta.",
+      "blender_mapping": "Principled BSDF con Metallic=0 y Transmission Weight alto/1.0; volumen si hay absorción.",
+      "dependencies": [
+        "ior",
+        "transmission",
+        "absorption"
+      ],
+      "validation_rule": "El material refleja y refracta; no se comporta como una lámina alfa.",
+      "failure_modes": "Vaso invisible, metálico o plástico por respuesta incorrecta."
+    },
+    {
+      "id": "OPT_IOR",
+      "name_es": "Índice de refracción (IOR)",
+      "group": "02_optical_material",
+      "definition": "Relación entre velocidad de la luz en vacío y en el material; gobierna refracción y reflectancia dieléctrica.",
+      "parameter_class": "physical_optical_property",
+      "unit": "dimensionless",
+      "starter_value": 1.515,
+      "recommended_range_or_modes": [
+        1.5,
+        1.52
+      ],
+      "provenance_policy": "typical_soda_lime_glass_reference",
+      "photo_extraction": "No puede recuperarse de forma fiable de una imagen sin geometría/cámara/fondo conocidos; se usa un prior de material y se calibra por distorsión.",
+      "blender_mapping": "Principled BSDF > IOR. Use IOR of chosen glass family.",
+      "dependencies": [
+        "material_class",
+        "wavelength",
+        "camera",
+        "wall_thickness"
+      ],
+      "validation_rule": "Las líneas/fondo vistos a través del vaso muestran desviación coherente; no se usa IOR para ocultar mala geometría.",
+      "failure_modes": "Demasiada o poca distorsión; falso material."
+    },
+    {
+      "id": "OPT_FRESNEL_F0",
+      "name_es": "Reflectancia normal derivada (F0)",
+      "group": "02_optical_material",
+      "definition": "Fracción de intensidad reflejada en incidencia normal en una interfaz no absorbente; derivada del IOR con F0=((n1-n2)/(n1+n2))².",
+      "parameter_class": "derived_physical_value",
+      "unit": "fraction",
+      "starter_value": 0.0419,
+      "recommended_range_or_modes": [
+        0.04,
+        0.043
+      ],
+      "provenance_policy": "derived_from_ior_air_to_glass",
+      "photo_extraction": "No es normalmente un slider manual aparte en Principled; se deriva del IOR.",
+      "blender_mapping": "Principled BSDF dielectric Fresnel response; no sumar una capa reflectiva arbitraria.",
+      "dependencies": [
+        "ior",
+        "outside_medium_ior"
+      ],
+      "validation_rule": "Para IOR 1.50, F0 ronda 4%; con n≈1.515 ronda 4.2%.",
+      "failure_modes": "Doble reflejo por añadir reflectividad manual encima del Fresnel nativo."
+    },
+    {
+      "id": "OPT_TRANSMISSION",
+      "name_es": "Peso de transmisión",
+      "group": "02_optical_material",
+      "definition": "Mezcla el comportamiento de la superficie opaca con transmisión a través del material.",
+      "parameter_class": "shader_control",
+      "unit": "0_to_1",
+      "starter_value": 1.0,
+      "recommended_range_or_modes": [
+        0.85,
+        1.0
+      ],
+      "provenance_policy": "physically_motivated_starter",
+      "photo_extraction": "En imagen se juzga por visibilidad del fondo a través del vaso; no equivale a transparencia alfa.",
+      "blender_mapping": "Principled BSDF > Transmission Weight.",
+      "dependencies": [
+        "material_class",
+        "ior",
+        "thickness",
+        "absorption"
+      ],
+      "validation_rule": "Debe verse el entorno refractado, conservando reflejos superficiales.",
+      "failure_modes": "Apariencia opaca si es bajo; apariencia inexistente si se sustituye por alpha."
+    },
+    {
+      "id": "OPT_METALLIC",
+      "name_es": "Metallic",
+      "group": "02_optical_material",
+      "definition": "Controla mezcla entre modelo dieléctrico y metálico; el vidrio común no es metálico.",
+      "parameter_class": "shader_control",
+      "unit": "0_to_1",
+      "starter_value": 0.0,
+      "recommended_range_or_modes": [
+        0.0,
+        0.0
+      ],
+      "provenance_policy": "physical_material_class",
+      "photo_extraction": "No inferir un valor intermedio para hacer que el vaso brille más.",
+      "blender_mapping": "Principled BSDF > Metallic = 0.",
+      "dependencies": [
+        "material_class"
+      ],
+      "validation_rule": "El reflejo no está teñido como metal y mantiene transmisión dieléctrica.",
+      "failure_modes": "Vidrio con reflejos metálicos o transmisión reducida."
+    },
+    {
+      "id": "OPT_ROUGHNESS",
+      "name_es": "Rugosidad óptica de microfacetas",
+      "group": "02_optical_material",
+      "definition": "Control artístico/técnico del ensanchamiento de reflexiones y desenfoque de transmisión en el shader. No es directamente micrómetros de acabado real.",
+      "parameter_class": "shader_microfacet_parameter",
+      "unit": "0_to_1",
+      "starter_value": 0.025,
+      "recommended_range_or_modes": [
+        0.01,
+        0.06
+      ],
+      "provenance_policy": "art_direction_starting_preset_not_measured",
+      "photo_extraction": "Se estima observando anchura y nitidez de highlights bajo una fuente de tamaño conocido; sin conocer la fuente hay ambigüedad.",
+      "blender_mapping": "Principled BSDF > Roughness.",
+      "dependencies": [
+        "surface_finish",
+        "light_size",
+        "camera",
+        "denoising"
+      ],
+      "validation_rule": "Los reflejos tienen la anchura y nitidez esperadas para vidrio pulido.",
+      "failure_modes": "Muy alto: parece esmerilado/plástico; demasiado bajo: aspecto perfecto sintético."
+    },
+    {
+      "id": "OPT_BASE_COLOR",
+      "name_es": "Color base lineal",
+      "group": "02_optical_material",
+      "definition": "Color tintado de base que modula la respuesta del material; para vidrio claro debe ser casi neutro.",
+      "parameter_class": "shader_color",
+      "unit": "linear_rgba",
+      "starter_value": [
+        0.98,
+        0.99,
+        1.0,
+        1.0
+      ],
+      "recommended_range_or_modes": [
+        "near-neutral clear glass",
+        "calibrate using color chart if matching a product"
+      ],
+      "provenance_policy": "art_direction_starting_preset",
+      "photo_extraction": "La imagen final mezcla color del vidrio, iluminación, fondo y absorción; no tomar píxel RGB directamente como color del material.",
+      "blender_mapping": "Principled BSDF > Base Color in scene-linear workflow.",
+      "dependencies": [
+        "white_balance",
+        "lighting",
+        "absorption",
+        "color_management"
+      ],
+      "validation_rule": "Con carta gris/color y luz calibrada, el tono del vidrio se conserva sin contaminar todo el objeto.",
+      "failure_modes": "Vidrio azul/verde artificial por color base excesivo."
+    },
+    {
+      "id": "OPT_ALPHA",
+      "name_es": "Alpha del shader",
+      "group": "02_optical_material",
+      "definition": "Cobertura de superficie; no debe usarse como sustituto de transmisión física para un vaso sólido.",
+      "parameter_class": "shader_control",
+      "unit": "0_to_1",
+      "starter_value": 1.0,
+      "recommended_range_or_modes": [
+        1.0,
+        1.0
+      ],
+      "provenance_policy": "physical_rendering_rule",
+      "photo_extraction": "No se infiere como transparencia visual en vidrio.",
+      "blender_mapping": "Principled BSDF Alpha = 1; usar Transmission para vidrio refractivo.",
+      "dependencies": [
+        "transmission",
+        "render_method"
+      ],
+      "validation_rule": "El vaso refracta aunque Alpha permanezca en 1.",
+      "failure_modes": "Vaso fantasma o sin refracción por usar alpha bajo."
+    },
+    {
+      "id": "OPT_ABSORPTION",
+      "name_es": "Absorción volumétrica",
+      "group": "02_optical_material",
+      "definition": "Atenuación espectral de la luz al recorrer cierta distancia dentro del vidrio; genera tinte dependiente del espesor.",
+      "parameter_class": "physical_volume_property",
+      "unit": "absorption coefficient / color + density",
+      "starter_value": "disabled unless visible tint is evidenced",
+      "recommended_range_or_modes": [
+        "off for optically clear neutral starter",
+        "calibrate per glass composition and path length"
+      ],
+      "provenance_policy": "must_be_measured_or_calibrated",
+      "photo_extraction": "El tinte en bordes gruesos puede sugerir absorción, pero depende de espesor, composición, luz y cámara.",
+      "blender_mapping": "Volume Absorption shader/Principled volume behavior; calibrate against path length.",
+      "dependencies": [
+        "glass_composition",
+        "path_length",
+        "base_color",
+        "ior"
+      ],
+      "validation_rule": "El tono aumenta con recorrido óptico, no como una pintura uniforme sobre la superficie.",
+      "failure_modes": "Tinte plano artificial o absorción excesiva que ennegrece el vaso."
+    },
+    {
+      "id": "OPT_ABSORPTION_PATH",
+      "name_es": "Longitud de recorrido óptico",
+      "group": "02_optical_material",
+      "definition": "Distancia que recorre la luz dentro del vidrio; determina cuánto actúa la absorción (Beer–Lambert).",
+      "parameter_class": "derived_physical_geometry",
+      "unit": "mm",
+      "starter_value": null,
+      "recommended_range_or_modes": "computed per ray/path",
+      "provenance_policy": "derived_from_geometry_and_ray_path",
+      "photo_extraction": "No se extrae como parámetro independiente de píxeles; se calcula mediante espesor y ángulos de refracción.",
+      "blender_mapping": "La controla la geometría y el path tracer; no se ajusta como slider del material.",
+      "dependencies": [
+        "wall_thickness",
+        "ior",
+        "ray_angle",
+        "absorption_coefficient"
+      ],
+      "validation_rule": "Mayor recorrido produce mayor atenuación para el mismo coeficiente de absorción.",
+      "failure_modes": "Tinte uniforme sin relación con grosor/ángulo."
+    },
+    {
+      "id": "OPT_DISPERSION",
+      "name_es": "Dispersión cromática",
+      "group": "02_optical_material",
+      "definition": "Variación del IOR con la longitud de onda; separa ligeramente colores en refracciones/reflejos.",
+      "parameter_class": "physical_optical_property",
+      "unit": "Abbe number / dispersion model",
+      "starter_value": "disabled",
+      "recommended_range_or_modes": [
+        "off for standard drinkware",
+        "enable only if glass type and shot justify it"
+      ],
+      "provenance_policy": "material_specific_not_default",
+      "photo_extraction": "Difícil de identificar en una foto normal; los bordes cromáticos también pueden venir de aberración de lente o postproducción.",
+      "blender_mapping": "Use physically motivated dispersion if supported by chosen render/shader workflow; avoid fake rainbow tint.",
+      "dependencies": [
+        "glass_composition",
+        "wavelength",
+        "camera_lens"
+      ],
+      "validation_rule": "No aparecen franjas arcoíris no justificadas.",
+      "failure_modes": "Efecto cristal/fantasía exagerado."
+    },
+    {
+      "id": "OPT_COAT",
+      "name_es": "Capa superficial adicional",
+      "group": "02_optical_material",
+      "definition": "Clearcoat/coat sobre el vidrio; no es normalmente necesaria para vidrio homogéneo sin recubrimiento.",
+      "parameter_class": "shader_layer_control",
+      "unit": "0_to_1",
+      "starter_value": 0.0,
+      "recommended_range_or_modes": [
+        0.0,
+        0.15
+      ],
+      "provenance_policy": "normally_off_unless_coating_evident",
+      "photo_extraction": "Solo inferir si hay recubrimiento superficial visible o producto lacado.",
+      "blender_mapping": "Principled BSDF > Coat Weight/Roughness/IOR.",
+      "dependencies": [
+        "surface_coating",
+        "roughness"
+      ],
+      "validation_rule": "Una sola respuesta especular coherente; activar coat solo con justificación.",
+      "failure_modes": "Reflexión duplicada o apariencia barnizada."
+    },
+    {
+      "id": "OPT_THIN_FILM",
+      "name_es": "Interferencia de película fina",
+      "group": "02_optical_material",
+      "definition": "Interferencia óptica de una película superficial delgada; produce colores dependientes del ángulo.",
+      "parameter_class": "advanced_optical_effect",
+      "unit": "nm",
+      "starter_value": "disabled",
+      "recommended_range_or_modes": [
+        "0 nm = off",
+        "approximately 100–1000 nm only for actual thin-film effects"
+      ],
+      "provenance_policy": "special_case_only",
+      "photo_extraction": "Usar solo si hay recubrimiento, aceite/jabón o interferencia visible; no es propiedad típica del vaso común.",
+      "blender_mapping": "Principled BSDF Thin Film in Cycles where available.",
+      "dependencies": [
+        "film_thickness",
+        "film_ior",
+        "view_angle"
+      ],
+      "validation_rule": "No aplicar colores iridiscentes arbitrarios al vidrio limpio.",
+      "failure_modes": "Vaso con apariencia de burbuja de jabón."
+    },
+    {
+      "id": "MICRO_ROUGHNESS_VARIATION",
+      "name_es": "Variación espacial de rugosidad",
+      "group": "03_surface_microstructure",
+      "definition": "Variación lenta o fina del roughness alrededor de la superficie para evitar uniformidad sintética.",
+      "parameter_class": "artistic_surface_control",
+      "unit": "shader_units",
+      "starter_value": 0.008,
+      "recommended_range_or_modes": [
+        0.0,
+        0.02
+      ],
+      "provenance_policy": "art_direction_only_not_measured",
+      "photo_extraction": "Inferir solo si highlights muestran pequeñas variaciones; una foto comprimida no basta para microacabado.",
+      "blender_mapping": "Texture Noise/Voronoi remapped into roughness with very low amplitude.",
+      "dependencies": [
+        "optical_roughness",
+        "texture_scale",
+        "light_size"
+      ],
+      "validation_rule": "Reflejos varían sutilmente sin perder el aspecto de vidrio pulido.",
+      "failure_modes": "Ruido visible o vidrio lechoso."
+    },
+    {
+      "id": "MICRO_BUMP_STRENGTH",
+      "name_es": "Amplitud de bump/normal",
+      "group": "03_surface_microstructure",
+      "definition": "Perturbación de normales sin cambiar la silueta ni el volumen real.",
+      "parameter_class": "shader_artistic_control",
+      "unit": "Blender node factor",
+      "starter_value": 0.01,
+      "recommended_range_or_modes": [
+        0.0,
+        0.03
+      ],
+      "provenance_policy": "art_direction_only",
+      "photo_extraction": "No deducible sin macro/iluminación rasante.",
+      "blender_mapping": "Bump node > Strength/Distance; use non-color procedural data.",
+      "dependencies": [
+        "micro_texture_scale",
+        "camera_distance"
+      ],
+      "validation_rule": "No cambia la silueta ni genera ondas evidentes en reflejos.",
+      "failure_modes": "Superficie ondulada/plástica por exceso de bump."
+    },
+    {
+      "id": "MICRO_BUMP_SCALE",
+      "name_es": "Escala de microtextura",
+      "group": "03_surface_microstructure",
+      "definition": "Tamaño espacial de los detalles de la textura en unidades reales.",
+      "parameter_class": "procedural_texture_scale",
+      "unit": "mm_per_feature",
+      "starter_value": 0.2,
+      "recommended_range_or_modes": [
+        0.02,
+        1.0
+      ],
+      "provenance_policy": "art_direction_preset",
+      "photo_extraction": "Requiere macrofotografía con escala; sin escala no se sabe el tamaño de defecto.",
+      "blender_mapping": "Texture Coordinate/Object scale + Noise/Voronoi scale.",
+      "dependencies": [
+        "object_scale",
+        "output_resolution"
+      ],
+      "validation_rule": "Los detalles ocupan el tamaño correcto en píxeles al render final.",
+      "failure_modes": "Grano demasiado grande o desaparecido."
+    },
+    {
+      "id": "MICRO_SCRATCHES",
+      "name_es": "Rayones",
+      "group": "03_surface_microstructure",
+      "definition": "Marcas lineales con orientación, longitud, densidad y profundidad controladas; pueden ser bump o geometría si son grandes.",
+      "parameter_class": "surface_defect",
+      "unit": "distribution + mm dimensions",
+      "starter_value": "off by default",
+      "recommended_range_or_modes": [
+        "off for pristine new glass",
+        "very low density for used glass"
+      ],
+      "provenance_policy": "condition_specific",
+      "photo_extraction": "Solo extraer cuando hay evidencia macro; no inventarlos para añadir realismo.",
+      "blender_mapping": "Curves/texture masks/Bump; actual geometry only for macro scratches.",
+      "dependencies": [
+        "condition_state",
+        "camera_macro",
+        "lighting_grazing"
+      ],
+      "validation_rule": "Rayones aparecen solo en condiciones de luz/escala plausibles.",
+      "failure_modes": "Rayones tipo plástico o ruido superficial aleatorio."
+    },
+    {
+      "id": "MICRO_FINGERPRINTS",
+      "name_es": "Huellas",
+      "group": "03_surface_microstructure",
+      "definition": "Depósitos localizados de grasa que alteran reflexión y rugosidad, normalmente sin relieve macroscópico.",
+      "parameter_class": "surface_contamination",
+      "unit": "mask + roughness variation",
+      "starter_value": "off by default",
+      "recommended_range_or_modes": [
+        "off for clean product",
+        "localized subtle masks for handled glass"
+      ],
+      "provenance_policy": "condition_specific",
+      "photo_extraction": "Se detectan mejor con luz rasante; no confundir con reflejos o suciedad del sensor.",
+      "blender_mapping": "Localized roughness/specular masks, not opaque paint.",
+      "dependencies": [
+        "surface_condition",
+        "lighting",
+        "hand_contact_zones"
+      ],
+      "validation_rule": "Huellas discretas, localizadas y coherentes con manipulación.",
+      "failure_modes": "Capa de suciedad uniforme."
+    },
+    {
+      "id": "MICRO_DUST",
+      "name_es": "Polvo",
+      "group": "03_surface_microstructure",
+      "definition": "Partículas depositadas sobre superficie; escala y densidad dependen del entorno/tiempo.",
+      "parameter_class": "surface_contamination",
+      "unit": "particles_per_area",
+      "starter_value": "off by default",
+      "recommended_range_or_modes": [
+        "off for premium clean product",
+        "low sparse particle density for dusty scene"
+      ],
+      "provenance_policy": "scene_condition_specific",
+      "photo_extraction": "No añadir si la referencia es producto limpio.",
+      "blender_mapping": "Instanced tiny particles or composited specks only if resolvable.",
+      "dependencies": [
+        "environment",
+        "camera_resolution",
+        "surface_condition"
+      ],
+      "validation_rule": "Partículas solo visibles al tamaño de píxel adecuado.",
+      "failure_modes": "Ruido de estrellas o grano incorrecto."
+    },
+    {
+      "id": "MICRO_CONDENSATION",
+      "name_es": "Condensación",
+      "group": "03_surface_microstructure",
+      "definition": "Gotas sobre superficie exterior por diferencia térmica y humedad; distribución no uniforme.",
+      "parameter_class": "physical_surface_phenomenon",
+      "unit": "droplet radius mm + density",
+      "starter_value": "off unless cold beverage",
+      "recommended_range_or_modes": [
+        "off for dry/room-temperature glass",
+        "enable for chilled beverage"
+      ],
+      "provenance_policy": "context_dependent",
+      "photo_extraction": "Extraíble como gotas visibles; el patrón real requiere foto macro y orientación del vaso.",
+      "blender_mapping": "Instanced droplets conforming to outer surface; use varied radii and clustering.",
+      "dependencies": [
+        "beverage_temperature",
+        "ambient_humidity",
+        "gravity",
+        "surface_wettability"
+      ],
+      "validation_rule": "Gotas se adhieren al exterior, no aparecen flotando ni dentro del vidrio.",
+      "failure_modes": "Gotas idénticas, distribuidas uniformemente o atraviesan la pared."
+    },
+    {
+      "id": "MICRO_DROPLET_SIZE",
+      "name_es": "Distribución de tamaño de gotas",
+      "group": "03_surface_microstructure",
+      "definition": "Distribución estadística de radios de gotas, no un único tamaño repetido.",
+      "parameter_class": "procedural_distribution",
+      "unit": "mm radius",
+      "starter_value": [
+        0.25,
+        1.0
+      ],
+      "recommended_range_or_modes": [
+        0.05,
+        1.8
+      ],
+      "provenance_policy": "procedural_starter_not_measured",
+      "photo_extraction": "Medible en macro con escala conocida; en imagen normal, rango incierto.",
+      "blender_mapping": "Instance scale random with distribution; clamp minimum/maximum.",
+      "dependencies": [
+        "condensation",
+        "output_resolution",
+        "camera_distance"
+      ],
+      "validation_rule": "Se aprecian tamaños variados y escalados según distancia a cámara.",
+      "failure_modes": "Gotas clonadas o demasiado grandes."
+    },
+    {
+      "id": "MICRO_DROPLET_CLUSTERING",
+      "name_es": "Agrupamiento de gotas",
+      "group": "03_surface_microstructure",
+      "definition": "Controla formación de pequeños clusters y zonas relativamente despejadas.",
+      "parameter_class": "procedural_distribution",
+      "unit": "0_to_1",
+      "starter_value": 0.35,
+      "recommended_range_or_modes": [
+        0.0,
+        0.8
+      ],
+      "provenance_policy": "art_direction_physical_proxy",
+      "photo_extraction": "Inferir patrón por fotografía cercana; no asumir Poisson uniforme.",
+      "blender_mapping": "Density field/noise mask plus point distribution.",
+      "dependencies": [
+        "condensation",
+        "gravity",
+        "surface_wettability"
+      ],
+      "validation_rule": "No se cubre el 100% de forma uniforme; se mantienen agrupaciones plausibles.",
+      "failure_modes": "Patrón regular en cuadrícula o cobertura uniforme artificial."
+    },
+    {
+      "id": "MICRO_DROPLET_GRAVITY",
+      "name_es": "Dirección gravitacional de gotas",
+      "group": "03_surface_microstructure",
+      "definition": "Dirección vertical y tendencia a elongación/deslizamiento por gravedad.",
+      "parameter_class": "physical_scene_parameter",
+      "unit": "vector",
+      "starter_value": "world -Z",
+      "recommended_range_or_modes": [
+        "use world gravity direction",
+        "allow streaks only for running droplets"
+      ],
+      "provenance_policy": "scene_setup",
+      "photo_extraction": "Requiere orientación del objeto y escena; no se conoce desde una imagen aislada si el objeto está rotado.",
+      "blender_mapping": "Orient droplet distribution and streaks relative to world gravity.",
+      "dependencies": [
+        "object_pose",
+        "condensation",
+        "surface_wettability"
+      ],
+      "validation_rule": "La distribución se acumula o desliza de forma compatible con gravedad.",
+      "failure_modes": "Gotas adheridas siguiendo orientación arbitraria."
+    },
+    {
+      "id": "LGT_KEY_TYPE",
+      "name_es": "Tipo de luz principal",
+      "group": "04_lighting_and_environment",
+      "definition": "Fuente que define la dirección y forma dominante de los highlights del vaso.",
+      "parameter_class": "scene_parameter",
+      "unit": "enum",
+      "starter_value": "large rectangular Area Light",
+      "recommended_range_or_modes": [
+        "rectangular area",
+        "stripbox",
+        "large softbox"
+      ],
+      "provenance_policy": "art_direction_studio_preset",
+      "photo_extraction": "El highlight ayuda a inferir forma y posición de la fuente, pero su geometría exacta puede no ser única.",
+      "blender_mapping": "Area Light rectangle or emissive card.",
+      "dependencies": [
+        "highlight_shape",
+        "camera_pose",
+        "object_pose"
+      ],
+      "validation_rule": "La fuente crea un reflejo largo que define el cuerpo sin ocultarlo.",
+      "failure_modes": "Vaso invisible por falta de reflejos o highlight quemado."
+    },
+    {
+      "id": "LGT_KEY_SIZE",
+      "name_es": "Tamaño relativo de luz principal",
+      "group": "04_lighting_and_environment",
+      "definition": "Dimensiones de la fuente relativas a la altura del vaso; controla anchura y suavidad del reflejo.",
+      "parameter_class": "scene_parameter",
+      "unit": "ratio_to_object_height",
+      "starter_value": 0.8,
+      "recommended_range_or_modes": [
+        0.3,
+        1.8
+      ],
+      "provenance_policy": "art_direction_starting_preset",
+      "photo_extraction": "Inferencia posible por anchura de reflejo, pero depende de distancia y forma de la fuente.",
+      "blender_mapping": "Area Light size_x/size_y relative to object height.",
+      "dependencies": [
+        "key_distance",
+        "highlight_width",
+        "camera_pose"
+      ],
+      "validation_rule": "El highlight tiene anchura consistente y no se comporta como una línea infinitesimal.",
+      "failure_modes": "Reflejo demasiado ancho o estrecho."
+    },
+    {
+      "id": "LGT_KEY_POSITION",
+      "name_es": "Posición de luz principal",
+      "group": "04_lighting_and_environment",
+      "definition": "Vector de posición de la fuente respecto al vaso/cámara.",
+      "parameter_class": "scene_parameter",
+      "unit": "normalized_xyz",
+      "starter_value": "left-front-high",
+      "recommended_range_or_modes": [
+        "left/right",
+        "front/back",
+        "above/below"
+      ],
+      "provenance_policy": "art_direction_or_inferred_from_reflection",
+      "photo_extraction": "Puede inferirse parcialmente a partir de dirección de highlights/sombras; con vidrio solo se necesita entorno controlado.",
+      "blender_mapping": "Area Light transform.",
+      "dependencies": [
+        "camera_pose",
+        "highlight_location",
+        "shadow_direction"
+      ],
+      "validation_rule": "La reflexión aparece donde la geometría y la ley de reflexión la predicen.",
+      "failure_modes": "Highlight fuera de lugar o fuente visible indeseada."
+    },
+    {
+      "id": "LGT_FILL_RATIO",
+      "name_es": "Relación de relleno",
+      "group": "04_lighting_and_environment",
+      "definition": "Energía del fill respecto a la luz principal, expresada como ratio o stops.",
+      "parameter_class": "scene_parameter",
+      "unit": "ratio_or_stops",
+      "starter_value": 0.25,
+      "recommended_range_or_modes": [
+        0.1,
+        0.6
+      ],
+      "provenance_policy": "art_direction_starting_preset",
+      "photo_extraction": "No se extrae sin exposición calibrada; se ajusta a legibilidad del interior.",
+      "blender_mapping": "Fill Area Light energy relative to key.",
+      "dependencies": [
+        "key_energy",
+        "background",
+        "contrast"
+      ],
+      "validation_rule": "El lado en sombra conserva detalle sin aplanar el volumen.",
+      "failure_modes": "Demasiado fill mata contraste; insuficiente oculta la cavidad."
+    },
+    {
+      "id": "LGT_RIM",
+      "name_es": "Luz de contorno",
+      "group": "04_lighting_and_environment",
+      "definition": "Fuente posterior/lateral para separar el vaso del fondo y dibujar sus bordes.",
+      "parameter_class": "scene_parameter",
+      "unit": "enabled_and_energy_ratio",
+      "starter_value": true,
+      "recommended_range_or_modes": [
+        "off",
+        "subtle",
+        "medium"
+      ],      "provenance_policy": "art_direction_preset",
+      "photo_extraction": "Se reconoce por líneas de borde y reflejos traseros, aunque puede ser reflejo del entorno.",
+      "blender_mapping": "Back/rim Area Light with controlled strip size.",
+      "dependencies": [
+        "background_luminance",
+        "camera_pose",
+        "key_light"
+      ],
+      "validation_rule": "El borde se separa sin crear contorno blanco artificial continuo.",
+      "failure_modes": "Halo recortado que parece outline digital."
+    },
+    {
+      "id": "LGT_NEGATIVE_FILL",
+      "name_es": "Relleno negativo",
+      "group": "04_lighting_and_environment",
+      "definition": "Superficie oscura que resta luz/reflejo y crea bandas oscuras en vidrio transparente.",
+      "parameter_class": "scene_parameter",
+      "unit": "enabled_and_position",
+      "starter_value": true,
+      "recommended_range_or_modes": [
+        "off",
+        "one black flag",
+        "two flags"
+      ],
+      "provenance_policy": "art_direction_preset",
+      "photo_extraction": "Se infiere por bandas oscuras reflejadas; no es pigmento del vaso.",
+      "blender_mapping": "Black cards/flags placed around object.",
+      "dependencies": [
+        "key_light",
+        "camera_pose",
+        "glass_curvature"
+      ],
+      "validation_rule": "Las bandas oscuras se reflejan coherentemente sobre la superficie.",
+      "failure_modes": "Rayas negras modeladas como geometría o exceso de oscuridad."
+    },
+    {
+      "id": "LGT_WORLD_STRENGTH",
+      "name_es": "Intensidad del mundo/entorno",
+      "group": "04_lighting_and_environment",
+      "definition": "Iluminación ambiente global y fuente de reflejos de baja frecuencia.",
+      "parameter_class": "scene_parameter",
+      "unit": "strength",
+      "starter_value": 0.15,
+      "recommended_range_or_modes": [
+        0.0,
+        0.8
+      ],
+      "provenance_policy": "scene_preset_not_physical_product_measurement",
+      "photo_extraction": "No separar del exposure sin tarjeta gris/HDRI calibrada.",
+      "blender_mapping": "World shader Background strength/color or HDRI.",
+      "dependencies": [
+        "exposure",
+        "key_energy",
+        "background"
+      ],
+      "validation_rule": "El entorno rellena/refleja sin lavar el contraste del vidrio.",
+      "failure_modes": "Mundo demasiado brillante borra las franjas de reflejo."
+    },
+    {
+      "id": "LGT_BACKGROUND",
+      "name_es": "Fondo",
+      "group": "04_lighting_and_environment",
+      "definition": "Superficie o ciclo de fondo que define contraste de transmisión/reflexión y silhouette readability.",
+      "parameter_class": "scene_parameter",
+      "unit": "enum",
+      "starter_value": "neutral light gray",
+      "recommended_range_or_modes": [
+        "white",
+        "light gray",
+        "mid gray",
+        "dark charcoal",
+        "black",
+        "environment HDRI"
+      ],
+      "provenance_policy": "art_direction_preset",
+      "photo_extraction": "Se observa directamente, pero su valor tonal requiere gestión de color y exposición conocidas.",
+      "blender_mapping": "Cyclorama/backdrop plane/world.",
+      "dependencies": [
+        "camera",
+        "world_strength",
+        "exposure"
+      ],
+      "validation_rule": "El vaso se lee en toda la silueta y la transmisión conserva contraste.",
+      "failure_modes": "Fondo blanco puro hace desaparecer el vidrio o negro aplasta interior."
+    },
+    {
+      "id": "LGT_GROUND",
+      "name_es": "Plano de apoyo",
+      "group": "04_lighting_and_environment",
+      "definition": "Superficie física sobre la que descansa el vaso; genera contacto y sombra.",
+      "parameter_class": "scene_geometry",
+      "unit": "enabled + roughness",
+      "starter_value": true,
+      "recommended_range_or_modes": [
+        "flat",
+        "slightly rough",
+        "reflective only if intended"
+      ],
+      "provenance_policy": "scene_design",
+      "photo_extraction": "La sombra de contacto identifica la posición, pero no siempre material del suelo.",
+      "blender_mapping": "Plane/cyclorama with neutral diffuse material.",
+      "dependencies": [
+        "object_origin",
+        "light_direction",
+        "camera"
+      ],
+      "validation_rule": "El vaso toca el plano con sombra de contacto natural.",
+      "failure_modes": "Vaso flotando o hundido."
+    },
+    {
+      "id": "CAM_TYPE",
+      "name_es": "Proyección de cámara",
+      "group": "05_camera_and_projection",
+      "definition": "Perspectiva o ortográfica; determina cómo se representan tamaños con profundidad.",
+      "parameter_class": "camera_parameter",
+      "unit": "enum",
+      "starter_value": "PERSPECTIVE",
+      "recommended_range_or_modes": [
+        "PERSPECTIVE",
+        "ORTHO"
+      ],
+      "provenance_policy": "shot_design_or_calibrated_exif",
+      "photo_extraction": "Se puede clasificar por convergencias y variación de escala; no siempre identificar el lente exacto.",
+      "blender_mapping": "Camera.type.",
+      "dependencies": [
+        "focal_length",
+        "sensor_size",
+        "camera_distance"
+      ],
+      "validation_rule": "Perspectiva coherente con la referencia o finalidad del render.",
+      "failure_modes": "Proporciones falseadas por usar ortográfica cuando se esperaba perspectiva."
+    },
+    {
+      "id": "CAM_FOCAL_LENGTH",
+      "name_es": "Distancia focal",
+      "group": "05_camera_and_projection",
+      "definition": "Distancia focal nominal que junto con tamaño de sensor determina campo de visión.",
+      "parameter_class": "camera_parameter",
+      "unit": "mm",
+      "starter_value": 85,
+      "recommended_range_or_modes": [
+        50,
+        105
+      ],
+      "provenance_policy": "art_direction_starter_not_extracted",
+      "photo_extraction": "No puede estimarse de forma fiable sin datos de cámara, geometría conocida o varias pistas de perspectiva.",
+      "blender_mapping": "Camera.data.lens.",
+      "dependencies": [
+        "sensor_width",
+        "camera_distance",
+        "composition"
+      ],
+      "validation_rule": "El grado de compresión/perspectiva es adecuado para fotografía de producto.",
+      "failure_modes": "Usar focal para corregir forma geométrica incorrecta."
+    },
+    {
+      "id": "CAM_SENSOR_WIDTH",
+      "name_es": "Ancho de sensor",
+      "group": "05_camera_and_projection",
+      "definition": "Tamaño físico del sensor utilizado para determinar el campo de visión horizontal.",
+      "parameter_class": "camera_parameter",
+      "unit": "mm",
+      "starter_value": 36,
+      "recommended_range_or_modes": [
+        24,
+        36
+      ],
+      "provenance_policy": "full_frame_reference_preset",
+      "photo_extraction": "Extraer de EXIF/modelo de cámara si existe; de lo contrario preset explícito.",
+      "blender_mapping": "Camera.data.sensor_width and sensor_fit.",
+      "dependencies": [
+        "focal_length",
+        "resolution_aspect_ratio"
+      ],
+      "validation_rule": "FOV calculado coincide con encuadre previsto.",
+      "failure_modes": "Confundir sensor 36 mm con 36 mm de focal."
+    },
+    {
+      "id": "CAM_ELEVATION",
+      "name_es": "Elevación de cámara",
+      "group": "05_camera_and_projection",
+      "definition": "Ángulo vertical de cámara respecto al centro del vaso; modifica cuánto se ve la boca.",
+      "parameter_class": "camera_parameter",
+      "unit": "degree",
+      "starter_value": 5,
+      "recommended_range_or_modes": [
+        0,
+        20
+      ],
+      "provenance_policy": "art_direction_starter_not_measured",
+      "photo_extraction": "Estimable desde elipse de boca y visibilidad del interior si el perfil es conocido.",
+      "blender_mapping": "Camera transform/track-to target.",
+      "dependencies": [
+        "rim_ellipse",
+        "camera_distance",
+        "object_height"
+      ],
+      "validation_rule": "La elipse de boca y proporción de interior son plausibles.",
+      "failure_modes": "Ángulo demasiado alto o bajo para producto de catálogo."
+    },
+    {
+      "id": "CAM_DISTANCE",
+      "name_es": "Distancia de cámara",
+      "group": "05_camera_and_projection",
+      "definition": "Distancia entre centro óptico y objeto; define encuadre y perspectiva junto con focal.",
+      "parameter_class": "camera_parameter",
+      "unit": "mm or m",
+      "starter_value": "solve_to_frame",
+      "recommended_range_or_modes": [
+        "computed from object dimensions, focal length and framing"
+      ],
+      "provenance_policy": "derived_camera_setup",
+      "photo_extraction": "Sin escala/focal/EXIF no es identificable desde una foto única.",
+      "blender_mapping": "Camera location or framing solver.",
+      "dependencies": [
+        "focal_length",
+        "sensor_width",
+        "object_height",
+        "frame_margin"
+      ],
+      "validation_rule": "El vaso ocupa el porcentaje de cuadro especificado sin recorte.",
+      "failure_modes": "Cambiar distancia altera perspectiva; no equivale a zoom."
+    },
+    {
+      "id": "CAM_FOCUS",
+      "name_es": "Distancia de enfoque",
+      "group": "05_camera_and_projection",
+      "definition": "Distancia al plano/objeto enfocado.",
+      "parameter_class": "camera_parameter",
+      "unit": "m",
+      "starter_value": "object_center",
+      "recommended_range_or_modes": [
+        "focus object",
+        "measured focus distance"
+      ],
+      "provenance_policy": "shot_design_or_exif",
+      "photo_extraction": "Puede inferirse por qué zona queda nítida, no distancia exacta sin calibración.",
+      "blender_mapping": "Camera DOF focus_object or focus_distance.",
+      "dependencies": [
+        "camera_distance",
+        "dof_enabled",
+        "f_stop"
+      ],
+      "validation_rule": "Zona principal del producto aparece nítida.",
+      "failure_modes": "Enfoque delante/detrás del vaso."
+    },
+    {
+      "id": "CAM_DOF",
+      "name_es": "Profundidad de campo",
+      "group": "05_camera_and_projection",
+      "definition": "Desenfoque óptico delante/detrás del plano de enfoque.",
+      "parameter_class": "camera_parameter",
+      "unit": "boolean",
+      "starter_value": false,
+      "recommended_range_or_modes": [
+        false,
+        true
+      ],
+      "provenance_policy": "art_direction_preset",
+      "photo_extraction": "Se evalúa por zonas borrosas; puede confundirse con blur de postproducción.",
+      "blender_mapping": "Camera.data.dof.use_dof.",
+      "dependencies": [
+        "focus_distance",
+        "f_stop",
+        "focal_length",
+        "sensor_width"
+      ],
+      "validation_rule": "Para catálogo 3D, vaso completo nítido salvo intención macro.",
+      "failure_modes": "Desenfoque fuerte oculta geometría y detalles."
+    },
+    {
+      "id": "CAM_FSTOP",
+      "name_es": "Número f",
+      "group": "05_camera_and_projection",
+      "definition": "Relación focal/diámetro de apertura; controla profundidad de campo y bokeh.",
+      "parameter_class": "camera_parameter",
+      "unit": "f_number",
+      "starter_value": 8,
+      "recommended_range_or_modes": [
+        4,
+        16
+      ],
+      "provenance_policy": "art_direction_starter",
+      "photo_extraction": "Solo estimable aproximadamente a partir del bokeh si se conoce foco/distancias.",
+      "blender_mapping": "Camera DOF aperture_fstop.",
+      "dependencies": [
+        "dof_enabled",
+        "focus_distance",
+        "focal_length"
+      ],
+      "validation_rule": "Apertura elegida mantiene el vaso enfocado para el uso.",
+      "failure_modes": "F-stop bajo produce desenfoque excesivo."
+    },
+    {
+      "id": "CAM_RESOLUTION",
+      "name_es": "Resolución y aspecto",
+      "group": "05_camera_and_projection",
+      "definition": "Número de píxeles y relación de aspecto final; define qué detalle puede resolverse.",
+      "parameter_class": "output_parameter",
+      "unit": "pixels",
+      "starter_value": {
+        "x": 1600,
+        "y": 2000
+      },
+      "recommended_range_or_modes": [
+        "web product default 1600x2000",
+        "master render configurable"
+      ],
+      "provenance_policy": "delivery_specification",
+      "photo_extraction": "Se conoce del brief de salida, no de la geometría.",
+      "blender_mapping": "Scene.render.resolution_x/y and percentage.",
+      "dependencies": [
+        "microdetail_scale",
+        "samples",
+        "camera_fov"
+      ],
+      "validation_rule": "El detalle más pequeño ocupa suficientes píxeles para ser visible.",
+      "failure_modes": "Modelar microdetalle subpíxel sin efecto visual."
+    },
+    {
+      "id": "REN_ENGINE",
+      "name_es": "Motor de render",
+      "group": "06_rendering_and_color",
+      "definition": "Algoritmo que calcula iluminación y materiales.",
+      "parameter_class": "render_parameter",
+      "unit": "enum",
+      "starter_value": "CYCLES",
+      "recommended_range_or_modes": [
+        "CYCLES = physical path tracing",
+        "EEVEE = faster rasterized real-time workflow"
+      ],
+      "provenance_policy": "pipeline_choice",
+      "photo_extraction": "No se extrae de una foto; se selecciona por calidad/tiempo.",
+      "blender_mapping": "Scene.render.engine.",
+      "dependencies": [
+        "material_transmission",
+        "gpu",
+        "target_quality"
+      ],
+      "validation_rule": "El motor calcula transmisión/refracción de manera compatible con el objetivo.",
+      "failure_modes": "Esperar respuesta óptica de path tracer en ajustes de rasterizado sin soporte equivalente."
+    },
+    {
+      "id": "REN_DEVICE",
+      "name_es": "Dispositivo",
+      "group": "06_rendering_and_color",
+      "definition": "CPU/GPU utilizado para calcular el render.",
+      "parameter_class": "hardware_parameter",
+      "unit": "enum",
+      "starter_value": "GPU if supported else CPU",
+      "recommended_range_or_modes": [
+        "CUDA/OptiX when compatible",
+        "CPU fallback"
+      ],
+      "provenance_policy": "runtime_capability",
+      "photo_extraction": "No visual; detectar capacidad del equipo.",
+      "blender_mapping": "Cycles preferences and scene.cycles.device.",
+      "dependencies": [
+        "gpu_model",
+        "vram",
+        "driver",
+        "scene_complexity"
+      ],
+      "validation_rule": "La escena renderiza sin OOM y produce resultado reproducible.",
+      "failure_modes": "Fallo de memoria o GPU no soportada."
+    },
+    {
+      "id": "REN_SAMPLES",
+      "name_es": "Muestras máximas",
+      "group": "06_rendering_and_color",
+      "definition": "Número máximo de trayectorias por píxel; más muestras suelen reducir ruido a mayor coste.",
+      "parameter_class": "render_quality_parameter",
+      "unit": "samples",
+      "starter_value": 256,
+      "recommended_range_or_modes": [
+        32,
+        1024
+      ],
+      "provenance_policy": "quality_preset_not_physical",
+      "photo_extraction": "No extraíble de la foto; se elige por ruido y presupuesto.",
+      "blender_mapping": "Cycles samples.",
+      "dependencies": [
+        "noise_threshold",
+        "caustics",
+        "transmission",
+        "gpu_memory"
+      ],
+      "validation_rule": "Render cumple umbral de ruido/tiempo medido.",
+      "failure_modes": "Más muestras sin corregir iluminación o geometría."
+    },
+    {
+      "id": "REN_ADAPTIVE",
+      "name_es": "Muestreo adaptativo",
+      "group": "06_rendering_and_color",
+      "definition": "Detiene muestreo en píxeles/zonas que alcanzan el umbral de ruido.",
+      "parameter_class": "render_quality_parameter",
+      "unit": "boolean",
+      "starter_value": true,
+      "recommended_range_or_modes": [
+        true,
+        false
+      ],
+      "provenance_policy": "quality_workflow",
+      "photo_extraction": "No observable en render final.",
+      "blender_mapping": "Cycles adaptive sampling/noise threshold.",
+      "dependencies": [
+        "samples",
+        "noise_threshold"
+      ],
+      "validation_rule": "Tiempo se concentra en regiones difíciles sin degradar detalles importantes.",
+      "failure_modes": "Corte demasiado pronto y ruido en reflejos/refacción."
+    },
+    {
+      "id": "REN_NOISE_THRESHOLD",
+      "name_es": "Umbral de ruido",
+      "group": "06_rendering_and_color",
+      "definition": "Tolerancia que guía muestreo adaptativo; menor suele exigir más trabajo.",
+      "parameter_class": "render_quality_parameter",
+      "unit": "relative_threshold",
+      "starter_value": 0.01,
+      "recommended_range_or_modes": [
+        0.003,
+        0.03
+      ],
+      "provenance_policy": "quality_preset",
+      "photo_extraction": "No extraíble; se calibra por inspección/medición de ruido.",
+      "blender_mapping": "Cycles noise_threshold.",
+      "dependencies": [
+        "samples",
+        "denoising",
+        "glass_reflections"
+      ],
+      "validation_rule": "Comparar render con referencia de alto muestreo; error bajo el umbral interno.",
+      "failure_modes": "Umbral alto elimina muestras antes de estabilizar highlights."
+    },
+    {
+      "id": "REN_DENOISING",
+      "name_es": "Denoising",
+      "group": "06_rendering_and_color",
+      "definition": "Estimación para reducir ruido después del muestreo; puede borrar detalle fino.",
+      "parameter_class": "render_postprocess",
+      "unit": "boolean",
+      "starter_value": true,
+      "recommended_range_or_modes": [
+        true,
+        false
+      ],
+      "provenance_policy": "quality_workflow",
+      "photo_extraction": "No observable directamente salvo artefactos en render.",
+      "blender_mapping": "Cycles denoising + selected denoiser (OpenImageDenoise/OptiX where available).",
+      "dependencies": [
+        "samples",
+        "normal_pass",
+        "albedo_pass",
+        "microdetails"
+      ],
+      "validation_rule": "No hay manchas/waxiness en borde, gotas o highlights.",
+      "failure_modes": "Denoising borra rayones, gotas o refracción fina."
+    },
+    {
+      "id": "REN_TOTAL_BOUNCES",
+      "name_es": "Rebotes totales",
+      "group": "06_rendering_and_color",
+      "definition": "Límite total de interacciones de luz por trayectoria.",
+      "parameter_class": "render_transport_parameter",
+      "unit": "count",
+      "starter_value": 12,
+      "recommended_range_or_modes": [
+        6,
+        16
+      ],
+      "provenance_policy": "quality_preset",
+      "photo_extraction": "No se extrae de la imagen.",
+      "blender_mapping": "Cycles Light Paths > Max Bounces Total.",
+      "dependencies": [
+        "transmission_bounces",
+        "glossy_bounces",
+        "scene_depth"
+      ],
+      "validation_rule": "La luz atraviesa vaso y entorno con energía suficiente.",
+      "failure_modes": "Pocos rebotes oscurecen interior; demasiados elevan ruido/tiempo."
+    },
+    {
+      "id": "REN_TRANSMISSION_BOUNCES",
+      "name_es": "Rebotes de transmisión",
+      "group": "06_rendering_and_color",
+      "definition": "Número de eventos de transmisión permitidos, importante para atravesar superficies del vaso y líquido.",
+      "parameter_class": "render_transport_parameter",
+      "unit": "count",
+      "starter_value": 8,
+      "recommended_range_or_modes": [
+        4,
+        12
+      ],
+      "provenance_policy": "quality_preset",
+      "photo_extraction": "No se extrae de la imagen.",
+      "blender_mapping": "Cycles Light Paths > Transmission Bounces.",
+      "dependencies": [
+        "wall_thickness",
+        "liquid",
+        "ior",
+        "total_bounces"
+      ],
+      "validation_rule": "Rayos atraviesan pared frontal, cavidad y pared posterior según escena.",
+      "failure_modes": "Vaso negro/incompleto por pocos rebotes."
+    },
+    {
+      "id": "REN_GLOSSY_BOUNCES",
+      "name_es": "Rebotes glossy/reflexión",
+      "group": "06_rendering_and_color",
+      "definition": "Número de reflexiones especulares/glossy permitidas.",
+      "parameter_class": "render_transport_parameter",
+      "unit": "count",
+      "starter_value": 4,
+      "recommended_range_or_modes": [
+        2,
+        8
+      ],
+      "provenance_policy": "quality_preset",
+      "photo_extraction": "No se extrae de la imagen.",
+      "blender_mapping": "Cycles Light Paths > Glossy Bounces.",
+      "dependencies": [
+        "key_light",
+        "negative_fill",
+        "roughness"
+      ],
+      "validation_rule": "Reflejos principales se conservan sin rutas cortadas.",
+      "failure_modes": "Reflejos faltantes o ruido adicional."
+    },
+    {
+      "id": "REN_CAUSTICS",
+      "name_es": "Cáusticas",
+      "group": "06_rendering_and_color",
+      "definition": "Concentraciones de luz reflejada/refractada; pueden ser costosas y generar ruido.",
+      "parameter_class": "render_transport_parameter",
+      "unit": "enum",
+      "starter_value": "disabled_for_preview",
+      "recommended_range_or_modes": [
+        "disabled preview",
+        "test reflective/refractive caustics for hero render"
+      ],
+      "provenance_policy": "quality_cost_tradeoff",
+      "photo_extraction": "Se observan como patrones de luz concentrada; no confundir con manchas en material.",
+      "blender_mapping": "Cycles caustics settings and light paths; test on target Blender build.",
+      "dependencies": [
+        "glass_geometry",
+        "light_size",
+        "samples",
+        "transmission"
+      ],
+      "validation_rule": "Activarlas solo si el patrón visible mejora la fidelidad y converge sin fireflies.",
+      "failure_modes": "Fireflies, ruido alto y largos tiempos."
+    },
+    {
+      "id": "REN_COLOR_TRANSFORM",
+      "name_es": "Transformación de visualización",
+      "group": "06_rendering_and_color",
+      "definition": "Transforma color lineal de escena para monitor/salida; afecta contraste y saturación, no la física de material.",
+      "parameter_class": "color_management",
+      "unit": "enum",
+      "starter_value": "AgX",
+      "recommended_range_or_modes": [
+        "AgX",
+        "Khronos PBR Neutral",
+        "Standard"
+      ],
+      "provenance_policy": "delivery_look_choice",
+      "photo_extraction": "No se extrae con seguridad de una imagen comprimida; se fija en pipeline para consistencia.",
+      "blender_mapping": "Scene.view_settings.view_transform.",
+      "dependencies": [
+        "exposure",
+        "display_device",
+        "base_color"
+      ],
+      "validation_rule": "Todos los renders del mismo catálogo usan configuración controlada.",
+      "failure_modes": "Cambios de color al comparar productos o clipping de highlights."
+    },
+    {
+      "id": "REN_EXPOSURE",
+      "name_es": "Exposición",
+      "group": "06_rendering_and_color",
+      "definition": "Multiplicador global de exposición en stops; un stop duplica la energía de salida antes de transformación.",
+      "parameter_class": "color_management",
+      "unit": "stops",
+      "starter_value": 0.0,
+      "recommended_range_or_modes": [
+        -2.0,
+        2.0
+      ],
+      "provenance_policy": "shot_calibration",
+      "photo_extraction": "Puede estimarse con carta gris o referencia de luminancia calibrada.",
+      "blender_mapping": "Scene.view_settings.exposure.",
+      "dependencies": [
+        "light_energy",
+        "white_balance",
+        "view_transform"
+      ],
+      "validation_rule": "Gris neutro y reflejos no aparecen quemados sin motivo.",
+      "failure_modes": "Compensar iluminación incorrecta subiendo/bajando exposición."
+    },
+    {
+      "id": "REN_WHITE_BALANCE",
+      "name_es": "Balance de blancos",
+      "group": "06_rendering_and_color",
+      "definition": "Neutraliza el color de la fuente/ambiente mediante temperatura y tint.",
+      "parameter_class": "color_management",
+      "unit": "kelvin + tint",
+      "starter_value": {
+        "temperature_K": 6500,
+        "tint": 0.0
+      },
+      "recommended_range_or_modes": [
+        "calibrate from neutral reference",
+        "do not impose if stylized"
+      ],
+      "provenance_policy": "shot_calibration_or_art_direction",
+      "photo_extraction": "Necesita carta gris/blanco o fuente conocida; un vidrio claro refleja colores del entorno.",
+      "blender_mapping": "Color Management white balance settings/OCIO workflow depending Blender version.",
+      "dependencies": [
+        "lighting_color",
+        "base_color",
+        "display_profile"
+      ],
+      "validation_rule": "El neutro permanece neutral bajo iluminación neutra de control.",
+      "failure_modes": "Corregir el tono del vidrio en vez de corregir la luz."
+    },
+    {
+      "id": "REN_OUTPUT_FORMAT",
+      "name_es": "Formato y profundidad de salida",
+      "group": "06_rendering_and_color",
+      "definition": "Formato de render y profundidad de bits adecuados para web, composición y archivo maestro.",
+      "parameter_class": "delivery_parameter",
+      "unit": "enum",
+      "starter_value": "PNG 16-bit for master; WebP/PNG for web",
+      "recommended_range_or_modes": [
+        "PNG 8/16-bit",
+        "OpenEXR for linear comp",
+        "WebP for web preview"
+      ],
+      "provenance_policy": "delivery_specification",
+      "photo_extraction": "No observable como parámetro del objeto.",
+      "blender_mapping": "Scene.render.image_settings.file_format/color_depth.",
+      "dependencies": [
+        "color_management",
+        "resolution"
+      ],
+      "validation_rule": "Master reproducible y web export consistente.",
+      "failure_modes": "Banding, gamut/alpha issues, color mismatch."
+    },
+    {
+      "id": "CTX_LIQUID_LEVEL",
+      "name_es": "Nivel de llenado",
+      "group": "07_context_if_beverage_is_present",
+      "definition": "Altura de la superficie libre del líquido respecto a la altura interior del vaso.",
+      "parameter_class": "object_context_geometry",
+      "unit": "mm",
+      "starter_value": 140.72,
+      "recommended_range_or_modes": [
+        0,
+        150
+      ],
+      "provenance_policy": "derived_or_customer_specified",
+      "photo_extraction": "Se mide en foto si el menisco y la escala son conocidos; puede estimarse como proporción.",
+      "blender_mapping": "Liquid volume surface mesh positioned inside vessel.",
+      "dependencies": [
+        "inner_profile",
+        "fill_level",
+        "camera_elevation"
+      ],
+      "validation_rule": "La superficie permanece dentro de la cavidad y no intersecta pared.",
+      "failure_modes": "Líquido desbordando o flotando fuera del volumen."
+    },
+    {
+      "id": "CTX_LIQUID_IOR",
+      "name_es": "IOR del líquido",
+      "group": "07_context_if_beverage_is_present",
+      "definition": "Índice de refracción del contenido; cambia óptica en interfaz vidrio-líquido y líquido-aire.",
+      "parameter_class": "physical_optical_property",
+      "unit": "dimensionless",
+      "starter_value": 1.333,
+      "recommended_range_or_modes": [
+        1.3,
+        1.4
+      ],
+      "provenance_policy": "water_like_starter_not_specific_beverage",
+      "photo_extraction": "Identidad de bebida y medición material; no se puede saber solo por color de una foto.",
+      "blender_mapping": "Separate liquid material Principled BSDF IOR/transmission.",
+      "dependencies": [
+        "beverage_type",
+        "glass_ior",
+        "liquid_surface"
+      ],
+      "validation_rule": "Menisco y refracción coherentes; líquido no se confunde con vidrio.",
+      "failure_modes": "Un solo shader para vaso y bebida."
+    },
+    {
+      "id": "CTX_MENISCUS",
+      "name_es": "Menisco",
+      "group": "07_context_if_beverage_is_present",
+      "definition": "Curvatura de la superficie del líquido cerca de la pared por tensión superficial y mojabilidad.",
+      "parameter_class": "physical_fluid_surface",
+      "unit": "profile_curve",
+      "starter_value": "subtle concave/convex based on wetting",
+      "recommended_range_or_modes": [
+        "do not assume same meniscus for every liquid",
+        "calibrate by liquid and surface"
+      ],
+      "provenance_policy": "liquid_specific",
+      "photo_extraction": "Macro/ángulo lateral ayuda a observarlo; no inferir desde foto superior.",
+      "blender_mapping": "Surface mesh profile at wall boundary.",
+      "dependencies": [
+        "liquid_type",
+        "contact_angle",
+        "glass_surface"
+      ],
+      "validation_rule": "La superficie se encuentra con pared de forma continua.",
+      "failure_modes": "Plano plano cortado o curvatura exagerada."
+    },
+    {
+      "id": "CTX_ICE",
+      "name_es": "Hielo",
+      "group": "07_context_if_beverage_is_present",
+      "definition": "Elementos sólidos separados dentro del líquido, con forma, escala, distribución y material propios.",
+      "parameter_class": "optional_component",
+      "unit": "count + size mm",
+      "starter_value": "off unless requested",
+      "recommended_range_or_modes": [
+        "off",
+        "few irregular clear cubes",
+        "crushed ice"
+      ],
+      "provenance_policy": "product_context",
+      "photo_extraction": "Se observa directamente si hay imagen; de lo contrario solo por receta/brief.",
+      "blender_mapping": "Instanced bevelled low-poly irregular meshes with glassy material.",
+      "dependencies": [
+        "liquid_level",
+        "glass_capacity",
+        "ice_style"
+      ],
+      "validation_rule": "Cubos están dentro de cavidad y parcialmente sumergidos.",
+      "failure_modes": "Hielo flotando por fuera o cubos clonados idénticos."
+    }
+  ],
+  "derived_formulas": [
+    {
+      "id": "FRESNEL_F0",
+      "formula": "F0 = ((n_air - n_glass) / (n_air + n_glass))^2",
+      "inputs": [
+        "air_ior",
+        "glass_ior"
+      ],
+      "output": "normal_incidence_reflectance_fraction",
+      "example": {
+        "air_ior": 1.0,
+        "glass_ior": 1.5,
+        "f0": 0.04
+      },
+      "meaning": "A incidencia normal, el límite aire-vidrio refleja aproximadamente 4% de la intensidad para IOR 1.5; el resto no se traduce en alpha."
+    },
+    {
+      "id": "SNELL_LAW",
+      "formula": "n1 * sin(theta1) = n2 * sin(theta2)",
+      "inputs": [
+        "incident_ior",
+        "transmitted_ior",
+        "incident_angle"
+      ],
+      "output": "refracted_angle",
+      "meaning": "Controla el cambio de dirección de los rayos al cruzar superficies; el ángulo se mide respecto a la normal."
+    },
+    {
+      "id": "BEER_LAMBERT",
+      "formula": "T(lambda, d) = exp(-alpha(lambda) * d)",
+      "inputs": [
+        "absorption_coefficient_by_wavelength",
+        "path_length"
+      ],
+      "output": "spectral_transmittance",
+      "meaning": "La absorción crece con el recorrido dentro del material; el color del borde grueso no debe simularse pintando uniformemente la superficie."
+    },
+    {
+      "id": "CAMERA_FOV_HORIZONTAL",
+      "formula": "FOV = 2 * atan(sensor_width / (2 * focal_length))",
+      "inputs": [
+        "sensor_width_mm",
+        "focal_length_mm"
+      ],
+      "output": "horizontal_field_of_view_degrees",
+      "meaning": "Focal y sensor se necesitan juntos para determinar el campo de visión."
+    }
+  ],
+  "blender_translation_rules": [
+    "Construir vidrio como una cáscara con espesor real; no utilizar una sola superficie de una cara.",
+    "Usar shader dieléctrico con Metallic=0; transmitir luz mediante Transmission Weight, no mediante Alpha reducido.",
+    "El IOR controla tanto la reflexión dieléctrica como la refracción en el Principled BSDF.",
+    "No añadir un segundo reflejo Fresnel manual si ya se usa el comportamiento dieléctrico del Principled BSDF.",
+    "Mantener rugosidad de shader separada de microgeometría y de rugosidad medida en micrómetros.",
+    "Construir entorno de reflexión controlado con tarjetas claras y oscuras; un vaso transparente puede ser casi invisible en un entorno vacío.",
+    "Validar con fondos blanco, gris, oscuro y patrón de líneas para comprobar transmisión/refacción.",
+    "Calibrar resolución/microdetalle para que los detalles existan en píxeles; evitar complejidad subpíxel sin efecto visible."
+  ],
+  "initial_profile": {
+    "status": "illustrative_parametric_starter_not_product_measurement",
+    "geometry_recipe_id": "VSL-TALL-CLR-001",
+    "height_mm": 160.0,
+    "outer_rim_diameter_mm": 76.0,
+    "base_outer_diameter_mm": 67.0,
+    "wall_thickness_mm": 2.2,
+    "bottom_thickness_mm": 5.0,
+    "taper_degrees": 1.0,
+    "rim_round_radius_mm": 0.45,
+    "bottom_fillet_radius_mm": 2.0,
+    "glass_material_prior": "clear_soda_lime_like_glass",
+    "ior": 1.515,
+    "fresnel_f0_derived": 0.0419,
+    "transmission_weight": 1.0,
+    "metallic": 0.0,
+    "roughness_shader": 0.025,
+    "alpha": 1.0,
+    "lighting": "large strip/area key + soft fill + negative fill + neutral backdrop",
+    "camera": {
+      "type": "PERSPECTIVE",
+      "focal_length_mm": 85,
+      "sensor_width_mm": 36,
+      "elevation_degrees": 5,
+      "dof": false
+    },
+    "render": {
+      "engine": "CYCLES",
+      "preview_samples": 64,
+      "final_starting_samples": 256,
+      "adaptive_sampling": true,
+      "noise_threshold": 0.01,
+      "denoising": true,
+      "view_transform": "AgX"
+    }
+  },
+  "validation_matrix": [
+    {
+      "test": "topology",
+      "method": "check non-manifold edges, self intersections, flipped normals, wall thickness",
+      "pass_condition": "no unintended holes/intersections; positive wall and base thickness"
+    },
+    {
+      "test": "optical_white_background",
+      "method": "render with neutral bright background",
+      "pass_condition": "vessel contour remains visible via Fresnel and controlled reflections"
+    },
+    {
+      "test": "optical_dark_background",
+      "method": "render with dark charcoal background",
+      "pass_condition": "glass edges and internal transmission remain legible, not fully black"
+    },
+    {
+      "test": "refraction_grid",
+      "method": "place black/white checker or line chart behind vessel",
+      "pass_condition": "background distortion is coherent with wall shape, thickness and IOR"
+    },
+    {
+      "test": "highlight_cards",
+      "method": "use known-size area lights and black flags",
+      "pass_condition": "reflections are explainable by environment geometry, not painted strips"
+    },
+    {
+      "test": "microdetail_scale",
+      "method": "render at final output resolution and inspect pixel coverage",
+      "pass_condition": "only resolvable detail is retained"
+    },
+    {
+      "test": "render_convergence",
+      "method": "compare low-sample and reference high-sample render",
+      "pass_condition": "noise and denoising artifacts stay below quality threshold"
+    }
+  ],
+  "sources": [
+    {
+      "topic": "Blender Principled BSDF",
+      "url": "https://docs.blender.org/manual/en/4.5/render/shader_nodes/shader/principled.html",
+      "supports": "IOR, roughness, metallic, alpha, transmission, coat and thin film controls."
+    },
+    {
+      "topic": "Blender Cycles Light Paths",
+      "url": "https://docs.blender.org/manual/en/4.5/render/cycles/render_settings/light_paths.html",
+      "supports": "Reflection/transmission rays, bounce limits, caustics, clamping."
+    },
+    {
+      "topic": "Blender Cycles Sampling",
+      "url": "https://docs.blender.org/manual/en/4.5/render/cycles/render_settings/sampling.html",
+      "supports": "Samples, adaptive sampling, denoising."
+    },
+    {
+      "topic": "Blender Cameras",
+      "url": "https://docs.blender.org/manual/en/4.5/render/cameras.html",
+      "supports": "Focal length, sensor fit, focus distance, depth of field and aperture."
+    },
+    {
+      "topic": "Blender Color Management",
+      "url": "https://docs.blender.org/manual/en/4.5/render/color_management.html",
+      "supports": "Scene-linear workflow, view transforms, AgX, exposure and white balance."
+    },
+    {
+      "topic": "Typical soda-lime refractive index",
+      "url": "https://www.matsunami-sp.com/smartphone/glass-specification.html",
+      "supports": "Typical nD value for normal soda-lime glass."
+    },
+    {
+      "topic": "Soda-lime optical constants",
+      "url": "https://www.acuitik.com/en/materials/soda-lime.html",
+      "supports": "Wavelength-dependent refractive index data for soda-lime glass."
+    },
+    {
+      "topic": "Fresnel reflection at normal incidence",
+      "url": "https://interactivetextbooks.tudelft.nl/tn2421/content/Chap1_Basics/Basics_2022_01Clean.html",
+      "supports": "Approximately 4% intensity reflection at normal incidence for air/glass n=1.5."
+    },
+    {
+      "topic": "Experimental soda-lime glass properties",
+      "url": "https://ceramics.onlinelibrary.wiley.com/doi/10.1111/jace.70317",
+      "supports": "Example composition, density and wavelength-specific refractive indices; demonstrates material-specific variation."
+    }
+  ],
+  "important_limitations": [
+    "Single-view photos do not uniquely determine hidden surfaces, physical thickness, exact IOR, roughness microstatistics, light power, focal length or exposure without calibration or metadata.",
+    "Starter ranges are for a clear large drinking glass archetype and must not be reused as universal values for every glass, cup, bottle or ceramic vessel.",
+    "Blender node/socket names and some Cycles controls can vary by Blender release; implementation must query the installed version and map supported properties.",
+    "The initial profile is a procedural starting point; no actual Blender render has been generated or visually validated by this data package."
+  ]
+}
