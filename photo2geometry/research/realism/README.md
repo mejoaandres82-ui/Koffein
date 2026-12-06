@@ -38,3 +38,7 @@ The Matter Library porcelain recipe is currently marked **draft** upstream. Its 
 - A material recipe is not a scanned texture of the Koffein cup.
 - PBR values cannot be certified from an uncalibrated photograph.
 - Blender execution, render inspection and product-specific calibration remain pending until performed and recorded.
+
+## Controlled material experiments
+
+The first Blender material implementation lives in [photo2geometry/materials](../../materials/README.md). It builds the existing mug geometry once and compares the current recipe against glossy, satin and matte Principled BSDF variants. Its [headless Blender 5.2.4 workflow](../../../.github/workflows/photo2geometry-material-lab.yml) produces images and a report for human review.
