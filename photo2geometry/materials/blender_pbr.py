@@ -124,7 +124,12 @@ def create_ceramic_material(
 
     # UV is preferred for authored PBR textures. Generated coordinates are a
     # fallback only; they are not a guarantee of physically uniform texture scale.
-    has_uv = bool(getattr(bpy.context.object.data, "uv_layers", None)) if bpy.context.object and bpy.context.object.type == "MESH" else False
+    map_target = target_object or bpy.context.object
+    has_uv = (
+        bool(getattr(map_target.data, "uv_layers", None))
+        if map_target is not None and map_target.type == "MESH"
+        else False
+    )
     texcoord = nodes.new("ShaderNodeTexCoord")
     texcoord.location = (-900, 80)
     texcoord_output = texcoord.outputs.get("UV") if has_uv else texcoord.outputs.get("Generated")
