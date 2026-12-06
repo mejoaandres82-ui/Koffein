@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "photo2geometry/ceramic-finish-variants/0.1.0",
+  "title": "PHOTO2GEOMETRY Ceramic Finish Variant Set",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "profile_id",
+    "archetype_id",
+    "base_color_srgb",
+    "physical_classification",
+    "microtexture",
+    "variants",
+    "comparison"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "archetype_id": {
+      "type": "string"
+    },
+    "base_color_srgb": {
+      "$ref": "#/$defs/rgb"
+    },
+    "physical_classification": {
+      "type": "object"
+    },
+    "microtexture": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "physical_feature_scale_m",
+        "noise_scale_per_meter",
+        "bump_distance_m",
+        "bump_strength"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "physical_feature_scale_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "noise_scale_per_meter": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bump_distance_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bump_strength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "variant_id",
+          "display_name",
+          "material_id",
+          "source_type"
+        ],
+        "properties": {
+          "variant_id": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "material_id": {
+            "type": "string"
+          },
+          "source_type": {
+            "type": "string"
+          },
+          "inherit_current_pbr_recipe": {
+            "type": "boolean"
+          },
+          "base_roughness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "metallic": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "ior": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "transmission": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "coat_weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "coat_roughness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "coat_ior": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 4
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "comparison": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "rgb": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    }
+  }
+}
