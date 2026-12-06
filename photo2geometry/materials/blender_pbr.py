@@ -61,6 +61,7 @@ def create_ceramic_material(
     microtexture: dict[str, Any],
     material_name: str,
     texture_root: str | Path | None = None,
+    target_object: bpy.types.Object | None = None,
 ) -> tuple[bpy.types.Material, dict[str, Any]]:
     """Create an editable Principled BSDF ceramic material and report provenance.
 
