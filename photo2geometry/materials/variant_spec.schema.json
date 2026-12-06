@@ -59,6 +59,11 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "roughness_variation_amplitude": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.1
         }
       }
     },
