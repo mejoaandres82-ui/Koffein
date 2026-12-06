@@ -70,6 +70,94 @@ def mesh_fingerprint(obj: bpy.types.Object) -> str:
     return digest.hexdigest()
 
 
+def write_comparison_gallery(
+    output_dir: Path,
+    variants: list[dict[str, Any]],
+    material_reports: dict[str, Any],
+    render_files: list[str],
+    view_ids: list[str],
+) -> Path | None:
+    """Create a dependency-free HTML gallery for side-by-side render review."""
+    from html import escape
+    from urllib.parse import quote
+
+    available = {
+        (Path(file_path).parent.name, Path(file_path).stem): Path(file_path)
+        for file_path in render_files
+    }
+    sections: list[str] = []
+    for view_id in view_ids:
+        cards: list[str] = []
+        for variant in variants:
+            variant_id = variant["variant_id"]
+            image_path = available.get((variant_id, view_id))
+            if image_path is None or not image_path.is_file():
+                continue
+            relative = image_path.resolve().relative_to(output_dir.resolve())
+            src = quote(relative.as_posix())
+            report = material_reports[variant_id]
+            params = report["parameters"]
+            cards.append(
+                '<article class="card">'
+                f'<h2>{escape(str(variant.get("display_name", variant_id)))}</h2>'
+                f'<p class="id">{escape(variant_id)}</p>'
+                f'<img src="{src}" alt="{escape(variant_id)} {escape(view_id)}">'
+                '<dl>'
+                f'<dt>Base roughness</dt><dd>{params["base_roughness"]:.3f}</dd>'
+                f'<dt>Coat weight</dt><dd>{params["coat_weight"]:.3f}</dd>'
+                f'<dt>Coat roughness</dt><dd>{params["coat_roughness"]:.3f}</dd>'
+                f'<dt>IOR</dt><dd>{params["ior"]:.3f}</dd>'
+                '</dl>'
+                '</article>'
+            )
+        if cards:
+            sections.append(
+                f'<section><h1>{escape(view_id.replace("_", " ").title())}</h1>'
+                f'<div class="grid">{"".join(cards)}</div></section>'
+            )
+
+    if not sections:
+        return None
+
+    page = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHOTO2GEOMETRY — Ceramic Finish Comparison</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--text:#f3f4f6;--muted:#a5b0c2;--line:#334155}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,Arial,sans-serif}
+header{padding:28px 4vw;border-bottom:1px solid var(--line);background:#111c2d}
+header h1{margin:0 0 6px;font-size:24px;letter-spacing:.04em}
+header p{margin:0;color:var(--muted)}main{padding:24px 4vw 48px}
+section{margin:0 0 34px}section>h1{font-size:17px;text-transform:uppercase;letter-spacing:.12em;color:#cbd5e1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:14px}
+.card h2{font-size:16px;margin:0}.id{font:12px ui-monospace,monospace;color:var(--muted);margin:2px 0 10px}
+img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;background:#202a39;border-radius:6px}
+dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:12px 0 0;font-size:12px}
+dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
+footer{color:var(--muted);border-top:1px solid var(--line);padding:20px 4vw;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>PHOTO2GEOMETRY / MATERIAL LAB</h1>
+<p>Same mug mesh · same camera and softbox rig · same exposure and Cycles settings</p>
+</header>
+<main>
+__SECTIONS__
+</main>
+<footer>Look-development comparison only. The glossy profile is based on a draft library recipe; satin and matte are art-direction experiments. Human review and physical reference calibration are required before promotion.</footer>
+</body>
+</html>
+"""
+    html_path = output_dir / "index.html"
+    html_path.write_text(page.replace("__SECTIONS__", "\n".join(sections)), encoding="utf-8")
+    return html_path
+
+
 def scene_rig_snapshot(cameras: dict[str, bpy.types.Object]) -> dict[str, Any]:
     lights = []
     for obj in sorted((x for x in bpy.context.scene.objects if x.type == "LIGHT"), key=lambda x: x.name):
@@ -292,6 +380,13 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         and len(render_files) == expected_render_count
         and not render_errors
     )
+    gallery_path = write_comparison_gallery(
+        output_dir,
+        variants,
+        material_reports,
+        render_files,
+        selected_views,
+    ) if render_files else None
 
     report = {
         "report_schema_version": "0.1.0",
@@ -322,6 +417,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
             "expected_images": expected_render_count,
             "created_images": len(render_files),
             "files": render_files,
+            "comparison_gallery_html": str(gallery_path) if gallery_path else None,
             "errors": render_errors,
             "render_created": render_complete,
             "render_inspected": False,
