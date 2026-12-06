@@ -42,3 +42,7 @@ The Matter Library porcelain recipe is currently marked **draft** upstream. Its 
 ## Controlled material experiments
 
 The first Blender material implementation lives in [photo2geometry/materials](../../materials/README.md). It builds the existing mug geometry once and compares the current recipe against glossy, satin and matte Principled BSDF variants. Its [headless Blender 5.2.4 workflow](../../../.github/workflows/photo2geometry-material-lab.yml) produces images and a report for human review.
+
+## External production tools
+
+See the [PHOTO2GEOMETRY external integration hub](../../integrations/README.md). It connects MaterialCreator for procedural texture generation, Open Painter for layered material authoring, UV Toolkit for unwrap/packing, Auto Bake for texture atlases, and COLMAP for multi-view reconstruction. Pinned releases, commits and licences are tracked in the tool registry.
