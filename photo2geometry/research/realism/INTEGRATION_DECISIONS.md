@@ -49,3 +49,15 @@ Until then, status = reference_starting_point_not_calibrated remains mandatory.
 MCP integration is an execution/automation layer. It may create nodes, set parameters, render views and return scene information, but it is not itself a realism algorithm. PHOTO2GEOMETRY will keep its own JSON contracts and quality gates so the system is not locked to one MCP server.
 
 The two Blender MCP repositories remain candidates. No server or Blender add-on has been installed or connected in this commit.
+
+## Implemented controlled material lab
+
+The first material lab implementation is in photo2geometry/materials/.
+
+- ceramic_finish_variants.v0.1.0.json defines the existing control plus glossy, satin and matte experiments.
+- material_profiles.py validates scalar ranges and colour conversion without bpy.
+- blender_pbr.py builds editable Principled BSDF node graphs in Blender.
+- material_lab.py constructs the mug once, fingerprints the geometry and camera/light rig, swaps materials and renders selected views.
+- .github/workflows/photo2geometry-material-lab.yml pins the Blender 5.2.4 Linux build, verifies its published SHA-256 list, runs pure-Python tests, and renders an initial hero view on push or on manual dispatch.
+
+The workflow output must be inspected before any finish is promoted. The lab report deliberately leaves render_inspected=false and visual_qa_passed=false.
