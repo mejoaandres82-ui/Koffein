@@ -33,32 +33,37 @@ def clear_scene():
         pass
 
 def make_body():
-    # Closed lathed cross-section: underside -> exterior -> rolled lip -> interior -> inner floor.
+    # Architectural squircle vessel: softly squared plan, nearly vertical walls,
+    # restrained flare, crisp foot and a fine eased rim.
     profile = [
-        (0.0270, 0.0045), (0.0305, 0.0045), (0.0318, 0.0052),
-        (0.0322, 0.0075), (0.0332, 0.0140), (0.0350, 0.0320),
-        (0.0385, 0.0600), (0.0420, 0.0850), (0.0430, 0.0900),
-        (0.0428, 0.0914), (0.0418, 0.0920), (0.0397, 0.0918),
-        (0.0388, 0.0908), (0.0385, 0.0880), (0.0370, 0.0750),
-        (0.0345, 0.0550), (0.0320, 0.0320), (0.0295, 0.0145),
-        (0.0285, 0.0110), (0.0270, 0.0105)
+        (0.0300, 0.0045), (0.0320, 0.0045), (0.0330, 0.0052),
+        (0.0334, 0.0080), (0.0340, 0.0180), (0.0352, 0.0400),
+        (0.0374, 0.0670), (0.0392, 0.0880), (0.0394, 0.0920),
+        (0.0387, 0.0940), (0.0370, 0.0945), (0.0358, 0.0937),
+        (0.0354, 0.0915), (0.0352, 0.0880), (0.0336, 0.0670),
+        (0.0316, 0.0400), (0.0300, 0.0180), (0.0292, 0.0100),
+        (0.0286, 0.0070), (0.0270, 0.0065)
     ]
-    n = SPEC["body"]["radial_segments"]
+    n = 192
+    exponent = 3.25
     verts = []
     for radius, z in profile:
+        # A superellipse creates a soft-square ceramic silhouette rather than
+        # another generic rotational cylinder.
         for i in range(n):
             a = 2.0 * math.pi * i / n
-            verts.append((radius * math.cos(a), radius * math.sin(a), z))
+            ca, sa = math.cos(a), math.sin(a)
+            x = radius * math.copysign(abs(ca) ** (2.0 / exponent), ca)
+            y = radius * 0.94 * math.copysign(abs(sa) ** (2.0 / exponent), sa)
+            verts.append((x, y, z))
     faces = []
-    for j in range(len(profile)):
-        j2 = (j + 1) % len(profile)
+    for j in range(len(profile)-1):
         for i in range(n):
             i2 = (i + 1) % n
-            faces.append((j*n+i, j*n+i2, j2*n+i2, j2*n+i))
-    # Close the underside and inner floor: a hollow cup must still be watertight.
+            faces.append((j*n+i, j*n+i2, (j+1)*n+i2, (j+1)*n+i))
     faces.append(tuple(range(n)))
     faces.append(tuple((len(profile)-1)*n+i for i in range(n)))
-    mesh = bpy.data.meshes.new("MugBody_precision_revolved_mesh")
+    mesh = bpy.data.meshes.new("Architectural_squircle_hollow_vessel")
     mesh.from_pydata(verts, [], faces)
     bm = bmesh.new()
     bm.from_mesh(mesh)
@@ -66,38 +71,42 @@ def make_body():
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
-    obj = bpy.data.objects.new("MUG_BODY | hollow ceramic vessel", mesh)
+    obj = bpy.data.objects.new("MUG_BODY | architectural soft-square vessel", mesh)
     bpy.context.collection.objects.link(obj)
-    for p in mesh.polygons:
-        p.use_smooth = True
-    obj["design_role"] = "Hollow vessel with real wall thickness and rolled rim"
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    obj["design_role"] = "Hollow architectural squircle vessel with near-vertical walls and fine eased rim"
     obj["wall_thickness_mm_nominal"] = 4.0
+    obj["silhouette"] = "soft-square / superellipse exponent 3.25"
     return obj
 
 def make_handle():
-    curve = bpy.data.curves.new("Handle_swept_round_section", "CURVE")
+    # D-shaped architectural loop: flatter top/bottom runs and a confident
+    # outer radius. A polyline with a softened bevel keeps the silhouette crisp.
+    curve = bpy.data.curves.new("Architectural_D_handle_swept_section", "CURVE")
     curve.dimensions = "3D"
-    curve.resolution_u = 32
-    curve.bevel_depth = 0.0065
-    curve.bevel_resolution = 6
-    spline = curve.splines.new("BEZIER")
+    curve.resolution_u = 24
+    curve.bevel_depth = 0.0068
+    curve.bevel_resolution = 5
+    spline = curve.splines.new("POLY")
     coords = [
-        (0.0370, 0.0, 0.0730),
-        (0.0640, 0.0, 0.0740),
-        (0.0870, 0.0, 0.0610),
-        (0.0940, 0.0, 0.0440),
-        (0.0900, 0.0, 0.0260),
-        (0.0730, 0.0, 0.0120),
-        (0.0350, 0.0, 0.0105),
+        (0.0340, 0.0, 0.0780),
+        (0.0610, 0.0, 0.0780),
+        (0.0820, 0.0, 0.0740),
+        (0.0960, 0.0, 0.0640),
+        (0.1000, 0.0, 0.0520),
+        (0.1000, 0.0, 0.0340),
+        (0.0940, 0.0, 0.0200),
+        (0.0800, 0.0, 0.0130),
+        (0.0600, 0.0, 0.0130),
+        (0.0340, 0.0, 0.0130)
     ]
-    spline.bezier_points.add(len(coords)-1)
-    for bp, co in zip(spline.bezier_points, coords):
-        bp.co = co
-        bp.handle_left_type = "AUTO"
-        bp.handle_right_type = "AUTO"
-    handle = bpy.data.objects.new("MUG_HANDLE | continuous ceramic loop", curve)
+    spline.points.add(len(coords)-1)
+    for point, co in zip(spline.points, coords):
+        point.co = (*co, 1.0)
+    handle = bpy.data.objects.new("MUG_HANDLE | architectural D loop", curve)
     bpy.context.collection.objects.link(handle)
-    handle["design_role"] = "Swept ceramic loop; ends overlap vessel for a joined appearance"
+    handle["design_role"] = "Architectural D-shaped loop with flattened upper/lower runs and softened edges"
     return handle
 
 def make_marble_material():
