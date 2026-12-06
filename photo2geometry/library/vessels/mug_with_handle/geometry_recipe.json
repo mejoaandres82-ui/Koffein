@@ -1,0 +1,189 @@
+{
+  "document_type": "photo2geometry_geometry_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "mug_with_handle",
+  "status": "generic_blockout_ready_for_validation",
+  "coordinate_system": {
+    "units": "metric",
+    "length_unit": "mm",
+    "angle_unit": "deg",
+    "origin": "object_base_center",
+    "up_axis": "Z",
+    "forward_axis": "Y",
+    "blender_unit": "meter",
+    "conversion": "1 mm = 0.001 Blender units"
+  },
+  "source_truth": {
+    "reference_specimen": "notNeutral LINO 10oz Mug",
+    "specimen_use": "dimension anchor only; do not reproduce protected distinctive styling",
+    "measured_dimensions": "manufacturer/retailer published nominal dimensions",
+    "unmeasured_dimensions": "all body outer diameters except base callout, wall/base thickness, handle aperture, handle section and joint blend controls"
+  },
+  "shape_class": "axisymmetric_ceramic_vessel_with_offset_loop_handle",
+  "dimensions_mm": {
+    "body_height": 88.9,
+    "rim_inner_diameter": 76.2,
+    "nominal_capacity_ml": 300.0,
+    "overall_width_with_handle": 127.0,
+    "base_outer_diameter_reference": 76.2,
+    "body_top_outer_diameter_blockout": 84.2,
+    "wall_thickness_blockout": 4.0,
+    "floor_thickness_blockout": 9.0
+  },
+  "body_profile_mm": [
+    [
+      0,
+      0
+    ],
+    [
+      34,
+      0
+    ],
+    [
+      37,
+      0.5
+    ],
+    [
+      38,
+      2
+    ],
+    [
+      38.5,
+      8
+    ],
+    [
+      39,
+      18
+    ],
+    [
+      40,
+      40
+    ],
+    [
+      41,
+      65
+    ],
+    [
+      42,
+      84
+    ],
+    [
+      42,
+      87.5
+    ],
+    [
+      41,
+      88.9
+    ],
+    [
+      38,
+      88.9
+    ],
+    [
+      37.5,
+      87.5
+    ],
+    [
+      38,
+      84
+    ],
+    [
+      37,
+      65
+    ],
+    [
+      36,
+      40
+    ],
+    [
+      34,
+      20
+    ],
+    [
+      31,
+      9
+    ],
+    [
+      0,
+      9
+    ]
+  ],
+  "inner_volume_estimate": {
+    "method": "frustum_of_revolution_approximation",
+    "lower_radius_mm": 31,
+    "upper_radius_mm": 38,
+    "height_mm": 79.9,
+    "volume_ml_approx": 299.8,
+    "note": "Derived from art-direction inner profile; close to nominal 300 ml, but not proof of brim-full capacity."
+  },
+  "handle": {
+    "method": "cubic_bezier_centerline_swept_elliptical_section",
+    "plane": "XZ",
+    "side": "positive_X",
+    "start_mm": [
+      40,
+      0,
+      70
+    ],
+    "control_1_mm": [
+      94,
+      0,
+      72
+    ],
+    "control_2_mm": [
+      94,
+      0,
+      18
+    ],
+    "end_mm": [
+      39,
+      0,
+      18
+    ],
+    "opening_height_mm": 54,
+    "opening_width_mm": 34,
+    "section_major_mm": 8,
+    "section_minor_mm": 7,
+    "anchor_overlap_mm": 3,
+    "attachment_blend": "voxel_remesh_union_then_normal_recalculation"
+  },
+  "constraints": [
+    "body hollow cavity remains open",
+    "wall thickness stays positive around the entire cross-section",
+    "handle has two overlaps with the body before remesh",
+    "handle aperture remains open after remesh",
+    "overall bounding width is within 3 mm of the 127 mm published anchor after art-direction body/handle geometry is reconciled",
+    "do not add foot ring, logo, saucer, texture marks or decoration without evidence"
+  ],
+  "topology": {
+    "radial_segments": 192,
+    "profile_sampling": "profile control points from body_profile_mm",
+    "handle_path_segments": 48,
+    "handle_section_segments": 16,
+    "voxel_remesh_mm": 0.45,
+    "normals": "recalculate_outside",
+    "manifold_required": true
+  },
+  "lod": {
+    "hero": "192 radial segments, handle path 48 × 16, voxel remesh 0.45 mm",
+    "preview": "96 radial segments, handle path 24 × 10, voxel remesh 0.8 mm",
+    "web_glb": "96–128 radial segments; test meshopt/draco separately"
+  },
+  "tolerances_mm": {
+    "nominal_dimensions": 0.5,
+    "art_direction_profile": 1.5,
+    "remesh": 0.45
+  },
+  "builder_mapping": {
+    "system": "bpy",
+    "builder": "builder.py",
+    "outputs": [
+      "model/mug_with_handle.blend",
+      "renders/hero.png",
+      "renders/front.png",
+      "renders/side.png",
+      "renders/top.png",
+      "renders/macro_handle.png"
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "document_type": "photo2geometry_lighting_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "mug_with_handle",
+  "setup": "neutral studio softbox rig for glazed ceramic",
+  "world_strength": 0.18,
+  "lights": [
+    {
+      "id": "key_strip",
+      "type": "AREA",
+      "shape": "RECTANGLE",
+      "size_mm": [
+        700,
+        1100
+      ],
+      "power_w": 850,
+      "position_m": [
+        0.55,
+        -0.75,
+        0.75
+      ],
+      "target_m": [
+        0,
+        0,
+        0.045
+      ],
+      "role": "long specular gradient on body"
+    },
+    {
+      "id": "fill_softbox",
+      "type": "AREA",
+      "shape": "DISK",
+      "size_mm": [
+        900,
+        900
+      ],
+      "power_w": 240,
+      "position_m": [
+        -0.65,
+        -0.4,
+        0.45
+      ],
+      "target_m": [
+        0,
+        0,
+        0.04
+      ],
+      "role": "open shadow detail"
+    },
+    {
+      "id": "rim_strip",
+      "type": "AREA",
+      "shape": "RECTANGLE",
+      "size_mm": [
+        180,
+        900
+      ],
+      "power_w": 420,
+      "position_m": [
+        0.35,
+        0.55,
+        0.65
+      ],
+      "target_m": [
+        0,
+        0,
+        0.05
+      ],
+      "role": "separate handle from background"
+    }
+  ],
+  "background": "neutral warm-gray seamless studio cyclorama",
+  "negative_fill": "optional black flags on camera-side if glaze reflections become flat",
+  "temperature_k": 5200,
+  "notes": [
+    "Reflections are environmental; do not texture them onto the mug.",
+    "Use a long strip reflection to reveal the handle section and body curvature.",
+    "Power values are starter controls for a metre-scale Blender scene and require calibration."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "document_type": "photo2geometry_parameter_audit",
+  "schema_version": "2.0.0",
+  "archetype_id": "mug_with_handle",
+  "legacy_parameter_records": 0,
+  "migrated_parameter_records": 66,
+  "unique_parameter_ids": 66,
+  "duplicate_parameter_ids": 0,
+  "active_local_parameters": 57,
+  "global_references": 16,
+  "active_total": 73,
+  "parameter_budget": 1000,
+  "counts_by_source_class": {
+    "art_direction": 41,
+    "derived": 3,
+    "inferred": 2,
+    "literature_range": 1,
+    "material_preset": 3,
+    "measured": 6,
+    "not_applicable": 2,
+    "observed_visual": 1,
+    "unknown": 7
+  },
+  "unknown_and_not_applicable_remain_null": true,
+  "no_product_dimensions_promoted_from_art_direction": true
+}

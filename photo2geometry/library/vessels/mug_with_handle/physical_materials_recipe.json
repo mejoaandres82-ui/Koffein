@@ -1,0 +1,59 @@
+{
+  "document_type": "photo2geometry_physical_materials_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "mug_with_handle",
+  "materials": [
+    {
+      "material_id": "fine_porcelain_body",
+      "class": "ceramic_porcelain",
+      "evidence": [
+        "EV-MUG-001"
+      ],
+      "known": "Manufacturer identifies the LINO specimen as fine porcelain.",
+      "unknown": [
+        "exact clay body composition",
+        "bulk density",
+        "firing schedule",
+        "shrinkage percentage",
+        "elastic modulus",
+        "fracture toughness",
+        "specific water absorption of specimen"
+      ],
+      "literature_context": {
+        "porcelain_average_water_absorption_pct": [
+          0,
+          1
+        ],
+        "source": "EV-MUG-005",
+        "use": "broad studio average only, not product-specific"
+      },
+      "render_approximation": "opaque dielectric body under glaze; do not expose interior ceramic body unless glaze omitted."
+    },
+    {
+      "material_id": "glaze_surface",
+      "class": "glass_like_ceramic_glaze",
+      "evidence": [
+        "EV-MUG-005",
+        "EV-MUG-006"
+      ],
+      "known": "Glaze is a vitreous surface layer; compatibility with the body influences defects and residual stress.",
+      "unknown": [
+        "glaze chemistry",
+        "glaze thickness",
+        "thermal expansion coefficient",
+        "maturity temperature",
+        "lead/cadmium leaching result",
+        "colorant composition"
+      ],
+      "render_approximation": "opaque dielectric surface with controlled glossy/satin reflection; no metal or transmission."
+    }
+  ],
+  "process_relations": [
+    "forming method influences particle orientation and green-body microstructure",
+    "handle/body moisture mismatch during drying can produce stresses and cracks",
+    "scoring/slip and blend coils are supported hand-building joining practices",
+    "firing changes porosity, shrinkage, density and phase evolution",
+    "glaze/body thermal-expansion mismatch may lead to crazing or shivering"
+  ],
+  "safety_note": "Visual materials parameters do not certify food-contact safety, dishwasher safety, microwave safety or leaching performance."
+}

@@ -1,0 +1,79 @@
+{
+  "document_type": "photo2geometry_qa_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "mug_with_handle",
+  "checks": [
+    {
+      "id": "schema",
+      "test": "All JSON recipes validate against schemas and cross-reference IDs.",
+      "pass_condition": "0 schema errors"
+    },
+    {
+      "id": "capacity",
+      "test": "Calculate cavity volume from revolved interior profile.",
+      "pass_condition": "within 5% of nominal 300 ml after art-direction dimensions reconcile"
+    },
+    {
+      "id": "handle_fusion",
+      "test": "Handle/body joint is fused or intentionally blended without visible cracks/seams.",
+      "pass_condition": "0 open boundaries and no non-manifold edges on final solid"
+    },
+    {
+      "id": "handle_aperture",
+      "test": "Check handle opening remains clear after remesh.",
+      "pass_condition": "positive gap and no self-intersection"
+    },
+    {
+      "id": "silhouette",
+      "test": "Inspect front, side and three-quarter.",
+      "pass_condition": "full body and handle visible, balanced proportions"
+    },
+    {
+      "id": "topology",
+      "test": "Check face normals, boundary edges and self-intersections.",
+      "pass_condition": "closed manifold mesh; consistent normals"
+    },
+    {
+      "id": "material",
+      "test": "Review glaze reflection and dielectric response.",
+      "pass_condition": "metallic=0, transmission=0, no clipped highlights"
+    },
+    {
+      "id": "scale",
+      "test": "Verify published body height, rim inner diameter and overall width anchors.",
+      "pass_condition": "measurements match recipe inputs within stated tolerance"
+    },
+    {
+      "id": "evidence",
+      "test": "All visible defining features point to evidence or marked art direction.",
+      "pass_condition": "no unsupported decoration / foot ring / drink / logo"
+    }
+  ],
+  "score_dimensions": [
+    "silhouette",
+    "body proportions",
+    "handle ergonomics proxy",
+    "joint integration",
+    "interior cavity",
+    "material and glaze",
+    "optical response",
+    "lighting",
+    "camera",
+    "render noise",
+    "evidence fidelity",
+    "performance"
+  ],
+  "score_range": [
+    0,
+    5
+  ],
+  "execution_status": {
+    "schema_validated": false,
+    "python_syntax_validated": false,
+    "blender_executed": false,
+    "blend_saved": false,
+    "render_created": false,
+    "render_inspected": false,
+    "visual_qa_passed": false
+  }
+}

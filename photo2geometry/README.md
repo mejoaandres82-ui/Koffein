@@ -10,7 +10,8 @@ Este módulo mantiene conocimiento geométrico, físico, óptico y visual separa
 
 - `tall_glass`: 72 registros heredados migrados al contrato v2; 72 IDs únicos; 212 relaciones históricas preservadas y normalizadas; 0 relaciones sin resolver; 71 inputs de contexto declarados; 14 registros de evidencia; recetas completas y builder escrito. El perfil dimensional sigue siendo un blockout genérico de dirección artística, no una medición de un vaso físico.
 - `low_tumbler`: 75 parámetros locales, 14 referencias globales, recetas y builder escritos; 9 pruebas estáticas aprobadas. Arquetipo de referencia Libbey Heavy Base Rocks 916CD; no se ha ejecutado Blender.
-- `mug_with_handle`: siguiente arquetipo de investigación.
+- `mug_with_handle`: 66 parámetros locales, 16 referencias globales, 12 registros de evidencia, recetas independientes y builder escrito; 12 pruebas estáticas aprobadas. Es una taza genérica anclada dimensionalmente a notNeutral LINO 10oz sin copiar su diseño distintivo. Los espesores, la abertura del asa y sus uniones siguen siendo controles de dirección artística.
+- `ceramic_coffee_cup`: siguiente arquetipo.
 
 ## Procedencia
 
@@ -23,21 +24,22 @@ Las referencias visuales conservan enlaces y metadatos; no se guardan imágenes 
 ```bash
 python -m unittest discover -s library/vessels/low_tumbler/tests -v
 python -m unittest discover -s library/vessels/tall_glass/tests -v
+python -m unittest discover -s library/vessels/mug_with_handle/tests -v
 python -m py_compile library/vessels/low_tumbler/builder.py
 python -m py_compile library/vessels/tall_glass/builder.py
-python -m py_compile tools/migrate_tall_glass_v1_to_v2.py
+python -m py_compile library/vessels/mug_with_handle/builder.py
 ```
 
 ## Ejecutar Blender
 
 ```bash
 blender -b --python library/vessels/tall_glass/builder.py -- --preset preview_fast
-blender -b --python library/vessels/tall_glass/builder.py -- --preset product_final --render
 blender -b --python library/vessels/low_tumbler/builder.py -- --preset preview_fast
+blender -b --python library/vessels/mug_with_handle/builder.py -- --preset preview_fast
 ```
 
 No se deben marcar `blender_executed`, `blend_saved`, `render_created`, `render_inspected` o `qa_passed` hasta comprobar el reporte y los archivos realmente generados.
 
 ## Blender actual
 
-El entorno de preparación no tiene ejecutable `blender`. La sintaxis Python y las pruebas estáticas sí se validaron; no se ha construido ningún `.blend` ni se ha generado un render en este entorno.
+El entorno de preparación no tiene ejecutable `blender`. La sintaxis Python, las pruebas estáticas y el esquema JSON sí se validaron; no se ha construido ningún `.blend` ni se ha generado un render en este entorno.

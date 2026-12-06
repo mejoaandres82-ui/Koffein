@@ -1,0 +1,55 @@
+{
+  "document_type": "photo2geometry_microgeometry_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "mug_with_handle",
+  "scale_policy": "Only details visible at target resolution are enabled. Do not create geometric grain on a glossy industrial mug by default.",
+  "features": [
+    {
+      "id": "glaze_microtexture",
+      "scale_mm": 0.01,
+      "amplitude_mm": 0.008,
+      "distribution": "low amplitude non-repeating noise",
+      "representation": "bump_or_roughness",
+      "default_enabled": false,
+      "source_class": "art_direction",
+      "visibility": "macro closeup only"
+    },
+    {
+      "id": "pinholes",
+      "scale_mm": 0.05,
+      "amplitude_mm": 0.02,
+      "distribution": "sparse defects",
+      "representation": "geometry_or_bump",
+      "default_enabled": false,
+      "source_class": "unknown",
+      "visibility": "macro only",
+      "note": "Do not add unless visible defect variant is required."
+    },
+    {
+      "id": "glaze_crazing",
+      "scale_mm": 0.05,
+      "amplitude_mm": 0.01,
+      "distribution": "network fractures",
+      "representation": "normal_or_displacement",
+      "default_enabled": false,
+      "source_class": "not_applicable",
+      "visibility": "macro only",
+      "note": "Crazing is a material defect, never a decorative default."
+    },
+    {
+      "id": "edge_softening",
+      "scale_mm": 0.3,
+      "amplitude_mm": 0.15,
+      "distribution": "profile based",
+      "representation": "geometry",
+      "default_enabled": true,
+      "source_class": "art_direction",
+      "visibility": "silhouette/highlight"
+    }
+  ],
+  "lod_rules": [
+    "body/handle silhouette and joint transitions are geometry",
+    "glaze microtexture is shader-only when subpixel",
+    "do not create crystal/stoneware inclusions without a material reference"
+  ]
+}

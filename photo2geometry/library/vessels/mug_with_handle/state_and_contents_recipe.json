@@ -1,0 +1,24 @@
+{
+  "document_type": "photo2geometry_state_and_contents_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "mug_with_handle",
+  "default_state": {
+    "cleanliness": "clean",
+    "dryness": "dry",
+    "contents": "empty",
+    "surface_temperature_k": null,
+    "liquid_temperature_k": null
+  },
+  "optional_contents": {
+    "liquid_present": false,
+    "liquid_type": null,
+    "fill_level_ratio": null,
+    "foam_present": null,
+    "garnish_present": null
+  },
+  "constraints": [
+    "No drink is added to the base mug archetype without a selected beverage asset and confirmed fill state.",
+    "No coffee crema, steam, foam, tea bag, latte art or garnish is invented.",
+    "If a liquid is added, it is a separate mesh with its own dielectric shader and contained geometry."
+  ]
+}

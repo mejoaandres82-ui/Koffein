@@ -5,19 +5,19 @@
   "updated_at": "2026-12-05",
   "scope_total": 64,
   "completed": 0,
-  "in_progress": 2,
+  "in_progress": 3,
   "blocked": 0,
-  "not_started": 62,
-  "next_asset": "mug_with_handle",
-  "current_asset": "mug_with_handle",
+  "not_started": 61,
+  "next_asset": "ceramic_coffee_cup",
+  "current_asset": "ceramic_coffee_cup",
   "completion_by_stage": {
-    "research": 2,
-    "evidence_audit": 2,
-    "architecture": 2,
-    "parameter_dictionary": 2,
-    "recipes": 2,
-    "builder_written": 2,
-    "python_syntax_passed": 2,
+    "research": 3,
+    "evidence_audit": 3,
+    "architecture": 3,
+    "parameter_dictionary": 3,
+    "recipes": 3,
+    "builder_written": 3,
+    "python_syntax_passed": 3,
     "blender_execution": 0,
     "blend_saved": 0,
     "render_created": 0,
@@ -42,9 +42,18 @@
       "local_parameter_count": 75,
       "global_references": 14,
       "evidence_records": 12,
-      "notes": "9 static tests passed in previous checkpoint; Blender runtime and visual QA pending."
+      "notes": "9 static tests passed in committed checkpoint; Blender runtime and visual QA pending."
+    },
+    {
+      "id": "mug_with_handle",
+      "status": "builder_written",
+      "local_parameter_count": 66,
+      "active_local_parameters": 57,
+      "global_references": 16,
+      "evidence_records": 12,
+      "notes": "12 static tests pass; schema validated; builder syntax passes; Blender runtime and visual QA pending."
     }
   ],
-  "next_action": "Research and parameterize mug_with_handle; preserve family-specific handle geometry and ceramic/glaze material separation.",
-  "last_checkpoint": "2026-12-05 — tall_glass v2 migration"
+  "next_action": "Research ceramic_coffee_cup as a distinct handleless ceramic cup family; do not reuse the mug_with_handle geometry adapter.",
+  "last_checkpoint": "2026-12-05 — mug_with_handle recipes and builder"
 }

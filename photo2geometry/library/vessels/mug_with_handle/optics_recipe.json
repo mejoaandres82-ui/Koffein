@@ -1,0 +1,48 @@
+{
+  "document_type": "photo2geometry_optics_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "mug_with_handle",
+  "model": "opaque dielectric body with glass-like glaze interface",
+  "ior_prior": {
+    "value": 1.5,
+    "source_class": "material_preset",
+    "confidence": 0.72,
+    "note": "General glaze surface prior only; no measured product-specific optical data."
+  },
+  "effects": [
+    {
+      "id": "fresnel_reflection",
+      "enabled": true,
+      "implementation": "Principled BSDF IOR/specular reflection",
+      "status": "plausible"
+    },
+    {
+      "id": "subsurface_scattering",
+      "enabled": false,
+      "implementation": null,
+      "status": "not required for opaque glazed porcelain base render"
+    },
+    {
+      "id": "transmission",
+      "enabled": false,
+      "implementation": null,
+      "status": "do not make porcelain transparent"
+    },
+    {
+      "id": "thin_film",
+      "enabled": false,
+      "implementation": null,
+      "status": "no evidence of iridescent thin film"
+    },
+    {
+      "id": "glaze_crazing",
+      "enabled": false,
+      "implementation": "only as explicit defect geometry/normal map",
+      "status": "material defect, not default"
+    }
+  ],
+  "physics_constraints": [
+    "glaze-body thermal expansion mismatch is a manufacturing issue and is not faked with shader color",
+    "reflection shape comes from studio environment, not painted highlight geometry"
+  ]
+}

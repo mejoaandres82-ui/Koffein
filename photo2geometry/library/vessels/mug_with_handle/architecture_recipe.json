@@ -1,0 +1,102 @@
+{
+  "document_type": "photo2geometry_architecture_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "mug_with_handle",
+  "functional_identity": "A hollow drinking vessel with an offset loop handle, normally formed in ceramic/porcelain and finished with glaze.",
+  "default_state": "empty_clean_dry",
+  "component_tree": [
+    {
+      "id": "assembly",
+      "children": [
+        "ceramic_body",
+        "handle",
+        "glaze"
+      ]
+    },
+    {
+      "id": "ceramic_body",
+      "children": [
+        "outer_wall",
+        "inner_cavity",
+        "rim",
+        "bottom_floor",
+        "base_contact"
+      ]
+    },
+    {
+      "id": "handle",
+      "children": [
+        "upper_joint",
+        "loop_centerline",
+        "lower_joint"
+      ]
+    },
+    {
+      "id": "glaze",
+      "children": [
+        "outer_glaze",
+        "inner_glaze",
+        "rim_glaze",
+        "optional_foot_uncoated_region"
+      ]
+    }
+  ],
+  "assembly_logic": [
+    "form hollow body as an axisymmetric shell",
+    "form handle from a variable-section clay coil or equivalent extrusion",
+    "join handle while moisture states are compatible",
+    "score and slip contact regions, blend attachment transitions",
+    "dry uniformly and fire; ceramic shrinkage is process-dependent",
+    "apply glaze and fire according to material recipe; no product-specific firing profile is asserted"
+  ],
+  "morphology_variants": [
+    {
+      "id": "straight_cylinder_loop_handle",
+      "status": "selected_generic_baseline",
+      "description": "Simple near-cylindrical body and rounded C-loop handle."
+    },
+    {
+      "id": "tapered_body_loop_handle",
+      "status": "supported_variant",
+      "description": "Slightly tapered outer wall with open loop handle."
+    },
+    {
+      "id": "conical_body_c_handle",
+      "status": "supported_variant",
+      "description": "Wider rim and narrower base."
+    },
+    {
+      "id": "hand_thrown_organic_handle",
+      "status": "separate_variant",
+      "description": "Asymmetric body and hand-pulled handle; do not share exact profile."
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "upper_handle_joint",
+      "parent": "ceramic_body",
+      "child": "handle",
+      "requirement": "overlap before union; rounded ceramic transition after joining"
+    },
+    {
+      "id": "lower_handle_joint",
+      "parent": "ceramic_body",
+      "child": "handle",
+      "requirement": "overlap before union; rounded ceramic transition after joining"
+    },
+    {
+      "id": "glaze_body_interface",
+      "parent": "ceramic_body",
+      "child": "glaze",
+      "requirement": "PBR surface layer; do not simulate glaze thickness with macroscopic geometry unless macro section requires it"
+    }
+  ],
+  "physical_constraints": [
+    "handle/body joints are stress concentrations during making and use",
+    "the opening must remain clear and large enough for the selected grip profile",
+    "cavity and rim are continuous and open",
+    "ceramic wall and base thickness are independent controls",
+    "glaze/body thermal compatibility is not inferred from appearance"
+  ],
+  "uncertainty": "Reference specimen provides some nominal dimensions; body profile, wall, base, handle section and handle clearance are provisional controls."
+}

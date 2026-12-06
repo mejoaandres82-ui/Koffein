@@ -1,0 +1,352 @@
+{
+  "document_type": "photo2geometry_evidence_register",
+  "schema_version": "2.0.0",
+  "archetype_id": "mug_with_handle",
+  "evidence_policy": "Metadata and links only; image files are not mirrored unless redistribution terms are verified.",
+  "evidence": [
+    {
+      "evidence_id": "EV-MUG-001",
+      "title": "LINO 10oz Mug, Matte Black — fabricante",
+      "url": "https://www.notneutral.com/products/lino-10oz-mug-matte-black",
+      "source_type": "web_native_search",
+      "creator_or_holder": "notNeutral",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "three_quarter",
+      "evidence_type": "physical_reference",
+      "supports": [
+        "fine porcelain classification stated by manufacturer",
+        "nominal volume 10 US fl oz / 300 ml",
+        "height 3.5 in and overall width 5 in",
+        "manufacturer describes flush integrated-feeling handle and interior curvature"
+      ],
+      "does_not_support": [
+        "exact body outer diameter",
+        "wall thickness",
+        "handle aperture measurements",
+        "glaze chemistry",
+        "firing schedule"
+      ],
+      "quality": "high",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "manufacturer product specification; image rights not verified",
+      "confidence_scope": "high",
+      "limitations": [
+        "Dimensions are nominal published product specification, not independent metrology."
+      ]
+    },
+    {
+      "evidence_id": "EV-MUG-002",
+      "title": "notNeutral LINO 10oz technical diagram and specifications",
+      "url": "https://www.wholelattelove.com/products/notneutral-lino-10oz-coffee-mug",
+      "source_type": "web_native_search",
+      "creator_or_holder": "Whole Latte Love / notNeutral",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "diagram",
+      "evidence_type": "technical_drawing",
+      "supports": [
+        "rim inner diameter 76 mm",
+        "height 3.5 in / 88.9 mm",
+        "nominal 10 fl oz capacity",
+        "drawing shows side, top and inner section; drawing dimension width 5 in includes the handle"
+      ],
+      "does_not_support": [
+        "exact ceramic body formulation",
+        "surface roughness",
+        "handle clearance in numeric form",
+        "sectioned wall thickness with calibrated scale"
+      ],
+      "quality": "high",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "retailer product information; diagram attribution visible on source page",
+      "confidence_scope": "high",
+      "limitations": [
+        "Retail diagram is a product-specific anchor and must not be copied as a generic design."
+      ]
+    },
+    {
+      "evidence_id": "EV-MUG-003",
+      "title": "Ergonomic cup handle design analysis at Naruna Ceramic Studio",
+      "url": "https://doi.org/10.1080/23311916.2023.2253035",
+      "source_type": "web_native_search",
+      "creator_or_holder": "Agung, Siswantoro, Bawono and Anggoro; Cogent Engineering (2023)",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "diagram",
+      "evidence_type": "technical_study",
+      "supports": [
+        "handle comfort should be evaluated using anthropometry and grip biomechanics",
+        "paper reports a four-finger grip design dimension and shrinkage allowance as study-specific proposals",
+        "handle forms vary; no universal standard dimension"
+      ],
+      "does_not_support": [
+        "universal mug handle standard",
+        "dimensions of LINO specimen",
+        "a single ergonomic value for every hand population"
+      ],
+      "quality": "medium",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "journal landing metadata and abstract search result; full text endpoint inaccessible",
+      "confidence_scope": "medium",
+      "limitations": [
+        "73.70 mm and 89.17 mm are study-specific design proposals, not an industry standard."
+      ]
+    },
+    {
+      "evidence_id": "EV-MUG-004",
+      "title": "Tips and Tools: Foolproof Handles",
+      "url": "https://ceramicartsnetwork.org/ceramics-monthly/ceramics-monthly-article/tips-and-tools-foolproof-handles",
+      "source_type": "web_native_search",
+      "creator_or_holder": "Tania Rustage / Ceramic Arts Network",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "macro",
+      "evidence_type": "manufacturing_process",
+      "supports": [
+        "handle stock may be tapered and compressed",
+        "handle and body are scored and joined with slip",
+        "small clay coils are blended at upper/lower joints to soften transitions",
+        "handle profile may vary along its length"
+      ],
+      "does_not_support": [
+        "exact dimensions of a fired commercial mug",
+        "industrial porcelain recipe",
+        "universal shrinkage rate"
+      ],
+      "quality": "high",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "editorial how-to article; text accessible",
+      "confidence_scope": "high",
+      "limitations": [
+        "Studio hand-building method is useful for morphology and joining logic; not a validated industrial process for LINO."
+      ]
+    },
+    {
+      "evidence_id": "EV-MUG-005",
+      "title": "Testing Standards — functional ceramic ware",
+      "url": "https://ceramicartsnetwork.org/ceramic-recipes/recipe/Testing-Standards",
+      "source_type": "web_native_search",
+      "creator_or_holder": "Dave Finkelnburg / Ceramic Arts Network",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "macro",
+      "evidence_type": "technical_reference",
+      "supports": [
+        "water absorption depends on vitrification",
+        "source gives broad average absorption examples for porcelain, stoneware and earthenware",
+        "thermal expansion mismatch can lead to crazing, shivering and dunting",
+        "acid/dishwasher and leaching resistance require testing"
+      ],
+      "does_not_support": [
+        "exact porosity of LINO product",
+        "certification that any given mug is food safe",
+        "exact glaze formula"
+      ],
+      "quality": "medium",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "educational technical article; text accessible",
+      "confidence_scope": "medium",
+      "limitations": [
+        "Ranges are broad studio averages and should not replace certified testing."
+      ]
+    },
+    {
+      "evidence_id": "EV-MUG-006",
+      "title": "Ceramics as Material Inquiry: Art, Engineering, and the Science of Making",
+      "url": "https://www.mdpi.com/2571-6131/9/12/136",
+      "source_type": "web_native_search",
+      "creator_or_holder": "Joy Michael Okokon and Oghenetega Allen Obewhere / MDPI Ceramics (2026-11-26)",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "macro",
+      "evidence_type": "scientific_review",
+      "supports": [
+        "drying cracks depend on non-uniform shrinkage and moisture",
+        "glaze/body compatibility, glaze fit and residual stress",
+        "pinholes/crawling/crazing/shivering as distinct defects",
+        "forming, drying, firing and composition influence porosity and dimensional stability"
+      ],
+      "does_not_support": [
+        "irrelevant decorative image details"
+      ],
+      "quality": "high",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "open access review; license terms to be checked before redistribution",
+      "confidence_scope": "high",
+      "limitations": [
+        "Material-science context only; no particular LINO composition or firing profile is disclosed."
+      ]
+    },
+    {
+      "evidence_id": "EV-MUG-007",
+      "title": "Crystalline phases and physical properties of modified stoneware body with glaze sludge",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0272884212001277",
+      "source_type": "web_native_search",
+      "creator_or_holder": "Wannagon, Sornlar and Choeycharoen / Ceramics International (2012)",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "micro",
+      "evidence_type": "scientific_study",
+      "supports": [
+        "specific stoneware formulations were characterized after firing",
+        "density, apparent porosity, water absorption, shrinkage and flexural strength are measurable and formulation-dependent"
+      ],
+      "does_not_support": [
+        "exact LINO porcelain properties"
+      ],
+      "quality": "medium",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "abstract and bibliographic data visible; full article access restricted",
+      "confidence_scope": "medium",
+      "limitations": [
+        "Study values apply to its experimental composition, not to the LINO specimen or porcelain generally."
+      ]
+    },
+    {
+      "evidence_id": "EV-MUG-008",
+      "title": "CURVD Cloud White mug product photograph",
+      "url": "https://www.curvd.com/products/curvd-15-oz-mug-white-sand",
+      "source_type": "web_native_search",
+      "creator_or_holder": "CURVD",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "side",
+      "evidence_type": "physical_reference",
+      "supports": [
+        "plain white ceramic mug with rounded body and loop handle silhouette",
+        "visual example of a simple handle/body transition"
+      ],
+      "does_not_support": [
+        "scale, capacity, wall thickness from photo",
+        "glaze composition",
+        "internal geometry"
+      ],
+      "quality": "medium",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "public product page; no reuse license confirmed",
+      "confidence_scope": "medium",
+      "limitations": [
+        "Visual morphology only; different product family and unknown dimensions."
+      ]
+    },
+    {
+      "evidence_id": "EV-MUG-009",
+      "title": "Turquoise-blue handmade ceramic mug handle detail",
+      "url": "https://bukiyou.base.shop/items/37067663",
+      "source_type": "web_native_search",
+      "creator_or_holder": "bukiyou / potter listing",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "macro",
+      "evidence_type": "physical_reference",
+      "supports": [
+        "handle and body transition variation",
+        "glaze color variation and handmade surface irregularity"
+      ],
+      "does_not_support": [
+        "dimensions or material recipe",
+        "commercial porcelain properties",
+        "LINO morphology"
+      ],
+      "quality": "medium",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "public product listing; no reuse license confirmed",
+      "confidence_scope": "medium",
+      "limitations": [
+        "Visual surface/handle diversity only."
+      ]
+    },
+    {
+      "evidence_id": "EV-MUG-010",
+      "title": "Georgia Rose Studio ceramic handle close-up",
+      "url": "https://www.georgiarosestudio.com/gallery",
+      "source_type": "web_native_search",
+      "creator_or_holder": "Georgia Rose Studio",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "macro",
+      "evidence_type": "physical_reference",
+      "supports": [
+        "handle section and body attachment macro appearance",
+        "surface finish variation across handle/body"
+      ],
+      "does_not_support": [
+        "physical scale or exact cross-section",
+        "material chemistry",
+        "manufacturing tolerances"
+      ],
+      "quality": "medium",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "studio gallery; no reuse license confirmed",
+      "confidence_scope": "medium",
+      "limitations": [
+        "Visual reference only; do not copy surface decoration."
+      ]
+    },
+    {
+      "evidence_id": "EV-MUG-011",
+      "title": "Simple mug CAD drawing / orthographic and section view",
+      "url": "https://doktermekanik.id/portofolio/detail/MjY3",
+      "source_type": "web_native_search",
+      "creator_or_holder": "Dokter Mekanik",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "diagram",
+      "evidence_type": "render_reference",
+      "supports": [
+        "example of orthographic body/handle/section decomposition",
+        "shows foot, wall and handle as separately inspectable regions"
+      ],
+      "does_not_support": [
+        "production-accurate dimensions",
+        "material properties",
+        "licensed CAD source"
+      ],
+      "quality": "low",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "public portfolio page; license/authoring provenance not verified",
+      "confidence_scope": "low",
+      "limitations": [
+        "Use as weak structural reference only; no dimensions are imported into this archetype."
+      ]
+    },
+    {
+      "evidence_id": "EV-MUG-012",
+      "title": "Handmade vs mass-produced mug foot ring comparison",
+      "url": "https://www.cheralle.com/blogs/product-guides/handmade-vs-mass-produced-coffee-mug",
+      "source_type": "web_native_search",
+      "creator_or_holder": "Cheralle",
+      "publication_date": null,
+      "consulted_at": "2026-12-05",
+      "view_type": "bottom",
+      "evidence_type": "physical_reference",
+      "supports": [
+        "foot ring and glazing boundary can vary by manufacturing style"
+      ],
+      "does_not_support": [
+        "universal foot-ring construction",
+        "proof that the LINO specimen has an exposed foot ring"
+      ],
+      "quality": "low",
+      "commercial_use": "not_verified",
+      "license_url": null,
+      "usage_rights": "public editorial blog; no reuse license confirmed",
+      "confidence_scope": "low",
+      "limitations": [
+        "Foot ring is optional and remains disabled by default for the selected specimen."
+      ]
+    }
+  ]
+}

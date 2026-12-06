@@ -1,0 +1,55 @@
+{
+  "document_type": "photo2geometry_camera_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "mug_with_handle",
+  "units": "mm",
+  "cameras": [
+    {
+      "id": "hero_three_quarter",
+      "projection": "perspective",
+      "focal_length_mm": 70,
+      "sensor_width_mm": 36,
+      "elevation_deg": 18,
+      "azimuth_deg": -28,
+      "focus_target": [
+        0,
+        0,
+        0.045
+      ],
+      "composition": "show cavity and full handle with margin",
+      "dof": "subtle, keep body and handle readable"
+    },
+    {
+      "id": "front",
+      "projection": "orthographic",
+      "scale_mm": 160,
+      "azimuth_deg": 0,
+      "elevation_deg": 0,
+      "dof": "off"
+    },
+    {
+      "id": "side_handle",
+      "projection": "orthographic",
+      "scale_mm": 160,
+      "azimuth_deg": 90,
+      "elevation_deg": 0,
+      "dof": "off"
+    },
+    {
+      "id": "top",
+      "projection": "orthographic",
+      "scale_mm": 150,
+      "azimuth_deg": 0,
+      "elevation_deg": 90,
+      "dof": "off"
+    },
+    {
+      "id": "handle_macro",
+      "projection": "perspective",
+      "focal_length_mm": 100,
+      "target": "upper_handle_joint",
+      "dof": "controlled macro"
+    }
+  ],
+  "rule": "Choose camera per product family; do not infer source lens or camera distance from an uncalibrated reference."
+}

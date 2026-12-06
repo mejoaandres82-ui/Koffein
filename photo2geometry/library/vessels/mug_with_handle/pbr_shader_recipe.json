@@ -1,0 +1,45 @@
+{
+  "document_type": "photo2geometry_pbr_shader_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "mug_with_handle",
+  "workflow": "Principled BSDF / glTF metallic-roughness approximation",
+  "materials": [
+    {
+      "material_id": "glazed_porcelain_neutral",
+      "base_color_srgb": [
+        0.82,
+        0.82,
+        0.79
+      ],
+      "metallic": 0.0,
+      "roughness": 0.22,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "coat_weight": 0.12,
+      "coat_roughness": 0.18,
+      "subsurface_weight": 0.0,
+      "sheen_weight": 0.0,
+      "note": "Art-direction lookdev baseline for a neutral white glazed mug; not a measured color or IOR."
+    },
+    {
+      "material_id": "unglazed_foot_optional",
+      "base_color_srgb": [
+        0.66,
+        0.62,
+        0.55
+      ],
+      "metallic": 0.0,
+      "roughness": 0.72,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "note": "Disabled by default; use only when an exposed ceramic foot is visible and confirmed."
+    }
+  ],
+  "rules": [
+    "ceramic and glaze are dielectrics; metallic remains zero",
+    "no transmission for opaque porcelain wall",
+    "do not use bump to simulate body form or handle shape",
+    "store base color in sRGB; convert to linear for Blender node input",
+    "glaze thickness is unknown and is not represented as a fake geometry layer"
+  ]
+}

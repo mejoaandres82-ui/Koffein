@@ -40,7 +40,13 @@
     {
       "id": "mug_with_handle",
       "category": "vessels",
-      "status": "not_started"
+      "status": "builder_written",
+      "completion_note": "66 local parameters, 16 global references, 12 evidence records; 12 static tests and schema validation pass; Blender builder written; runtime/render/visual QA pending. LINO 10oz serves only as dimension anchor, while unmeasured handle/wall geometry remains art direction.",
+      "artifact_path": "library/vessels/mug_with_handle/parameter_registry.json",
+      "parameter_count_local": 66,
+      "active_local_parameters": 57,
+      "global_references": 16,
+      "evidence_records": 12
     },
     {
       "id": "ceramic_coffee_cup",
