@@ -1,6 +1,12 @@
 name: PHOTO2GEOMETRY — Dark Marble Mug Build
 
 on:
+  push:
+    branches:
+      - "feat/dark-marble-mug-3d-2026-12-06"
+    paths:
+      - "photo2geometry/models/dark_marble_mug/**"
+      - ".github/workflows/photo2geometry-mug.yml"
   pull_request:
     paths:
       - "photo2geometry/models/dark_marble_mug/**"
