@@ -279,6 +279,67 @@ def build_mug_geometry(geometry: dict[str, Any], registry: dict[str, Any]) -> bp
     return mug
 
 
+def configure_material_lab_rig() -> dict[str, Any]:
+    """Calibrate a neutral studio evaluation rig to avoid clipped white-on-white renders.
+
+    The existing archetype lighting recipe is preserved and used as a source,
+    then scaled only in this material-lab scene. These values remain a lookdev
+    starting point and must be checked against the generated render.
+    """
+    scene = bpy.context.scene
+
+    # The previous light recipe produced clipped highlights and a clipped
+    # floor/background with white porcelain. Reduce total energy while keeping
+    # relative key/fill/rim ratios intact for the material comparison.
+    energy_scale = 0.08
+    for obj in scene.objects:
+        if obj.type == "LIGHT" and obj.data.type == "AREA":
+            obj.data.energy = float(obj.data.energy) * energy_scale
+
+    # Neutral dark warm-grey world and a matte darker ground establish a
+    # readable silhouette around a white ceramic object.
+    if scene.world is None:
+        scene.world = bpy.data.worlds.new("P2G_MATERIAL_LAB_WORLD")
+    scene.world.use_nodes = True
+    background = scene.world.node_tree.nodes.get("Background")
+    if background is not None:
+        background.inputs["Color"].default_value = (0.16, 0.16, 0.17, 1.0)
+        background.inputs["Strength"].default_value = 0.12
+
+    floor = bpy.data.objects.get("STUDIO_GROUND")
+    if floor is not None and floor.type == "MESH" and floor.data.materials:
+        floor_material = floor.data.materials[0]
+        floor_material.use_nodes = True
+        floor_bsdf = next(
+            (node for node in floor_material.node_tree.nodes if node.type == "BSDF_PRINCIPLED"),
+            None,
+        )
+        if floor_bsdf is not None:
+            floor_bsdf.inputs["Base Color"].default_value = (0.075, 0.082, 0.09, 1.0)
+            floor_bsdf.inputs["Roughness"].default_value = 0.82
+
+    scene.view_settings.view_transform = "AgX"
+    try:
+        scene.view_settings.look = "AgX - Medium High Contrast"
+    except Exception:
+        pass
+    scene.view_settings.exposure = 0.0
+    scene.view_settings.gamma = 1.0
+
+    return {
+        "energy_scale_applied_to_area_lights": energy_scale,
+        "world_color_linear": [0.16, 0.16, 0.17],
+        "world_strength": 0.12,
+        "floor_base_color_linear": [0.075, 0.082, 0.09],
+        "floor_roughness": 0.82,
+        "view_transform": scene.view_settings.view_transform,
+        "look": scene.view_settings.look,
+        "exposure": scene.view_settings.exposure,
+        "gamma": scene.view_settings.gamma,
+        "note": "Neutral comparison rig tuned to avoid white-on-white clipping; calibrate against physical reference photography."
+    }
+
+
 def build(args: argparse.Namespace) -> dict[str, Any]:
     profile = load_variant_profile(PROFILE_PATH)
     geometry = mug_builder.load_json("geometry_recipe.json")
@@ -296,6 +357,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     mug = build_mug_geometry(geometry, registry)
     mug_builder.make_floor()
     cameras = mug_builder.setup_scene(lighting, camera_recipe)
+    rig_calibration = configure_material_lab_rig()
     unknown_views = set(selected_views) - set(cameras)
     if unknown_views:
         raise ValueError(f"Unknown or unavailable camera IDs: {sorted(unknown_views)}")
@@ -408,6 +470,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
             "shared_camera_ids": selected_views,
             "shared_microtexture": bool(microtexture.get("enabled", False)),
             "shared_render_settings": True,
+            "lighting_calibration": rig_calibration,
             "existing_recipe_preserved_as_control": True,
             "automatic_material_promotion": False,
         },
