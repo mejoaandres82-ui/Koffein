@@ -1,0 +1,3071 @@
+{
+  "document_type": "photo2geometry_parameter_registry",
+  "schema_version": "2.0.0",
+  "archetype_id": "low_tumbler",
+  "display_name_es": "Vaso bajo de base pesada y paredes rectas",
+  "parameter_limit": 1000,
+  "parameter_counts": {
+    "global_referenced": 14,
+    "inherited_referenced": 14,
+    "archetype_specific": 75,
+    "active_total": 89,
+    "optional": 3,
+    "not_applicable": 4,
+    "unknown": 4,
+    "duplicates_removed": 0
+  },
+  "confidence_semantics": "La confianza indica soporte de la procedencia y del método declarado. En controles art_direction, 1.0 significa que el control artístico está intencionalmente fijado, no que represente una medición del producto real.",
+  "coordinate_system": {
+    "units": "metric",
+    "length_unit": "mm",
+    "angle_unit": "deg",
+    "origin": "object_base_center",
+    "up_axis": "Z",
+    "forward_axis": "Y",
+    "blender_unit": "meter",
+    "conversion": "1 mm = 0.001 Blender units"
+  },
+  "global_parameter_refs": [
+    "GLOBAL_UNIT_SYSTEM",
+    "GLOBAL_LENGTH_UNIT",
+    "GLOBAL_ANGLE_UNIT",
+    "GLOBAL_AXIS_UP",
+    "GLOBAL_AXIS_FORWARD",
+    "GLOBAL_ORIGIN",
+    "GLOBAL_MM_TO_M",
+    "GLOBAL_MATERIAL_METALLIC_ZERO_DIELECTRICS",
+    "GLOBAL_PROVENANCE_POLICY",
+    "GLOBAL_LICENSE_POLICY",
+    "GLOBAL_SEED_POLICY",
+    "GLOBAL_OUTPUT_COLOR_MANAGEMENT",
+    "GLOBAL_PARAMETER_LIMIT",
+    "GLOBAL_RENDER_EXECUTION_TRUTH"
+  ],
+  "components": [
+    {
+      "component_id": "glass_shell",
+      "display_name_es": "Carcasa monolítica de vidrio",
+      "function": "Contiene la bebida y forma cuerpo, base, pared interior y borde.",
+      "geometry_role": "closed_lathed_shell",
+      "material_id": "clear_soda_lime_glass_prior",
+      "parent_id": null,
+      "evidence_ids": [
+        "EV-LT-001",
+        "EV-LT-004"
+      ],
+      "status": "provisional"
+    },
+    {
+      "component_id": "rim",
+      "display_name_es": "Borde superior Finedge",
+      "function": "Zona de contacto labial y terminación superior del cuerpo.",
+      "geometry_role": "integrated_profile_transition",
+      "material_id": "clear_soda_lime_glass_prior",
+      "parent_id": "glass_shell",
+      "evidence_ids": [
+        "EV-LT-001",
+        "EV-LT-007"
+      ],
+      "status": "provisional"
+    },
+    {
+      "component_id": "heavy_base",
+      "display_name_es": "Base pesada integrada",
+      "function": "Aporta apoyo y masa visual; espesor interno aún no documentado.",
+      "geometry_role": "integrated_thick_floor",
+      "material_id": "clear_soda_lime_glass_prior",
+      "parent_id": "glass_shell",
+      "evidence_ids": [
+        "EV-LT-001"
+      ],
+      "status": "provisional"
+    }
+  ],
+  "parameters": [
+    {
+      "parameter_id": "GEO_HEIGHT_MM",
+      "display_name_es": "Altura total nominal",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Altura total del vaso desde plano de apoyo hasta el plano superior del borde.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 82.55,
+      "unit": "mm",
+      "valid_range": {
+        "min": 80,
+        "max": 85
+      },
+      "recommended_range": {
+        "min": 82.55,
+        "max": 82.55
+      },
+      "source_class": "measured",
+      "confidence": 0.99,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-001"
+      ],
+      "extraction_method": "manufacturer_nominal_dimension_conversion_from_3.25_in",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [
+        "height_positive"
+      ],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "directly_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "measured"
+    },
+    {
+      "parameter_id": "GEO_RIM_OUTER_DIAMETER_MM",
+      "display_name_es": "Diámetro exterior nominal superior",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Diámetro exterior máximo del cuerpo/borde reportado por el fabricante.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 76.2,
+      "unit": "mm",
+      "valid_range": {
+        "min": 74,
+        "max": 78
+      },
+      "recommended_range": {
+        "min": 76.2,
+        "max": 76.2
+      },
+      "source_class": "measured",
+      "confidence": 0.99,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-001"
+      ],
+      "extraction_method": "manufacturer_nominal_dimension_conversion_from_3.0_in",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "directly_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "measured"
+    },
+    {
+      "parameter_id": "GEO_BASE_OUTER_DIAMETER_MM",
+      "display_name_es": "Diámetro exterior de base",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Diámetro inferior nominal del vaso, reportado por ficha comercial secundaria.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 73.0,
+      "unit": "mm",
+      "valid_range": {
+        "min": 70,
+        "max": 76
+      },
+      "recommended_range": {
+        "min": 72,
+        "max": 74
+      },
+      "source_class": "literature_range",
+      "confidence": 0.84,
+      "uncertainty": {
+        "type": "interval",
+        "lower": 72.0,
+        "upper": 74.0
+      },
+      "evidence_ids": [
+        "EV-LT-002"
+      ],
+      "extraction_method": "secondary_retailer_dimension_cross_check",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "inferred"
+    },
+    {
+      "parameter_id": "GEO_CAPACITY_ML",
+      "display_name_es": "Capacidad nominal al borde",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Capacidad nominal indicada como 8 US fluid ounces; conversión volumétrica exacta a mL.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 236.5882365,
+      "unit": "mL",
+      "valid_range": {
+        "min": 220,
+        "max": 250
+      },
+      "recommended_range": {
+        "min": 236.0,
+        "max": 237.0
+      },
+      "source_class": "derived",
+      "confidence": 0.99,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-001"
+      ],
+      "extraction_method": "unit_conversion_of_manufacturer_nominal_capacity",
+      "formula": "8 US fl oz × 29.5735295625 mL / US fl oz",
+      "dependencies": [],
+      "constraints": [
+        "capacity_is_brimful_nominal_not_fill_line"
+      ],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "hidden",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "validated"
+    },
+    {
+      "parameter_id": "GEO_HEIGHT_DIAMETER_RATIO",
+      "display_name_es": "Relación altura / diámetro",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Relación adimensional entre altura nominal y diámetro exterior superior.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 1.0833,
+      "unit": "ratio",
+      "valid_range": {
+        "min": 0.95,
+        "max": 1.2
+      },
+      "recommended_range": {
+        "min": 1.05,
+        "max": 1.12
+      },
+      "source_class": "derived",
+      "confidence": 0.99,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-001"
+      ],
+      "extraction_method": "derived_ratio",
+      "formula": "GEO_HEIGHT_MM / GEO_RIM_OUTER_DIAMETER_MM",
+      "dependencies": [
+        "GEO_HEIGHT_MM",
+        "GEO_RIM_OUTER_DIAMETER_MM"
+      ],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "hidden",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "validated"
+    },
+    {
+      "parameter_id": "GEO_BODY_TAPER_ANGLE_DEG",
+      "display_name_es": "Ángulo de conicidad lateral",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Ángulo aproximado de inclinación del lateral a partir de diámetros superior e inferior nominales.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 1.11,
+      "unit": "deg",
+      "valid_range": {
+        "min": -2,
+        "max": 6
+      },
+      "recommended_range": {
+        "min": 0,
+        "max": 2
+      },
+      "source_class": "derived",
+      "confidence": 0.82,
+      "uncertainty": {
+        "type": "interval",
+        "lower": 0.5,
+        "upper": 1.8
+      },
+      "evidence_ids": [
+        "EV-LT-001",
+        "EV-LT-002"
+      ],
+      "extraction_method": "conical_fit_from_nominal_outer_diameters",
+      "formula": "atan(((GEO_RIM_OUTER_DIAMETER_MM-GEO_BASE_OUTER_DIAMETER_MM)/2)/GEO_HEIGHT_MM) × 180/π",
+      "dependencies": [
+        "GEO_RIM_OUTER_DIAMETER_MM",
+        "GEO_BASE_OUTER_DIAMETER_MM",
+        "GEO_HEIGHT_MM"
+      ],
+      "constraints": [
+        "manufacturer_describes_straight_sides"
+      ],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "validated"
+    },
+    {
+      "parameter_id": "GEO_WALL_THICKNESS_MM",
+      "display_name_es": "Espesor nominal de pared (control artístico)",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Espesor radial uniforme inicial para el blockout; no está publicado para el SKU.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 2.5,
+      "unit": "mm",
+      "valid_range": {
+        "min": 1.2,
+        "max": 4.0
+      },
+      "recommended_range": {
+        "min": 2.0,
+        "max": 3.0
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": {
+        "type": "not_physical_measurement",
+        "note": "Authored placeholder; replace with measured section or scan."
+      },
+      "evidence_ids": [],
+      "extraction_method": "lookdev_starting_control_not_product_measurement",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [
+        "positive_wall_thickness",
+        "outer_profile_minus_wall_thickness_remains_positive"
+      ],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "hidden",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "GEO_BASE_GLASS_THICKNESS_MM",
+      "display_name_es": "Espesor de base pesada (control artístico)",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Altura de vidrio bajo la cavidad interior que produce una base visualmente pesada.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 23.0,
+      "unit": "mm",
+      "valid_range": {
+        "min": 15,
+        "max": 28
+      },
+      "recommended_range": {
+        "min": 20,
+        "max": 25
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": {
+        "type": "not_physical_measurement",
+        "note": "Not supplied by the manufacturer."
+      },
+      "evidence_ids": [],
+      "extraction_method": "visual_blockout_control_not_manufacturer_dimension",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [
+        "base_thickness_greater_than_wall_thickness"
+      ],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "hidden",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "GEO_INNER_DIAMETER_MM",
+      "display_name_es": "Diámetro interior aproximado",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Diámetro interior obtenido restando dos espesores de pared al diámetro superior exterior.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 71.2,
+      "unit": "mm",
+      "valid_range": {
+        "min": 66,
+        "max": 74
+      },
+      "recommended_range": {
+        "min": 70,
+        "max": 72
+      },
+      "source_class": "derived",
+      "confidence": 0.8,
+      "uncertainty": {
+        "type": "propagated",
+        "note": "Dominated by unknown wall thickness."
+      },
+      "evidence_ids": [
+        "EV-LT-001"
+      ],
+      "extraction_method": "derived_from_art_direction_wall_thickness",
+      "formula": "GEO_RIM_OUTER_DIAMETER_MM - 2 × GEO_WALL_THICKNESS_MM",
+      "dependencies": [
+        "GEO_RIM_OUTER_DIAMETER_MM",
+        "GEO_WALL_THICKNESS_MM"
+      ],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "hidden",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "validated"
+    },
+    {
+      "parameter_id": "GEO_INNER_CAVITY_DEPTH_MM",
+      "display_name_es": "Profundidad interior equivalente (cilindro ideal)",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Profundidad cilíndrica equivalente que daría la capacidad nominal con el diámetro interior anterior.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 59.5,
+      "unit": "mm",
+      "valid_range": {
+        "min": 48,
+        "max": 68
+      },
+      "recommended_range": {
+        "min": 55,
+        "max": 63
+      },
+      "source_class": "derived",
+      "confidence": 0.8,
+      "uncertainty": {
+        "type": "propagated",
+        "note": "Ideal cylinder ignores fillets and rim profile."
+      },
+      "evidence_ids": [
+        "EV-LT-001"
+      ],
+      "extraction_method": "cylindrical_capacity_back_calculation",
+      "formula": "(GEO_CAPACITY_ML × 1000) / (π × (GEO_INNER_DIAMETER_MM/2)^2)",
+      "dependencies": [
+        "GEO_CAPACITY_ML",
+        "GEO_INNER_DIAMETER_MM"
+      ],
+      "constraints": [
+        "brimful_capacity_approximation_only"
+      ],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "hidden",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "validated"
+    },
+    {
+      "parameter_id": "GEO_RIM_BEAD_RADIUS_MM",
+      "display_name_es": "Radio del microreborde Finedge (control artístico)",
+      "family": "macro_geometry",
+      "component_id": "rim",
+      "material_id": null,
+      "definition": "Radio redondeado del pequeño bead descrito comercialmente, no cotado por el fabricante.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.28,
+      "unit": "mm",
+      "valid_range": {
+        "min": 0.05,
+        "max": 0.8
+      },
+      "recommended_range": {
+        "min": 0.15,
+        "max": 0.4
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": {
+        "type": "not_physical_measurement",
+        "note": "Finedge description is qualitative, not a section drawing."
+      },
+      "evidence_ids": [
+        "EV-LT-001",
+        "EV-LT-007"
+      ],
+      "extraction_method": "profile_design_control",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "meso",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "GEO_BASE_CORNER_RADIUS_MM",
+      "display_name_es": "Radio de transición entre base y pared",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Redondeo exterior que transiciona la base pesada al cuerpo lateral.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 2.8,
+      "unit": "mm",
+      "valid_range": {
+        "min": 0.5,
+        "max": 6.0
+      },
+      "recommended_range": {
+        "min": 1.8,
+        "max": 3.5
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-001",
+        "EV-LT-004"
+      ],
+      "extraction_method": "procedural_profile_control",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "meso",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "GEO_BOTTOM_EDGE_RADIUS_MM",
+      "display_name_es": "Radio del canto inferior exterior",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Radio de contacto en el perímetro inferior para evitar una arista matemáticamente perfecta.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.8,
+      "unit": "mm",
+      "valid_range": {
+        "min": 0.1,
+        "max": 2.0
+      },
+      "recommended_range": {
+        "min": 0.4,
+        "max": 1.0
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-004"
+      ],
+      "extraction_method": "procedural_profile_control",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "meso",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "GEO_INNER_FLOOR_FILLET_MM",
+      "display_name_es": "Radio de unión fondo interior-pared",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Radio de unión de la superficie interior para evitar una esquina imposible o demasiado cortante.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 2.2,
+      "unit": "mm",
+      "valid_range": {
+        "min": 0.2,
+        "max": 5.0
+      },
+      "recommended_range": {
+        "min": 1.0,
+        "max": 3.0
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "procedural_profile_control",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "hidden",
+      "scale_band": "meso",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "GEO_CONTACT_FLAT_DIAMETER_MM",
+      "display_name_es": "Diámetro del área plana de apoyo",
+      "family": "macro_geometry",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Zona plana de contacto inferior usada por estabilidad geométrica.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 65.0,
+      "unit": "mm",
+      "valid_range": {
+        "min": 58,
+        "max": 72
+      },
+      "recommended_range": {
+        "min": 63,
+        "max": 68
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "blockout_control",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "GEO_PROFILE_RING_COUNT",
+      "display_name_es": "Número de anillos del perfil de revolución",
+      "family": "curves_surfaces",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Cantidad de anillos de control que discretizan el perfil radial para la malla.",
+      "physical_meaning": null,
+      "data_type": "integer",
+      "value": 23,
+      "unit": "count",
+      "valid_range": {
+        "min": 12,
+        "max": 32
+      },
+      "recommended_range": {
+        "min": 20,
+        "max": 26
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "profile_sampling_design",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "medium",
+      "sensitivity": 0.2,
+      "validation_method": "check_integer_range_and_lod_budget",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "GEO_RADIAL_SEGMENTS",
+      "display_name_es": "Segmentos radiales de revolución",
+      "family": "topology_manufacturing",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Resolución angular de la revolución completa del perfil.",
+      "physical_meaning": null,
+      "data_type": "integer",
+      "value": 192,
+      "unit": "segments",
+      "valid_range": {
+        "min": 48,
+        "max": 512
+      },
+      "recommended_range": {
+        "min": 128,
+        "max": 256
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "render_resolution_lod_policy",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_integer_range_and_lod_budget",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "GEO_SMOOTH_SHADING",
+      "display_name_es": "Suavizado de normales",
+      "family": "topology_manufacturing",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Usa caras suavizadas conservando control de la silueta en el perfil.",
+      "physical_meaning": null,
+      "data_type": "boolean",
+      "value": true,
+      "unit": "boolean",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "rendering_policy",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_boolean_constraint_and_scene_state",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "GEO_SOLID_MANIFOLD_REQUIRED",
+      "display_name_es": "La carcasa debe ser un sólido cerrado",
+      "family": "topology_manufacturing",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Condición topológica para exportación y shading estable de un recipiente con espesor.",
+      "physical_meaning": null,
+      "data_type": "boolean",
+      "value": true,
+      "unit": "boolean",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "geometry_acceptance_rule",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [
+        "no_boundary_edges",
+        "consistent_normals",
+        "no_self_intersection"
+      ],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "critical",
+      "sensitivity": 0.5,
+      "validation_method": "check_boolean_constraint_and_scene_state",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "GEO_AXIS_OF_REVOLUTION",
+      "display_name_es": "Eje de revolución",
+      "family": "architecture_components",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Eje local vertical alrededor del cual se rota el perfil radial.",
+      "physical_meaning": null,
+      "data_type": "string",
+      "value": "Z",
+      "unit": "axis",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "inferred",
+      "confidence": 0.99,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-001",
+        "EV-LT-004"
+      ],
+      "extraction_method": "object_class_morphology",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "critical",
+      "sensitivity": 0.5,
+      "validation_method": "check_enum_or_allowed_literal",
+      "observability": "directly_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "inferred"
+    },
+    {
+      "parameter_id": "GEO_ROTATIONAL_SYMMETRY",
+      "display_name_es": "Simetría rotacional nominal",
+      "family": "architecture_components",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "El arquetipo de vidrio recto se aproxima con simetría axial; irregularidades accidentales no se modelan por defecto.",
+      "physical_meaning": null,
+      "data_type": "string",
+      "value": "axial",
+      "unit": "symmetry_class",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "inferred",
+      "confidence": 0.93,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-001",
+        "EV-LT-004"
+      ],
+      "extraction_method": "morphology_classification",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "geometry_recipe.profile_or_mesh_settings",
+        "operation": "apply_low_tumbler_geometry_parameter"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_enum_or_allowed_literal",
+      "observability": "partially_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "inferred"
+    },
+    {
+      "parameter_id": "ARCH_COMPONENT_COUNT",
+      "display_name_es": "Número de componentes físicos base",
+      "family": "architecture_components",
+      "component_id": "assembly",
+      "material_id": null,
+      "definition": "La pieza base se trata como una carcasa de vidrio monolítica; no incluye bebida ni accesorios.",
+      "physical_meaning": null,
+      "data_type": "integer",
+      "value": 1,
+      "unit": "count",
+      "valid_range": {
+        "min": 1,
+        "max": 1
+      },
+      "recommended_range": {        "min": 1,
+        "max": 1
+      },
+      "source_class": "inferred",
+      "confidence": 0.98,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-001"
+      ],
+      "extraction_method": "manufacturer_product_description",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "architecture_recipe.components",
+        "operation": "assemble_component_flags"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_integer_range_and_lod_budget",
+      "observability": "partially_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "inferred"
+    },
+    {
+      "parameter_id": "ARCH_HAS_HANDLE",
+      "display_name_es": "Presencia de asa",
+      "family": "architecture_components",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "El vaso tipo rocks no incorpora asa en el arquetipo seleccionado.",
+      "physical_meaning": null,
+      "data_type": "boolean",
+      "value": false,
+      "unit": "boolean",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "inferred",
+      "confidence": 0.99,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-001"
+      ],
+      "extraction_method": "product_category_and_visual_reference",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "architecture_recipe.components",
+        "operation": "assemble_component_flags"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_boolean_constraint_and_scene_state",
+      "observability": "directly_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "inferred"
+    },
+    {
+      "parameter_id": "ARCH_HAS_LID",
+      "display_name_es": "Presencia de tapa",
+      "family": "architecture_components",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "No se documenta tapa como parte del vaso de servicio seleccionado.",
+      "physical_meaning": null,
+      "data_type": "boolean",
+      "value": false,
+      "unit": "boolean",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "not_applicable",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "not_part_of_selected_product_definition",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [
+        "no_lid_generated"
+      ],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "architecture_recipe.components",
+        "operation": "assemble_component_flags"
+      },
+      "render_relevance": "none",
+      "sensitivity": 0.5,
+      "validation_method": "check_boolean_constraint_and_scene_state",
+      "observability": "not_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "not_applicable"
+    },
+    {
+      "parameter_id": "ARCH_HAS_STEM",
+      "display_name_es": "Presencia de tallo",
+      "family": "architecture_components",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "El tumbler es de apoyo directo en base y no incorpora tallo.",
+      "physical_meaning": null,
+      "data_type": "boolean",
+      "value": false,
+      "unit": "boolean",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "inferred",
+      "confidence": 0.99,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-001"
+      ],
+      "extraction_method": "product_morphology",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "architecture_recipe.components",
+        "operation": "assemble_component_flags"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_boolean_constraint_and_scene_state",
+      "observability": "directly_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "inferred"
+    },
+    {
+      "parameter_id": "ARCH_HAS_SEPARATE_BASE",
+      "display_name_es": "Base como pieza separada",
+      "family": "architecture_components",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "La base pesada forma parte integral de la misma carcasa de vidrio.",
+      "physical_meaning": null,
+      "data_type": "boolean",
+      "value": false,
+      "unit": "boolean",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "inferred",
+      "confidence": 0.98,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-001"
+      ],
+      "extraction_method": "manufacturer_description_thick_sturdy_base",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "architecture_recipe.components",
+        "operation": "assemble_component_flags"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_boolean_constraint_and_scene_state",
+      "observability": "partially_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "inferred"
+    },
+    {
+      "parameter_id": "MICRO_SURFACE_ROUGHNESS_RMS_UM",
+      "display_name_es": "Rugosidad RMS de superficie",
+      "family": "surface_microstructure",
+      "component_id": "glass_surface",
+      "material_id": null,
+      "definition": "Rugosidad física real de la superficie del lote de vidrio; no disponible en ficha técnica.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": null,
+      "unit": "µm",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "unknown",
+      "confidence": 0.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "requires_surface_profilometer_or_calibrated_macro",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "microgeometry_recipe",
+        "operation": "apply_lod_gated_surface_detail"
+      },
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "micro",
+      "time_dependence": "static",
+      "status": "unknown"
+    },
+    {
+      "parameter_id": "MICRO_BUMP_AMPLITUDE_MM",
+      "display_name_es": "Amplitud de microbump procedural",
+      "family": "surface_microstructure",
+      "component_id": "glass_surface",
+      "material_id": null,
+      "definition": "Control de apariencia de microvariación superficial extremadamente sutil; no pretende simular defectos medidos.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.002,
+      "unit": "mm",
+      "valid_range": {
+        "min": 0,
+        "max": 0.01
+      },
+      "recommended_range": {
+        "min": 0.0,
+        "max": 0.003
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "lookdev_test_control",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "microgeometry_recipe",
+        "operation": "apply_lod_gated_surface_detail"
+      },
+      "render_relevance": "low",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "micro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "MICRO_ROUGHNESS_VARIATION",
+      "display_name_es": "Variación local de roughness",
+      "family": "surface_microstructure",
+      "component_id": "glass_surface",
+      "material_id": null,
+      "definition": "Amplitud de variación muy pequeña en rugosidad para evitar uniformidad digital; se apaga para el perfil limpio.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.004,
+      "unit": "shader_factor",
+      "valid_range": {
+        "min": 0,
+        "max": 0.02
+      },
+      "recommended_range": {
+        "min": 0,
+        "max": 0.006
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "shader_art_direction",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "Principled BSDF Roughness input modulation"
+      },
+      "render_relevance": "low",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "micro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "MICRO_SCRATCH_DENSITY",
+      "display_name_es": "Densidad de rayaduras visibles",
+      "family": "surface_microstructure",
+      "component_id": "glass_surface",
+      "material_id": null,
+      "definition": "Cantidad de rayaduras macroscópicamente visibles; por defecto cero para el asset nuevo y limpio.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.0,
+      "unit": "count_per_cm2",
+      "valid_range": {
+        "min": 0,
+        "max": 20
+      },
+      "recommended_range": {
+        "min": 0,
+        "max": 0.2
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "clean_product_visual_default",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "microgeometry_recipe",
+        "operation": "apply_lod_gated_surface_detail"
+      },
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "micro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "MICRO_FINGERPRINT_INTENSITY",
+      "display_name_es": "Intensidad de huellas",
+      "family": "surface_microstructure",
+      "component_id": "glass_surface",
+      "material_id": null,
+      "definition": "Intensidad de huellas grasas; desactivada en el render catálogo limpio.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.0,
+      "unit": "shader_factor",
+      "valid_range": {
+        "min": 0,
+        "max": 1
+      },
+      "recommended_range": {
+        "min": 0,
+        "max": 0.05
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "clean_product_visual_default",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "microgeometry_recipe",
+        "operation": "apply_lod_gated_surface_detail"
+      },
+      "render_relevance": "low",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "micro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "MICRO_DUST_PARTICLE_DENSITY",
+      "display_name_es": "Densidad de polvo visible",
+      "family": "surface_microstructure",
+      "component_id": "glass_surface",
+      "material_id": null,
+      "definition": "Densidad superficial de polvo; sin contaminación visual por defecto.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.0,
+      "unit": "particles_per_cm2",
+      "valid_range": {
+        "min": 0,
+        "max": 10
+      },
+      "recommended_range": {
+        "min": 0,
+        "max": 0.05
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "clean_product_visual_default",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "microgeometry_recipe",
+        "operation": "apply_lod_gated_surface_detail"
+      },
+      "render_relevance": "low",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "micro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "MICRO_DETAIL_MIN_PIXEL_SIZE",
+      "display_name_es": "Tamaño mínimo proyectado para geometría real",
+      "family": "surface_microstructure",
+      "component_id": "glass_surface",
+      "material_id": null,
+      "definition": "Umbral en píxeles de salida para decidir si un detalle pasa de bump a geometría real.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 2.0,
+      "unit": "px",
+      "valid_range": {
+        "min": 1,
+        "max": 8
+      },
+      "recommended_range": {
+        "min": 1.5,
+        "max": 3
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "screen_space_lod_rule",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "microgeometry_recipe",
+        "operation": "apply_lod_gated_surface_detail"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "micro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "MAT_DENSITY_KG_M3",
+      "display_name_es": "Densidad de vidrio sodocálcico (prior de clase)",
+      "family": "physical_materials",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "Densidad típica reportada para vidrio sodocálcico normal en una ficha de vidrio técnico; no es análisis del SKU Libbey.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 2500.0,
+      "unit": "kg/m³",
+      "valid_range": {
+        "min": 2400,
+        "max": 2600
+      },
+      "recommended_range": {
+        "min": 2450,
+        "max": 2550
+      },
+      "source_class": "material_preset",
+      "confidence": 0.93,
+      "uncertainty": {
+        "type": "interval",
+        "lower": 2400,
+        "upper": 2600
+      },
+      "evidence_ids": [
+        "EV-LT-008"
+      ],
+      "extraction_method": "class_level_material_datasheet_prior",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "hidden",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "preset"
+    },
+    {
+      "parameter_id": "MAT_REFRACTIVE_INDEX_ND",
+      "display_name_es": "Índice de refracción nD (prior de clase)",
+      "family": "physical_materials",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "Índice nD para vidrio sodocálcico normal según ficha técnica general.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 1.515,
+      "unit": "dimensionless",
+      "valid_range": {
+        "min": 1.5,
+        "max": 1.53
+      },
+      "recommended_range": {
+        "min": 1.51,
+        "max": 1.52
+      },
+      "source_class": "material_preset",
+      "confidence": 0.94,
+      "uncertainty": {
+        "type": "interval",
+        "lower": 1.5,
+        "upper": 1.53
+      },
+      "evidence_ids": [
+        "EV-LT-008",
+        "EV-LT-009"
+      ],
+      "extraction_method": "material_class_datasheet_prior",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "hidden",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "preset"
+    },
+    {
+      "parameter_id": "MAT_THERMAL_EXPANSION_K_INV",
+      "display_name_es": "Coeficiente de expansión térmica (prior de clase)",
+      "family": "physical_materials",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "Coeficiente lineal de expansión del vidrio sodocálcico normal reportado como 87 × 10^-7 por kelvin.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 8.7e-06,
+      "unit": "K⁻¹",
+      "valid_range": {
+        "min": 7.5e-06,
+        "max": 9.5e-06
+      },
+      "recommended_range": {
+        "min": 8.2e-06,
+        "max": 9e-06
+      },
+      "source_class": "material_preset",
+      "confidence": 0.92,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-008"
+      ],
+      "extraction_method": "datasheet_value_unit_conversion",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "hidden",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "preset"
+    },
+    {
+      "parameter_id": "MAT_COMPOSITION",
+      "display_name_es": "Composición específica del SKU",
+      "family": "physical_materials",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "La composición química específica o receta de vidrio del modelo 916CD no está publicada en las fuentes consultadas.",
+      "physical_meaning": null,
+      "data_type": "string",
+      "value": null,
+      "unit": "unknown",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "unknown",
+      "confidence": 0.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "requires_manufacturer_material_declaration_or_lab_analysis",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "none",
+      "sensitivity": 0.5,
+      "validation_method": "check_enum_or_allowed_literal",
+      "observability": "not_observable",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "unknown"
+    },
+    {
+      "parameter_id": "PBR_METALLIC",
+      "display_name_es": "Metallic del dieléctrico",
+      "family": "pbr_shader",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "El vidrio se representa como dieléctrico, no como metal.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.0,
+      "unit": "shader_factor",
+      "valid_range": {
+        "min": 0,
+        "max": 0
+      },
+      "recommended_range": {
+        "min": 0,
+        "max": 0
+      },
+      "source_class": "material_preset",
+      "confidence": 0.99,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-008",
+        "EV-LT-009"
+      ],
+      "extraction_method": "dielectric_material_class_rule",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [
+        "dielectric_metallic_must_be_zero"
+      ],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "Principled BSDF Metallic"
+      },
+      "render_relevance": "critical",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "preset"
+    },
+    {
+      "parameter_id": "PBR_ROUGHNESS",
+      "display_name_es": "Rugosidad PBR inicial",
+      "family": "pbr_shader",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "Control de microfacet roughness de look-development, no medición de la superficie real.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.025,
+      "unit": "shader_factor",
+      "valid_range": {
+        "min": 0.0,
+        "max": 0.12
+      },
+      "recommended_range": {
+        "min": 0.015,
+        "max": 0.04
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-009"
+      ],
+      "extraction_method": "studio_glass_lookdev_bracket",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "Principled BSDF Roughness"
+      },
+      "render_relevance": "critical",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "PBR_TRANSMISSION_WEIGHT",
+      "display_name_es": "Peso de transmisión PBR",
+      "family": "pbr_shader",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "Peso de transmisión del shader para una pared sólida de vidrio.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 1.0,
+      "unit": "shader_factor",
+      "valid_range": {
+        "min": 0,
+        "max": 1
+      },
+      "recommended_range": {
+        "min": 0.9,
+        "max": 1.0
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-009"
+      ],
+      "extraction_method": "physical_glass_shader_setup",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "Principled BSDF Transmission Weight"
+      },
+      "render_relevance": "critical",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "PBR_ALPHA",
+      "display_name_es": "Alpha de superficie",
+      "family": "pbr_shader",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "Se conserva en 1; la transmisión se modela con el lóbulo de transmisión, no con alpha global.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 1.0,
+      "unit": "shader_factor",
+      "valid_range": {
+        "min": 1,
+        "max": 1
+      },
+      "recommended_range": {
+        "min": 1,
+        "max": 1
+      },
+      "source_class": "material_preset",
+      "confidence": 0.98,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-009"
+      ],
+      "extraction_method": "separate_transmission_from_alpha_policy",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [
+        "alpha_remains_one_for_solid_glass"
+      ],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "Principled BSDF Alpha"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "preset"
+    },
+    {
+      "parameter_id": "PBR_COAT_WEIGHT",
+      "display_name_es": "Clearcoat adicional",
+      "family": "pbr_shader",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "Capa de coat extra, desactivada para no duplicar la reflectancia dieléctrica del vidrio.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.0,
+      "unit": "shader_factor",
+      "valid_range": {
+        "min": 0,
+        "max": 0.2
+      },
+      "recommended_range": {
+        "min": 0,
+        "max": 0
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-009"
+      ],
+      "extraction_method": "avoid_double_specular_layer",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "Principled BSDF Coat Weight"
+      },
+      "render_relevance": "low",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "PBR_BASE_COLOR_HEX",
+      "display_name_es": "Color base sRGB",
+      "family": "pbr_shader",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "Color de entrada neutral para el vidrio claro; no implica color físico medido.",
+      "physical_meaning": null,
+      "data_type": "string",
+      "value": "#FFFFFF",
+      "unit": "sRGB_hex",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "neutral_clear_glass_lookdev",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "Principled BSDF Base Color"
+      },
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_enum_or_allowed_literal",
+      "observability": "partially_observable",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "OPT_FRESNEL_F0",
+      "display_name_es": "Reflectancia Fresnel a incidencia normal",
+      "family": "optics",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "Reflectancia de interfaz aire-vidrio derivada del índice de refracción de referencia.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.04193131469631514,
+      "unit": "ratio",
+      "valid_range": {
+        "min": 0.03,
+        "max": 0.06
+      },
+      "recommended_range": {
+        "min": 0.04,
+        "max": 0.045
+      },
+      "source_class": "derived",
+      "confidence": 0.94,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-008"
+      ],
+      "extraction_method": "normal_incidence_fresnel_from_class_prior",
+      "formula": "((n - 1) / (n + 1))²",
+      "dependencies": [
+        "MAT_REFRACTIVE_INDEX_ND"
+      ],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "hidden",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "validated"
+    },
+    {
+      "parameter_id": "OPT_THIN_FILM_THICKNESS_NM",
+      "display_name_es": "Espesor de película delgada",
+      "family": "optics",
+      "component_id": "glass_surface",
+      "material_id": null,
+      "definition": "No hay evidencia de recubrimiento óptico/interferencia; se mantiene desactivado.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.0,
+      "unit": "nm",
+      "valid_range": {
+        "min": 0,
+        "max": 0
+      },
+      "recommended_range": {
+        "min": 0,
+        "max": 0
+      },
+      "source_class": "not_applicable",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "no_coating_evidence",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "none",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "not_applicable"
+    },
+    {
+      "parameter_id": "OPT_SUBSURFACE_WEIGHT",
+      "display_name_es": "Peso de dispersión subsuperficial",
+      "family": "optics",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "El vidrio transparente sólido no requiere SSS para este look-dev base.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.0,
+      "unit": "shader_factor",
+      "valid_range": {
+        "min": 0,
+        "max": 0
+      },
+      "recommended_range": {
+        "min": 0,
+        "max": 0
+      },
+      "source_class": "not_applicable",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "not_part_of_clear_glass_shading_model",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "Shader Nodes",
+        "target": "Principled BSDF Subsurface Weight"
+      },
+      "render_relevance": "none",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "not_applicable"
+    },
+    {
+      "parameter_id": "OPT_DISPERSION_ABBE",
+      "display_name_es": "Número de Abbe / dispersión cromática",
+      "family": "optics",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "Dispersión espectral exacta del material del SKU no disponible.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": null,
+      "unit": "dimensionless",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "unknown",
+      "confidence": 0.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "requires_material_grade_or_spectral_measurement",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "low",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "unknown"
+    },
+    {
+      "parameter_id": "OPT_ABSORPTION_COEFFICIENT",
+      "display_name_es": "Coeficiente de absorción espectral",
+      "family": "optics",
+      "component_id": "glass_material",
+      "material_id": null,
+      "definition": "Coeficiente de absorción del lote/material no publicado; no inventar tinte verde ni absorción volumétrica.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": null,
+      "unit": "m⁻¹",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "unknown",
+      "confidence": 0.0,
+      "uncertainty": null,      "evidence_ids": [],
+      "extraction_method": "requires_spectral_transmission_measurement",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "nano_or_optical",
+      "time_dependence": "static",
+      "status": "unknown"
+    },
+    {
+      "parameter_id": "STATE_DEFAULT_CONTENT",
+      "display_name_es": "Estado de contenido inicial",
+      "family": "state_contents",
+      "component_id": "contents",
+      "material_id": null,
+      "definition": "El arquetipo base se entrega vacío; la bebida es una instancia separada.",
+      "physical_meaning": null,
+      "data_type": "string",
+      "value": "empty",
+      "unit": "enum",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "asset_scope_definition",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "state_and_contents_recipe",
+        "operation": "configure_optional_contents"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_enum_or_allowed_literal",
+      "observability": "directly_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "STATE_LIQUID_PRESENT",
+      "display_name_es": "Líquido presente por defecto",
+      "family": "state_contents",
+      "component_id": "contents",
+      "material_id": null,
+      "definition": "No se genera líquido en la malla de vaso vacía.",
+      "physical_meaning": null,
+      "data_type": "boolean",
+      "value": false,
+      "unit": "boolean",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "base_asset_is_empty_container",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "state_and_contents_recipe",
+        "operation": "configure_optional_contents"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_boolean_constraint_and_scene_state",
+      "observability": "directly_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "STATE_FILL_RATIO",
+      "display_name_es": "Fracción de llenado opcional",
+      "family": "state_contents",
+      "component_id": "contents",
+      "material_id": null,
+      "definition": "Factor opcional para una variante de presentación; no constituye receta ni nivel de servido real.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.0,
+      "unit": "ratio",
+      "valid_range": {
+        "min": 0,
+        "max": 1
+      },
+      "recommended_range": {
+        "min": 0,
+        "max": 0
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "user_parameter_for_separate_liquid_instance",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "state_and_contents_recipe",
+        "operation": "configure_optional_contents"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "directly_observable",
+      "scale_band": "macro",
+      "time_dependence": "state_dependent",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "STATE_ICE_PRESENT",
+      "display_name_es": "Hielo presente por defecto",
+      "family": "state_contents",
+      "component_id": "contents",
+      "material_id": null,
+      "definition": "No se agrega hielo al arquetipo de recipiente; es parte de una futura escena de bebida validada.",
+      "physical_meaning": null,
+      "data_type": "boolean",
+      "value": false,
+      "unit": "boolean",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "not_applicable",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "no_beverage_context_in_base_asset",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [
+        "no_ice_without_confirmed_beverage"
+      ],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "state_and_contents_recipe",
+        "operation": "configure_optional_contents"
+      },
+      "render_relevance": "none",
+      "sensitivity": 0.5,
+      "validation_method": "check_boolean_constraint_and_scene_state",
+      "observability": "not_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "not_applicable"
+    },
+    {
+      "parameter_id": "LGT_KEY_AZIMUTH_DEG",
+      "display_name_es": "Azimut de luz principal",
+      "family": "lighting_environment",
+      "component_id": "studio_rig",
+      "material_id": null,
+      "definition": "Posición angular de la key light respecto a la cámara, como control editorial.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": -35.0,
+      "unit": "deg",
+      "valid_range": {
+        "min": -90,
+        "max": 90
+      },
+      "recommended_range": {
+        "min": -50,
+        "max": -25
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "studio_glass_highlight_design",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "lighting_recipe.studio_rig",
+        "operation": "configure_area_lights"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "LGT_STRIP_WIDTH_RATIO",
+      "display_name_es": "Ancho relativo de stripbox",
+      "family": "lighting_environment",
+      "component_id": "studio_rig",
+      "material_id": null,
+      "definition": "Ancho de fuente alargada en relación con el diámetro del vaso.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.22,
+      "unit": "ratio_of_object_diameter",
+      "valid_range": {
+        "min": 0.08,
+        "max": 0.8
+      },
+      "recommended_range": {
+        "min": 0.15,
+        "max": 0.3
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "specular_highlight_shape_control",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "lighting_recipe.studio_rig",
+        "operation": "configure_area_lights"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "LGT_FILL_KEY_RATIO",
+      "display_name_es": "Relación fill/key",
+      "family": "lighting_environment",
+      "component_id": "studio_rig",
+      "material_id": null,
+      "definition": "Intensidad relativa de relleno frente a la luz principal.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.18,
+      "unit": "ratio",
+      "valid_range": {
+        "min": 0.05,
+        "max": 0.5
+      },
+      "recommended_range": {
+        "min": 0.12,
+        "max": 0.25
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "studio_contrast_bracket",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "lighting_recipe.studio_rig",
+        "operation": "configure_area_lights"
+      },
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "LGT_RIM_KEY_RATIO",
+      "display_name_es": "Relación rim/key",
+      "family": "lighting_environment",
+      "component_id": "studio_rig",
+      "material_id": null,
+      "definition": "Intensidad relativa de contraluz frente a key para definir el canto del vidrio.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.32,
+      "unit": "ratio",
+      "valid_range": {
+        "min": 0.05,
+        "max": 0.8
+      },
+      "recommended_range": {
+        "min": 0.2,
+        "max": 0.45
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "edge_highlight_control",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "lighting_recipe.studio_rig",
+        "operation": "configure_area_lights"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "LGT_WORLD_STRENGTH",
+      "display_name_es": "Intensidad del entorno",
+      "family": "lighting_environment",
+      "component_id": "studio_rig",
+      "material_id": null,
+      "definition": "Intensidad del entorno de iluminación; baja para conservar contraste de producto.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.15,
+      "unit": "world_strength",
+      "valid_range": {
+        "min": 0,
+        "max": 1
+      },
+      "recommended_range": {
+        "min": 0.05,
+        "max": 0.25
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "world_contribution_control",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "lighting_recipe.studio_rig",
+        "operation": "configure_area_lights"
+      },
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "CAM_FOCAL_LENGTH_MM",
+      "display_name_es": "Distancia focal de cámara editorial",
+      "family": "camera_projection",
+      "component_id": "camera",
+      "material_id": null,
+      "definition": "Focal editorial inicial para producto aislado; no es un EXIF ni se deduce de la fuente.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 85.0,
+      "unit": "mm",
+      "valid_range": {
+        "min": 50,
+        "max": 120
+      },
+      "recommended_range": {
+        "min": 70,
+        "max": 100
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "studio_product_camera_preset",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "camera_recipe.camera",
+        "operation": "configure_camera"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "CAM_SENSOR_WIDTH_MM",
+      "display_name_es": "Ancho de sensor",
+      "family": "camera_projection",
+      "component_id": "camera",
+      "material_id": null,
+      "definition": "Sensor full-frame de 36 mm como preset de proyección.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 36.0,
+      "unit": "mm",
+      "valid_range": {
+        "min": 24,
+        "max": 44
+      },
+      "recommended_range": {
+        "min": 36,
+        "max": 36
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "camera_preset",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "camera_recipe.camera",
+        "operation": "configure_camera"
+      },
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "CAM_AZIMUTH_DEG",
+      "display_name_es": "Azimut de cámara",
+      "family": "camera_projection",
+      "component_id": "camera",
+      "material_id": null,
+      "definition": "Rotación horizontal de cámara para vista de tres cuartos.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 22.0,
+      "unit": "deg",
+      "valid_range": {
+        "min": -45,
+        "max": 45
+      },
+      "recommended_range": {
+        "min": 15,
+        "max": 30
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "hero_camera_composition",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "camera_recipe.camera",
+        "operation": "configure_camera"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "CAM_ELEVATION_DEG",
+      "display_name_es": "Elevación de cámara",
+      "family": "camera_projection",
+      "component_id": "camera",
+      "material_id": null,
+      "definition": "Elevación inicial para mostrar borde e interior sin ocultar la altura del cuerpo.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 8.0,
+      "unit": "deg",
+      "valid_range": {
+        "min": -5,
+        "max": 35
+      },
+      "recommended_range": {
+        "min": 5,
+        "max": 15
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "hero_camera_composition",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "camera_recipe.camera",
+        "operation": "configure_camera"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "CAM_FRAME_OCCUPANCY",
+      "display_name_es": "Ocupación vertical en cuadro",
+      "family": "camera_projection",
+      "component_id": "camera",
+      "material_id": null,
+      "definition": "Fracción aproximada de altura del producto dentro del encuadre.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.78,
+      "unit": "ratio",
+      "valid_range": {
+        "min": 0.55,
+        "max": 0.9
+      },
+      "recommended_range": {
+        "min": 0.72,
+        "max": 0.82
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "bounding_box_camera_framing",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "camera_recipe.camera",
+        "operation": "configure_camera"
+      },
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "CAM_DEPTH_OF_FIELD_ENABLED",
+      "display_name_es": "Profundidad de campo activada",
+      "family": "camera_projection",
+      "component_id": "camera",
+      "material_id": null,
+      "definition": "Para la vista hero inicial se mantiene foco suficiente para leer borde, base y silueta.",
+      "physical_meaning": null,
+      "data_type": "boolean",
+      "value": false,
+      "unit": "boolean",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "legibility_first_product_photography",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "camera_recipe.camera",
+        "operation": "configure_camera"
+      },
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_boolean_constraint_and_scene_state",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "RENDER_ENGINE",
+      "display_name_es": "Motor de render",
+      "family": "render_color",
+      "component_id": "scene",
+      "material_id": null,
+      "definition": "Cycles se selecciona por la importancia de transmisión/reflexión en vidrio.",
+      "physical_meaning": null,
+      "data_type": "string",
+      "value": "CYCLES",
+      "unit": "enum",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-009",
+        "EV-LT-010"
+      ],
+      "extraction_method": "glass_path_tracing_requirement",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "render_recipe.profiles",
+        "operation": "configure_render_settings"
+      },
+      "render_relevance": "critical",
+      "sensitivity": 0.5,
+      "validation_method": "check_enum_or_allowed_literal",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "RENDER_SAMPLES_FINAL",
+      "display_name_es": "Samples finales de render",
+      "family": "render_color",
+      "component_id": "scene",
+      "material_id": null,
+      "definition": "Muestra inicial para perfil product_final; ajustar por ruido real en la escena.",
+      "physical_meaning": null,
+      "data_type": "integer",
+      "value": 128,
+      "unit": "samples",
+      "valid_range": {
+        "min": 32,
+        "max": 1024
+      },
+      "recommended_range": {
+        "min": 96,
+        "max": 256
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-011"
+      ],
+      "extraction_method": "starting_bracket_not_quality_guarantee",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "render_recipe.profiles",
+        "operation": "configure_render_settings"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_integer_range_and_lod_budget",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "RENDER_ADAPTIVE_SAMPLING",
+      "display_name_es": "Muestreo adaptativo",
+      "family": "render_color",
+      "component_id": "scene",
+      "material_id": null,
+      "definition": "Permite detener muestreo según umbral de ruido.",
+      "physical_meaning": null,
+      "data_type": "boolean",
+      "value": true,
+      "unit": "boolean",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-011"
+      ],
+      "extraction_method": "cycles_adaptive_sampling",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "render_recipe.profiles",
+        "operation": "configure_render_settings"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_boolean_constraint_and_scene_state",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "RENDER_NOISE_THRESHOLD",
+      "display_name_es": "Umbral de ruido",
+      "family": "render_color",
+      "component_id": "scene",
+      "material_id": null,
+      "definition": "Umbral de ruido de partida para el perfil de render final.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.01,
+      "unit": "ratio",
+      "valid_range": {
+        "min": 0.001,
+        "max": 0.05
+      },
+      "recommended_range": {
+        "min": 0.005,
+        "max": 0.015
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [
+        "EV-LT-011"
+      ],
+      "extraction_method": "cycles_adaptive_noise_threshold",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "render_recipe.profiles",
+        "operation": "configure_render_settings"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "RENDER_VIEW_TRANSFORM",
+      "display_name_es": "Transformación de vista",
+      "family": "render_color",
+      "component_id": "scene",
+      "material_id": null,
+      "definition": "Transformación de gestión de color para el render.",
+      "physical_meaning": null,
+      "data_type": "string",
+      "value": "AgX",
+      "unit": "enum",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "color_management_baseline",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "render_recipe.profiles",
+        "operation": "configure_render_settings"
+      },
+      "render_relevance": "high",
+      "sensitivity": 0.5,
+      "validation_method": "check_enum_or_allowed_literal",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "RENDER_OUTPUT_RESOLUTION",
+      "display_name_es": "Resolución de salida hero",
+      "family": "render_color",
+      "component_id": "scene",
+      "material_id": null,
+      "definition": "Resolución objetivo de salida hero cuadrada para este asset master.",
+      "physical_meaning": null,
+      "data_type": "array",
+      "value": [
+        2048,
+        2048
+      ],
+      "unit": "px",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "output_delivery_preset",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": {
+        "system": "bpy",
+        "target": "render_recipe.profiles",
+        "operation": "configure_render_settings"
+      },
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_shape_and_allowed_values",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "VARIATION_SEED",
+      "display_name_es": "Semilla reproducible",
+      "family": "stochastic_variation",
+      "component_id": "generation",
+      "material_id": null,
+      "definition": "Semilla determinista para cualquier variación procedural habilitada.",
+      "physical_meaning": null,
+      "data_type": "integer",
+      "value": 916,
+      "unit": "integer",
+      "valid_range": {
+        "min": 0,
+        "max": 2147483647
+      },
+      "recommended_range": {
+        "min": 916,
+        "max": 916
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "stable_asset_seed",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_integer_range_and_lod_budget",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "VARIATION_ASYMMETRY_STRENGTH",
+      "display_name_es": "Fuerza de asimetría accidental",
+      "family": "stochastic_variation",
+      "component_id": "glass_shell",
+      "material_id": null,
+      "definition": "Para un producto manufacturado axisimétrico, variación asimétrica se mantiene cerca de cero.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 0.0,
+      "unit": "ratio",
+      "valid_range": {
+        "min": 0,
+        "max": 0.03
+      },
+      "recommended_range": {
+        "min": 0,
+        "max": 0.005
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "manufactured_glass_symmetry_prior",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "partially_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "QA_REQUIRED_VIEWS",
+      "display_name_es": "Vistas mínimas de inspección",
+      "family": "evidence_uncertainty_qa",
+      "component_id": "validation",
+      "material_id": null,
+      "definition": "Vistas requeridas antes de aceptar el asset en producción.",
+      "physical_meaning": null,
+      "data_type": "array",
+      "value": [
+        "front",
+        "side",
+        "top",
+        "three_quarter",
+        "macro"
+      ],
+      "unit": "view_set",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "acceptance_policy",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "critical",
+      "sensitivity": 0.5,
+      "validation_method": "check_shape_and_allowed_values",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "QA_SILHOUETTE_TOLERANCE_MM",
+      "display_name_es": "Tolerancia de comparación de silueta",
+      "family": "evidence_uncertainty_qa",
+      "component_id": "validation",
+      "material_id": null,
+      "definition": "Tolerancia objetivo para comparar con el modelo de referencia cuando exista proyección calibrada.",
+      "physical_meaning": null,
+      "data_type": "number",
+      "value": 1.5,
+      "unit": "mm",
+      "valid_range": {
+        "min": 0.25,
+        "max": 5.0
+      },
+      "recommended_range": {
+        "min": 0.75,
+        "max": 2.0
+      },
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "future_reference_comparison_policy",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "medium",
+      "sensitivity": 0.5,
+      "validation_method": "check_value_against_valid_range_and_unit; verify dependency calculation",
+      "observability": "not_observable",
+      "scale_band": "macro",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "QA_MANIFOLD_CHECK_REQUIRED",
+      "display_name_es": "Validación manifold obligatoria",
+      "family": "evidence_uncertainty_qa",
+      "component_id": "validation",
+      "material_id": null,
+      "definition": "La malla final debe ser cerrada y consistente para evitar errores de transmisión/exportación.",
+      "physical_meaning": null,
+      "data_type": "boolean",
+      "value": true,
+      "unit": "boolean",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "automated_mesh_validation_policy",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "critical",
+      "sensitivity": 0.5,
+      "validation_method": "check_boolean_constraint_and_scene_state",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    },
+    {
+      "parameter_id": "QA_RENDER_VISUAL_INSPECTION",
+      "display_name_es": "Inspección visual de render completada",
+      "family": "evidence_uncertainty_qa",
+      "component_id": "validation",
+      "material_id": null,      "definition": "Se marcará true solo después de renderizar e inspeccionar un resultado real de Blender.",
+      "physical_meaning": null,
+      "data_type": "boolean",
+      "value": false,
+      "unit": "boolean",
+      "valid_range": null,
+      "recommended_range": null,
+      "source_class": "art_direction",
+      "confidence": 1.0,
+      "uncertainty": null,
+      "evidence_ids": [],
+      "extraction_method": "requires_real_blender_execution_and_human_visual_inspection",
+      "formula": null,
+      "dependencies": [],
+      "constraints": [],
+      "blender_mapping": null,
+      "render_relevance": "critical",
+      "sensitivity": 0.5,
+      "validation_method": "check_boolean_constraint_and_scene_state",
+      "observability": "not_observable",
+      "scale_band": "global",
+      "time_dependence": "static",
+      "status": "art_direction"
+    }
+  ],
+  "dependency_graph": [
+    {
+      "parameter_id": "GEO_HEIGHT_DIAMETER_RATIO",
+      "depends_on": [
+        "GEO_HEIGHT_MM",
+        "GEO_RIM_OUTER_DIAMETER_MM"
+      ]
+    },
+    {
+      "parameter_id": "GEO_BODY_TAPER_ANGLE_DEG",
+      "depends_on": [
+        "GEO_RIM_OUTER_DIAMETER_MM",
+        "GEO_BASE_OUTER_DIAMETER_MM",
+        "GEO_HEIGHT_MM"
+      ]
+    },
+    {
+      "parameter_id": "GEO_INNER_DIAMETER_MM",
+      "depends_on": [
+        "GEO_RIM_OUTER_DIAMETER_MM",
+        "GEO_WALL_THICKNESS_MM"
+      ]
+    },
+    {
+      "parameter_id": "GEO_INNER_CAVITY_DEPTH_MM",
+      "depends_on": [
+        "GEO_CAPACITY_ML",
+        "GEO_INNER_DIAMETER_MM"
+      ]
+    },
+    {
+      "parameter_id": "OPT_FRESNEL_F0",
+      "depends_on": [
+        "MAT_REFRACTIVE_INDEX_ND"
+      ]
+    }
+  ],
+  "evidence_register_path": "evidence_register.json",
+  "qa_recipe_path": "qa_recipe.json",
+  "execution_status": {
+    "research": "evidence_reviewed",
+    "recipes": "recipes_complete",
+    "python_syntax": "not_run",
+    "blender_execution": "not_run",
+    "blend_saved": "not_run",
+    "render": "not_run",
+    "visual_qa": "not_run"
+  }
+}

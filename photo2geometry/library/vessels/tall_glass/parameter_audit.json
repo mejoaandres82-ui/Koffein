@@ -1,0 +1,965 @@
+{
+  "document_type": "photo2geometry_legacy_archetype_audit",
+  "schema_version": "2.0.0",
+  "archetype_id": "tall_glass",
+  "source_file": "tall_glass_parameter_dictionary.v2.json",
+  "source_sha256": "518bd6ee862ccb68b66eff6b9684e798d53d27b626eb87056e7d66d47cc1208c",
+  "audit_date": "2026-12-05",
+  "legacy_parameter_count": 72,
+  "unique_parameter_ids": 72,
+  "duplicate_ids": [],
+  "counts_by_legacy_group": {
+    "01_geometry_and_microgeometry": 13,
+    "02_optical_material": 13,
+    "03_surface_microstructure": 10,
+    "04_lighting_and_environment": 9,
+    "05_camera_and_projection": 9,
+    "06_rendering_and_color": 14,
+    "07_context_if_beverage_is_present": 4
+  },
+  "required_v2_fields_missing_from_legacy_record_shape": [
+    "component_id",
+    "confidence",
+    "data_type",
+    "display_name_es",
+    "evidence_ids",
+    "family",
+    "parameter_id",
+    "source_class",
+    "status",
+    "value"
+  ],
+  "legacy_record_keys": [
+    "blender_mapping",
+    "definition",
+    "dependencies",
+    "failure_modes",
+    "group",
+    "id",
+    "name_es",
+    "parameter_class",
+    "photo_extraction",
+    "provenance_policy",
+    "recommended_range_or_modes",
+    "starter_value",
+    "unit",
+    "validation_rule"
+  ],
+  "dependencies": {
+    "total_edges": 212,
+    "unresolved_legacy_labels": [
+      {
+        "parameter_id": "GEO_AXIS",
+        "dependency": "camera_pose"
+      },
+      {
+        "parameter_id": "GEO_AXIS",
+        "dependency": "object_pose"
+      },
+      {
+        "parameter_id": "GEO_HEIGHT",
+        "dependency": "scale_reference"
+      },
+      {
+        "parameter_id": "GEO_HEIGHT",
+        "dependency": "camera_calibration"
+      },
+      {
+        "parameter_id": "GEO_DIAMETER_RIM",
+        "dependency": "camera_calibration"
+      },
+      {
+        "parameter_id": "GEO_DIAMETER_RIM",
+        "dependency": "rim_profile"
+      },
+      {
+        "parameter_id": "GEO_DIAMETER_BASE",
+        "dependency": "base_profile"
+      },
+      {
+        "parameter_id": "GEO_DIAMETER_BASE",
+        "dependency": "camera_pose"
+      },
+      {
+        "parameter_id": "GEO_WALL_THICKNESS",
+        "dependency": "outer_profile"
+      },
+      {
+        "parameter_id": "GEO_WALL_THICKNESS",
+        "dependency": "inner_profile"
+      },
+      {
+        "parameter_id": "GEO_WALL_THICKNESS",
+        "dependency": "ior"
+      },
+      {
+        "parameter_id": "GEO_BASE_THICKNESS",
+        "dependency": "inner_floor"
+      },
+      {
+        "parameter_id": "GEO_BASE_THICKNESS",
+        "dependency": "outer_floor"
+      },
+      {
+        "parameter_id": "GEO_TAPER",
+        "dependency": "outer_profile"
+      },
+      {
+        "parameter_id": "GEO_TAPER",
+        "dependency": "camera_calibration"
+      },
+      {
+        "parameter_id": "GEO_RIM_RADIUS",
+        "dependency": "rim_profile"
+      },
+      {
+        "parameter_id": "GEO_RIM_RADIUS",
+        "dependency": "wall_thickness"
+      },
+      {
+        "parameter_id": "GEO_RIM_RADIUS",
+        "dependency": "highlight_shape"
+      },
+      {
+        "parameter_id": "GEO_BOTTOM_FILLET",
+        "dependency": "base_thickness"
+      },
+      {
+        "parameter_id": "GEO_BOTTOM_FILLET",
+        "dependency": "wall_thickness"
+      },
+      {
+        "parameter_id": "GEO_PROFILE_POINTS",
+        "dependency": "height"
+      },
+      {
+        "parameter_id": "GEO_PROFILE_POINTS",
+        "dependency": "diameter"
+      },
+      {
+        "parameter_id": "GEO_PROFILE_POINTS",
+        "dependency": "wall_thickness"
+      },
+      {
+        "parameter_id": "GEO_PROFILE_POINTS",
+        "dependency": "rim_radius"
+      },
+      {
+        "parameter_id": "GEO_RADIAL_SEGMENTS",
+        "dependency": "output_resolution"
+      },
+      {
+        "parameter_id": "GEO_RADIAL_SEGMENTS",
+        "dependency": "object_scale"
+      },
+      {
+        "parameter_id": "GEO_RADIAL_SEGMENTS",
+        "dependency": "export_target"
+      },
+      {
+        "parameter_id": "GEO_NORMALS",
+        "dependency": "mesh_topology"
+      },
+      {
+        "parameter_id": "GEO_NORMALS",
+        "dependency": "profile_continuity"
+      },
+      {
+        "parameter_id": "GEO_MANIFOLD",
+        "dependency": "profile_points"
+      },
+      {
+        "parameter_id": "GEO_MANIFOLD",
+        "dependency": "wall_thickness"
+      },
+      {
+        "parameter_id": "OPT_MATERIAL_CLASS",
+        "dependency": "ior"
+      },
+      {
+        "parameter_id": "OPT_MATERIAL_CLASS",
+        "dependency": "transmission"
+      },
+      {
+        "parameter_id": "OPT_MATERIAL_CLASS",
+        "dependency": "absorption"
+      },
+      {
+        "parameter_id": "OPT_IOR",
+        "dependency": "material_class"
+      },
+      {
+        "parameter_id": "OPT_IOR",
+        "dependency": "wavelength"
+      },
+      {
+        "parameter_id": "OPT_IOR",
+        "dependency": "camera"
+      },
+      {
+        "parameter_id": "OPT_IOR",
+        "dependency": "wall_thickness"
+      },
+      {
+        "parameter_id": "OPT_FRESNEL_F0",
+        "dependency": "ior"
+      },
+      {
+        "parameter_id": "OPT_FRESNEL_F0",
+        "dependency": "outside_medium_ior"
+      },
+      {
+        "parameter_id": "OPT_TRANSMISSION",
+        "dependency": "material_class"
+      },
+      {
+        "parameter_id": "OPT_TRANSMISSION",
+        "dependency": "ior"
+      },
+      {
+        "parameter_id": "OPT_TRANSMISSION",
+        "dependency": "thickness"
+      },
+      {
+        "parameter_id": "OPT_TRANSMISSION",
+        "dependency": "absorption"
+      },
+      {
+        "parameter_id": "OPT_METALLIC",
+        "dependency": "material_class"
+      },
+      {
+        "parameter_id": "OPT_ROUGHNESS",
+        "dependency": "surface_finish"
+      },
+      {
+        "parameter_id": "OPT_ROUGHNESS",
+        "dependency": "light_size"
+      },
+      {
+        "parameter_id": "OPT_ROUGHNESS",
+        "dependency": "camera"
+      },
+      {
+        "parameter_id": "OPT_ROUGHNESS",
+        "dependency": "denoising"
+      },
+      {
+        "parameter_id": "OPT_BASE_COLOR",
+        "dependency": "white_balance"
+      },
+      {
+        "parameter_id": "OPT_BASE_COLOR",
+        "dependency": "lighting"
+      },
+      {
+        "parameter_id": "OPT_BASE_COLOR",
+        "dependency": "absorption"
+      },
+      {
+        "parameter_id": "OPT_BASE_COLOR",
+        "dependency": "color_management"
+      },
+      {
+        "parameter_id": "OPT_ALPHA",
+        "dependency": "transmission"
+      },
+      {
+        "parameter_id": "OPT_ALPHA",
+        "dependency": "render_method"
+      },
+      {
+        "parameter_id": "OPT_ABSORPTION",
+        "dependency": "glass_composition"
+      },
+      {
+        "parameter_id": "OPT_ABSORPTION",
+        "dependency": "path_length"
+      },
+      {
+        "parameter_id": "OPT_ABSORPTION",
+        "dependency": "base_color"
+      },
+      {
+        "parameter_id": "OPT_ABSORPTION",
+        "dependency": "ior"
+      },
+      {
+        "parameter_id": "OPT_ABSORPTION_PATH",
+        "dependency": "wall_thickness"
+      },
+      {
+        "parameter_id": "OPT_ABSORPTION_PATH",
+        "dependency": "ior"
+      },
+      {
+        "parameter_id": "OPT_ABSORPTION_PATH",
+        "dependency": "ray_angle"
+      },
+      {
+        "parameter_id": "OPT_ABSORPTION_PATH",
+        "dependency": "absorption_coefficient"
+      },
+      {
+        "parameter_id": "OPT_DISPERSION",
+        "dependency": "glass_composition"
+      },
+      {
+        "parameter_id": "OPT_DISPERSION",
+        "dependency": "wavelength"
+      },
+      {
+        "parameter_id": "OPT_DISPERSION",
+        "dependency": "camera_lens"
+      },
+      {
+        "parameter_id": "OPT_COAT",
+        "dependency": "surface_coating"
+      },
+      {
+        "parameter_id": "OPT_COAT",
+        "dependency": "roughness"
+      },
+      {
+        "parameter_id": "OPT_THIN_FILM",
+        "dependency": "film_thickness"
+      },
+      {
+        "parameter_id": "OPT_THIN_FILM",
+        "dependency": "film_ior"
+      },
+      {
+        "parameter_id": "OPT_THIN_FILM",
+        "dependency": "view_angle"
+      },
+      {
+        "parameter_id": "MICRO_ROUGHNESS_VARIATION",
+        "dependency": "optical_roughness"
+      },
+      {
+        "parameter_id": "MICRO_ROUGHNESS_VARIATION",
+        "dependency": "texture_scale"
+      },
+      {
+        "parameter_id": "MICRO_ROUGHNESS_VARIATION",
+        "dependency": "light_size"
+      },
+      {
+        "parameter_id": "MICRO_BUMP_STRENGTH",
+        "dependency": "micro_texture_scale"
+      },
+      {
+        "parameter_id": "MICRO_BUMP_STRENGTH",
+        "dependency": "camera_distance"
+      },
+      {
+        "parameter_id": "MICRO_BUMP_SCALE",
+        "dependency": "object_scale"
+      },
+      {
+        "parameter_id": "MICRO_BUMP_SCALE",
+        "dependency": "output_resolution"
+      },
+      {
+        "parameter_id": "MICRO_SCRATCHES",
+        "dependency": "condition_state"
+      },
+      {
+        "parameter_id": "MICRO_SCRATCHES",
+        "dependency": "camera_macro"
+      },
+      {
+        "parameter_id": "MICRO_SCRATCHES",
+        "dependency": "lighting_grazing"
+      },
+      {
+        "parameter_id": "MICRO_FINGERPRINTS",
+        "dependency": "surface_condition"
+      },
+      {
+        "parameter_id": "MICRO_FINGERPRINTS",
+        "dependency": "lighting"
+      },
+      {
+        "parameter_id": "MICRO_FINGERPRINTS",
+        "dependency": "hand_contact_zones"
+      },
+      {
+        "parameter_id": "MICRO_DUST",
+        "dependency": "environment"
+      },
+      {
+        "parameter_id": "MICRO_DUST",
+        "dependency": "camera_resolution"
+      },
+      {
+        "parameter_id": "MICRO_DUST",
+        "dependency": "surface_condition"
+      },
+      {
+        "parameter_id": "MICRO_CONDENSATION",
+        "dependency": "beverage_temperature"
+      },
+      {
+        "parameter_id": "MICRO_CONDENSATION",
+        "dependency": "ambient_humidity"
+      },
+      {
+        "parameter_id": "MICRO_CONDENSATION",
+        "dependency": "gravity"
+      },
+      {
+        "parameter_id": "MICRO_CONDENSATION",
+        "dependency": "surface_wettability"
+      },
+      {
+        "parameter_id": "MICRO_DROPLET_SIZE",
+        "dependency": "condensation"
+      },
+      {
+        "parameter_id": "MICRO_DROPLET_SIZE",
+        "dependency": "output_resolution"
+      },
+      {
+        "parameter_id": "MICRO_DROPLET_SIZE",
+        "dependency": "camera_distance"
+      },
+      {
+        "parameter_id": "MICRO_DROPLET_CLUSTERING",
+        "dependency": "condensation"
+      },
+      {
+        "parameter_id": "MICRO_DROPLET_CLUSTERING",
+        "dependency": "gravity"
+      },
+      {
+        "parameter_id": "MICRO_DROPLET_CLUSTERING",
+        "dependency": "surface_wettability"
+      },
+      {
+        "parameter_id": "MICRO_DROPLET_GRAVITY",
+        "dependency": "object_pose"
+      },
+      {
+        "parameter_id": "MICRO_DROPLET_GRAVITY",
+        "dependency": "condensation"
+      },
+      {
+        "parameter_id": "MICRO_DROPLET_GRAVITY",
+        "dependency": "surface_wettability"
+      },
+      {
+        "parameter_id": "LGT_KEY_TYPE",
+        "dependency": "highlight_shape"
+      },
+      {
+        "parameter_id": "LGT_KEY_TYPE",
+        "dependency": "camera_pose"
+      },
+      {
+        "parameter_id": "LGT_KEY_TYPE",
+        "dependency": "object_pose"
+      },
+      {
+        "parameter_id": "LGT_KEY_SIZE",
+        "dependency": "key_distance"
+      },
+      {
+        "parameter_id": "LGT_KEY_SIZE",
+        "dependency": "highlight_width"
+      },
+      {
+        "parameter_id": "LGT_KEY_SIZE",
+        "dependency": "camera_pose"
+      },
+      {
+        "parameter_id": "LGT_KEY_POSITION",
+        "dependency": "camera_pose"
+      },
+      {
+        "parameter_id": "LGT_KEY_POSITION",
+        "dependency": "highlight_location"
+      },
+      {
+        "parameter_id": "LGT_KEY_POSITION",
+        "dependency": "shadow_direction"
+      },
+      {
+        "parameter_id": "LGT_FILL_RATIO",
+        "dependency": "key_energy"
+      },
+      {
+        "parameter_id": "LGT_FILL_RATIO",
+        "dependency": "background"
+      },
+      {
+        "parameter_id": "LGT_FILL_RATIO",
+        "dependency": "contrast"
+      },
+      {
+        "parameter_id": "LGT_RIM",
+        "dependency": "background_luminance"
+      },
+      {
+        "parameter_id": "LGT_RIM",
+        "dependency": "camera_pose"
+      },
+      {
+        "parameter_id": "LGT_RIM",
+        "dependency": "key_light"
+      },
+      {
+        "parameter_id": "LGT_NEGATIVE_FILL",
+        "dependency": "key_light"
+      },
+      {
+        "parameter_id": "LGT_NEGATIVE_FILL",
+        "dependency": "camera_pose"
+      },
+      {
+        "parameter_id": "LGT_NEGATIVE_FILL",
+        "dependency": "glass_curvature"
+      },
+      {
+        "parameter_id": "LGT_WORLD_STRENGTH",
+        "dependency": "exposure"
+      },
+      {
+        "parameter_id": "LGT_WORLD_STRENGTH",
+        "dependency": "key_energy"
+      },
+      {
+        "parameter_id": "LGT_WORLD_STRENGTH",
+        "dependency": "background"
+      },
+      {
+        "parameter_id": "LGT_BACKGROUND",
+        "dependency": "camera"
+      },
+      {
+        "parameter_id": "LGT_BACKGROUND",
+        "dependency": "world_strength"
+      },
+      {
+        "parameter_id": "LGT_BACKGROUND",
+        "dependency": "exposure"
+      },
+      {
+        "parameter_id": "LGT_GROUND",
+        "dependency": "object_origin"
+      },
+      {
+        "parameter_id": "LGT_GROUND",
+        "dependency": "light_direction"
+      },
+      {
+        "parameter_id": "LGT_GROUND",
+        "dependency": "camera"
+      },
+      {
+        "parameter_id": "CAM_TYPE",
+        "dependency": "focal_length"
+      },
+      {
+        "parameter_id": "CAM_TYPE",
+        "dependency": "sensor_size"
+      },
+      {
+        "parameter_id": "CAM_TYPE",
+        "dependency": "camera_distance"
+      },
+      {
+        "parameter_id": "CAM_FOCAL_LENGTH",
+        "dependency": "sensor_width"
+      },
+      {
+        "parameter_id": "CAM_FOCAL_LENGTH",
+        "dependency": "camera_distance"
+      },
+      {
+        "parameter_id": "CAM_FOCAL_LENGTH",
+        "dependency": "composition"
+      },
+      {
+        "parameter_id": "CAM_SENSOR_WIDTH",
+        "dependency": "focal_length"
+      },
+      {
+        "parameter_id": "CAM_SENSOR_WIDTH",
+        "dependency": "resolution_aspect_ratio"
+      },
+      {
+        "parameter_id": "CAM_ELEVATION",
+        "dependency": "rim_ellipse"
+      },
+      {
+        "parameter_id": "CAM_ELEVATION",
+        "dependency": "camera_distance"
+      },
+      {
+        "parameter_id": "CAM_ELEVATION",
+        "dependency": "object_height"
+      },
+      {
+        "parameter_id": "CAM_DISTANCE",
+        "dependency": "focal_length"
+      },
+      {
+        "parameter_id": "CAM_DISTANCE",
+        "dependency": "sensor_width"
+      },
+      {
+        "parameter_id": "CAM_DISTANCE",
+        "dependency": "object_height"
+      },
+      {
+        "parameter_id": "CAM_DISTANCE",
+        "dependency": "frame_margin"
+      },
+      {
+        "parameter_id": "CAM_FOCUS",
+        "dependency": "camera_distance"
+      },
+      {
+        "parameter_id": "CAM_FOCUS",
+        "dependency": "dof_enabled"
+      },
+      {
+        "parameter_id": "CAM_FOCUS",
+        "dependency": "f_stop"
+      },
+      {
+        "parameter_id": "CAM_DOF",
+        "dependency": "focus_distance"
+      },
+      {
+        "parameter_id": "CAM_DOF",
+        "dependency": "f_stop"
+      },
+      {
+        "parameter_id": "CAM_DOF",
+        "dependency": "focal_length"
+      },
+      {
+        "parameter_id": "CAM_DOF",
+        "dependency": "sensor_width"
+      },
+      {
+        "parameter_id": "CAM_FSTOP",
+        "dependency": "dof_enabled"
+      },
+      {
+        "parameter_id": "CAM_FSTOP",
+        "dependency": "focus_distance"
+      },
+      {
+        "parameter_id": "CAM_FSTOP",
+        "dependency": "focal_length"
+      },
+      {
+        "parameter_id": "CAM_RESOLUTION",
+        "dependency": "microdetail_scale"
+      },
+      {
+        "parameter_id": "CAM_RESOLUTION",
+        "dependency": "samples"
+      },
+      {
+        "parameter_id": "CAM_RESOLUTION",
+        "dependency": "camera_fov"
+      },
+      {
+        "parameter_id": "REN_ENGINE",
+        "dependency": "material_transmission"
+      },
+      {
+        "parameter_id": "REN_ENGINE",
+        "dependency": "gpu"
+      },
+      {
+        "parameter_id": "REN_ENGINE",
+        "dependency": "target_quality"
+      },
+      {
+        "parameter_id": "REN_DEVICE",
+        "dependency": "gpu_model"
+      },
+      {
+        "parameter_id": "REN_DEVICE",
+        "dependency": "vram"
+      },
+      {
+        "parameter_id": "REN_DEVICE",
+        "dependency": "driver"
+      },
+      {
+        "parameter_id": "REN_DEVICE",
+        "dependency": "scene_complexity"
+      },
+      {
+        "parameter_id": "REN_SAMPLES",
+        "dependency": "noise_threshold"
+      },
+      {
+        "parameter_id": "REN_SAMPLES",
+        "dependency": "caustics"
+      },
+      {
+        "parameter_id": "REN_SAMPLES",
+        "dependency": "transmission"
+      },
+      {
+        "parameter_id": "REN_SAMPLES",
+        "dependency": "gpu_memory"
+      },
+      {
+        "parameter_id": "REN_ADAPTIVE",
+        "dependency": "samples"
+      },
+      {
+        "parameter_id": "REN_ADAPTIVE",
+        "dependency": "noise_threshold"
+      },
+      {
+        "parameter_id": "REN_NOISE_THRESHOLD",
+        "dependency": "samples"
+      },
+      {
+        "parameter_id": "REN_NOISE_THRESHOLD",
+        "dependency": "denoising"
+      },
+      {
+        "parameter_id": "REN_NOISE_THRESHOLD",
+        "dependency": "glass_reflections"
+      },
+      {
+        "parameter_id": "REN_DENOISING",
+        "dependency": "samples"
+      },
+      {
+        "parameter_id": "REN_DENOISING",
+        "dependency": "normal_pass"
+      },
+      {
+        "parameter_id": "REN_DENOISING",
+        "dependency": "albedo_pass"
+      },
+      {
+        "parameter_id": "REN_DENOISING",
+        "dependency": "microdetails"
+      },
+      {
+        "parameter_id": "REN_TOTAL_BOUNCES",
+        "dependency": "transmission_bounces"
+      },
+      {
+        "parameter_id": "REN_TOTAL_BOUNCES",
+        "dependency": "glossy_bounces"
+      },
+      {
+        "parameter_id": "REN_TOTAL_BOUNCES",
+        "dependency": "scene_depth"
+      },
+      {
+        "parameter_id": "REN_TRANSMISSION_BOUNCES",
+        "dependency": "wall_thickness"
+      },
+      {
+        "parameter_id": "REN_TRANSMISSION_BOUNCES",
+        "dependency": "liquid"
+      },
+      {
+        "parameter_id": "REN_TRANSMISSION_BOUNCES",
+        "dependency": "ior"
+      },
+      {
+        "parameter_id": "REN_TRANSMISSION_BOUNCES",
+        "dependency": "total_bounces"
+      },
+      {
+        "parameter_id": "REN_GLOSSY_BOUNCES",
+        "dependency": "key_light"
+      },
+      {
+        "parameter_id": "REN_GLOSSY_BOUNCES",
+        "dependency": "negative_fill"
+      },
+      {
+        "parameter_id": "REN_GLOSSY_BOUNCES",
+        "dependency": "roughness"
+      },
+      {
+        "parameter_id": "REN_CAUSTICS",
+        "dependency": "glass_geometry"
+      },
+      {
+        "parameter_id": "REN_CAUSTICS",
+        "dependency": "light_size"
+      },
+      {
+        "parameter_id": "REN_CAUSTICS",
+        "dependency": "samples"
+      },
+      {
+        "parameter_id": "REN_CAUSTICS",
+        "dependency": "transmission"
+      },
+      {
+        "parameter_id": "REN_COLOR_TRANSFORM",
+        "dependency": "exposure"
+      },
+      {
+        "parameter_id": "REN_COLOR_TRANSFORM",
+        "dependency": "display_device"
+      },
+      {
+        "parameter_id": "REN_COLOR_TRANSFORM",
+        "dependency": "base_color"
+      },
+      {
+        "parameter_id": "REN_EXPOSURE",
+        "dependency": "light_energy"
+      },
+      {
+        "parameter_id": "REN_EXPOSURE",
+        "dependency": "white_balance"
+      },
+      {
+        "parameter_id": "REN_EXPOSURE",
+        "dependency": "view_transform"
+      },
+      {
+        "parameter_id": "REN_WHITE_BALANCE",
+        "dependency": "lighting_color"
+      },
+      {
+        "parameter_id": "REN_WHITE_BALANCE",
+        "dependency": "base_color"
+      },
+      {
+        "parameter_id": "REN_WHITE_BALANCE",
+        "dependency": "display_profile"
+      },
+      {
+        "parameter_id": "REN_OUTPUT_FORMAT",
+        "dependency": "color_management"
+      },
+      {
+        "parameter_id": "REN_OUTPUT_FORMAT",
+        "dependency": "resolution"
+      },
+      {
+        "parameter_id": "CTX_LIQUID_LEVEL",
+        "dependency": "inner_profile"
+      },
+      {
+        "parameter_id": "CTX_LIQUID_LEVEL",
+        "dependency": "fill_level"
+      },
+      {
+        "parameter_id": "CTX_LIQUID_LEVEL",
+        "dependency": "camera_elevation"
+      },
+      {
+        "parameter_id": "CTX_LIQUID_IOR",
+        "dependency": "beverage_type"
+      },
+      {
+        "parameter_id": "CTX_LIQUID_IOR",
+        "dependency": "glass_ior"
+      },
+      {
+        "parameter_id": "CTX_LIQUID_IOR",
+        "dependency": "liquid_surface"
+      },
+      {
+        "parameter_id": "CTX_MENISCUS",
+        "dependency": "liquid_type"
+      },
+      {
+        "parameter_id": "CTX_MENISCUS",
+        "dependency": "contact_angle"
+      },
+      {
+        "parameter_id": "CTX_MENISCUS",
+        "dependency": "glass_surface"
+      },
+      {
+        "parameter_id": "CTX_ICE",
+        "dependency": "liquid_level"
+      },
+      {
+        "parameter_id": "CTX_ICE",
+        "dependency": "glass_capacity"
+      },
+      {
+        "parameter_id": "CTX_ICE",
+        "dependency": "ice_style"
+      }
+    ],
+    "note": "Legacy dependency strings are mostly descriptive references, not stable parameter IDs. Rebuild a typed dependency graph during migration."
+  },
+  "provenance_findings": {
+    "starter_values_include": [
+      "archetype_prior_until_material_known",
+      "art_direction_only",
+      "art_direction_only_not_measured",
+      "art_direction_or_inferred_from_reflection",
+      "art_direction_physical_proxy",
+      "art_direction_preset",
+      "art_direction_starter",
+      "art_direction_starter_not_extracted",
+      "art_direction_starter_not_measured",
+      "art_direction_starting_preset",
+      "art_direction_starting_preset_not_measured",
+      "art_direction_studio_preset",
+      "computed_from_mesh",
+      "computed_validation",
+      "condition_specific",
+      "context_dependent",
+      "definition_from_object_class",
+      "delivery_look_choice",
+      "delivery_specification",
+      "derived_camera_setup",
+      "derived_from_geometry_and_ray_path",
+      "derived_from_ior_air_to_glass",
+      "derived_model_definition",
+      "derived_or_customer_specified",
+      "full_frame_reference_preset",
+      "illustrative_archetype_not_measured",
+      "illustrative_starter_not_measured",
+      "liquid_specific",
+      "material_specific_not_default",
+      "must_be_measured_or_calibrated",
+      "normally_off_unless_coating_evident",
+      "physical_material_class",
+      "physical_rendering_rule",
+      "physically_motivated_starter",
+      "pipeline_choice",
+      "procedural_starter_not_measured",
+      "product_context",
+      "quality_cost_tradeoff",
+      "quality_preset",
+      "quality_preset_not_physical",
+      "quality_workflow",
+      "runtime_capability",
+      "scene_condition_specific",
+      "scene_design",
+      "scene_preset_not_physical_product_measurement",
+      "scene_setup",
+      "shot_calibration",
+      "shot_calibration_or_art_direction",
+      "shot_design_or_calibrated_exif",
+      "shot_design_or_exif",
+      "special_case_only",
+      "technical_quality_preset",
+      "typical_soda_lime_glass_reference",
+      "water_like_starter_not_specific_beverage"
+    ],
+    "illustrative_values_present": true,
+    "not_measured_warning": "Starter values and shader/camera/light settings must not be promoted to measured values. Preserve source policy per item."
+  },
+  "audit_result": "legacy_structure_audited_migration_required",
+  "expansion_recommendation": "Do not expand to 1,000 yet. First migrate the 72 records to the v2 schema, normalize dependencies, attach evidence IDs, add uncertainty/valid ranges where defensible, and only then test for missing high-impact variables.",
+  "no_parameter_expansion_performed": true
+}

@@ -1,0 +1,43 @@
+{
+  "document_type": "photo2geometry_progress_dashboard",
+  "schema_version": "2.0.0",
+  "project": "Photo2Geometry",
+  "updated_at": "2026-12-05",
+  "scope_total": 64,
+  "completed": 0,
+  "in_progress": 2,
+  "blocked": 0,
+  "not_started": 62,
+  "next_asset": "mug_with_handle",
+  "current_asset": "low_tumbler",
+  "completion_by_stage": {
+    "research": 2,
+    "evidence_audit": 2,
+    "architecture": 1,
+    "parameter_dictionary": 1,
+    "recipes": 1,
+    "builder_written": 1,
+    "python_syntax_passed": 0,
+    "blender_execution": 0,
+    "blend_saved": 0,
+    "render_created": 0,
+    "render_inspected": 0,
+    "qa_passed": 0
+  },
+  "assets": [
+    {
+      "id": "tall_glass",
+      "status": "evidence_reviewed",
+      "local_parameter_count": 72,
+      "notes": "Legacy structure audited; migration required."
+    },
+    {
+      "id": "low_tumbler",
+      "status": "builder_written",
+      "local_parameter_count": 75,
+      "global_references": 14,
+      "notes": "Builder syntax/static recipe tests are separate from Blender execution."
+    }
+  ],
+  "next_action": "Migrate tall_glass to v2 contract before extending its dictionary; continue with mug_with_handle after this low_tumbler checkpoint."
+}

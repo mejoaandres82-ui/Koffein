@@ -1,0 +1,67 @@
+{
+  "document_type": "photo2geometry_physical_materials_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "low_tumbler",
+  "materials": [
+    {
+      "material_id": "clear_soda_lime_glass_prior",
+      "component_ids": [
+        "glass_shell",
+        "rim",
+        "heavy_base"
+      ],
+      "classification": "clear_dielectric_glass",
+      "material_identity_status": "generic_class_prior_not_sku_confirmed",
+      "properties": {
+        "density_kg_m3": {
+          "value": 2500,
+          "source_class": "material_preset",
+          "evidence_ids": [
+            "EV-LT-008"
+          ],
+          "uncertainty": "class-level range 2400–2600 kg/m³; not Libbey 916CD lab data"
+        },
+        "refractive_index_nd": {
+          "value": 1.515,
+          "source_class": "material_preset",
+          "evidence_ids": [
+            "EV-LT-008"
+          ],
+          "uncertainty": "generic normal soda-lime technical glass; actual tumbler composition not certified"
+        },
+        "linear_thermal_expansion_K_inv": {
+          "value": 8.7e-06,
+          "source_class": "material_preset",
+          "evidence_ids": [
+            "EV-LT-008"
+          ],
+          "uncertainty": "same class-level caveat"
+        },
+        "composition": {
+          "value": null,
+          "source_class": "unknown",
+          "reason": "No manufacturer declaration for the exact SKU found."
+        },
+        "hardness": {
+          "value": null,
+          "source_class": "unknown",
+          "reason": "No exact product glass composition or test method."
+        }
+      },
+      "mechanical_properties_not_used_in_render": [
+        "elastic_modulus",
+        "fracture_strength",
+        "hardness",
+        "residual_stress"
+      ],
+      "manufacturing_process": "unknown_for_exact_sku",
+      "coatings": "unknown; no coating assumed",
+      "constraints": [
+        "dielectric_not_metal",
+        "single_shell_with_real_wall_thickness",
+        "no_alpha_fake_transparency"
+      ]
+    }
+  ],
+  "caveat": "La referencia de Matsunami corresponde a vidrio sodocálcico técnico usado como sustrato. Solo se utiliza como preset de clase; no certifica la composición del vaso Libbey."
+}

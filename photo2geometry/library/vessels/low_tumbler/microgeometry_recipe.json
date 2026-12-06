@@ -1,0 +1,97 @@
+{
+  "document_type": "photo2geometry_microgeometry_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "low_tumbler",
+  "principle": "El vaso es manufacturado y visualmente limpio. No añadir scratches, huellas, polvo, condensación ni marcas sin evidencia.",
+  "features": [
+    {
+      "feature_id": "rim_bead",
+      "scale": "meso",
+      "physical_size_mm": 0.28,
+      "provenance": "art_direction",
+      "evidence_ids": [
+        "EV-LT-001",
+        "EV-LT-007"
+      ],
+      "representation": "geometry_profile",
+      "visibility": "silhouette_and_specular_edge",
+      "lod": "all"
+    },
+    {
+      "feature_id": "base_edge_rounding",
+      "scale": "meso",
+      "physical_size_mm": 0.8,
+      "provenance": "art_direction",
+      "evidence_ids": [
+        "EV-LT-004"
+      ],
+      "representation": "geometry_profile",
+      "visibility": "contact_shadow_and_highlight",
+      "lod": "all"
+    },
+    {
+      "feature_id": "surface_roughness_variation",
+      "scale": "micro",
+      "amplitude_shader_factor": 0.004,
+      "provenance": "art_direction",
+      "evidence_ids": [],
+      "representation": "roughness_procedural",
+      "visibility": "very_subtle_only",
+      "lod": "hero_quality_only"
+    },
+    {
+      "feature_id": "micro_bump",
+      "scale": "micro",
+      "amplitude_mm": 0.002,
+      "provenance": "art_direction",
+      "evidence_ids": [],
+      "representation": "bump_shader",
+      "visibility": "subpixel_or_near_subpixel",
+      "lod": "hero_quality_only"
+    },
+    {
+      "feature_id": "scratches",
+      "scale": "micro",
+      "density_per_cm2": 0.0,
+      "provenance": "art_direction",
+      "evidence_ids": [],
+      "representation": "disabled",
+      "visibility": "none",
+      "lod": "disabled"
+    },
+    {
+      "feature_id": "fingerprints",
+      "scale": "micro",
+      "intensity": 0.0,
+      "provenance": "art_direction",
+      "evidence_ids": [],
+      "representation": "disabled",
+      "visibility": "none",
+      "lod": "disabled"
+    },
+    {
+      "feature_id": "dust",
+      "scale": "micro",
+      "density_per_cm2": 0.0,
+      "provenance": "art_direction",
+      "evidence_ids": [],
+      "representation": "disabled",
+      "visibility": "none",
+      "lod": "disabled"
+    }
+  ],
+  "screen_space_rule": {
+    "actual_geometry_min_projected_size_px": 2.0,
+    "subpixel_representation": "bump_or_roughness_only_if_it_changes_material_read",
+    "offscreen_details": "do_not_generate",
+    "repeat_noise": "avoid_white_noise_per_vertex_use_low_frequency_coherent_fields"
+  },
+  "not_recoverable_without_macro_or_measurement": [
+    "true RMS roughness",
+    "mould seam locations",
+    "fine scratches",
+    "polishing striations",
+    "local glass waviness",
+    "coating or anti-reflective layer"
+  ]
+}

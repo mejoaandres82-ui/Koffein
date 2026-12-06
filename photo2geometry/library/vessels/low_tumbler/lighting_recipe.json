@@ -1,0 +1,82 @@
+{
+  "document_type": "photo2geometry_lighting_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "low_tumbler",
+  "setup": "dark-to-neutral studio gradient with controlled vertical strip reflections",
+  "world": {
+    "strength": 0.15,
+    "color_srgb": "#20242B",
+    "source_class": "art_direction"
+  },
+  "lights": [
+    {
+      "id": "key_strip_left",
+      "type": "AREA",
+      "shape": "RECTANGLE",
+      "relative_position_object_diameters": [
+        -1.4,
+        -0.8,
+        1.2
+      ],
+      "size_ratio_object_diameter": 0.22,
+      "energy_w": 450,
+      "temperature_k": 5600,
+      "role": "long vertical specular ribbon on front-left wall",
+      "source_class": "art_direction"
+    },
+    {
+      "id": "fill_card_right",
+      "type": "AREA",
+      "shape": "RECTANGLE",
+      "relative_position_object_diameters": [
+        1.4,
+        -0.4,
+        0.7
+      ],
+      "size_ratio_object_diameter": 0.45,
+      "energy_w": 90,
+      "temperature_k": 5600,
+      "role": "soft fill and edge separation",
+      "source_class": "art_direction"
+    },
+    {
+      "id": "rim_strip_back",
+      "type": "AREA",
+      "shape": "RECTANGLE",
+      "relative_position_object_diameters": [
+        0.4,
+        1.0,
+        1.2
+      ],
+      "size_ratio_object_diameter": 0.25,
+      "energy_w": 260,
+      "temperature_k": 6000,
+      "role": "back/side rim highlight through glass",
+      "source_class": "art_direction"
+    },
+    {
+      "id": "top_softbox",
+      "type": "AREA",
+      "shape": "DISK",
+      "relative_position_object_diameters": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "size_ratio_object_diameter": 0.8,
+      "energy_w": 180,
+      "temperature_k": 5400,
+      "role": "top rim and base control",
+      "source_class": "art_direction"
+    }
+  ],
+  "negative_fill": [
+    "dark cards outside frame left and right to shape the glass reflections"
+  ],
+  "floor": {
+    "material": "neutral charcoal matte",
+    "roughness": 0.82,
+    "metallic": 0.0
+  },
+  "warning": "Power values are initial scene controls and must be tuned to scene scale/exposure; they are not studio-meter readings."
+}

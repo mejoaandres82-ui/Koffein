@@ -1,0 +1,22 @@
+{
+  "document_type": "photo2geometry_state_and_contents_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "low_tumbler",
+  "base_state": {
+    "content": "empty",
+    "fill_ratio": 0.0,
+    "ice": false,
+    "condensation": false,
+    "fingerprints": false,
+    "scratches": false
+  },
+  "optional_instances": {
+    "liquid": "separate geometry/material object only when a particular drink is specified",
+    "ice": "separate ice meshes only when shown or confirmed",
+    "condensation": "particles only when temperature/humidity/serving context supports it"
+  },
+  "constraints": [
+    "Container and liquid are separate components.",
+    "No Koffein recipe, fill level, ice or garnish is inferred by this vessel archetype."
+  ]
+}

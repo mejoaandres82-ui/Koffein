@@ -1,0 +1,348 @@
+{
+  "document_type": "photo2geometry_catalog_master",
+  "schema_version": "2.0.0",
+  "project": "Photo2Geometry",
+  "date": "2026-12-05",
+  "scope_total": 64,
+  "active_parameter_limit_per_archetype": 1000,
+  "photographs_required_for_initial_library": false,
+  "pipeline": [
+    "research",
+    "evidence",
+    "architecture",
+    "parameters",
+    "recipes",
+    "builder",
+    "python_validation",
+    "blender_execution",
+    "render",
+    "visual_qa"
+  ],
+  "assets": [
+    {
+      "id": "tall_glass",
+      "category": "vessels",
+      "status": "evidence_reviewed",
+      "completion_note": "72 legacy parameter records audited; v2 migration pending",
+      "artifact_path": "library/vessels/tall_glass/parameter_audit.json"
+    },
+    {
+      "id": "low_tumbler",
+      "category": "vessels",
+      "status": "builder_written",
+      "completion_note": "Procedural recipes and builder written; Blender runtime not available",
+      "artifact_path": "library/vessels/low_tumbler/README.md",
+      "parameter_count_local": 75
+    },
+    {
+      "id": "mug_with_handle",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "ceramic_coffee_cup",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "espresso_cup",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "cappuccino_cup",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "bowl",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "flat_plate",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "deep_plate",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "saucer",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "glass_bottle",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "carafe",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "jar",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "takeaway_cup",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "takeaway_lid",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "drinking_straw",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "spoon",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "fork",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "table_knife",
+      "category": "vessels",
+      "status": "not_started"
+    },
+    {
+      "id": "croissant",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "baguette",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "bread_loaf",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "toast_slice",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "bread_roll",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "donut",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "muffin",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "cookie",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "pancake",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "waffle",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "cake_slice",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "whole_cake",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "cinnamon_roll",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "brownie",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "macaron",
+      "category": "bakery",
+      "status": "not_started"
+    },
+    {
+      "id": "burger",
+      "category": "assembled_food",
+      "status": "not_started"
+    },
+    {
+      "id": "sandwich",
+      "category": "assembled_food",
+      "status": "not_started"
+    },
+    {
+      "id": "pizza_slice",
+      "category": "assembled_food",
+      "status": "not_started"
+    },
+    {
+      "id": "salad_bowl",
+      "category": "assembled_food",
+      "status": "not_started"
+    },
+    {
+      "id": "avocado_toast",
+      "category": "assembled_food",
+      "status": "not_started"
+    },
+    {
+      "id": "breakfast_plate",
+      "category": "assembled_food",
+      "status": "not_started"
+    },
+    {
+      "id": "strawberry",
+      "category": "produce",
+      "status": "not_started"
+    },
+    {
+      "id": "blueberry",
+      "category": "produce",
+      "status": "not_started"
+    },
+    {
+      "id": "banana",
+      "category": "produce",
+      "status": "not_started"
+    },
+    {
+      "id": "citrus_fruit",
+      "category": "produce",
+      "status": "not_started"
+    },
+    {
+      "id": "citrus_slice",
+      "category": "produce",
+      "status": "not_started"
+    },
+    {
+      "id": "apple",
+      "category": "produce",
+      "status": "not_started"
+    },
+    {
+      "id": "tomato",
+      "category": "produce",
+      "status": "not_started"
+    },
+    {
+      "id": "avocado_half",
+      "category": "produce",
+      "status": "not_started"
+    },
+    {
+      "id": "leafy_greens",
+      "category": "produce",
+      "status": "not_started"
+    },
+    {
+      "id": "cucumber_slice",
+      "category": "produce",
+      "status": "not_started"
+    },
+    {
+      "id": "espresso_liquid",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "coffee_crema",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "milk_foam",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "latte_art",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "iced_coffee",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "ice_cube",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "crushed_ice",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "coffee_bean",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "ground_coffee",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "syrup_stream",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "whipped_cream",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "matcha_drink",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "cold_brew",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    },
+    {
+      "id": "water_droplets",
+      "category": "coffee_and_drink_components",
+      "status": "not_started"
+    }
+  ]
+}

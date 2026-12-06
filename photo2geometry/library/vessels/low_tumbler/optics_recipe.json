@@ -1,0 +1,33 @@
+{
+  "document_type": "photo2geometry_optics_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "low_tumbler",
+  "models": [
+    "Fresnel dielectric reflection",
+    "Snell refraction through a modeled solid glass shell",
+    "multiple reflection/refraction handled by Cycles path tracing"
+  ],
+  "parameters": {
+    "ior": 1.515,
+    "normal_incidence_reflectance_f0": 0.04193131469631514,
+    "beer_lambert_absorption_coefficient_m_inv": null,
+    "abbe_number": null,
+    "thin_film_interference": {
+      "enabled": false,
+      "thickness_nm": 0
+    },
+    "caustics": "not_force_enabled_in_initial_profile",
+    "volume_absorption": "disabled_until_spectral_or_tint_evidence"
+  },
+  "rendering_rules": [
+    "Keep alpha=1 for the solid object; use transmission for the transmissive dielectric lobe.",
+    "Do not use transparent alpha as a replacement for glass transmission.",
+    "Do not make the drink transparent because the container is transparent.",
+    "Do not introduce green tint, dispersion, volume absorption or coatings without evidence."
+  ],
+  "evidence_ids": [
+    "EV-LT-008",
+    "EV-LT-009",
+    "EV-LT-010"
+  ]
+}

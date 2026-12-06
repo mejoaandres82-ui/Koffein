@@ -1,0 +1,167 @@
+{
+  "document_type": "photo2geometry_geometry_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "low_tumbler",
+  "units": "mm",
+  "blender_scale": 0.001,
+  "construction_method": "lathe_of_closed_radial_section",
+  "axis": "Z",
+  "origin": "center_of_bottom_contact_plane",
+  "radial_segments": 192,
+  "smooth_shading": true,
+  "dimensions": {
+    "height_mm": 82.55,
+    "outer_rim_diameter_mm": 76.2,
+    "outer_base_diameter_mm": 73.0,
+    "nominal_brimful_capacity_ml": 236.5882365,
+    "wall_thickness_mm": 2.5,
+    "base_glass_thickness_mm": 23.0,
+    "source_class_by_field": {
+      "height_mm": "measured",
+      "outer_rim_diameter_mm": "measured",
+      "outer_base_diameter_mm": "literature_range",
+      "nominal_brimful_capacity_ml": "derived",
+      "wall_thickness_mm": "art_direction",
+      "base_glass_thickness_mm": "art_direction"
+    }
+  },
+  "profile_coordinates_rz_mm": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      32.5,
+      0.0
+    ],
+    [
+      35.0,
+      0.15
+    ],
+    [
+      36.1,
+      0.65
+    ],
+    [
+      36.45,
+      1.45
+    ],
+    [
+      36.5,
+      18.7
+    ],
+    [
+      36.55,
+      20.3
+    ],
+    [
+      36.72,
+      22.5
+    ],
+    [
+      37.0,
+      27.0
+    ],
+    [
+      38.1,
+      81.75
+    ],
+    [
+      38.05,
+      82.15
+    ],
+    [
+      37.8,
+      82.45
+    ],
+    [
+      37.45,
+      82.55
+    ],
+    [
+      36.95,
+      82.55
+    ],
+    [
+      36.45,
+      82.42
+    ],
+    [
+      35.95,
+      82.05
+    ],
+    [
+      35.75,
+      81.45
+    ],
+    [
+      35.6,
+      80.7
+    ],
+    [
+      35.6,
+      25.5
+    ],
+    [
+      35.0,
+      24.2
+    ],
+    [
+      33.8,
+      23.4
+    ],
+    [
+      31.5,
+      23.0
+    ],
+    [
+      0.0,
+      23.0
+    ]
+  ],
+  "profile_interpretation": [
+    "La base exterior tiene una transición redondeada amplia, con pared lateral casi recta.",
+    "La parte superior incluye un pequeño bead de borde descrito por el fabricante, pero su perfil exacto no está publicado.",
+    "La sección interior se deriva de un espesor de pared de 2.5 mm y un piso de vidrio de 23 mm, ambos controles artísticos provisionales.",
+    "El perfil no reproduce una sección industrial exacta del SKU; es un blockout geométrico plausible restringido por cotas nominales y capacidad."
+  ],
+  "topology": {
+    "closed_solid": true,
+    "manifold_required": true,
+    "normal_orientation": "outward",
+    "radial_segments": 192,
+    "profile_rings": 23,
+    "weld_axis_vertices": true,
+    "remove_degenerate_faces": true,
+    "self_intersection_check": "bmesh_or_mesh_edge_validation",
+    "lod": {
+      "preview_fast": 96,
+      "product_final": 192,
+      "hero_quality": 256
+    }
+  },
+  "constraints": [
+    "z_min=0",
+    "z_max=82.55",
+    "outer_radius_top≈38.1",
+    "outer_radius_base≈36.5",
+    "inner_radius_top≈35.6",
+    "wall_thickness>0",
+    "base_thickness>wall_thickness",
+    "single closed shell",
+    "no liquid unless separate state instance"
+  ],
+  "derived_values": {
+    "taper_angle_deg": 1.11,
+    "inner_diameter_mm": 71.2,
+    "idealized_cylinder_cavity_depth_mm": 59.5,
+    "fresnel_f0": 0.04193131469631514
+  },
+  "known_unknowns": [
+    "inner profile is an idealized estimate",
+    "wall/base thickness are not manufacturer measurements",
+    "actual rim profile needs drawing or sample measurement",
+    "the capacity calculation assumes an idealized cylinder and does not account for corner fillets"
+  ],
+  "lod_policy": "Use real profile geometry for silhouette and reflection boundaries. Microrelief remains shader-level unless it exceeds 2 pixels at output resolution."
+}

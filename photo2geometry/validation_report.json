@@ -1,0 +1,178 @@
+{
+  "project": "Photo2Geometry",
+  "schema_validated": true,
+  "parameter_records": 75,
+  "active_parameters_including_global_refs": 89,
+  "parameter_limit": 1000,
+  "duplicate_parameter_ids": 0,
+  "dependency_cycles": 0,
+  "all_local_dependencies_resolve": true,
+  "evidence_records": 12,
+  "python_syntax_validated": true,
+  "python_unit_tests": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "test_base_contact_diameter_matches_profile (test_recipes.LowTumblerRecipeTests.test_base_contact_diameter_matches_profile) ... ok\ntest_dependencies_resolve (test_recipes.LowTumblerRecipeTests.test_dependencies_resolve) ... ok\ntest_evidence_references_resolve (test_recipes.LowTumblerRecipeTests.test_evidence_references_resolve) ... ok\ntest_geometry_profile_bounds (test_recipes.LowTumblerRecipeTests.test_geometry_profile_bounds) ... ok\ntest_nominal_capacity_conversion (test_recipes.LowTumblerRecipeTests.test_nominal_capacity_conversion) ... ok\ntest_numeric_ranges (test_recipes.LowTumblerRecipeTests.test_numeric_ranges) ... ok\ntest_parameter_ids_unique_and_under_limit (test_recipes.LowTumblerRecipeTests.test_parameter_ids_unique_and_under_limit) ... ok\ntest_profile_ring_parameter_matches_geometry (test_recipes.LowTumblerRecipeTests.test_profile_ring_parameter_matches_geometry) ... ok\ntest_seed_has_integer_type (test_recipes.LowTumblerRecipeTests.test_seed_has_integer_type) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.007s\n\nOK\n"
+  },
+  "blender_executed": false,
+  "blend_saved": false,
+  "render_created": false,
+  "render_inspected": false,
+  "visual_qa_passed": false,
+  "blender_blocker": "Blender executable is not installed in the current environment.",
+  "tall_glass_audit": {
+    "legacy_records": 72,
+    "unique_ids": 72,
+    "duplicate_ids": 0,
+    "missing_v2_fields": [
+      "component_id",
+      "confidence",
+      "data_type",
+      "display_name_es",
+      "evidence_ids",
+      "family",
+      "parameter_id",
+      "source_class",
+      "status",
+      "value"
+    ],
+    "unresolved_dependency_count": 212
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "size_bytes": 2138,
+      "sha256": "76b9e5cc0089b43789a9ab3112d2267b3dff5922990d8c3d4fa50ecc67d79b4b"
+    },
+    {
+      "path": "catalog/catalog_master.json",
+      "size_bytes": 7420,
+      "sha256": "d4af15d622e14c5846423976c845eaade2ff58168587564f2449cc89e440f855"
+    },
+    {
+      "path": "catalog/parameter_registry_global.json",
+      "size_bytes": 3421,
+      "sha256": "0090baf0c1728b8d032f45f6adac97d10aa0c132af4b2469aa3a7407ceab67a0"
+    },
+    {
+      "path": "catalog/progress_dashboard.json",
+      "size_bytes": 1214,
+      "sha256": "a21876599766b9229323b27a4f3ed74608467984b05b76ddad50ed4b0c37a663"
+    },
+    {
+      "path": "library/vessels/low_tumbler/README.md",
+      "size_bytes": 1840,
+      "sha256": "dad9edd652a11202c9c3afcd588be29517763ff222a6f143f0afc0a5de480606"
+    },
+    {
+      "path": "library/vessels/low_tumbler/architecture_recipe.json",
+      "size_bytes": 3749,
+      "sha256": "a3c011c1a1911939e214ebb31fb63343d78585cc3b3bb938df46c0ec18e37481"
+    },
+    {
+      "path": "library/vessels/low_tumbler/builder.py",
+      "size_bytes": 10695,
+      "sha256": "542ee384f6fbf7c2444096bf54652c56bbbcee2672c6ac47c730c506364fa4a4"
+    },
+    {
+      "path": "library/vessels/low_tumbler/camera_recipe.json",
+      "size_bytes": 1569,
+      "sha256": "0d45e15d309b881d36660cf652548f7856b949e159d857ee1c00ab2f0542b01d"
+    },
+    {
+      "path": "library/vessels/low_tumbler/evidence_register.json",
+      "size_bytes": 12263,
+      "sha256": "a2fa7d51da3f2be9fbed738e030f94835005a92ebc7308659e048f2407fc5c7b"
+    },
+    {
+      "path": "library/vessels/low_tumbler/geometry_recipe.json",
+      "size_bytes": 3628,
+      "sha256": "31363614363457c95bb7eec541ee7b4b26f8f06ba0ffbd7dda00f7bc196507c4"
+    },
+    {
+      "path": "library/vessels/low_tumbler/lighting_recipe.json",
+      "size_bytes": 2147,
+      "sha256": "217bd2474c5193a051e69072cb2063c0dad2c99c5766ca7d1be36eb22b619f5a"
+    },
+    {
+      "path": "library/vessels/low_tumbler/microgeometry_recipe.json",
+      "size_bytes": 2788,
+      "sha256": "0c11a3f146f35314ac4c4b80c57e633c4eba14ab0db51135fb470643307857dd"
+    },
+    {
+      "path": "library/vessels/low_tumbler/optics_recipe.json",
+      "size_bytes": 1143,
+      "sha256": "e2ca07aa4d98f4075db3db8a830f4ac741620bbdc4d6528d1bc6ef39d93aac54"
+    },
+    {
+      "path": "library/vessels/low_tumbler/parameter_registry.json",
+      "size_bytes": 99001,
+      "sha256": "d269f953d3d92de9cea5a830861e4ed9e61d2cc5b119088c9b623ce444833806"
+    },
+    {
+      "path": "library/vessels/low_tumbler/pbr_shader_recipe.json",
+      "size_bytes": 1835,
+      "sha256": "a0fa63a797ab5430beaf0c3776c06de7359bbad4e00ced34a673c4894a702331"
+    },
+    {
+      "path": "library/vessels/low_tumbler/physical_materials_recipe.json",
+      "size_bytes": 2208,
+      "sha256": "347567252c35aa08a026419ea9a1f5b56b0d1630a4caa97c30b019e8bc24282a"
+    },
+    {
+      "path": "library/vessels/low_tumbler/qa_recipe.json",
+      "size_bytes": 2938,
+      "sha256": "e320f1a43fa1d40eea9a9b0304fd596b3bb81776f892708c3f5c1179cc118737"
+    },
+    {
+      "path": "library/vessels/low_tumbler/render_recipe.json",
+      "size_bytes": 2051,
+      "sha256": "80772a4add28c191bcd79b75978f7986026e55023038e75a7cec35964a83d615"
+    },
+    {
+      "path": "library/vessels/low_tumbler/state_and_contents_recipe.json",
+      "size_bytes": 738,
+      "sha256": "fe3e210aac0840197b8f83b64518c5e6fa4e3c9b2fd30f09d922298dc9317e9f"
+    },
+    {
+      "path": "library/vessels/low_tumbler/tests/test_recipes.py",
+      "size_bytes": 2873,
+      "sha256": "145beced52c4e58f35d5ec1be6431f54901480318315cba11a3759477c58d03a"
+    },
+    {
+      "path": "library/vessels/tall_glass/README.md",
+      "size_bytes": 814,
+      "sha256": "c69117d51389499e40fe5ee4ec74772222b9cf6f0c42fc6357fce4af45e71b61"
+    },
+    {
+      "path": "library/vessels/tall_glass/parameter_audit.json",
+      "size_bytes": 24454,
+      "sha256": "cf68e867abc70c2f6e24260f74c06eea23b4c997b4efd733ed3378c035a4c8b9"
+    },
+    {
+      "path": "research/source_register.json",
+      "size_bytes": 12017,
+      "sha256": "57f7e77256c2289407db7dff69d2b4fbe29a0c77224dd2da9e7d9657281e8008"
+    },
+    {
+      "path": "schemas/archetype.schema.json",
+      "size_bytes": 1387,
+      "sha256": "9c36673148e953b5b8918172233c4d82e382133a9638ca7428a29929a28f823f"
+    },
+    {
+      "path": "schemas/evidence.schema.json",
+      "size_bytes": 1508,
+      "sha256": "ad96a5e019ddad1b29ce151a2fccb267a5074cddcf7da1603c4bdaff74b9b3f5"
+    },
+    {
+      "path": "schemas/parameter.schema.json",
+      "size_bytes": 3796,
+      "sha256": "aefddeae52a6c8538f48861fc6f0eb53826761ef92c70f54cbdc4d0c7f04649d"
+    },
+    {
+      "path": "validation_report.json",
+      "size_bytes": 6484,
+      "sha256": "a52e6573a7437ff0160b2474870d5635c7648446e3171fea905df3472bf8a671"
+    }
+  ]
+}

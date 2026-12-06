@@ -1,0 +1,79 @@
+{
+  "document_type": "photo2geometry_render_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "low_tumbler",
+  "engine": "CYCLES",
+  "color_management": {
+    "view_transform": "AgX",
+    "look": "Medium High Contrast as candidate; compare Neutral",
+    "exposure": 0.0,
+    "gamma": 1.0
+  },
+  "profiles": {
+    "preview_fast": {
+      "resolution_px": [
+        768,
+        768
+      ],
+      "resolution_percentage": 100,
+      "samples": 32,
+      "adaptive_sampling": true,
+      "noise_threshold": 0.03,
+      "denoiser": "OPENIMAGEDENOISE",
+      "total_bounces": 8,
+      "diffuse_bounces": 2,
+      "glossy_bounces": 4,
+      "transmission_bounces": 8,
+      "transparent_bounces": 4
+    },
+    "product_final": {
+      "resolution_px": [
+        2048,
+        2048
+      ],
+      "resolution_percentage": 100,
+      "samples": 128,
+      "adaptive_sampling": true,
+      "noise_threshold": 0.01,
+      "denoiser": "OPENIMAGEDENOISE",
+      "total_bounces": 12,
+      "diffuse_bounces": 3,
+      "glossy_bounces": 6,
+      "transmission_bounces": 12,
+      "transparent_bounces": 8
+    },
+    "hero_quality": {
+      "resolution_px": [
+        3072,
+        3072
+      ],
+      "resolution_percentage": 100,
+      "samples": 256,
+      "adaptive_sampling": true,
+      "noise_threshold": 0.005,
+      "denoiser": "OPENIMAGEDENOISE",
+      "total_bounces": 16,
+      "diffuse_bounces": 4,
+      "glossy_bounces": 8,
+      "transmission_bounces": 16,
+      "transparent_bounces": 8
+    }
+  },
+  "output": {
+    "format": "PNG",
+    "color_depth": "16",
+    "color_mode": "RGBA",
+    "compression": 15
+  },
+  "performance": {
+    "device": "AUTO; record CPU/GPU actually used",
+    "gpu_override": "only after adapter and VRAM capability check",
+    "render_time": "not estimated until execution"
+  },
+  "warning": "Sample counts and light power are starting brackets, not quality guarantees. Actual runtime and noise must be measured after Blender execution.",
+  "evidence_ids": [
+    "EV-LT-009",
+    "EV-LT-010",
+    "EV-LT-011"
+  ]
+}

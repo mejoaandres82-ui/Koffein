@@ -1,0 +1,121 @@
+{
+  "document_type": "photo2geometry_qa_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "low_tumbler",
+  "status": "not_executed_blender_unavailable",
+  "static_checks": [
+    {
+      "id": "PARAMETER_IDS_UNIQUE",
+      "method": "assert unique parameter_id values",
+      "expected": "pass"
+    },
+    {
+      "id": "PARAMETER_LIMIT",
+      "method": "active_total <= 1000",
+      "expected": "pass"
+    },
+    {
+      "id": "DEPENDENCY_GRAPH",
+      "method": "all local dependency ids resolve; acyclic",
+      "expected": "pass"
+    },
+    {
+      "id": "DIMENSION_RANGE",
+      "method": "all numeric values inside valid_range",
+      "expected": "pass"
+    },
+    {
+      "id": "PROFILE_MONOTONIC_Z_SEGMENTS",
+      "method": "profile order has no invalid reversals; explicitly allow axis endpoints",
+      "expected": "pass"
+    },
+    {
+      "id": "MESH_MANIFOLD",
+      "method": "bmesh edge face-count and normals check",
+      "expected": "requires Blender"
+    },
+    {
+      "id": "VISUAL_SILHOUETTE",
+      "method": "render front, side, top, 3/4 and macro; inspect",
+      "expected": "requires Blender"
+    },
+    {
+      "id": "MATERIAL_READ",
+      "method": "inspect edge Fresnel, wall thickness, transmission, noise",
+      "expected": "requires Blender"
+    }
+  ],
+  "realism_dimensions": [
+    {
+      "dimension": "silhouette_and_proportion",
+      "score": null
+    },
+    {
+      "dimension": "assembly_and_anatomy",
+      "score": null
+    },
+    {
+      "dimension": "macro_meso_geometry",
+      "score": null
+    },
+    {
+      "dimension": "microdetail_scale",
+      "score": null
+    },
+    {
+      "dimension": "physical_material_coherence",
+      "score": null
+    },
+    {
+      "dimension": "optical_response",
+      "score": null
+    },
+    {
+      "dimension": "state_and_contents",
+      "score": null
+    },
+    {
+      "dimension": "lighting_and_reflections",
+      "score": null
+    },
+    {
+      "dimension": "camera_projection",
+      "score": null
+    },
+    {
+      "dimension": "render_artifacts",
+      "score": null
+    },
+    {
+      "dimension": "color_exposure",
+      "score": null
+    },
+    {
+      "dimension": "procedural_artifacts",
+      "score": null
+    },
+    {
+      "dimension": "source_fidelity",
+      "score": null
+    },
+    {
+      "dimension": "performance_reproducibility",
+      "score": null
+    }
+  ],
+  "execution_truth": {
+    "schema_validated": false,
+    "python_syntax_validated": false,
+    "blender_executed": false,
+    "blend_saved": false,
+    "render_created": false,
+    "render_inspected": false,
+    "visual_qa_passed": false
+  },
+  "known_limitations": [
+    "Blender not installed in current execution environment.",
+    "No .blend or render has been generated.",
+    "No physical sample, scaled orthographic sample photography, or manufacturer section drawing.",
+    "Exact glass composition and section thicknesses remain unknown."
+  ]
+}

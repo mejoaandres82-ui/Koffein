@@ -1,0 +1,54 @@
+{
+  "document_type": "photo2geometry_pbr_shader_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "low_tumbler",
+  "shader_model": "Principled BSDF / Blender 4.x",
+  "materials": [
+    {
+      "material_id": "clear_soda_lime_glass_prior",
+      "principled": {
+        "base_color_srgb": "#FFFFFF",
+        "metallic": 0.0,
+        "roughness": 0.025,
+        "ior": 1.515,
+        "transmission_weight": 1.0,
+        "alpha": 1.0,
+        "coat_weight": 0.0,
+        "subsurface_weight": 0.0,
+        "anisotropic": 0.0,
+        "emission_strength": 0.0
+      },
+      "parameter_source_classes": {
+        "base_color_srgb": "art_direction",
+        "metallic": "material_preset",
+        "roughness": "art_direction",
+        "ior": "material_preset",
+        "transmission_weight": "art_direction",
+        "alpha": "material_preset",
+        "coat_weight": "art_direction",
+        "subsurface_weight": "not_applicable"
+      },
+      "node_mapping": {
+        "Principled BSDF": "Material Output Surface",
+        "roughness": "initial studio bracket, not measured",
+        "ior": "generic soda-lime glass prior",
+        "transmission_weight": "glass body transmission",
+        "alpha": "keep at 1.0; do not use alpha as the transmission model"
+      },
+      "notes": [
+        "Values are a render starting point, not an optical characterization of the exact glass.",
+        "No metallic tint, no SSS, no thin film, no fake transparent alpha.",
+        "Use actual modeled wall thickness so refraction and edge thickness have geometry."
+      ]
+    }
+  ],
+  "color_management": {
+    "working_space": "scene_linear",
+    "display_transform": "AgX",
+    "base_color_storage": "sRGB hex in JSON; convert to linear values before Blender socket assignment"
+  },
+  "evidence_ids": [
+    "EV-LT-008",
+    "EV-LT-009"
+  ]
+}

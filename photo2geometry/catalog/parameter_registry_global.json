@@ -1,0 +1,105 @@
+{
+  "document_type": "photo2geometry_global_parameter_registry",
+  "schema_version": "2.0.0",
+  "policy": "Universal values are defined once and referenced by archetype ID; do not clone them into each local registry.",
+  "parameters": [
+    {
+      "parameter_id": "GLOBAL_UNIT_SYSTEM",
+      "value": "SI",
+      "unit": "system",
+      "definition": "All physical quantities stored in SI-derived units.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_LENGTH_UNIT",
+      "value": "m",
+      "unit": "unit",
+      "definition": "Blender internal length unit; recipe source files may state mm with explicit conversion.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_ANGLE_UNIT",
+      "value": "deg",
+      "unit": "unit",
+      "definition": "Angles are stored in degrees unless formula explicitly converts to radians.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_AXIS_UP",
+      "value": "Z",
+      "unit": "axis",
+      "definition": "Global/local up axis for upright assets.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_AXIS_FORWARD",
+      "value": "Y",
+      "unit": "axis",
+      "definition": "Local forward axis convention.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_ORIGIN",
+      "value": "object_base_center",
+      "unit": "origin",
+      "definition": "Default object origin at center of bottom support plane.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_MM_TO_M",
+      "value": 0.001,
+      "unit": "m/mm",
+      "definition": "Conversion factor from millimetres to Blender metres.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_MATERIAL_METALLIC_ZERO_DIELECTRICS",
+      "value": 0.0,
+      "unit": "shader_factor",
+      "definition": "Metallic input for dielectric material presets is zero unless a metal is confirmed.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_PROVENANCE_POLICY",
+      "value": "measured|observed_visual|inferred|derived|literature_range|material_preset|art_direction|unknown|not_applicable",
+      "unit": "enum",
+      "definition": "Allowed provenance classes; preserve per value.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_LICENSE_POLICY",
+      "value": "store_source_metadata_only_unless_license_verified",
+      "unit": "policy",
+      "definition": "Do not mirror or redistribute web images without explicit permission.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_SEED_POLICY",
+      "value": "fixed_seed_for_reproducibility",
+      "unit": "policy",
+      "definition": "Any stochastic generator must store a deterministic seed.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_OUTPUT_COLOR_MANAGEMENT",
+      "value": "AgX",
+      "unit": "view_transform",
+      "definition": "Baseline display transform; validate for each scene.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_PARAMETER_LIMIT",
+      "value": 1000,
+      "unit": "count",
+      "definition": "Hard maximum active parameters per compound archetype.",
+      "shared": true
+    },
+    {
+      "parameter_id": "GLOBAL_RENDER_EXECUTION_TRUTH",
+      "value": "only_report_executed_states_after_real_runtime_verification",
+      "unit": "policy",
+      "definition": "Do not claim Blender execution/render without actual outputs.",
+      "shared": true
+    }
+  ]
+}

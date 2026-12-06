@@ -1,0 +1,58 @@
+{
+  "document_type": "photo2geometry_camera_recipe",
+  "schema_version": "2.0.0",
+  "archetype_id": "low_tumbler",
+  "camera": {
+    "projection": "PERSP",
+    "sensor_width_mm": 36.0,
+    "focal_length_mm": 85.0,
+    "azimuth_deg": 22.0,
+    "elevation_deg": 8.0,
+    "roll_deg": 0.0,
+    "target": "glass_shell geometric center",
+    "frame_occupancy_vertical": 0.78,
+    "depth_of_field": {
+      "enabled": false,
+      "reason": "Preserve readability of rim, wall and heavy base in product hero image."
+    },
+    "source_class": "art_direction"
+  },
+  "views": [
+    {
+      "id": "front",
+      "type": "orthographic",
+      "purpose": "silhouette and symmetry QA",
+      "camera_azimuth_deg": 0,
+      "camera_elevation_deg": 0
+    },
+    {
+      "id": "side",
+      "type": "orthographic",
+      "purpose": "wall profile and taper QA",
+      "camera_azimuth_deg": 90,
+      "camera_elevation_deg": 0
+    },
+    {
+      "id": "top",
+      "type": "orthographic",
+      "purpose": "rim diameter and opening QA",
+      "camera_azimuth_deg": 0,
+      "camera_elevation_deg": 90
+    },
+    {
+      "id": "three_quarter",
+      "type": "perspective",
+      "purpose": "hero product read",
+      "camera_azimuth_deg": 22,
+      "camera_elevation_deg": 8
+    },
+    {
+      "id": "macro",
+      "type": "perspective",
+      "purpose": "rim transition and wall thickness inspection",
+      "camera_azimuth_deg": 12,
+      "camera_elevation_deg": 15
+    }
+  ],
+  "note": "These are designed camera presets, not recovered camera parameters from the product reference."
+}

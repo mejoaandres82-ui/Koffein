@@ -1,0 +1,323 @@
+{
+  "document_type": "photo2geometry_source_register",
+  "schema_version": "2.0.0",
+  "consulted_at": "2026-12-05",
+  "policy": {
+    "image_files_copied": false,
+    "web_images_redistributed": false,
+    "license_default": "not_verified_until_terms_are_checked",
+    "commercial_use_default": "not_verified"
+  },
+  "sources": [
+    {
+      "evidence_id": "EV-LT-001",
+      "title": "Libbey Heavy Base Rocks 916CD — official product specification",
+      "url": "https://libbeyfoodservice.com/product/libbey/heavy-base-rocks/916cd",
+      "publisher": "Libbey Foodservice",
+      "published_at": null,
+      "consulted_at": "2026-12-05",
+      "license_status": "not_verified",
+      "commercial_use": "not_verified",
+      "evidence_type": "manufacturer_product_specification",
+      "view_type": [
+        "product",
+        "dimension_data"
+      ],
+      "supports": [
+        "item identity 916CD",
+        "nominal capacity 8 US fl oz",
+        "nominal height 3.25 in",
+        "nominal rim/body diameter 3.0 in",
+        "manufacturer description of straight sides, thick sturdy base and Finedge rim"
+      ],
+      "does_not_support": [
+        "wall thickness",
+        "floor thickness",
+        "internal cavity depth",
+        "glass chemical composition",
+        "surface roughness",
+        "exact rim radius"
+      ],
+      "limitations": "Manufacturer specification gives nominal dimensions but no dimensional tolerance or section drawing. The 3.0 in diameter is treated as maximum/nominal body diameter.",
+      "confidence": 0.99
+    },
+    {
+      "evidence_id": "EV-LT-002",
+      "title": "Libbey 916CD 8 oz Heavy Base Rocks Glass — KaTom product listing",
+      "url": "https://www.katom.com/634-916CD.html",
+      "publisher": "KaTom Restaurant Supply",
+      "published_at": null,
+      "consulted_at": "2026-12-05",
+      "license_status": "not_verified",
+      "commercial_use": "not_verified",
+      "evidence_type": "retailer_product_listing",
+      "view_type": [
+        "product",
+        "dimension_data"
+      ],
+      "supports": [
+        "cross-check of product code 916CD",
+        "8 oz capacity",
+        "secondary listing of top and bottom dimensions where displayed"
+      ],
+      "does_not_support": [
+        "physical material composition",
+        "internal wall/floor thickness",
+        "exact manufacturing tolerance"
+      ],
+      "limitations": "Retailer copy is secondary to manufacturer; dimensions may be nominal and retailer listings can vary.",
+      "confidence": 0.82
+    },
+    {
+      "evidence_id": "EV-LT-003",
+      "title": "Libbey 916CD 8 oz Heavy Base Rocks — Barstuff listing",
+      "url": "https://www.barstuff.com/libbey-heavy-base-rocks-916cd.html",
+      "publisher": "Barstuff",
+      "published_at": null,
+      "consulted_at": "2026-12-05",
+      "license_status": "not_verified",
+      "commercial_use": "not_verified",
+      "evidence_type": "retailer_product_and_visual_reference",
+      "view_type": [
+        "three_quarter",
+        "product"
+      ],
+      "supports": [
+        "general short cylindrical silhouette",
+        "clear glass appearance",
+        "heavy base as visual cue"
+      ],
+      "does_not_support": [
+        "calibrated dimensions",
+        "glass chemistry",
+        "micro-surface properties"
+      ],
+      "limitations": "Retailer image is visual evidence only; not a calibrated orthographic source.",
+      "confidence": 0.7
+    },
+    {
+      "evidence_id": "EV-LT-004",
+      "title": "Lowball Glass — Dimensions.com",
+      "url": "https://www.dimensions.com/element/lowball-glass",
+      "publisher": "Dimensions.com",
+      "published_at": null,
+      "consulted_at": "2026-12-05",
+      "license_status": "not_verified",
+      "commercial_use": "not_verified",
+      "evidence_type": "generic_morphology_reference",
+      "view_type": [
+        "front",
+        "side",
+        "top",
+        "technical_diagram"
+      ],
+      "supports": [
+        "generic lowball glass proportions",
+        "generic wide rim and heavy base morphology",
+        "orthographic drawing conventions"
+      ],
+      "does_not_support": [
+        "Libbey 916CD exact dimensions",
+        "product-specific wall/floor profile"
+      ],
+      "limitations": "Generic reference object, not the selected Libbey product; use only as a morphology comparator.",
+      "confidence": 0.74
+    },
+    {
+      "evidence_id": "EV-LT-005",
+      "title": "Aspen Whiskey Glass ASP340 — LAV Horeca",
+      "url": "https://www.lavhoreca.com/es/productos/copas/aspen-vaso-de-whisky",
+      "publisher": "LAV Horeca",
+      "published_at": null,
+      "consulted_at": "2026-12-05",
+      "license_status": "not_verified",
+      "commercial_use": "not_verified",
+      "evidence_type": "manufacturer_alternative_morphology",
+      "view_type": [
+        "product",
+        "dimension_data"
+      ],
+      "supports": [
+        "distinct flared/bulbous tumbler variant",
+        "published capacity 405 cc",
+        "published height 94 mm and maximum diameter 91 mm"
+      ],
+      "does_not_support": [
+        "selected straight-sided low tumbler profile",
+        "Libbey dimensions"
+      ],
+      "limitations": "Included to demonstrate a separate morphology class; do not merge into the straight-wall adapter.",
+      "confidence": 0.95
+    },
+    {
+      "evidence_id": "EV-LT-006",
+      "title": "Rocks-S glassware collection — Browne Foodservice",
+      "url": "https://brownefoodservice.com/collections/rocks-s",
+      "publisher": "Browne Foodservice",
+      "published_at": null,
+      "consulted_at": "2026-12-05",
+      "license_status": "not_verified",
+      "commercial_use": "not_verified",
+      "evidence_type": "manufacturer_morphology_reference",
+      "view_type": [
+        "product",
+        "collection"
+      ],
+      "supports": [
+        "straight, robust glassware concept",
+        "design variation between straight and tapered lowball forms"
+      ],
+      "does_not_support": [
+        "selected product geometry",
+        "exact dimensions or material microstructure"
+      ],
+      "limitations": "Collection reference, not 916CD; collection listing may not expose all individual models.",
+      "confidence": 0.72
+    },
+    {
+      "evidence_id": "EV-LT-007",
+      "title": "Common Glass Edge Treatments — Abrisa Technologies",
+      "url": "https://abrisatechnologies.com/fabrication-facts/common-glass-edge-treatments/",
+      "publisher": "Abrisa Technologies",
+      "published_at": null,
+      "consulted_at": "2026-12-05",
+      "license_status": "not_verified",
+      "commercial_use": "not_verified",
+      "evidence_type": "glass_edge_manufacturing_reference",
+      "view_type": [
+        "macro",
+        "technical_diagram"
+      ],
+      "supports": [
+        "seamed, flat, pencil, ground and polished edge distinctions",
+        "edge finishing changes highlight and visible edge radius"
+      ],
+      "does_not_support": [
+        "the exact Finedge rim cross-section of Libbey 916CD"
+      ],
+      "limitations": "General glass substrate fabrication reference; not a Libbey tumbler manufacturing specification.",
+      "confidence": 0.93
+    },
+    {
+      "evidence_id": "EV-LT-008",
+      "title": "Glass Specification — Matsunami Glass",
+      "url": "https://www.matsunami-sp.com/glass-specification.html",
+      "publisher": "Matsunami Glass",
+      "published_at": null,
+      "consulted_at": "2026-12-05",
+      "license_status": "not_verified",
+      "commercial_use": "not_verified",
+      "evidence_type": "material_property_reference",
+      "view_type": [
+        "technical_table"
+      ],
+      "supports": [
+        "general normal soda-lime glass density 2.50 g/cm3",
+        "general normal soda-lime refractive index nD 1.515",
+        "general soda-lime thermal expansion coefficient 87 × 10^-7/K"
+      ],
+      "does_not_support": [
+        "Libbey 916CD composition or certified material batch",
+        "beverage glass exact optical dispersion"
+      ],
+      "limitations": "Data are for substrate glass products; use strictly as a class-level material prior, not as product-specific measurement.",
+      "confidence": 0.94
+    },
+    {
+      "evidence_id": "EV-LT-009",
+      "title": "Principled BSDF — Blender 4.5 LTS Manual",
+      "url": "https://docs.blender.org/manual/en/4.5/render/shader_nodes/shader/principled.html",
+      "publisher": "Blender Foundation",
+      "published_at": null,
+      "consulted_at": "2026-12-05",
+      "license_status": "documentation_license_review_required",
+      "commercial_use": "not_verified",
+      "evidence_type": "software_documentation",
+      "view_type": [
+        "technical_documentation"
+      ],
+      "supports": [
+        "Principled BSDF IOR and transmission controls",
+        "transmission suitable for glass and liquids",
+        "alpha is a separate surface transparency parameter"
+      ],
+      "does_not_support": [
+        "real glass material property of the selected object"
+      ],
+      "limitations": "Software behavior documentation, not physical optical evidence.",
+      "confidence": 0.99
+    },
+    {
+      "evidence_id": "EV-LT-010",
+      "title": "Cycles Light Paths — Blender 4.5 LTS Manual",
+      "url": "https://docs.blender.org/manual/en/4.5/render/cycles/render_settings/light_paths.html",
+      "publisher": "Blender Foundation",
+      "published_at": null,
+      "consulted_at": "2026-12-05",
+      "license_status": "documentation_license_review_required",
+      "commercial_use": "not_verified",
+      "evidence_type": "software_documentation",
+      "view_type": [
+        "technical_documentation"
+      ],
+      "supports": [
+        "transmission and reflection ray controls",
+        "bounce limits and path settings"
+      ],
+      "does_not_support": [
+        "physical material parameters"
+      ],
+      "limitations": "Version-specific rendering guidance; builder records actual Blender version at runtime.",
+      "confidence": 0.99
+    },
+    {
+      "evidence_id": "EV-LT-011",
+      "title": "Cycles Sampling — Blender 4.5 LTS Manual",
+      "url": "https://docs.blender.org/manual/en/4.5/render/cycles/render_settings/sampling.html",
+      "publisher": "Blender Foundation",
+      "published_at": null,
+      "consulted_at": "2026-12-05",
+      "license_status": "documentation_license_review_required",
+      "commercial_use": "not_verified",
+      "evidence_type": "software_documentation",
+      "view_type": [
+        "technical_documentation"
+      ],
+      "supports": [
+        "adaptive sampling, noise threshold, samples and denoising controls"
+      ],
+      "does_not_support": [
+        "a guarantee that one sample count is universally sufficient"
+      ],
+      "limitations": "Software settings are starting profiles; actual performance requires run-time benchmark.",
+      "confidence": 0.99
+    },
+    {
+      "evidence_id": "EV-LT-012",
+      "title": "Libbey 916CD Heavy Base Rocks — WebstaurantStore product and visual reference",
+      "url": "https://www.webstaurantstore.com/libbey-916cd-heavy-base-8-oz-rocks-glass-case/551916CD.html",
+      "publisher": "WebstaurantStore",
+      "published_at": null,
+      "consulted_at": "2026-12-05",
+      "license_status": "not_verified",
+      "commercial_use": "not_verified",
+      "evidence_type": "retailer_product_and_visual_reference",
+      "view_type": [
+        "three_quarter",
+        "product"
+      ],
+      "supports": [
+        "visual cross-check of the 916CD product identity",
+        "short rocks-glass silhouette and heavy base appearance in product imagery"
+      ],
+      "does_not_support": [
+        "calibrated dimensions",
+        "glass chemistry",
+        "wall or base thickness",
+        "commercial image reuse rights"
+      ],
+      "limitations": "Retail product imagery is a visual reference only; image binary is not copied into this repository and reuse rights are unverified.",
+      "confidence": 0.78
+    }
+  ]
+}
