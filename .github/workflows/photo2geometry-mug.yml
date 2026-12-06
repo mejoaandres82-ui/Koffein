@@ -1,0 +1,42 @@
+name: PHOTO2GEOMETRY — Dark Marble Mug Build
+
+on:
+  pull_request:
+    paths:
+      - "photo2geometry/models/dark_marble_mug/**"
+      - ".github/workflows/photo2geometry-mug.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-mug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Report Blender version
+        run: blender --version
+
+      - name: Generate native model, GLB and preview
+        run: |
+          blender --background --python photo2geometry/models/dark_marble_mug/build_mug.py -- --output-dir build/dark_marble_mug
+
+      - name: Upload model artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dark-marble-mug-build
+          path: |
+            build/dark_marble_mug/dark_marble_mug.blend
+            build/dark_marble_mug/dark_marble_mug.glb
+            build/dark_marble_mug/dark_marble_mug_preview.png
+          if-no-files-found: warn
+          retention-days: 14
