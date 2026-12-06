@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "photo2geometry/material-spec/0.1.0",
+  "title": "PHOTO2GEOMETRY Material Specification",
+  "type": "object",
+  "required": [
+    "profile_id",
+    "profile_version",
+    "material_class",
+    "status",
+    "physical_classification",
+    "principled_bsdf",
+    "maps",
+    "scale",
+    "provenance"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile_version": {
+      "type": "string"
+    },
+    "material_class": {
+      "enum": [
+        "ceramic_glazed",
+        "ceramic_unglazed",
+        "glass",
+        "metal",
+        "plastic",
+        "wood",
+        "stone",
+        "textile",
+        "unknown"
+      ]
+    },
+    "status": {
+      "enum": [
+        "reference_starting_point_not_calibrated",
+        "estimated",
+        "calibrated",
+        "approved"
+      ]
+    },
+    "physical_classification": {
+      "type": "object",
+      "required": [
+        "opaque",
+        "metallic",
+        "dielectric"
+      ],
+      "properties": {
+        "opaque": {
+          "type": "boolean"
+        },
+        "metallic": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "transmission": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "dielectric": {
+          "type": "boolean"
+        },
+        "base_ior_reference": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "principled_bsdf": {
+      "type": "object"
+    },
+    "maps": {
+      "type": "object"
+    },
+    "scale": {
+      "type": "object"
+    },
+    "provenance": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}
