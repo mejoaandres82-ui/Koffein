@@ -1,0 +1,174 @@
+{
+  "schema_version": "0.1.0",
+  "registry_id": "photo2geometry_external_tools",
+  "reviewed_at": "2026-12-06",
+  "policy": {
+    "source_code_vendored": false,
+    "binary_assets_vendored": false,
+    "external_installation_is_explicit": true,
+    "pin_releases_and_commits": true,
+    "preserve_upstream_licenses": true
+  },
+  "tools": [
+    {
+      "id": "open_painter",
+      "name": "Open Painter",
+      "repository": "https://github.com/caspianmoon/open_painter",
+      "release": "0.15.1",
+      "commit": "c7780250bc24b0046b4247e3e26a6550cc71c7b0",
+      "license": "GPL-3.0-or-later",
+      "minimum_blender_version": "5.2.0",
+      "role": [
+        "layered_pbr_authoring",
+        "smart_materials",
+        "mesh_map_baking",
+        "physical_texture_scale"
+      ],
+      "adapter": "photo2geometry/integrations/open_painter_bridge.py",
+      "exchange_format": ".openpaintmaterial",
+      "format_version": 1,
+      "installation": {
+        "kind": "blender_extension",
+        "release_url": "https://github.com/caspianmoon/open_painter/releases/tag/v0.15.1",
+        "asset_url_any_platform": "https://github.com/caspianmoon/open_painter/releases/download/v0.15.1/open_painter-0.15.1.zip",
+        "sha256_manifest_url": "https://github.com/caspianmoon/open_painter/releases/download/v0.15.1/SHA256SUMS.txt"
+      },
+      "status": "adapter_implemented_installation_optional"
+    },
+    {
+      "id": "materialcreator",
+      "name": "MaterialCreator",
+      "repository": "https://github.com/Calla-Ji/materialcreator",
+      "release": "v0.2.0",
+      "commit": "aeeb8c7497f5df1dc054dc13f7b7247984692845",
+      "license": "MIT OR Apache-2.0",
+      "role": [
+        "procedural_material_graphs",
+        "seamless_pbr_maps",
+        "headless_texture_export"
+      ],
+      "adapter": "photo2geometry/integrations/materialcreator_bridge.py",
+      "exchange_format": ".mcgraph",
+      "cli_command": "mc_cli render GRAPH --preset blender --res 4096 --out DIRECTORY",
+      "map_contract": {
+        "base_color": {
+          "suffix": "_BaseColor.png",
+          "color_space": "sRGB",
+          "required": true
+        },
+        "normal": {
+          "suffix": "_Normal_GL.png",
+          "color_space": "Non-Color",
+          "convention": "OpenGL_Y_plus",
+          "required": false
+        },
+        "roughness": {
+          "suffix": "_Roughness.png",
+          "color_space": "Non-Color",
+          "required": false
+        },
+        "metallic": {
+          "suffix": "_Metallic.png",
+          "color_space": "Non-Color",
+          "required": false
+        },
+        "height": {
+          "suffix": "_Height.png",
+          "color_space": "Non-Color",
+          "required": false
+        },
+        "ambient_occlusion": {
+          "suffix": "_AO.png",
+          "color_space": "Non-Color",
+          "required": false
+        }
+      },
+      "installation": {
+        "kind": "native_application_and_cli",
+        "release_url": "https://github.com/Calla-Ji/materialcreator/releases/tag/v0.2.0",
+        "assets": {
+          "windows": "https://github.com/Calla-Ji/materialcreator/releases/download/v0.2.0/MaterialCreator-windows.zip",
+          "linux": "https://github.com/Calla-Ji/materialcreator/releases/download/v0.2.0/MaterialCreator-linux.tar.gz",
+          "macos": "https://github.com/Calla-Ji/materialcreator/releases/download/v0.2.0/MaterialCreator-macos.tar.gz"
+        },
+        "cli_build_from_source": "cargo build --release -p mc_cli",
+        "cli_binary_name": "mc_cli"
+      },
+      "status": "adapter_implemented_external_cli_required"
+    },
+    {
+      "id": "auto_bake",
+      "name": "Auto Bake",
+      "repository": "https://github.com/Sketch494/Auto-Bake",
+      "release": "v1.0.0",
+      "commit": "f6964cd98080ff038ff28fb995958610e64bcbf0",
+      "license": "GPL-3.0-or-later",
+      "minimum_blender_version": "4.2.0",
+      "declared_support": "Blender 3.6 through latest stable per release notes",
+      "role": [
+        "texture_baking",
+        "uv_atlas",
+        "texel_density",
+        "pbr_export"
+      ],
+      "adapter": "photo2geometry/integrations/autobake_bridge.py",
+      "api": "bpy.ops.autobake.bake(sync=True)",
+      "installation": {
+        "kind": "blender_extension",
+        "release_url": "https://github.com/Sketch494/Auto-Bake/releases/tag/v1.0.0",
+        "asset_url_extension": "https://github.com/Sketch494/Auto-Bake/releases/download/v1.0.0/auto_bake-1.0.0-extension.zip"
+      },
+      "status": "adapter_implemented_installation_optional"
+    },
+    {
+      "id": "uv_toolkit",
+      "name": "UV Toolkit",
+      "repository": "https://github.com/pedcorr/uv-toolkit",
+      "release": "v1.0.0",
+      "commit": "3eba2c837f1c0e318b6ff1c311d0164d51fb595a",
+      "license": "GPL-3.0-or-later",
+      "minimum_blender_version": "4.2.0",
+      "declared_support": "Blender 4.2+; release notes report tests on Blender 4.5.3",
+      "role": [
+        "uv_unwrap",
+        "uv_pack",
+        "texel_density",
+        "seam_tools"
+      ],
+      "adapter": "photo2geometry/integrations/uv_pipeline.py",
+      "operators": [
+        "bpy.ops.uvtk.smart_unwrap()",
+        "bpy.ops.uvtk.pack()"
+      ],
+      "installation": {
+        "kind": "blender_extension",
+        "release_url": "https://github.com/pedcorr/uv-toolkit/releases/tag/v1.0.0",
+        "asset_url_extension": "https://github.com/pedcorr/uv-toolkit/releases/download/v1.0.0/uv_toolkit-1.0.0.zip"
+      },
+      "status": "adapter_implemented_native_fallback_available"
+    },
+    {
+      "id": "colmap",
+      "name": "COLMAP",
+      "repository": "https://github.com/colmap/colmap",
+      "release": "4.2.1",
+      "commit": "bd1fcf654d2dd8fefa1466999c190a246f83f4b9",
+      "license": "BSD-3-Clause",
+      "role": [
+        "structure_from_motion",
+        "multi_view_stereo",
+        "dense_reconstruction",
+        "mesh_texturing"
+      ],
+      "adapter": "photo2geometry/integrations/colmap_bridge.py",
+      "cli_command": "colmap automatic_reconstructor --workspace_path WORKSPACE --image_path IMAGE_DIR --quality HIGH",
+      "installation": {
+        "kind": "native_application",
+        "release_url": "https://github.com/colmap/colmap/releases/tag/4.2.1",
+        "documentation_url": "https://colmap.github.io/cli.html"
+      },
+      "status": "adapter_implemented_external_cli_required",
+      "input_constraint": "at least two overlapping images; one image is insufficient for multi-view SfM/MVS; use many overlapping views for robust product reconstruction"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "format_version": 1,
+  "name": "PHOTO2GEOMETRY — Ceramic satin",
+  "layers": [
+    {
+      "id": "photo2geometry_ceramic_base",
+      "type": "FILL",
+      "name": "Ceramic body and glaze base",
+      "channels": [
+        {
+          "channel": "BASE_COLOR",
+          "enabled": true,
+          "value": 0.5,
+          "color": [
+            0.6382832153523972,
+            0.6382832153523972,
+            0.5870163508936885,
+            1
+          ]
+        },
+        {
+          "channel": "ROUGHNESS",
+          "enabled": true,
+          "value": 0.42
+        },
+        {
+          "channel": "METALLIC",
+          "enabled": true,
+          "value": 0
+        },
+        {
+          "channel": "NORMAL",
+          "enabled": false,
+          "value": 0.5
+        },
+        {
+          "channel": "HEIGHT",
+          "enabled": false,
+          "value": 0.5
+        },
+        {
+          "channel": "AO",
+          "enabled": false,
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "surface": {
+    "ior": 1.5,
+    "coat_weight": 0.28,
+    "coat_roughness": 0.2,
+    "transmission_weight": 0,
+    "subsurface_weight": 0,
+    "subsurface_scale": 0.001,
+    "sheen_weight": 0,
+    "sheen_roughness": 0.5,
+    "anisotropy": 0
+  },
+  "photo2geometry_provenance": {
+    "adapter": "PHOTO2GEOMETRY Open Painter Bridge",
+    "adapter_version": "0.1.0",
+    "target_application": "Open Painter",
+    "target_version": "0.15.1",
+    "source_profile_id": "ceramic_finish_comparison_001",
+    "source_profile_version": "0.1.0",
+    "variant_id": "satin",
+    "source_type": "art_direction_experiment",
+    "calibration_status": "not_calibrated_to_physical_specimen",
+    "maps_embedded": false
+  }
+}

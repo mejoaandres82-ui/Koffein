@@ -1,0 +1,86 @@
+{
+  "profile_id": "product_studio_neutral_001",
+  "profile_version": "0.1.0",
+  "purpose": "reproducible_product_material_and_geometry_evaluation",
+  "render": {
+    "engine": "CYCLES",
+    "device": "AUTO",
+    "resolution": [
+      1600,
+      1600
+    ],
+    "resolution_percentage": 100,
+    "adaptive_sampling": true,
+    "noise_threshold": 0.01,
+    "max_samples": 512,
+    "denoising": true,
+    "color_management": {
+      "view_transform": "AgX",
+      "look": "Medium High Contrast",
+      "exposure": 0,
+      "gamma": 1
+    }
+  },
+  "lighting": {
+    "environment": {
+      "type": "HDRI",
+      "asset_id": null,
+      "source": "Poly Haven or calibrated studio capture",
+      "rotation_degrees": 0,
+      "strength": 1
+    },
+    "area_lights": [
+      {
+        "role": "key_softbox",
+        "shape": "RECTANGLE",
+        "size_m": [
+          1.2,
+          0.8
+        ],
+        "power_w": null
+      },
+      {
+        "role": "fill_softbox",
+        "shape": "RECTANGLE",
+        "size_m": [
+          1,
+          1
+        ],
+        "power_w": null
+      },
+      {
+        "role": "rim_strip",
+        "shape": "RECTANGLE",
+        "size_m": [
+          0.25,
+          1.2
+        ],
+        "power_w": null
+      }
+    ],
+    "note": "Power and positions must be calibrated for scene scale and desired reflection pattern."
+  },
+  "camera": {
+    "projection": "PERSPECTIVE",
+    "focal_length_mm": 70,
+    "sensor_width_mm": 36,
+    "depth_of_field": false,
+    "exposure_control": "fixed_for_iteration_set"
+  },
+  "evaluation_views": [
+    "front",
+    "side",
+    "three_quarter",
+    "top_interior",
+    "macro_rim",
+    "macro_handle_attachment",
+    "macro_glaze_surface"
+  ],
+  "quality_gates": {
+    "must_preserve_physical_scale": true,
+    "must_record_color_management": true,
+    "must_render_reference_views": true,
+    "must_review_silhouette_before_material_polish": true,
+    "must_not_claim_photorealism_without_reference_validation": true
+  }
+}

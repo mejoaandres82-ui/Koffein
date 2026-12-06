@@ -1,0 +1,139 @@
+{
+  "registry_version": "0.1.0",
+  "reviewed_at": "2026-12-06",
+  "policy": "Research references only. No external assets are vendored by this registry. Check per-asset licence and compatibility before production use.",
+  "resources": [
+    {
+      "id": "matter_library",
+      "name": "Matter Library",
+      "url": "https://github.com/Imrsv-tools/Matter-Library",
+      "role": [
+        "ceramic PBR reference",
+        "MaterialX/OpenPBR material architecture",
+        "physical texture scale"
+      ],
+      "licence": {
+        "content": "CC0-1.0",
+        "code": "Apache-2.0",
+        "basis": "upstream README"
+      },
+      "inspected_source": "Porcelain_Glazed_Clean_Base_s01_v01",
+      "source_url": "https://github.com/Imrsv-tools/Matter-Library/blob/main/tools/converters/recipes/Porcelain_Glazed_Clean_Base_s01_v01.json",
+      "upstream_recipe_status": "draft",
+      "adoption_status": "candidate_only",
+      "limitations": [
+        "The porcelain recipe is explicitly draft upstream.",
+        "The recipe is not a measured Koffein material.",
+        "Do not copy material assets without retaining their attribution/licence metadata."
+      ]
+    },
+    {
+      "id": "blender_mcp_yuri",
+      "name": "Blender MCP",
+      "url": "https://github.com/yuri-schmaltz/mcp_blender",
+      "role": [
+        "Blender scene automation",
+        "material node control",
+        "studio setup",
+        "render inspection"
+      ],
+      "licence": {
+        "code": "MIT",
+        "basis": "upstream README"
+      },
+      "adoption_status": "integration_candidate",
+      "compatibility_notes": "README states Blender 4.2+ and Python 3.10+; PHOTO2GEOMETRY Blender 5.2.4 compatibility has not been executed here.",
+      "limitations": [
+        "MCP is an automation bridge, not a photorealism engine."
+      ]
+    },
+    {
+      "id": "mcp_blender_rfingadam",
+      "name": "MCP Blender",
+      "url": "https://github.com/RFingAdam/mcp-blender",
+      "role": [
+        "Blender automation",
+        "PBR baking",
+        "render-evaluate-refine loop",
+        "mesh quality tools"
+      ],
+      "licence": {
+        "code": "MIT",
+        "basis": "upstream README; verify exact release before adoption"
+      },
+      "adoption_status": "research_candidate",
+      "compatibility_notes": "README describes Blender 4.2 and 5.0 support; Blender 5.2.4 has not been verified.",
+      "limitations": [
+        "Feature claims and available backends must be tested against a pinned commit."
+      ]
+    },
+    {
+      "id": "material_maker_mcp",
+      "name": "Material Maker MCP",
+      "url": "https://github.com/graysonchalmers/Tool-MaterialMaker-MCP",
+      "role": [
+        "procedural PBR map authoring",
+        "editable material node graphs"
+      ],
+      "licence": {
+        "code": "not_verified"
+      },
+      "adoption_status": "experimental_only",
+      "limitations": [
+        "Upstream README describes the project as super-alpha and not production-ready.",
+        "Upstream author explicitly says its target is not photoreal quality."
+      ]
+    },
+    {
+      "id": "poly_haven",
+      "name": "Poly Haven",
+      "url": "https://polyhaven.com/",
+      "role": [
+        "CC0 PBR textures",
+        "HDRI environments",
+        "reference assets"
+      ],
+      "licence": {
+        "content": "CC0",
+        "basis": "upstream asset policy; verify each asset record"
+      },
+      "adoption_status": "approved_source_candidate",
+      "limitations": [
+        "Record the exact asset ID, source URL, resolution and asset-level licence."
+      ]
+    },
+    {
+      "id": "ambientcg",
+      "name": "ambientCG",
+      "url": "https://ambientcg.com/",
+      "role": [
+        "CC0 PBR texture library",
+        "surface reference"
+      ],
+      "licence": {
+        "content": "CC0",
+        "basis": "upstream site licence"
+      },
+      "adoption_status": "approved_source_candidate",
+      "limitations": [
+        "Record exact asset ID, resolution and physical scale."
+      ]
+    },
+    {
+      "id": "material_maker",
+      "name": "Material Maker",
+      "url": "https://github.com/RodZill4/material-maker",
+      "role": [
+        "procedural material authoring",
+        "editable node graph"
+      ],
+      "licence": {
+        "code": "verify_upstream_release"
+      },
+      "adoption_status": "tool_candidate",
+      "limitations": [
+        "Not a replacement for physically calibrated source materials."
+      ]
+    }
+  ]
+}
