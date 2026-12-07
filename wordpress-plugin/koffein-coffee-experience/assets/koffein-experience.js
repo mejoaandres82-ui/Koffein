@@ -9,6 +9,7 @@
   var state = {
     products: [],
     cart: null,
+    cartLoaded: false,
     cartToken: "",
     nonce: config.nonce || "",
     segment: "all",
@@ -445,6 +446,11 @@
     if (total) total.textContent = cartTotal(state.cart);
     if (!content) return;
 
+    if (!state.cartLoaded) {
+      content.innerHTML = '<div class="kcx-cart-empty"><span>!</span><p>No pudimos consultar tu bolsa en este momento.</p><button class="kcx-text-link" type="button" data-action="retry-cart">Intentar de nuevo ↻</button><a href="' + escapeHtml(config.cartUrl || "#") + '">Abrir carrito de la tienda ↗</a></div>';
+      return;
+    }
+
     var items = cartItems(state.cart);
     if (!items.length) {
       content.innerHTML = '<div class="kcx-cart-empty"><span>∅</span><p>Tu bolsa está vacía.</p><a href="#kcx-catalogue" data-action="close-cart-link">Explorar café ↗</a></div>';
@@ -478,8 +484,10 @@
       // A cart-session failure must not hide a catalogue that loaded successfully.
       try {
         state.cart = await apiRequest("cart");
+        state.cartLoaded = true;
       } catch (cartError) {
         state.cart = null;
+        state.cartLoaded = false;
         showToast("El catálogo está disponible; no pudimos abrir la bolsa. Puedes continuar en la tienda.", "error");
       }
       renderCart();
@@ -511,6 +519,7 @@
         body: JSON.stringify({ id: Number(productId), quantity: 1 })
       });
       state.cart = cart;
+      state.cartLoaded = true;
       renderCart();
       showToast("Añadido a tu bolsa.", "success");
       event("add_to_cart", { productId: Number(productId) });
@@ -538,13 +547,30 @@
         });
       }
       state.cart = cart;
+      state.cartLoaded = true;
       renderCart();
     } catch (error) {
       showToast(error && error.message ? error.message : "No se pudo actualizar la bolsa.", "error");
       try {
         state.cart = await apiRequest("cart");
+        state.cartLoaded = true;
         renderCart();
-      } catch (refreshError) {}
+      } catch (refreshError) {
+        state.cartLoaded = false;
+        renderCart();
+      }
+    }
+  }
+
+  async function refreshCart() {
+    try {
+      state.cart = await apiRequest("cart");
+      state.cartLoaded = true;
+      renderCart();
+    } catch (error) {
+      state.cartLoaded = false;
+      renderCart();
+      showToast("No pudimos actualizar la bolsa.", "error");
     }
   }
 
@@ -668,6 +694,8 @@
       updateCartItem(target.getAttribute("data-key"), Number(target.getAttribute("data-quantity")));
     } else if (action === "cart-remove") {
       updateCartItem(target.getAttribute("data-key"), 0);
+    } else if (action === "retry-cart") {
+      refreshCart();
     } else if (action === "find-coffee") {
       runFinder();
     } else if (action === "retry") {
