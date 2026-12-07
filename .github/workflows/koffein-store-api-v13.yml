@@ -5,6 +5,9 @@ on:
     paths:
       - "assets/js/koffein-woocommerce-storefront.v13.mjs"
       - "assets/js/koffein-woocommerce-cart.v13.mjs"
+      - "assets/js/koffein-commerce-ui.v13.mjs"
+      - "catalog/demo-commerce-catalog.v1.json"
+      - "scripts/test-koffein-demo-commerce-v13.mjs"
       - "scripts/test-koffein-woocommerce-cart.v13.mjs"
       - "catalog/koffein-online-store-mapping.v13.json"
       - "prototypes/koffein_neuro_motion_commerce_v13.html"
@@ -40,6 +43,8 @@ jobs:
           node-version: "22"
       - name: Cart client tests (mocked; no live cart mutations)
         run: node scripts/test-koffein-woocommerce-cart.v13.mjs
+      - name: Demo commerce isolation tests
+        run: node scripts/test-koffein-demo-commerce-v13.mjs
       - name: Unit tests — SKU identity and fail-closed behavior
         run: node scripts/test-koffein-woocommerce-storefront-v13.mjs
       - name: Live Store API probe (read-only)
