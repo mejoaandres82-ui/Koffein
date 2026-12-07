@@ -23,8 +23,8 @@ En la corrida PR del build V15 algunos pasos de regeneración fueron omitidos po
 ## 3. Artefacto técnico
 
 - Plugin: koffein-coffee-experience-v0.3.4.zip
-- Tamaño reportado por GitHub Actions: 38,272,438 bytes.
-- SHA-256: e4f56cf9422bd3d4b5024229560a2b798a568eabc8f555e71351a5b2eb36922c
+- Tamaño reportado por GitHub Actions: 38,272,450 bytes.
+- SHA-256: 28cd04cf43424b34cfac0fe311ef2a8813ca6a23ed4a010210851339e649b438
 - Artefacto: https://github.com/mejoaandres82-ui/Koffein/actions/runs/47882965905/artifacts/16087659184
 - El ZIP pasó unzip -t sin errores en el workflow.
 
