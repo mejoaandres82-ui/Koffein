@@ -204,6 +204,45 @@
       "asset_type": "procedural-concept",
       "approval": "pending-koffein-review",
       "status": "reference_only_do_not_auto_promote"
+    },
+    {
+      "id": "polyhaven-cc0-models",
+      "repository": "Poly Haven",
+      "repository_url": "https://polyhaven.com/",
+      "api_url": "https://api.polyhaven.com",
+      "model_catalog_url": "https://api.polyhaven.com/assets?type=models",
+      "file_endpoint": "https://api.polyhaven.com/files/{asset_id}",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "retrieval_mode": "GitHub Actions downloads .blend models and included texture dependencies",
+      "attribution_requirement": "Include visible Powered by Poly Haven attribution in third-party asset credits.",
+      "selected_assets": [
+        {
+          "asset_id": "croissant",
+          "page": "https://polyhaven.com/a/croissant",
+          "role": "photogrammetry pastry base and lamination reference",
+          "mapping": "structural_reference_only"
+        },
+        {
+          "asset_id": "carrot_cake",
+          "page": "https://polyhaven.com/a/carrot_cake",
+          "role": "photogrammetry cake crumb/surface reference",
+          "mapping": "surface_reference_only"
+        },
+        {
+          "asset_id": "lemon",
+          "page": "https://polyhaven.com/a/lemon",
+          "role": "scanned citrus ingredient reference",
+          "mapping": "ingredient_component_reference_only"
+        }
+      ],
+      "limitations": [
+        "Scanned models are not proof of Koffein product identity.",
+        "Preserve original .blend and dependencies; apply changes only to a duplicate collection.",
+        "Use a project-identifying User-Agent and visible credit.",
+        "Owner-approved Koffein images and measured scale are required for adaptation."
+      ],
+      "status": "accepted_for_curated_replica_base_research"
     }
   ]
 }
