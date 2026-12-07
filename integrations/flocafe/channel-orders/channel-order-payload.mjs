@@ -184,7 +184,7 @@ function approvedProduct(registry, mappingRows, wooProductId, menuId) {
   if (record.status !== "APPROVED" || record.wooProductType === null) {
     fail("PRODUCT_NOT_APPROVED", "WooCommerce product mapping is not approved", { wooProductId });
   }
-  const floProductId = mappingFor(posMappings, "product", "woo-product:" + wooProductId);
+  const floProductId = mappingFor(mappingRows, "product", "woo-product:" + wooProductId);
   if (record.floCafeProductId !== floProductId) {
     fail("PRODUCT_MAPPING_MISMATCH", "Approved product ID does not match the current FloCafe mapping", { wooProductId });
   }
