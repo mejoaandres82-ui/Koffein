@@ -2,7 +2,7 @@
 
 **Snapshot:** 2026-12-07  
 **Rama de integración:** feat/koffein-premium-experience-engine-2026-12-07  
-**Plugin:** Koffein Coffee Experience 0.3.2  
+**Plugin:** Koffein Coffee Experience 0.3.3  
 **Estado:** candidata de integración; no desplegada.
 
 ## Misión del producto
