@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import {
   KoffeinChannelBridgeError,
   buildFloCafeChannelOrderRequest,
-  assertChannelOrderPayloadHasNoMoneyOrPayment
+  assertChannelOrderPayloadHasNoMoneyOrPayment,
+  validateChannelOrderRegistry
 } from "../integrations/flocafe/channel-orders/channel-order-payload.mjs";
 
 const sourceRegistry = JSON.parse(readFileSync(
@@ -36,17 +37,14 @@ function approvedRegistry() {
     approvedBy: "demo-owner",
     approvedAt: "2026-12-07T18:00:00Z"
   }];
-  registry.products.push({
-    koffeinMenuId: "demo-variable",
-    wooSlug: "demo-variable",
-    wooProductId: 2001,
-    wooProductType: "variable",
-    floCafeProductId: "pos-product-variable",
-    status: "APPROVED",
-    approvedBy: "demo-owner",
-    approvedAt: "2026-12-07T18:00:00Z",
-    evidence: "synthetic staging fixture"
-  });
+  const variable = registry.products.find(p => p.koffeinMenuId === "americano");
+  variable.wooProductId = 2001;
+  variable.wooProductType = "variable";
+  variable.floCafeProductId = "pos-product-variable";
+  variable.status = "APPROVED";
+  variable.approvedBy = "demo-owner";
+  variable.approvedAt = "2026-12-07T18:00:00Z";
+  variable.evidence = "synthetic staging fixture";
   registry.addons = [{
     wooProductId: 1001,
     wooAddonId: 3001,
@@ -142,7 +140,7 @@ test("a verified simple product creates an idempotent pay-later channel request"
 test("variable products need a selected, approved, in-sync variation mapping", () => {
   const registry=approvedRegistry();
   const order=unpaidOrder({
-    line_items:[{product_id:2001,variation_id:0,quantity:1,koffeinMenuId:"demo-variable"}]
+    line_items:[{product_id:2001,variation_id:0,quantity:1,koffeinMenuId:"americano"}]
   });
   assert.throws(()=>buildFloCafeChannelOrderRequest({
     order,registry,posMappings:mappings()
@@ -236,4 +234,23 @@ test("same WooCommerce order always produces the same gateway ID and idempotency
   });
   assert.equal(first.body.gateway_order_id,second.body.gateway_order_id);
   assert.equal(first.headers["Idempotency-Key"],second.headers["Idempotency-Key"]);
+});
+
+
+test("runtime registry validation rejects duplicate product identity and partial mappings",()=>{
+  const duplicate=approvedRegistry();
+  duplicate.products[1].koffeinMenuId=duplicate.products[0].koffeinMenuId;
+  assert.throws(()=>validateChannelOrderRegistry(duplicate),error=>error.code==="DUPLICATE_MAPPING");
+
+  const unmappedWithId=structuredClone(approvedRegistry());
+  unmappedWithId.products[2].wooProductId=999;
+  assert.throws(()=>validateChannelOrderRegistry(unmappedWithId),error=>error.code==="UNMAPPED_ROW_HAS_IDS");
+
+  const incompleteApproved=structuredClone(approvedRegistry());
+  incompleteApproved.products[0].approvedAt=null;
+  assert.throws(()=>validateChannelOrderRegistry(incompleteApproved),error=>error.code==="APPROVED_PRODUCT_INCOMPLETE");
+
+  const duplicateWoo=structuredClone(approvedRegistry());
+  duplicateWoo.products[1].wooProductId=1001;
+  assert.throws(()=>validateChannelOrderRegistry(duplicateWoo),error=>error.code==="DUPLICATE_MAPPING");
 });
