@@ -12,6 +12,7 @@ on:
       - "catalog/realism-layer-stack.v1.json"
       - "tools/asset-intelligence/**"
       - "tools/blender/build_replica_review_previews.py"
+      - "tools/blender/test_build_replica_review_previews.py"
       - "tools/blender/food_beverage_components.py"
       - "tools/blender/test_food_beverage_components.py"
       - "tools/blender/replica_realism_stack.py"
@@ -90,6 +91,7 @@ jobs:
           blender --version
           blender --background --factory-startup --python tools/blender/test_replica_realism_stack.py
           blender --background --factory-startup --python tools/blender/test_food_beverage_components.py
+          blender --background --factory-startup --python tools/blender/test_build_replica_review_previews.py
           blender --background --factory-startup --python tools/blender/build_replica_review_previews.py -- --manifest catalog/food-beverage-pipeline-manifest.v1.json --output-root assets/3d-library/review-previews
           node tools/asset-intelligence/run-food-beverage-pipeline.mjs --mode finalize
 
