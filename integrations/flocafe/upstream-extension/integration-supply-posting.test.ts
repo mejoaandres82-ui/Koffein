@@ -133,6 +133,17 @@ async function main() {
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
     .get('supply-koffein-test').n, 1);
 
+  // A missing/deleted supply is a clear 404 and leaves no durable claim.
+  expectIntegrationError(
+    () => postSupplyMovement(context('missing-supply-001', receipt), 'missing-supply-id', receipt),
+    404,
+    'supply_not_found',
+  );
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
+    WHERE external_system = 'koffein' AND idempotency_key = 'missing-supply-001'`).get().n, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+    .get('supply-koffein-test').n, 1);
+
   // A failed unit validation rolls back the durable claim and stock operation.
   dbModule.upsertSettings({ currency: 'MXN' });
   const wrongUnit = { ...receipt, quantity: 10, total_cost_minor: 500 };
@@ -302,6 +313,16 @@ async function main() {
   assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
     .get('supply-http-test').stock_quantity, 100);
 
+  const httpMissingSupply = await integration(
+    'POST',
+    '/supplies/no-such-supply/movements',
+    writerSecret,
+    httpReceipt,
+    'http-missing-supply-001',
+  );
+  assert.equal(httpMissingSupply.status, 404);
+  assert.equal(httpMissingSupply.body.error.code, 'supply_not_found');
+
   const httpConflict = await integration(
     'POST',
     '/supplies/supply-http-test/movements',
@@ -316,7 +337,7 @@ async function main() {
   assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
     .get('supply-http-test').stock_quantity, 100);
 
-  console.log('Koffein atomic supply posting acceptance passed (SQLite replay, conflict, rollback, unit, currency, returns, audit failure, HTTP scope, OpenAPI and concurrent duplicate requests).');
+  console.log('Koffein atomic supply posting acceptance passed (SQLite replay, conflict, rollback, missing supply, unit, currency, returns, audit failure, HTTP scope, OpenAPI and concurrent duplicate requests).');
   } finally {
     if (serverStarted) {
       try { await stopServer(); } catch {}
