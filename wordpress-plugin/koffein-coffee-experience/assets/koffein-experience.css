@@ -203,13 +203,15 @@
   transition: transform .2s ease, background .2s ease, border-color .2s ease;
 }
 .kcx-button:hover { transform: translateY(-2px); }
-.kcx-button-primary { border: 1px solid var(--kcx-copper); background: var(--kcx-copper); color: #fffaf4 !important; }
+.kcx-button-primary { border: 1px solid var(--kcx-copper); background: var(--kcx-copper); color: var(--kcx-bg) !important; }
 .kcx-button-primary:hover { background: #c58a59; border-color: #c58a59; }
 .kcx-button-quiet { border: 1px solid var(--kcx-line); background: transparent; color: var(--kcx-cream) !important; }
 .kcx-button-quiet:hover, .kcx-button-outline:hover { border-color: var(--kcx-gold); background: rgba(216,183,142,.08); }
 .kcx-button-outline { border: 1px solid rgba(241,228,211,.3); color: var(--kcx-cream) !important; background: transparent; }
 .kcx-hero-meta {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 10px;
   gap: 25px;
   margin-top: 64px;
   color: var(--kcx-muted);
