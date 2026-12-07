@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "integrations/flocafe/procurement/**"
+      - "integrations/flocafe/adapters/**"
       - "contracts/koffein-os/v1/procurement.schema.json"
       - "tests/procurement-domain.test.mjs"
       - "tests/procurement-e2e.test.mjs"
@@ -38,9 +39,10 @@ jobs:
         run: |
           node --check integrations/flocafe/procurement/procurement-domain.mjs
           node --check integrations/flocafe/procurement-demo/app.mjs
+          node --check integrations/flocafe/adapters/supply-read-adapter.mjs
       - name: Install temporary JSON Schema validation tools
         run: npm install --no-save --no-package-lock --ignore-scripts ajv@8.17.1 ajv-formats@3.0.1
       - name: Parse schema
         run: node -e "JSON.parse(require('node:fs').readFileSync('contracts/koffein-os/v1/procurement.schema.json','utf8'))"
       - name: Run procurement unit, end-to-end, UI and real JSON Schema tests
-        run: node --test tests/procurement-domain.test.mjs tests/procurement-e2e.test.mjs tests/procurement-demo-ui.test.mjs tests/procurement-json-schema.test.mjs
+        run: node --test tests/procurement-domain.test.mjs tests/procurement-e2e.test.mjs tests/procurement-demo-ui.test.mjs tests/procurement-json-schema.test.mjs tests/flocafe-supply-read-adapter.test.mjs
