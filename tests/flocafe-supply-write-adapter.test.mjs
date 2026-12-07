@@ -17,6 +17,7 @@ const approval = {
       supplyId: "sup_demo_coffee",
       approvedBy: "demo-owner",
       approvedAt: "2026-12-07T12:00:00-06:00",
+      baseUnit: "g",
       evidence: "Synthetic FloCafe GET /api/supplies/sup_demo_coffee snapshot"
     }
   }
@@ -406,6 +407,32 @@ test("an incomplete supply mapping approval is rejected before OpenAPI discovery
   await assert.rejects(
     () => adapter.postStockMovement(receipt()),
     error => error.code === "SUPPLY_MAPPING_REQUIRED"
+  );
+  assert.equal(calls, 0);
+});
+
+
+test("an approved supply mapping with a different base unit is refused before network access", async () => {
+  let calls = 0;
+  const mismatchedApproval = {
+    ...approval,
+    supplyMappings: {
+      "sup_demo_coffee": {
+        ...approval.supplyMappings["sup_demo_coffee"],
+        baseUnit: "ml"
+      }
+    }
+  };
+  const adapter = createFloCafeSupplyWriteAdapter({
+    baseUrl: "http://127.0.0.1:3001",
+    getAccessToken: async () => "staging-key",
+    mode: "STAGING",
+    approval: mismatchedApproval,
+    fetchImpl: async () => { calls += 1; return response(200, capability()); }
+  });
+  await assert.rejects(
+    () => adapter.postStockMovement(receipt()),
+    error => error.code === "SUPPLY_UNIT_MAPPING_MISMATCH"
   );
   assert.equal(calls, 0);
 });
