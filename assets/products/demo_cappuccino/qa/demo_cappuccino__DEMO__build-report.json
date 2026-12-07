@@ -17,15 +17,15 @@
   "geometry_metrics": {
     "status": "measured",
     "mesh_object_count": 4,
-    "vertex_count": 11300,
-    "polygon_count": 11426,
-    "triangle_count_estimate": 22588,
+    "vertex_count": 12164,
+    "polygon_count": 12290,
+    "triangle_count_estimate": 24316,
     "material_slot_count": 4,
     "estimated_draw_calls": 4,
     "uv_layer_count": 1,
     "uv_requirement": "uv_layers_present",
-    "degenerate_face_count": 144,
-    "normal_vectors_checked": 11426,
+    "degenerate_face_count": 192,
+    "normal_vectors_checked": 12290,
     "normal_vectors_finite_and_nonzero": true,
     "non_manifold_edge_count": 0,
     "non_manifold_measurement": "measured",
@@ -68,14 +68,15 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 736252,
-      "file_size_bytes": 736252,
+      "declared_length_bytes": 767356,
+      "file_size_bytes": 767356,
       "length_matches_file": true
     }
   },
   "unresolved_fields": [
-    "All physical dimensions are generated sample values.",
-    "Actual Koffein vessel, ingredients, recipes, portions and product packaging are not represented.",
+    "All physical dimensions and vessel materials are generated sample values.",
+    "Actual Koffein products, serviceware, ingredients, recipes, portions and packaging are not reconstructed.",
+    "The decorative details are conceptual demo styling, not verified service instructions.",
     "This asset is not approved for the public storefront."
   ],
   "human_review_required": true

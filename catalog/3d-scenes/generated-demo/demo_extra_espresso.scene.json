@@ -4,17 +4,17 @@
   "asset_id": "KOF-DEMO-3D-DEMO_EXTRA_ESPRESSO",
   "product_id": "demo_extra_espresso",
   "status": "blockout_only",
-  "production_stage": "demo_parametric_scene_generated",
+  "production_stage": "premium_demo_lookdev",
   "system_intent": {
-    "summary": "Geometría individual de demostración generada para Carga de espresso · 1 oz. Todos los parámetros son sintéticos y no identifican el producto servido por Koffein.",
-    "generation_strategy": "DEMO_CATALOG_RECORD_TO_ARCHETYPE_TO_PARAMETRIC_PROFILE_TO_BLENDER",
+    "summary": "Modelo 3D editorial individual para Carga de espresso · 1 oz. Geometría, presentación, acabados y detalles visuales generados exclusivamente para demostración.",
+    "generation_strategy": "DEMO_CATALOG_RECORD_TO_PRODUCT_ART_DIRECTION_TO_PARAMETRIC_PROFILE_TO_BLENDER",
     "image_generation_required": false,
     "outputs_per_product": [
-      "GLB individual de demostración",
-      "Blend de fuente reproducible",
-      "Vistas QA bajo demanda"
+      "GLB premium de demostración",
+      "Render editorial hero individual",
+      "Vistas QA reproducibles bajo demanda"
     ],
-    "principle": "No es una reconstrucción de un producto real ni es elegible para publicación comercial."
+    "principle": "El diseño es una propuesta visual sintética; no reconstruye ni identifica el producto o servicio real de Koffein."
   },
   "sources_of_truth": {
     "demo_catalogue": {
@@ -24,6 +24,10 @@
     "demo_geometry_profiles": {
       "path": "catalog/3d-scenes/demo-product-profiles.v1.json",
       "role": "Synthetic profile parameters for this demonstration."
+    },
+    "per_product_art_direction": {
+      "source": "tools/scene-spec/create-demo-product-scenes.mjs",
+      "role": "Synthetic product-specific visual brief."
     },
     "photography": {
       "state": "disabled_by_project_policy",
@@ -64,11 +68,11 @@
   "reference_contract": {
     "minimum_for_first_blockout": [],
     "recommended_for_model_approval": [],
-    "consistency": "No photographs are used. Only synthetic parameterized geometry is rendered.",
+    "consistency": "No photographs are used. Only synthetic parameterized geometry and product-specific decorative geometry are rendered.",
     "reference_images": [],
     "reference_roles": {
       "dimensions": "Synthetic sample parameters only.",
-      "rule": "Never describe this geometry as Koffein's actual vessel or packaging."
+      "rule": "Never describe this geometry as Koffein's actual vessel, recipe or packaging."
     }
   },
   "geometry": {
@@ -78,7 +82,7 @@
       "units": "metric",
       "real_world_scale": "synthetic_demo_dimensions_not_measured"
     },
-    "modeling_strategy": "Independent procedural geometry based on the product archetype and a synthetic profile; no generic mesh is recolored as another product.",
+    "modeling_strategy": "Independent product scene with product-specific surface treatment, liquid finish and decorative geometry. No product is a generic mesh recolored as another.",
     "parts": {
       "vessel": {
         "object_name": "DEMO_VESSEL",
@@ -189,7 +193,8 @@
           "wall_thickness_mm": 4,
           "base_diameter_mm": 46
         },
-        "radial_segments": 144,
+        "radial_segments": 192,
+        "surface_finish": "satin_charcoal",
         "status": "synthetic_design_profile_not_actual_koffein_vessel",
         "simulation_only": true
       },
@@ -207,7 +212,16 @@
         "status": "synthetic_visual_only"
       },
       "demo_components": {
+        "top_style": "thin_crema",
+        "garnish_style": "coffee_beans",
+        "accent_color": "#B97742",
+        "secondary_color": "#D8B27A",
+        "foam_color": "#F1E7D8",
+        "label_color": "#E7D8C2",
+        "label_edition": "DEMO / SAMPLE",
+        "product_label": "Carga de espresso · 1 oz",
         "ice_count": 0,
+        "bubble_count": 0,
         "milk_layer": false,
         "steam_enabled": false,
         "packaging_seam": false,
@@ -215,7 +229,8 @@
       }
     },
     "archetype_id": "espresso_beverage",
-    "model_method": "lathed_vessel"
+    "model_method": "lathed_vessel",
+    "art_direction_id": "extra_espresso"
   },
   "materials": {
     "status": "synthetic_demo_lookdev",
@@ -225,6 +240,8 @@
       "roughness": 0.78,
       "metallic": 0,
       "transmission": 0,
+      "coat_weight": 0.22,
+      "coat_roughness": 0.28,
       "surface_texture": {
         "noise_scale": 180,
         "detail": 2,
@@ -235,33 +252,80 @@
       "simulation_only": true
     },
     "espresso_liquid": {
-      "base_color_srgb": "#2B160F",
-      "roughness": 0.24,
+      "base_color_srgb": "#32180F",
+      "roughness": 0.2,
       "metallic": 0,
       "ior": 1.333,
       "transmission": 0,
+      "coat_weight": 0.18,
+      "coat_roughness": 0.18,
       "evidence_status": "synthetic_demo_only"
     },
     "milk": {
-      "base_color_srgb": "#E8DCCB",
-      "roughness": 0.3,
+      "base_color_srgb": "#F1E7D8",
+      "roughness": 0.31,
+      "subsurface": 0.08,
+      "evidence_status": "synthetic_demo_only"
+    },
+    "foam": {
+      "base_color_srgb": "#F1E7D8",
+      "roughness": 0.38,
+      "subsurface": 0.1,
       "evidence_status": "synthetic_demo_only"
     },
     "ice": {
-      "base_color_srgb": "#D5E7EA",
-      "roughness": 0.12,
-      "transmission": 0.75,
+      "base_color_srgb": "#D8E8E6",
+      "roughness": 0.16,
+      "transmission": 0.62,
       "ior": 1.31,
+      "coat_weight": 0.2,
+      "evidence_status": "synthetic_demo_only"
+    },
+    "garnish": {
+      "base_color_srgb": "#B97742",
+      "roughness": 0.42,
+      "coat_weight": 0.12,
+      "evidence_status": "synthetic_demo_only"
+    },
+    "garnish_secondary": {
+      "base_color_srgb": "#D8B27A",
+      "roughness": 0.46,
+      "evidence_status": "synthetic_demo_only"
+    },
+    "packaging_label": {
+      "base_color_srgb": "#E7D8C2",
+      "roughness": 0.72,
+      "evidence_status": "synthetic_demo_only"
+    },
+    "packaging_ink": {
+      "base_color_srgb": "#B97742",
+      "roughness": 0.66,
       "evidence_status": "synthetic_demo_only"
     }
   },
   "visual_direction": {
     "source": "Koffein visual system · demonstration",
-    "style": "Editorial product studio, warm cream / charcoal / copper contrast, tactile PBR look-development.",
+    "style": "Premium editorial product studio, tactile ceramics, polished drink surfaces, botanical and ingredient details, warm charcoal / cream / copper contrast.",
+    "product_art_direction": {
+      "top_style": "thin_crema",
+      "garnish_style": "coffee_beans",
+      "liquid_color": "#32180F",
+      "accent_color": "#B97742",
+      "secondary_color": "#D8B27A",
+      "foam_color": "#F1E7D8",
+      "ice_count": 0,
+      "bubble_count": 0,
+      "vessel_profile_override": null,
+      "cup_finish": "satin_charcoal",
+      "label_color": "#E7D8C2",
+      "label_edition": "DEMO / SAMPLE",
+      "product_id": "extra_espresso",
+      "title": "Carga de espresso · 1 oz"
+    },
     "prohibitions": [
       "No real Koffein product identity claim.",
-      "No made-up logo on packaging.",
-      "No unsupported garnishes, latte art or accessories."
+      "No official Koffein logo or unsupported packaging claim.",
+      "All garnish, finish and ingredient details are synthetic visual proposals."
     ]
   },
   "scene": {
@@ -359,7 +423,12 @@
     "ai_image_generation_required": false,
     "editorial_hero": {
       "file": "assets/products/demo_extra_espresso/renders/demo_extra_espresso__DEMO__editorial-hero.png",
-      "type": "synthetic_demo_render"
+      "type": "synthetic_demo_render",
+      "target_resolution": [
+        1200,
+        1500
+      ],
+      "aspect_ratio": "4:5"
     },
     "three_zone_lookbook": {
       "file": "assets/products/demo_extra_espresso/renders/demo_extra_espresso__DEMO__three-zone-lookbook.png",
@@ -379,25 +448,28 @@
     "approval_status": "demo_only_not_approved"
   },
   "quality_assurance": {
-    "build_contract": "synthetic_demo_geometry",
+    "build_contract": "synthetic_demo_geometry_and_premium_lookdev",
     "structural_glb_validation_required": true,
+    "individual_hero_render_required": true,
+    "product_art_direction_required": true,
     "human_product_identity_approval": "not_applicable_demo_not_for_publication",
     "self_intersections": "requires_dedicated_mesh_intersection_test_not_claimed_here",
     "simulation_only": true
   },
   "unresolved_fields": [
-    "All physical dimensions are generated sample values.",
-    "Actual Koffein vessel, ingredients, recipes, portions and product packaging are not represented.",
+    "All physical dimensions and vessel materials are generated sample values.",
+    "Actual Koffein products, serviceware, ingredients, recipes, portions and packaging are not reconstructed.",
+    "The decorative details are conceptual demo styling, not verified service instructions.",
     "This asset is not approved for the public storefront."
   ],
   "build_sequence": [
     "Load the DEMO_ONLY product record.",
-    "Resolve the product-specific synthetic geometry profile.",
-    "Build independent vessel or packaging geometry.",
-    "Build the separate liquid, foam or ice components required by this archetype.",
-    "Apply sample PBR materials and the shared studio rig.",
-    "Export a DEMO-suffixed GLB and inspect its QA report.",
-    "Keep the asset outside the approved public viewer manifest."
+    "Resolve the product-specific synthetic geometry profile and art direction.",
+    "Build independent vessel or retail packaging geometry with tactile finish details.",
+    "Build product-specific liquid, microfoam, ice, bubbles, botanical or garnish components.",
+    "Apply PBR material parameters and the shared editorial studio rig.",
+    "Render the individual 4:5 editorial hero and export a DEMO-suffixed GLB.",
+    "Inspect QA outputs and keep the asset outside the approved public viewer manifest."
   ],
   "repository_references": {
     "blender": "https://github.com/blender/blender",

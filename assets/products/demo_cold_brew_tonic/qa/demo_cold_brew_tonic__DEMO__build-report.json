@@ -16,16 +16,16 @@
   ],
   "geometry_metrics": {
     "status": "measured",
-    "mesh_object_count": 5,
-    "vertex_count": 6134,
-    "polygon_count": 6284,
-    "triangle_count_estimate": 12252,
-    "material_slot_count": 5,
-    "estimated_draw_calls": 5,
-    "uv_layer_count": 3,
+    "mesh_object_count": 6,
+    "vertex_count": 6770,
+    "polygon_count": 6928,
+    "triangle_count_estimate": 13520,
+    "material_slot_count": 6,
+    "estimated_draw_calls": 6,
+    "uv_layer_count": 4,
     "uv_requirement": "uv_layers_present",
-    "degenerate_face_count": 144,
-    "normal_vectors_checked": 6284,
+    "degenerate_face_count": 192,
+    "normal_vectors_checked": 6928,
     "normal_vectors_finite_and_nonzero": true,
     "non_manifold_edge_count": 0,
     "non_manifold_measurement": "measured",
@@ -66,8 +66,16 @@
         "object": "DEMO_ICE_3",
         "dimensions_m": [
           0.007901,
-          0.007514,
-          0.008834
+          0.006462,
+          0.010424
+        ]
+      },
+      {
+        "object": "DEMO_ICE_4",
+        "dimensions_m": [
+          0.007919,
+          0.007531,
+          0.008854
         ]
       }
     ],
@@ -76,14 +84,15 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 344572,
-      "file_size_bytes": 344572,
+      "declared_length_bytes": 369768,
+      "file_size_bytes": 369768,
       "length_matches_file": true
     }
   },
   "unresolved_fields": [
-    "All physical dimensions are generated sample values.",
-    "Actual Koffein vessel, ingredients, recipes, portions and product packaging are not represented.",
+    "All physical dimensions and vessel materials are generated sample values.",
+    "Actual Koffein products, serviceware, ingredients, recipes, portions and packaging are not reconstructed.",
+    "The decorative details are conceptual demo styling, not verified service instructions.",
     "This asset is not approved for the public storefront."
   ],
   "human_review_required": true
