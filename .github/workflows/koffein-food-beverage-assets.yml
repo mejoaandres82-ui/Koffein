@@ -99,7 +99,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/3d-library/external/mint-cc0 assets/3d-library/external/polyhaven assets/3d-library/review-previews catalog/food-beverage-requirements.v1.json catalog/food-beverage-pipeline-manifest.v1.json catalog/replica-source-map.v1.json catalog/realism-layer-stack.v1.json
+          git add assets/3d-library/external/mint-cc0 assets/3d-library/external/polyhaven assets/3d-library/review-previews docs/ASSET_REVIEW_GALLERY.md catalog/food-beverage-requirements.v1.json catalog/food-beverage-pipeline-manifest.v1.json catalog/replica-source-map.v1.json catalog/realism-layer-stack.v1.json
           if git diff --cached --quiet; then
             echo "No external asset changes."
             exit 0
