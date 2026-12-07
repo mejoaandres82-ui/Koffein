@@ -122,3 +122,18 @@ test("matching external settlement evidence is a local reconciliation decision o
   assert.equal(result.reconciled, true);
   assert.equal(result.networkSubmitted, false);
 });
+
+test("processing order with explicit unpaid state is treated as conflicting evidence", () => {
+  const result = classifyWooCommerceOrderPayment({
+    id: 1046, status: "processing", payment_status: "unpaid",
+    total: "65.00", currency: "MXN"
+  }, { verifiedSource: true });
+  assert.equal(result.reason, "CONFLICTING_PAYMENT_EVIDENCE");
+  assert.equal(result.channelOrderAllowed, false);
+});
+
+test("the first reconciliation adapter rejects unsupported currency precision", () => {
+  assert.throws(() => classifyWooCommerceOrderPayment({
+    ...paidOrder, currency: "USD"
+  }, { verifiedSource: true }), error => error.code === "UNSUPPORTED_CURRENCY");
+});
