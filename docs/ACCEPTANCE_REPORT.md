@@ -6,7 +6,7 @@
 
 ## Aprobado en CI
 
-Ejecución GitHub Actions 47782503576 — Koffein Premium Experience Engine Validation:
+Ejecución GitHub Actions 47782836621 — Koffein Premium Experience Engine Validation:
 - JavaScript syntax: PASS.
 - PHP lint: PASS.
 - V15 menu contracts: PASS.
@@ -16,7 +16,7 @@ Ejecución GitHub Actions 47782503576 — Koffein Premium Experience Engine Vali
 - Total: 32 tests, 32 pass, 0 fail.
 - Incluye 8 contratos de menú/sincronización, 11 pruebas de Koffein Match, 6 de Smart Pairing y 7 de Coffee Lab.
 - El sync de Coffee Lab (`node tools/sync-kcx-coffee-lab.mjs --check`) pasó y verificó el payload reducido.
-- Artefacto: koffein-coffee-experience-v0.3.2 (71,435 bytes), integridad ZIP comprobada.
+- Artefacto: koffein-coffee-experience-v0.3.2 (71,443 bytes), integridad ZIP comprobada.
 
 Las 11 pruebas de Match verifican clasificación por categorías, filtrado explícito de temperatura, límite de tres resultados, ranking estable, no invención sensorial, no mutación de precios y uso de estado vivo de WooCommerce. Las 6 pruebas de Pairing verifican aprobación humana, productos vivos, disponibilidad, ausencia de descuentos y priorización/deduplicación.
 
@@ -43,7 +43,7 @@ Build integral V15 separado: run 47780276364 había generado los 29 GLB y verifi
 - Payload sin precios transcritos ni ingredientes, con caveats y fuentes HTTPS.
 - Dinastía Altamirano conserva su discrepancia y no se publica perfil sensorial como hecho confirmado.
 - UI con filtros, búsqueda y diálogo; no incluye acciones de compra/pedido.
-- 7 pruebas de contrato de Coffee Lab aprobadas en CI 47782503576.
+- 7 pruebas de contrato de Coffee Lab aprobadas en CI 47782836621.
 - Revisión editorial de Koffein y pruebas visuales en staging aún pendientes.
 
 ## No aceptado aún para producción
