@@ -95,6 +95,40 @@
           </article>
           <article class="panel"><div class="panel-heading"><h2>Directorio</h2><span class="soft-label">LOCAL</span></div><div id="supplier-list" class="supplier-list"></div></article>
         </div>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><span class="eyebrow">SUPPLIER CATALOG</span><h2>Artículo de proveedor</h2></div><span class="soft-label">SIMULATION</span></div>
+            <form id="supplier-item-form" class="form-grid">
+              <label>Proveedor<select name="supplierId" id="supplier-item-supplier" required></select></label>
+              <label>Insumo base<select name="supplyKey" id="supplier-item-supply" required></select></label>
+              <label>SKU del proveedor<input name="supplierSku" maxlength="80" required placeholder="DEMO-SKU-001"></label>
+              <div class="two-fields">
+                <label>Tamaño de empaque<input name="packSize" type="number" min="0.001" step="0.001" value="1" required></label>
+                <label>Pedido mínimo<input name="minimumOrder" type="number" min="0.001" step="0.001" value="2" required></label>
+              </div>
+              <label>Costo cotizado por unidad de compra (MXN)<input name="quotedUnitCost" type="number" min="0" step="0.01" value="180" required></label>
+              <button class="primary-button" type="submit">Guardar artículo de proveedor</button>
+            </form>
+            <div id="supplier-item-list" class="supplier-list"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><span class="eyebrow">REORDER INTELLIGENCE</span><h2>Planificador de reabastecimiento</h2></div><span class="soft-label">NO AUTO-ORDER</span></div>
+            <form id="reorder-form" class="form-grid">
+              <label>Artículo de proveedor<select name="supplierItemId" id="reorder-item" required></select></label>
+              <div class="two-fields">
+                <label>Existencia actual<input name="onHand" type="number" min="0" step="0.001" value="0" required></label>
+                <label>Consumo diario promedio<input name="dailyConsumption" type="number" min="0" step="0.001" value="1" required></label>
+              </div>
+              <div class="two-fields">
+                <label>Stock mínimo<input name="minimumStock" type="number" min="0" step="0.001" value="1" required></label>
+                <label>Días de seguridad<input name="safetyDays" type="number" min="0" max="365" value="2" required></label>
+              </div>
+              <div id="reorder-context" class="form-hint">El plazo de entrega proviene de la ficha del proveedor.</div>
+              <button class="primary-button" type="submit">Calcular propuesta</button>
+            </form>
+            <div id="reorder-result" class="empty-state">La propuesta calcula demanda durante lead time + seguridad y redondea a empaque y MOQ. No envía una orden.</div>
+          </article>
+        </div>
       </section>
 
       <section id="view-orders" class="view">
@@ -104,7 +138,7 @@
             <div class="panel-heading"><h2>Nueva orden</h2><span class="soft-label">DEMO</span></div>
             <form id="po-form" class="form-grid">
               <label>Proveedor<select name="supplierId" id="po-supplier" required></select></label>
-              <label>Insumo<select name="supplyKey" id="po-supply" required></select></label>
+              <label>Artículo de proveedor<select name="supplierItemId" id="po-supply" required></select></label>
               <div class="two-fields">
                 <label>Cantidad<input name="quantity" type="number" min="0.001" step="0.001" value="2" required></label>
                 <label>Costo por unidad (MXN)<input name="unitCost" type="number" min="0" step="0.01" value="180" required></label>
