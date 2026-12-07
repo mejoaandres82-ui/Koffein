@@ -81,6 +81,7 @@ const paths = {
   routes: path.join(SUBMODULE_ROOT, "main", "routes", "integration-api.ts"),
   openapi: path.join(SUBMODULE_ROOT, "main", "services", "integrations", "openapi.ts"),
   scopes: path.join(SUBMODULE_ROOT, "shared", "integrations.ts"),
+  audit: path.join(SUBMODULE_ROOT, "shared", "audit.ts"),
   service: path.join(SUBMODULE_ROOT, "main", "services", "integrations", "supply-postings.ts")
 };
 
@@ -88,6 +89,7 @@ const dbOriginal = readUtf8(paths.db);
 const routesOriginal = readUtf8(paths.routes);
 const openapiOriginal = readUtf8(paths.openapi);
 const scopesOriginal = readUtf8(paths.scopes);
+const auditOriginal = readUtf8(paths.audit);
 const serviceBundle = readUtf8(path.join(EXTENSION_ROOT, "atomic-supply-postings.ts"));
 const migration = readUtf8(path.join(EXTENSION_ROOT, "migration-v141.sql"));
 
@@ -95,6 +97,7 @@ const installedMarkers = [
   routesOriginal.includes("postSupplyMovement") && routesOriginal.includes("atomic: true"),
   openapiOriginal.includes("idempotencyMode?: 'transactional-ledger-v1'"),
   scopesOriginal.includes("'supplies:write'") && scopesOriginal.includes("SENSITIVE_SCOPES"),
+  auditOriginal.includes("'supply.integration_movement_posted'"),
   dbOriginal.includes("version: 141") && dbOriginal.includes("add_atomic_integration_supply_postings"),
   existsSync(paths.service) && readUtf8(paths.service) === serviceBundle
 ];
@@ -110,6 +113,7 @@ let db = dbOriginal;
 let routes = routesOriginal;
 let openapi = openapiOriginal;
 let scopes = scopesOriginal;
+let audit = auditOriginal;
 
 scopes = replaceExactlyOnce(
   scopes,
@@ -128,6 +132,13 @@ scopes = replaceExactlyOnce(
   "  'inventory:write': 'inventory.manage',\n  'customers:read': 'customers.view',",
   "  'inventory:write': 'inventory.manage',\n  'supplies:write': 'supplies.manage',\n  'customers:read': 'customers.view',",
   "SCOPE_PERMISSIONS"
+);
+
+audit = replaceExactlyOnce(
+  audit,
+  "  'supply.stock_adjusted': action('inventory', 'notable'),",
+  "  'supply.stock_adjusted': action('inventory', 'notable'),\n  'supply.integration_movement_posted': action('inventory', 'notable'),",
+  "inventory audit action registry"
 );
 
 openapi = replaceExactlyOnce(
@@ -239,6 +250,7 @@ db = replaceExactlyOnce(
 
 const updates = [
   { file: paths.scopes, content: scopes },
+  { file: paths.audit, content: audit },
   { file: paths.openapi, content: openapi },
   { file: paths.routes, content: routes },
   { file: paths.db, content: db }
