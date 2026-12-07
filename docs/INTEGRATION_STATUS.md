@@ -12,7 +12,7 @@
 | Blender | Actions runner | Blender 5.2.4 con checksum verificado; build integral de 29 prototipos aún en ejecución |
 | model-viewer | CDN | Google CDN 4.4.0; revisar disponibilidad/CSP/SRI |
 | Analítica | Local/consentida | dataLayer externo solo tras CMP; no colector/dashboard |
-| Coffee Lab | UI integrada en 0.3.2; manifiesto de 27 fichas + 3 orígenes + 3 conceptos técnicos | Aprendizaje opcional; no checkout; revisión editorial y staging pendientes |
+| Coffee Lab | UI 0.3.2; 27 fichas + 3 orígenes + 3 conceptos técnicos | Payload aislado y sync probado; aprendizaje opcional; revisión editorial y staging pendientes |
 | Pairing | Motor probado en CI; registro de reglas vacío | Solo mostrará relaciones aprobadas y productos vivos WooCommerce; no genera descuentos |
 | Membership/Loyalty | Pendiente | Backend/ledger, reglas, consentimiento |
 | CRM | No conectado | Proveedor/credenciales no suministrados |
