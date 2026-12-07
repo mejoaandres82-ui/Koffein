@@ -43,6 +43,7 @@ Build integral V15 separado: run 47780276364 había generado los 29 GLB y verifi
 - Payload sin precios transcritos ni ingredientes, con caveats y fuentes HTTPS.
 - Dinastía Altamirano conserva su discrepancia y no se publica perfil sensorial como hecho confirmado.
 - UI con filtros, búsqueda y diálogo; no incluye acciones de compra/pedido.
+- 7 pruebas de contrato de Coffee Lab aprobadas en CI 47782503576.
 - Revisión editorial de Koffein y pruebas visuales en staging aún pendientes.
 
 ## No aceptado aún para producción
