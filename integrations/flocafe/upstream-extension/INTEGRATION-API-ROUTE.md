@@ -10,6 +10,9 @@ In `shared/integrations.ts`:
 // INTEGRATION_SCOPES
   'supplies:write',
 
+// SENSITIVE_SCOPES — never preselect supply-ledger write access
+export const SENSITIVE_SCOPES = ['payments:record', 'supplies:write'] as const;
+
 // SCOPE_PERMISSIONS
   'supplies:write': 'supplies.manage',
 ```
@@ -122,3 +125,21 @@ Add the SQL in `migration-v141.sql` as migration `version: 141` after v140. The 
 - Built-in Demo mode and missing `supplies:write` scope continue to refuse writes.
 
 No scope is pre-granted to existing API keys. Owners must explicitly issue a key with `supplies:write`; the key issuer must have `supplies.manage`.
+
+## Mandatory correctness guards
+
+### Replay before mutable environment checks
+
+Inside the same SQLite transaction, claim the (external_system, idempotency_key) key and inspect any existing row first. When the key exists with the same request hash, return its exact stored response immediately. Do not re-check current tenant currency or current supply metadata for a committed replay. When the key exists with a different hash, return an idempotency conflict.
+
+Only a newly claimed event proceeds to current business validation. A failed validation must throw inside the transaction so the claim rolls back with no stock movement and no permanent posting row.
+
+### Exact base-unit invariant
+
+For a new event, load the target with getSupply(db, supplyId) and require the requested unit to equal supply.base_unit (case-normalized) before calling recordSupplyMovement. Return HTTP 422 with code supply_unit_mismatch when the units differ. Do not rely on FloCafe's generic automatic unit conversion for a procurement posting: Koffein quantities are already expressed in the event's approved base unit, so implicit conversion could make the ledger delta differ from the event delta.
+
+Currency mismatch and unsupported currency precision are also definite pre-write refusals and should use HTTP 422, not 409. Koffein treats 409 as potentially ambiguous because it can represent an idempotency conflict.
+
+### Sensitive-scope default
+
+The new supplies:write scope must be part of SENSITIVE_SCOPES, so API-key creation never preselects it. Existing keys receive no new permission automatically.
