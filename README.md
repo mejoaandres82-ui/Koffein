@@ -70,3 +70,7 @@ See the implementation roadmap before changing application structure.
 ## Historical prototypes
 
 The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in chronological order. They are historical references and should not be treated as production releases. The V12 roadmap describes the intended next implementation.
+
+## Scientific Flavor Intelligence
+
+The first evidence-linked research foundation and product-development cycle are in [research/flavor-intelligence/](research/flavor-intelligence/README.md). The atlas and relationship graph are research seeds; they do not imply that Koffein's recipes or products have been laboratory-tested or consumer-validated.
