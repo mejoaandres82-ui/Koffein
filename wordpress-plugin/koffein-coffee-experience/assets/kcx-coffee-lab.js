@@ -46,16 +46,20 @@
     if (!manifest) return [];
     var items = Array.isArray(manifest.items) ? manifest.items : [];
     var origins = Array.isArray(manifest.retail_coffees) ? manifest.retail_coffees : [];
+    var technical = Array.isArray(manifest.technical_concepts) ? manifest.technical_concepts : [];
     var list = [];
 
     if (state.filter === "all" || state.filter === "origins") {
-      if (state.filter === "all" || state.filter === "origins") {
-        list = list.concat(origins.map(function (item) {
-          return { kind: "origin", item: item };
-        }));
-      }
+      list = list.concat(origins.map(function (item) {
+        return { kind: "origin", item: item };
+      }));
     }
-    if (state.filter !== "origins") {
+    if (state.filter === "all" || state.filter === "technical") {
+      list = list.concat(technical.map(function (item) {
+        return { kind: "technical", item: item };
+      }));
+    }
+    if (state.filter !== "origins" && state.filter !== "technical") {
       list = list.concat(items
         .filter(function (item) { return state.filter === "all" || item.category === state.filter; })
         .map(function (item) { return { kind: "preparation", item: item }; }));
@@ -65,11 +69,11 @@
       var query = state.search.toLocaleLowerCase("es-MX");
       list = list.filter(function (entry) {
         var item = entry.item;
-        var layer = item.educational_layer || {};
+        var layer = item.educational_layer || item;
         var text = [
           item.name, item.origin, item.process, item.status,
-          layer.short, layer.what, layer.science,
-          layer.culture, layer.experiment, layer.question
+          layer.short, layer.what, layer.science, layer.culture,
+          layer.experiment, layer.question, layer.technical
         ].join(" ").toLocaleLowerCase("es-MX");
         return text.indexOf(query) >= 0;
       });
@@ -108,12 +112,26 @@
     '</article>';
   }
 
+  function technicalCard(entry) {
+    var item = entry.item;
+    return '<article class="kcx-lab-card kcx-lab-technical-card">' +
+      '<div class="kcx-lab-card-art" aria-hidden="true"><span>LAB</span></div>' +
+      '<div class="kcx-lab-card-copy">' +
+        '<span class="kcx-lab-kicker">CIENCIA Y CONTROL · CONCEPTO</span>' +
+        '<h3>' + escapeHtml(item.name) + '</h3>' +
+        '<p>' + escapeHtml(item.short || "") + '</p>' +
+        '<small class="kcx-lab-status">' + escapeHtml(item.status || "REFERENCIA EDUCATIVA · SIN MEDICIONES DE KOFFEIN") + '</small>' +
+        '<button type="button" data-kcx-lab-open data-kind="technical" data-id="' + escapeHtml(item.id) + '">Explorar concepto <span aria-hidden="true">↗</span></button>' +
+      '</div>' +
+    '</article>';
+  }
+
   function renderFilters() {
     var target = root.querySelector("[data-kcx-lab-filters]");
     if (!target || !state.manifest) return;
     var categories = [{ id: "all", label: "Todo" }]
       .concat(state.manifest.categories || [])
-      .concat([{ id: "origins", label: "Cafés de origen" }]);
+      .concat([{ id: "origins", label: "Cafés de origen" }, { id: "technical", label: "Ciencia y control" }]);
     target.innerHTML = categories.map(function (category) {
       var active = state.filter === category.id;
       return '<button type="button" data-kcx-lab-filter="' + escapeHtml(category.id) +
@@ -144,7 +162,9 @@
       return;
     }
     grid.innerHTML = entries.map(function (entry) {
-      return entry.kind === "origin" ? originCard(entry) : preparationCard(entry);
+      if (entry.kind === "origin") return originCard(entry);
+      if (entry.kind === "technical") return technicalCard(entry);
+      return preparationCard(entry);
     }).join("");
   }
 
@@ -213,15 +233,36 @@
     '</div>';
   }
 
+  function technicalDetail(item) {
+    return '<div class="kcx-lab-dialog-content">' +
+      '<div class="kcx-section-kicker">COFFEE LAB / CIENCIA Y CONTROL</div>' +
+      '<h2 id="kcx-lab-dialog-title">' + escapeHtml(item.name) + '</h2>' +
+      '<p class="kcx-lab-dialog-status">' + escapeHtml(item.status || "REFERENCIA EDUCATIVA · SIN MEDICIÓN DE KOFFEIN") + '</p>' +
+      '<p class="kcx-lab-dialog-intro">' + escapeHtml(item.short || "") + '</p>' +
+      sectionMarkup("Qué es", item.what) +
+      sectionMarkup("Fundamento técnico", item.science) +
+      sectionMarkup("Contexto", item.culture) +
+      sectionMarkup("Exploración voluntaria", item.experiment) +
+      sectionMarkup("Una pregunta", item.question) +
+      sectionMarkup("Límite de la información", item.technical) +
+      sourceList(item.sources) +
+      '<p class="kcx-lab-no-order">Esta ficha explica un concepto, no certifica que Koffein haya realizado mediciones, evaluaciones CVA, lecturas Agtron ni análisis de agua.</p>' +
+    '</div>';
+  }
+
   function openEntry(kind, id) {
     var manifest = state.manifest;
     var item = kind === "origin"
       ? (manifest.retail_coffees || []).find(function (entry) { return entry.id === id; })
-      : (manifest.items || []).find(function (entry) { return entry.id === id; });
+      : kind === "technical"
+        ? (manifest.technical_concepts || []).find(function (entry) { return entry.id === id; })
+        : (manifest.items || []).find(function (entry) { return entry.id === id; });
     var dialog = root.querySelector("[data-kcx-lab-dialog]");
     var content = root.querySelector("[data-kcx-lab-detail]");
     if (!item || !dialog || !content) return;
-    content.innerHTML = kind === "origin" ? originDetail(item) : preparationDetail(item);
+    content.innerHTML = kind === "origin"
+      ? originDetail(item)
+      : kind === "technical" ? technicalDetail(item) : preparationDetail(item);
     if (typeof dialog.showModal === "function") {
       if (!dialog.open) dialog.showModal();
     } else {
@@ -244,6 +285,8 @@
     var manifest = await response.json();
     if (!manifest || manifest.brand !== "Koffein" ||
         !Array.isArray(manifest.items) || manifest.items.length !== manifest.item_count ||
+        !Array.isArray(manifest.technical_concepts) ||
+        manifest.technical_concepts.length !== manifest.technical_concept_count ||
         !Array.isArray(manifest.retail_coffees) ||
         manifest.policy.learning_is_optional !== true ||
         manifest.policy.no_checkout_or_order_actions !== true) {
