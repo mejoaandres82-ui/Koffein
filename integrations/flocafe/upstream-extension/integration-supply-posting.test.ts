@@ -171,11 +171,36 @@ try {
   assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM audit_log
     WHERE action = 'supply.integration_movement_posted'`).get().n, 2);
 
+  // Inject an audit failure after stock movement creation. The outer
+  // transaction must roll back the movement, stock delta and idempotency claim.
+  db.exec(`
+    CREATE TRIGGER fail_koffein_supply_audit
+    BEFORE INSERT ON audit_log
+    WHEN NEW.action = 'supply.integration_movement_posted'
+    BEGIN
+      SELECT RAISE(ABORT, 'forced Koffein audit failure');
+    END;
+  `);
+  let auditFailure: any = null;
+  try {
+    call('audit-failure-001', { ...receipt, quantity: 10, total_cost_minor: 1000 });
+  } catch (error) {
+    auditFailure = error;
+  }
+  assert.ok(auditFailure, 'the injected audit failure must escape the service');
+  db.exec('DROP TRIGGER fail_koffein_supply_audit');
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
+    WHERE external_system = 'koffein' AND idempotency_key = 'audit-failure-001'`).get().n, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+    .get('supply-koffein-test').n, 2);
+  assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+    .get('supply-koffein-test').stock_quantity, 225);
+
   // Unique references are an independent defense against double application.
   assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM supply_movements
     WHERE reference_type = 'integration_supply_posting'`).get().n, 2);
 
-  console.log('Koffein atomic supply posting acceptance passed (replay, conflict, rollback, unit, currency, return, audit).');
+  console.log('Koffein atomic supply posting acceptance passed (replay, conflict, rollback, unit, currency, return, audit-failure atomicity).');
 } finally {
   try { dbModule.closeDatabase(); } catch {}
   try { fs.rmSync(testDir, { recursive: true, force: true }); } catch {}
