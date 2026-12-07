@@ -33,8 +33,8 @@ jobs:
     timeout-minutes: 120
     env:
       FACTORY_DIR: photo2geometry/factory
-      P2G_SAMPLES: \${{ inputs.samples || 48 }}
-      P2G_RESOLUTION: \${{ inputs.resolution || 1200 }}
+      P2G_SAMPLES: ${{ inputs.samples || 48 }}
+      P2G_RESOLUTION: ${{ inputs.resolution || 1200 }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -78,16 +78,16 @@ jobs:
         run: |
           blender --background --factory-startup --threads 2 --python-exit-code 17 \
             --python "$FACTORY_DIR/render_batch_blender.py" -- \
-            --input build/products --samples "$P2G_SAMPLES" --resolution "$P2G_RESOLUTION"
+            --input "$FACTORY_DIR/build/products" --samples "$P2G_SAMPLES" --resolution "$P2G_RESOLUTION"
       - name: Create batch checksums
         run: |
-          cd build/products
+          cd "$FACTORY_DIR/build/products"
           find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
       - name: Upload complete utensil catalog
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: photo2geometry-utensil-catalog-\${{ github.run_number }}
+          name: photo2geometry-utensil-catalog-${{ github.run_number }}
           if-no-files-found: warn
           retention-days: 30
-          path: build/products/**
+          path: photo2geometry/factory/build/products/**
