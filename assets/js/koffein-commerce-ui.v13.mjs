@@ -270,8 +270,9 @@ function paintModalSampleData() {
   if (status) status.textContent = "DEMO · DATOS SIMULADOS";
   const tech = $("#modalTech");
   if (tech) {
-    tech.textContent = product.recipe_status + ". " + product.allergen_status +
-      ". Los ingredientes y cantidades de la ficha son ilustrativos y deben sustituirse por datos confirmados antes de cualquier uso comercial.";
+    const recipe = (product.sample_recipe || []).map(part => part.ingredient + ": " + part.amount + " " + part.unit).join("; ");
+    tech.textContent = "RECETA PARAMÉTRICA DEMO: " + recipe + ". " + product.recipe_status + ". " + product.allergen_status +
+      ". Los ingredientes y cantidades son ilustrativos; no representan la receta servida y no son aptos para decisiones de alergias o consumo.";
   }
   const editorial = $("#modalEditorialStatus");
   if (editorial) editorial.textContent = "FICHA DE MUESTRA · no representa receta, tamaño o declaración de alérgenos de Koffein.";
