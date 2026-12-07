@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   writeFileSync
 } from "node:fs";
 import path from "node:path";
@@ -20,6 +21,11 @@ function requiredString(value, label) {
     throw new Error(`${label} es obligatorio.`);
   }
   return value.trim();
+}
+
+function isInside(candidate, parent) {
+  const relative = path.relative(parent, candidate);
+  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
 }
 
 function safeSourcePath(root, sourcePath, allowedRoots) {
@@ -46,16 +52,11 @@ function safeSourcePath(root, sourcePath, allowedRoots) {
   return absolute;
 }
 
-function isInside(candidate, parent) {
-  const relative = path.relative(parent, candidate);
-  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
-}
-
 export function syncApprovedModels(approvals, options = {}) {
   const root = path.resolve(options.root || ROOT);
   const outputDir = path.resolve(options.outputDir || OUTPUT_DIR);
+  const manifestPath = path.resolve(options.manifestPath || OUTPUT_MANIFEST);
   const write = options.write !== false;
-  const errors = [];
 
   if (!approvals || typeof approvals !== "object" || Array.isArray(approvals)) {
     throw new Error("El registro de aprobaciones debe ser un objeto JSON.");
@@ -67,6 +68,7 @@ export function syncApprovedModels(approvals, options = {}) {
       approvals.policy?.only_approved_assets_publish !== true) {
     throw new Error("La política exige revisión humana y publicación exclusiva de activos aprobados.");
   }
+
   const allowedRoots = approvals.policy.allowed_source_roots;
   if (!Array.isArray(allowedRoots) || !allowedRoots.length ||
       allowedRoots.some((prefix) => typeof prefix !== "string" ||
@@ -77,14 +79,16 @@ export function syncApprovedModels(approvals, options = {}) {
     throw new Error("assets debe ser un arreglo.");
   }
 
+  const resolvedRoot = realpathSync(root);
   const models = {};
-  const copied = [];
+  const approved = [];
   const seenSlugs = new Set();
 
   for (const [index, asset] of approvals.assets.entries()) {
     if (!asset || typeof asset !== "object" || Array.isArray(asset)) {
       throw new Error(`assets[${index}] debe ser un objeto.`);
     }
+    // Draft/unapproved assets remain invisible to the storefront.
     if (asset.approved !== true) continue;
 
     const slug = requiredString(asset.product_slug, `assets[${index}].product_slug`);
@@ -96,12 +100,13 @@ export function syncApprovedModels(approvals, options = {}) {
     }
     seenSlugs.add(slug);
 
-    const source = safeSourcePath(root, asset.source_path, allowedRoots);
-    if (!existsSync(source)) {
+    const sourceCandidate = safeSourcePath(root, asset.source_path, allowedRoots);
+    if (!existsSync(sourceCandidate)) {
       throw new Error(`No existe el GLB fuente de ${slug}: ${asset.source_path}`);
     }
-    const resolvedSource = path.resolve(source);
-    if (!isInside(resolvedSource, root)) {
+    // Resolve symlinks too; a safe-looking path must not escape the repository.
+    const source = realpathSync(sourceCandidate);
+    if (!isInside(source, resolvedRoot)) {
       throw new Error(`El GLB fuente de ${slug} se sale del repositorio.`);
     }
 
@@ -117,7 +122,7 @@ export function syncApprovedModels(approvals, options = {}) {
 
     const sha256 = createHash("sha256").update(bytes).digest("hex");
     const filename = `${slug}-${sha256.slice(0, 12)}.glb`;
-    const record = {
+    models[slug] = {
       src: filename,
       status: "approved",
       approved: true,
@@ -129,9 +134,7 @@ export function syncApprovedModels(approvals, options = {}) {
       approved_by: requiredString(asset.approved_by, `assets[${index}].approved_by`),
       approved_at: new Date(approvedAt).toISOString()
     };
-
-    models[slug] = record;
-    copied.push({ slug, source: asset.source_path, filename, sha256, bytes: bytes.length });
+    approved.push({ slug, source: asset.source_path, filename, sha256, bytes: bytes.length });
   }
 
   const manifest = {
@@ -146,14 +149,13 @@ export function syncApprovedModels(approvals, options = {}) {
     models
   };
 
-  const validationErrors = validateManifest(manifest, { modelDir: outputDir, verifyFiles: write });
-  errors.push(...validationErrors);
-  if (errors.length) throw new Error(errors.join("\n"));
+  const contractErrors = validateManifest(manifest, { modelDir: outputDir, verifyFiles: false });
+  if (contractErrors.length) throw new Error(contractErrors.join("\n"));
 
   if (write) {
     mkdirSync(outputDir, { recursive: true });
-    for (const asset of copied) {
-      const source = safeSourcePath(root, asset.source, allowedRoots);
+    for (const asset of approved) {
+      const source = realpathSync(safeSourcePath(root, asset.source, allowedRoots));
       const destination = path.join(outputDir, asset.filename);
       const bytes = readFileSync(source);
       const currentHash = createHash("sha256").update(bytes).digest("hex");
@@ -162,18 +164,21 @@ export function syncApprovedModels(approvals, options = {}) {
       }
       copyFileSync(source, destination);
     }
-    writeFileSync(OUTPUT_MANIFEST, JSON.stringify(manifest, null, 2) + "\n", "utf8");
+
+    const fileErrors = validateManifest(manifest, { modelDir: outputDir, verifyFiles: true });
+    if (fileErrors.length) throw new Error(fileErrors.join("\n"));
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
   }
 
-  return { manifest, copied, errors };
+  return { manifest, approved, errors: [] };
 }
 
 function main() {
   const approvals = JSON.parse(readFileSync(APPROVALS_PATH, "utf8"));
   const checkOnly = process.argv.includes("--check");
   const result = syncApprovedModels(approvals, { write: !checkOnly });
-  console.log(`Activos 3D aprobados: ${result.copied.length}`);
-  result.copied.forEach((asset) => {
+  console.log(`Activos 3D aprobados: ${result.approved.length}`);
+  result.approved.forEach((asset) => {
     console.log(`- ${asset.slug}: ${asset.source} -> ${asset.filename} [${asset.sha256}]`);
   });
   if (checkOnly) console.log("Validación sin escritura: PASS");
