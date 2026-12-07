@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Koffein Coffee Experience
  * Description: Coffee discovery and WooCommerce storefront experience for Koffein.
- * Version: 0.3.0
+ * Version: 0.3.1
  * Author: Koffein Digital Experience
  * Text Domain: koffein-coffee-experience
  */
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 
 if (!class_exists('Koffein_Coffee_Experience')) {
     final class Koffein_Coffee_Experience {
-        const VERSION = '0.3.0';
+        const VERSION = '0.3.1';
         const HANDLE = 'koffein-coffee-experience';
         const MOTION_HANDLE = 'koffein-experience-motion';
         const ANALYTICS_HANDLE = 'koffein-experience-analytics';
@@ -22,6 +22,8 @@ if (!class_exists('Koffein_Coffee_Experience')) {
         const SERVICEWARE_HANDLE = 'koffein-serviceware';
         const SHARED_VIEWER_HANDLE = 'kcx-shared-model-viewer';
         const MENU_3D_STYLE_HANDLE = 'kcx-menu-3d-style';
+        const RECOMMENDATION_HANDLE = 'kcx-recommendation-engine';
+        const RECOMMENDATION_STYLE_HANDLE = 'kcx-recommendations-style';
 
         public static function init() {
             add_action('wp_enqueue_scripts', array(__CLASS__, 'register_assets'));
@@ -49,6 +51,21 @@ if (!class_exists('Koffein_Coffee_Experience')) {
             wp_register_style(
                 self::MOTION_HANDLE,
                 $base_url . 'assets/kcx-motion.css',
+                array(self::HANDLE),
+                self::VERSION
+            );
+
+            wp_register_script(
+                self::RECOMMENDATION_HANDLE,
+                $base_url . 'assets/kcx-recommendation-engine.js',
+                array(self::HANDLE),
+                self::VERSION,
+                true
+            );
+
+            wp_register_style(
+                self::RECOMMENDATION_STYLE_HANDLE,
+                $base_url . 'assets/kcx-recommendations.css',
                 array(self::HANDLE),
                 self::VERSION
             );
@@ -128,7 +145,9 @@ if (!class_exists('Koffein_Coffee_Experience')) {
             wp_enqueue_style(self::HANDLE);
             wp_enqueue_style(self::MOTION_HANDLE);
             wp_enqueue_style(self::MENU_3D_STYLE_HANDLE);
+            wp_enqueue_style(self::RECOMMENDATION_STYLE_HANDLE);
             wp_enqueue_script(self::HANDLE);
+            wp_enqueue_script(self::RECOMMENDATION_HANDLE);
             wp_enqueue_script(self::MOTION_HANDLE);
             wp_enqueue_script(self::ANALYTICS_HANDLE);
             wp_enqueue_script(self::SHARED_VIEWER_HANDLE);
