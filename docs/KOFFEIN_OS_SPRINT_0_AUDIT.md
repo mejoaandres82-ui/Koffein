@@ -171,3 +171,34 @@ All three Koffein OS workflows completed successfully against the same branch he
 The upstream premium experience CI was not modified by these changes. Existing release 0.3.4 checks remain historical evidence from the earlier release PR; these tests do not prove a real café staging deployment, transaction or customer acceptance.
 
 The Windows job **parses** the PowerShell script but does not launch FloCafe or execute a complete Windows workstation workflow. Full local smoke testing still requires the user's Windows workstation.
+
+
+### Supplier returns / credit note reversal added after the reorder planner
+
+The procurement state machine now includes a supplier-return operation:
+- A return can only be recorded against quantities previously received and not yet returned.
+- The credit uses the immutable purchase-order unit-cost snapshot, not today's quote.
+- A supplier document/credit-note reference and per-line reason are retained as audit evidence; the software does not validate or issue CFDI/SAT documents.
+- Return replay with the same return ID and same canonical payload is a no-op; conflicting reuse is rejected.
+- Return inventory event is explicitly `SUPPLIER_RETURN / DECREASE`; receipt remains `PURCHASE_RECEIPT / INCREASE`.
+- The local demo console exposes a return form/history and marks the resulting decrease in its outbox. It remains simulation-only.
+
+### Latest full green CI against branch head `0a7710daf8fa194ce1dd526dddccaa7ef02de116`
+
+All four relevant workflows completed successfully against the same current PR commit:
+
+- Core contracts: [run 47899208429](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47899208429) — 8/8 invariant tests.
+- Procurement domain: [run 47899208327](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47899208327) — 27/27 tests (domain, full vertical-slice, schema shape and local UI); 0 failures.
+- FloCafe integration: [run 47899208321](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47899208321) — 12/12 adapter/bootstrap contract tests; pinned SHA/version/MIT check; menu import bundle generated; Windows PowerShell parser gate passed.
+- Existing premium experience regression: [run 47899208332](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47899208332) — SUCCESS; existing 0.3.4 validation remains green.
+
+Menu artifact: [Koffein-OS-Demo-Menu-V15](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47899208321/artifacts/16095272279), 3,447 bytes, short-lived GitHub Actions artifact.
+
+The Windows job parsed the PowerShell setup script; it did not execute a full workstation launch. FloCafe itself has not been launched on the user's Windows workstation in this session. This CI does not prove a real Koffein staging order, real stock posting, actual supplier purchase, customer acceptance or production deployment.
+
+### Current Git safety state
+
+- `main` remains at `ccfa1b87d4da32326cfcd060c8e972352c76934f`.
+- PR #21 targets that exact `main` SHA; head is `0a7710daf8fa194ce1dd526dddccaa7ef02de116`.
+- PR #21 remains a draft and mergeable; it has not been merged.
+- No Koffein 0.3.4 plugin, storefront, production database or external account has been modified.
