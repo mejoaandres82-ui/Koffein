@@ -1,0 +1,79 @@
+name: KOFFEIN | Food & Beverage Asset Intelligence
+
+on:
+  push:
+    branches:
+      - feat/koffein-food-beverage-asset-library-2026-12-06
+    paths:
+      - "catalog/food-beverage-asset-library.v1.json"
+      - "catalog/food-beverage-source-registry.v1.json"
+      - "catalog/pbr-material-library-food-beverage.v1.json"
+      - "tools/asset-intelligence/**"
+      - "tools/blender/food_beverage_components.py"
+      - "tools/blender/test_food_beverage_components.py"
+      - "docs/FOOD_BEVERAGE_ASSET_OS.md"
+      - "research/food-beverage-assets/**"
+      - ".github/workflows/koffein-food-beverage-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: koffein-food-beverage-assets
+  cancel-in-progress: true
+
+jobs:
+  acquire-and-validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/koffein-food-beverage-asset-library-2026-12-06
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Khronos validator dependency
+        run: npm install --no-save gltf-validator@2.0.0-dev.3.10
+
+      - name: Test acquisition URL and GLB guards
+        run: node --test tools/asset-intelligence/test-acquire-mint-cc0.mjs
+
+      - name: Acquire six pinned CC0 candidates and record provenance
+        run: node tools/asset-intelligence/acquire-mint-cc0.mjs
+
+      - name: Run Khronos glTF Validator for every acquired model
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=$(find assets/3d-library/external/mint-cc0 -maxdepth 1 -type f -name '*.glb' | wc -l)
+          test "$count" -eq 6
+          for file in assets/3d-library/external/mint-cc0/*.glb; do
+            report=$(echo "$file" | sed 's/\.glb$/.validation.json/')
+            node tools/glb/validate-glb.mjs "$file" "$report"
+          done
+
+      - name: Install Blender and run beverage geometry tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+          blender --background --factory-startup --python tools/blender/test_food_beverage_components.py
+
+      - name: Commit acquired assets and validation evidence to this feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/3d-library/external/mint-cc0
+          if git diff --cached --quiet; then
+            echo "No external asset changes."
+            exit 0
+          fi
+          git commit -m "assets(koffein): acquire curated CC0 food and beverage GLBs"
+          git push origin HEAD:feat/koffein-food-beverage-asset-library-2026-12-06
