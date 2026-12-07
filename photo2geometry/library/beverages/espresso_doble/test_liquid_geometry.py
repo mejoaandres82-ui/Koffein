@@ -37,7 +37,7 @@ class EspressoLiquidGeometryTests(unittest.TestCase):
         result = build_liquid_volume(self.profile, 7.4, 0.22)
         self.assertGreater(result["estimated_volume_ml"], 0.0)
         self.assertLess(result["estimated_volume_ml"], 100.0)
-        self.assertIsNone(None)  # Geometry volume is not a bar-confirmed recipe value.
+        self.assertLess(result["top_height_mm"], max(point[1] for point in self.profile))
 
     def test_optional_meniscus_is_a_separate_control(self):
         flat = build_liquid_volume(self.profile, 7.4, 0.22, meniscus_rise_mm=0.0)
