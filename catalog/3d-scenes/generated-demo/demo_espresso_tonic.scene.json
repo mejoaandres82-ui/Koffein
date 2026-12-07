@@ -198,8 +198,8 @@
       "metallic": 0,
       "transmission": 0.92,
       "ior": 1.46,
-      "coat_weight": 0.08,
-      "coat_roughness": 0.12,
+      "coat_weight": 0.16,
+      "coat_roughness": 0.1,
       "evidence_status": "synthetic_demo_material_not_actual_koffein_material",
       "simulation_only": true
     },

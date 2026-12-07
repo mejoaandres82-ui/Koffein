@@ -237,12 +237,12 @@
     "status": "synthetic_demo_lookdev",
     "vessel": {
       "material_type": "ceramic",
-      "base_color_srgb": "#171615",
-      "roughness": 0.78,
+      "base_color_srgb": "#191817",
+      "roughness": 0.34,
       "metallic": 0,
       "transmission": 0,
-      "coat_weight": 0.22,
-      "coat_roughness": 0.28,
+      "coat_weight": 0.12,
+      "coat_roughness": 0.42,
       "surface_texture": {
         "noise_scale": 180,
         "detail": 2,

@@ -131,12 +131,12 @@
     "status": "synthetic_demo_lookdev",
     "vessel": {
       "material_type": "matte_packaging",
-      "base_color_srgb": "#181614",
-      "roughness": 0.74,
+      "base_color_srgb": "#D8CCBB",
+      "roughness": 0.4,
       "metallic": 0,
       "transmission": 0,
-      "coat_weight": 0.08,
-      "coat_roughness": 0.12,
+      "coat_weight": 0.18,
+      "coat_roughness": 0.36,
       "evidence_status": "synthetic_demo_material_not_actual_koffein_material",
       "simulation_only": true
     },

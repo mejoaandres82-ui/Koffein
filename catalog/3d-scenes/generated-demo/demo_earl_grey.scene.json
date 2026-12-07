@@ -214,11 +214,11 @@
     "vessel": {
       "material_type": "ceramic",
       "base_color_srgb": "#E8DCCB",
-      "roughness": 0.42,
+      "roughness": 0.25,
       "metallic": 0,
       "transmission": 0,
-      "coat_weight": 0.22,
-      "coat_roughness": 0.28,
+      "coat_weight": 0.34,
+      "coat_roughness": 0.24,
       "surface_texture": {
         "noise_scale": 150,
         "detail": 2,
