@@ -43,6 +43,13 @@ assert.ok(catalog.archetypes.includes("coffee_bag"));
 assert.ok(catalog.archetypes.includes("matcha_beverage"));
 
 assert.match(html, /ENTORNO DEMO/);
+assert.match(html, /data-demo-bean-variant/);
+assert.match(html, /data-demo-bean-add/);
+assert.match(moduleSource, /data-demo-bean-variant/);
+assert.match(moduleSource, /data-demo-bean-add/);
+assert.match(moduleSource, /demoReady/);
+assert.match(moduleSource, /demoPriceReady/);
+assert.doesNotMatch(moduleSource, /\[data-bean-variant\]|\[data-bean-add\]/);
 assert.match(html, /commerceCheckoutPanel/);
 assert.match(html, /Confirmar pedido de muestra|Simular checkout/);
 assert.match(html, /DEMO SOLAMENTE/);
