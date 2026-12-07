@@ -1,0 +1,36 @@
+name: Koffein Neuro Motion V13 validation
+
+on:
+  pull_request:
+    paths:
+      - "prototypes/koffein_neuro_motion_commerce_v13.html"
+      - "assets/js/koffein-product-3d-viewer.v13.js"
+      - "assets/models/**"
+      - "scripts/validate-koffein-neuro-motion-v13.mjs"
+      - ".github/workflows/koffein-neuro-motion-v13.yml"
+  push:
+    branches:
+      - feat/neuro-motion-commerce-v13
+    paths:
+      - "prototypes/koffein_neuro_motion_commerce_v13.html"
+      - "assets/js/koffein-product-3d-viewer.v13.js"
+      - "assets/models/**"
+      - "scripts/validate-koffein-neuro-motion-v13.mjs"
+      - ".github/workflows/koffein-neuro-motion-v13.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate V13 prototype and inline scripts
+        run: node scripts/validate-koffein-neuro-motion-v13.mjs

@@ -67,6 +67,19 @@ See the implementation roadmap before changing application structure.
 - [Current repository status](docs/PROJECT_STATUS.md)
 - [Archive index](docs/ARCHIVE_INDEX.md)
 
+## Neuro Motion Commerce V13 (implementation branch)
+
+The active V13 implementation is being developed in `feat/neuro-motion-commerce-v13` as a separate prototype and does not overwrite the V10 archive.
+
+- [V13 prototype](prototypes/koffein_neuro_motion_commerce_v13.html)
+- [Neuro-motion commerce system](docs/NEURO_MOTION_COMMERCE_SYSTEM_V13.md)
+- [Motion storyboard](docs/MOTION_STORYBOARD_V13.md)
+- [Neurocommerce evidence register](docs/NEURO_COMMERCE_EVIDENCE_V13.md)
+- [Measurement and experiment plan](docs/EXPERIMENTS_AND_METRICS_V13.md)
+- [3D model manifest](assets/models/koffein-product-models.v13.json)
+
+V13 remains a frontend prototype: the shortlist is not a cart, WooCommerce checkout is not connected in this branch, and the product GLB viewer remains dormant until an approved model is added.
+
 ## Historical prototypes
 
 The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in chronological order. They are historical references and should not be treated as production releases. The V12 roadmap describes the intended next implementation.
