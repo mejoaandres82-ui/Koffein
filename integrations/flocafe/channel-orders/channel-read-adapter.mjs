@@ -65,7 +65,8 @@ function validateProduct(product, index) {
 
 function validateTable(table, index) {
   if (!table || typeof table !== "object" || typeof table.id !== "string" ||
-      typeof table.number !== "string" || typeof table.available !== "boolean" ||
+      !(typeof table.number === "string" || (typeof table.number === "number" && Number.isFinite(table.number))) ||
+      typeof table.available !== "boolean" ||
       typeof table.status !== "string") {
     fail("INVALID_TABLE", "FloCafe table response is incomplete", { index });
   }
@@ -315,6 +316,12 @@ export function createFloCafeChannelReadAdapter({
       includeAddonGroups ? listAddonGroups({ signal }) : Promise.resolve(null),
       includeTables ? listTables({ signal }) : Promise.resolve(null)
     ]);
+    if (addonGroups && (
+      addonGroups.currency !== products.currency ||
+      addonGroups.fractionDigits !== products.fractionDigits
+    )) {
+      fail("CURRENCY_CHANGED_DURING_SNAPSHOT", "FloCafe product and add-on group money metadata do not match");
+    }
     return Object.freeze({
       environment: "STAGING_READ_ONLY",
       source: "FLOCAFE_INTEGRATION_API",
