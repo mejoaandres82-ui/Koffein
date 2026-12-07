@@ -23,7 +23,7 @@ All dimensions are inherited reference estimates inferred from a photograph, not
 python -m pip install -r requirements.txt
 python build_reference_cup_pass4.py --output-dir . --texture-size 4096
 blender --background --python-exit-code 17 --python build_blender_scene_pass4.py -- --input-dir . --output-dir build/studio_pass4 --samples 128 --resolution 1600
-python -m unittest discover -s . -p "test_pass4_*.py" -v
+python -m unittest discover -s . -p "pass4_test_*.py" -v
 python validate_pass4_outputs.py
 ```
 
