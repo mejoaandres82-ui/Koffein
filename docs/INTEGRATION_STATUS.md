@@ -13,7 +13,7 @@
 | model-viewer | CDN | Google CDN 4.4.0; revisar disponibilidad/CSP/SRI |
 | Analítica | Local/consentida | dataLayer externo solo tras CMP; no colector/dashboard |
 | Coffee Lab | Documentación | Falta UI integrada y validar lotes/recetas |
-| Pairing | Motor implementado; registro de reglas vacío | Solo mostrará relaciones aprobadas y productos vivos WooCommerce; no genera descuentos || Pairing | Pendiente | Faltan reglas aprobadas por Koffein |
+| Pairing | Motor probado en CI; registro de reglas vacío | Solo mostrará relaciones aprobadas y productos vivos WooCommerce; no genera descuentos |
 | Membership/Loyalty | Pendiente | Backend/ledger, reglas, consentimiento |
 | CRM | No conectado | Proveedor/credenciales no suministrados |
 | Inventario y cocina | No conectado | Pertenecen a sistemas operativos reales, no al prototipo de menú |
