@@ -42,8 +42,11 @@ jobs:
       - name: Install Khronos validator dependency
         run: npm install --no-save gltf-validator@2.0.0-dev.3.10 @gltf-transform/cli@4.5.1
 
-      - name: Test acquisition URL and GLB guards
-        run: node --test tools/asset-intelligence/test-acquire-mint-cc0.mjs
+      - name: Build current menu asset requirements matrix
+        run: node tools/asset-intelligence/build-requirements-matrix.mjs
+
+      - name: Test acquisition guards and product requirement coverage
+        run: node --test tools/asset-intelligence/test-acquire-mint-cc0.mjs tools/asset-intelligence/test-build-requirements-matrix.mjs
 
       - name: Acquire six pinned CC0 candidates and record provenance
         run: node tools/asset-intelligence/acquire-mint-cc0.mjs
@@ -73,7 +76,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/3d-library/external/mint-cc0
+          git add assets/3d-library/external/mint-cc0 catalog/food-beverage-requirements.v1.json
           if git diff --cached --quiet; then
             echo "No external asset changes."
             exit 0
