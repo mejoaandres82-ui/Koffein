@@ -48,7 +48,7 @@ function requireStagingApproval(approval, expectedExternalSystem) {
   }
 }
 
-function requireApprovedSupplyMapping(approval, supplyId) {
+function requireApprovedSupplyMapping(approval, supplyId, expectedBaseUnit) {
   const mappings = approval?.supplyMappings;
   const mapping = mappings && Object.prototype.hasOwnProperty.call(mappings, supplyId)
     ? mappings[supplyId]
@@ -60,6 +60,11 @@ function requireApprovedSupplyMapping(approval, supplyId) {
       typeof mapping.evidence !== "string" || !mapping.evidence.trim()) {
     fail("SUPPLY_MAPPING_REQUIRED",
       "The exact FloCafe supply ID must have an owner-approved mapping with verifier, timestamp and evidence");
+  }
+  if (typeof mapping.baseUnit !== "string" ||
+      mapping.baseUnit.trim().toLowerCase() !== expectedBaseUnit) {
+    fail("SUPPLY_UNIT_MAPPING_MISMATCH",
+      "The approved FloCafe supply base unit does not match the Procurement event base unit");
   }
 }
 
@@ -258,7 +263,7 @@ export function createFloCafeSupplyWriteAdapter({
     if (mode !== "STAGING") fail("WRITE_DISABLED", "Supply writes are disabled; explicitly configure approved STAGING mode");
     requireStagingApproval(approval, expectedExternalSystem);
     const expected = movementRequest(event, expectedExternalSystem);
-    requireApprovedSupplyMapping(approval, expected.supplyId);
+    requireApprovedSupplyMapping(approval, expected.supplyId, expected.body.unit);
     await inspectAtomicCapability({ signal });
 
     const path = API_PREFIX + "/supplies/" + encodeURIComponent(expected.supplyId) + "/movements";
