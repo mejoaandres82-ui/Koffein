@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Koffein Coffee Experience
  * Description: Coffee discovery and WooCommerce storefront experience for Koffein.
- * Version: 0.3.2
+ * Version: 0.3.3
  * Author: Koffein Digital Experience
  * Text Domain: koffein-coffee-experience
  */
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 
 if (!class_exists('Koffein_Coffee_Experience')) {
     final class Koffein_Coffee_Experience {
-        const VERSION = '0.3.2';
+        const VERSION = '0.3.3';
         const HANDLE = 'koffein-coffee-experience';
         const MOTION_HANDLE = 'koffein-experience-motion';
         const ANALYTICS_HANDLE = 'koffein-experience-analytics';
@@ -28,6 +28,8 @@ if (!class_exists('Koffein_Coffee_Experience')) {
         const PAIRING_STYLE_HANDLE = 'kcx-pairings-style';
         const COFFEE_LAB_HANDLE = 'kcx-coffee-lab';
         const COFFEE_LAB_STYLE_HANDLE = 'kcx-coffee-lab-style';
+        const FAVORITES_HANDLE = 'kcx-favorites';
+        const FAVORITES_STYLE_HANDLE = 'kcx-favorites-style';
 
         public static function init() {
             add_action('wp_enqueue_scripts', array(__CLASS__, 'register_assets'));
@@ -36,6 +38,21 @@ if (!class_exists('Koffein_Coffee_Experience')) {
 
         public static function register_assets() {
             $base_url = plugin_dir_url(__FILE__);
+
+            wp_register_script(
+                self::FAVORITES_HANDLE,
+                $base_url . 'assets/kcx-favorites.js',
+                array(),
+                self::VERSION,
+                true
+            );
+
+            wp_register_style(
+                self::FAVORITES_STYLE_HANDLE,
+                $base_url . 'assets/kcx-favorites.css',
+                array(self::HANDLE),
+                self::VERSION
+            );
 
             wp_register_style(
                 self::HANDLE,
@@ -183,6 +200,7 @@ if (!class_exists('Koffein_Coffee_Experience')) {
             wp_enqueue_style(self::RECOMMENDATION_STYLE_HANDLE);
             wp_enqueue_style(self::PAIRING_STYLE_HANDLE);
             wp_enqueue_style(self::COFFEE_LAB_STYLE_HANDLE);
+            wp_enqueue_style(self::FAVORITES_STYLE_HANDLE);
             wp_enqueue_script(self::HANDLE);
             wp_enqueue_script(self::RECOMMENDATION_HANDLE);
             wp_enqueue_script(self::PAIRING_HANDLE);
