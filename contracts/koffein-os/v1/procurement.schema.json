@@ -179,6 +179,12 @@
               "packSizeMilli": {
                 "type": "integer",
                 "minimum": 1
+              },
+              "supplierSku": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             }
           }
@@ -368,6 +374,9 @@
     },
     "reorderProposal": {
       "$ref": "#/$defs/ReorderProposal"
+    },
+    "stockPostingEvent": {
+      "$ref": "#/$defs/StockPostingEvent"
     }
   },
   "$defs": {
@@ -564,6 +573,129 @@
         "requiredPurchaseQuantityMilliBeforePack": {
           "type": "integer",
           "minimum": 0
+        }
+      }
+    },
+    "StockPostingEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "idempotencyKey",
+        "receiptId",
+        "purchaseOrderId",
+        "supplierId",
+        "supplyId",
+        "quantityMilli",
+        "unit",
+        "totalCostMinor",
+        "currency",
+        "status",
+        "attempts",
+        "createdAt",
+        "dataLabel"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receiptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purchaseOrderId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supplierId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supplyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantityMilli": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "totalCostMinor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "IN_FLIGHT",
+            "POSTED",
+            "NEEDS_RECONCILIATION",
+            "FAILED_FINAL"
+          ]
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dataLabel": {
+          "type": "string",
+          "enum": [
+            "SIMULATION",
+            "UNCONFIRMED",
+            "VERIFIED"
+          ]
+        },
+        "workerId": {
+          "type": "string"
+        },
+        "claimedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "postedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "remoteMovementId": {
+          "type": "string"
+        },
+        "unknownAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "unknownReason": {
+          "type": "string"
+        },
+        "reconciledAs": {
+          "type": "string",
+          "enum": [
+            "FOUND_REMOTE_MOVEMENT",
+            "CONFIRMED_ABSENT"
+          ]
+        },
+        "reconciledBy": {
+          "type": "string"
+        },
+        "reconciledAt": {
+          "type": "string",
+          "format": "date-time"
         }
       }
     }
