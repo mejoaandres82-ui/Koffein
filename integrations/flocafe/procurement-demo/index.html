@@ -166,6 +166,20 @@
           </form>
         </article>
         <article class="panel"><div class="panel-heading"><h2>Historial de recepciones</h2></div><div id="receipt-list" class="table-wrap"></div></article>
+        <article class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">SUPPLIER RETURN</span><h2>Devolución y nota de crédito</h2></div><span class="soft-label">SIMULATION</span></div>
+          <form id="return-form" class="form-grid wide-form">
+            <label>Orden recibida<select name="purchaseOrderId" id="return-po" required></select></label>
+            <label>Línea recibida<select name="lineId" id="return-line" required></select></label>
+            <label>Cantidad devuelta<input name="quantity" id="return-quantity" type="number" min="0.001" step="0.001" value="0.25" required></label>
+            <label>Responsable<input name="actorId" value="demo-manager" required></label>
+            <label>Motivo<input name="reason" maxlength="160" required placeholder="Producto dañado — SIMULACIÓN"></label>
+            <label>Referencia de nota de crédito<input name="supplierDocumentReference" maxlength="120" placeholder="CREDIT-DEMO-001"></label>
+            <button class="primary-button" type="submit">Registrar devolución</button>
+          </form>
+          <p class="warning-note">La devolución genera un evento de disminución de inventario y una referencia de crédito sintéticas. No se emite ni valida una factura o CFDI.</p>
+        </article>
+        <article class="panel"><div class="panel-heading"><h2>Historial de devoluciones</h2></div><div id="return-list" class="table-wrap"></div></article>
       </section>
 
       <section id="view-outbox" class="view">
