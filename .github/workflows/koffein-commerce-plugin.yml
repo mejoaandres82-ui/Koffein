@@ -1,24 +1,31 @@
-name: Koffein Commerce Plugin
+name: Koffein Commerce Experience V14
 
 on:
   push:
     branches:
-      - feat/koffein-commerce-experience-v13
+      - feat/koffein-commerce-experience-v14-integration
     paths:
       - "wordpress-plugin/koffein-coffee-experience/**"
-      - "docs/KOFFEIN_COMMERCE_SYSTEM_V13.md"
+      - "tools/validate-kcx-commerce-assets.mjs"
+      - "tools/publish-approved-kcx-model.mjs"
+      - "tests/kcx-commerce-assets.test.mjs"
+      - "docs/KOFFEIN_COMMERCE_INTEGRATION_V14.md"
       - ".github/workflows/koffein-commerce-plugin.yml"
   pull_request:
     paths:
       - "wordpress-plugin/koffein-coffee-experience/**"
-      - "docs/KOFFEIN_COMMERCE_SYSTEM_V13.md"
+      - "tools/validate-kcx-commerce-assets.mjs"
+      - "tools/publish-approved-kcx-model.mjs"
+      - "tests/kcx-commerce-assets.test.mjs"
+      - "docs/KOFFEIN_COMMERCE_INTEGRATION_V14.md"
+      - ".github/workflows/koffein-commerce-plugin.yml"
 
 permissions:
   contents: read
 
 jobs:
   validate:
-    name: Validate plugin source
+    name: Validate commerce integration
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -36,10 +43,22 @@ jobs:
           coverage: none
 
       - name: Check JavaScript syntax
-        run: node --check wordpress-plugin/koffein-coffee-experience/assets/koffein-experience.js
+        run: |
+          node --check wordpress-plugin/koffein-coffee-experience/assets/koffein-experience.js
+          node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-motion.js
+          node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-neuro-analytics.js
+          node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-product-3d.js
+          node --check tools/validate-kcx-commerce-assets.mjs
+          node --check tools/publish-approved-kcx-model.mjs
 
       - name: Check PHP syntax
         run: php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
+
+      - name: Validate approved 3D asset registry
+        run: node tools/validate-kcx-commerce-assets.mjs
+
+      - name: Test approved 3D asset publisher contract
+        run: node --test tests/kcx-commerce-assets.test.mjs
 
       - name: Ensure no private WooCommerce API keys are committed
         run: |
@@ -60,12 +79,12 @@ jobs:
         run: |
           mkdir -p dist
           cd wordpress-plugin
-          zip -r ../dist/koffein-coffee-experience-v0.1.1.zip koffein-coffee-experience
+          zip -r ../dist/koffein-coffee-experience-v0.2.0.zip koffein-coffee-experience
 
       - name: Upload plugin artifact
         uses: actions/upload-artifact@v4
         with:
-          name: koffein-coffee-experience-v0.1.1
-          path: dist/koffein-coffee-experience-v0.1.1.zip
+          name: koffein-coffee-experience-v0.2.0
+          path: dist/koffein-coffee-experience-v0.2.0.zip
           if-no-files-found: error
           retention-days: 30
