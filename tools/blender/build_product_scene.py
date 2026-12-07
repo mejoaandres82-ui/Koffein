@@ -927,12 +927,18 @@ def setup_lighting(spec: Dict[str, Any], target: Tuple[float, float, float], dis
 
 
 def create_demo_pouch(spec: Dict[str, Any]) -> Tuple[List[Any], float, float]:
-    """Build a synthetic resealable coffee pouch; not Koffein packaging identity."""
+    """Build a synthetic premium coffee pouch; no real Koffein packaging identity."""
     dims = spec.get("geometry", {}).get("parts", {}).get("vessel", {}).get("dimensions_mm", {})
+    materials = spec.get("materials", {})
+    components = spec.get("geometry", {}).get("parts", {}).get("demo_components", {})
     height = float(dims.get("height_mm", 210)) / 1000.0
     width = float(dims.get("width_mm", 135)) / 1000.0
     depth = float(dims.get("depth_mm", 62)) / 1000.0
-    material = make_material("MAT_DEMO_PACKAGING", spec.get("materials", {}).get("vessel", {}), "#181614")
+    pouch_material = make_material("MAT_DEMO_PACKAGING", materials.get("vessel", {}), "#181614")
+    label_material = make_material("MAT_DEMO_LABEL_STOCK", materials.get("packaging_label", {}), "#E7D8C2")
+    ink_material = make_material("MAT_DEMO_LABEL_INK", materials.get("packaging_ink", {}), "#6A4431")
+    accent_material = make_material("MAT_DEMO_PACKAGE_ACCENT", materials.get("garnish", {}), "#B9794F")
+    objects: List[Any] = []
     ensure_collection("PACKAGING")
 
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, height * 0.49))
@@ -941,31 +947,94 @@ def create_demo_pouch(spec: Dict[str, Any]) -> Tuple[List[Any], float, float]:
     pouch.dimensions = (width, depth, height * 0.90)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     move_object_to_collection(pouch, "PACKAGING")
-    pouch.data.materials.append(material)
-    bevel = pouch.modifiers.new("Soft flexible pouch edges", "BEVEL")
-    bevel.width = min(depth * 0.12, 0.006)
-    bevel.segments = 5
+    pouch.data.materials.append(pouch_material)
+    bevel = pouch.modifiers.new("Flexible pouch perimeter", "BEVEL")
+    bevel.width = min(depth * 0.14, 0.007)
+    bevel.segments = 8
     pouch.modifiers.new("Pouch weighted normals", "WEIGHTED_NORMAL")
     pouch["simulation_only"] = True
     pouch["product_identity"] = "synthetic_demo_packaging"
+    objects.append(pouch)
 
     seam_height = float(dims.get("seal_height_mm", 17)) / 1000.0
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, height * 0.49 + height * 0.45 - seam_height * 0.5))
-    seam = bpy.context.object
-    seam.name = "DEMO_COFFEE_BAG_TOP_SEAL"
-    seam.dimensions = (width * 0.96, depth * 0.98, seam_height)
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    move_object_to_collection(seam, "PACKAGING")
-    seam.data.materials.append(material)
-    seam["simulation_only"] = True
-    return [pouch, seam], height, max(width, depth)
+    seam = create_demo_rounded_cube(
+        "DEMO_COFFEE_BAG_TOP_SEAL",
+        (0.0, 0.0, height * 0.49 + height * 0.45 - seam_height * 0.5),
+        (width * 0.96, depth * 0.98, seam_height), pouch_material, "PACKAGING", 0.0015
+    )
+    objects.append(seam)
+    zipper = create_demo_rounded_cube(
+        "DEMO_RESEALABLE_ZIPPER",
+        (0.0, -depth * 0.5 - 0.0009, height * 0.49 + height * 0.45 - seam_height * 1.1),
+        (width * 0.82, 0.0015, 0.0012), accent_material, "PACKAGING", 0.00035
+    )
+    objects.append(zipper)
+
+    label_width = width * 0.75
+    label_height = height * 0.43
+    label_depth = max(0.0014, depth * 0.035)
+    label_center_z = height * 0.48
+    label_y = -depth * 0.5 - label_depth * 0.48
+    label = create_demo_rounded_cube(
+        "DEMO_ORIGIN_LABEL_PANEL",
+        (0.0, label_y, label_center_z),
+        (label_width, label_depth, label_height), label_material, "PACKAGING", 0.002
+    )
+    objects.append(label)
+
+    title = str(components.get("product_label") or spec.get("product", {}).get("name") or "COFFEE")
+    title = title.replace(" · DEMO", "").upper()[:24]
+    text_y = label_y - label_depth * 0.55 - 0.00008
+    create_demo_text("DEMO_PACKAGE_PRODUCT_TITLE", title,
+                     (0.0, text_y, label_center_z + label_height * 0.16),
+                     min(height * 0.064, label_width * 0.09),
+                     ink_material, "PACKAGING")
+    edition = str(components.get("label_edition") or "ORIGIN SERIES").upper()[:28]
+    create_demo_text("DEMO_PACKAGE_EDITION", edition,
+                     (0.0, text_y, label_center_z - label_height * 0.04),
+                     max(height * 0.026, 0.0034), accent_material, "PACKAGING")
+    create_demo_text("DEMO_PACKAGE_DISCLOSURE", "CONCEPT / DEMO ONLY",
+                     (0.0, text_y, label_center_z - label_height * 0.23),
+                     max(height * 0.019, 0.0027), ink_material, "PACKAGING")
+    rule = create_demo_rounded_cube(
+        "DEMO_PACKAGE_LABEL_RULE",
+        (0.0, text_y + 0.00002, label_center_z - label_height * 0.13),
+        (label_width * 0.52, 0.00055, 0.00055),
+        accent_material, "PACKAGING", 0.00016
+    )
+    objects.append(rule)
+
+    bean_material = make_material(
+        "MAT_DEMO_PACKAGE_COFFEE_BEANS",
+        {"base_color_srgb": "#4A2A1E", "roughness": 0.62}, "#4A2A1E"
+    )
+    for index in range(3):
+        x = (index - 1) * width * 0.075
+        bean = create_demo_ellipsoid(
+            "DEMO_PACKAGE_COFFEE_BEAN_" + str(index + 1),
+            (x, text_y - 0.0007, label_center_z - label_height * 0.39),
+            (width * 0.034, 0.00065, height * 0.026),
+            bean_material, "PACKAGING"
+        )
+        bean.rotation_euler[1] = (index - 1) * 0.19
+        objects.append(bean)
+        objects.append(create_demo_curve(
+            "DEMO_PACKAGE_COFFEE_BEAN_GROOVE_" + str(index + 1),
+            [(x - width * 0.02, text_y - 0.0014, label_center_z - label_height * 0.39),
+             (x, text_y - 0.00145, label_center_z - label_height * 0.39 + height * 0.004),
+             (x + width * 0.02, text_y - 0.0014, label_center_z - label_height * 0.39)],
+            accent_material, 0.00012, "PACKAGING"
+        ))
+
+    return objects, height, max(width, depth)
 
 
 def build_demo_model(spec: Dict[str, Any]) -> Tuple[List[Any], float, float]:
-    """Build distinct procedural sample archetypes from synthetic scene data."""
+    """Build premium, product-specific geometry from synthetic profiles and visual direction."""
     archetype = spec.get("product_archetype")
     parts = spec.get("geometry", {}).get("parts", {})
     vessel = parts.get("vessel", {})
+    components = parts.get("demo_components", {})
     if archetype == "coffee_bag":
         return create_demo_pouch(spec)
 
@@ -974,87 +1043,155 @@ def build_demo_model(spec: Dict[str, Any]) -> Tuple[List[Any], float, float]:
         raise ValueError("Demo vessel is missing its individual parametric profile.")
 
     model_objects: List[Any] = []
-    vessel_material = make_material("MAT_DEMO_VESSEL", spec.get("materials", {}).get("vessel", {}), "#C8BCAF")
-    obj = create_lathe_vessel(profile, vessel_material, int(vessel.get("radial_segments", 144)))
-    obj.name = "DEMO_" + ("PLATE" if archetype == "food_side" else ("MATCHA_BOWL" if archetype == "matcha_beverage" else "VESSEL"))
-    obj["simulation_only"] = True
-    obj["geometry_archetype"] = archetype
-    model_objects.append(obj)
+    vessel_params = spec.get("materials", {}).get("vessel", {})
+    vessel_material = make_material("MAT_DEMO_VESSEL", vessel_params, "#C8BCAF")
+    vessel_obj = create_lathe_vessel(profile, vessel_material, int(vessel.get("radial_segments", 192)))
+    vessel_obj.name = "DEMO_" + ("PLATE" if archetype == "food_side" else ("MATCHA_BOWL" if archetype == "matcha_beverage" else "VESSEL"))
+    vessel_obj["simulation_only"] = True
+    vessel_obj["geometry_archetype"] = archetype
+    model_objects.append(vessel_obj)
+
+    dimensions = vessel.get("dimensions_mm", {})
+    max_z = max(float(point[1]) for point in profile)
+    top_outer_radius = max(float(point[0]) for point in profile if float(point[1]) >= max_z - 0.01) / 1000.0
+    base_radius = float(profile[1][0]) / 1000.0 if len(profile) > 1 else top_outer_radius * 0.7
+    if vessel_params.get("material_type") == "glass":
+        rim_material = make_material(
+            "MAT_DEMO_GLASS_RIM",
+            {"base_color_srgb": "#DDEBE8", "roughness": 0.09, "transmission": 0.62, "ior": 1.46, "coat_weight": 0.18},
+            "#DDEBE8"
+        )
+    else:
+        rim_material = vessel_material
+    model_objects.append(create_demo_torus(
+        "DEMO_VESSEL_RIM_DETAIL",
+        (0.0, 0.0, max_z / 1000.0 - 0.00045),
+        top_outer_radius * 0.985, 0.00072, rim_material, "VESSEL"
+    ))
+    model_objects.append(create_demo_torus(
+        "DEMO_VESSEL_FOOT_RING", (0.0, 0.0, 0.0025),
+        max(base_radius * 0.84, 0.008), 0.00082, vessel_material, "VESSEL"
+    ))
 
     liquid = parts.get("espresso_liquid", {})
+    top_z_mm = 0.0
+    inner_radius_mm = max(3.0, top_outer_radius * 1000.0 * 0.78)
+    floor_z = float(liquid.get("interior_floor_z_mm", 5))
     if archetype != "food_side" and liquid.get("fill_height_ratio") is not None:
-        liquid_material = make_material("MAT_DEMO_LIQUID", spec.get("materials", {}).get("espresso_liquid", {}), "#2B160F")
-        floor_z = float(liquid.get("interior_floor_z_mm", 5))
         fill_ratio = float(liquid["fill_height_ratio"])
+        top_z_mm = floor_z + (max_z - floor_z) * fill_ratio
+        inner_radius_mm = inner_radius_at_height(profile, top_z_mm)
+        liquid_material = make_material(
+            "MAT_DEMO_LIQUID", spec.get("materials", {}).get("espresso_liquid", {}), "#2B160F"
+        )
         base_liquid = create_liquid_mesh(profile, floor_z, fill_ratio, liquid_material)
         base_liquid.name = "DEMO_PRIMARY_LIQUID"
         base_liquid["simulation_only"] = True
         model_objects.append(base_liquid)
 
         if archetype == "espresso_milk_beverage":
-            max_z = max(float(point[1]) for point in profile)
-            lower_z = floor_z + (max_z - floor_z) * fill_ratio
-            target_ratio = min(0.90, fill_ratio + 0.22)
-            upper_z = floor_z + (max_z - floor_z) * target_ratio
-            if upper_z > lower_z + 1:
+            lower_z = top_z_mm - max(2.0, (max_z - floor_z) * 0.16)
+            upper_z = min(max_z - 2.0, top_z_mm + max(2.0, (max_z - floor_z) * 0.08))
+            if upper_z > lower_z + 1.0:
                 layer_ratio = (upper_z - lower_z) / (max_z - lower_z)
                 milk_material = make_material("MAT_DEMO_MILK_LAYER", spec.get("materials", {}).get("milk", {}), "#E8DCCB")
                 milk_layer = create_liquid_mesh(profile, lower_z, layer_ratio, milk_material)
                 milk_layer.name = "DEMO_MILK_LAYER"
                 milk_layer["simulation_only"] = True
                 model_objects.append(milk_layer)
-                radius = inner_radius_at_height(profile, upper_z) / 1000.0
-                foam = create_crema_disc(radius * 0.94, upper_z / 1000.0, 0.001, milk_material)
+                top_z_mm = upper_z
+                inner_radius_mm = inner_radius_at_height(profile, top_z_mm)
+                foam_material = make_material("MAT_DEMO_MICROFOAM", spec.get("materials", {}).get("foam", {}), "#F1E7D8")
+                foam = create_crema_disc(inner_radius_mm / 1000.0 * 0.94, top_z_mm / 1000.0, 0.00115, foam_material)
                 foam.name = "DEMO_MICROFOAM_SURFACE"
                 foam["simulation_only"] = True
                 model_objects.append(foam)
 
-        demo_components = parts.get("demo_components", {})
-        if archetype == "cold_beverage" and int(demo_components.get("ice_count", 0)) > 0:
+        elif components.get("top_style") in ("cocoa_dust", "silk_foam", "matcha_whisk"):
+            foam_material = make_material("MAT_DEMO_FINISH_FOAM", spec.get("materials", {}).get("foam", {}), "#F1E7D8")
+            foam = create_crema_disc(inner_radius_mm / 1000.0 * 0.92, top_z_mm / 1000.0, 0.00085, foam_material)
+            foam.name = "DEMO_FINISH_FOAM_SURFACE"
+            foam["simulation_only"] = True
+            model_objects.append(foam)
+
+        elif components.get("top_style") in ("crema", "thin_crema"):
+            crema_material = make_material(
+                "MAT_DEMO_CREMA", {"base_color_srgb": "#B97543", "roughness": 0.48, "subsurface": 0.025}, "#B97543"
+            )
+            crema = create_crema_disc(
+                inner_radius_mm / 1000.0 * (0.90 if components.get("top_style") == "crema" else 0.84),
+                top_z_mm / 1000.0, 0.00062, crema_material
+            )
+            crema.name = "DEMO_CREMA_SURFACE"
+            crema["simulation_only"] = True
+            model_objects.append(crema)
+
+        ice_count = max(0, min(int(components.get("ice_count", 0)), 5))
+        if ice_count:
             ice_material = make_material("MAT_DEMO_ICE", spec.get("materials", {}).get("ice", {}), "#D5E7EA")
-            top_z = floor_z + (max(float(point[1]) for point in profile) - floor_z) * fill_ratio
-            for index in range(min(5, int(demo_components.get("ice_count", 3)))):
-                z_mm = floor_z + (top_z - floor_z) * (0.56 + index * 0.07)
-                radius_mm = max(3.5, inner_radius_at_height(profile, z_mm) * 0.16)
-                angle = index * (math.tau / 3.0)
-                bpy.ops.mesh.primitive_ico_sphere_add(
-                    subdivisions=1,
-                    radius=radius_mm / 1000.0,
-                    location=((radius_mm * 0.75 / 1000.0) * math.cos(angle),
-                              (radius_mm * 0.75 / 1000.0) * math.sin(angle),
-                              z_mm / 1000.0)
+            for index in range(ice_count):
+                angle = index * 2.399963229728653
+                z_mm = floor_z + (top_z_mm - floor_z) * (0.55 + (index % 3) * 0.12)
+                inner_at_z = max(4.0, inner_radius_at_height(profile, z_mm))
+                cube_width = max(0.006, min(0.011, inner_at_z / 1000.0 * 0.34))
+                radial = inner_at_z / 1000.0 * (0.28 + (index % 2) * 0.16)
+                cube = create_demo_rounded_cube(
+                    "DEMO_ICE_CUBE_" + str(index + 1),
+                    (math.cos(angle) * radial, math.sin(angle) * radial, z_mm / 1000.0),
+                    (cube_width, cube_width * 0.88, cube_width * 1.18),
+                    ice_material, "GARNISH", cube_width * 0.18
                 )
-                ice = bpy.context.object
-                ice.name = "DEMO_ICE_" + str(index + 1)
-                ice.scale = (1.0, 0.86, 1.18)
-                ice.data.materials.append(ice_material)
-                move_object_to_collection(ice, "LIQUID_AND_CREMA")
-                ice["simulation_only"] = True
-                model_objects.append(ice)
+                cube.rotation_euler[2] = angle * 0.4
+                model_objects.append(cube)
+
+        bubble_count = max(0, min(int(components.get("bubble_count", 0)), 36))
+        if bubble_count:
+            bubble_material = make_material(
+                "MAT_DEMO_CARBONATION",
+                {"base_color_srgb": "#E8F0E9", "roughness": 0.24, "metallic": 0.0, "coat_weight": 0.3},
+                "#E8F0E9"
+            )
+            model_objects.extend(create_demo_bubbles(profile, floor_z, top_z_mm, bubble_count, bubble_material))
+
+        model_objects.extend(add_demo_top_details(spec, top_z_mm, inner_radius_mm))
+
+        if components.get("garnish_style") in ("coffee_beans", "ice_and_coffee_beans"):
+            coffee_material = make_material(
+                "MAT_DEMO_COFFEE_BEANS",
+                {"base_color_srgb": "#3C2118", "roughness": 0.68},
+                "#3C2118"
+            )
+            model_objects.extend(create_demo_coffee_bean_cluster(
+                (top_outer_radius + 0.012, -top_outer_radius * 0.42, 0.0012),
+                coffee_material, 3, 0.58
+            ))
 
     if archetype == "food_side":
-        food_material = make_material("MAT_DEMO_FOOD", {"base_color_srgb": "#B87845", "roughness": 0.72}, "#B87845")
-        plate_dims = vessel.get("dimensions_mm", {})
-        plate_height = float(plate_dims.get("height_mm", 12))
-        food_radius = float(plate_dims.get("max_diameter_mm", 180)) * 0.19 / 1000.0
-        bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=food_radius, depth=0.018,
-                                            location=(0.0, 0.0, (plate_height + 13) / 1000.0))
+        food_material = make_material(
+            "MAT_DEMO_FOOD",
+            {"base_color_srgb": "#B87845", "roughness": 0.72, "subsurface": 0.06},
+            "#B87845"
+        )
+        plate_height = float(dimensions.get("height_mm", 12))
+        food_radius = float(dimensions.get("max_diameter_mm", 180)) * 0.19 / 1000.0
+        bpy.ops.mesh.primitive_cylinder_add(
+            vertices=96, radius=food_radius, depth=0.018,
+            location=(0.0, 0.0, (plate_height + 13) / 1000.0)
+        )
         food = bpy.context.object
         food.name = "DEMO_FOOD_SAMPLE_BLOCK"
         move_object_to_collection(food, "FOOD")
         food.data.materials.append(food_material)
         bevel = food.modifiers.new("Soft sample food edge", "BEVEL")
         bevel.width = 0.003
-        bevel.segments = 4
+        bevel.segments = 6
         food.modifiers.new("Food weighted normals", "WEIGHTED_NORMAL")
         food["simulation_only"] = True
         model_objects.append(food)
 
-    dimensions = vessel.get("dimensions_mm", {})
     height = float(dimensions.get("height_mm", max(float(point[1]) for point in profile))) / 1000.0
     diameter = float(dimensions.get("max_diameter_mm", max(float(point[0]) for point in profile) * 2)) / 1000.0
     return model_objects, height, diameter
-
 
 def build_model(spec: Dict[str, Any], mode: str) -> Tuple[List[Any], float, float]:
     if mode == "demo":
@@ -1263,7 +1400,7 @@ def export_glb(root: Path, product_id: str, mode: str = "final") -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / (product_id + ("__CONCEPT" if mode == "concept" else ("__DEMO" if mode == "demo" else "")) + ".glb")
     bpy.ops.object.select_all(action="DESELECT")
-    export_names = {"VESSEL", "LIQUID_AND_CREMA", "PACKAGING", "FOOD"}
+    export_names = {"VESSEL", "LIQUID_AND_CREMA", "PACKAGING", "FOOD", "GARNISH"}
     for obj in bpy.context.scene.objects:
         if obj.users_collection and any(collection.name in export_names for collection in obj.users_collection):
             obj.select_set(True)
