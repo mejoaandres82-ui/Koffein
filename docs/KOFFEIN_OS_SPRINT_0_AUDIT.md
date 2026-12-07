@@ -285,6 +285,6 @@ All relevant workflows completed successfully against branch head `3d1f77ef37371
 ### Current Git safety state
 
 - Current `main` SHA remains `ccfa1b87d4da32326cfcd060c8e972352c76934f`.
-- PR #21 remains **open / draft / unmerged**, based on that exact `main` SHA; current PR head is `3d1f77ef3737125892e000ffcb97c1c5d6a94841`.
+- PR #21 remains **open / draft / unmerged**, based on that exact `main` SHA. CI-tested code head: `3d1f77ef3737125892e000ffcb97c1c5d6a94841`; current PR head: `e4cf3ff5e3bb0baa8ffd0d8dde6e4ad598c38d58` (documentation-only follow-up after the green CI run).
 - The branch is ahead of the base and has no behind commits; no PR merge, live POS write, live payment, supplier order or production deployment was performed.
 - Koffein 0.3.4 storefront/plugin and production configuration remain untouched.
