@@ -67,6 +67,19 @@ See the implementation roadmap before changing application structure.
 - [Current repository status](docs/PROJECT_STATUS.md)
 - [Archive index](docs/ARCHIVE_INDEX.md)
 
+## Koffein Premium Experience Engine — integration branch
+
+The V15 feature branch has a follow-on integration candidate in `feat/koffein-premium-experience-engine-2026-12-07`. It contains the WordPress plugin candidate 0.3.2, Koffein Match, approval-gated Smart Pairing and an optional Coffee Lab section.
+
+- [Coffee Lab architecture and evidence policy](docs/COFFEE_LAB.md)
+- [Master architecture](docs/MASTER_ARCHITECTURE.md)
+- [Repository audit](docs/REPOSITORY_AUDIT.md)
+- [Technology research](docs/TECHNOLOGY_RESEARCH.md)
+- [Integration status](docs/INTEGRATION_STATUS.md)
+- [Acceptance report](docs/ACCEPTANCE_REPORT.md)
+
+Coffee Lab carries 27 learning cards, three origin coffees and three technical explainers. It is educational only; it does not create orders or claim unverified Koffein CVA, Agtron or water measurements. The Smart Pairing registry is intentionally empty until Koffein approves real pairings. This branch has not been installed on the live WordPress site.
+
 ## Historical prototypes
 
 The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in chronological order. They are historical references and should not be treated as production releases. The V12 roadmap describes the intended next implementation.
