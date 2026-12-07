@@ -1,4 +1,4 @@
-# KOFFEIN — Repository Status (2026-12-05)
+# KOFFEIN — Repository Status (updated 2026-12-07)
 
 ## Repository
 - GitHub: https://github.com/mejoaandres82-ui/Koffein
@@ -116,3 +116,38 @@ Para el commit de código `ec234be0781fdd875bd6bdd8b16d14378018eb9b`, GitHub Act
 - El build conceptual ejecutado en [47768074893](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47768074893) generó 13 archivos (Blend, GLB, renders y vistas QA), subió el artifact [16037231692](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47768074893/artifacts/16037231692) y Khronos informó 0 errores/0 warnings. Su paso final de commit/push falló porque la rama remota avanzó durante el render; no se presenta como commit de assets exitoso.
 - Se corrigió `.github/workflows/koffein-japanese-cup-concept.yml` en `c01be6a5ef7f80d55d418d0b8cc427edc70c2df9`: ahora hace `git fetch` + `git rebase` antes del push, con fallo seguro si hay conflictos en los mismos archivos. El nuevo run [47768841216](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47768841216) quedó pendiente detrás de una generación anterior aún activa durante la última comprobación; no se cuenta como resultado aprobado todavía.
 - La nueva validación de asset branch [47768938271](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47768938271) estaba en ejecución al cierre del reporte. La corrida equivalente [47768926255](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47768926255) ya terminó correctamente.
+
+
+## Actualización DEMO_ONLY — catálogo, comercio local y fábrica 3D (7 de diciembre de 2026)
+
+### Qué se generó para la demostración
+- Catálogo sintético catalog/demo-commerce-catalog.v1.json: 30 registros —27 elementos de menú y 3 cafés de origen/retail— con siete arquetipos de producto.
+- Perfiles geométricos paramétricos sintéticos en catalog/3d-scenes/demo-product-profiles.v1.json; incluyen taza japonesa pequeña, taza cerámica mediana, vaso alto, bowl de matcha, plato pequeño y bolsa pouch.
+- Registro persistente por producto en catalog/3d-scenes/generated-demo/demo-scene-registry.v1.json y 30 especificaciones de escena Blender individuales en catalog/3d-scenes/generated-demo/.
+- Fábrica batch tools/blender/build_demo_product_batch.py y workflow .github/workflows/koffein-demo-3d-build.yml.
+- El workflow [47774319089](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47774319089) terminó con **success**: generó 30/30 GLB __DEMO, 30 reportes QA y el resumen assets/products/_demo-factory/demo-build-summary.v1.json. Los 30 GLB pasaron el validador Khronos con 0 errores y 0 advertencias cada uno. Tamaño agregado reportado: aproximadamente 12.2 MB.
+- Los modelos están guardados en assets/products/demo_<product-id>/exports/; los reportes de build en assets/products/demo_<product-id>/qa/. Cada salida mantiene demo_only=true, simulation_only=true, final_approval=false y human_review_required=true.
+- Se añadió el visor separado assets/js/koffein-demo-product-viewer.v13.js, que carga únicamente GLB terminados en __DEMO desde assets/products/demo_<id>/exports/. No lee ni escribe el manifiesto assets/models/koffein-product-models.v13.json.
+- Se agregó docs/DEMO_ENVIRONMENT_V13.md, con el inventario, los comandos de generación y los límites del modo de muestra.
+
+### Comercio de muestra
+- assets/js/koffein-commerce-ui.v13.mjs ejecuta un carrito local de demostración: selección de variante sintética, cantidades, eliminación, subtotal, recogida/entrega simuladas y referencia de pedido ficticia.
+- El flujo usa solamente el catálogo sintético y almacenamiento local. No llama rutas de carrito o checkout de WooCommerce, no reserva stock, no envía pedidos, no solicita datos personales y no procesa pagos.
+- Los controles de presentaciones sintéticas de café en grano usan atributos data-demo-bean-* propios y no reemplazan los selectores oficiales data-bean-*.
+- La consulta de WooCommerce permanece GET/solo lectura. El cliente Cart-Token sigue aislado, no conectado a la UI y sin prueba de mutaciones reales.
+- Los precios, presentaciones, porciones, ingredientes paramétricos, cantidades de receta, dimensiones, materiales y packaging generados están identificados como sintéticos. La información de alérgenos del demo no es apta para decisiones de consumo o salud.
+
+### Validación más reciente
+Para el HEAD de la rama registrado en esta actualización:
+- V13 prototype validation: **success**, run [47774516126](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47774516126).
+- WooCommerce Store API read-only probe: **success**, run [47774516100](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47774516100).
+- Product asset / 3D scene validation: **success**, run [47774516079](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47774516079).
+- Research packet gate: **success**, run [47774515990](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47774515990).
+
+### Límites preservados
+- Khronos validation acredita conformidad estructural del contenedor/glTF; no acredita realismo visual, colisiones, escala física, receta ni identidad Koffein.
+- El visor DEMO tiene validación de sintaxis y pruebas estáticas de aislamiento; no se ha completado una prueba E2E en navegador desde un hosting HTTPS público.
+- Ningún GLB __DEMO se registra en el manifiesto de producción. El modelo conceptual japonés y los datos de taza real siguen sin aprobación de identidad.
+- Photo intake permanece desactivado; no se aceptan nuevas fotos, no se escanean ni se indexan archivos y los datos históricos quedan intactos.
+- PR #9 continúa abierto como borrador con destino main; no hay merge ni despliegue.
+- main tiene un commit de reversión para retirar un archivo que se publicó allí accidentalmente durante una escritura sin branch. El árbol actual de main fue verificado idéntico al árbol anterior a ese evento; no contiene el archivo ni cambios de producto de esta ejecución.
