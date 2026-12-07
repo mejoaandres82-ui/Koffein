@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "photo2geometry_beverage_profile",
+  "beverage_id": "espresso_doble",
+  "asset_id": "KOF-P2G-OBSIDIAN-ESPRESSO-001",
+  "status": "provisional_lookdev_not_product_approved",
+  "display_name": "OBSIDIAN × Espresso doble",
+  "purpose": "Build a physically coherent, independent espresso liquid volume inside the OBSIDIAN reference cup. The drink and vessel remain separate named meshes and are assembled into one exportable scene.",
+  "sources_of_truth": {
+    "vessel_geometry_source": "photo2geometry/library/vessels/obsidian_reference_cup/build_reference_cup_realism_v2.py#PROFILE",
+    "vessel_mesh_source": "photo2geometry/library/vessels/obsidian_reference_cup/obsidian_reference_cup.glb",
+    "catalogue_product_source": "catalog/3d-scenes/espresso_doble.scene.json",
+    "beverage_archetype": "catalog/3d-scenes/profiles/espresso_beverage.json",
+    "precedence": [
+      "Approved photographs of the actual Koffein serving",
+      "Bar-confirmed recipe and fill measurements",
+      "The OBSIDIAN cup's shared source geometry",
+      "This provisional look-development profile"
+    ]
+  },
+  "product_facts": {
+    "product_id": "espresso_doble",
+    "menu_ingredient": "Espresso",
+    "transcribed_description": "Dos onzas de espresso. La forma más directa de encontrarse con el café.",
+    "transcribed_volume": {
+      "value": 2,
+      "unit": "oz",
+      "status": "not_live_verified",
+      "use_for_geometry": false,
+      "reason": "The catalogue explicitly marks this volume as a transcription, not a verified bar recipe. It must not drive fill geometry."
+    },
+    "recipe_parameters": {
+      "dry_dose_g": null,
+      "beverage_yield_g": null,
+      "extraction_time_s": null,
+      "water_temperature_c": null,
+      "pressure_bar": null,
+      "status": "unknown_do_not_infer"
+    }
+  },
+  "geometry": {
+    "method": "contained_liquid_volume_from_shared_vessel_inner_profile",
+    "units_source": "millimetres",
+    "units_output": "metres",
+    "fill": {
+      "fill_height_ratio": 0.22,
+      "status": "provisional_composition_blockout_only",
+      "target_volume_ml": null,
+      "fill_height_mm": null,
+      "interior_floor_z_mm": 7.4,
+      "radial_clearance_mm": 0.04,
+      "note": "The 0.22 ratio is a render-composition placeholder, not a measured serving level or an interpretation of the transcribed two ounces."
+    },
+    "surface": {
+      "gravity_plane": true,
+      "meniscus_enabled": false,
+      "meniscus_rise_mm": 0.0,
+      "reason": "No approved photograph currently confirms the contact line or wetting profile of the actual serving.",
+      "procedural_surface_displacement": false
+    },
+    "topology": {
+      "closed_volume": true,
+      "watertight_required": true,
+      "non_manifold_edges_allowed": false,
+      "self_intersection_allowed": false,
+      "liquid_must_remain_inside_vessel": true
+    }
+  },
+  "material": {
+    "shader": "Principled BSDF",
+    "base_color_srgb": "#2B160F",
+    "metallic": 0.0,
+    "roughness": 0.2,
+    "roughness_variation": 0.018,
+    "ior": 1.333,
+    "transmission": 0.0,
+    "coat": 0.08,
+    "coat_roughness": 0.2,
+    "procedural_microdetail": {
+      "enabled": true,
+      "noise_scale": 185.0,
+      "noise_detail": 2.0,
+      "bump_strength": 0.08,
+      "bump_distance_m": 0.000018,
+      "note": "Very restrained shading-scale breakup only. No invented bubbles, foam, crema pattern, latte art or visible sediment."
+    },
+    "values_status": "initial_lookdev_estimates_inherited_from_espresso_scene_not_measured_or_calibrated"
+  },
+  "conditional_layers": {
+    "crema": {
+      "enabled": false,
+      "separate_mesh": true,
+      "activation_rule": "Enable only after approved photographs of the actual Koffein serving confirm its presence, coverage, thickness and surface pattern.",
+      "status": "pending_real_product_reference"
+    },
+    "foam_or_milk": {
+      "enabled": false,
+      "status": "not_applicable_to_the_initial_espresso_doble_profile"
+    },
+    "steam": {
+      "enabled": false,
+      "status": "optional_later_render_effect_only"
+    },
+    "bubbles": {
+      "enabled": false,
+      "status": "do_not_invent"
+    }
+  },
+  "render": {
+    "engine": "Cycles",
+    "color_management": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "hero_aspect_ratio": "4:5",
+    "inspection_views": [
+      "hero_three_quarter",
+      "top_surface",
+      "front_inspection",
+      "surface_macro"
+    ],
+    "motion": {
+      "enabled": false,
+      "reason": "The reference asset is a still product presentation. Pouring, splashing and fluid simulation are separate future animation work."
+    }
+  },
+  "quality_assurance": {
+    "final_approval": false,
+    "human_review_required": true,
+    "checks": [
+      "Liquid volume is watertight.",
+      "Liquid boundary is derived from the same source profile as the cup.",
+      "No visible intersection with the cup wall or floor.",
+      "No unsupported crema, foam, bubbles, garnish or accessories.",
+      "Fill ratio remains explicitly provisional.",
+      "Cup and liquid retain separate object names in Blender and GLB.",
+      "Render is generated from actual 3D geometry, not an image-generation output."
+    ]
+  },
+  "unresolved_fields": [
+    "Real Koffein espresso serving photographs from top, side and three-quarter views",
+    "Bar-confirmed serving volume or beverage yield",
+    "Actual fill height inside the OBSIDIAN cup",
+    "Actual crema presence, coverage and thickness",
+    "Espresso material appearance under controlled reference lighting"
+  ]
+}
