@@ -26,6 +26,8 @@ on:
       - "tests/kcx-menu-v15.test.mjs"
       - ".github/workflows/koffein-menu-v15-build.yml"
 
+  workflow_dispatch:
+
 permissions:
   contents: read
 
