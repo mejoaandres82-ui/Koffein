@@ -28,7 +28,8 @@
     "demo:scenes:generate": "node tools/scene-spec/create-demo-product-scenes.mjs --write",
     "demo:3d:validate": "node scripts/validate-koffein-demo-3d-assets.v13.mjs",
     "demo:viewer:test": "node scripts/test-koffein-demo-viewer.v13.mjs",
-    "demo:art-direction:test": "node scripts/test-koffein-demo-art-direction-v13.mjs"
+    "demo:art-direction:test": "node scripts/test-koffein-demo-art-direction-v13.mjs",
+    "demo:gallery:test": "node scripts/test-koffein-demo-art-gallery-v13.mjs"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.2.0",
