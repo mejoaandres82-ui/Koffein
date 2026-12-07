@@ -163,6 +163,14 @@ export function buildReorderProposal(input) {
   if (!item || item.active !== true) {
     fail("SUPPLIER_ITEM_UNAVAILABLE", "An active supplier item is required");
   }
+  const purchaseUnit = requiredText(item.purchaseUnit, "purchaseUnit");
+  const baseUnit = requiredText(item.baseUnit, "baseUnit");
+  const conversionNumerator = BigInt(positiveSafeInteger(item.conversionNumerator, "conversionNumerator"));
+  const conversionDenominator = BigInt(positiveSafeInteger(item.conversionDenominator, "conversionDenominator"));
+  const packSizeMilli = positiveSafeInteger(item.packSizeMilli, "packSizeMilli");
+  const minimumOrderQuantityMilli = positiveSafeInteger(item.minimumOrderQuantityMilli, "minimumOrderQuantityMilli");
+  const quotedUnitCostMinor = nonNegativeSafeInteger(item.quotedUnitCostMinor, "quotedUnitCostMinor");
+  const currency = currencyCode(item.currency);
   const onHandQuantityMilli = nonNegativeSafeInteger(input.onHandQuantityMilli, "onHandQuantityMilli");
   const averageDailyConsumptionMilli = nonNegativeSafeInteger(
     input.averageDailyConsumptionMilli, "averageDailyConsumptionMilli"
@@ -193,11 +201,12 @@ export function buildReorderProposal(input) {
       safetyDays,
       minimumStockMilli,
       rawRequiredBaseQuantityMilli: 0,
-      baseUnit: item.baseUnit,
+      baseUnit,
+      purchaseUnit,
       requiredPurchaseQuantityMilliBeforePack: 0,
       recommendedOrderQuantityMilli: 0,
       estimatedCostMinor: 0,
-      currency: item.currency,
+      currency,
       requiresApproval: true,
       autoSubmit: false,
       dataLabel: input.dataLabel || "SIMULATION"
@@ -206,11 +215,6 @@ export function buildReorderProposal(input) {
 
   // Stock and demand use the base unit (e.g. grams); supplier pack/MOQ/cost use the purchase unit (e.g. kilograms).
   // Convert the required base quantity back to purchase quantity, rounding upward so the plan never under-orders.
-  const conversionNumerator = BigInt(item.conversionNumerator);
-  const conversionDenominator = BigInt(item.conversionDenominator);
-  if (conversionNumerator <= 0n || conversionDenominator <= 0n) {
-    fail("INVALID_CONVERSION", "Supplier item conversion factors must be positive");
-  }
   const requiredNumerator = BigInt(rawRequiredBaseQuantityMilli) * conversionDenominator;
   const requiredDenominator = conversionNumerator;
   const requiredPurchaseBig = (requiredNumerator + requiredDenominator - 1n) / requiredDenominator;
@@ -218,17 +222,17 @@ export function buildReorderProposal(input) {
     fail("QUANTITY_OVERFLOW", "Required purchase quantity exceeds safe integer precision");
   }
   const requiredPurchaseQuantityMilli = Number(requiredPurchaseBig);
-  const pack = BigInt(item.packSizeMilli);
+  const pack = BigInt(packSizeMilli);
   const required = requiredPurchaseBig;
   const packRounded = ((required + pack - 1n) / pack) * pack;
-  const minimum = BigInt(item.minimumOrderQuantityMilli);
+  const minimum = BigInt(minimumOrderQuantityMilli);
   const minimumRounded = ((minimum + pack - 1n) / pack) * pack;
   const recommended = packRounded > minimumRounded ? packRounded : minimumRounded;
   if (recommended > BigInt(Number.MAX_SAFE_INTEGER)) {
     fail("QUANTITY_OVERFLOW", "Recommended order quantity exceeds safe integer precision");
   }
   const recommendedOrderQuantityMilli = Number(recommended);
-  const estimatedCostMinor = lineTotalMinor(item.quotedUnitCostMinor, recommendedOrderQuantityMilli);
+  const estimatedCostMinor = lineTotalMinor(quotedUnitCostMinor, recommendedOrderQuantityMilli);
   return {
     status: "SUGGESTED",
     supplierItemId: item.supplierItemId,
@@ -239,12 +243,13 @@ export function buildReorderProposal(input) {
     safetyDays,
     minimumStockMilli,
     rawRequiredBaseQuantityMilli,
-    baseUnit: item.baseUnit,
+    baseUnit,
+    purchaseUnit,
     requiredPurchaseQuantityMilliBeforePack: requiredPurchaseQuantityMilli,
     recommendedOrderQuantityMilli,
-    recommendedPurchaseUnit: item.purchaseUnit,
+    recommendedPurchaseUnit: purchaseUnit,
     estimatedCostMinor,
-    currency: item.currency,
+    currency,
     requiresApproval: true,
     autoSubmit: false,
     dataLabel: input.dataLabel || "SIMULATION"
