@@ -81,6 +81,8 @@ jobs:
           node tools/scene-spec/create-demo-product-scenes.mjs --write
           python tools/blender/validate_demo_scenes.py
           node --test scripts/test-koffein-demo-commerce-v13.mjs
+          node --check assets/js/koffein-demo-product-viewer.v13.js
+          node scripts/test-koffein-demo-viewer.v13.mjs
           node --check tools/scene-spec/create-product-scene-draft.mjs
           node --check tools/factory/run-product-factory.mjs
           node --test tools/factory/test-product-factory.mjs
