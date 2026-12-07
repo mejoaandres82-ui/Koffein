@@ -8,7 +8,8 @@ const approvedViewer = await readFile(new URL("../assets/js/koffein-product-3d-v
 assert.match(html, /koffein-demo-product-viewer\.v13\.js/);
 assert.match(html, /KoffeinDemoViewer\.show\(id\)/);
 assert.match(html, /koffein:demo-viewer-ready/);
-assert.match(viewer, /assets\/products\/demo_/);
+assert.match(viewer, /\.\.\/products\//);
+assert.match(viewer, /toDemoId/);
 assert.match(viewer, /__DEMO\.glb/);
 assert.match(viewer, /new URL\(/);
 assert.match(viewer, /three\/addons\/loaders\/GLTFLoader\.js/);
