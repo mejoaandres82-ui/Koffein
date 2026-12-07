@@ -50,7 +50,7 @@ function requireStagingApproval(approval, expectedExternalSystem) {
 
 function movementRequest(event) {
   if (!event || typeof event !== "object") fail("INVALID_EVENT", "A Procurement stock-posting event is required");
-  if (event.dataLabel !== "STAGING_VERIFIED") fail("STAGING_EVENT_REQUIRED", "Only explicitly STAGING_VERIFIED Procurement events may be written");
+  if (event.dataLabel !== "VERIFIED") fail("STAGING_EVENT_REQUIRED", "Only explicitly VERIFIED Procurement events may be written; SIMULATION and UNCONFIRMED data are never posted");
   const supplyId = safeEventText(event.supplyId, "supplyId", 100);
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(supplyId)) {
     fail("INVALID_EVENT", "supplyId contains unsupported path characters");
@@ -172,14 +172,29 @@ export function createFloCafeSupplyWriteAdapter({
         ? "FloCafe did not return the movement response. Keep the outbox event blocked and reconcile with the same idempotency key."
         : "FloCafe OpenAPI capability lookup failed before a movement POST was attempted.";
       throw new FloCafeSupplyWriteError(code, message, {
+        outcome: method === "POST" ? "UNKNOWN" : "NOT_APPLIED",
+        writeAttempted: method === "POST",
         cause: error instanceof Error ? error.message : "unknown"
       });
     }
-    const payload = parseJson(await response.text(), "FloCafe");
+    let payload;
+    try {
+      payload = parseJson(await response.text(), "FloCafe");
+    } catch (error) {
+      if (method === "POST") {
+        throw new FloCafeSupplyWriteError(
+          "REMOTE_RESPONSE_UNKNOWN",
+          "FloCafe accepted no readable JSON response after the movement POST; reconcile before any retry.",
+          { outcome: "UNKNOWN", writeAttempted: true, cause: error instanceof Error ? error.message : "invalid response" }
+        );
+      }
+      throw error;
+    }
     if (!response.ok) {
       const apiError = payload?.error;
       const code = typeof apiError?.code === "string" ? apiError.code : "FLOCAFE_HTTP_ERROR";
-      const outcomeCode = method === "POST" && response.status >= 500
+      const outcomeUnknown = method === "POST" && (response.status >= 500 || response.status === 409);
+      const outcomeCode = outcomeUnknown
         ? "SERVER_OUTCOME_UNKNOWN"
         : method === "GET" && response.status >= 500
           ? "SERVER_UNAVAILABLE"
@@ -190,6 +205,8 @@ export function createFloCafeSupplyWriteAdapter({
           ? apiError.message
           : "FloCafe rejected the supply movement";
       throw new FloCafeSupplyWriteError(outcomeCode, message, {
+        outcome: outcomeUnknown ? "UNKNOWN" : "NOT_APPLIED",
+        writeAttempted: method === "POST",
         status: response.status,
         upstreamCode: code,
         details: apiError?.details ?? null
@@ -230,7 +247,16 @@ export function createFloCafeSupplyWriteAdapter({
       idempotencyKey: expected.idempotencyKey,
       signal
     });
-    const movement = validateMovement(payload?.movement, expected);
+    let movement;
+    try {
+      movement = validateMovement(payload?.movement, expected);
+    } catch (error) {
+      throw new FloCafeSupplyWriteError(
+        "REMOTE_RESPONSE_UNKNOWN",
+        "FloCafe returned success but the movement response did not match the requested posting; reconcile before retrying.",
+        { outcome: "UNKNOWN", writeAttempted: true, cause: error instanceof Error && "code" in error ? error.code : "response_mismatch" }
+      );
+    }
     return Object.freeze({
       status: "POSTED",
       remoteMovementId: String(movement.id),
