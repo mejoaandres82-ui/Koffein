@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  createFloCafeChannelReadAdapter
+  createFloCafeChannelReadAdapter,
+  compareWooToFloCafePriceParity
 } from "../integrations/flocafe/channel-orders/channel-read-adapter.mjs";
 
 function ok(payload) {
@@ -190,4 +191,59 @@ test("currency or fraction-digit drift during pagination is blocked",async()=>{
     }
   });
   await assert.rejects(()=>adapter.listProducts(),error=>error.code==="CURRENCY_CHANGED_DURING_SNAPSHOT");
+});
+
+
+test("Woo Store API minor-unit and FloCafe POS decimal prices compare exactly",()=>{
+  const match=compareWooToFloCafePriceParity({
+    wooPriceMinor:"5500",
+    wooCurrency:"MXN",
+    wooFractionDigits:2,
+    wooTaxBasis:"EXCLUSIVE",
+    floCafePrice:55,
+    floCafeCurrency:"MXN",
+    floCafeFractionDigits:2,
+    floCafeTaxBasis:"EXCLUSIVE"
+  });
+  assert.equal(match.status,"MATCH");
+  assert.equal(match.wooPriceMinor,5500);
+  assert.equal(match.floCafePriceMinor,5500);
+  assert.equal(match.deltaMinor,0);
+});
+
+test("price parity blocks different prices, currency, precision and tax display basis",()=>{
+  const base={
+    wooPriceMinor:"5500",wooCurrency:"MXN",wooFractionDigits:2,wooTaxBasis:"EXCLUSIVE",
+    floCafePrice:55.01,floCafeCurrency:"MXN",floCafeFractionDigits:2,floCafeTaxBasis:"EXCLUSIVE"
+  };
+  const priceMismatch=compareWooToFloCafePriceParity(base);
+  assert.equal(priceMismatch.status,"MISMATCH");
+  assert.equal(priceMismatch.reason,"PRICE_MISMATCH");
+  assert.equal(priceMismatch.deltaMinor,1);
+
+  const currencyMismatch=compareWooToFloCafePriceParity({...base,floCafeCurrency:"USD"});
+  assert.equal(currencyMismatch.reason,"CURRENCY_MISMATCH");
+
+  const precisionMismatch=compareWooToFloCafePriceParity({...base,floCafeFractionDigits:0});
+  assert.equal(precisionMismatch.reason,"CURRENCY_PRECISION_MISMATCH");
+
+  const taxMismatch=compareWooToFloCafePriceParity({...base,floCafeTaxBasis:"INCLUSIVE"});
+  assert.equal(taxMismatch.reason,"TAX_DISPLAY_BASIS_MISMATCH");
+
+  const unknownBasis=compareWooToFloCafePriceParity({...base,wooTaxBasis:null});
+  assert.equal(unknownBasis.status,"UNVERIFIED");
+  assert.equal(unknownBasis.reason,"TAX_DISPLAY_BASIS_UNKNOWN");
+});
+
+test("price parity rejects unrepresentable precision and invalid Woo Store API minor amounts",()=>{
+  const base={
+    wooPriceMinor:"5500",wooCurrency:"MXN",wooFractionDigits:2,wooTaxBasis:"INCLUSIVE",
+    floCafePrice:55.001,floCafeCurrency:"MXN",floCafeFractionDigits:2,floCafeTaxBasis:"INCLUSIVE"
+  };
+  const precision=compareWooToFloCafePriceParity(base);
+  assert.equal(precision.status,"UNVERIFIED");
+  assert.equal(precision.reason,"POS_PRICE_PRECISION_LOSS");
+  const missing=compareWooToFloCafePriceParity({...base,wooPriceMinor:""});
+  assert.equal(missing.status,"UNVERIFIED");
+  assert.equal(missing.reason,"WOO_PRICE_MINOR_UNAVAILABLE");
 });
