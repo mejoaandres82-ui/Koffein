@@ -41,3 +41,7 @@ jobs:
         run: node scripts/validate-koffein-neuro-motion-v13.mjs
       - name: Validate synthetic demo commerce catalog
         run: node scripts/test-koffein-demo-commerce-v13.mjs
+      - name: Validate isolated demo 3D viewer
+        run: |
+          node --check assets/js/koffein-demo-product-viewer.v13.js
+          node scripts/test-koffein-demo-viewer.v13.mjs
