@@ -129,6 +129,7 @@ try {
     .get('supply-koffein-test').n, 1);
 
   // A failed unit validation rolls back the durable claim and stock operation.
+  dbModule.upsertSettings({ currency: 'MXN' });
   const wrongUnit = { ...receipt, quantity: 10, total_cost_minor: 500 };
   expectIntegrationError(() => call('wrong-unit-001', wrongUnit), 422, 'supply_unit_mismatch');
   assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
@@ -139,6 +140,7 @@ try {
   // Currency mismatch is a definite pre-write refusal and also rolls back claim.
   db.prepare('UPDATE supplies SET base_unit = ? WHERE id = ?')
     .run('g', 'supply-koffein-test');
+  dbModule.upsertSettings({ currency: 'USD' });
   expectIntegrationError(
     () => call('wrong-currency-001', { ...receipt, currency: 'MXN', quantity: 5 }),
     422,
