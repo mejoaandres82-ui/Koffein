@@ -96,3 +96,50 @@ Not implemented as Koffein OS domain services: first-party POS, cash sessions, k
 ## Change record
 
 This Sprint 0 branch is additive. Existing main, release 0.3.4, V12/V13 historical branches, plugin files, product assets and production settings are preserved.
+
+
+## Implementation extension — operations engine and procurement
+
+Following the initial Sprint 0 foundation, this branch adds an operations-engine adoption path and first-party gap implementation.
+
+### Upstream selected and pinned
+
+- FloCafe repository: `FreeOpenSourcePOS/FloCafe`.
+- License: MIT; upstream notices remain in the submodule.
+- Gitlink: `upstream/flocafe` at `5efbb9e8ce332e896fed9fc355f938ed1e8aaf62` (package version 3.16.0 at audit).
+- The exact upstream commit had successful upstream CI and cross-platform matrix runs 47885850311 and 47885850147.
+- Koffein workflows verify the gitlink SHA, package version and MIT license on each relevant change.
+- FloCafe's Demo mode blocks CSV import, integration API and outbound services. Koffein does not bypass this. Seed sequence: import in a disposable local preparation store with no real data or credentials, then use Settings → Demo mode → Start → Copy of this store to copy allowed catalog/configuration into the separate Demo database.
+
+### Koffein menu adapter
+
+- `integrations/flocafe/tools/build-menu-import.mjs` converts V15 into FloCafe category/product CSV.
+- The 62 source records remain intact; 46 single-price transcribed rows are enabled only for a labelled demo preparation store; 16 pending/conflict/range rows remain inactive at zero price.
+- Costs, tax categories, recipes, allergens, live stock and supplier data are not inferred.
+- The generated bundle is uploaded by GitHub Actions as a short-lived CI artifact, not committed as a live catalogue.
+
+### First-party procurement extension
+
+- `integrations/flocafe/procurement/procurement-domain.mjs` implements suppliers, PO lifecycle, currency/quantity validation, partial receipts, conversion to base units, integer minor-unit cost calculations, replay protection and stock-posting outbox.
+- A receipt replay with identical canonical data returns a no-op. Reusing an ID with different content is an idempotency conflict.
+- Outbox network timeouts move to `NEEDS_RECONCILIATION`; retry is prohibited until an operator confirms the remote movement was absent.
+- `integrations/flocafe/procurement-demo/` is a responsive browser console with localStorage persistence, synthetic suppliers, POs, receipts and simulated outbox actions. It intentionally does not call FloCafe or modify its database.
+
+### Validation added
+
+- Core contracts: 8 invariant tests passed in GitHub Actions run 47887438756.
+- Pinned FloCafe + V15 adapter: workflow validates upstream SHA/MIT/version, JS syntax, six menu adapter tests and demo bundle generation; run 47892830549 passed.
+- Procurement domain: state/receipt/outbox tests passed in runs 47893186877 and 47893654890.
+- Procurement UI static safety/view tests are included in the latest procurement workflow.
+- These are automated contract/domain checks. They do not replace launching FloCafe on a local workstation, visually testing the UI, creating a real purchase order, connecting stock movement transport, or performing live Koffein acceptance.
+
+## Explicit remaining gaps
+
+- Procurement has tested domain logic and local demo UI, but no persistent server repository, multi-user concurrency, or authenticated stock-posting transport yet.
+- Supplier receipt events are not yet written to FloCafe's supply ledger. The outbox is a tested boundary, not a deployed connector.
+- Koffein's customer-facing WooCommerce adapter is still separate; no live order bridge is enabled.
+- Demo QR ordering/ordering gateway and external integrations remain disabled by FloCafe Demo policy.
+- Real prices, current menu, recipes, ingredients, allergens, supplier terms and tax treatment remain unverified until Koffein authorizes data access.
+- No CFDI/SAT/PAC or Mexican payroll/ISR/IMSS certification is implemented.
+- No multi-tenant SaaS or multi-branch isolation has been claimed.
+- Production, live payments, supplier orders, external messages and real inventory writes remain blocked pending an approved staging/live integration and owner acceptance.
