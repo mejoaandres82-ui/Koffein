@@ -74,3 +74,7 @@ For raw supply-ledger reconciliation details and the current read-only boundary,
 
 ## Channel-order bridge
 The Koffein storefront bridge is a separate first-party module at `integrations/flocafe/channel-orders/`. It currently builds a dry-run request only; see [bridge engineering specification](../../docs/KOFFEIN_OS_CHANNEL_ORDER_BRIDGE.md). It must not be treated as a live connector.
+
+
+## Channel-order read adapter
+A read-only staging snapshot helper for FloCafe integrations is located in `channel-orders/channel-read-adapter.mjs`. It only performs GET reads and exposes no write methods. See [the read-adapter design](../../docs/KOFFEIN_OS_CHANNEL_READ_ADAPTER.md).
