@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   ProcurementError,
   createSupplier,
@@ -274,4 +275,18 @@ test("reorder advisor rejects invalid stock and negative planning horizons", () 
     supplierItem:item,onHandQuantityMilli:100,averageDailyConsumptionMilli:100,
     leadTimeDays:-1
   }),error=>error.code==="INVALID_LEAD_TIME");
+});
+
+
+test("procurement schema covers supplier-item and reorder-proposal contracts", () => {
+  const schema = JSON.parse(readFileSync(
+    new URL("../contracts/koffein-os/v1/procurement.schema.json", import.meta.url),
+    "utf8"
+  ));
+  assert.ok(schema.$defs.SupplierItem);
+  assert.ok(schema.$defs.ReorderProposal);
+  assert.deepEqual(schema.properties.supplierItem, { "$ref": "#/$defs/SupplierItem" });
+  assert.deepEqual(schema.properties.reorderProposal, { "$ref": "#/$defs/ReorderProposal" });
+  assert.equal(schema.$defs.ReorderProposal.properties.requiresApproval.const, true);
+  assert.equal(schema.$defs.ReorderProposal.properties.autoSubmit.const, false);
 });
