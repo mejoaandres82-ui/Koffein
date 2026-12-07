@@ -8,6 +8,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(path.join(ROOT, "integrations/flocafe/procurement-demo/index.html"), "utf8");
 const app = readFileSync(path.join(ROOT, "integrations/flocafe/procurement-demo/app.mjs"), "utf8");
 const css = readFileSync(path.join(ROOT, "integrations/flocafe/procurement-demo/styles.css"), "utf8");
+const domain = readFileSync(path.join(ROOT, "integrations/flocafe/procurement/procurement-domain.mjs"), "utf8");
 
 test("procurement console exposes all intended operational views", () => {
   for (const view of ["overview","suppliers","orders","receipts","outbox"]) {
@@ -75,5 +76,8 @@ test("supplier return and credit note workflow is exposed in the local demo cons
   assert.match(app, /recordSupplierReturn/);
   assert.match(app, /supplierReturn\.creditTotalMinor/);
   assert.match(app, /inventoryDirection/);
-  assert.match(app, /SUPPLIER_RETURN/);
+  assert.match(app, /movementType/);
+  assert.match(app, /inventoryDirection/);
+  assert.match(domain, /SUPPLIER_RETURN/);
+  assert.match(domain, /DECREASE/);
 });
