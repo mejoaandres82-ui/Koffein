@@ -93,7 +93,7 @@ function decimalToMinorUnits(value, fractionDigits) {
     fail("INVALID_PRICE_PRECISION", "Price fraction digits must be from 0 to 6");
   }
   const text = typeof value === "number" && Number.isFinite(value) ? String(value) : String(value ?? "");
-  const match = /^(\\d+)(?:\\.(\\d+))?$/.exec(text);
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(text);
   if (!match) fail("INVALID_POS_PRICE", "FloCafe POS price must be a non-negative decimal number");
   const whole = match[1];
   const fraction = match[2] ?? "";
@@ -151,7 +151,7 @@ export function compareWooToFloCafePriceParity({
     };
   }
   const wooText = String(wooPriceMinor ?? "");
-  if (!/^\\d+$/.test(wooText)) {
+  if (!/^\d+$/.test(wooText)) {
     return { status: "UNVERIFIED", reason: "WOO_PRICE_MINOR_UNAVAILABLE" };
   }
   const wooMinor = Number(wooText);
