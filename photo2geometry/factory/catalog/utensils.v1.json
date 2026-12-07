@@ -226,7 +226,7 @@
         "base_diameter": 62,
         "wall": 2.2,
         "floor": 4.5,
-        "foot_diameter": 0.1,
+        "foot_diameter": 52,
         "body_bulge": 0
       },
       "quality": {
@@ -244,7 +244,7 @@
         "base_diameter": 66,
         "wall": 2.4,
         "floor": 4.8,
-        "foot_diameter": 0.1,
+        "foot_diameter": 52,
         "body_bulge": 0
       },
       "quality": {
