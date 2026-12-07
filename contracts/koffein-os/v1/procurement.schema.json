@@ -488,6 +488,7 @@
         "rawRequiredBaseQuantityMilli",
         "baseUnit",
         "requiredPurchaseQuantityMilliBeforePack",
+        "purchaseUnit",
         "recommendedOrderQuantityMilli",
         "estimatedCostMinor",
         "currency",
@@ -573,6 +574,10 @@
         "requiredPurchaseQuantityMilliBeforePack": {
           "type": "integer",
           "minimum": 0
+        },
+        "purchaseUnit": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
