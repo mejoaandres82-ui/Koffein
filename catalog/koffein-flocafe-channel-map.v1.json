@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "environment": "STAGING_ONLY",
+  "environment": "UNMAPPED",
   "externalSystem": "koffein",
   "sourceAuthority": "WOOCOMMERCE_STORE_API",
   "posAuthority": "FLOCAFE_POS",
