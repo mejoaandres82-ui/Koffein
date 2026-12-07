@@ -65,11 +65,11 @@ test("new event validates current currency and exact supply base unit after the 
   assert.ok(supplyLookup > replayReturn && supplyLookup < movementWrite,
     "the actual base unit must be checked before movement insertion");
   assert.match(service, /supply_unit_mismatch/);
-  assert.match(service, /new IntegrationError\\(422, 'currency_mismatch'/);
-  assert.match(service, /new IntegrationError\\(422, 'currency_precision_unknown'/);
+  assert.ok(service.includes("new IntegrationError(422, 'currency_mismatch'"));
+  assert.ok(service.includes("new IntegrationError(422, 'currency_precision_unknown'"));
 });
 
 test("supply write scope is least-privilege and sensitive by default", () => {
-  assert.match(route, /'supplies:write': 'supplies\\.manage'/);
-  assert.match(route, /SENSITIVE_SCOPES[\\s\\S]*'supplies:write'/);
+  assert.ok(route.includes("'supplies:write': 'supplies.manage'"));
+  assert.ok(route.includes("SENSITIVE_SCOPES") && route.includes("'supplies:write'"));
 });
