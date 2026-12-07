@@ -157,3 +157,8 @@ A feature is complete only when its tests pass and its invariant is documented. 
 - Proposals require human approval and explicitly set `autoSubmit: false`. They can prepare a local purchase-order draft; they do not send an order.
 - Purchase orders reject quantities that are not a whole number of supplier packs or are below MOQ.
 - Costs are integer minor units; quantities are thousandths. Historical quote and PO cost snapshots must not be changed by future quotes.
+
+
+## Koffein storefront → FloCafe channel orders
+
+The bridge uses FloCafe `POST /api/integrations/v1/channel-orders`, with API-key-bound source identity, required `Idempotency-Key`, POS-side price calculation and cashier review. The 62-item map begins UNMAPPED and must be explicitly owner-approved and verified against FloCafe's current `GET /mappings` before staging use. The pure payload builder has no network transport. It excludes payment, price, tax and stock data and rejects paid WooCommerce orders because this FloCafe route defaults to `pay_later`. See [channel bridge decision and runbook](KOFFEIN_OS_CHANNEL_ORDER_BRIDGE.md).
