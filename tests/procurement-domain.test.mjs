@@ -370,11 +370,19 @@ test("supplier, PO, receipt and outbox domain objects match their closed JSON Sc
   },{actorId:"demo-storekeeper"});
   const event=received.stockPostingEvents[0];
 
+  const supplierReturn=recordSupplierReturn(received.purchaseOrder,{
+    returnId:"schema-return",returnedAt:at,
+    supplierDocumentReference:"CREDIT-DEMO-001",
+    lines:[{lineId:"schema-line",quantityMilli:100,reason:"Daño sintético"}]
+  },{actorId:"demo-manager"});
+  const returnEvent=supplierReturn.stockPostingEvents[0];
+
   assertShape(schema.properties.supplier,supplier,"supplier");
-  assertShape(schema.properties.purchaseOrder,received.purchaseOrder,"purchaseOrder");
+  assertShape(schema.properties.purchaseOrder,supplierReturn.purchaseOrder,"purchaseOrder");
   assertShape(schema.$defs.SupplierItem,item,"supplierItem");
   assertShape(schema.$defs.ReorderProposal,proposal,"reorderProposal");
   assertShape(schema.$defs.StockPostingEvent,event,"stockPostingEvent");
+  assertShape(schema.$defs.StockPostingEvent,returnEvent,"supplierReturnStockEvent");
 });
 
 
