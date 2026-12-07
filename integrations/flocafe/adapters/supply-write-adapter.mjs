@@ -48,7 +48,7 @@ function requireStagingApproval(approval, expectedExternalSystem) {
   }
 }
 
-function movementRequest(event) {
+function movementRequest(event, externalSystem) {
   if (!event || typeof event !== "object") fail("INVALID_EVENT", "A Procurement stock-posting event is required");
   if (event.dataLabel !== "VERIFIED") fail("STAGING_EVENT_REQUIRED", "Only explicitly VERIFIED Procurement events may be written; SIMULATION and UNCONFIRMED data are never posted");
   const supplyId = safeEventText(event.supplyId, "supplyId", 100);
@@ -56,6 +56,7 @@ function movementRequest(event) {
     fail("INVALID_EVENT", "supplyId contains unsupported path characters");
   }
   const idempotencyKey = safeIdempotencyKey(event.idempotencyKey);
+  const referenceId = externalSystem + ":" + idempotencyKey;
   if (!Number.isSafeInteger(event.quantityMilli) || event.quantityMilli <= 0) {
     fail("INVALID_EVENT", "quantityMilli must be a positive safe integer");
   }
@@ -75,6 +76,7 @@ function movementRequest(event) {
     return {
       supplyId,
       idempotencyKey,
+      referenceId,
       body: {
         movement_type: "receive",
         quantity,
@@ -94,6 +96,7 @@ function movementRequest(event) {
     return {
       supplyId,
       idempotencyKey,
+      referenceId,
       body: {
         movement_type: "adjustment",
         quantity: -quantity,
@@ -120,9 +123,11 @@ function validateMovement(movement, expected) {
       !Number.isFinite(movement.quantity_delta) ||
       Math.abs(movement.quantity_delta - expected.expectedDelta) > 1e-8 ||
       typeof movement.unit !== "string" ||
-      movement.unit.toLowerCase() !== expected.body.unit) {
+      movement.unit.toLowerCase() !== expected.body.unit ||
+      movement.reference_type !== LEDGER_REFERENCE ||
+      movement.reference_id !== expected.referenceId) {
     fail("REMOTE_MOVEMENT_MISMATCH",
-      "FloCafe response does not match the requested supply, movement type, quantity or unit");
+      "FloCafe response does not match the requested supply, movement type, quantity, unit or durable integration reference");
   }
   return movement;
 }
@@ -237,7 +242,7 @@ export function createFloCafeSupplyWriteAdapter({
   async function postStockMovement(event, { signal } = {}) {
     if (mode !== "STAGING") fail("WRITE_DISABLED", "Supply writes are disabled; explicitly configure approved STAGING mode");
     requireStagingApproval(approval, expectedExternalSystem);
-    const expected = movementRequest(event);
+    const expected = movementRequest(event, expectedExternalSystem);
     await inspectAtomicCapability({ signal });
 
     const path = API_PREFIX + "/supplies/" + encodeURIComponent(expected.supplyId) + "/movements";
