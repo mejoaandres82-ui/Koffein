@@ -9,6 +9,7 @@
   var state = {
     products: [],
     menu: null,
+    subcategory: "all",
     storeProductCount: 0,
     storeConnected: false,
     cart: null,
@@ -248,6 +249,7 @@
                 '<button type="button" role="tab" data-segment="beans" aria-selected="false">Café en grano</button>' +
                 '<button type="button" role="tab" data-segment="extras" aria-selected="false">Extras</button>' +
               '</div>' +
+              '<div class="kcx-subcategories" data-kcx-subcategories aria-label="Filtrar por subcategoría"></div>' +
               '<label class="kcx-search"><span class="kcx-sr-only">Buscar en el catálogo</span><span aria-hidden="true">⌕</span><input type="search" data-kcx-search placeholder="Buscar en la selección…" autocomplete="off" /></label>' +
             '</div>' +
             '<div class="kcx-status" data-kcx-catalog-status role="status" aria-live="polite">Conectando con la tienda…</div>' +
@@ -304,11 +306,33 @@
     return segmentLabels[category] || "Selección";
   }
 
+  function renderSubcategories() {
+    var target = root.querySelector("[data-kcx-subcategories]");
+    if (!target) return;
+    var categories = [];
+    state.products.forEach(function (product) {
+      if (categoryFor(product) !== state.segment) return;
+      var name = String(product.menuCategory || "Otros");
+      if (categories.indexOf(name) < 0) categories.push(name);
+    });
+    target.innerHTML = ['all'].concat(categories).map(function (name) {
+      var active = name === state.subcategory;
+      var label = name === "all" ? "Todas" : name;
+      return '<button type="button" class="kcx-subcategory-chip' + (active ? ' is-active' : '') + '" data-subcategory="' + escapeHtml(name) + '" aria-pressed="' + String(active) + '">' + escapeHtml(label) + '</button>';
+    }).join("");
+    target.hidden = categories.length < 2;
+  }
+
   function getProductsForSegment() {
     var list = state.products.slice();
     if (state.segment !== "all") {
       list = list.filter(function (product) {
         return categoryFor(product) === state.segment;
+      });
+    }
+    if (state.subcategory !== "all") {
+      list = list.filter(function (product) {
+        return String(product.menuCategory || "Otros") === state.subcategory;
       });
     }
     if (state.search) {
@@ -543,6 +567,7 @@
   async function loadStore() {
     state.loading = true;
     state.error = "";
+    state.storeError = "";
     renderProducts();
 
     state.storeError = "";
@@ -618,6 +643,7 @@
 
       state.loading = false;
       state.error = "";
+      renderSubcategories();
       renderProducts();
       event("catalog_loaded", {
         productCount: state.products.length,
@@ -807,11 +833,21 @@
 
     if (target.hasAttribute("data-segment")) {
       state.segment = target.getAttribute("data-segment");
+      state.subcategory = "all";
+      renderSubcategories();
       root.querySelectorAll("[data-segment]").forEach(function (button) {
         button.setAttribute("aria-selected", button === target ? "true" : "false");
       });
       renderProducts();
       event("segment_changed", { segment: state.segment });
+      return;
+    }
+
+    if (target.hasAttribute("data-subcategory")) {
+      state.subcategory = target.getAttribute("data-subcategory");
+      renderSubcategories();
+      renderProducts();
+      event("subcategory_changed", { category: state.subcategory });
       return;
     }
 
