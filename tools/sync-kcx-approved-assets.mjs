@@ -7,6 +7,7 @@ import {
   realpathSync,
   writeFileSync
 } from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateManifest } from "./validate-kcx-commerce-assets.mjs";
@@ -49,7 +50,44 @@ function safeSourcePath(root, sourcePath, allowedRoots) {
   if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
     throw new Error("source_path se sale de la raíz del repositorio.");
   }
-  return absolute;
+  return { absolute, normalized };
+}
+
+function safeSourceRef(value) {
+  if (value == null || value === "") return null;
+  const ref = requiredString(value, "source_ref");
+  if (!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(ref) ||
+      ref.includes("..") || ref.includes("@{") || ref.endsWith("/") ||
+      ref.startsWith("-")) {
+    throw new Error("source_ref no es un nombre de rama válido.");
+  }
+  return ref;
+}
+
+function readSourceBytes(root, sourcePath, allowedRoots, sourceRef) {
+  const resolved = safeSourcePath(root, sourcePath, allowedRoots);
+  if (sourceRef) {
+    const gitObject = `refs/remotes/origin/${sourceRef}:${resolved.normalized}`;
+    try {
+      return execFileSync("git", ["show", gitObject], {
+        cwd: root,
+        encoding: null,
+        maxBuffer: 512 * 1024 * 1024,
+        stdio: ["ignore", "pipe", "pipe"]
+      });
+    } catch (error) {
+      throw new Error(`No se pudo leer ${resolved.normalized} desde origin/${sourceRef}. Comprueba que la rama y el GLB existan en GitHub.`);
+    }
+  }
+
+  if (!existsSync(resolved.absolute)) {
+    throw new Error(`No existe el GLB fuente en la rama actual: ${resolved.normalized}`);
+  }
+  const realSource = realpathSync(resolved.absolute);
+  if (!isInside(realSource, realpathSync(root))) {
+    throw new Error("El GLB fuente se sale de la raíz del repositorio.");
+  }
+  return readFileSync(realSource);
 }
 
 export function syncApprovedModels(approvals, options = {}) {
@@ -79,7 +117,6 @@ export function syncApprovedModels(approvals, options = {}) {
     throw new Error("assets debe ser un arreglo.");
   }
 
-  const resolvedRoot = realpathSync(root);
   const models = {};
   const approved = [];
   const seenSlugs = new Set();
@@ -100,17 +137,9 @@ export function syncApprovedModels(approvals, options = {}) {
     }
     seenSlugs.add(slug);
 
-    const sourceCandidate = safeSourcePath(root, asset.source_path, allowedRoots);
-    if (!existsSync(sourceCandidate)) {
-      throw new Error(`No existe el GLB fuente de ${slug}: ${asset.source_path}`);
-    }
-    // Resolve symlinks too; a safe-looking path must not escape the repository.
-    const source = realpathSync(sourceCandidate);
-    if (!isInside(source, resolvedRoot)) {
-      throw new Error(`El GLB fuente de ${slug} se sale del repositorio.`);
-    }
-
-    const bytes = readFileSync(source);
+    const sourceRef = safeSourceRef(asset.source_ref);
+    const sourcePath = safeSourcePath(root, asset.source_path, allowedRoots).normalized;
+    const bytes = readSourceBytes(root, sourcePath, allowedRoots, sourceRef);
     if (bytes.length < 12 || bytes.subarray(0, 4).toString("ascii") !== "glTF") {
       throw new Error(`El archivo fuente de ${slug} no tiene cabecera GLB válida.`);
     }
@@ -132,9 +161,10 @@ export function syncApprovedModels(approvals, options = {}) {
       source_pipeline: requiredString(asset.source_pipeline, `assets[${index}].source_pipeline`),
       approval_reference: requiredString(asset.approval_reference, `assets[${index}].approval_reference`),
       approved_by: requiredString(asset.approved_by, `assets[${index}].approved_by`),
-      approved_at: new Date(approvedAt).toISOString()
+      approved_at: new Date(approvedAt).toISOString(),
+      ...(sourceRef ? { source_ref: sourceRef } : {})
     };
-    approved.push({ slug, source: asset.source_path, filename, sha256, bytes: bytes.length });
+    approved.push({ slug, source: sourcePath, sourceRef, filename, sha256, bytes: bytes.length });
   }
 
   const manifest = {
@@ -155,14 +185,15 @@ export function syncApprovedModels(approvals, options = {}) {
   if (write) {
     mkdirSync(outputDir, { recursive: true });
     for (const asset of approved) {
-      const source = realpathSync(safeSourcePath(root, asset.source, allowedRoots));
-      const destination = path.join(outputDir, asset.filename);
-      const bytes = readFileSync(source);
+      const bytes = readSourceBytes(root, asset.source, allowedRoots, asset.sourceRef);
       const currentHash = createHash("sha256").update(bytes).digest("hex");
       if (currentHash !== asset.sha256) {
         throw new Error(`El origen de ${asset.slug} cambió durante la sincronización.`);
       }
-      copyFileSync(source, destination);
+      copyFileSync(
+        asset.sourceRef ? writeSourceToTemporaryFile(bytes, outputDir, asset.filename) : path.resolve(root, asset.source),
+        path.join(outputDir, asset.filename)
+      );
     }
 
     const fileErrors = validateManifest(manifest, { modelDir: outputDir, verifyFiles: true });
@@ -173,13 +204,19 @@ export function syncApprovedModels(approvals, options = {}) {
   return { manifest, approved, errors: [] };
 }
 
+function writeSourceToTemporaryFile(bytes, outputDir, filename) {
+  const temp = path.join(outputDir, `.${filename}.source.tmp`);
+  writeFileSync(temp, bytes);
+  return temp;
+}
+
 function main() {
   const approvals = JSON.parse(readFileSync(APPROVALS_PATH, "utf8"));
   const checkOnly = process.argv.includes("--check");
   const result = syncApprovedModels(approvals, { write: !checkOnly });
   console.log(`Activos 3D aprobados: ${result.approved.length}`);
   result.approved.forEach((asset) => {
-    console.log(`- ${asset.slug}: ${asset.source} -> ${asset.filename} [${asset.sha256}]`);
+    console.log(`- ${asset.slug}: ${asset.sourceRef ? `origin/${asset.sourceRef}:` : ""}${asset.source} -> ${asset.filename} [${asset.sha256}]`);
   });
   if (checkOnly) console.log("Validación sin escritura: PASS");
   else console.log("Registro público 3D actualizado.");
