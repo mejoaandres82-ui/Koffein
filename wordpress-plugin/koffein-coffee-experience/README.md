@@ -4,7 +4,7 @@ WordPress plugin for Koffein's digital menu, product discovery and WooCommerce s
 
 ## V15 integration candidate
 
-**Version:** 0.3.1  
+**Version:** 0.3.2  
 **Shortcode:** `[koffein_experience]`  
 **Branch:** `feat/koffein-premium-experience-engine-2026-12-07` (integration work based on V15)
 
@@ -21,7 +21,8 @@ V15 joins the 62-item owner-transcribed menu, 62 generated 3D concept assets, th
 - WooCommerce Store API lookup for live prices, stock, purchasability, images and variations.
 - Koffein Match deterministic recommendations from explicit menu categories, with auditable reasons and no invented sensory properties.
 - Smart Pairing with a human-approved rule registry; empty by default, live WooCommerce status required, no automatic discounts.
-- Consent-aware measurement for recommendation and pairing interactions.
+- Optional Coffee Lab with 27 preparation cards, three origin coffees and three sourced technical concepts (CVA, Agtron and water chemistry); recipe/lab measurements remain marked for validation.
+- Consent-aware measurement for Match, Pairing and optional Coffee Lab learning interactions.
 - Simple-product cart insertion, variable-product handoff, cart drawer and native checkout.
 - Progressive motion, keyboard focus and `prefers-reduced-motion` support.
 - Local-first analytics; remote `dataLayer` delivery requires explicit consent.
@@ -55,7 +56,7 @@ Do not install on production before staging and payment QA.
 
 ### Analytics consent
 
-The site's consent manager must set `window.KOFFEIN_ANALYTICS_CONSENT = true` only after the visitor grants analytics consent. New Match and Pairing events use the same consent gate; the pairing registry ships empty and creates no customer-facing suggestion until Koffein approves a specific relation. Without it, analytics remain local as `koffein:analytics` CustomEvents and are not pushed to `window.dataLayer`.
+The site's consent manager must set `window.KOFFEIN_ANALYTICS_CONSENT = true` only after the visitor grants analytics consent. New Match, Pairing and Coffee Lab events use the same consent gate; the pairing registry ships empty and creates no customer-facing suggestion until Koffein approves a specific relation. Coffee Lab is optional learning and never creates a checkout or order. Without it, analytics remain local as `koffein:analytics` CustomEvents and are not pushed to `window.dataLayer`.
 
 Search text is not transmitted; only query length may be measured.
 
