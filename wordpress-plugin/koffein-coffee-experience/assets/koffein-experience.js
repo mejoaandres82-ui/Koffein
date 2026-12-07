@@ -267,12 +267,12 @@
             '<div class="kcx-hero-copy">' +
               '<div class="kcx-eyebrow"><span></span> CAFÉ MEXICANO · TOSTADO EN QUERÉTARO</div>' +
               '<h1>El arte de<br><em>hacer café.</em></h1>' +
-              '<p>Del origen a la taza. Descubre cafés, explora sabores y encuentra una nueva forma de disfrutar tu ritual.</p>' +
+              '<p>Del origen a la taza. Explora cafés mexicanos de especialidad, descubre cómo los tostamos y encuentra tu próxima taza favorita.</p>' +
               '<div class="kcx-hero-actions">' +
-                '<a class="kcx-button kcx-button-primary" href="#kcx-catalogue">Explorar café <span aria-hidden="true">↗</span></a>' +
-                (config.showFinder !== false ? '<a class="kcx-button kcx-button-quiet" href="#kcx-finder">Encuentra tu perfil</a>' : '') +
+                '<a class="kcx-button kcx-button-primary" href="#kcx-catalogue">Explorar la carta <span aria-hidden="true">↗</span></a>' +
+                (config.showFinder !== false ? '<a class="kcx-button kcx-button-quiet" href="#kcx-finder">Encuentra tu café</a>' : '') +
               '</div>' +
-              '<div class="kcx-hero-meta"><span>CASA TOSTADORA</span><span>QUERÉTARO · MÉXICO</span></div>' +
+              '<div class="kcx-hero-meta" role="group" aria-label="Origen y oficio Koffein"><span>ORIGEN MEXICANO</span><span>TUESTE EN QUERÉTARO</span><span>TOSTADOR ELÉCTRICO · PANELES SOLARES</span></div>' +
             '</div>' +
             '<div class="kcx-hero-visual" data-kcx-hero-visual>' +
               '<div class="kcx-hero-glow"></div><div class="kcx-hero-ring ring-one"></div><div class="kcx-hero-ring ring-two"></div>' +
@@ -282,7 +282,7 @@
           '</section>' +
 
           '<section class="kcx-catalogue" id="kcx-catalogue" aria-labelledby="kcx-catalogue-title">' +
-            '<div class="kcx-section-heading"><div><div class="kcx-section-kicker">THE COLLECTION</div><h2 id="kcx-catalogue-title">Explora la selección.</h2></div><p>Productos, precios y disponibilidad conectados directamente con la tienda Koffein.</p></div>' +
+            '<div class="kcx-section-heading"><div><div class="kcx-section-kicker">THE COLLECTION</div><h2 id="kcx-catalogue-title">Explora la selección.</h2></div><p>Descubre bebidas, alimentos y café en grano. Consulta precio y disponibilidad en cada producto antes de pedir.</p></div>' +
             '<div class="kcx-catalogue-tools">' +
               '<div class="kcx-segments" role="tablist" aria-label="Categorías del catálogo">' +
                 '<button type="button" role="tab" data-segment="all" aria-selected="true">Todo</button>' +
@@ -436,7 +436,7 @@
     }
 
     var status = live
-      ? (live.is_in_stock === false ? "AGOTADO" : "EN TIENDA")
+      ? (live.is_in_stock === false ? "AGOTADO" : (live.is_purchasable === false ? "CONSULTAR EN BARRA" : "DISPONIBLE"))
       : (product.menuStatus === "conflict" ? "PRECIO POR VALIDAR" :
          product.menuStatus === "pending" ? "DATO POR CONFIRMAR" : "CARTA TRANSCRITA");
     var conceptTag = product.conceptPoster
