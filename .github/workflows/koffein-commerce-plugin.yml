@@ -82,7 +82,7 @@ jobs:
             exit 1
           fi
 
-  sync-approved-assets:
+  sync_approved_assets:
     if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[skip ci]')
     name: Publish approved GLBs from GitHub repository
     needs: validate
@@ -120,15 +120,17 @@ jobs:
       always() &&
       (github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip ci]')) &&
       needs.validate.result == 'success' &&
-      (needs.sync-approved-assets.result == 'success' || needs.sync-approved-assets.result == 'skipped')
+      (needs.sync_approved_assets.result == 'success' || needs.sync-approved-assets.result == 'skipped')
     name: Build installable WordPress plugin ZIP
     needs:
       - validate
-      - sync-approved-assets
+      - sync_approved_assets
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.ref }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
