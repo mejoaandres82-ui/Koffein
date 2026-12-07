@@ -77,6 +77,8 @@ The active V13 implementation is being developed in `feat/neuro-motion-commerce-
 - [Neurocommerce evidence register](docs/NEURO_COMMERCE_EVIDENCE_V13.md)
 - [Measurement and experiment plan](docs/EXPERIMENTS_AND_METRICS_V13.md)
 - [3D model manifest](assets/models/koffein-product-models.v13.json)
+- [Online store mapping](catalog/koffein-online-store-mapping.v13.json)
+- [Online store connection status](docs/ONLINE_STORE_CONNECTION_STATUS_V13.md)
 
 V13 remains a frontend prototype: the shortlist is not a cart, WooCommerce checkout is not connected in this branch, and the product GLB viewer remains dormant until an approved model is added.
 

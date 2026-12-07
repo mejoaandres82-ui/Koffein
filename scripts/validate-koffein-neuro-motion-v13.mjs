@@ -15,6 +15,10 @@ function check(condition, message) {
 }
 
 check(html.includes("data-quick-add"), "Missing quick-save card action.");
+check(html.includes("transcrito, por confirmar"), "Menu prices are not marked as provisional.");
+check(html.includes("readLocalJSON") && html.includes("writeLocalJSON"), "Missing safe local-storage wrappers.");
+check(html.includes("koffein.mx/shop/"), "Missing official store link.");
+check(html.includes("Ver tamaños, molienda y comprar"), "Missing official product-page CTA.");
 check(html.includes("KOFFEIN_ANALYTICS_CONSENT"), "Missing analytics consent gate.");
 check(html.includes("product_impression"), "Missing product impression measurement.");
 check(html.includes("prefers-reduced-motion"), "Missing reduced-motion handling.");
@@ -25,6 +29,14 @@ check(html.includes("Explorar tienda"), "Missing existing store continuation lin
 check(html.includes("No es un pedido") || html.includes("no procesa pagos"), "Missing honest shortlist boundary.");
 check(manifest.schema_version === "1.0.0", "Unexpected product model manifest schema.");
 check(manifest.policy?.only_approved_product_models === true, "Model approval policy is not explicit.");
+const retailMapPath = path.join(root, "catalog", "koffein-online-store-mapping.v13.json");
+const retailMap = JSON.parse(fs.readFileSync(retailMapPath, "utf8"));
+check(Object.keys(retailMap.products || {}).length === 3, "Expected three official online coffee products.");
+for (const [key, product] of Object.entries(retailMap.products || {})) {
+  check(Boolean(product.sku && product.url), "Retail product is missing SKU or official URL: " + key);
+  check(product.product_id === null, "Do not hardcode an unverified WooCommerce ID: " + key);
+  check(Array.isArray(product.variation_ids) && product.variation_ids.length === 0, "Do not invent variation IDs: " + key);
+}
 
 const importMapMatch = html.match(/<script\s+type=["']importmap["'][^>]*>([\s\S]*?)<\/script>/i);
 if (importMapMatch) {
@@ -61,6 +73,12 @@ for (const [productId, entry] of Object.entries(manifest.models || {})) {
     check(entry.approval_required === true, "Model approval gate missing: " + productId);
   }
 }
+
+const viewerPath = path.join(root, "assets", "js", "koffein-product-3d-viewer.v13.js");
+const viewer = fs.readFileSync(viewerPath, "utf8");
+check(viewer.includes("if (requestToken !== loadToken) return false;"), "Viewer does not reject stale manifest requests.");
+check(viewer.includes("if (controls.autoRotate)"), "Viewer does not gate its animation loop on auto-rotation.");
+check(viewer.includes("controls.enableDamping = false;"), "Viewer is not configured for event-driven idle rendering.");
 
 if (failures.length) {
   console.error("[koffein-v13] FAILED");

@@ -95,3 +95,14 @@ El visor está en `assets/js/koffein-product-3d-viewer.v13.js`. La fuente de mod
 - Three.js: https://threejs.org/docs/
 - Codrops experiments: https://tympanus.net/codrops/
 - WooCommerce Store API: https://developer.woocommerce.com/docs/apis/store-api/
+
+
+## 10. Online store handoff
+
+The origin collection now links to the three official Koffein product detail pages. The online-store mapping is in `catalog/koffein-online-store-mapping.v13.json`, keyed by the published product SKUs. The live product pages expose weight and grind options and a real WooCommerce add-to-cart action. Their published price ranges were checked on 6 December 2026.
+
+Do not confuse the in-café shortlist with the online store cart. The shortlist remains local and is only for remembering drinks to order at the café. The three packaged coffee products go to their official product detail pages.
+
+Numeric product IDs and variation IDs are intentionally null until they can be reconciled through the live Store API or an authorized WooCommerce admin export. The Store API endpoint/CORS behavior could not be validated via public page inspection; do not claim that a headless cart is connected.
+
+See [Online Store Connection Status V13](ONLINE_STORE_CONNECTION_STATUS_V13.md).

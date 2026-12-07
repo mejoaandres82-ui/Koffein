@@ -88,15 +88,20 @@ function resize() {
 }
 
 async function show(productId) {
-  const token = ++loadToken;
+  // Clear any previous model first and use a request token to ignore stale async responses.
+  clearModel();
+  const requestToken = loadToken;
+  if (stage) stage.hidden = true;
+
   let manifest;
   try {
     manifest = await manifestPromise;
   } catch (error) {
     console.warn("[Koffein 3D] Manifest unavailable; keeping the 2D product detail.", error);
-    if (stage) stage.hidden = true;
+    if (statusNode) statusNode.textContent = "Vista 3D no disponible. La ficha sigue funcionando.";
     return false;
   }
+  if (requestToken !== loadToken) return false;
 
   const entry = manifest.models?.[productId];
   if (!stage || !canvas || !entry || typeof entry.src !== "string" || !entry.src.trim()) {
@@ -104,15 +109,13 @@ async function show(productId) {
     return false;
   }
 
-  clearModel();
-  const currentToken = loadToken;
   activeProductId = productId;
   stage.hidden = false;
   if (statusNode) statusNode.textContent = "Cargando modelo aprobado…";
 
   try {
     await loadEngine();
-    if (currentToken !== loadToken) return false;
+    if (requestToken !== loadToken) return false;
 
     renderer = new THREE.WebGLRenderer({
       canvas,
@@ -140,7 +143,7 @@ async function show(productId) {
     const gltf = await new Promise((resolve, reject) => {
       loader.load(modelUrl, resolve, undefined, reject);
     });
-    if (currentToken !== loadToken) {
+    if (requestToken !== loadToken) {
       disposeObject(gltf.scene);
       return false;
     }
@@ -159,7 +162,8 @@ async function show(productId) {
 
     controls = new OrbitControls(camera, canvas);
     controls.target.set(0, 0, 0);
-    controls.enableDamping = true;
+    // Event-driven rendering avoids a permanent 60fps loop when auto-rotation is off.
+    controls.enableDamping = false;
     controls.enablePan = false;
     controls.minDistance = radius * 1.2;
     controls.maxDistance = radius * 6.0;
@@ -170,21 +174,27 @@ async function show(productId) {
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(stage);
     resize();
-    renderer.setAnimationLoop(() => {
-      controls.update();
-      renderer.render(scene, camera);
-    });
+    if (controls.autoRotate) {
+      renderer.setAnimationLoop(() => {
+        controls.update();
+        renderer.render(scene, camera);
+      });
+    } else {
+      renderOnce();
+    }
 
     if (statusNode) statusNode.textContent = "Modelo 3D · arrastra para explorar";
     return true;
   } catch (error) {
     console.warn("[Koffein 3D] Model could not be loaded; the product detail remains usable.", error);
-    clearModel();
-    if (statusNode) statusNode.textContent = "Vista 3D no disponible. La ficha y la selección siguen funcionando.";
+    if (requestToken === loadToken) {
+      clearModel();
+      if (stage) stage.hidden = true;
+      if (statusNode) statusNode.textContent = "Vista 3D no disponible. La ficha y la selección siguen funcionando.";
+    }
     return false;
   }
 }
-
 function hide() {
   clearModel();
   if (stage) stage.hidden = true;

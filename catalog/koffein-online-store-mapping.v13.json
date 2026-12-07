@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "project": "Koffein",
+  "verified_at": "2026-12-06",
+  "source": "Public Koffein product pages and shop listing",
+  "purchase_flow": "official_product_page",
+  "mapping_policy": {
+    "sku_is_the_reconciliation_key": true,
+    "do_not_guess_product_or_variation_ids": true,
+    "price_and_stock_are_variant_specific": true,
+    "storefront_truth": "koffein.mx",
+    "live_store_api_integration": "not_verified"
+  },
+  "products": {
+    "KOF-RETAIL-001": {
+      "name": "Café de Especialidad Bourbune Ambar – Proceso Natural – Puebla",
+      "sku": "KFF-PUE-NAT-BAM",
+      "slug": "cafe-bourbune-ambar-natural-puebla",
+      "url": "https://koffein.mx/product/cafe-bourbune-ambar-natural-puebla/",
+      "published_price_range_mxn": {
+        "min": 150,
+        "max": 2125,
+        "verified_at": "2026-12-06"
+      },
+      "variation_attributes": [
+        "Peso",
+        "Molido"
+      ],
+      "product_id": null,
+      "variation_ids": [],
+      "status": "official_product_page_verified_ids_pending"
+    },
+    "KOF-RETAIL-002": {
+      "name": "Café de Especialidad Dinastía Altamirano – Proceso Lavado – Veracruz",
+      "sku": "KFF-VER-MED-DAL",
+      "slug": "cafe-dinastia-altamirano-lavado-veracruz",
+      "url": "https://koffein.mx/product/cafe-dinastia-altamirano-lavado-veracruz/",
+      "published_price_range_mxn": {
+        "min": 200,
+        "max": 1600,
+        "verified_at": "2026-12-06"
+      },
+      "variation_attributes": [
+        "Peso",
+        "Molido"
+      ],
+      "product_id": null,
+      "variation_ids": [],
+      "status": "official_product_page_verified_ids_pending"
+    },
+    "KOF-RETAIL-003": {
+      "name": "Café de Especialidad El Mirador – Proceso Lavado – Puebla",
+      "sku": "KFF-PUE-LAV-MIR",
+      "slug": "cafe-el-mirador-lavado-puebla",
+      "url": "https://koffein.mx/product/cafe-el-mirador-lavado-puebla/",
+      "published_price_range_mxn": {
+        "min": 220,
+        "max": 1650,
+        "verified_at": "2026-12-06"
+      },
+      "variation_attributes": [
+        "Peso",
+        "Molido"
+      ],
+      "product_id": null,
+      "variation_ids": [],
+      "status": "official_product_page_verified_ids_pending"
+    }
+  }
+}
