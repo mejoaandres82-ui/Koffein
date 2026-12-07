@@ -52,3 +52,10 @@ The repository's production Blender adapter currently supports only the `espress
 The factory now uses two focused English-language query variants per product family rather than one generic menu phrase. Queries run sequentially against Openverse and Wikimedia Commons, with provenance and provider errors retained per query. For the Espresso doble pilot the queries target demitasse/espresso serving vessels and ceramic espresso cups.
 
 A zero-result manifest is valid evidence that the selected providers did not return matching metadata for those queries; it is not a reason to substitute unlicensed imagery or fabricate a product model. External references remain E2 geometry inspiration only.
+
+
+## Espresso doble — pilot reference pass (6 December 2026)
+
+The short-query run used `espresso cup` and `demitasse cup` and returned **31 metadata matches** across Openverse and Wikimedia Commons with no provider errors. The results include a mixture of CC0/public-domain, attribution, share-alike and no-derivatives licenses.
+
+The 31 results are E2 inspiration only. They have not been visually reviewed, they are not photos of the Koffein serving, and no third-party image has been added to the product asset folder. The [V13 Reference Review gallery](tools/reference-research/review-references.html) lets a human inspect thumbnails and source/license metadata. The espresso research packet remains draft and the final-model gate remains blocked.

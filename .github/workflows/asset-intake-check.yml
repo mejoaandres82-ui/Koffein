@@ -85,6 +85,7 @@ jobs:
           node --check tools/glb/sync-approved-to-v13-viewer.mjs
           node --test tools/glb/test-sync-approved-to-v13-viewer.mjs
           node --test tools/reference-research/tests/test_reference_tools.mjs
+          node --test tools/reference-research/test-review-references.mjs
       - name: Check Blender builder Python syntax
         run: python -m py_compile tools/blender/build_product_scene.py tools/reference-research/analyze-reference.py tools/reference-research/estimate-scale.py
       - name: Validate JSON files

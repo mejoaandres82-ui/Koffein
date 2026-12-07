@@ -178,6 +178,8 @@ Current baseline: six exploratory visual probes, zero license-verified corpus re
 The product factory/research/Blender pipeline is part of this feature branch. It stays evidence-gated: external image references are not product identity, and no unapproved mesh is published.
 
 - [Product image intake](assets/product-intake/README.md)
+- [Visual reference review gallery](tools/reference-research/review-references.html)
+- [Reference review instructions](docs/REFERENCE_REVIEW_V13.md)
 - [Research-to-production gate](docs/KOFFEIN_RESEARCH_TO_PRODUCTION.md)
 - [Product factory](docs/KOFFEIN_PRODUCT_FACTORY.md)
 - [Approved GLB → V13 viewer synchronizer](tools/glb/sync-approved-to-v13-viewer.mjs)

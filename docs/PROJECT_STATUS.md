@@ -47,7 +47,7 @@
 - Workflows de fábrica, research gate, asset intake/3D validation y producción aprobada están habilitados para V13.
 - Se agregó un registro automático de GLB al visor, bloqueado por aprobación humana, handoff hash-verified y Khronos validation.
 - GitHub Actions pasó los workflows V13, research gate, product factory y asset intake/3D validation en las últimas iteraciones.
-- Piloto `espresso_doble`: expediente `draft`, geometría `draft_blocked`, escala no resuelta, sin fotos propias aprobadas y sin GLB final. Las consultas externas no han devuelto referencias en las iteraciones registradas.
+- Piloto `espresso_doble`: expediente `draft`, geometría `draft_blocked`, escala no resuelta, sin fotos propias aprobadas y sin GLB final. La última búsqueda corta devolvió 31 metadatos E2 (Openverse/Wikimedia); no se ha hecho análisis visual ni aprobación de identidad.
 - Los demás arquetipos tienen especificaciones y perfiles; el builder final de Blender solo implementa `espresso_beverage`.
 - No hay despliegue a producción, checkout headless ni compra confirmada desde V13. Los tres cafés de grano enlazan a las fichas oficiales de la tienda.
 - Próximos gates: fotos propias reales de Koffein desde varios ángulos, medidas del recipiente, confirmación de servicio/receta, QA independiente, aprobación humana y build Blender validado.

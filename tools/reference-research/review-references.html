@@ -186,7 +186,17 @@ footer{margin-top:38px;border-top:1px solid var(--line);padding-top:18px;color:v
       const meta = document.createElement("div");
       meta.className = "meta";
       addText(meta, "div", "", "Creator: " + (item.creator || "not stated"));
-      addText(meta, "div", "", "License: " + (item.license || "not stated") + (item.license_version ? " " + item.license_version : ""));
+      meta.appendChild(document.createTextNode("License details: "));
+      const licenseDetails = safeHttps(item.license_url);
+      if (licenseDetails) {
+        const licenseLink = document.createElement("a");
+        licenseLink.href = licenseDetails;
+        licenseLink.target = "_blank";
+        licenseLink.rel = "noopener noreferrer";
+        licenseLink.textContent = item.license || "Open license details";
+        meta.appendChild(licenseLink);
+      } else meta.appendChild(document.createTextNode(item.license || "unavailable"));
+      meta.appendChild(document.createElement("br"));
       addText(meta, "div", "", "Size: " + (item.width || "?") + " × " + (item.height || "?"));
       addText(meta, "div", "", "Query: " + (item.query || "not stated"));
       meta.appendChild(document.createTextNode("Source: "));
