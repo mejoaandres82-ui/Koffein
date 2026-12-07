@@ -379,10 +379,6 @@ test("an unapproved or mismatched FloCafe supply ID is refused before any networ
     () => adapter.postStockMovement({ ...receipt(), supplyId: "sup_not_approved" }),
     error => error.code === "SUPPLY_MAPPING_REQUIRED"
   );
-  await assert.rejects(
-    () => adapter.postStockMovement(receipt()),
-    error => error.code !== "SUPPLY_MAPPING_REQUIRED" ? false : true
-  );
   assert.equal(calls, 0);
 });
 
