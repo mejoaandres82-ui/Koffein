@@ -18,8 +18,8 @@
     nonce: config.nonce || "",
     segment: "all",
     search: "",
-    taste: "any",
-    method: "any",
+    family: "any",
+    temperature: "any",
     loading: true,
     error: "",
     finderResults: null,
@@ -32,14 +32,6 @@
     food: "Alimentos",
     beans: "Café en grano",
     extras: "Extras"
-  };
-
-  var tasteTerms = {
-    fruity: ["frutal", "fruta", "fresa", "frambuesa", "zarzamora", "mandarina", "cítrico", "citrico", "berries"],
-    chocolate: ["chocolate", "cacao", "chocolate con leche", "dulce de leche", "caramelo", "nuez"],
-    floral: ["floral", "flor", "jazmín", "jazmin", "rosa", "lavanda"],
-    fresh: ["cítrico", "citrico", "limón", "limon", "naranja", "mandarina", "fresco"],
-    any: []
   };
 
   function escapeHtml(value) {
@@ -169,29 +161,32 @@
 
   function renderShell() {
     var finder = config.showFinder !== false
-      ? '<section class="kcx-finder" id="kcx-finder" aria-labelledby="kcx-finder-title">' +
-          '<div class="kcx-section-kicker">COFFEE DISCOVERY</div>' +
-          '<div class="kcx-finder-copy"><h2 id="kcx-finder-title">Encuentra un café que hable tu idioma.</h2><p>No necesitas conocer los métodos ni las regiones. Empieza por los sabores que disfrutas.</p></div>' +
-          '<div class="kcx-finder-controls">' +
-            '<fieldset><legend>¿Qué perfil te atrae?</legend>' +
-              '<div class="kcx-choice-grid">' +
-                '<button type="button" data-choice="taste" data-value="fruity" aria-pressed="false">Frutal</button>' +
-                '<button type="button" data-choice="taste" data-value="chocolate" aria-pressed="false">Chocolate / dulce</button>' +
-                '<button type="button" data-choice="taste" data-value="floral" aria-pressed="false">Floral</button>' +
-                '<button type="button" data-choice="taste" data-value="fresh" aria-pressed="false">Fresco / cítrico</button>' +
-                '<button type="button" data-choice="taste" data-value="any" aria-pressed="true">Quiero explorar</button>' +
+      ? '<section class="kcx-finder kcx-match" id="kcx-finder" aria-labelledby="kcx-finder-title">' +
+          '<div class="kcx-section-kicker">KOFFEIN MATCH · DESCUBRIMIENTO</div>' +
+          '<div class="kcx-finder-copy"><h2 id="kcx-finder-title">Encuentra algo que quieras explorar.</h2><p>Elige una categoría y, cuando la carta lo indica explícitamente, una temperatura. Las recomendaciones explican en qué dato del menú se basan.</p></div>' +
+          '<div class="kcx-match-controls">' +
+            '<fieldset><legend>¿Qué te gustaría descubrir?</legend>' +
+              '<div class="kcx-match-choices">' +
+                '<button type="button" data-choice="family" data-value="any" aria-pressed="true">Sorpréndeme</button>' +
+                '<button type="button" data-choice="family" data-value="coffee" aria-pressed="false">Café</button>' +
+                '<button type="button" data-choice="family" data-value="tea" aria-pressed="false">Té y tisanas</button>' +
+                '<button type="button" data-choice="family" data-value="matcha" aria-pressed="false">Matcha</button>' +
+                '<button type="button" data-choice="family" data-value="cacao" aria-pressed="false">Cacao</button>' +
+                '<button type="button" data-choice="family" data-value="refreshing" aria-pressed="false">Frappé y smoothies</button>' +
+                '<button type="button" data-choice="family" data-value="food" aria-pressed="false">Algo para comer</button>' +
               '</div>' +
             '</fieldset>' +
-            '<fieldset><legend>¿Cómo lo preparas?</legend>' +
-              '<div class="kcx-choice-grid kcx-method-grid">' +
-                '<button type="button" data-choice="method" data-value="espresso" aria-pressed="false">Espresso</button>' +
-                '<button type="button" data-choice="method" data-value="filter" aria-pressed="false">Filtrado</button>' +
-                '<button type="button" data-choice="method" data-value="any" aria-pressed="true">Me da igual</button>' +
+            '<fieldset><legend>¿Una temperatura específica?</legend>' +
+              '<div class="kcx-match-choices">' +
+                '<button type="button" data-choice="temperature" data-value="any" aria-pressed="true">Cualquiera</button>' +
+                '<button type="button" data-choice="temperature" data-value="hot" aria-pressed="false">Caliente</button>' +
+                '<button type="button" data-choice="temperature" data-value="cold" aria-pressed="false">Frío</button>' +
               '</div>' +
+              '<p class="kcx-detail-source">Solo se filtran temperaturas indicadas por la categoría de la carta.</p>' +
             '</fieldset>' +
-            '<button class="kcx-button kcx-button-primary" type="button" data-action="find-coffee">Encontrar mi café <span aria-hidden="true">↗</span></button>' +
           '</div>' +
-          '<div class="kcx-finder-results" data-kcx-finder-results aria-live="polite"></div>' +
+          '<button class="kcx-button kcx-button-primary kcx-match-submit" type="button" data-action="find-coffee">Mostrar recomendaciones <span aria-hidden="true">↗</span></button>' +
+          '<div class="kcx-match-results" data-kcx-finder-results aria-live="polite"></div>' +
         '</section>'
       : "";
 
@@ -767,8 +762,8 @@
   }
 
   function setChoice(kind, value, button) {
-    if (kind === "taste") state.taste = value;
-    if (kind === "method") state.method = value;
+    if (kind === "family") state.family = value;
+    if (kind === "temperature") state.temperature = value;
     root.querySelectorAll('[data-choice="' + kind + '"]').forEach(function (control) {
       control.setAttribute("aria-pressed", control === button ? "true" : "false");
     });
@@ -777,54 +772,92 @@
     if (results) results.innerHTML = "";
   }
 
+  function recommendationCardMarkup(recommendation) {
+    var product = recommendation.product;
+    var live = product && product.storeProduct;
+    var image = imageFor(product);
+    var name = escapeHtml(product.name || "Producto Koffein");
+    var productId = String(product.menuId || product.id || "");
+    var commerce = recommendation.commerce || {};
+    var imageMarkup = image
+      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name || "Producto Koffein") + '" loading="lazy" decoding="async" />'
+      : '<span aria-hidden="true">K</span>';
+    var orderAction = "";
+
+    if (commerce.canAddToCart && live) {
+      orderAction = '<button class="kcx-button kcx-button-primary" type="button" data-action="add" data-product-id="' +
+        Number(live.id) + '" data-recommendation-rank="' + recommendation.rank +
+        '" data-recommendation-product="' + escapeHtml(productId) + '">Añadir a la bolsa +</button>';
+    } else if (commerce.canChooseVariation && live) {
+      orderAction = '<a class="kcx-button kcx-button-primary" href="' +
+        escapeHtml(live.permalink || config.shopUrl || "#") + '" data-recommendation-rank="' +
+        recommendation.rank + '" data-recommendation-product="' + escapeHtml(productId) +
+        '">Elegir presentación ↗</a>';
+    } else if (live && live.is_in_stock === false) {
+      orderAction = '<span class="kcx-match-unavailable">Agotado en tienda</span>';
+    } else {
+      orderAction = '<span class="kcx-match-unavailable">Consultar en barra · compra web no habilitada</span>';
+    }
+
+    var reasons = Array.isArray(recommendation.reasons) ? recommendation.reasons : [];
+    var reason = reasons.map(function (item) { return item.text; }).join(" ");
+    return '<article class="kcx-match-card' + (recommendation.rank === 1 ? ' is-primary' : '') + '">' +
+      '<div class="kcx-match-image">' + imageMarkup + '</div>' +
+      '<div class="kcx-match-copy">' +
+        '<span class="kcx-match-rank">' + (recommendation.rank === 1 ? '01 · PRIMERA RECOMENDACIÓN' : '0' + recommendation.rank + ' · ALTERNATIVA') + '</span>' +
+        '<h3>' + name + '</h3>' +
+        '<strong class="kcx-match-price">' + escapeHtml(productPrice(product)) + '</strong>' +
+        '<p class="kcx-match-reason">' + escapeHtml(reason) + '</p>' +
+        '<small class="kcx-price-caption">' + escapeHtml(productPriceCaption(product)) + '</small>' +
+        '<div class="kcx-match-actions">' + orderAction +
+          '<button class="kcx-match-detail" type="button" data-action="view-product" data-product-id="' +
+            escapeHtml(productId) + '" data-recommendation-rank="' + recommendation.rank +
+            '" data-recommendation-product="' + escapeHtml(productId) + '">Detalles ↗</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
   function runFinder() {
-    var products = state.products.filter(function (product) {
-      return categoryFor(product) === "beans";
-    });
-    var terms = tasteTerms[state.taste] || [];
-    var methodTerms = state.method === "espresso"
-      ? ["espresso", "máquina", "maquina"]
-      : state.method === "filter"
-        ? ["filtrado", "v60", "chemex", "aeropress", "filtro", "pour over"]
-        : [];
-
-    var scored = products.map(function (product) {
-      var text = (
-        String(product.name || "") + " " +
-        plainText(product.short_description || "") + " " +
-        plainText(product.description || "")
-      ).toLowerCase();
-      var score = 0;
-      terms.forEach(function (term) {
-        if (text.indexOf(term) >= 0) score += 2;
-      });
-      methodTerms.forEach(function (term) {
-        if (text.indexOf(term) >= 0) score += 1;
-      });
-      return { product: product, score: score };
-    }).sort(function (a, b) {
-      return b.score - a.score;
-    });
-
-    var matched = state.taste === "any" && state.method === "any"
-      ? scored.slice(0, 3)
-      : scored.filter(function (item) { return item.score > 0; }).slice(0, 3);
-
-    state.finderResults = matched.map(function (item) { return item.product; });
     var target = root.querySelector("[data-kcx-finder-results]");
     if (!target) return;
-
-    if (!matched.length) {
-      target.innerHTML = '<div class="kcx-finder-empty"><strong>No encontramos una coincidencia textual clara.</strong><p>Eso no significa que no te pueda gustar un café. Explora la selección completa y pregunta al equipo por los perfiles de cada origen.</p><a class="kcx-text-link" href="#kcx-catalogue">Ver todos los cafés ↗</a></div>';
-    } else {
-      var intro = matched[0].score > 0
-        ? "Encontramos productos cuya descripción coincide con algunas de tus preferencias."
-        : "Aquí tienes algunos cafés para empezar a explorar.";
-      target.innerHTML = '<div class="kcx-finder-result-heading"><span>YOUR MATCHES</span><p>' + intro + '</p></div><div class="kcx-finder-result-grid">' + matched.map(function (item, index) {
-        return cardMarkup(item.product, index);
-      }).join("") + '</div>';
+    var engine = window.KCXRecommendationEngine;
+    if (!engine || typeof engine.recommend !== "function") {
+      target.innerHTML = '<div class="kcx-match-empty" role="status">El motor de recomendaciones no está disponible. Puedes explorar el catálogo completo.</div>';
+      return;
     }
-    event("finder_completed", { taste: state.taste, method: state.method, matchCount: matched.length });
+
+    var recommendations = engine.recommend(state.products, {
+      family: state.family,
+      temperature: state.temperature
+    }, 3);
+    state.finderResults = recommendations;
+
+    if (!recommendations.length) {
+      target.innerHTML = '<div class="kcx-match-empty"><strong>No encontramos una coincidencia con ambas selecciones.</strong><p>Prueba con «Cualquiera» en temperatura o explora otra categoría. No sustituimos tus preferencias con recomendaciones ajenas.</p></div>';
+      event("finder_completed", {
+        family: state.family,
+        temperature: state.temperature,
+        matchCount: 0
+      });
+      return;
+    }
+
+    target.innerHTML =
+      '<div class="kcx-match-result-heading"><strong>Tu selección para explorar.</strong><p>Una recomendación principal y dos alternativas, cuando existen coincidencias en la carta.</p></div>' +
+      '<p class="kcx-match-data-note">La coincidencia se basa en la categoría explícita del menú. Intensidad, dulzor y notas sensoriales no se infieren porque no están validados en los datos disponibles.</p>' +
+      '<div class="kcx-match-grid">' + recommendations.map(recommendationCardMarkup).join("") + '</div>';
+
+    event("finder_completed", {
+      family: state.family,
+      temperature: state.temperature,
+      matchCount: recommendations.length
+    });
+    event("recommendations_rendered", {
+      family: state.family,
+      temperature: state.temperature,
+      recommendationCount: recommendations.length
+    });
   }
 
   function handleClick(eventObject) {
@@ -854,6 +887,15 @@
     if (target.hasAttribute("data-choice")) {
       setChoice(target.getAttribute("data-choice"), target.getAttribute("data-value"), target);
       return;
+    }
+
+    if (target.hasAttribute("data-recommendation-rank")) {
+      event("recommendation_selected", {
+        productSlug: String(target.getAttribute("data-recommendation-product") || ""),
+        rank: Number(target.getAttribute("data-recommendation-rank")),
+        family: state.family,
+        temperature: state.temperature
+      });
     }
 
     var action = target.getAttribute("data-action");
