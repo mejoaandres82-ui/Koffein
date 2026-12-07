@@ -50,7 +50,7 @@ jobs:
           grep -q "version: 141" upstream/flocafe/main/db.ts
           grep -q "'supplies:write': 'supplies.manage'" upstream/flocafe/shared/integrations.ts
           grep -q "'supply.integration_movement_posted': action('inventory', 'notable')" upstream/flocafe/shared/audit.ts
-      - name: Install pinned FloCafe dependencies without executing lifecycle scripts
+      - name: Install pinned FloCafe dependencies and Electron runtime
         working-directory: upstream/flocafe
         run: npm ci --no-audit --no-fund
       - name: Compile the patched FloCafe application
