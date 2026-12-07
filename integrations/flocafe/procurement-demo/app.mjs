@@ -1,3 +1,4 @@
+import { floCafeProcurementReasonMarker } from "../adapters/supply-read-adapter.mjs";
 import {
   createSupplier, createSupplierItem, buildReorderProposal, createPurchaseOrder,
   approvePurchaseOrder, markPurchaseOrderOrdered, receivePurchaseOrder,
@@ -256,6 +257,7 @@ function renderOutbox() {
     esc(e.eventId), esc(e.supplyId),
     esc(e.movementType||"PURCHASE_RECEIPT")+' / '+esc(e.inventoryDirection||"INCREASE"),
     (e.quantityMilli/1000)+' '+esc(e.unit), money(e.totalCostMinor,e.currency),
+    '<code class="reason-marker">'+esc(floCafeProcurementReasonMarker(e.idempotencyKey))+'</code>',
     statusBadge(e.status),
     e.status==="PENDING"
       ? '<button class="table-action" data-outbox-action="post" data-event="'+esc(e.eventId)+'">Simular publicación</button><button class="table-action" data-outbox-action="timeout" data-event="'+esc(e.eventId)+'">Simular timeout</button>'
@@ -263,7 +265,7 @@ function renderOutbox() {
       ? '<button class="table-action" data-outbox-action="found" data-event="'+esc(e.eventId)+'">Encontrado en FloCafe</button><button class="table-action" data-outbox-action="absent" data-event="'+esc(e.eventId)+'">Confirmar ausente</button>'
       : '<small>'+esc(e.remoteMovementId||e.reconciledAs||"")+'</small>'
   ]);
-  document.querySelector("#outbox-list").innerHTML=table(["EVENTO","INSUMO","MOVIMIENTO","CANTIDAD BASE","COSTO","ESTADO","ACCIÓN"],rows);
+  document.querySelector("#outbox-list").innerHTML=table(["EVENTO","INSUMO","MOVIMIENTO","CANTIDAD BASE","COSTO","RAZÓN EXACTA PARA FLOCAFE","ESTADO","ACCIÓN"],rows);
 }
 function renderOrderDetail() {
   const po=state.orders.find(o=>o.purchaseOrderId===selectedOrderId);
