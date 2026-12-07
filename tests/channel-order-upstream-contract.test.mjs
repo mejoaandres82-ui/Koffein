@@ -11,7 +11,7 @@ function routeBlock(source, routePath) {
   const marker = `path: '${routePath}'`;
   const start = source.indexOf(marker);
   assert.ok(start >= 0, `route ${routePath} exists`);
-  const next = source.indexOf("\\n  },", start);
+  const next = source.indexOf(String.fromCharCode(10) + "  },", start);
   return source.slice(start, next < 0 ? source.length : next);
 }
 
