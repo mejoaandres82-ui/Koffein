@@ -450,6 +450,385 @@ def create_simple_material(name: str, color: str, roughness: float = 0.5) -> Any
     return make_material(name, {"base_color_srgb": color, "roughness": roughness, "metallic": 0.0}, color)
 
 
+
+def create_demo_ellipsoid(name: str, location: Tuple[float, float, float],
+                           scale: Tuple[float, float, float], material: Any,
+                           collection_name: str = "GARNISH") -> Any:
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=18, radius=1.0, location=location)
+    obj = bpy.context.object
+    obj.name = name
+    obj.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    obj.data.materials.append(material)
+    move_object_to_collection(obj, collection_name)
+    obj["simulation_only"] = True
+    return obj
+
+
+def create_demo_curve(name: str, points: Sequence[Tuple[float, float, float]],
+                      material: Any, bevel_depth: float,
+                      collection_name: str = "GARNISH") -> Any:
+    if len(points) < 2:
+        raise ValueError("A demo detail curve requires at least two points.")
+    curve_data = bpy.data.curves.new(name + "__CURVE", type="CURVE")
+    curve_data.dimensions = "3D"
+    curve_data.resolution_u = 12
+    spline = curve_data.splines.new("POLY")
+    spline.points.add(len(points) - 1)
+    for point, coordinate in zip(spline.points, points):
+        point.co = (float(coordinate[0]), float(coordinate[1]), float(coordinate[2]), 1.0)
+    curve_data.bevel_depth = float(bevel_depth)
+    curve_data.bevel_resolution = 3
+    obj = bpy.data.objects.new(name, curve_data)
+    ensure_collection(collection_name).objects.link(obj)
+    obj.data.materials.append(material)
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.convert(target="MESH")
+    obj = bpy.context.object
+    obj.name = name
+    move_object_to_collection(obj, collection_name)
+    obj["simulation_only"] = True
+    return obj
+
+
+def create_demo_torus(name: str, location: Tuple[float, float, float],
+                      major_radius: float, minor_radius: float,
+                      material: Any, collection_name: str = "VESSEL") -> Any:
+    bpy.ops.mesh.primitive_torus_add(
+        major_segments=64, minor_segments=12,
+        location=location, major_radius=max(major_radius, 0.0001),
+        minor_radius=max(minor_radius, 0.0001)
+    )
+    obj = bpy.context.object
+    obj.name = name
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    obj.data.materials.append(material)
+    move_object_to_collection(obj, collection_name)
+    obj["simulation_only"] = True
+    return obj
+
+
+def create_demo_rounded_cube(name: str, location: Tuple[float, float, float],
+                             dimensions: Tuple[float, float, float], material: Any,
+                             collection_name: str = "GARNISH",
+                             bevel_width: float = 0.0012) -> Any:
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=location)
+    obj = bpy.context.object
+    obj.name = name
+    obj.dimensions = dimensions
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bevel = obj.modifiers.new("Premium softened edges", "BEVEL")
+    bevel.width = min(bevel_width, min(dimensions) * 0.22)
+    bevel.segments = 4
+    obj.modifiers.new("Weighted corner normals", "WEIGHTED_NORMAL")
+    obj.data.materials.append(material)
+    move_object_to_collection(obj, collection_name)
+    obj["simulation_only"] = True
+    return obj
+
+
+def create_demo_text(name: str, body: str, location: Tuple[float, float, float],
+                     size: float, material: Any, collection_name: str = "PACKAGING") -> Any:
+    bpy.ops.object.text_add(location=location, rotation=(math.pi / 2.0, 0.0, 0.0))
+    obj = bpy.context.object
+    obj.name = name
+    obj.data.body = body
+    obj.data.align_x = "CENTER"
+    obj.data.align_y = "CENTER"
+    obj.data.size = size
+    obj.data.extrude = 0.00012
+    obj.data.bevel_depth = 0.000025
+    obj.data.bevel_resolution = 2
+    obj.data.materials.append(material)
+    bpy.ops.object.convert(target="MESH")
+    obj = bpy.context.object
+    obj.name = name
+    move_object_to_collection(obj, collection_name)
+    obj["simulation_only"] = True
+    return obj
+
+
+def create_demo_coffee_bean_cluster(center: Tuple[float, float, float],
+                                    material: Any, count: int = 3,
+                                    scale: float = 1.0,
+                                    collection_name: str = "GARNISH") -> List[Any]:
+    beans = []
+    for index in range(count):
+        angle = index * 2.15
+        x = center[0] + math.cos(angle) * 0.0065 * scale
+        y = center[1] + math.sin(angle) * 0.0055 * scale
+        z = center[2] + index * 0.00035
+        bean = create_demo_ellipsoid(
+            "DEMO_COFFEE_BEAN_" + str(index + 1),
+            (x, y, z),
+            (0.0047 * scale, 0.0031 * scale, 0.00165 * scale),
+            material, collection_name
+        )
+        bean.rotation_euler[2] = angle
+        groove = create_demo_curve(
+            "DEMO_COFFEE_BEAN_GROOVE_" + str(index + 1),
+            [(x - 0.0032 * scale, y, z + 0.0015 * scale),
+             (x - 0.0012 * scale, y - 0.0005 * scale, z + 0.00175 * scale),
+             (x + 0.0011 * scale, y + 0.0005 * scale, z + 0.00175 * scale),
+             (x + 0.0032 * scale, y, z + 0.0015 * scale)],
+            material, 0.00014 * scale, collection_name
+        )
+        beans.extend([bean, groove])
+    return beans
+
+
+def create_demo_flower(center: Tuple[float, float, float],
+                       petal_material: Any, core_material: Any,
+                       petal_count: int = 5, radius: float = 0.006,
+                       collection_name: str = "GARNISH") -> List[Any]:
+    objects = []
+    for index in range(petal_count):
+        angle = math.tau * index / petal_count
+        distance = radius * 0.42
+        petal = create_demo_ellipsoid(
+            "DEMO_BOTANICAL_PETAL_" + str(index + 1),
+            (center[0] + math.cos(angle) * distance,
+             center[1] + math.sin(angle) * distance,
+             center[2]),
+            (radius * 0.36, radius * 0.19, 0.00055),
+            petal_material, collection_name
+        )
+        petal.rotation_euler[2] = angle
+        objects.append(petal)
+    objects.append(create_demo_ellipsoid(
+        "DEMO_BOTANICAL_FLOWER_CORE", center,
+        (radius * 0.20, radius * 0.20, 0.0008),
+        core_material, collection_name
+    ))
+    return objects
+
+
+def create_demo_leaf(center: Tuple[float, float, float], material: Any,
+                     angle: float, scale: float = 1.0,
+                     collection_name: str = "GARNISH") -> List[Any]:
+    leaf = create_demo_ellipsoid(
+        "DEMO_MINT_LEAF", center,
+        (0.009 * scale, 0.0038 * scale, 0.00065 * scale),
+        material, collection_name
+    )
+    leaf.rotation_euler[2] = angle
+    stem = create_demo_curve(
+        "DEMO_MINT_LEAF_VEIN",
+        [(center[0] - math.cos(angle) * 0.008 * scale,
+          center[1] - math.sin(angle) * 0.008 * scale, center[2] + 0.0007 * scale),
+         (center[0], center[1], center[2] + 0.00075 * scale),
+         (center[0] + math.cos(angle) * 0.008 * scale,
+          center[1] + math.sin(angle) * 0.008 * scale, center[2] + 0.0007 * scale)],
+        material, 0.0001 * scale, collection_name
+    )
+    return [leaf, stem]
+
+
+def create_demo_bubbles(profile: Sequence[Sequence[float]], floor_z_mm: float,
+                        top_z_mm: float, bubble_count: int, material: Any) -> List[Any]:
+    objects = []
+    count = max(0, min(int(bubble_count), 36))
+    for index in range(count):
+        fraction = 0.18 + ((index * 7) % 19) / 24.0
+        z_mm = floor_z_mm + (top_z_mm - floor_z_mm) * fraction
+        inner_radius_m = inner_radius_at_height(profile, z_mm) / 1000.0
+        angle = index * 2.399963229728653
+        radial = inner_radius_m * (0.28 + ((index * 3) % 6) * 0.075)
+        size = 0.0004 + (index % 4) * 0.00018
+        objects.append(create_demo_ellipsoid(
+            "DEMO_CARBONATION_BUBBLE_" + str(index + 1),
+            (math.cos(angle) * radial, math.sin(angle) * radial, z_mm / 1000.0),
+            (size, size, size), material, "GARNISH"
+        ))
+    return objects
+
+
+def add_demo_top_details(spec: Dict[str, Any], top_z_mm: float,
+                         inner_radius_mm: float) -> List[Any]:
+    """Build restrained product-specific topping and ingredient geometry."""
+    component = spec.get("geometry", {}).get("parts", {}).get("demo_components", {})
+    top_style = str(component.get("top_style", "crema"))
+    garnish_style = str(component.get("garnish_style", "none"))
+    materials = spec.get("materials", {})
+    accent = make_material("MAT_DEMO_GARNISH_PRIMARY", materials.get("garnish", {}), "#B9794F")
+    secondary = make_material("MAT_DEMO_GARNISH_SECONDARY", materials.get("garnish_secondary", {}), "#E8DCCB")
+    cocoa = make_material("MAT_DEMO_COCOA_DUST", {"base_color_srgb": "#5C3828", "roughness": 0.86}, "#5C3828")
+    coffee = make_material("MAT_DEMO_ROASTED_COFFEE", {"base_color_srgb": "#3C2118", "roughness": 0.68}, "#3C2118")
+    foam = make_material("MAT_DEMO_FINISH_FOAM", materials.get("foam", {}), "#F1E7D8")
+    radius = max(0.008, inner_radius_mm / 1000.0)
+    z = top_z_mm / 1000.0 + 0.00065
+    objects: List[Any] = []
+
+    if top_style in ("latte_heart", "latte_rosetta", "latte_leaf"):
+        scale = min(radius * 0.54, 0.019)
+        if top_style == "latte_heart":
+            points = []
+            for step in range(49):
+                t = math.tau * step / 48.0
+                x = 16.0 * math.sin(t) ** 3 / 17.0 * scale
+                y = (13.0 * math.cos(t) - 5.0 * math.cos(2.0 * t) - 2.0 * math.cos(3.0 * t) - math.cos(4.0 * t)) / 17.0 * scale
+                points.append((x, y, z))
+            objects.append(create_demo_curve("DEMO_LATTE_ART_HEART", points, accent, 0.00035))
+        else:
+            points = [(0.0, -scale * 0.72 + i * scale * 1.44 / 24.0, z) for i in range(25)]
+            objects.append(create_demo_curve("DEMO_LATTE_ART_SPINE", points, accent, 0.00031))
+            for index in range(7):
+                y = -scale * 0.56 + index * scale * 0.18
+                width = scale * (0.22 + index * 0.025)
+                side = -1.0 if index % 2 == 0 else 1.0
+                objects.append(create_demo_curve(
+                    "DEMO_LATTE_ART_LEAF_" + str(index + 1),
+                    [(0.0, y, z), (side * width * 0.42, y + scale * 0.055, z + 0.00003),
+                     (side * width, y + scale * 0.12, z)],
+                    accent, 0.00027
+                ))
+        return objects
+
+    if top_style == "matcha_whisk":
+        scale = min(radius * 0.62, 0.021)
+        spiral = []
+        for step in range(100):
+            t = step / 99.0
+            angle = t * math.tau * 2.35
+            radial = scale * (0.04 + 0.44 * t)
+            spiral.append((math.cos(angle) * radial, math.sin(angle) * radial, z))
+        objects.append(create_demo_curve("DEMO_MATCHA_WHISK_SPIRAL", spiral, secondary, 0.00031))
+        for index in range(9):
+            angle = index * math.tau / 9.0
+            objects.append(create_demo_ellipsoid(
+                "DEMO_MATCHA_MICROFOAM_" + str(index + 1),
+                (math.cos(angle) * scale * 0.47, math.sin(angle) * scale * 0.47, z + 0.00018),
+                (0.00065, 0.00065, 0.00032), foam, "GARNISH"
+            ))
+        return objects
+
+    if top_style in ("crema", "thin_crema", "cocoa_dust", "silk_foam", "ice_window", "sparkling_bubbles"):
+        if top_style in ("cocoa_dust", "silk_foam"):
+            cap = create_crema_disc(radius * 0.76, z, 0.00065, foam)
+            cap.name = "DEMO_FINISH_SURFACE"
+            objects.append(cap)
+        if top_style == "cocoa_dust":
+            for index in range(28):
+                angle = index * 2.399963229728653
+                radial = radius * (0.08 + ((index * 5) % 9) * 0.085)
+                size = 0.00028 + (index % 3) * 0.0001
+                objects.append(create_demo_ellipsoid(
+                    "DEMO_COCOA_DUST_" + str(index + 1),
+                    (math.cos(angle) * radial, math.sin(angle) * radial, z + 0.00085),
+                    (size, size, size * 0.4), cocoa, "GARNISH"
+                ))
+        if top_style in ("crema", "thin_crema"):
+            objects.append(create_crema_disc(radius * 0.90, z, 0.00058, accent))
+        return objects
+
+    if top_style == "gelato_scoop":
+        scoop_radius = min(radius * 0.56, 0.018)
+        objects.append(create_demo_ellipsoid(
+            "DEMO_GELATO_SCOOP", (0.0, 0.0, z + scoop_radius * 0.64),
+            (scoop_radius, scoop_radius * 0.95, scoop_radius * 0.78), foam, "GARNISH"
+        ))
+        return objects
+
+    if top_style == "citrus_wheel" or garnish_style == "citrus_and_bubbles":
+        wheel_radius = min(radius * 0.30, 0.0105)
+        center_x = radius * 0.48
+        wheel_z = z + 0.0010
+        objects.append(create_demo_torus("DEMO_CITRUS_RIND", (center_x, 0.0, wheel_z), wheel_radius * 0.78, 0.0011, accent, "GARNISH"))
+        objects.append(create_demo_ellipsoid(
+            "DEMO_CITRUS_PULP", (center_x, 0.0, wheel_z),
+            (wheel_radius * 0.69, wheel_radius * 0.69, 0.0006), secondary, "GARNISH"
+        ))
+        for index in range(6):
+            angle = index * math.tau / 6.0
+            objects.append(create_demo_curve(
+                "DEMO_CITRUS_SEGMENT_" + str(index + 1),
+                [(center_x, 0.0, wheel_z + 0.0007),
+                 (center_x + math.cos(angle) * wheel_radius * 0.58,
+                  math.sin(angle) * wheel_radius * 0.58, wheel_z + 0.0007)],
+                accent, 0.00013
+            ))
+        return objects
+
+    if top_style in ("jasmine_petals", "botanical_petals"):
+        flower_count = 2 if garnish_style != "mexican_flower_mix" else 3
+        for index in range(flower_count):
+            angle = index * math.tau / flower_count
+            center = (math.cos(angle) * radius * 0.28, math.sin(angle) * radius * 0.28, z + 0.0008)
+            objects.extend(create_demo_flower(center, accent, secondary, 5, 0.0048 + index * 0.00035))
+        if garnish_style == "berry_rose_petals":
+            for index in range(4):
+                angle = index * math.tau / 4.0
+                objects.append(create_demo_ellipsoid(
+                    "DEMO_BERRY_" + str(index + 1),
+                    (math.cos(angle) * radius * 0.12, math.sin(angle) * radius * 0.12, z + 0.0012),
+                    (0.0022, 0.0022, 0.0021), accent, "GARNISH"
+                ))
+        return objects
+
+    if top_style == "mint_leaves":
+        for index, angle in enumerate((0.1, 2.2, 4.25)):
+            center = (math.cos(angle) * radius * 0.20, math.sin(angle) * radius * 0.20, z + 0.0008)
+            objects.extend(create_demo_leaf(center, accent, angle, 0.72 + index * 0.1))
+        return objects
+
+    if top_style == "bergamot_twist":
+        points = []
+        for index in range(36):
+            t = index / 35.0
+            angle = t * math.tau * 1.35
+            points.append((math.cos(angle) * (0.002 + t * 0.006),
+                           math.sin(angle) * (0.002 + t * 0.006), z + 0.0008 + t * 0.0008))
+        objects.append(create_demo_curve("DEMO_BERGAMOT_PEEL_TWIST", points, accent, 0.00052))
+        return objects
+
+    if top_style == "spice_blossom":
+        for index in range(2):
+            angle = index * 1.05
+            stick = create_demo_rounded_cube(
+                "DEMO_CINNAMON_STICK_" + str(index + 1),
+                (math.cos(angle) * radius * 0.25, math.sin(angle) * radius * 0.18, z + 0.0012),
+                (0.016, 0.0028, 0.0028), accent, "GARNISH", 0.0008
+            )
+            stick.rotation_euler[2] = angle
+            objects.append(stick)
+        for index in range(6):
+            angle = index * math.tau / 6.0
+            objects.append(create_demo_ellipsoid(
+                "DEMO_SPICE_POD_" + str(index + 1),
+                (math.cos(angle) * radius * 0.20, math.sin(angle) * radius * 0.20, z + 0.0014),
+                (0.0022, 0.0014, 0.0011), secondary, "GARNISH"
+            ))
+        return objects
+
+    if top_style == "cardamom_pods" or garnish_style == "cardamom_and_cacao":
+        for index in range(3):
+            angle = index * math.tau / 3.0
+            center = (math.cos(angle) * radius * 0.22, math.sin(angle) * radius * 0.22, z + 0.001)
+            pod = create_demo_ellipsoid("DEMO_CARDAMOM_POD_" + str(index + 1), center,
+                                        (0.0042, 0.0018, 0.0013), accent, "GARNISH")
+            pod.rotation_euler[2] = angle
+            objects.append(pod)
+        for index in range(14):
+            angle = index * 2.399963229728653
+            radial = radius * (0.08 + ((index * 2) % 7) * 0.09)
+            size = 0.00028 + (index % 3) * 0.0001
+            objects.append(create_demo_ellipsoid(
+                "DEMO_CACAO_FLAKE_" + str(index + 1),
+                (math.cos(angle) * radial, math.sin(angle) * radial, z + 0.0009),
+                (size, size, size * 0.5), cocoa, "GARNISH"
+            ))
+        return objects
+
+    if garnish_style in ("coffee_beans", "ice_and_coffee_beans"):
+        return create_demo_coffee_bean_cluster((radius * 0.68, -radius * 0.78, 0.0011), coffee, 3, 0.68)
+    return objects
+
+
 def create_floor() -> Any:
     bpy.ops.mesh.primitive_plane_add(size=2.0, location=(0.0, 0.0, -0.001))
     floor = bpy.context.object
