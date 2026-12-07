@@ -332,6 +332,41 @@ def main() -> None:
     output_root.mkdir(parents=True, exist_ok=True)
     index_path = output_root / "review-preview-index.v1.json"
     index_path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    gallery_path = ROOT / "docs/ASSET_REVIEW_GALLERY.md"
+    gallery_lines = [
+        "# Koffein — galería de revisión de modelos publicados",
+        "",
+        "> Estas vistas inspeccionan fuentes publicadas y copias refinadas en Blender. No representan productos Koffein confirmados y no están aprobadas para el menú.",
+        "",
+        "## Modelos adquiridos y procesados",
+        ""
+    ]
+    if previews:
+        for preview in previews:
+            gallery_lines.extend([
+                "### " + preview["slug"],
+                "",
+                "![" + preview["slug"] + "](../" + preview["image_path"] + ")",
+                "",
+                "- Fuente: " + preview["source_id"],
+                "- Rol de referencia: " + str(preview.get("candidate_role") or "not_defined"),
+                "- Perfil aplicado a la copia: " + preview["realism_profile_id"],
+                "- Proyecto Blender: [" + preview["slug"] + ".blend](../" + preview["blend_path"] + ")",
+                "- Estado: " + preview["status"],
+                "- Aprobación para storefront: **NO**",
+                ""
+            ])
+    else:
+        gallery_lines.append("No hay fuentes descargadas y verificadas disponibles para generar vistas en este run.")
+        gallery_lines.append("")
+    if failures:
+        gallery_lines.extend(["## Fuentes que requieren diagnóstico", ""])
+        for failure in failures:
+            gallery_lines.append("- " + failure["source_id"] + ": " + failure["error"])
+        gallery_lines.append("")
+    gallery_path.parent.mkdir(parents=True, exist_ok=True)
+    gallery_path.write_text("\\n".join(gallery_lines) + "\\n", encoding="utf-8")
+
     print(json.dumps({
         "preview_count": len(previews),
         "failure_count": len(failures),
