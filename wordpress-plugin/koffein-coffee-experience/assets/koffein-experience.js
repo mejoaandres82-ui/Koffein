@@ -1059,6 +1059,10 @@
       var favoriteId = String(target.getAttribute("data-product-id") || "");
       var favoriteResult = favoritesStore.toggle(favoriteId);
       if (!favoriteResult.valid) return;
+      if (favoriteResult.limitReached) {
+        showToast("Llegaste al límite de 100 favoritos guardados en este dispositivo.", "error");
+        return;
+      }
       event("favorite_changed", {
         productSlug: favoriteId,
         saved: favoriteResult.saved,
