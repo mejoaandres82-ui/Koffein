@@ -1,71 +1,159 @@
-# Koffein Food & Beverage Asset OS
+# Koffein Food & Beverage Asset Intelligence OS
 
-## What is implemented in this branch
+## Purpose
 
-This feature branch extends V13 rather than replacing its factory:
+A single replica-first pipeline for the food, ingredient, vessel, packaging and beverage 3D asset work. It connects the existing V13 product catalogue, 3D registry and approval handoff to a curated external source library, non-destructive Blender refinement, machine-readable status manifests and review outputs.
 
-- A pinned external CC0 source register and curated six-model allowlist.
-- GitHub Actions acquisition of the actual binary GLB files, checking the pinned license text, model URL host/path, expected byte size, GLB 2.0 header/chunks, mesh primitives, material references and SHA-256.
-- Khronos glTF Validator reports for every acquired GLB.
-- A separate PBR look-development preset library for coffee, crema, milk, foam, water, ice, cacao, chocolate, fruit pulp and pastry crust.
-- A Blender geometry module for measured-vessel liquid volumes, separate surface layers (crema/foam) and ice components, plus a Blender-background smoke test.
+The system is designed to automate repeatable work without converting an unverified source model into a false Koffein product.
 
-The initial acquisition is deliberately curated to six candidates. It does not bulk-download an entire 3,903-model catalog.
+## End-to-end flow
 
-## Workflow
+```text
+Koffein menu + product 3D registry
+                |
+                v
+Build product requirements matrix (27 structured products)
+                |
+                v
+Replica source map + pinned source registry + realism profiles
+                |
+                v
+Acquire published CC0 source packages
+   | Mint GLB models | Poly Haven BLEND + dependencies |
+                |
+                v
+SHA-256 + source metadata + GLB/Khronos validation
+                |
+                v
+Build unified pipeline manifest
+                |
+                v
+Blender: import original -> lock source -> duplicate mesh/materials
+                |
+                v
+Apply profile-specific, reversible realism layers to copies
+                |
+                v
+Save Blender review scene + studio render for each acquired candidate
+                |
+                v
+Human visual/product review + measurements + recipe confirmation
+                |
+                v
+Existing evidence/quality approval + hash-bound handoff
+                |
+                v
+V13 approved viewer manifest (only after all gates pass)
+```
 
-1. Push changes to the feature branch or use workflow_dispatch.
-2. The runner verifies the pinned CC0 license and retrieves the pinned catalog JSON.
-3. It downloads only the six allowlisted model slugs from the approved CDN.
-4. It records source metadata, downloaded byte count, GLB inspection, SHA-256 and pending visual-review status.
-5. Khronos Validator inspects each acquired GLB and writes a JSON validation report.
-6. Blender runs the geometry component smoke tests using a synthetic test fixture that is clearly not a Koffein cup measurement.
-7. The runner commits acquired GLBs, acquisition metadata and validation reports back to this feature branch.
+## One execution path
 
-Generated files live in assets/3d-library/external/mint-cc0/. They are third-party source assets, not product exports or approved menu models.
+The GitHub Actions workflow `.github/workflows/koffein-food-beverage-assets.yml` is the canonical CI runner. It installs the GLB validator and Blender, runs the acquisition/unit tests, downloads the allowlisted sources, validates source files, creates the unified pipeline manifest, builds Blender review previews and commits the reproducible outputs to this feature branch.
 
-## Product mapping boundaries
+Local command sequence after dependencies are available:
 
-| Menu evidence | Candidate asset | Permitted relationship |
-| --- | --- | --- |
-| Pavo / Roast Beef bagel ingredients include avocado | Avocado Half | Ingredient component candidate |
-| Cheesecake | Cheesecake Slice | Product-form candidate; review actual presentation |
-| Brownie | Chocolate Brownie | Product-form candidate; review actual presentation |
-| Galletas (flavour not legible) | Chocolate Chip Cookie | Reference only; do not map as exact product |
-| Cold preparations | Ice Cube | Component candidate only after recipe/visual confirmation |
-| Pie de limón | Yellow Lemon | Ingredient reference only; recipe confirmation needed |
+```bash
+node tools/asset-intelligence/build-requirements-matrix.mjs
+node tools/asset-intelligence/validate-replica-source-map.mjs
+node --test tools/asset-intelligence/test-acquire-mint-cc0.mjs tools/asset-intelligence/test-build-requirements-matrix.mjs tools/asset-intelligence/test-replica-source-map.mjs tools/asset-intelligence/test-run-food-beverage-pipeline.mjs
 
-No candidate is assigned to the live viewer manifest. A valid GLB is not automatically a faithful Koffein product.
+node tools/asset-intelligence/acquire-mint-cc0.mjs
+python tools/asset-intelligence/acquire_polyhaven.py
+node tools/asset-intelligence/build-mikktspace-derivatives.mjs
+node tools/asset-intelligence/run-food-beverage-pipeline.mjs --mode prepare
 
-## Beverage geometry API
+blender --background --factory-startup --python tools/blender/test_replica_realism_stack.py
+blender --background --factory-startup --python tools/blender/test_food_beverage_components.py
+blender --background --factory-startup --python tools/blender/build_replica_review_previews.py -- --manifest catalog/food-beverage-pipeline-manifest.v1.json --output-root assets/3d-library/review-previews
+node tools/asset-intelligence/run-food-beverage-pipeline.mjs --mode finalize
+```
 
-Module: tools/blender/food_beverage_components.py
+The full runner must be executed from the repository root. The CI workflow is the authoritative environment for the actual acquisition and Blender build.
 
-- validate_interior_profile(profile_mm): accepts a measured inner radius / height profile in millimetres.
-- create_liquid_volume(...): produces a closed mesh that follows that measured profile, includes wall clearance and a shallow meniscus.
-- create_surface_layer(...): creates an independent crema / foam layer with its own material.
-- create_ice_cluster(...): creates rounded ice meshes only if their radial footprint and height fit the supplied measured vessel profile.
-- create_pbr_material(...): creates a Principled BSDF from a labelled render look-development preset.
+## Core integration files
 
-All millimetre dimensions and fill levels must be supplied by the calling product scene. No OBSIDIAN profile, cup dimensions, recipe, volume or fill height is invented here. The synthetic dimensions used by the smoke test are test fixtures only.
+| Layer | System of record |
+| --- | --- |
+| Existing Koffein menu | `catalog/koffein_content_model_v7.json` and `docs/MENU_TRANSCRIPTION.md` |
+| Product 3D identity and evidence | `catalog/product_3d_asset_registry.json` |
+| Published source candidates | `catalog/food-beverage-asset-library.v1.json` |
+| Source/license pins | `catalog/food-beverage-source-registry.v1.json` |
+| Product-to-source relationships | `catalog/replica-source-map.v1.json` |
+| Realism order and safeguards | `catalog/realism-layer-stack.v1.json` |
+| Generated requirements | `catalog/food-beverage-requirements.v1.json` |
+| Unified runtime status | `catalog/food-beverage-pipeline-manifest.v1.json` |
+| Source acquisition | `tools/asset-intelligence/acquire-mint-cc0.mjs`, `acquire_polyhaven.py` |
+| Pipeline orchestration | `tools/asset-intelligence/run-food-beverage-pipeline.mjs` |
+| Blender realism stack | `tools/blender/replica_realism_stack.py` |
+| Blender review scene generation | `tools/blender/build_replica_review_previews.py` |
+| Review outputs | `assets/3d-library/review-previews/` |
+| Existing approved V13 handoff | `tools/glb/sync-approved-to-v13-viewer.mjs` |
+| Storefront model manifest | `assets/models/koffein-product-models.v13.json` |
 
-## Existing system reuse
+## Published sources
 
-- Product catalog and transcription: catalog/koffein_content_model_v7.json and docs/MENU_TRANSCRIPTION.md.
-- Product/archetype registry: catalog/product_3d_asset_registry.json and catalog/3d-scenes/profiles/.
-- Product scene and production builder: catalog/3d-scenes/ and tools/blender/build_product_scene.py.
-- Existing Khronos validation: tools/glb/validate-glb.mjs.
-- Viewer approval gate: assets/models/koffein-product-models.v13.json and tools/glb/sync-approved-to-v13-viewer.mjs.
+The curated Mint intake contains 24 pinned candidates from `mintdotgg/free-3d-models`. The source commit and CC0 license file are pinned; the acquisition validates candidate category/style, URL host, byte count, GLB structure and SHA-256.
 
-The existing production builder still has a final adapter for espresso_beverage only. This branch does not claim to have finished scene adapters for every food/drink archetype.
+The Poly Haven source registry selects three CC0 model scans: croissant, carrot cake and lemon. The acquisition tool downloads the original Blender project and its included dependencies, verifies available size/MD5 metadata, records SHA-256 and includes the required visible “Powered by Poly Haven” attribution.
 
-## QA states
+A source package is only a source candidate. License, source hashes and a successful parse do not prove that the model is an exact Koffein menu item.
 
-- acquired_structurally_valid_pending_visual_review: source file downloaded and parsed; human visual review still pending.
-- candidate_only: can be inspected or used as a component reference, not shown as the actual Koffein item.
-- product_approved: reserved for a later explicit human approval and validated product-specific build.
-- storefront_registered: reserved for the existing V13 approved handoff only.
+## Product mapping rules
+
+Every structured product receives its own source mapping. The map distinguishes:
+
+- exact published product form, when verified;
+- structural analog, which may inform topology but is not the Koffein product;
+- ingredient component, which may be reused only when the ingredient is confirmed;
+- vessel/container reference, which cannot replace the actual serving vessel;
+- construction/surface reference, which may inform only the named material or geometry feature;
+- no exact published base, where a product-specific scene remains blocked pending reference evidence.
+
+The current map covers 27 structured menu product rows, three retail coffee package rows and the unstructured menu-intake groups. Unstructured menu mentions do not become fabricated SKUs.
+
+Prepared espresso, latte, tea, matcha and cacao drinks do not gain invented serving vessels or recipes from generic reference models. The internal OBSIDIAN vessel library remains eligible only after an individual Koffein product photo establishes the correct match and the interior profile is measured.
+
+## Non-destructive realism stack
+
+For every acquired candidate selected for review:
+
+1. Preserve the published source file, hash, UVs, geometry and original material datablocks.
+2. Create a separate copy of the mesh and materials.
+3. Retain source PBR image links and material inputs.
+4. Add restrained macro/micro procedural surface detail to the copy using a product/material profile.
+5. Add secondary geometry only when the product reference supports it.
+6. Keep liquid, foam, crema, ice, filling, crust, garnish and packaging details as independent components.
+7. Apply bevel and weighted-normal modifiers non-destructively to the copy.
+8. Save a Blender review scene and controlled studio PNG.
+9. Keep review assets separate from approved product exports.
+
+The Blender review preview includes the original source in a hidden comparison collection and the refined copy in the review collection. Its output is for visual inspection, not a final product scene and not a storefront GLB.
+
+## Generated statuses and gates
+
+Source statuses:
+
+- `awaiting_acquisition`
+- `acquired_hash_verified_pending_visual_review`
+- `integrity_mismatch` (hard failure)
+
+Product mapping statuses:
+
+- `blocked_no_exact_product_base`
+- `candidate_reference_only_no_exact_product_base`
+- `candidate_review_required`
+- `awaiting_published_base`
+
+Review previews:
+
+- `review_preview_built_pending_human_visual_review`
+
+No source candidate or review preview is storefront-approved. Product exports remain blocked until the owner-approved reference, product identity, actual serving vessel and measurements, confirmed preparation details, independent quality report and hash-bound approval package are in place.
+
+The final registration continues to use the existing V13 handoff tool. The handoff is deliberately not invoked by the acquisition or review pipeline.
 
 ## Rollback and storage
 
-Each external asset has its own file, pinned source repository/commit, license, source URL, SHA-256 and independent validation report. Remove a candidate from the allowlist and create a new commit to stop future acquisition. Keep approved product exports separate from assets/3d-library/external. Do not edit files under the generated acquisition folder manually.
+Original source packages live under `assets/3d-library/external/`. Blender review scenes and renders live under `assets/3d-library/review-previews/`. Product-approved exports remain under the existing `assets/products/<product_id>/exports/` path.
+
+Remove a candidate from the allowlist/source registry and commit the change to stop future acquisition. Never overwrite an original source with a refinement or use a review preview as an approved storefront model.
