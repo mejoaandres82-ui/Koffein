@@ -286,6 +286,9 @@
         "supplierItemId",
         "targetQuantityMilli",
         "onHandQuantityMilli",
+        "rawRequiredBaseQuantityMilli",
+        "baseUnit",
+        "requiredPurchaseQuantityMilliBeforePack",
         "recommendedOrderQuantityMilli",
         "estimatedCostMinor",
         "currency",
@@ -359,6 +362,18 @@
             "UNCONFIRMED",
             "VERIFIED"
           ]
+        },
+        "rawRequiredBaseQuantityMilli": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "baseUnit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requiredPurchaseQuantityMilliBeforePack": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     }
