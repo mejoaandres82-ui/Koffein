@@ -1634,7 +1634,7 @@ def build(spec: Dict[str, Any], mode: str, root: Path, render_lookbook: bool,
     if render_hero:
         if mode != "demo":
             raise ValueError("The individual editorial hero render is available only in DEMO mode.")
-        outputs["editorial_hero"] = str(render_demo_hero(spec, root, cameras["hero_three_quarter"]))
+        outputs["editorial_hero"] = str(render_demo_hero(spec, root, cameras["hero_three_quarter"]).relative_to(root))
     if mode in ("concept", "final", "demo") and do_export:
         glb_path = export_glb(root, product_id, mode)
         outputs["glb"] = str(glb_path)
