@@ -267,8 +267,11 @@ def main():
         export_objects = [body, handle_mesh]
     make_studio(out)
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
-    scene.eevee.taa_render_samples = 96
+    # Cycles is available in supported Blender LTS builds (including the Ubuntu package on Actions).
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 48
+    scene.cycles.use_denoising = True
     scene.render.resolution_x = 1400
     scene.render.resolution_y = 1400
     scene.render.resolution_percentage = 100
@@ -282,12 +285,17 @@ def main():
         product_obj.select_set(True)
     bpy.context.view_layer.objects.active = body
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "dark_marble_mug.blend"))
-    try:
-        bpy.ops.export_scene.gltf(filepath=str(out / "dark_marble_mug.glb"), export_format="GLB", use_selection=True)
-    except Exception as exc:
-        print("GLB export skipped:", exc)
+    if not hasattr(bpy.ops.export_scene, "gltf"):
+        raise RuntimeError("Blender glTF exporter is unavailable; GLB is a required deliverable.")
+    bpy.ops.export_scene.gltf(filepath=str(out / "dark_marble_mug.glb"), export_format="GLB", use_selection=True)
     bpy.ops.render.render(write_still=True)
+    required = [out / "dark_marble_mug.blend", out / "dark_marble_mug.glb", out / "dark_marble_mug_preview.png"]
+    missing = [str(path) for path in required if not path.is_file() or path.stat().st_size == 0]
+    if missing:
+        raise RuntimeError("Build completed without required outputs: " + ", ".join(missing))
     print("PHOTO2GEOMETRY_MUG_OUTPUT", str(out))
+    for path in required:
+        print("PHOTO2GEOMETRY_MUG_FILE", path, path.stat().st_size)
 
 if __name__ == "__main__":
     main()
