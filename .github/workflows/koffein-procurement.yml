@@ -6,6 +6,7 @@ on:
       - "integrations/flocafe/procurement/**"
       - "contracts/koffein-os/v1/procurement.schema.json"
       - "tests/procurement-domain.test.mjs"
+      - "tests/procurement-e2e.test.mjs"
       - "integrations/flocafe/procurement-demo/**"
       - "tests/procurement-demo-ui.test.mjs"
       - ".github/workflows/koffein-procurement.yml"
@@ -39,5 +40,5 @@ jobs:
           node --check integrations/flocafe/procurement-demo/app.mjs
       - name: Parse schema
         run: node -e "JSON.parse(require('node:fs').readFileSync('contracts/koffein-os/v1/procurement.schema.json','utf8'))"
-      - name: Run procurement domain and UI contract tests
-        run: node --test tests/procurement-domain.test.mjs tests/procurement-demo-ui.test.mjs
+      - name: Run procurement unit, end-to-end and UI contract tests
+        run: node --test tests/procurement-domain.test.mjs tests/procurement-e2e.test.mjs tests/procurement-demo-ui.test.mjs
