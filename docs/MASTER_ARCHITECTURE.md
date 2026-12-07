@@ -74,4 +74,4 @@ Se conserva PHP/WordPress + JavaScript/CSS nativos. No se introduce React, Three
 
 ## Próxima frontera
 
-Completar y persistir el paquete generado V15, validar el plugin en staging HTTPS, aprobar datos y activos con Koffein, verificar la compra real de principio a fin y luego construir pairings, analítica persistente y retención.
+Completar y persistir el paquete generado V15, validar el plugin en staging HTTPS, aprobar datos y activos con Koffein, verificar la compra real de principio a fin y después aprobar reglas reales de pairing, añadir analítica persistente y retención.
