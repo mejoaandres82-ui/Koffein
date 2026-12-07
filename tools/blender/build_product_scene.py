@@ -1008,17 +1008,17 @@ def create_demo_pouch(spec: Dict[str, Any]) -> Tuple[List[Any], float, float]:
     title = str(components.get("product_label") or spec.get("product", {}).get("name") or "COFFEE")
     title = title.replace(" · DEMO", "").upper()[:24]
     text_y = label_y - label_depth * 0.55 - 0.00008
-    create_demo_text("DEMO_PACKAGE_PRODUCT_TITLE", title,
+    objects.append(create_demo_text("DEMO_PACKAGE_PRODUCT_TITLE", title,
                      (0.0, text_y, label_center_z + label_height * 0.16),
                      min(height * 0.064, label_width * 0.09),
-                     ink_material, "PACKAGING")
+                     ink_material, "PACKAGING"))
     edition = str(components.get("label_edition") or "ORIGIN SERIES").upper()[:28]
-    create_demo_text("DEMO_PACKAGE_EDITION", edition,
+    objects.append(create_demo_text("DEMO_PACKAGE_EDITION", edition,
                      (0.0, text_y, label_center_z - label_height * 0.04),
-                     max(height * 0.026, 0.0034), accent_material, "PACKAGING")
-    create_demo_text("DEMO_PACKAGE_DISCLOSURE", "CONCEPT / DEMO ONLY",
+                     max(height * 0.026, 0.0034), accent_material, "PACKAGING"))
+    objects.append(create_demo_text("DEMO_PACKAGE_DISCLOSURE", "CONCEPT / DEMO ONLY",
                      (0.0, text_y, label_center_z - label_height * 0.23),
-                     max(height * 0.019, 0.0027), ink_material, "PACKAGING")
+                     max(height * 0.019, 0.0027), ink_material, "PACKAGING"))
     rule = create_demo_rounded_cube(
         "DEMO_PACKAGE_LABEL_RULE",
         (0.0, text_y + 0.00002, label_center_z - label_height * 0.13),
