@@ -1,0 +1,158 @@
+name: KOFFEIN | DEMO PRODUCT 3D FACTORY V13
+
+on:
+  push:
+    branches:
+      - feat/neuro-motion-commerce-v13
+    paths:
+      - "catalog/demo-commerce-catalog.v1.json"
+      - "catalog/3d-scenes/demo-product-profiles.v1.json"
+      - "catalog/3d-scenes/generated-demo/demo-scene-registry.v1.json"
+      - "tools/scene-spec/create-demo-product-scenes.mjs"
+      - "scripts/test-koffein-demo-art-direction-v13.mjs"
+      - "scripts/test-koffein-demo-art-gallery-v13.mjs"
+      - "prototypes/koffein_neuro_motion_commerce_v13.html"
+      - "assets/js/koffein-demo-product-viewer.v13.js"
+      - "tools/blender/build_product_scene.py"
+      - "tools/blender/build_demo_product_batch.py"
+      - "tools/blender/validate_demo_scenes.py"
+      - "scripts/test-koffein-demo-commerce-v13.mjs"
+      - "scripts/validate-koffein-demo-3d-assets.v13.mjs"
+      - ".github/workflows/koffein-demo-3d-build.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "catalog/demo-commerce-catalog.v1.json"
+      - "catalog/3d-scenes/demo-product-profiles.v1.json"
+      - "catalog/3d-scenes/generated-demo/demo-scene-registry.v1.json"
+      - "tools/scene-spec/create-demo-product-scenes.mjs"
+      - "tools/blender/build_product_scene.py"
+      - "tools/blender/build_demo_product_batch.py"
+      - "tools/blender/validate_demo_scenes.py"
+      - "scripts/test-koffein-demo-commerce-v13.mjs"
+      - "scripts/test-koffein-demo-art-direction-v13.mjs"
+      - "scripts/validate-koffein-demo-3d-assets.v13.mjs"
+      - ".github/workflows/koffein-demo-3d-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: koffein-demo-product-3d-factory-v13
+  cancel-in-progress: false
+
+jobs:
+  build-demo-products:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Khronos GLB validator
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Install Blender and glTF exporter runtime dependency
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy
+          blender --version
+          BLENDER_PYTHON="$(blender -b --python-expr 'import sys; print("BLENDER_PYTHON=" + sys.executable)' 2>&1 | sed -n 's/^BLENDER_PYTHON=//p' | tail -n 1)"
+          if [ -z "$BLENDER_PYTHON" ] || [ ! -x "$BLENDER_PYTHON" ]; then
+            echo "Could not locate Blender's Python interpreter."
+            exit 1
+          fi
+          NUMPY_INIT="$(dpkg -L python3-numpy | grep '/numpy/__init__.py' | head -n 1)"
+          if [ -z "$NUMPY_INIT" ]; then
+            echo "Ubuntu python3-numpy package did not expose numpy/__init__.py."
+            exit 1
+          fi
+          NUMPY_SITE="$(dirname "$(dirname "$NUMPY_INIT")")"
+          echo "PYTHONPATH=$NUMPY_SITE" >> "$GITHUB_ENV"
+          export PYTHONPATH="$NUMPY_SITE:${PYTHONPATH:-}"
+          "$BLENDER_PYTHON" -c "import numpy; print('Blender NumPy:', numpy.__version__)"
+          blender -b --python-expr "import numpy; print('Exporter NumPy available:', numpy.__version__)"
+
+      - name: Generate 30 individual product scene specs
+        run: node tools/scene-spec/create-demo-product-scenes.mjs --write
+
+      - name: Validate every DEMO scene contract and product art direction
+        run: |
+          python -m py_compile tools/blender/build_product_scene.py tools/blender/build_demo_product_batch.py tools/blender/validate_demo_scenes.py
+          python tools/blender/validate_demo_scenes.py
+          python -m unittest discover -s tools/blender/tests -v
+          node scripts/test-koffein-demo-commerce-v13.mjs
+          node scripts/test-koffein-demo-art-direction-v13.mjs
+          node scripts/test-koffein-demo-art-gallery-v13.mjs
+
+      - name: Build 30 individual synthetic 3D product assets
+        run: |
+          blender -b --python tools/blender/build_demo_product_batch.py -- --output-root . --render-hero
+          test "$(find assets/products -path '*/exports/*__DEMO.glb' -type f | wc -l)" -eq 30
+          test "$(find assets/products -path '*/qa/*__DEMO__build-report.json' -type f | wc -l)" -eq 30
+          test "$(find assets/products -path '*/renders/*__DEMO__editorial-hero.png' -type f | wc -l)" -eq 30
+
+      - name: Validate each GLB with Khronos validator
+        shell: bash
+        run: |
+          while IFS= read -r -d '' asset; do
+            echo "Validating $asset"
+            node tools/glb/validate-glb.mjs "$asset"
+          done < <(find assets/products -path '*/exports/*__DEMO.glb' -type f -print0)
+
+      - name: Verify DEMO assets are not registered in the public product viewer
+        run: node scripts/validate-koffein-demo-3d-assets.v13.mjs
+
+      - name: Upload reproducible demo product assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: koffein-demo-product-3d-v13
+          path: |
+            catalog/3d-scenes/generated-demo/*.scene.json
+            assets/products/demo_*/exports/*__DEMO.glb
+            assets/products/demo_*/renders/*__DEMO__editorial-hero.png
+            assets/products/demo_*/qa/*__DEMO__build-report.json
+            assets/products/_demo-factory/demo-build-summary.v1.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit generated demo scene specs and GLBs to source branch
+        shell: bash
+        env:
+          DEMO_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/3d-scenes/generated-demo/*.scene.json
+          git add assets/products/demo_*/exports/*__DEMO.glb
+          git add assets/products/demo_*/renders/*__DEMO__editorial-hero.png
+          git add assets/products/demo_*/qa/*__DEMO__build-report.json
+          git add assets/products/_demo-factory/demo-build-summary.v1.json
+          if git diff --cached --quiet; then
+            echo "Demo assets are already current."
+            exit 0
+          fi
+          git commit -m "build(demo-3d): generate 30 synthetic product GLBs"
+          if [ -z "$DEMO_BRANCH" ]; then
+            echo "Source branch was not resolved; refusing to push generated assets."
+            exit 1
+          fi
+          git fetch origin "$DEMO_BRANCH"
+          git rebase "origin/$DEMO_BRANCH"
+          git push origin "HEAD:$DEMO_BRANCH"

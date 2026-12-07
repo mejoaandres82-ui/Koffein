@@ -1,0 +1,1263 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "koffein_product_3d_scene_spec",
+  "asset_id": "KOF-3D-ESPRESSO_DOBLE",
+  "product_id": "espresso_doble",
+  "status": "blockout_only",
+  "production_stage": "parametric_design_profile_ready_for_concept_build",
+  "system_intent": {
+    "summary": "Prototipo 3D conceptual de Espresso doble en una taza pequeña, baja y ancha de inspiración japonesa. El perfil paramétrico no pretende reproducir ni confirmar el recipiente de servicio real de Koffein.",
+    "generation_strategy": "PARAMETRIC_REFERENCE_PROFILE_TO_BLENDER_TO_CONCEPT_GLB",
+    "image_generation_required": false,
+    "outputs_per_product": [
+      "Una imagen editorial individual del producto",
+      "Un lookbook en una sola imagen con tres zonas fotográficas"
+    ],
+    "principle": "La fidelidad del prototipo se limita a la especificación paramétrica de diseño publicada; no se hacen afirmaciones sobre el recipiente real de Koffein."
+  },
+  "sources_of_truth": {
+    "brand_ruleset": {
+      "path": "archive/design-system/koffein_visual_ruleset_v1_2.json",
+      "role": "Autoridad visual principal de Koffein"
+    },
+    "product_catalogue": {
+      "path": "catalog/koffein_content_model_v7.json",
+      "role": "Fuente de datos del producto",
+      "catalogue_version": "V7"
+    },
+    "existing_3d_registry": {
+      "path": "catalog/product_3d_asset_registry.json",
+      "role": "Registro de identidad y estado del activo"
+    },
+    "individual_model_brief": {
+      "path": "catalog/product_3d_prompts_v1.json",
+      "role": "Brief 3D específico previo"
+    },
+    "real_product_photographs": {
+      "path": "assets/product-intake/incoming/",
+      "role": "Not used in the current concept stage; exact Koffein vessel identity remains unresolved.",
+      "current_state": "Photo intake temporarily disabled. No photographs are required for the parametric design prototype."
+    },
+    "precedence": [
+      "Reusable Japanese small handleless cup parametric design profile (dimensions only)",
+      "Current user-directed visual design brief",
+      "Published Japanese ceramic cup dimensions as E2 comparables",
+      "Koffein catalogue facts for beverage naming only",
+      "External rendering references for composition and lighting only"
+    ],
+    "product_archetypes": "catalog/3d-scenes/product-archetypes.v1.json"
+  },
+  "product": {
+    "id": "espresso_doble",
+    "name": "Espresso doble",
+    "category_id": "barra",
+    "brand": "Koffein",
+    "descriptor": "Casa Tostadora",
+    "menu_facts": {
+      "ingredients": {
+        "value": [
+          "Espresso"
+        ],
+        "status": "recorded_in_catalogue_transcription"
+      },
+      "reported_description": "Dos onzas de espresso. La forma más directa de encontrarse con el café.",
+      "reported_technical_volume": {
+        "value": 2,
+        "unit": "oz",
+        "status": "transcribed_not_live_verified",
+        "constraint": "No utilizar como dimensión de geometría ni como instrucción de llenado hasta confirmación de barra."
+      },
+      "transcribed_price": {
+        "value": 49,
+        "currency": "MXN",
+        "status": "not_live_verified",
+        "use_in_3d_scene": false
+      },
+      "recipe_parameters": {
+        "dry_dose_g": null,
+        "beverage_yield_g": null,
+        "extraction_time_s": null,
+        "water_temperature_c": null,
+        "pressure_bar": null,
+        "status": "unknown_do_not_infer"
+      }
+    },
+    "content": {
+      "story": "Una preparación breve en la que la molienda, la dosis, la presión y el tiempo de extracción se vuelven visibles en la taza.",
+      "learning_is_optional": true,
+      "educational_layer_reference": "catalog/koffein_content_model_v7.json#/items/espresso_doble/educational_layer"
+    }
+  },
+  "reference_contract": {
+    "minimum_for_first_blockout": [],
+    "recommended_for_model_approval": [],
+    "consistency": "No photo set is used. The current concept has one fixed parametric vessel profile shared across all renders.",
+    "reference_images": [],
+    "reference_roles": {
+      "composition": "Controls framing, hierarchy and placement only.",
+      "lighting_material": "Controls look-development only; matte-black ceramic is a design choice, not a confirmed Koffein vessel property.",
+      "dimensions": "Published Japanese small-cup specifications inform a reusable design envelope only; they do not identify the actual Koffein serving vessel.",
+      "rule": "No external product image may be represented as the real Koffein vessel."
+    }
+  },
+  "geometry": {
+    "status": "blockout_only",
+    "coordinate_system": {
+      "up_axis": "Z",
+      "units": "metric",
+      "real_world_scale": "provisional_design_dimensions_not_measured"
+    },
+    "modeling_strategy": "Build a reversible concept from the reusable Japanese small handleless cup profile. Use a closed radial lathe profile and separate contained espresso-lookdev liquid. No photogrammetry or photo-derived identity is used.",
+    "parts": {
+      "vessel": {
+        "object_name": "ESPRESSO_VESSEL",
+        "geometry_type": "parametric_reference_profile",
+        "design_profile_id": "japanese_small_handleless_cup_v1",
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            21.5,
+            0
+          ],
+          [
+            22.7,
+            1.2
+          ],
+          [
+            23,
+            4.5
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            26,
+            17
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            28.5,
+            29
+          ],
+          [
+            29.8,
+            35
+          ],
+          [
+            31,
+            42
+          ],
+          [
+            32.8,
+            48
+          ],
+          [
+            34.5,
+            54
+          ],
+          [
+            35,
+            56
+          ],
+          [
+            31.2,
+            56
+          ],
+          [
+            30.9,
+            53
+          ],
+          [
+            29.7,
+            48
+          ],
+          [
+            28.5,
+            42
+          ],
+          [
+            27,
+            35
+          ],
+          [
+            25.7,
+            29
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            22.5,
+            17
+          ],
+          [
+            20.5,
+            9
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "dimensions_mm": {
+          "height_mm": 56,
+          "max_diameter_mm": 70,
+          "inner_diameter_mm": 62.4,
+          "wall_thickness_mm": 4,
+          "base_diameter_mm": 46
+        },
+        "wall_thickness_mm": 4,
+        "base_geometry": "flat_stable_foot_with_soft_transition",
+        "rim_geometry": "subtle_rounded_open_rim",
+        "material_id": "MAT_VESSEL",
+        "status": "provisional_design_profile_not_actual_koffein_vessel",
+        "radial_segments": 192
+      },
+      "espresso_liquid": {
+        "object_name": "ESPRESSO_LIQUID",
+        "geometry_type": "contained_liquid_surface",
+        "boundary_source": "inner_vessel_geometry",
+        "fill_height_ratio": 0.62,
+        "interior_floor_z_mm": 5,
+        "fill_volume_estimate_ml": 55.5,
+        "fill_estimate_status": "derived_from_design_profile_for_lookdev_only_not_recipe_or_service_fact",
+        "liquid_surface_profile": "flat_level_surface_with_subtle_wall_contact",
+        "meniscus": "subtle_physical_contact_with_vessel_wall_only",
+        "status": "design_lookdev_only_not_actual_koffein_fill_level"
+      },
+      "crema": {
+        "object_name": "ESPRESSO_CREMA",
+        "separate_mesh": true,
+        "visibility": "unknown",
+        "enabled_by_default": false,
+        "thickness_mm": null,
+        "surface_pattern": "not_generated_without_identity_reference",
+        "status": "disabled_for_concept_no_identity_evidence"
+      },
+      "steam": {
+        "object_name": "OPTIONAL_HEAT_ATMOSPHERE",
+        "enabled_by_default": false,
+        "status": "disabled"
+      },
+      "saucer_or_accessories": {
+        "objects": [],
+        "status": "none_in_current_design_profile",
+        "rule": "No saucer, spoon or accessory in the current concept."
+      }
+    },
+    "topology_requirements": {
+      "clean_normals": true,
+      "non_manifold_geometry_allowed": false,
+      "intersecting_meshes_allowed": false,
+      "vessel_wall_thickness_required_when_applicable": true,
+      "separate_product_parts": true,
+      "avoid": [
+        "Rim deformation",
+        "Floating liquid",
+        "Impossible meniscus",
+        "Crema as a thick solid disk",
+        "Unreferenced saucer or spoon",
+        "Generic demitasse assumption",
+        "Overly smooth or melted silhouette"
+      ]
+    },
+    "archetype_id": "espresso_beverage",
+    "model_method": "vessel_lathe_profile_plus_contained_liquid"
+  },
+  "materials": {
+    "status": "provisional_lookdev_from_user_design_direction",
+    "espresso_liquid": {
+      "material_id": "MAT_ESPRESSO_LIQUID",
+      "shader": "Principled BSDF",
+      "base_color_srgb": "#2B160F",
+      "roughness": 0.2,
+      "metallic": 0,
+      "ior": 1.333,
+      "transmission": 0,
+      "coat": 0.08,
+      "note": "Valores iniciales de lookdev, no mediciones físicas de la receta. Ajustar mediante fotografía real y render.",
+      "values_status": "initial_lookdev_estimates_only_not_measured_physical_properties"
+    },
+    "crema": {
+      "material_id": "MAT_ESPRESSO_CREMA",
+      "enabled_condition": "only_if_confirmed_by_reference",
+      "base_color_srgb": "#A85F32",
+      "roughness": 0.32,
+      "metallic": 0,
+      "note": "Color y rugosidad son valores provisionales de lookdev. La presencia, cobertura y patrón deben copiar la referencia real.",
+      "values_status": "initial_lookdev_estimates_only_enable_only_if_visible_in_approved_reference"
+    },
+    "vessel": {
+      "material_type": "ceramic",
+      "finish": "deep_matte_charcoal_black",
+      "base_color_srgb": "#171615",
+      "roughness": 0.78,
+      "metallic": 0,
+      "transmission": 0,
+      "surface_texture": {
+        "noise_scale": 180,
+        "detail": 2,
+        "bump_strength": 0.08,
+        "bump_distance_m": 0.00012
+      },
+      "evidence_status": "user_directed_lookdev_estimate_not_confirmed_koffein_material"
+    },
+    "material_rules": [
+      "Treat the vessel as opaque ceramic, not transparent glass.",
+      "Use subtle microtexture and deep matte charcoal-black finish; avoid plastic sheen.",
+      "Keep the liquid as a separate contained mesh.",
+      "Do not enable crema, steam, saucer, spoon or garnish without future evidence."
+    ]
+  },
+  "visual_direction": {
+    "source": "Koffein visual ruleset V1.2.1",
+    "brand_personality": [
+      "artesanal",
+      "editorial",
+      "culta_sin_ser_solemne",
+      "calida",
+      "segura_de_su_oficio",
+      "contemporanea"
+    ],
+    "key_concept": "El arte de hacer café",
+    "style": "Fotografía gastronómica realista, textura visible, encuadre cercano, producto protagonista y luz natural o de estudio muy controlada.",
+    "primary_render_preset": "dark_roastery_editorial",
+    "alternate_render_preset": "warm_paper_editorial",
+    "palette": {
+      "paper_cream": "#F3E9DF",
+      "warm_white": "#FAF8F4",
+      "espresso": "#2B211D",
+      "roastery_terracotta": "#A9572B",
+      "olive_leaf": "#78865D",
+      "petrol_blue": "#19363C",
+      "muted_clay": "#C9A990",
+      "soft_sand": "#E7D7C9"
+    },
+    "dark_roastery_editorial": {
+      "background": "Charcoal / dark roasted-stone surface, material texture visible",
+      "lighting": "Soft directional key light from upper-left, warm amber character; restrained copper edge highlight; subtle fill to preserve shadow detail.",
+      "mood": "Precise, intimate, crafted, cinematic and restrained",
+      "props": "None by default; only accessories present in approved references"
+    },
+    "warm_paper_editorial": {
+      "background": "Paper cream or warm neutral surface",
+      "lighting": "Soft window-like side light with controlled reflections and natural color",
+      "mood": "Quiet, tactile, contemporary and welcoming",
+      "props": "None by default; only accessories present in approved references"
+    },
+    "prohibitions": [
+      "Generic stock coffee-shop styling",
+      "Cyberpunk or neon environment",
+      "Excessive saturation",
+      "Plastic-looking highlights",
+      "Heavy bloom",
+      "Unreferenced props",
+      "Fake Koffein logo or invented typography",
+      "Visual alterations that create a false expectation of the served product"
+    ]
+  },
+  "scene": {
+    "blender": {
+      "project_file": "assets/products/espresso_doble/model/espresso_doble.blend",
+      "render_engine": "Cycles",
+      "collections": [
+        "PRODUCT",
+        "VESSEL",
+        "LIQUID_AND_CREMA",
+        "MATERIALS",
+        "LIGHTS_CAMERAS",
+        "MOTION"
+      ],
+      "object_naming": "Use stable uppercase names with product-specific prefixes.",
+      "render_settings": {
+        "hero_resolution_px": [
+          2048,
+          2560
+        ],
+        "lookbook_resolution_px": [
+          2400,
+          1600
+        ],
+        "samples": 96,
+        "denoise": true,
+        "transparent_background_variant": true,
+        "color_management": {
+          "view_transform": "AgX",
+          "exposure": 0,
+          "look": "Medium High Contrast"
+        },
+        "note": "Render values are initial production settings; lower samples may be used for previews."
+      }
+    },
+    "camera_presets": {
+      "hero_three_quarter": {
+        "purpose": "Imagen editorial individual",
+        "projection": "perspective",
+        "focal_length_mm": 70,
+        "relative_elevation_degrees": 18,
+        "azimuth": "choose_best_readable_side_from_reference",
+        "framing": "Complete vessel and serving visible; product fills approximately 68–78% of image height.",
+        "output_aspect_ratio": "4:5"
+      },
+      "front_inspection": {
+        "purpose": "QA silhouette and fill level",
+        "projection": "orthographic",
+        "framing": "Full vessel visible, centered, no perspective distortion"
+      },
+      "side_inspection": {
+        "purpose": "QA height, rim, base and liquid level",
+        "projection": "orthographic",
+        "framing": "Full vessel visible, centered, no perspective distortion"
+      },
+      "top_inspection": {
+        "purpose": "QA surface and vessel opening",
+        "projection": "orthographic",
+        "framing": "Camera perpendicular to liquid surface"
+      },
+      "macro_surface": {
+        "purpose": "Lookbook detail zone",
+        "projection": "perspective",
+        "focal_length_mm": 100,
+        "framing": "Surface detail, crema only if confirmed, realistic depth of field"
+      }
+    },
+    "lighting_rig": {
+      "key": {
+        "type": "large_softbox",
+        "relative_position": "upper_left_45_degrees",
+        "temperature_kelvin": 3800,
+        "intensity": "calibrate_to_exposure"
+      },
+      "fill": {
+        "type": "large_diffuse_card",
+        "relative_position": "front_right_low_power",
+        "temperature_kelvin": 4600,
+        "intensity": "low; preserve contrast without crushing detail"
+      },
+      "rim": {
+        "type": "narrow_soft_strip",
+        "relative_position": "rear_side",
+        "temperature_kelvin": 3200,
+        "intensity": "subtle; no artificial metallic outline"
+      },
+      "environment": {
+        "strength": "low",
+        "rule": "Keep natural reflections and visible shadow detail."
+      }
+    }
+  },
+  "image_deliverables": {
+    "generation_strategy": "render_from_one_approved_3d_scene",
+    "ai_image_generation_required": false,
+    "editorial_hero": {
+      "file": "assets/products/espresso_doble/renders/espresso_doble__editorial-hero.png",
+      "type": "single_standalone_render",
+      "aspect_ratio": "4:5",
+      "camera": "hero_three_quarter",
+      "background_preset": "dark_roastery_editorial",
+      "requirements": [
+        "One product only",
+        "Complete original vessel visible",
+        "Product dominates the composition",
+        "No text, logo or watermark"
+      ]
+    },
+    "three_zone_lookbook": {
+      "file": "assets/products/espresso_doble/renders/espresso_doble__three-zone-lookbook.png",
+      "type": "single_composite_image",
+      "canvas_aspect_ratio": "3:2",
+      "exact_zone_count": 3,
+      "gutters": {
+        "width_px_at_2400": 10,
+        "color": "#2B211D"
+      },
+      "layout": {
+        "left": {
+          "x": 0,
+          "y": 0,
+          "width_ratio": 0.5,
+          "height_ratio": 1,
+          "camera": "hero_three_quarter",
+          "purpose": "Vista principal completa del producto"
+        },
+        "top_right": {
+          "x": 0.5,
+          "y": 0,
+          "width_ratio": 0.5,
+          "height_ratio": 0.5,
+          "camera": "top_inspection",
+          "purpose": "Vista cenital de la superficie y abertura"
+        },
+        "bottom_right": {
+          "x": 0.5,
+          "y": 0.5,
+          "width_ratio": 0.5,
+          "height_ratio": 0.5,
+          "camera": "macro_surface",
+          "purpose": "Detalle de textura o crema únicamente si está presente en la referencia"
+        }
+      },
+      "requirements": [
+        "Una sola imagen final, no tres archivos",
+        "Exactamente tres zonas fotográficas",
+        "Cada zona debe proceder del mismo modelo aprobado",
+        "No repetir ni duplicar recortes",
+        "Sin títulos, captions, números, logos ni marcas de agua"
+      ]
+    }
+  },
+  "motion": {
+    "web_interaction": {
+      "orbit_controls": true,
+      "user_rotation": true,
+      "zoom": false,
+      "auto_rotation_on_load": false,
+      "stop_auto_rotation_after_user_input": true,
+      "rotation_limits": "Prevent camera clipping through vessel",
+      "reduced_motion_support": true
+    },
+    "product_animation": {
+      "enabled_by_default": false,
+      "steam": {
+        "enabled": false,
+        "activation": "Only after real serving and visual review confirm hot beverage and steam treatment is desired.",
+        "style": "Subtle, slow, low-opacity thermal movement; never a decorative cloud."
+      },
+      "liquid_motion": {
+        "enabled": false,
+        "note": "No animated pour or splashes in this static double-espresso product scene."
+      },
+      "idle_motion": "None; the product should remain still until the customer interacts."
+    }
+  },
+  "web_export": {
+    "runtime": "Three.js",
+    "format": "glTF 2.0 Binary (.glb)",
+    "output_file": "assets/products/espresso_doble/exports/espresso_doble.glb",
+    "optimizer": "glTF Transform",
+    "recommended_compression": "Meshopt",
+    "target_compressed_size_mb": 3,
+    "preferred_triangle_budget": 100000,
+    "texture_max_dimension_px": 2048,
+    "requirements": [
+      "Preserve named meshes and material names",
+      "Validate normals and material assignments",
+      "Test mobile performance",
+      "Lazy-load the model",
+      "Provide editorial hero fallback when WebGL is unavailable",
+      "Dispose scene resources when viewer closes"
+    ]
+  },
+  "quality_assurance": {
+    "approval_status": "not_started",
+    "required_checks": [
+      "Validate the parametric dimensions and radial profile.",
+      "Confirm the cup is handleless, low-profile and visually stable.",
+      "Check wall thickness, rim continuity and liquid containment.",
+      "Preserve the matte ceramic surface without plastic-looking highlights.",
+      "Render hero, frontal, side and top concept views from the same model.",
+      "Label every output as a design concept, not as the exact Koffein service vessel.",
+      "Do not register the concept GLB in the public product viewer."
+    ],
+    "rejection_conditions": [
+      "Presenting the parametric cup as a measured Koffein vessel.",
+      "Changing selected dimensions without updating the reusable profile.",
+      "Adding crema, steam, saucer, spoon, garnish or other unsupported components.",
+      "Allowing the concept GLB to enter the approved public viewer manifest.",
+      "Any non-manifold or self-intersecting vessel geometry."
+    ],
+    "reviewer_notes": null,
+    "approved_by": null,
+    "approved_at": null
+  },
+  "unresolved_fields": [
+    "Exact physical serving vessel used by Koffein.",
+    "Actual ceramic material, glaze and finish of the Koffein vessel.",
+    "Confirmed service volume and extraction recipe.",
+    "Whether crema is visible and its coverage in the real service.",
+    "Whether the real serving includes any accessories."
+  ],
+  "build_sequence": [
+    "Upload and approve real Espresso doble reference photographs.",
+    "Resolve vessel geometry and actual fill level from the references.",
+    "Create the individual Blender blockout and product meshes.",
+    "Tune espresso and optional crema materials against real photographs.",
+    "Render the editorial hero camera.",
+    "Render the overhead and macro cameras.",
+    "Compose the three-zone lookbook from those same approved renders.",
+    "Run visual and geometry QA.",
+    "Export and validate the optimized GLB.",
+    "Integrate the GLB into the shared Three.js product viewer."
+  ],
+  "repository_references": {
+    "blender": "https://github.com/blender/blender",
+    "three_js": "https://github.com/mrdoob/three.js",
+    "gltf_transform": "https://github.com/donmccurdy/glTF-Transform",
+    "threejs_product_skills": "https://github.com/ahmettasdemirusa/threejs-product-skills",
+    "source_research_document": "docs/3D_REPOSITORY_RESEARCH.md"
+  },
+  "limitations": [
+    "Este archivo es una especificación estructurada; no es todavía una malla .blend ni un GLB terminado.",
+    "El modelo final requiere fotografías aprobadas para no inventar el recipiente o la presentación.",
+    "Los materiales numéricos son valores iniciales de lookdev y deben ajustarse contra la referencia real.",
+    "El volumen de 2 oz y el precio de MXN 49 provienen de una transcripción; no deben publicarse como datos vigentes sin confirmación."
+  ],
+  "system_reference": {
+    "path": "catalog/3d-scenes/koffein_3d_scene_system_v1.json",
+    "schema_path": "catalog/3d-scenes/product-scene.schema.json",
+    "version": "1.0.0",
+    "archetypes_path": "catalog/3d-scenes/product-archetypes.v1.json"
+  },
+  "view_research": [
+    {
+      "view_id": "hero_editorial",
+      "purpose": "Representar el Espresso doble en la ficha de menú mediante una única vista comercial.",
+      "pattern_analysis": "Las plantillas de Three.js Product Skills recomiendan auto-encuadrar el GLB, usar iluminación de estudio y no fijar una cámara que corte o minimice los modelos. Para la identidad Koffein, la guía visual prioriza fotografía gastronómica realista, encuadre cercano, materiales naturales y producto protagonista. Se adopta cámara de tres cuartos con focal moderada para evitar deformar el recipiente.",
+      "camera_strategy": {
+        "type": "perspective",
+        "preset": "hero_three_quarter",
+        "focal_length_mm": 70,
+        "elevation_degrees": 18,
+        "framing": "recipiente completo y producto como foco principal",
+        "aspect_ratio": "4:5"
+      },
+      "lighting_strategy": {
+        "preset": "dark_roastery_editorial",
+        "key": "soft directional warm light",
+        "fill": "low-level detail-preserving fill",
+        "rim": "subtle copper edge separation"
+      },
+      "evidence_refs": [
+        "japanese_small_handleless_cup_v1"
+      ],
+      "product_fidelity_constraints": [
+        "No asumir taza demitasse",
+        "No derivar dimensiones a partir de 2 oz transcritas",
+        "Crema y nivel solo según foto real"
+      ],
+      "status": "provisional"
+    },
+    {
+      "view_id": "inspection_front",
+      "purpose": "Inspección de silueta y altura del recipiente para QA geométrica.",
+      "pattern_analysis": "La proyección ortográfica elimina la convergencia perspectiva y permite comparar contorno y proporciones con vistas frontales medidas. Es una vista técnica, no una fotografía de marketing.",
+      "camera_strategy": {
+        "type": "orthographic",
+        "angle": "front",
+        "distortion": "none",
+        "aspect_ratio": "1:1"
+      },
+      "lighting_strategy": {
+        "preset": "neutral_review",
+        "key": "large diffuse area light",
+        "fill": "balanced"
+      },
+      "evidence_refs": [
+        "japanese_small_handleless_cup_v1"
+      ],
+      "product_fidelity_constraints": [
+        "La silueta debe derivarse de la fotografía aprobada y/o mediciones",
+        "Mostrar el recipiente completo"
+      ],
+      "status": "provisional"
+    },
+    {
+      "view_id": "inspection_side",
+      "purpose": "Inspección lateral del perfil, base, pared, borde y altura de llenado.",
+      "pattern_analysis": "Una vista lateral ortográfica facilita revisar espesor, conicidad y posición del líquido sin distorsión de perspectiva. El perfil se genera desde una sección radial medida, no desde una taza genérica.",
+      "camera_strategy": {
+        "type": "orthographic",
+        "angle": "side",
+        "distortion": "none",
+        "aspect_ratio": "1:1"
+      },
+      "lighting_strategy": {
+        "preset": "neutral_review",
+        "key": "large diffuse area light",
+        "fill": "balanced"
+      },
+      "evidence_refs": [
+        "japanese_small_handleless_cup_v1"
+      ],
+      "product_fidelity_constraints": [
+        "Perfil exterior e interior medido",
+        "Base y borde no inferidos",
+        "Nivel coincide con el servicio real"
+      ],
+      "status": "provisional"
+    },
+    {
+      "view_id": "inspection_top",
+      "purpose": "Inspeccionar abertura del recipiente y superficie de espresso.",
+      "pattern_analysis": "La cámara ortográfica vertical elimina perspectiva y permite comparar contorno de boca y superficie. Esta vista se reutiliza en el panel superior derecho del lookbook.",
+      "camera_strategy": {
+        "type": "orthographic",
+        "angle": "top_down_90_degrees",
+        "distortion": "none",
+        "aspect_ratio": "1:1"
+      },
+      "lighting_strategy": {
+        "preset": "controlled_surface_reflection",
+        "key": "large softbox reflection",
+        "fill": "low fill"
+      },
+      "evidence_refs": [
+        "japanese_small_handleless_cup_v1"
+      ],
+      "product_fidelity_constraints": [
+        "No añadir latte art",
+        "Patrón y presencia de crema solo si son visibles en la referencia"
+      ],
+      "status": "provisional"
+    },
+    {
+      "view_id": "surface_macro",
+      "purpose": "Mostrar detalle de crema/superficie en el panel inferior derecho del lookbook.",
+      "pattern_analysis": "Una focal macro larga y profundidad de campo controlada permite mostrar microtextura sin deformar la superficie. La textura no se sintetiza como patrón decorativo: se deriva de fotos aprobadas.",
+      "camera_strategy": {
+        "type": "perspective_macro",
+        "focal_length_mm": 100,
+        "depth_of_field": "controlled",
+        "aspect_ratio": "3:2"
+      },
+      "lighting_strategy": {
+        "preset": "grazing_soft_light",
+        "key": "warm grazing area light",
+        "fill": "minimal"
+      },
+      "evidence_refs": [
+        "japanese_small_handleless_cup_v1"
+      ],
+      "product_fidelity_constraints": [
+        "Crema condicional; si no está aprobada, usar solo superficie del líquido",
+        "No introducir burbujas exageradas ni espuma artificial"
+      ],
+      "status": "provisional"
+    },
+    {
+      "view_id": "three_zone_lookbook",
+      "purpose": "Componer una sola imagen editorial con tres zonas usando renders del mismo modelo.",
+      "pattern_analysis": "Se adopta un sistema editorial asimétrico de una columna principal y dos paneles de apoyo. La coherencia se garantiza al renderizar las tres zonas desde la misma escena 3D, con el mismo activo y materiales; no se generan imágenes independientes por IA.",
+      "camera_strategy": {
+        "layout": "left_50_percent_full_height_plus_right_two_equal_stacked_zones",
+        "source_views": [
+          "hero_three_quarter",
+          "top_inspection",
+          "macro_surface"
+        ],
+        "distortion": "each panel keeps its assigned camera"
+      },
+      "lighting_strategy": {
+        "preset": "same_scene_same_lighting_same_color_management"
+      },
+      "evidence_refs": [
+        "japanese_small_handleless_cup_v1"
+      ],
+      "product_fidelity_constraints": [
+        "Exactamente tres zonas",
+        "Los tres paneles deben proceder del mismo modelo aprobado",
+        "No deformar ni estirar los renders",
+        "Sin texto, logo o marca de agua"
+      ],
+      "status": "provisional"
+    }
+  ],
+  "product_archetype": "espresso_beverage",
+  "archetype_status": "classified_from_catalogue_pending_real_photo_confirmation",
+  "research_record": {
+    "inspiration_sources": [
+      {
+        "reference_id": "openverse:3b58308c-6217-4a8e-9173-5f925edba9a5",
+        "provider": "openverse",
+        "title": "Apple Macbook Air on Wood Tabletop with Espresso Cup, Notepad, Pen, and iPhone",
+        "creator": "Image Catalog",
+        "source_url": "https://www.flickr.com/photos/132795455@N08/17869117540",
+        "image_url": "https://live.staticflickr.com/5342/17869117540_d26e2e3deb_b.jpg",
+        "license": "cc0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "\"Apple Macbook Air on Wood Tabletop with Espresso Cup, Notepad, Pen, and iPhone\" by Image Catalog is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:412a4bd9-647a-4aa5-99ec-6e29e5cb0bc2",
+        "provider": "openverse",
+        "title": "Cuban coffee in a Cubita espresso cup",
+        "creator": "CoffeeDetective",
+        "source_url": "https://www.flickr.com/photos/22716207@N04/2334643499",
+        "image_url": "https://live.staticflickr.com/2324/2334643499_02cb47dc84_b.jpg",
+        "license": "by",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "\"Cuban coffee in a Cubita espresso cup\" by CoffeeDetective is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:f510bc0e-fc01-4f81-a05f-b6c59ccc47fe",
+        "provider": "openverse",
+        "title": "Espresso cups",
+        "creator": "mdid",
+        "source_url": "https://www.flickr.com/photos/58246614@N00/2103960100",
+        "image_url": "https://live.staticflickr.com/2190/2103960100_b87729cbed_b.jpg",
+        "license": "by",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "\"Espresso cups\" by mdid is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:ce80a7dd-56cd-4a70-bf06-18b672fa3afe",
+        "provider": "openverse",
+        "title": "Espresso cup of coffee beans",
+        "creator": "Brian Legate",
+        "source_url": "https://www.flickr.com/photos/60882028@N08/8666006151",
+        "image_url": "https://live.staticflickr.com/8259/8666006151_f199ba3152_b.jpg",
+        "license": "by-nd",
+        "license_url": "https://creativecommons.org/licenses/by-nd/2.0/",
+        "attribution": "\"Espresso cup of coffee beans\" by Brian Legate is licensed under CC BY-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nd/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:0c9592fa-48a1-4cd4-9039-03e31ff20b19",
+        "provider": "openverse",
+        "title": "La Marzocco espresso cup",
+        "creator": "khawkins04",
+        "source_url": "https://www.flickr.com/photos/49978063@N00/5453268505",
+        "image_url": "https://live.staticflickr.com/5255/5453268505_664213c33c_b.jpg",
+        "license": "by",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "\"La Marzocco espresso cup\" by khawkins04 is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:b8b5b114-b9e3-4846-89f6-4cd309aac931",
+        "provider": "openverse",
+        "title": "Gallery Espresso Cup",
+        "creator": "JavaJoba",
+        "source_url": "https://www.flickr.com/photos/63315170@N00/3572572105",
+        "image_url": "https://live.staticflickr.com/2330/3572572105_42cf971b41_b.jpg",
+        "license": "by",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "\"Gallery Espresso Cup\" by JavaJoba is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:df3bd551-f7d5-4ef2-a4b7-844861bca9aa",
+        "provider": "openverse",
+        "title": "Espresso Cups and Coffee Machine",
+        "creator": "tacker",
+        "source_url": "https://www.flickr.com/photos/58334991@N00/4340783044",
+        "image_url": "https://live.staticflickr.com/2796/4340783044_ae29bfee20_b.jpg",
+        "license": "by-nd",
+        "license_url": "https://creativecommons.org/licenses/by-nd/2.0/",
+        "attribution": "\"Espresso Cups and Coffee Machine\" by tacker is licensed under CC BY-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nd/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:fb710d59-7294-42de-8377-c1d3a31a5542",
+        "provider": "openverse",
+        "title": "New espresso cup turned mini planter - could not resist this stitch glaze",
+        "creator": "Lauren Manning",
+        "source_url": "https://www.flickr.com/photos/28541331@N00/11857999366",
+        "image_url": "https://live.staticflickr.com/5496/11857999366_6230e3a968.jpg",
+        "license": "by",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "\"New espresso cup turned mini planter - could not resist this stitch glaze\" by Lauren Manning is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:99381801",
+        "provider": "wikimedia_commons",
+        "title": "File:Tray with espresso cups.jpg",
+        "creator": "Jberkel",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Tray_with_espresso_cups.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Tray_with_espresso_cups.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "Jberkel",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:118353677",
+        "provider": "wikimedia_commons",
+        "title": "File:Espresso cup.jpg",
+        "creator": "Balise42",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Espresso_cup.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Espresso_cup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "Balise42",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:120779446",
+        "provider": "wikimedia_commons",
+        "title": "File:Cup of espresso 02.jpg",
+        "creator": "Kritzolina",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Cup_of_espresso_02.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Cup_of_espresso_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "Kritzolina",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:142806678",
+        "provider": "wikimedia_commons",
+        "title": "File:20231223 una tazza di bokeh PD104696 1.jpg",
+        "creator": "Paul Danese",
+        "source_url": "https://commons.wikimedia.org/wiki/File:20231223_una_tazza_di_bokeh_PD104696_1.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/20231223_una_tazza_di_bokeh_PD104696_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "Paul Danese",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:146484134",
+        "provider": "wikimedia_commons",
+        "title": "File:Gray espresso cup with amaretto.jpg",
+        "creator": "Friedrich Haag",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Gray_espresso_cup_with_amaretto.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Gray_espresso_cup_with_amaretto.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "Friedrich Haag",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:148260688",
+        "provider": "wikimedia_commons",
+        "title": "File:Gray espresso cup with amaretto 1.jpg",
+        "creator": "Friedrich Haag",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Gray_espresso_cup_with_amaretto_1.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Gray_espresso_cup_with_amaretto_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "Friedrich Haag",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:151468251",
+        "provider": "wikimedia_commons",
+        "title": "File:Espresso Coffee 01.jpg",
+        "creator": "Jubair1985",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Espresso_Coffee_01.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Espresso_Coffee_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "attribution": "Jubair1985",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:158077529",
+        "provider": "wikimedia_commons",
+        "title": "File:20241223 tazza di bokeh PD104669.jpg",
+        "creator": "Paul Danese",
+        "source_url": "https://commons.wikimedia.org/wiki/File:20241223_tazza_di_bokeh_PD104669.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/20241223_tazza_di_bokeh_PD104669.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "Paul Danese",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:2d3a5e07-ede7-4074-a119-bb6ee26aa855",
+        "provider": "openverse",
+        "title": "East Douglas Demitasse Cup & Saucer",
+        "creator": "Svadilfari",
+        "source_url": "https://www.flickr.com/photos/22280677@N07/3857333171",
+        "image_url": "https://live.staticflickr.com/3515/3857333171_78ff131e57.jpg",
+        "license": "by-nd",
+        "license_url": "https://creativecommons.org/licenses/by-nd/2.0/",
+        "attribution": "\"East Douglas Demitasse Cup & Saucer\" by Svadilfari is licensed under CC BY-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nd/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:33bf143d-c8a0-48d8-8c7a-fdadd133a73a",
+        "provider": "openverse",
+        "title": "fiestaware, demitasse cups",
+        "creator": "Tempesttea",
+        "source_url": "https://www.flickr.com/photos/21443789@N05/8317236352",
+        "image_url": "https://live.staticflickr.com/8220/8317236352_b64cbcd8d5_b.jpg",
+        "license": "by-nd",
+        "license_url": "https://creativecommons.org/licenses/by-nd/2.0/",
+        "attribution": "\"fiestaware, demitasse cups\" by Tempesttea is licensed under CC BY-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nd/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:691bde24-32d8-4dbd-81d5-cc89053bb8aa",
+        "provider": "openverse",
+        "title": "fiestaware, demitasse cups",
+        "creator": "Tempesttea",
+        "source_url": "https://www.flickr.com/photos/21443789@N05/8316180881",
+        "image_url": "https://live.staticflickr.com/8504/8316180881_e31704bf89_b.jpg",
+        "license": "by-nd",
+        "license_url": "https://creativecommons.org/licenses/by-nd/2.0/",
+        "attribution": "\"fiestaware, demitasse cups\" by Tempesttea is licensed under CC BY-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nd/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:0df2e5fc-9f36-46c6-bfdf-7c289e24b94b",
+        "provider": "openverse",
+        "title": "Fiestaware, Lemon Grass Oval Platter, demitasse cups",
+        "creator": "Tempesttea",
+        "source_url": "https://www.flickr.com/photos/21443789@N05/8317237282",
+        "image_url": "https://live.staticflickr.com/8499/8317237282_8e2c875d3e_b.jpg",
+        "license": "by-nd",
+        "license_url": "https://creativecommons.org/licenses/by-nd/2.0/",
+        "attribution": "\"Fiestaware, Lemon Grass Oval Platter, demitasse cups\" by Tempesttea is licensed under CC BY-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nd/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:f4cdde95-5999-40d2-8ad0-fe5c23d143cd",
+        "provider": "openverse",
+        "title": "<div class='fn'> Demitasse Cup and Saucer</div>",
+        "creator": "Creator:Onata North Fitts",
+        "source_url": "https://commons.wikimedia.org/w/index.php?curid=58745139",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Demitasse_Cup_and_Saucer_MET_ADA3416.jpg",
+        "license": "cc0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en/",
+        "attribution": "\"<div class='fn'> Demitasse Cup and Saucer</div>\" by Creator:Onata North Fitts is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/deed.en/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:aba27d16-b7c1-4cf7-826f-d823be77fffc",
+        "provider": "openverse",
+        "title": "NZ Army Demitasse Cup & Saucer combo",
+        "creator": "its-mrb",
+        "source_url": "https://www.flickr.com/photos/92201244@N00/30208731831",
+        "image_url": "https://live.staticflickr.com/8268/30208731831_7e97d08393_b.jpg",
+        "license": "by-sa",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "attribution": "\"NZ Army Demitasse Cup & Saucer combo\" by its-mrb is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:d7a8647f-90b9-4317-95ad-a04bf9be7774",
+        "provider": "openverse",
+        "title": "NZ Army Demitasse Cups",
+        "creator": "its-mrb",
+        "source_url": "https://www.flickr.com/photos/92201244@N00/30259895236",
+        "image_url": "https://live.staticflickr.com/8132/30259895236_cef810ac51_b.jpg",
+        "license": "by-sa",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "attribution": "\"NZ Army Demitasse Cups\" by its-mrb is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "openverse:be7219ac-88a3-40fa-8b4c-9cc8d16217c8",
+        "provider": "openverse",
+        "title": "NZ Army Demitasse Cup & Saucer combo",
+        "creator": "its-mrb",
+        "source_url": "https://www.flickr.com/photos/92201244@N00/29997837200",
+        "image_url": "https://live.staticflickr.com/5514/29997837200_c8920821f5_b.jpg",
+        "license": "by-sa",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "attribution": "\"NZ Army Demitasse Cup & Saucer combo\" by its-mrb is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:58674194",
+        "provider": "wikimedia_commons",
+        "title": "File:Demitasse Cup and Saucer MET DP258772.jpg",
+        "creator": "Union Porcelain Works",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Demitasse_Cup_and_Saucer_MET_DP258772.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Demitasse_Cup_and_Saucer_MET_DP258772.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "attribution": "Union Porcelain Works",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:58674200",
+        "provider": "wikimedia_commons",
+        "title": "File:Demitasse Cup and Saucer MET DP260300.jpg",
+        "creator": "",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Demitasse_Cup_and_Saucer_MET_DP260300.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Demitasse_Cup_and_Saucer_MET_DP260300.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "attribution": "",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:58745138",
+        "provider": "wikimedia_commons",
+        "title": "File:Demitasse Cup and Saucer MET ADA3415.jpg",
+        "creator": "Creator:Onata North Fitts",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Demitasse_Cup_and_Saucer_MET_ADA3415.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Demitasse_Cup_and_Saucer_MET_ADA3415.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "attribution": "Creator:Onata North Fitts",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:58745139",
+        "provider": "wikimedia_commons",
+        "title": "File:Demitasse Cup and Saucer MET ADA3416.jpg",
+        "creator": "Creator:Onata North Fitts",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Demitasse_Cup_and_Saucer_MET_ADA3416.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Demitasse_Cup_and_Saucer_MET_ADA3416.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "attribution": "Creator:Onata North Fitts",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:58745144",
+        "provider": "wikimedia_commons",
+        "title": "File:Demitasse Cup and Saucer MET 270970.jpg",
+        "creator": "Creator:Onata North Fitts",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Demitasse_Cup_and_Saucer_MET_270970.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Demitasse_Cup_and_Saucer_MET_270970.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "attribution": "Creator:Onata North Fitts",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:58745150",
+        "provider": "wikimedia_commons",
+        "title": "File:Demitasse Cup and Saucer MET 270970b.jpg",
+        "creator": "Creator:Onata North Fitts",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Demitasse_Cup_and_Saucer_MET_270970b.jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Demitasse_Cup_and_Saucer_MET_270970b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "attribution": "Creator:Onata North Fitts",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      },
+      {
+        "reference_id": "wikimedia:64370033",
+        "provider": "wikimedia_commons",
+        "title": "File:Demitasse Cup And Saucer (Russia), 1900–10 (CH 18408395).jpg",
+        "creator": "Made by Kornilow Bros.",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Demitasse_Cup_And_Saucer_(Russia),_1900%E2%80%9310_(CH_18408395).jpg",
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Demitasse_Cup_And_Saucer_%28Russia%29%2C_1900%E2%80%9310_%28CH_18408395%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "license": "Public domain",
+        "license_url": "",
+        "attribution": "Made by Kornilow Bros.",
+        "assigned_role": "geometry_inspiration",
+        "approval_status": "pending_review",
+        "evidence_class": "E2",
+        "use_limit": "Visual inspiration only; never evidence of the actual Koffein serving."
+      }
+    ],
+    "reference_search_status": "metadata_found_pending_review",
+    "vision_analysis_status": "not_run_no_free_remote_vision_runtime_configured",
+    "external_references_are_not_product_identity": true,
+    "scale_status": "unresolved_until_metric_anchor_or_direct_measurement",
+    "research_queries": [
+      "espresso cup",
+      "demitasse cup"
+    ]
+  },
+  "factory_status": {
+    "photo_intake": "temporarily_disabled",
+    "geometry_source": "japanese_small_handleless_cup_v1",
+    "generation_mode": "concept_only",
+    "public_viewer_registration": "blocked_until_separate_human_approval",
+    "actual_koffein_vessel_identity": "unknown"
+  }
+}

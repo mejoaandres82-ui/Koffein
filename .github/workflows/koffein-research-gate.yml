@@ -1,0 +1,51 @@
+name: KOFFEIN | RESEARCH PACKET GATE
+
+on:
+  pull_request:
+    branches: [main, feat/neuro-motion-commerce-v13]
+    paths: ["research/**", "catalog/research/**", "assets/product-intake/research/**", "tools/research/**", ".github/workflows/koffein-research-gate.yml"]
+  push:
+    branches: ["feat/3d-product-lab-2026-12-05", "feat/neuro-motion-commerce-v13"]
+    paths: ["research/**", "catalog/research/**", "assets/product-intake/research/**", "tools/research/**", ".github/workflows/koffein-research-gate.yml"]
+  workflow_dispatch:
+    inputs:
+      product_id:
+        description: "ID del producto, por ejemplo espresso_doble"
+        required: true
+        type: string
+      require_approval:
+        description: "Exigir todas las aprobaciones y crear handoff"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  validate-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax and tests
+        run: |
+          node --check tools/research/validate-research-packet.mjs
+          node --check tools/research/prepare-production-handoff.mjs
+          node --check tools/research/init-research-package.mjs
+          node --check tools/research/apply-approved-handoff.mjs
+          node --test tools/research/test-validate-research-packet.mjs tools/research/test-init-research-package.mjs tools/research/test-apply-approved-handoff.mjs
+      - name: Validate all packets
+        if: github.event_name != 'workflow_dispatch'
+        run: node tools/research/validate-research-packet.mjs --all
+      - name: Validate selected product
+        if: github.event_name == 'workflow_dispatch'
+        run: node tools/research/validate-research-packet.mjs --product-id "${{ inputs.product_id }}"
+      - name: Enforce approval gate and package handoff
+        if: github.event_name == 'workflow_dispatch' && inputs.require_approval
+        run: |
+          node tools/research/validate-research-packet.mjs --gate --product-id "${{ inputs.product_id }}"
+          node tools/research/prepare-production-handoff.mjs --product-id "${{ inputs.product_id }}"

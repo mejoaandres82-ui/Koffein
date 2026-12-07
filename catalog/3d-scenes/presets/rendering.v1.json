@@ -1,0 +1,87 @@
+{
+  "preset_version": "1.0.0",
+  "status": "baseline_and_experiment_brackets_not_final",
+  "output_views": {
+    "editorial_hero": {
+      "aspect_ratio": "4:5",
+      "current_baseline_px": [
+        2048,
+        2560
+      ],
+      "resolution_tests_px": [
+        [
+          1024,
+          1280
+        ],
+        [
+          1536,
+          1920
+        ],
+        [
+          2048,
+          2560
+        ]
+      ]
+    },
+    "technical_inspection": {
+      "aspect_ratio": "1:1"
+    },
+    "three_zone_lookbook": {
+      "aspect_ratio": "3:2",
+      "current_baseline_px": [
+        2400,
+        1600
+      ],
+      "zones": 3
+    }
+  },
+  "engine": {
+    "preview": {
+      "engine": "Eevee Next when available",
+      "current_samples": 16,
+      "status": "existing_builder_baseline"
+    },
+    "final": {
+      "engine": "Cycles",
+      "current_default_samples": 96,
+      "status": "existing_builder_baseline"
+    },
+    "sample_tests": [
+      32,
+      64,
+      96,
+      128
+    ],
+    "adaptive_sampling": true,
+    "noise_threshold_tests": [
+      0.03,
+      0.01,
+      0.005
+    ],
+    "denoising": true,
+    "denoisers": [
+      "OpenImageDenoise",
+      "OptiX_if_configured"
+    ]
+  },
+  "color_management": {
+    "view_transform": "AgX",
+    "exposure": "calibrate_per_scene",
+    "look": "compare neutral and medium-high contrast",
+    "status": "baseline_not_final"
+  },
+  "depth_of_field": {
+    "hero": "subtle only if full product remains legible",
+    "macro": "controlled and documented",
+    "technical_views": "disabled"
+  },
+  "post_processing": {
+    "avoid": [
+      "heavy_bloom",
+      "uncontrolled_sharpening",
+      "saturated_fake_food_colors",
+      "crushed_shadow_detail"
+    ],
+    "preserve_linear_workflow": true
+  }
+}

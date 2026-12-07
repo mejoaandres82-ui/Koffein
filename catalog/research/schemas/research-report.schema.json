@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Koffein Product Research Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "document_type",
+    "product_id",
+    "product_name",
+    "report_version",
+    "created_at",
+    "status",
+    "prompt_version",
+    "research_methodology",
+    "source_register",
+    "confirmed_facts",
+    "reported_catalogue_facts",
+    "external_evidence",
+    "estimates",
+    "unknowns",
+    "contradictions",
+    "decisions",
+    "recommendations",
+    "next_stage"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "document_type": {
+      "const": "koffein_product_research_report"
+    },
+    "product_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "product_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "report_version": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "ready_for_audit",
+        "approved",
+        "blocked"
+      ]
+    },
+    "prompt_version": {
+      "type": "string"
+    },
+    "research_methodology": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_register": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "source_type",
+          "title",
+          "evidence_class",
+          "verification_status",
+          "use_limit"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "source_type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "creator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date_accessed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence_class": {
+            "enum": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ]
+          },
+          "verification_status": {
+            "enum": [
+              "verified",
+              "pending",
+              "not_accessible",
+              "not_applicable"
+            ]
+          },
+          "use_limit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "confirmed_facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim",
+          "evidence_ids",
+          "status"
+        ],
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "status": {
+            "const": "verified"
+          }
+        }
+      }
+    },
+    "reported_catalogue_facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim",
+          "value",
+          "evidence_ids",
+          "status"
+        ],
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "value": {},
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "status": {
+            "enum": [
+              "transcribed_not_live_verified",
+              "verified_current",
+              "historical",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "external_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim",
+          "source_id",
+          "evidence_class",
+          "limitations"
+        ],
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "evidence_class": {
+            "enum": [
+              "E2",
+              "E3",
+              "E4"
+            ]
+          },
+          "limitations": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "estimates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "parameter",
+          "value",
+          "basis",
+          "uncertainty",
+          "allowed_use"
+        ],
+        "properties": {
+          "parameter": {
+            "type": "string"
+          },
+          "value": {},
+          "basis": {
+            "type": "string"
+          },
+          "uncertainty": {
+            "type": "string"
+          },
+          "allowed_use": {
+            "enum": [
+              "blockout_only",
+              "not_for_final",
+              "editorial_only"
+            ]
+          }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "topic",
+          "sources",
+          "description",
+          "resolution"
+        ],
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "decision",
+          "basis",
+          "reversible"
+        ],
+        "properties": {
+          "decision": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "reversible": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next_stage": {
+      "type": "string"
+    }
+  }
+}

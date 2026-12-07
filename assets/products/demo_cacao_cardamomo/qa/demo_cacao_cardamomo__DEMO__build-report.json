@@ -1,0 +1,220 @@
+{
+  "builder_version": "1.2.0",
+  "product_id": "demo_cacao_cardamomo",
+  "mode": "demo",
+  "build_result": "demo_built_not_approved",
+  "demo_only": true,
+  "simulation_only": true,
+  "final_approval": false,
+  "source_spec": "KOF-DEMO-3D-DEMO_CACAO_CARDAMOMO",
+  "generated_outputs": {
+    "editorial_hero": "assets/products/demo_cacao_cardamomo/renders/demo_cacao_cardamomo__DEMO__editorial-hero.png",
+    "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_cacao_cardamomo/exports/demo_cacao_cardamomo__DEMO.glb"
+  },
+  "warnings": [
+    "DEMO ONLY: geometry, dimensions, fills, recipes and packaging are synthetic sample values.",
+    "The __DEMO GLB is not eligible for public viewer registration or real product claims."
+  ],
+  "geometry_metrics": {
+    "status": "measured",
+    "mesh_object_count": 21,
+    "vertex_count": 17344,
+    "polygon_count": 17912,
+    "triangle_count_estimate": 34616,
+    "material_slot_count": 21,
+    "estimated_draw_calls": 21,
+    "uv_layer_count": 19,
+    "uv_requirement": "uv_layers_present",
+    "degenerate_face_count": 192,
+    "normal_vectors_checked": 17912,
+    "normal_vectors_finite_and_nonzero": true,
+    "non_manifold_edge_count": 0,
+    "non_manifold_measurement": "measured",
+    "bounds_by_object": [
+      {
+        "object": "DEMO_VESSEL",
+        "dimensions_m": [
+          0.08439,
+          0.08439,
+          0.09072
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_RIM_DETAIL",
+        "dimensions_m": [
+          0.084456,
+          0.084456,
+          0.00144
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_FOOT_RING",
+        "dimensions_m": [
+          0.039541,
+          0.039541,
+          0.00164
+        ]
+      },
+      {
+        "object": "DEMO_PRIMARY_LIQUID",
+        "dimensions_m": [
+          0.074196,
+          0.074196,
+          0.066862
+        ]
+      },
+      {
+        "object": "DEMO_CARDAMOM_POD_1",
+        "dimensions_m": [
+          0.0084,
+          0.0036,
+          0.0026
+        ]
+      },
+      {
+        "object": "DEMO_CARDAMOM_POD_2",
+        "dimensions_m": [
+          0.0084,
+          0.0036,
+          0.0026
+        ]
+      },
+      {
+        "object": "DEMO_CARDAMOM_POD_3",
+        "dimensions_m": [
+          0.0084,
+          0.0036,
+          0.0026
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_1",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.00028
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_2",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.00038
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_3",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.00048
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_4",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.00028
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_5",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.00038
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_6",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.00048
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_7",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.00028
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_8",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.00038
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_9",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.00048
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_10",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.00028
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_11",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.00038
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_12",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.00048
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_13",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.00028
+        ]
+      },
+      {
+        "object": "DEMO_CACAO_FLAKE_14",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.00038
+        ]
+      }
+    ],
+    "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+    "glb_container": {
+      "status": "valid_container_header",
+      "magic": "glTF",
+      "version": 2,
+      "declared_length_bytes": 916732,
+      "file_size_bytes": 916732,
+      "length_matches_file": true
+    }
+  },
+  "unresolved_fields": [
+    "All physical dimensions and vessel materials are generated sample values.",
+    "Actual Koffein products, serviceware, ingredients, recipes, portions and packaging are not reconstructed.",
+    "The decorative details are conceptual demo styling, not verified service instructions.",
+    "This asset is not approved for the public storefront."
+  ],
+  "human_review_required": true
+}

@@ -1,0 +1,2065 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "KOFFEIN_DEMO_COMMERCE_V13",
+  "mode": "DEMO_ONLY",
+  "generated_at": "2026-12-07",
+  "locale": "es-MX",
+  "currency": "MXN",
+  "disclosure": {
+    "headline": "ENTORNO DEMO · EXPERIENCIA DE MUESTRA",
+    "body": "Productos, variantes, precios, tamaños, recetas, cantidades y órdenes de esta demostración contienen datos sintéticos. No representan precios, recetas, porciones, ingredientes, alérgenos, disponibilidad ni pedidos reales de Koffein.",
+    "checkout": "SIMULACIÓN LOCAL · No se envían pedidos, no se procesa pago, no se contacta WooCommerce y no se recopilan datos personales.",
+    "allergy": "La información sintética de ingredientes y alérgenos no es apta para consumo ni para decisiones de salud o alergias."
+  },
+  "commerce_policy": {
+    "sample_cart_storage": "localStorage:koffein_demo_cart_v1",
+    "live_cart_mutations": false,
+    "live_checkout": false,
+    "payment_processing": false,
+    "personal_data_collection": false,
+    "simulation_only": true,
+    "official_store_handoff_allowed": true
+  },
+  "pricing_policy": {
+    "kind": "synthetic_sample_prices",
+    "price_label": "Precio de muestra",
+    "includes_tax": "not_configured",
+    "shipping": "simulated_only",
+    "no_real_price_claim": true
+  },
+  "product_count": 30,
+  "menu_sample_count": 27,
+  "retail_sample_count": 3,
+  "archetypes": [
+    "espresso_beverage",
+    "espresso_milk_beverage",
+    "tea_infusion",
+    "matcha_beverage",
+    "cacao_beverage",
+    "cold_beverage",
+    "coffee_bag"
+  ],
+  "items": [
+    {
+      "id": "espresso_doble",
+      "name": "Espresso doble",
+      "type": "menu_sample",
+      "category": "barra",
+      "archetype": "espresso_beverage",
+      "summary": "La forma más directa de escuchar el café: aroma, concentración y final en una taza pequeña.",
+      "demo_price_mxn": 60,
+      "variants": [
+        {
+          "id": "DEMO-ESPRESSO_DOBLE-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 60,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-ESPRESSO_DOBLE-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 70,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "japanese_cup_small_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.64,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Espresso"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "americano",
+      "name": "Americano",
+      "type": "menu_sample",
+      "category": "barra",
+      "archetype": "espresso_beverage",
+      "summary": "Espresso y agua: una taza más larga que deja espacio para percibir matices con calma.",
+      "demo_price_mxn": 60,
+      "variants": [
+        {
+          "id": "DEMO-AMERICANO-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 60,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-AMERICANO-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 70,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "japanese_cup_small_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.64,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Espresso",
+        "Agua"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "cappuccino",
+      "name": "Cappuccino",
+      "type": "menu_sample",
+      "category": "barra",
+      "archetype": "espresso_milk_beverage",
+      "summary": "Espresso y leche texturizada: el encuentro entre estructura, dulzor y espuma.",
+      "demo_price_mxn": 70,
+      "variants": [
+        {
+          "id": "DEMO-CAPPUCCINO-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CAPPUCCINO-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CAPPUCCINO-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "espresso de muestra",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche de muestra",
+          "amount": 150,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "microespuma",
+          "amount": 25,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "espresso_base",
+          "milk_layer",
+          "foam_surface"
+        ]
+      },
+      "ingredients_sample": [
+        "Espresso",
+        "Leche"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "flat_white",
+      "name": "Flat White",
+      "type": "menu_sample",
+      "category": "barra",
+      "archetype": "espresso_milk_beverage",
+      "summary": "Espresso y leche fina: una bebida donde importa la relación entre café y microespuma.",
+      "demo_price_mxn": 70,
+      "variants": [
+        {
+          "id": "DEMO-FLAT_WHITE-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-FLAT_WHITE-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-FLAT_WHITE-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "espresso de muestra",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche de muestra",
+          "amount": 150,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "microespuma",
+          "amount": 25,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "espresso_base",
+          "milk_layer",
+          "foam_surface"
+        ]
+      },
+      "ingredients_sample": [
+        "Espresso",
+        "Leche"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "latte",
+      "name": "Latte",
+      "type": "menu_sample",
+      "category": "barra",
+      "archetype": "espresso_milk_beverage",
+      "summary": "Una taza más láctea y envolvente en la que el espresso se expresa a través de la leche.",
+      "demo_price_mxn": 75,
+      "variants": [
+        {
+          "id": "DEMO-LATTE-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 75,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-LATTE-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 85,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-LATTE-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 95,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "espresso de muestra",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche de muestra",
+          "amount": 150,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "microespuma",
+          "amount": 25,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "espresso_base",
+          "milk_layer",
+          "foam_surface"
+        ]
+      },
+      "ingredients_sample": [
+        "Espresso",
+        "Leche"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "mocha",
+      "name": "Mocha",
+      "type": "menu_sample",
+      "category": "barra",
+      "archetype": "espresso_milk_beverage",
+      "summary": "Espresso, leche y cocoa: dos culturas de semillas tostadas en una misma taza.",
+      "demo_price_mxn": 90,
+      "variants": [
+        {
+          "id": "DEMO-MOCHA-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 90,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-MOCHA-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 100,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-MOCHA-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 110,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "espresso de muestra",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche de muestra",
+          "amount": 150,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "microespuma",
+          "amount": 25,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "espresso_base",
+          "milk_layer",
+          "foam_surface"
+        ]
+      },
+      "ingredients_sample": [
+        "Espresso",
+        "Leche",
+        "Cocoa"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "affogato",
+      "name": "Affogato",
+      "type": "menu_sample",
+      "category": "barra",
+      "archetype": "espresso_beverage",
+      "summary": "Una frontera entre café y postre: espresso caliente sobre helado frío.",
+      "demo_price_mxn": 100,
+      "variants": [
+        {
+          "id": "DEMO-AFFOGATO-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 100,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-AFFOGATO-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 110,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "japanese_cup_small_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.64,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Espresso",
+        "Helado"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "espresso_tonic",
+      "name": "Espresso Tonic",
+      "type": "menu_sample",
+      "category": "barra",
+      "archetype": "espresso_beverage",
+      "summary": "Espresso sobre tónica: burbuja, amargor y café se encuentran en contraste.",
+      "demo_price_mxn": 95,
+      "variants": [
+        {
+          "id": "DEMO-ESPRESSO_TONIC-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 95,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-ESPRESSO_TONIC-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 105,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "japanese_cup_small_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.64,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Espresso",
+        "Agua tónica"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "espresso_mineral",
+      "name": "Espresso Mineral",
+      "type": "menu_sample",
+      "category": "barra",
+      "archetype": "espresso_beverage",
+      "summary": "Espresso y agua mineral con gas: una lectura más limpia y efervescente del café.",
+      "demo_price_mxn": 90,
+      "variants": [
+        {
+          "id": "DEMO-ESPRESSO_MINERAL-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 90,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-ESPRESSO_MINERAL-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 100,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "japanese_cup_small_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.64,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Espresso",
+        "Agua mineral"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "shakerato",
+      "name": "Shakerato",
+      "type": "menu_sample",
+      "category": "barra",
+      "archetype": "espresso_beverage",
+      "summary": "Espresso enfriado en movimiento: el hielo y el shaker crean una espuma breve y sedosa.",
+      "demo_price_mxn": 75,
+      "variants": [
+        {
+          "id": "DEMO-SHAKERATO-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 75,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-SHAKERATO-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 85,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "japanese_cup_small_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.64,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Espresso",
+        "Azúcar mascabado",
+        "Hielo / agitado"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "good_feeling",
+      "name": "Good Feeling",
+      "type": "menu_sample",
+      "category": "infusiones",
+      "archetype": "tea_infusion",
+      "summary": "Una mezcla botánica y frutal: té verde, flores y frutas en capas aromáticas.",
+      "demo_price_mxn": 70,
+      "variants": [
+        {
+          "id": "DEMO-GOOD_FEELING-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-GOOD_FEELING-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-GOOD_FEELING-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "té o infusión",
+          "amount": 3,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 240,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Té verde",
+        "Rosa",
+        "Fresa",
+        "Frambuesa",
+        "Vainilla",
+        "Piña",
+        "Papaya cristalizada"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "jazmin",
+      "name": "Jazmín",
+      "type": "menu_sample",
+      "category": "infusiones",
+      "archetype": "tea_infusion",
+      "summary": "Té verde acompañado por el perfume floral del jazmín.",
+      "demo_price_mxn": 70,
+      "variants": [
+        {
+          "id": "DEMO-JAZMIN-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-JAZMIN-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-JAZMIN-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "té o infusión",
+          "amount": 3,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 240,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Té verde",
+        "Concentrado de jazmín"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "abril_mexico",
+      "name": "Abril en México",
+      "type": "menu_sample",
+      "category": "infusiones",
+      "archetype": "tea_infusion",
+      "summary": "Un blend de té negro y botánicos: flores, hoja y color en una misma infusión.",
+      "demo_price_mxn": 70,
+      "variants": [
+        {
+          "id": "DEMO-ABRIL_MEXICO-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-ABRIL_MEXICO-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-ABRIL_MEXICO-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "té o infusión",
+          "amount": 3,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 240,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Té negro",
+        "Hoja de zarza",
+        "Rosa",
+        "Caléndula",
+        "Aciano"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "earl_grey",
+      "name": "Earl Grey",
+      "type": "menu_sample",
+      "category": "infusiones",
+      "archetype": "tea_infusion",
+      "summary": "Té negro perfumado con bergamota: una mezcla reconocible por su perfil cítrico.",
+      "demo_price_mxn": 70,
+      "variants": [
+        {
+          "id": "DEMO-EARL_GREY-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-EARL_GREY-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-EARL_GREY-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "té o infusión",
+          "amount": 3,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 240,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Té negro",
+        "Bergamota"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "mint",
+      "name": "Mint",
+      "type": "menu_sample",
+      "category": "infusiones",
+      "archetype": "tea_infusion",
+      "summary": "Té verde con menta: una combinación herbal, fresca y sencilla.",
+      "demo_price_mxn": 70,
+      "variants": [
+        {
+          "id": "DEMO-MINT-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-MINT-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-MINT-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "té o infusión",
+          "amount": 3,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 240,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Té verde",
+        "Menta"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "chai_casa",
+      "name": "Chai de la casa",
+      "type": "menu_sample",
+      "category": "infusiones",
+      "archetype": "tea_infusion",
+      "summary": "Un blend de especias preparado en barra; profundo, cálido y de perfil por descubrir.",
+      "demo_price_mxn": 90,
+      "variants": [
+        {
+          "id": "DEMO-CHAI_CASA-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 90,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CHAI_CASA-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 100,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CHAI_CASA-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 110,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "té o infusión",
+          "amount": 3,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 240,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Blend de especias"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "matcha_puro",
+      "name": "Matcha puro",
+      "type": "menu_sample",
+      "category": "infusiones",
+      "archetype": "matcha_beverage",
+      "summary": "Té verde molido que se dispersa en agua o leche, no una infusión que se retira.",
+      "demo_price_mxn": 95,
+      "variants": [
+        {
+          "id": "DEMO-MATCHA_PURO-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 95,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-MATCHA_PURO-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 105,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-MATCHA_PURO-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 115,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "matcha en polvo",
+          "amount": 2,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 50,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche de muestra",
+          "amount": 160,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "matcha_bowl_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Matcha",
+        "Leche o agua"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "cacao_50",
+      "name": "Semiamargo 50% cacao",
+      "type": "menu_sample",
+      "category": "cacao",
+      "archetype": "cacao_beverage",
+      "summary": "Cacao natural tostado y molido con piloncillo: una bebida que también cuenta una historia mesoamericana.",
+      "demo_price_mxn": 90,
+      "variants": [
+        {
+          "id": "DEMO-CACAO_50-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 90,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CACAO_50-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 100,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CACAO_50-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 110,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "cacao de muestra",
+          "amount": 22,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche o agua",
+          "amount": 200,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Cacao natural",
+        "Piloncillo"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "cacao_cardamomo",
+      "name": "Fermentado con cardamomo",
+      "type": "menu_sample",
+      "category": "cacao",
+      "archetype": "cacao_beverage",
+      "summary": "Cacao, piloncillo y cardamomo: una interpretación especiada de la bebida de cacao.",
+      "demo_price_mxn": 95,
+      "variants": [
+        {
+          "id": "DEMO-CACAO_CARDAMOMO-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 95,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CACAO_CARDAMOMO-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 105,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CACAO_CARDAMOMO-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 115,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "cacao de muestra",
+          "amount": 22,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche o agua",
+          "amount": 200,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "Cacao natural",
+        "Piloncillo",
+        "Cardamomo"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "cold_brew",
+      "name": "Cold Brew",
+      "type": "menu_sample",
+      "category": "frio",
+      "archetype": "cold_beverage",
+      "summary": "Café infusionado en frío: el tiempo se convierte en una variable de extracción.",
+      "demo_price_mxn": 80,
+      "variants": [
+        {
+          "id": "DEMO-COLD_BREW-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 80,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-COLD_BREW-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 95,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "glass_tall_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid",
+          "sample_ice"
+        ]
+      },
+      "ingredients_sample": [
+        "Café",
+        "Agua",
+        "Hielo"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "cold_brew_tonic",
+      "name": "Cold Brew Tonic",
+      "type": "menu_sample",
+      "category": "frio",
+      "archetype": "cold_beverage",
+      "summary": "Cold Brew y tónica: extracción lenta con un final efervescente y amargo.",
+      "demo_price_mxn": 105,
+      "variants": [
+        {
+          "id": "DEMO-COLD_BREW_TONIC-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 105,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-COLD_BREW_TONIC-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 120,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "glass_tall_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid",
+          "sample_ice"
+        ]
+      },
+      "ingredients_sample": [
+        "Cold Brew",
+        "Agua tónica"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "cold_brew_mineral",
+      "name": "Cold Brew Mineral",
+      "type": "menu_sample",
+      "category": "frio",
+      "archetype": "cold_beverage",
+      "summary": "Cold Brew con agua mineral: café frío, burbuja y mineralidad sin el amargor de la tónica.",
+      "demo_price_mxn": 100,
+      "variants": [
+        {
+          "id": "DEMO-COLD_BREW_MINERAL-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 100,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-COLD_BREW_MINERAL-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 115,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "glass_tall_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid",
+          "sample_ice"
+        ]
+      },
+      "ingredients_sample": [
+        "Cold Brew",
+        "Agua mineral"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "agua_mineral_nacional",
+      "name": "Agua mineral nacional",
+      "type": "menu_sample",
+      "category": "sodas",
+      "archetype": "cold_beverage",
+      "summary": "Una pausa de burbuja para acompañar la taza o limpiar el paladar.",
+      "demo_price_mxn": 45,
+      "variants": [
+        {
+          "id": "DEMO-AGUA_MINERAL_NACIONAL-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 45,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-AGUA_MINERAL_NACIONAL-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 60,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "glass_tall_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid",
+          "sample_ice"
+        ]
+      },
+      "ingredients_sample": [
+        "Agua mineral"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "agua_mineral_importada",
+      "name": "Agua mineral importada",
+      "type": "menu_sample",
+      "category": "sodas",
+      "archetype": "cold_beverage",
+      "summary": "Una alternativa mineral de origen importado; su identidad está en la fuente y su composición.",
+      "demo_price_mxn": 65,
+      "variants": [
+        {
+          "id": "DEMO-AGUA_MINERAL_IMPORTADA-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 65,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-AGUA_MINERAL_IMPORTADA-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 80,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "glass_tall_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid",
+          "sample_ice"
+        ]
+      },
+      "ingredients_sample": [
+        "Agua mineral"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "agua_tonica",
+      "name": "Agua tónica",
+      "type": "menu_sample",
+      "category": "sodas",
+      "archetype": "cold_beverage",
+      "summary": "Agua carbonatada con un amargor característico que también puede acompañar el café.",
+      "demo_price_mxn": 55,
+      "variants": [
+        {
+          "id": "DEMO-AGUA_TONICA-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 55,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-AGUA_TONICA-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 70,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "glass_tall_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid",
+          "sample_ice"
+        ]
+      },
+      "ingredients_sample": [
+        "Agua tónica"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "coca",
+      "name": "Coca regular / light",
+      "type": "menu_sample",
+      "category": "sodas",
+      "archetype": "cold_beverage",
+      "summary": "Una bebida de cola clásica en versión regular o light, según la carta.",
+      "demo_price_mxn": 60,
+      "variants": [
+        {
+          "id": "DEMO-COCA-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 60,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-COCA-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 75,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "glass_tall_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.78,
+        "components": [
+          "vessel",
+          "liquid",
+          "sample_ice"
+        ]
+      },
+      "ingredients_sample": [
+        "Refresco"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "extra_espresso",
+      "name": "Carga de espresso · 1 oz",
+      "type": "menu_sample",
+      "category": "extras",
+      "archetype": "espresso_beverage",
+      "summary": "Una carga adicional para ajustar la intensidad de la bebida a tu gusto.",
+      "demo_price_mxn": 30,
+      "variants": [
+        {
+          "id": "DEMO-EXTRA_ESPRESSO-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 30,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-EXTRA_ESPRESSO-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 40,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "sample_geometry": {
+        "vessel_profile_id": "japanese_cup_small_demo",
+        "scale_status": "synthetic_design_parameters",
+        "fill_ratio": 0.64,
+        "components": [
+          "vessel",
+          "liquid"
+        ]
+      },
+      "ingredients_sample": [
+        "1 oz de espresso"
+      ],
+      "recipe_status": "SYNTHETIC DEMO · NOT A KOFFEIN RECIPE",
+      "allergen_status": "NOT VERIFIED · NOT FOR CONSUMPTION OR ALLERGY DECISIONS",
+      "source_context": "Prototype menu record; all prices, variants, portions, ingredient quantities and 3D parameters in this record are generated sample data.",
+      "simulation_only": true
+    },
+    {
+      "id": "KOF-RETAIL-001",
+      "name": "Bourbune Ámbar",
+      "type": "coffee_retail_sample",
+      "category": "cafe_en_grano",
+      "archetype": "coffee_bag",
+      "summary": "Presentación de café en grano · muestra de comercio",
+      "official_product_url": "https://koffein.mx/product/cafe-bourbune-ambar-natural-puebla/",
+      "demo_price_mxn": 185,
+      "variants": [
+        {
+          "id": "DEMO-KOF-RETAIL-001-1",
+          "label": "150 g",
+          "display_size": "150 g",
+          "price_mxn": 185,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-001-2",
+          "label": "250 g",
+          "display_size": "250 g",
+          "price_mxn": 265,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-001-3",
+          "label": "500 g",
+          "display_size": "500 g",
+          "price_mxn": 475,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-001-4",
+          "label": "1 kg",
+          "display_size": "1 kg",
+          "price_mxn": 890,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-001-5",
+          "label": "2.5 kg",
+          "display_size": "2.5 kg",
+          "price_mxn": 1950,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "café tostado de muestra",
+          "amount": 1,
+          "unit": "bolsa",
+          "synthetic": true
+        }
+      ],
+      "ingredients_sample": [],
+      "recipe_status": "NOT APPLICABLE · SAMPLE RETAIL RECORD",
+      "allergen_status": "NOT VERIFIED · REFER TO OFFICIAL PRODUCT LABEL",
+      "source_context": "Official product page link retained; sample prices and demo variants are invented for prototype use and are not WooCommerce offers.",
+      "simulation_only": true
+    },
+    {
+      "id": "KOF-RETAIL-002",
+      "name": "Dinastía Altamirano",
+      "type": "coffee_retail_sample",
+      "category": "cafe_en_grano",
+      "archetype": "coffee_bag",
+      "summary": "Presentación de café en grano · muestra de comercio",
+      "official_product_url": "https://koffein.mx/product/cafe-dinastia-altamirano-lavado-veracruz/",
+      "demo_price_mxn": 275,
+      "variants": [
+        {
+          "id": "DEMO-KOF-RETAIL-002-1",
+          "label": "250 g",
+          "display_size": "250 g",
+          "price_mxn": 275,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-002-2",
+          "label": "500 g",
+          "display_size": "500 g",
+          "price_mxn": 490,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-002-3",
+          "label": "1 kg",
+          "display_size": "1 kg",
+          "price_mxn": 920,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-002-4",
+          "label": "2.5 kg",
+          "display_size": "2.5 kg",
+          "price_mxn": 1990,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "café tostado de muestra",
+          "amount": 1,
+          "unit": "bolsa",
+          "synthetic": true
+        }
+      ],
+      "ingredients_sample": [],
+      "recipe_status": "NOT APPLICABLE · SAMPLE RETAIL RECORD",
+      "allergen_status": "NOT VERIFIED · REFER TO OFFICIAL PRODUCT LABEL",
+      "source_context": "Official product page link retained; sample prices and demo variants are invented for prototype use and are not WooCommerce offers.",
+      "simulation_only": true
+    },
+    {
+      "id": "KOF-RETAIL-003",
+      "name": "El Mirador",
+      "type": "coffee_retail_sample",
+      "category": "cafe_en_grano",
+      "archetype": "coffee_bag",
+      "summary": "Presentación de café en grano · muestra de comercio",
+      "official_product_url": "https://koffein.mx/product/cafe-el-mirador-lavado-puebla/",
+      "demo_price_mxn": 255,
+      "variants": [
+        {
+          "id": "DEMO-KOF-RETAIL-003-1",
+          "label": "250 g",
+          "display_size": "250 g",
+          "price_mxn": 255,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-003-2",
+          "label": "500 g",
+          "display_size": "500 g",
+          "price_mxn": 455,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-003-3",
+          "label": "1 kg",
+          "display_size": "1 kg",
+          "price_mxn": 860,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-003-4",
+          "label": "2.5 kg",
+          "display_size": "2.5 kg",
+          "price_mxn": 1880,
+          "woo_product_id": null,
+          "woo_variation_id": null,
+          "simulation_only": true
+        }
+      ],
+      "sample_recipe": [
+        {
+          "ingredient": "café tostado de muestra",
+          "amount": 1,
+          "unit": "bolsa",
+          "synthetic": true
+        }
+      ],
+      "ingredients_sample": [],
+      "recipe_status": "NOT APPLICABLE · SAMPLE RETAIL RECORD",
+      "allergen_status": "NOT VERIFIED · REFER TO OFFICIAL PRODUCT LABEL",
+      "source_context": "Official product page link retained; sample prices and demo variants are invented for prototype use and are not WooCommerce offers.",
+      "simulation_only": true
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "koffein_product_3d_scene_spec",
+  "asset_id": "KOF-3D-{PRODUCT_ID}",
+  "product_id": "{PRODUCT_ID}",
+  "product_archetype": null,
+  "archetype_status": "requires_product_specific_research_and_review",
+  "status": "awaiting_individual_reference_photos",
+  "production_stage": "research_and_geometry_pending",
+  "system_reference": {
+    "path": "catalog/3d-scenes/koffein_3d_scene_system_v1.json",
+    "schema_path": "catalog/3d-scenes/product-scene.schema.json",
+    "archetypes_path": "catalog/3d-scenes/product-archetypes.v1.json",
+    "version": "1.0.0"
+  },
+  "product": {
+    "id": "{PRODUCT_ID}",
+    "name": "{PRODUCT_NAME}",
+    "category_id": "{CATEGORY_ID}",
+    "source_group": "catalog/koffein_content_model_v7.json",
+    "menu_facts": {
+      "description": null,
+      "ingredients": [],
+      "technical_notes": null,
+      "story": null,
+      "catalogue_verification_status": "unknown",
+      "price": null,
+      "price_status": "not_used_for_geometry"
+    }
+  },
+  "research_record": {
+    "status": "requires_research_before_final_scene_spec",
+    "product_specific_questions": [],
+    "physical_properties_to_confirm": [],
+    "inspiration_sources": [],
+    "per_view_pattern_analysis_required": true,
+    "note": "Complete this record from actual product photos, catalogue facts and technical references. Do not copy another product's geometry or design."
+  },
+  "sources_of_truth": {
+    "catalogue": "catalog/koffein_content_model_v7.json",
+    "visual_ruleset": "archive/design-system/koffein_visual_ruleset_v1_2.json",
+    "actual_product_photos": "assets/product-intake/approved/",
+    "precedence": [
+      "approved product photos",
+      "confirmed product facts",
+      "Koffein visual ruleset",
+      "this product scene specification",
+      "external inspiration references"
+    ]
+  },
+  "reference_contract": {
+    "minimum_for_blockout": [
+      "one approved front or three-quarter product photo"
+    ],
+    "recommended_for_final": [
+      "front",
+      "three-quarter",
+      "side",
+      "top",
+      "texture or component detail when relevant"
+    ],
+    "reference_images": [],
+    "reference_roles": {
+      "product_identity": "Actual serving, proportions, vessel, ingredients, packaging, fill level and details.",
+      "composition": "Only camera position, framing, grid and hierarchy.",
+      "lighting_material": "Only lighting, contrast, surface and color treatment.",
+      "technical": "APIs, standards and modeling methods, never product identity."
+    },
+    "consistency_rule": "Use the same physical serving in all reference photographs."
+  },
+  "geometry": {
+    "status": "pending_product_archetype_and_references",
+    "coordinate_system": {
+      "units": "metric",
+      "up_axis": "Z"
+    },
+    "parts": {},
+    "modeling_requirements": [
+      "dedicated product-specific geometry",
+      "named meshes and collections",
+      "real-world scale from measurements or explicit scale reference",
+      "separate physical parts and materials",
+      "correct normals and watertight final solids where applicable",
+      "no inferred recipe, vessel, ingredient, dimensions or garnish"
+    ]
+  },
+  "materials": {
+    "status": "pending_material_identification",
+    "pbr_model": "glTF 2.0 metallic-roughness",
+    "material_records": [],
+    "parameter_policy": "Record source and confidence for every numeric material value; mark visual lookdev estimates as estimates, not measured physical properties."
+  },
+  "visual_direction": {
+    "source": "archive/design-system/koffein_visual_ruleset_v1_2.json",
+    "brand_concept": "El arte de hacer café",
+    "identity": "artesanal, editorial, culta sin ser solemne, cálida, contemporánea",
+    "palette": {
+      "paper_cream": "#F3E9DF",
+      "warm_white": "#FAF8F4",
+      "espresso": "#2B211D",
+      "roastery_terracotta": "#A9572B",
+      "olive_leaf": "#78865D",
+      "petrol_blue": "#19363C",
+      "muted_clay": "#C9A990",
+      "soft_sand": "#E7D7C9"
+    },
+    "rule": "Choose a light editorial or dark roastery preset based on the product; do not force every product into the same background."
+  },
+  "scene": {
+    "blender": {
+      "project_file": "assets/products/{PRODUCT_ID}/model/{PRODUCT_ID}.blend",
+      "render_engine": "Cycles",
+      "collections": [
+        "PRODUCT",
+        "VESSEL_OR_PRIMARY_GEOMETRY",
+        "CONTENTS_AND_LAYERS",
+        "MATERIALS",
+        "LIGHTS_CAMERAS",
+        "MOTION"
+      ],
+      "render_settings": {
+        "hero_resolution_px": [
+          2048,
+          2560
+        ],
+        "lookbook_resolution_px": [
+          2400,
+          1600
+        ],
+        "samples": 96,
+        "denoise": true,
+        "color_management": {
+          "view_transform": "AgX"
+        }
+      }
+    },
+    "cameras": {
+      "hero_editorial": {
+        "type": "perspective",
+        "angle": "three_quarter",
+        "focal_length_mm": 70,
+        "aspect_ratio": "4:5"
+      },
+      "inspection_front": {
+        "type": "orthographic",
+        "angle": "front",
+        "aspect_ratio": "1:1"
+      },
+      "inspection_side": {
+        "type": "orthographic",
+        "angle": "side",
+        "aspect_ratio": "1:1"
+      },
+      "inspection_top": {
+        "type": "orthographic",
+        "angle": "top_down",
+        "aspect_ratio": "1:1"
+      },
+      "detail_macro": {
+        "type": "perspective_macro",
+        "focal_length_mm": 100,
+        "aspect_ratio": "3:2"
+      }
+    }
+  },
+  "view_research": [
+    {
+      "view_id": "hero_editorial",
+      "purpose": "Single commercial product render",
+      "pattern_analysis": "",
+      "camera_strategy": {},
+      "lighting_strategy": {},
+      "evidence_refs": [],
+      "product_fidelity_constraints": [],
+      "status": "awaiting_reference"
+    },
+    {
+      "view_id": "inspection_front",
+      "purpose": "Front technical inspection render",
+      "pattern_analysis": "",
+      "camera_strategy": {},
+      "lighting_strategy": {},
+      "evidence_refs": [],
+      "product_fidelity_constraints": [],
+      "status": "awaiting_reference"
+    },
+    {
+      "view_id": "inspection_side",
+      "purpose": "Side technical inspection render",
+      "pattern_analysis": "",
+      "camera_strategy": {},
+      "lighting_strategy": {},
+      "evidence_refs": [],
+      "product_fidelity_constraints": [],
+      "status": "awaiting_reference"
+    },
+    {
+      "view_id": "inspection_top",
+      "purpose": "Top technical inspection render",
+      "pattern_analysis": "",
+      "camera_strategy": {},
+      "lighting_strategy": {},
+      "evidence_refs": [],
+      "product_fidelity_constraints": [],
+      "status": "awaiting_reference"
+    },
+    {
+      "view_id": "detail_macro",
+      "purpose": "Product-specific surface or material detail",
+      "pattern_analysis": "",
+      "camera_strategy": {},
+      "lighting_strategy": {},
+      "evidence_refs": [],
+      "product_fidelity_constraints": [],
+      "status": "awaiting_reference"
+    },
+    {
+      "view_id": "three_zone_lookbook",
+      "purpose": "Single composite image from three views of this same model",
+      "pattern_analysis": "",
+      "camera_strategy": {},
+      "lighting_strategy": {},
+      "evidence_refs": [],
+      "product_fidelity_constraints": [],
+      "status": "awaiting_reference"
+    }
+  ],
+  "image_deliverables": {
+    "generation_strategy": "render_from_one_approved_3d_scene",
+    "ai_image_generation_required": false,
+    "editorial_hero": {
+      "file": "assets/products/{PRODUCT_ID}/renders/{PRODUCT_ID}__editorial-hero.png",
+      "type": "single_standalone_render",
+      "aspect_ratio": "4:5"
+    },
+    "three_zone_lookbook": {
+      "file": "assets/products/{PRODUCT_ID}/renders/{PRODUCT_ID}__three-zone-lookbook.png",
+      "type": "single_composite_image",
+      "canvas_aspect_ratio": "3:2",
+      "exact_zone_count": 3,
+      "layout": {
+        "left": "hero view, 50% width and full height",
+        "top_right": "top or detail view, 50% width and half height",
+        "bottom_right": "product-specific detail/process view, 50% width and half height"
+      },
+      "requirements": [
+        "one final image",
+        "exactly three photographic zones",
+        "each zone from the same approved 3D asset",
+        "no generated text, logos or watermarks"
+      ]
+    }
+  },
+  "motion": {
+    "default": "static_product",
+    "interactive_orbit": true,
+    "auto_rotation": false,
+    "reduced_motion_support": true,
+    "product_specific_motion": [],
+    "note": "Animate only real product/process behavior; don't add decorative motion that invents ingredients or serving details."
+  },
+  "web_export": {
+    "format": "glTF 2.0 Binary (.glb)",
+    "runtime": "Three.js",
+    "optimizer": "glTF Transform",
+    "preserve_named_meshes": true,
+    "preferred_triangle_budget": 100000,
+    "preferred_compressed_size_mb": 3,
+    "texture_max_dimension_px": 2048
+  },
+  "quality_assurance": {
+    "approval_status": "not_started",
+    "final_approval": false,
+    "required_checks": [
+      "catalogue and photo facts aligned",
+      "per-view research completed",
+      "geometry matches actual product",
+      "materials physically plausible",
+      "three-zone lookbook has exactly three zones",
+      "GLB validated and mobile-tested"
+    ],
+    "rejection_conditions": [
+      "generic recolored mesh",
+      "invented product details",
+      "wrong vessel or packaging",
+      "unverified material or measurements",
+      "inconsistent views"
+    ]
+  },
+  "unresolved_fields": [],
+  "build_sequence": [
+    "classify product archetype",
+    "research patterns per view",
+    "complete source-photo review",
+    "resolve dimensions and geometry",
+    "build Blender scene",
+    "render hero and technical views",
+    "compose one three-zone lookbook",
+    "run QA",
+    "export and optimize GLB"
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "builder_version": "1.2.0",
+  "product_id": "demo_chai_casa",
+  "mode": "demo",
+  "build_result": "demo_built_not_approved",
+  "demo_only": true,
+  "simulation_only": true,
+  "final_approval": false,
+  "source_spec": "KOF-DEMO-3D-DEMO_CHAI_CASA",
+  "generated_outputs": {
+    "editorial_hero": "assets/products/demo_chai_casa/renders/demo_chai_casa__DEMO__editorial-hero.png",
+    "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_chai_casa/exports/demo_chai_casa__DEMO.glb"
+  },
+  "warnings": [
+    "DEMO ONLY: geometry, dimensions, fills, recipes and packaging are synthetic sample values.",
+    "The __DEMO GLB is not eligible for public viewer registration or real product claims."
+  ],
+  "geometry_metrics": {
+    "status": "measured",
+    "mesh_object_count": 12,
+    "vertex_count": 12102,
+    "polygon_count": 12380,
+    "triangle_count_estimate": 24168,
+    "material_slot_count": 12,
+    "estimated_draw_calls": 12,
+    "uv_layer_count": 10,
+    "uv_requirement": "uv_layers_present",
+    "degenerate_face_count": 192,
+    "normal_vectors_checked": 12380,
+    "normal_vectors_finite_and_nonzero": true,
+    "non_manifold_edge_count": 0,
+    "non_manifold_measurement": "measured",
+    "bounds_by_object": [
+      {
+        "object": "DEMO_VESSEL",
+        "dimensions_m": [
+          0.086,
+          0.086,
+          0.08736
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_RIM_DETAIL",
+        "dimensions_m": [
+          0.08615,
+          0.08615,
+          0.00144
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_FOOT_RING",
+        "dimensions_m": [
+          0.040347,
+          0.040347,
+          0.00164
+        ]
+      },
+      {
+        "object": "DEMO_PRIMARY_LIQUID",
+        "dimensions_m": [
+          0.07362,
+          0.07362,
+          0.064241
+        ]
+      },
+      {
+        "object": "DEMO_CINNAMON_STICK_1",
+        "dimensions_m": [
+          0.016,
+          0.0028,
+          0.0028
+        ]
+      },
+      {
+        "object": "DEMO_CINNAMON_STICK_2",
+        "dimensions_m": [
+          0.016,
+          0.0028,
+          0.0028
+        ]
+      },
+      {
+        "object": "DEMO_SPICE_POD_1",
+        "dimensions_m": [
+          0.0044,
+          0.0028,
+          0.0022
+        ]
+      },
+      {
+        "object": "DEMO_SPICE_POD_2",
+        "dimensions_m": [
+          0.0044,
+          0.0028,
+          0.0022
+        ]
+      },
+      {
+        "object": "DEMO_SPICE_POD_3",
+        "dimensions_m": [
+          0.0044,
+          0.0028,
+          0.0022
+        ]
+      },
+      {
+        "object": "DEMO_SPICE_POD_4",
+        "dimensions_m": [
+          0.0044,
+          0.0028,
+          0.0022
+        ]
+      },
+      {
+        "object": "DEMO_SPICE_POD_5",
+        "dimensions_m": [
+          0.0044,
+          0.0028,
+          0.0022
+        ]
+      },
+      {
+        "object": "DEMO_SPICE_POD_6",
+        "dimensions_m": [
+          0.0044,
+          0.0028,
+          0.0022
+        ]
+      }
+    ],
+    "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+    "glb_container": {
+      "status": "valid_container_header",
+      "magic": "glTF",
+      "version": 2,
+      "declared_length_bytes": 684088,
+      "file_size_bytes": 684088,
+      "length_matches_file": true
+    }
+  },
+  "unresolved_fields": [
+    "All physical dimensions and vessel materials are generated sample values.",
+    "Actual Koffein products, serviceware, ingredients, recipes, portions and packaging are not reconstructed.",
+    "The decorative details are conceptual demo styling, not verified service instructions.",
+    "This asset is not approved for the public storefront."
+  ],
+  "human_review_required": true
+}

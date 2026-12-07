@@ -1,0 +1,1 @@
+# Cached third-party references are local research inputs, never repository assets.\n.cache/koffein-editorial-3d/\n__pycache__/\n*.pyc\n

@@ -1,0 +1,38 @@
+{
+  "name": "koffein-asset-pipeline",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "glb:validate": "node tools/glb/validate-glb.mjs",
+    "glb:optimize": "powershell -ExecutionPolicy Bypass -File tools/glb/optimize-glb.ps1",
+    "factory:run": "node tools/factory/run-product-factory.mjs",
+    "factory:test": "node --test tools/factory/test-product-factory.mjs",
+    "research:validate": "node tools/research/validate-research-packet.mjs",
+    "research:gate": "node tools/research/validate-research-packet.mjs --gate",
+    "research:handoff": "node tools/research/prepare-production-handoff.mjs",
+    "research:test": "node --test tools/research/test-validate-research-packet.mjs tools/research/test-init-research-package.mjs tools/research/test-apply-approved-handoff.mjs",
+    "research:init": "node tools/research/init-research-package.mjs",
+    "research:check": "npm run research:test && node tools/research/validate-research-packet.mjs --all",
+    "research:scene": "node tools/research/apply-approved-handoff.mjs",
+    "editorial3d:discover": "node tools/reference-research/build-editorial-corpus.mjs --execute",
+    "editorial3d:analyze": "python tools/reference-research/analyze-editorial-corpus.py",
+    "editorial3d:stats": "python tools/reference-research/aggregate-editorial-statistics.py",
+    "editorial3d:test": "node --test tools/reference-research/tests/test_editorial_corpus.mjs",
+    "editorial3d:discover:dry-run": "node tools/reference-research/build-editorial-corpus.mjs --execute --dry-run",
+    "storefront:cart:test": "node scripts/test-koffein-woocommerce-cart.v13.mjs",
+    "demo:catalog:test": "node scripts/test-koffein-demo-commerce-v13.mjs",
+    "demo:scenes:generate": "node tools/scene-spec/create-demo-product-scenes.mjs --write",
+    "demo:3d:validate": "node scripts/validate-koffein-demo-3d-assets.v13.mjs",
+    "demo:viewer:test": "node scripts/test-koffein-demo-viewer.v13.mjs",
+    "demo:art-direction:test": "node scripts/test-koffein-demo-art-direction-v13.mjs",
+    "demo:gallery:test": "node scripts/test-koffein-demo-art-gallery-v13.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.2.0",
+    "gltf-validator": "^2.0.0-dev.3.10"
+  }
+}

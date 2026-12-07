@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "koffein_parametric_vessel_profile",
+  "profile_id": "japanese_small_handleless_cup_v1",
+  "profile_name": "Japanese-inspired small matte ceramic coffee cup",
+  "version": "1.0.0",
+  "status": "provisional_design_profile_not_actual_koffein_vessel",
+  "design_intent": {
+    "silhouette": "short_wide_low_cylinder",
+    "handle": false,
+    "saucer": false,
+    "spoon": false,
+    "inspiration": "Contemporary small Japanese yunomi / espresso-cup proportions",
+    "finish_direction": "deep matte charcoal-black ceramic",
+    "product_identity_claim": "Reusable design archetype only; not a measured or photographed Koffein serving vessel."
+  },
+  "envelope_mm": {
+    "height": 56,
+    "outer_diameter_max": 70,
+    "inner_diameter_rim": 62.4,
+    "base_diameter": 46,
+    "nominal_wall_thickness": 4,
+    "floor_thickness": 5
+  },
+  "capacity_estimate": {
+    "brim_ml": 108,
+    "uncertainty_ml": 12,
+    "method": "Numerical integration of the interior radial profile; geometric design estimate, not a manufacturer-rated capacity.",
+    "displayed_fill_height_ratio": 0.62,
+    "displayed_fill_estimate_ml": 55.5,
+    "use_limit": "Look-development only. Not a Koffein recipe, service volume, or fill instruction."
+  },
+  "blender_lathe_profile": {
+    "coordinate_system": "Z-up",
+    "units": "millimetres",
+    "points_radius_z": [
+      [
+        0,
+        0
+      ],
+      [
+        21.5,
+        0
+      ],
+      [
+        22.7,
+        1.2
+      ],
+      [
+        23,
+        4.5
+      ],
+      [
+        24,
+        9
+      ],
+      [
+        26,
+        17
+      ],
+      [
+        27,
+        22
+      ],
+      [
+        28.5,
+        29
+      ],
+      [
+        29.8,
+        35
+      ],
+      [
+        31,
+        42
+      ],
+      [
+        32.8,
+        48
+      ],
+      [
+        34.5,
+        54
+      ],
+      [
+        35,
+        56
+      ],
+      [
+        31.2,
+        56
+      ],
+      [
+        30.9,
+        53
+      ],
+      [
+        29.7,
+        48
+      ],
+      [
+        28.5,
+        42
+      ],
+      [
+        27,
+        35
+      ],
+      [
+        25.7,
+        29
+      ],
+      [
+        24,
+        22
+      ],
+      [
+        22.5,
+        17
+      ],
+      [
+        20.5,
+        9
+      ],
+      [
+        19,
+        5
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "closed_profile": true,
+    "radial_segments": 192,
+    "smoothing": "Smooth shading with a subtly rounded but defined rim."
+  },
+  "material_lookdev": {
+    "material_type": "ceramic",
+    "base_color_srgb": "#171615",
+    "roughness": 0.78,
+    "metallic": 0,
+    "transmission": 0,
+    "surface_texture": {
+      "noise_scale": 180,
+      "detail": 2,
+      "bump_strength": 0.08,
+      "bump_distance_m": 0.00012
+    },
+    "status": "user_directed_lookdev_estimate_not_material_analysis"
+  },
+  "evidence": {
+    "evidence_scope": "Published dimensions inform a style envelope only. No external product photo is used as identity or texture input.",
+    "comparables": [
+      {
+        "source_id": "japan-documented-miyama-washokki",
+        "dimensions": "Ø64 × H68 mm",
+        "capacity_ml": 100,
+        "role": "small minimalist Japanese porcelain reference"
+      },
+      {
+        "source_id": "asemi-iga-yaki-small",
+        "dimensions": "W70 × H65 mm",
+        "capacity_ml": 100,
+        "role": "small Japanese ceramic cup reference"
+      },
+      {
+        "source_id": "tezumi-black-hantsutsu-yunomi",
+        "dimensions": "W78 × H61 mm",
+        "capacity_ml": 100,
+        "role": "matte black short cylindrical cup reference"
+      },
+      {
+        "source_id": "1616-arita-espresso-cup",
+        "dimensions": "Ø60 × H52 mm",
+        "capacity_ml": 60,
+        "role": "modern Japanese espresso cup reference"
+      }
+    ],
+    "limitations": [
+      "The comparables are independent products, not Koffein assets.",
+      "Handmade dimensions vary by maker and production run.",
+      "The selected 70 × 56 mm envelope is a new low-wide design target."
+    ]
+  }
+}

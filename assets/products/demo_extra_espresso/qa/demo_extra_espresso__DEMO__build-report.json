@@ -1,0 +1,148 @@
+{
+  "builder_version": "1.2.0",
+  "product_id": "demo_extra_espresso",
+  "mode": "demo",
+  "build_result": "demo_built_not_approved",
+  "demo_only": true,
+  "simulation_only": true,
+  "final_approval": false,
+  "source_spec": "KOF-DEMO-3D-DEMO_EXTRA_ESPRESSO",
+  "generated_outputs": {
+    "editorial_hero": "assets/products/demo_extra_espresso/renders/demo_extra_espresso__DEMO__editorial-hero.png",
+    "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_extra_espresso/exports/demo_extra_espresso__DEMO.glb"
+  },
+  "warnings": [
+    "DEMO ONLY: geometry, dimensions, fills, recipes and packaging are synthetic sample values.",
+    "The __DEMO GLB is not eligible for public viewer registration or real product claims."
+  ],
+  "geometry_metrics": {
+    "status": "measured",
+    "mesh_object_count": 12,
+    "vertex_count": 12436,
+    "polygon_count": 12358,
+    "triangle_count_estimate": 24788,
+    "material_slot_count": 12,
+    "estimated_draw_calls": 12,
+    "uv_layer_count": 10,
+    "uv_requirement": "uv_layers_present",
+    "degenerate_face_count": 192,
+    "normal_vectors_checked": 12358,
+    "normal_vectors_finite_and_nonzero": true,
+    "non_manifold_edge_count": 60,
+    "non_manifold_measurement": "measured",
+    "bounds_by_object": [
+      {
+        "object": "DEMO_VESSEL",
+        "dimensions_m": [
+          0.07175,
+          0.07175,
+          0.04816
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_RIM_DETAIL",
+        "dimensions_m": [
+          0.072114,
+          0.072114,
+          0.00144
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_FOOT_RING",
+        "dimensions_m": [
+          0.037038,
+          0.037038,
+          0.00164
+        ]
+      },
+      {
+        "object": "DEMO_PRIMARY_LIQUID",
+        "dimensions_m": [
+          0.056758,
+          0.056758,
+          0.027622
+        ]
+      },
+      {
+        "object": "DEMO_CREMA_SURFACE",
+        "dimensions_m": [
+          0.047676,
+          0.047676,
+          0.00062
+        ]
+      },
+      {
+        "object": "ESPRESSO_CREMA",
+        "dimensions_m": [
+          0.051082,
+          0.051082,
+          0.00058
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BEAN_1",
+        "dimensions_m": [
+          0.005452,
+          0.003596,
+          0.001914
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BEAN_GROOVE_1",
+        "dimensions_m": [
+          0.003754,
+          0.000742,
+          0.000301
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BEAN_2",
+        "dimensions_m": [
+          0.005452,
+          0.003596,
+          0.001914
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BEAN_GROOVE_2",
+        "dimensions_m": [
+          0.003754,
+          0.000742,
+          0.000301
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BEAN_3",
+        "dimensions_m": [
+          0.005452,
+          0.003596,
+          0.001914
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BEAN_GROOVE_3",
+        "dimensions_m": [
+          0.003754,
+          0.000742,
+          0.000301
+        ]
+      }
+    ],
+    "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+    "glb_container": {
+      "status": "valid_container_header",
+      "magic": "glTF",
+      "version": 2,
+      "declared_length_bytes": 777216,
+      "file_size_bytes": 777216,
+      "length_matches_file": true
+    }
+  },
+  "unresolved_fields": [
+    "All physical dimensions and vessel materials are generated sample values.",
+    "Actual Koffein products, serviceware, ingredients, recipes, portions and packaging are not reconstructed.",
+    "The decorative details are conceptual demo styling, not verified service instructions.",
+    "This asset is not approved for the public storefront."
+  ],
+  "human_review_required": true
+}

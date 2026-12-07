@@ -1,0 +1,252 @@
+{
+  "builder_version": "1.2.0",
+  "product_id": "demo_cold_brew",
+  "mode": "demo",
+  "build_result": "demo_built_not_approved",
+  "demo_only": true,
+  "simulation_only": true,
+  "final_approval": false,
+  "source_spec": "KOF-DEMO-3D-DEMO_COLD_BREW",
+  "generated_outputs": {
+    "editorial_hero": "assets/products/demo_cold_brew/renders/demo_cold_brew__DEMO__editorial-hero.png",
+    "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_cold_brew/exports/demo_cold_brew__DEMO.glb"
+  },
+  "warnings": [
+    "DEMO ONLY: geometry, dimensions, fills, recipes and packaging are synthetic sample values.",
+    "The __DEMO GLB is not eligible for public viewer registration or real product claims."
+  ],
+  "geometry_metrics": {
+    "status": "measured",
+    "mesh_object_count": 25,
+    "vertex_count": 14632,
+    "polygon_count": 15056,
+    "triangle_count_estimate": 29128,
+    "material_slot_count": 25,
+    "estimated_draw_calls": 25,
+    "uv_layer_count": 23,
+    "uv_requirement": "uv_layers_present",
+    "degenerate_face_count": 192,
+    "normal_vectors_checked": 15056,
+    "normal_vectors_finite_and_nonzero": true,
+    "non_manifold_edge_count": 60,
+    "non_manifold_measurement": "measured",
+    "bounds_by_object": [
+      {
+        "object": "DEMO_VESSEL",
+        "dimensions_m": [
+          0.06912,
+          0.06912,
+          0.1624
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_RIM_DETAIL",
+        "dimensions_m": [
+          0.069523,
+          0.069523,
+          0.00144
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_FOOT_RING",
+        "dimensions_m": [
+          0.045186,
+          0.045186,
+          0.00164
+        ]
+      },
+      {
+        "object": "DEMO_PRIMARY_LIQUID",
+        "dimensions_m": [
+          0.053711,
+          0.053711,
+          0.122772
+        ]
+      },
+      {
+        "object": "DEMO_ICE_CUBE_1",
+        "dimensions_m": [
+          0.008992,
+          0.007913,
+          0.010611
+        ]
+      },
+      {
+        "object": "DEMO_ICE_CUBE_2",
+        "dimensions_m": [
+          0.009029,
+          0.007946,
+          0.010654
+        ]
+      },
+      {
+        "object": "DEMO_ICE_CUBE_3",
+        "dimensions_m": [
+          0.009066,
+          0.007978,
+          0.010698
+        ]
+      },
+      {
+        "object": "DEMO_ICE_CUBE_4",
+        "dimensions_m": [
+          0.008992,
+          0.007913,
+          0.010611
+        ]
+      },
+      {
+        "object": "DEMO_ICE_CUBE_5",
+        "dimensions_m": [
+          0.009029,
+          0.007946,
+          0.010654
+        ]
+      },
+      {
+        "object": "DEMO_CARBONATION_BUBBLE_1",
+        "dimensions_m": [
+          0.0008,
+          0.0008,
+          0.0008
+        ]
+      },
+      {
+        "object": "DEMO_CARBONATION_BUBBLE_2",
+        "dimensions_m": [
+          0.00116,
+          0.00116,
+          0.00116
+        ]
+      },
+      {
+        "object": "DEMO_CARBONATION_BUBBLE_3",
+        "dimensions_m": [
+          0.00152,
+          0.00152,
+          0.00152
+        ]
+      },
+      {
+        "object": "DEMO_CARBONATION_BUBBLE_4",
+        "dimensions_m": [
+          0.00188,
+          0.00188,
+          0.00188
+        ]
+      },
+      {
+        "object": "DEMO_CARBONATION_BUBBLE_5",
+        "dimensions_m": [
+          0.0008,
+          0.0008,
+          0.0008
+        ]
+      },
+      {
+        "object": "DEMO_CARBONATION_BUBBLE_6",
+        "dimensions_m": [
+          0.00116,
+          0.00116,
+          0.00116
+        ]
+      },
+      {
+        "object": "DEMO_CARBONATION_BUBBLE_7",
+        "dimensions_m": [
+          0.00152,
+          0.00152,
+          0.00152
+        ]
+      },
+      {
+        "object": "DEMO_CARBONATION_BUBBLE_8",
+        "dimensions_m": [
+          0.00188,
+          0.00188,
+          0.00188
+        ]
+      },
+      {
+        "object": "DEMO_CARBONATION_BUBBLE_9",
+        "dimensions_m": [
+          0.0008,
+          0.0008,
+          0.0008
+        ]
+      },
+      {
+        "object": "DEMO_CARBONATION_BUBBLE_10",
+        "dimensions_m": [
+          0.00116,
+          0.00116,
+          0.00116
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BEAN_1",
+        "dimensions_m": [
+          0.005452,
+          0.003596,
+          0.001914
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BEAN_GROOVE_1",
+        "dimensions_m": [
+          0.003754,
+          0.000742,
+          0.000301
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BEAN_2",
+        "dimensions_m": [
+          0.005452,
+          0.003596,
+          0.001914
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BEAN_GROOVE_2",
+        "dimensions_m": [
+          0.003754,
+          0.000742,
+          0.000301
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BEAN_3",
+        "dimensions_m": [
+          0.005452,
+          0.003596,
+          0.001914
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BEAN_GROOVE_3",
+        "dimensions_m": [
+          0.003754,
+          0.000742,
+          0.000301
+        ]
+      }
+    ],
+    "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+    "glb_container": {
+      "status": "valid_container_header",
+      "magic": "glTF",
+      "version": 2,
+      "declared_length_bytes": 805392,
+      "file_size_bytes": 805392,
+      "length_matches_file": true
+    }
+  },
+  "unresolved_fields": [
+    "All physical dimensions and vessel materials are generated sample values.",
+    "Actual Koffein products, serviceware, ingredients, recipes, portions and packaging are not reconstructed.",
+    "The decorative details are conceptual demo styling, not verified service instructions.",
+    "This asset is not approved for the public storefront."
+  ],
+  "human_review_required": true
+}

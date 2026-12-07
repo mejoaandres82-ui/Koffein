@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "koffein_production_instructions",
+  "product_id": "espresso_doble",
+  "status": "blocked",
+  "target_archetype": "espresso_beverage",
+  "builder": {
+    "tool": "Blender",
+    "entrypoint": "tools/blender/build_product_scene.py",
+    "adapter_status": "implemented",
+    "concept_mode": "implemented"
+  },
+  "input_artifacts": [
+    "research-report.json",
+    "reference-analysis.json",
+    "geometry-spec.json",
+    "production-instructions.json",
+    "quality-report.json",
+    "approval.json",
+    "production-handoff.json",
+    "catalog/3d-scenes/espresso_doble.scene.json"
+  ],
+  "preconditions": [
+    "The concept stage uses the reusable Japanese small cup parametric profile; photo intake is disabled.",
+    "All dimensions and display fill are explicitly marked provisional and remain reversible.",
+    "Concept outputs must not be registered as an approved Koffein product asset.",
+    "Final production still requires independent QA and separate human approval."
+  ],
+  "build_steps": [
+    {
+      "step": 1,
+      "action": "Load japanese_small_handleless_cup_v1 and validate the radial vessel profile in millimetres.",
+      "success_criteria": "Closed profile, positive dimensions and explicit provisional design authority."
+    },
+    {
+      "step": 2,
+      "action": "Build ceramic vessel and separate contained espresso-lookdev liquid meshes.",
+      "success_criteria": "Valid topology, approximately 4 mm walls and no unrequested accessory or crema."
+    },
+    {
+      "step": 3,
+      "action": "Apply deep matte charcoal-black ceramic look-development and subtle procedural microtexture.",
+      "success_criteria": "Opaque ceramic appearance without plastic-like reflections."
+    },
+    {
+      "step": 4,
+      "action": "Render hero, frontal, lateral and top concept views from one Blender scene.",
+      "success_criteria": "All outputs share the same parametric profile and show concept-only status."
+    },
+    {
+      "step": 5,
+      "action": "Export a concept-named GLB and validate it with Khronos glTF Validator.",
+      "success_criteria": "Valid GLB stored separately from the final viewer asset; no public viewer registration."
+    }
+  ],
+  "expected_outputs": [
+    {
+      "path": "assets/products/espresso_doble/model/espresso_doble.blend",
+      "required": true,
+      "description": "Escena Blender editable."
+    },
+    {
+      "path": "assets/products/espresso_doble/exports/espresso_doble.glb",
+      "required": true,
+      "description": "Modelo web validado."
+    },
+    {
+      "path": "assets/products/espresso_doble/renders/",
+      "required": true,
+      "description": "Hero, vistas técnicas y lookbook."
+    },
+    {
+      "path": "assets/products/espresso_doble/qa/espresso_doble__build-report.json",
+      "required": true,
+      "description": "Reporte de validación del build."
+    }
+  ],
+  "acceptance_checks": [
+    "The low-wide handleless silhouette matches the parametric profile.",
+    "Dimensions remain labelled provisional design estimates.",
+    "GLB passes Khronos validation.",
+    "All renders come from the same concept scene.",
+    "No exact Koffein service identity or recipe is claimed.",
+    "Concept GLB is not registered in the public V13 model manifest."
+  ],
+  "blocked_reasons": [
+    "This concept does not identify the actual Koffein serving vessel.",
+    "Final product identity, actual material, recipe and fill level remain unverified.",
+    "Human QA and approval are still required before any production GLB can enter the public viewer."
+  ],
+  "source_versions": {
+    "catalogue": "catalog/koffein_content_model_v7.json",
+    "scene_spec": "catalog/3d-scenes/espresso_doble.scene.json",
+    "builder": "tools/blender/build_product_scene.py",
+    "cup_design_profile": "catalog/3d-scenes/profiles/japanese_small_handleless_cup.v1.json"
+  }
+}

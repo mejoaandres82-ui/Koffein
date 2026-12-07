@@ -1,0 +1,108 @@
+{
+  "builder_version": "1.2.0",
+  "product_id": "demo_flat_white",
+  "mode": "demo",
+  "build_result": "demo_built_not_approved",
+  "demo_only": true,
+  "simulation_only": true,
+  "final_approval": false,
+  "source_spec": "KOF-DEMO-3D-DEMO_FLAT_WHITE",
+  "generated_outputs": {
+    "editorial_hero": "assets/products/demo_flat_white/renders/demo_flat_white__DEMO__editorial-hero.png",
+    "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_flat_white/exports/demo_flat_white__DEMO.glb"
+  },
+  "warnings": [
+    "DEMO ONLY: geometry, dimensions, fills, recipes and packaging are synthetic sample values.",
+    "The __DEMO GLB is not eligible for public viewer registration or real product claims."
+  ],
+  "geometry_metrics": {
+    "status": "measured",
+    "mesh_object_count": 7,
+    "vertex_count": 14190,
+    "polygon_count": 14306,
+    "triangle_count_estimate": 28348,
+    "material_slot_count": 7,
+    "estimated_draw_calls": 7,
+    "uv_layer_count": 4,
+    "uv_requirement": "uv_layers_present",
+    "degenerate_face_count": 192,
+    "normal_vectors_checked": 14306,
+    "normal_vectors_finite_and_nonzero": true,
+    "non_manifold_edge_count": 20,
+    "non_manifold_measurement": "measured",
+    "bounds_by_object": [
+      {
+        "object": "DEMO_VESSEL",
+        "dimensions_m": [
+          0.089074,
+          0.089074,
+          0.0756
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_RIM_DETAIL",
+        "dimensions_m": [
+          0.089115,
+          0.089115,
+          0.00144
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_FOOT_RING",
+        "dimensions_m": [
+          0.042363,
+          0.042363,
+          0.00164
+        ]
+      },
+      {
+        "object": "DEMO_PRIMARY_LIQUID",
+        "dimensions_m": [
+          0.078074,
+          0.078074,
+          0.055068
+        ]
+      },
+      {
+        "object": "DEMO_MILK_LAYER",
+        "dimensions_m": [
+          0.079386,
+          0.079386,
+          0.016944
+        ]
+      },
+      {
+        "object": "DEMO_MICROFOAM_SURFACE",
+        "dimensions_m": [
+          0.074623,
+          0.074623,
+          0.00115
+        ]
+      },
+      {
+        "object": "DEMO_LATTE_ART_HEART",
+        "dimensions_m": [
+          0.036465,
+          0.033024,
+          0.000666
+        ]
+      }
+    ],
+    "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+    "glb_container": {
+      "status": "valid_container_header",
+      "magic": "glTF",
+      "version": 2,
+      "declared_length_bytes": 869520,
+      "file_size_bytes": 869520,
+      "length_matches_file": true
+    }
+  },
+  "unresolved_fields": [
+    "All physical dimensions and vessel materials are generated sample values.",
+    "Actual Koffein products, serviceware, ingredients, recipes, portions and packaging are not reconstructed.",
+    "The decorative details are conceptual demo styling, not verified service instructions.",
+    "This asset is not approved for the public storefront."
+  ],
+  "human_review_required": true
+}

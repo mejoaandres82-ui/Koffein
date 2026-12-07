@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d0a">
+<title>Koffein · Reference Review</title>
+<style>
+:root{color-scheme:dark;--bg:#100d0a;--panel:#211811;--panel2:#2a1f17;--ink:#f5ebdd;--muted:#c4b4a2;--line:rgba(245,235,221,.16);--copper:#c27d49;--olive:#899875;--danger:#c47c70;--radius:18px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,rgba(194,125,73,.13),transparent 30%),var(--bg);color:var(--ink);line-height:1.5}
+a{color:inherit}button,input,select{font:inherit}
+.shell{width:min(1320px,calc(100% - 36px));margin:0 auto;padding:34px 0 72px}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:20px}
+.brand{font:600 12px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#e2b98d}
+.mast small{color:var(--muted);font-size:11px}
+h1{font-family:Georgia,serif;font-size:clamp(38px,6vw,76px);font-weight:400;line-height:.98;letter-spacing:-.04em;margin:42px 0 12px}
+.lede{max-width:760px;color:var(--muted);font-size:14px;margin:0 0 28px}
+.notice{border:1px solid rgba(194,125,73,.45);background:rgba(194,125,73,.08);border-radius:14px;padding:15px 17px;color:#ead7c1;font-size:12px;margin:24px 0}
+.controls{display:grid;grid-template-columns:minmax(180px,1.2fr) repeat(2,minmax(160px,.8fr)) auto;gap:10px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+label{display:grid;gap:6px;color:var(--muted);font-size:10px;letter-spacing:.09em;text-transform:uppercase}
+input,select{width:100%;background:#100d0a;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:43px}
+button{border:1px solid var(--copper);background:var(--copper);color:#100d0a;border-radius:10px;padding:11px 18px;font-weight:700;min-height:43px;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #efc79c;outline-offset:3px}
+button:disabled{opacity:.55;cursor:wait}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.stat{background:rgba(245,235,221,.035);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.stat b{display:block;font:500 25px Georgia,serif;color:#f5ebdd}
+.stat span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.status{color:var(--muted);font-size:12px;min-height:24px;margin:12px 2px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{min-width:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+.thumb{aspect-ratio:4/3;background:#090706;display:grid;place-items:center;overflow:hidden}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.no-image{color:var(--muted);font:11px ui-monospace,monospace;letter-spacing:.08em}
+.content{padding:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font:9px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;padding:5px 7px;border:1px solid var(--line);border-radius:999px;color:#e7d3bd}
+.tag.e2{border-color:rgba(194,125,73,.55);color:#e4b78b}
+.tag.nd{border-color:rgba(196,124,112,.5);color:#e2aaa1}
+.title{font-size:15px;line-height:1.28;margin:0 0 10px}
+.meta{font-size:11px;color:var(--muted);display:grid;gap:4px}
+.meta strong{color:#e9d5bf;font-weight:600}
+.link{display:inline-block;margin-top:14px;font-size:11px;color:#e7b889;text-decoration:none;border-bottom:1px solid rgba(231,184,137,.45);padding-bottom:3px}
+.empty{border:1px dashed var(--line);border-radius:var(--radius);padding:44px;text-align:center;color:var(--muted);grid-column:1/-1}
+footer{margin-top:38px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:11px}
+@media(max-width:850px){.controls{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.shell{width:min(100% - 24px,1320px);padding-top:20px}.mast{align-items:flex-start;flex-direction:column}.controls{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.thumb{aspect-ratio:16/10}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="mast">
+    <div class="brand">Koffein · Reference Intelligence</div>
+    <small>Research queue / visual inspiration / E2 only</small>
+  </header>
+  <h1>Reference<br><em>Review.</em></h1>
+  <p class="lede">Inspecciona referencias visuales recogidas por la fábrica de productos. Esta galería permite revisar procedencia y licencia; no descarga imágenes ni las sube al repositorio, no convierte ninguna imagen en evidencia de la taza real ni la autoriza para publicación.</p>
+
+  <div class="notice">
+    <strong>Regla de evidencia:</strong> todas las imágenes de esta vista son inspiración externa E2. No son fotografías de Koffein. No descargues, alteres ni publiques archivos de terceros sin revisar su licencia específica, atribución y compatibilidad comercial.
+  </div>
+
+  <section class="controls" aria-label="Filtros de referencias">
+    <label>Product ID
+      <input id="productId" value="espresso_doble" autocomplete="off" spellcheck="false">
+    </label>
+    <label>Proveedor
+      <select id="provider"><option value="all">Todos</option><option value="openverse">Openverse</option><option value="wikimedia_commons">Wikimedia Commons</option></select>
+    </label>
+    <label>Licencia
+      <select id="license"><option value="all">Todas</option><option value="open">CC0 / Dominio público</option><option value="by">Atribución / ShareAlike</option><option value="nd">Sin obras derivadas</option><option value="review">Verificar / otra</option></select>
+    </label>
+    <button id="load" type="button">Cargar referencias</button>
+  </section>
+
+  <section class="stats" aria-label="Resumen">
+    <div class="stat"><b id="total">—</b><span>Referencias</span></div>
+    <div class="stat"><b id="openCount">—</b><span>CC0 / dominio público</span></div>
+    <div class="stat"><b id="byCount">—</b><span>Atribución / SA</span></div>
+    <div class="stat"><b id="ndCount">—</b><span>Sin derivados</span></div>
+  </section>
+  <p class="status" id="status" role="status" aria-live="polite">Carga el manifiesto del producto para comenzar.</p>
+  <section class="grid" id="grid" aria-label="Resultados de búsqueda"></section>
+
+  <footer>
+    Los metadatos se leen desde <code>assets/product-intake/research/&lt;product_id&gt;/reference-manifest.json</code>. La página no sube imágenes, no escribe aprobaciones y no cambia el estado del expediente. Para que el JSON local se pueda cargar, sirve el repositorio por HTTP/HTTPS (por ejemplo, GitHub Codespaces o un servidor estático).
+  </footer>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let references = [];
+  let manifest = null;
+
+  function licenseClass(value) {
+    const text = String(value || "").toLowerCase().replace(/\s+/g, "");
+    if (text.includes("cc0") || text.includes("publicdomain") || text === "pd") return "open";
+    if (text.includes("by-nd") || text.includes("nd")) return "nd";
+    if (text.includes("by-sa") || text.includes("by")) return "by";
+    return "review";
+  }
+
+  function licenseLabel(value) {
+    const kind = licenseClass(value);
+    if (kind === "open") return "CC0 / Public Domain";
+    if (kind === "nd") return "No derivatives";
+    if (kind === "by") return "Attribution / ShareAlike";
+    return "Check license";
+  }
+
+  function safeHttps(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" ? url.href : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function addText(parent, tag, className, value) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = value || "";
+    parent.appendChild(el);
+    return el;
+  }
+
+  function renderStats() {
+    const open = references.filter(item => licenseClass(item.license) === "open").length;
+    const by = references.filter(item => licenseClass(item.license) === "by").length;
+    const nd = references.filter(item => licenseClass(item.license) === "nd").length;
+    $("total").textContent = String(references.length);
+    $("openCount").textContent = String(open);
+    $("byCount").textContent = String(by);
+    $("ndCount").textContent = String(nd);
+  }
+
+  function render() {
+    const grid = $("grid");
+    grid.replaceChildren();
+    const provider = $("provider").value;
+    const license = $("license").value;
+    const visible = references.filter(item => {
+      const providerMatch = provider === "all" || item.provider === provider;
+      const kind = licenseClass(item.license);
+      const licenseMatch = license === "all" || license === kind;
+      return providerMatch && licenseMatch;
+    });
+    if (!visible.length) {
+      addText(grid, "div", "empty", references.length ? "No hay referencias con estos filtros." : "El manifiesto no contiene resultados. No se han inventado imágenes ni se ha asignado una taza genérica.");
+      return;
+    }
+
+    visible.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "card";
+      const thumb = document.createElement("div");
+      thumb.className = "thumb";
+      const imageUrl = safeHttps(item.thumbnail_url || item.image_url);
+      if (imageUrl) {
+        const img = document.createElement("img");
+        img.src = imageUrl;
+        img.alt = item.title ? "Referencia externa: " + item.title : "Referencia visual externa";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", () => {
+          thumb.replaceChildren();
+          addText(thumb, "span", "no-image", "PREVIEW UNAVAILABLE");
+        }, { once: true });
+        thumb.appendChild(img);
+      } else addText(thumb, "span", "no-image", "NO PREVIEW URL");
+      card.appendChild(thumb);
+
+      const content = document.createElement("div");
+      content.className = "content";
+      const tags = document.createElement("div");
+      tags.className = "tags";
+      addText(tags, "span", "tag e2", "E2 · inspiration");
+      const kind = licenseClass(item.license);
+      addText(tags, "span", "tag" + (kind === "nd" ? " nd" : ""), licenseLabel(item.license));
+      addText(tags, "span", "tag", item.provider || "unknown provider");
+      content.appendChild(tags);
+
+      addText(content, "h2", "title", item.title || "Untitled reference");
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      addText(meta, "div", "", "Creator: " + (item.creator || "not stated"));
+      meta.appendChild(document.createTextNode("License details: "));
+      const licenseDetails = safeHttps(item.license_url);
+      if (licenseDetails) {
+        const licenseLink = document.createElement("a");
+        licenseLink.href = licenseDetails;
+        licenseLink.target = "_blank";
+        licenseLink.rel = "noopener noreferrer";
+        licenseLink.textContent = item.license || "Open license details";
+        meta.appendChild(licenseLink);
+      } else meta.appendChild(document.createTextNode(item.license || "unavailable"));
+      meta.appendChild(document.createElement("br"));
+      addText(meta, "div", "", "Size: " + (item.width || "?") + " × " + (item.height || "?"));
+      addText(meta, "div", "", "Query: " + (item.query || "not stated"));
+      meta.appendChild(document.createTextNode("Source: "));
+      const source = safeHttps(item.source_url);
+      if (source) {
+        const link = document.createElement("a");
+        link.href = source;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open original";
+        meta.appendChild(link);
+      } else meta.appendChild(document.createTextNode("unavailable"));
+      content.appendChild(meta);
+      card.appendChild(content);
+      grid.appendChild(card);
+    });
+    $("status").textContent = visible.length + " de " + references.length + " referencias · " + (manifest?.queries || [manifest?.query]).filter(Boolean).join(" · ");
+  }
+
+  async function loadManifest() {
+    const id = $("productId").value.trim();
+    if (!/^[a-z0-9_]+$/.test(id)) {
+      $("status").textContent = "Product ID inválido. Usa minúsculas, números y guion bajo.";
+      return;
+    }
+    $("load").disabled = true;
+    $("status").textContent = "Cargando manifiesto…";
+    try {
+      const response = await fetch("../../assets/product-intake/research/" + encodeURIComponent(id) + "/reference-manifest.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status + " al cargar el manifiesto.");
+      manifest = await response.json();
+      references = Array.isArray(manifest.results) ? manifest.results : [];
+      renderStats();
+      render();
+      $("status").textContent = references.length + " referencias · " + (manifest.queries || [manifest.query]).filter(Boolean).join(" · ");
+      if (manifest.errors?.length) $("status").textContent += " · Errores de proveedor: " + manifest.errors.length;
+    } catch (error) {
+      manifest = null;
+      references = [];
+      renderStats();
+      render();
+      $("status").textContent = error.message + " Sirve el repositorio por HTTP/HTTPS para habilitar fetch.";
+    } finally {
+      $("load").disabled = false;
+    }
+  }
+
+  $("load").addEventListener("click", loadManifest);
+  $("provider").addEventListener("change", render);
+  $("license").addEventListener("change", render);
+  $("productId").addEventListener("keydown", event => {
+    if (event.key === "Enter") loadManifest();
+  });
+  loadManifest();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "koffein_reference_analysis",
+  "product_id": "espresso_doble",
+  "analysis_status": "not_required_for_parametric_design_profile",
+  "references": [],
+  "missing_views": [],
+  "global_unknowns": [
+    "The current concept has no photographic identity match to the Koffein vessel.",
+    "Published Japanese product dimensions are comparables only and do not establish the served vessel's appearance."
+  ],
+  "limitations": [
+    "Photo intake is disabled; no product photographs are accepted, scanned or indexed.",
+    "External product pages are used for dimension metadata only; their photographs are not used as Koffein identity or texture references.",
+    "Exact Koffein vessel geometry and material remain unresolved."
+  ]
+}

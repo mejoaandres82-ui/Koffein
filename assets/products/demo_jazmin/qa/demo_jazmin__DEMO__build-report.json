@@ -1,0 +1,180 @@
+{
+  "builder_version": "1.2.0",
+  "product_id": "demo_jazmin",
+  "mode": "demo",
+  "build_result": "demo_built_not_approved",
+  "demo_only": true,
+  "simulation_only": true,
+  "final_approval": false,
+  "source_spec": "KOF-DEMO-3D-DEMO_JAZMIN",
+  "generated_outputs": {
+    "editorial_hero": "assets/products/demo_jazmin/renders/demo_jazmin__DEMO__editorial-hero.png",
+    "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_jazmin/exports/demo_jazmin__DEMO.glb"
+  },
+  "warnings": [
+    "DEMO ONLY: geometry, dimensions, fills, recipes and packaging are synthetic sample values.",
+    "The __DEMO GLB is not eligible for public viewer registration or real product claims."
+  ],
+  "geometry_metrics": {
+    "status": "measured",
+    "mesh_object_count": 16,
+    "vertex_count": 14954,
+    "polygon_count": 15392,
+    "triangle_count_estimate": 29856,
+    "material_slot_count": 16,
+    "estimated_draw_calls": 16,
+    "uv_layer_count": 14,
+    "uv_requirement": "uv_layers_present",
+    "degenerate_face_count": 192,
+    "normal_vectors_checked": 15392,
+    "normal_vectors_finite_and_nonzero": true,
+    "non_manifold_edge_count": 0,
+    "non_manifold_measurement": "measured",
+    "bounds_by_object": [
+      {
+        "object": "DEMO_VESSEL",
+        "dimensions_m": [
+          0.089942,
+          0.089942,
+          0.08148
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_RIM_DETAIL",
+        "dimensions_m": [
+          0.089962,
+          0.089962,
+          0.00144
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_FOOT_RING",
+        "dimensions_m": [
+          0.04075,
+          0.04075,
+          0.00164
+        ]
+      },
+      {
+        "object": "DEMO_PRIMARY_LIQUID",
+        "dimensions_m": [
+          0.078775,
+          0.078775,
+          0.059654
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_1",
+        "dimensions_m": [
+          0.003456,
+          0.001824,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_2",
+        "dimensions_m": [
+          0.003456,
+          0.001824,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_3",
+        "dimensions_m": [
+          0.003456,
+          0.001824,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_4",
+        "dimensions_m": [
+          0.003456,
+          0.001824,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_5",
+        "dimensions_m": [
+          0.003456,
+          0.001824,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_FLOWER_CORE",
+        "dimensions_m": [
+          0.00192,
+          0.00192,
+          0.0016
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_1.001",
+        "dimensions_m": [
+          0.003708,
+          0.001957,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_2.001",
+        "dimensions_m": [
+          0.003708,
+          0.001957,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_3.001",
+        "dimensions_m": [
+          0.003708,
+          0.001957,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_4.001",
+        "dimensions_m": [
+          0.003708,
+          0.001957,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_5.001",
+        "dimensions_m": [
+          0.003708,
+          0.001957,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_FLOWER_CORE.001",
+        "dimensions_m": [
+          0.00206,
+          0.00206,
+          0.0016
+        ]
+      }
+    ],
+    "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+    "glb_container": {
+      "status": "valid_container_header",
+      "magic": "glTF",
+      "version": 2,
+      "declared_length_bytes": 786736,
+      "file_size_bytes": 786736,
+      "length_matches_file": true
+    }
+  },
+  "unresolved_fields": [
+    "All physical dimensions and vessel materials are generated sample values.",
+    "Actual Koffein products, serviceware, ingredients, recipes, portions and packaging are not reconstructed.",
+    "The decorative details are conceptual demo styling, not verified service instructions.",
+    "This asset is not approved for the public storefront."
+  ],
+  "human_review_required": true
+}

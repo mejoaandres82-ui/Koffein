@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Koffein Geometry Specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "document_type",
+    "product_id",
+    "status",
+    "coordinate_system",
+    "scale_status",
+    "dimensions_mm",
+    "dimension_evidence_ids",
+    "object_components",
+    "modeling_strategy",
+    "material_plan",
+    "camera_plan",
+    "evidence_links",
+    "unknowns",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "document_type": {
+      "const": "koffein_geometry_spec"
+    },
+    "product_id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "draft_blocked",
+        "blockout_only",
+        "ready_for_audit",
+        "approved",
+        "rejected"
+      ]
+    },
+    "coordinate_system": {
+      "type": "object",
+      "required": [
+        "up_axis",
+        "units"
+      ],
+      "properties": {
+        "up_axis": {
+          "enum": [
+            "Z",
+            "Y"
+          ]
+        },
+        "units": {
+          "enum": [
+            "metric",
+            "imperial"
+          ]
+        }
+      }
+    },
+    "scale_status": {
+      "enum": [
+        "unresolved",
+        "relative_only",
+        "provisional",
+        "calibrated_estimate",
+        "measured"
+      ]
+    },
+    "dimensions_mm": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "height_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "outer_diameter_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "inner_diameter_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "wall_thickness_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "base_diameter_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "description": "Dimensions in millimetres. Values may be null, measured, or provisional estimates; consult scale_status and dimension_evidence_ids. Provisional values are not physical measurements of a Koffein vessel."
+    },
+    "dimension_evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "object_components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "object_name",
+          "purpose",
+          "geometry_source",
+          "status"
+        ],
+        "properties": {
+          "object_name": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "geometry_source": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "e1_supported",
+              "e2_observed",
+              "e3_blockout_only",
+              "conditional",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "modeling_strategy": {
+      "type": "string"
+    },
+    "material_plan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "material_id",
+          "basis",
+          "status"
+        ],
+        "properties": {
+          "material_id": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "evidence_based",
+              "lookdev_estimate",
+              "unknown",
+              "conditional"
+            ]
+          }
+        }
+      }
+    },
+    "camera_plan": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_links": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "vessel_profile_curve_mm": {
+      "type": "array",
+      "minItems": 5,
+      "description": "Closed radial profile [radius_mm,z_mm] for a parametric design concept. E2 comparables may inform a provisional blockout; do not treat them as exact Koffein vessel evidence.",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "number",
+            "minimum": 0
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "liquid_fill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fill_height_ratio",
+        "interior_floor_z_mm",
+        "evidence_ids"
+      ],
+      "properties": {
+        "fill_height_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "interior_floor_z_mm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "vessel_material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material_type",
+        "base_color_srgb",
+        "roughness",
+        "evidence_ids"
+      ],
+      "properties": {
+        "material_type": {
+          "enum": [
+            "ceramic",
+            "glass",
+            "metal",
+            "other_confirmed"
+          ]
+        },
+        "base_color_srgb": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "roughness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "metallic": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "transmission": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ior": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "crema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "visibility",
+        "evidence_ids"
+      ],
+      "properties": {
+        "visibility": {
+          "enum": [
+            "confirmed_visible",
+            "confirmed_not_visible",
+            "unknown"
+          ]
+        },
+        "thickness_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "approved"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "vessel_profile_curve_mm",
+          "liquid_fill",
+          "vessel_material",
+          "crema"
+        ],
+        "properties": {
+          "dimensions_mm": {
+            "type": "object",
+            "required": [
+              "height_mm",
+              "outer_diameter_mm",
+              "inner_diameter_mm",
+              "wall_thickness_mm"
+            ]
+          },
+          "vessel_profile_curve_mm": {
+            "type": "array",
+            "minItems": 5
+          }
+        }
+      }
+    }
+  ]
+}
