@@ -4,9 +4,9 @@ WordPress plugin for Koffein's digital menu, product discovery and WooCommerce s
 
 ## V15 integration candidate
 
-**Version:** 0.3.3  
+**Version:** 0.3.4  
 **Shortcode:** `[koffein_experience]`  
-**Branch:** `feat/koffein-premium-experience-engine-2026-12-07` (integration work based on V15)
+**Branch:** `feat/koffein-market-conversion-polish-2026-12-07` (incremental refinement of the premium experience engine)
 
 V15 joins the 62-item owner-transcribed menu, 62 generated 3D concept assets, the 29-SKU PHOTO2GEOMETRY serviceware factory and the WooCommerce purchase path.
 
@@ -27,6 +27,9 @@ V15 joins the 62-item owner-transcribed menu, 62 generated 3D concept assets, th
 - Simple-product cart insertion, variable-product handoff, cart drawer and native checkout.
 - Progressive motion, keyboard focus and `prefers-reduced-motion` support.
 - Local-first analytics; remote `dataLayer` delivery requires explicit consent.
+- Refined hero proposition and action labels around Mexican origin, Querétaro roasting and coffee discovery.
+- Added concise proof points for the electric roaster and solar-panel energy contribution.
+- Improved the copper primary-button contrast and aligned visible availability labels with WooCommerce stock and purchasability.
 
 ### Menu data and purchasing
 
@@ -44,7 +47,11 @@ The 29 serviceware/equipment models are parametric prototypes with proposed dime
 
 Both viewers load only after customer interaction. Prototype labels stay visible.
 
-### Installation and staging
+### Incremental brand and conversion refinements — 0.3.4
+
+This patch preserves the V15 experience and adds only small customer-facing refinements: clearer origin/roasting language, more direct navigation labels, accurate availability wording, and a WCAG AA contrast correction for the copper primary action. No menu records, product assets, 3D viewers, recommendation rules, pairing rules, Coffee Lab content, favorites behavior or checkout logic are replaced.
+
+## Installation and staging
 
 1. Use an HTTPS WordPress staging site with WooCommerce active.
 2. Install the V15 ZIP produced by `.github/workflows/koffein-menu-v15-build.yml`.
