@@ -275,6 +275,9 @@
               },
               "receiptId": {
                 "type": "string"
+              },
+              "returnId": {
+                "type": "string"
               }
             }
           }
