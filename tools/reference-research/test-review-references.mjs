@@ -16,7 +16,7 @@ test("reference review page has a runnable script with no syntax errors", () => 
 test("reference review page preserves the E2-only and no-download boundaries", () => {
   assert.match(html, /E2 · inspiration/);
   assert.match(html, /no convierte ninguna imagen en evidencia de la taza real/i);
-  assert.match(html, /no descarga imágenes/i);
+  assert.match(html, /no descarga imágenes ni las sube al repositorio/i);
   assert.match(html, /product-intake\/research\//);
 });
 
