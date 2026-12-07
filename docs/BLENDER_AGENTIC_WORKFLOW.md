@@ -20,13 +20,13 @@ Install once for the supported local coding agents:
 npx --yes @el4cteo/blender-skills@1.4.2 --agent all
 
 # uv/uvx required; installs/configures the Blender addon and can configure local MCP clients
-uvx mcp-for-blender setup
+uvx --python 3.11 --from "mcp-for-blender==2.5.0" mcp-for-blender setup
 ```
 
 Alternative for an existing uv installation when configuring the add-on manually:
 
 ```powershell
-uvx mcp-for-blender install-addon
+uvx --python 3.11 --from "mcp-for-blender==2.5.0" mcp-for-blender install-addon
 ```
 
 The repository-owned Windows installer lives in `creator-production-os/scripts/install-blender-stack.ps1`; this is the single workstation toolchain installer shared by the projects.
