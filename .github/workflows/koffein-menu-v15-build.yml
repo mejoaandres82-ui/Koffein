@@ -1,0 +1,190 @@
+name: Koffein V15 — Digital Menu + 3D Serviceware
+
+on:
+  push:
+    branches:
+      - feat/koffein-menu-digital-v15-3d-serviceware
+    paths:
+      - "catalog/koffein-digital-menu.v15.json"
+      - "catalog/kcx-menu-concept-source.v1.json"
+      - "catalog/kcx-menu-serviceware-map.v1.json"
+      - "photo2geometry/factory/**"
+      - "tools/sync-kcx-menu-concepts.mjs"
+      - "tools/sync-kcx-serviceware-assets.mjs"
+      - "wordpress-plugin/koffein-coffee-experience/**"
+      - "tests/kcx-menu-v15.test.mjs"
+      - ".github/workflows/koffein-menu-v15-build.yml"
+  pull_request:
+    paths:
+      - "catalog/koffein-digital-menu.v15.json"
+      - "catalog/kcx-menu-concept-source.v1.json"
+      - "catalog/kcx-menu-serviceware-map.v1.json"
+      - "photo2geometry/factory/**"
+      - "tools/sync-kcx-menu-concepts.mjs"
+      - "tools/sync-kcx-serviceware-assets.mjs"
+      - "wordpress-plugin/koffein-coffee-experience/**"
+      - "tests/kcx-menu-v15.test.mjs"
+      - ".github/workflows/koffein-menu-v15-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-build-and-package:
+    name: Validate menu, build 3D library and package plugin
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    env:
+      FACTORY_DIR: photo2geometry/factory
+      P2G_SAMPLES: 48
+      P2G_RESOLUTION: 1200
+
+    steps:
+      - name: Checkout full history and upstream branch objects
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: photo2geometry/factory/requirements.txt
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check wordpress-plugin/koffein-coffee-experience/assets/koffein-experience.js
+          node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-neuro-analytics.js
+          node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-shared-model-viewer.js
+          node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-menu-concepts.js
+          node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-serviceware.js
+          node --check tools/sync-kcx-menu-concepts.mjs
+          node --check tools/sync-kcx-serviceware-assets.mjs
+
+      - name: Check PHP syntax
+        run: php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
+
+      - name: Validate menu, serviceware mapping and pinned Foundry source
+        run: node --test tests/kcx-menu-v15.test.mjs
+
+      - name: Install pinned geometry dependencies
+        run: python -m pip install -r "$FACTORY_DIR/requirements.txt"
+
+      - name: Compile and test PHOTO2GEOMETRY
+        env:
+          PYTHONPATH: photo2geometry/factory/src
+        run: |
+          python -m py_compile "$FACTORY_DIR/src/photo2geometry_factory/engine.py"
+          python -m py_compile "$FACTORY_DIR/build.py"
+          python -m unittest discover -s "$FACTORY_DIR/tests" -v
+
+      - name: Generate all serviceware and brew-equipment GLBs
+        if: github.event_name == 'push'
+        run: python "$FACTORY_DIR/build.py" --catalog catalog/utensils.v1.json --output library/generated
+
+      - name: Install Blender runtime libraries
+        if: github.event_name == 'push'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 libx11-6 libxext6 libxxf86vm1
+
+      - name: Download and verify Blender 5.2.4
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://download.blender.org/release/Blender5.2"
+          archive="blender-5.2.4-linux-x64.tar.xz"
+          curl --fail --location --retry 3 --retry-delay 2 "$base/$archive" --output "$RUNNER_TEMP/$archive"
+          curl --fail --location --retry 3 "$base/blender-5.2.4.sha256" --output "$RUNNER_TEMP/blender-5.2.4.sha256"
+          grep "$archive" "$RUNNER_TEMP/blender-5.2.4.sha256" > "$RUNNER_TEMP/blender-linux.sha256"
+          cd "$RUNNER_TEMP"
+          sha256sum --check blender-linux.sha256
+          tar -xf "$archive"
+          echo "$RUNNER_TEMP/blender-5.2.4-linux-x64" >> "$GITHUB_PATH"
+
+      - name: Record Blender runtime
+        if: github.event_name == 'push'
+        run: blender --background --factory-startup --version
+
+      - name: Create editable Blender scenes and Cycles previews for all serviceware
+        if: github.event_name == 'push'
+        run: |
+          blender --background --factory-startup --threads 2 --python-exit-code 17 \
+            --python "$FACTORY_DIR/render_batch_blender.py" -- \
+            --input "$FACTORY_DIR/library/generated" --samples "$P2G_SAMPLES" --resolution "$P2G_RESOLUTION"
+
+      - name: Sync pinned 62-product concept library into the menu
+        if: github.event_name == 'push'
+        run: node tools/sync-kcx-menu-concepts.mjs
+
+      - name: Sync 29 utensil models, renders and 62 menu mappings
+        if: github.event_name == 'push'
+        run: node tools/sync-kcx-serviceware-assets.mjs
+
+      - name: Validate synchronized storefront asset manifests
+        if: github.event_name == 'push'
+        run: |
+          node -e "const m=require('./wordpress-plugin/koffein-coffee-experience/assets/kcx-menu-concept-assets.v1.json'); if(m.product_count!==62 || Object.keys(m.assets).length!==62) process.exit(1);"
+          node -e "const m=require('./wordpress-plugin/koffein-coffee-experience/assets/kcx-serviceware-assets.v1.json'); if(m.product_count!==29 || Object.keys(m.assets).length!==29) process.exit(1);"
+          node -e "const m=require('./wordpress-plugin/koffein-coffee-experience/assets/koffein-digital-menu.v15.json'); if(m.products.length!==62) process.exit(1);"
+
+      - name: Persist source scenes, GLBs, Cycles renders and storefront copies in GitHub
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FACTORY_DIR/library/generated"
+          git add wordpress-plugin/koffein-coffee-experience/assets/menu-concepts
+          git add wordpress-plugin/koffein-coffee-experience/assets/serviceware
+          git add wordpress-plugin/koffein-coffee-experience/assets/kcx-menu-concept-assets.v1.json
+          git add wordpress-plugin/koffein-coffee-experience/assets/kcx-serviceware-assets.v1.json
+          git add wordpress-plugin/koffein-coffee-experience/assets/kcx-menu-serviceware-map.v1.json
+          git add wordpress-plugin/koffein-coffee-experience/assets/koffein-digital-menu.v15.json
+          if git diff --cached --quiet; then
+            echo "All generated and synchronized menu assets are already current."
+          else
+            git commit -m "chore(v15): persist 3D menu and serviceware library [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Build installable WordPress plugin ZIP
+        run: |
+          mkdir -p dist
+          cd wordpress-plugin
+          zip -qr ../dist/koffein-coffee-experience-v0.3.0.zip koffein-coffee-experience
+
+      - name: Upload WordPress plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: koffein-coffee-experience-v0.3.0
+          path: dist/koffein-coffee-experience-v0.3.0.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload reproducible 3D source package
+        if: always() && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: koffein-v15-3d-source-and-renders
+          path: |
+            photo2geometry/factory/library/generated/**
+            wordpress-plugin/koffein-coffee-experience/assets/kcx-menu-concept-assets.v1.json
+            wordpress-plugin/koffein-coffee-experience/assets/kcx-serviceware-assets.v1.json
+          if-no-files-found: warn
+          retention-days: 30
