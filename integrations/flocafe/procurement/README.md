@@ -51,3 +51,14 @@ Money is integer minor units (centavos); quantities are thousandths of a unit. E
 ## Not yet implemented
 
 This domain and console do not yet provide persistent server-side PO storage, multi-user concurrency, authenticated FloCafe transport, supplier invoice/PAC validation, statutory accounting, payroll, or real inventory posting. Those require dedicated adapters and live acceptance. Do not claim remote inventory changed until FloCafe confirms it.
+
+
+## Manual FloCafe ledger reconciliation (read-only connector)
+
+FloCafe's manual `POST /api/supplies/:id/movements` route accepts `reason`, but the current route does not persist Koffein's `reference_type`/`reference_id`. The local outbox therefore shows an exact per-event reason marker:
+
+`KOFFEIN_OS_PROCUREMENT:<idempotencyKey>`
+
+When recording a synthetic/manual movement in an isolated FloCafe test store, enter that marker as the **entire reason**. The read-only adapter can then find the row and verify supply, movement type, quantity delta and unit. Do not append free text to this reason. Missing marker in the current ledger is not permission to retry; an unknown result remains blocked for operator reconciliation.
+
+The adapter has no write method. A future write capability requires a server-side atomic idempotency key in the same SQLite transaction as stock movement insertion.
