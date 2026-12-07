@@ -1,3 +1,12 @@
+## 0.3.5 — 2026-12-07
+
+- Add an opt-in Winter Rituals 2026 seasonal visual layer scoped to the existing hero.
+- Add a WordPress administrator setting under Settings → Koffein Experience to enable or disable the campaign.
+- Reuse a Tabler Icons sparkles SVG with local hosting and third-party license attribution.
+- Keep the existing menu, catalog, 3D concepts, prices, availability, recommendations, cart and checkout unchanged.
+- Respect reduced-motion preferences and avoid third-party runtime/CDN dependencies.
+- Add focused regression tests and update the CI package version to 0.3.5.
+
 ## 0.3.4 — 2026-12-07
 
 - Refine the hero proposition around Mexican specialty coffee, the Querétaro roast and product discovery.

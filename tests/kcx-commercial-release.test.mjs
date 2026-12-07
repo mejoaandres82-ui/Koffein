@@ -95,12 +95,12 @@ test("the report records CI evidence and explicitly blocks production until stag
   assert.match(releaseReport, /56\/56/);
   assert.match(releaseReport, /40\/40/);
   assert.match(releaseReport, /10\/10/);
-  assert.match(releaseReport, /No se ha instalado la versión 0\.3\.4 en staging/);
+  assert.match(releaseReport, /No se ha instalado la versión 0\.3\.5 en staging/);
   assert.match(releaseReport, /NOT READY — producción/);
   assert.match(rAndD, /MikkTSpace/);
 });
 
 test("the installable adapter release is consistently versioned 0.3.4", () => {
-  assert.match(plugin, /Version: 0\.3\.4/);
-  assert.match(plugin, /const VERSION = '0\.3\.4'/);
+  assert.match(plugin, /Version: 0\.3\.5/);
+  assert.match(plugin, /const VERSION = '0\.3\.5'/);
 });
