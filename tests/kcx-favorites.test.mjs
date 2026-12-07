@@ -81,3 +81,18 @@ test("clear removes only the local favorites key contents", () => {
   assert.equal(storage.getItem("other"), "untouched");
   assert.deepEqual(JSON.parse(storage.getItem(favorites.STORAGE_KEY)), []);
 });
+
+
+test("favorites never exceed 100 and a new save at the limit is reported explicitly", () => {
+  const ids = Array.from({ length: 100 }, (_, index) => "product-" + index);
+  const store = favorites.create(memoryStorage({
+    [favorites.STORAGE_KEY]: JSON.stringify(ids)
+  }));
+  const rejected = store.toggle("new-product");
+  assert.equal(store.count(), 100);
+  assert.equal(rejected.valid, true);
+  assert.equal(rejected.saved, false);
+  assert.equal(rejected.limitReached, true);
+  assert.equal(store.has("new-product"), false);
+  assert.equal(store.has("product-0"), true);
+});
