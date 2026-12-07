@@ -53,7 +53,7 @@ Un poster, GLB, texto editorial o resultado de recomendación no puede reemplaza
 | Smart Pairing / Upsell | Motor approval-gated integrado y probado; registro vacío hasta aprobación comercial |
 | Product Configurator | Handoff a variaciones WooCommerce; configurador integrado pendiente |
 | Coffee Lab | UI educativa integrada en plugin 0.3.2; payload aislado y opcional |
-| Customer Experience | Menú y carrito cubiertos; historial/favoritos/recompra pendientes |
+| Customer Experience | Menú, carrito y favoritos locales; historial de compras/recompra backend pendientes |
 | Membership / Loyalty | Pendiente |
 | Checkout | Handoff al checkout nativo; prueba de transacción staging pendiente |
 | Commerce Intelligence | Eventos locales/consentidos; almacenamiento y dashboard pendientes |
