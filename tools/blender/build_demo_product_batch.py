@@ -17,6 +17,7 @@ def parse_args(argv):
     parser.add_argument("--output-root", default=str(ROOT))
     parser.add_argument("--scene-dir", default="catalog/3d-scenes/generated-demo")
     parser.add_argument("--render-lookbook", action="store_true")
+    parser.add_argument("--render-hero", action="store_true", help="Render one 4:5 editorial hero per DEMO product.")
     parser.add_argument("--save-blend", action="store_true")
     parser.add_argument("--limit", type=int, default=0, help="Optional small smoke-build count; 0 means all.")
     return parser.parse_args(argv)
@@ -46,7 +47,8 @@ def main(argv=None):
             root,
             args.render_lookbook,
             args.save_blend,
-            True
+            True,
+            render_hero=args.render_hero
         )
         glb_path = Path(outputs["glb"])
         container = builder.inspect_glb_container(glb_path)
@@ -62,6 +64,7 @@ def main(argv=None):
             "glb": str(glb_path.relative_to(root)),
             "glb_size_bytes": glb_path.stat().st_size,
             "qa_report": str(report_path.relative_to(root)),
+            "editorial_hero": outputs.get("editorial_hero"),
             "geometry_metrics": report.get("geometry_metrics", {})
         })
         print("[{}/{}] BUILT {} ({})".format(index, len(specs), spec["product_id"], spec["product_archetype"]))
