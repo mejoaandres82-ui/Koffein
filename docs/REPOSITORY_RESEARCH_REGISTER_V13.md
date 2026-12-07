@@ -45,7 +45,7 @@ Scores are internal comparative judgments, not independent security certificatio
 - Browser E2E must target an approved HTTPS staging origin. Do not run order or payment submissions against the live store.
 
 ### Commercial/cart architecture
-- WooCommerce Store API is publicly accessible for customer-facing product/cart/checkout routes; the current V13 module remains read-only by design.
+- WooCommerce Store API is publicly accessible for customer-facing product/cart/checkout routes. The V13 product catalogue connector stays read-only; a separate Cart-Token client now implements cart routes but is not yet wired to the UI or validated against the shop's CORS/browser origin.
 - Official docs describe an anonymous Cart-Token flow for headless carts. It still requires browser-origin/CORS verification and a site-specific checkout/payment-method check before enabling mutations or a checkout UI.
 - No cart write, checkout POST, payment or real order was performed during this audit.
 
