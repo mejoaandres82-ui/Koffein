@@ -62,3 +62,15 @@ FloCafe's manual `POST /api/supplies/:id/movements` route accepts `reason`, but 
 When recording a synthetic/manual movement in an isolated FloCafe test store, enter that marker as the **entire reason**. The read-only adapter can then find the row and verify supply, movement type, quantity delta and unit. Do not append free text to this reason. Missing marker in the current ledger is not permission to retry; an unknown result remains blocked for operator reconciliation.
 
 The adapter has no write method. A future write capability requires a server-side atomic idempotency key in the same SQLite transaction as stock movement insertion.
+
+
+## Read-only stock-posting reconciliation
+
+`procurement-reconciliation.mjs` composes the Procurement outbox state machine with the FloCafe supply-ledger read adapter:
+
+- A single matching ledger movement resolves an unknown outbox event to `POSTED` with the remote movement ID and reconciliation actor/time.
+- A missing row in the current ledger snapshot remains `NEEDS_RECONCILIATION`; absence is not treated as proof that a prior write did not commit.
+- Duplicate markers, conflicting movement type/unit/quantity, missing remote IDs and unknown adapter responses fail closed.
+- The reconciliation module performs no network writes and cannot make an event retryable. An operator must separately confirm remote absence before the outbox returns to `PENDING`.
+
+The isolated tests use synthetic ledger responses; they do not connect to a live FloCafe store.
