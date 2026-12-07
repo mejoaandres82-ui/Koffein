@@ -129,7 +129,7 @@ const normalizedVariations = summarizeStoreVariations(4101, [
   {
     id: 5101,
     sku: "KFF-PUE-NAT-BAM-250-WHOLE",
-    variation: "Peso: 250 g, Molido: En grano",
+    variation: "Peso: 250 g",
     attributes: [{ name: "Peso", value: "250 g" }, { name: "Molido", value: "En grano" }],
     is_in_stock: true,
     is_purchasable: true
