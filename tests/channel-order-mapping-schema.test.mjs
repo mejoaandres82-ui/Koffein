@@ -49,10 +49,10 @@ test("an owner-approved staging copy may map explicit IDs but cannot enable live
   assert.equal(staging.approval.liveEnabled,false);
 });
 
-test("schema rejects invented, duplicate, incomplete or live-enabled mappings",()=>{
+test("schema rejects invented, incomplete or live-enabled mappings; runtime enforces field uniqueness",()=>{
   const duplicate=structuredClone(registry);
   duplicate.products[1].koffeinMenuId=duplicate.products[0].koffeinMenuId;
-  assert.equal(validate(duplicate),true,"JSON Schema doesn't enforce uniqueness by property; invariant is checked separately.");
+  assert.equal(validate(duplicate),true,"JSON Schema cannot express uniqueness of a selected property; the runtime registry validator enforces it.");
   assert.equal(new Set(duplicate.products.map(p=>p.koffeinMenuId)).size,61);
 
   const live=structuredClone(registry);
