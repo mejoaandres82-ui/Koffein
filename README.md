@@ -24,9 +24,16 @@ This repository was empty when connected on 2026-12-05. The first commit establi
 
 **Important:** the V12 implementation plan is a plan, not evidence that Figma, WooCommerce, production hosting or checkout have already been integrated. The latest prototype source currently available in the project archive is V10. The later V11 segmented-menu specification and V12 plan are documented, but the V11 HTML/catalog artifact was not present in the available file library when this repository was initialized.
 
+## Blender AI-assisted production toolchain
+
+- [Blender Agentic Workflow](docs/BLENDER_AGENTIC_WORKFLOW.md) — 28 specialist skills, live MCP inspection, visual QA and asset approval gates.
+- Root [AGENTS.md](AGENTS.md) — mandatory routing and safety rules for AI coding agents.
+
+Install the skills once on the Windows workstation with `npx --yes @el4cteo/blender-skills@1.4.2 --agent all`. The live Blender bridge is a separate tool: `uvx mcp-for-blender setup`. See the workflow before installation. These commands are not executed by GitHub and do not mean the workstation is already connected.
+
 ## Repository map
 
-- `docs/` — project brief, visual system, menu architecture, menu transcription, coffee-lab content rules, WooCommerce integration plan, roadmap and repository/license notes.
+- `docs/` — project brief, visual system, menu architecture, menu transcription, coffee-lab content rules, technical workflows, asset QA and repository/license notes.
 - `catalog/` — source menu transcription and structured educational product model.
 - `archive/prototypes/` — chronological HTML prototypes V7–V10.
 - `archive/research/` — research-source register and prior motion/design manifests.
