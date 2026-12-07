@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_CACAO_50",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_cacao_50/renders/demo_cacao_50__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_cacao_50/exports/demo_cacao_50__DEMO.glb"
   },
   "warnings": [
@@ -308,8 +309,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 1263616,
-      "file_size_bytes": 1263616,
+      "declared_length_bytes": 1263604,
+      "file_size_bytes": 1263604,
       "length_matches_file": true
     }
   },

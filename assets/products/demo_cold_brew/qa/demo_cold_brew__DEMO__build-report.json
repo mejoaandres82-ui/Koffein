@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_COLD_BREW",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_cold_brew/renders/demo_cold_brew__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_cold_brew/exports/demo_cold_brew__DEMO.glb"
   },
   "warnings": [

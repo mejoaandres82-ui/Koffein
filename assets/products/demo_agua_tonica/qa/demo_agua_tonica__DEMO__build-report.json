@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_AGUA_TONICA",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_agua_tonica/renders/demo_agua_tonica__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_agua_tonica/exports/demo_agua_tonica__DEMO.glb"
   },
   "warnings": [
@@ -388,8 +389,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 1177176,
-      "file_size_bytes": 1177176,
+      "declared_length_bytes": 1171324,
+      "file_size_bytes": 1171324,
       "length_matches_file": true
     }
   },

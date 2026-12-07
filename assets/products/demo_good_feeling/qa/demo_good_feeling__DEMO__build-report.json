@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_GOOD_FEELING",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_good_feeling/renders/demo_good_feeling__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_good_feeling/exports/demo_good_feeling__DEMO.glb"
   },
   "warnings": [
@@ -196,8 +197,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 866676,
-      "file_size_bytes": 866676,
+      "declared_length_bytes": 878364,
+      "file_size_bytes": 878364,
       "length_matches_file": true
     }
   },

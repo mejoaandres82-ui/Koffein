@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_EXTRA_ESPRESSO",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_extra_espresso/renders/demo_extra_espresso__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_extra_espresso/exports/demo_extra_espresso__DEMO.glb"
   },
   "warnings": [
@@ -132,8 +133,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 778444,
-      "file_size_bytes": 778444,
+      "declared_length_bytes": 778448,
+      "file_size_bytes": 778448,
       "length_matches_file": true
     }
   },

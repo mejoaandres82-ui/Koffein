@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_EARL_GREY",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_earl_grey/renders/demo_earl_grey__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_earl_grey/exports/demo_earl_grey__DEMO.glb"
   },
   "warnings": [
@@ -76,8 +77,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 520020,
-      "file_size_bytes": 520020,
+      "declared_length_bytes": 520008,
+      "file_size_bytes": 520008,
       "length_matches_file": true
     }
   },

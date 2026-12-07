@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_ABRIL_MEXICO",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_abril_mexico/renders/demo_abril_mexico__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_abril_mexico/exports/demo_abril_mexico__DEMO.glb"
   },
   "warnings": [
@@ -212,8 +213,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 903768,
-      "file_size_bytes": 903768,
+      "declared_length_bytes": 909600,
+      "file_size_bytes": 909600,
       "length_matches_file": true
     }
   },

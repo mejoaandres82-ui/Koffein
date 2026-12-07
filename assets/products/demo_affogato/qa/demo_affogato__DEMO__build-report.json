@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_AFFOGATO",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_affogato/renders/demo_affogato__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_affogato/exports/demo_affogato__DEMO.glb"
   },
   "warnings": [
@@ -76,8 +77,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 579836,
-      "file_size_bytes": 579836,
+      "declared_length_bytes": 579840,
+      "file_size_bytes": 579840,
       "length_matches_file": true
     }
   },

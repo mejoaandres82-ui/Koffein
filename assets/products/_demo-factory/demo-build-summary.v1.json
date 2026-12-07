@@ -7,8 +7,9 @@
       "product_id": "demo_abril_mexico",
       "archetype": "tea_infusion",
       "glb": "assets/products/demo_abril_mexico/exports/demo_abril_mexico__DEMO.glb",
-      "glb_size_bytes": 903768,
+      "glb_size_bytes": 909600,
       "qa_report": "assets/products/demo_abril_mexico/qa/demo_abril_mexico__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_abril_mexico/renders/demo_abril_mexico__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 22,
@@ -207,8 +208,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 903768,
-          "file_size_bytes": 903768,
+          "declared_length_bytes": 909600,
+          "file_size_bytes": 909600,
           "length_matches_file": true
         }
       }
@@ -217,8 +218,9 @@
       "product_id": "demo_affogato",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_affogato/exports/demo_affogato__DEMO.glb",
-      "glb_size_bytes": 579836,
+      "glb_size_bytes": 579840,
       "qa_report": "assets/products/demo_affogato/qa/demo_affogato__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_affogato/renders/demo_affogato__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 5,
@@ -281,8 +283,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 579836,
-          "file_size_bytes": 579836,
+          "declared_length_bytes": 579840,
+          "file_size_bytes": 579840,
           "length_matches_file": true
         }
       }
@@ -291,8 +293,9 @@
       "product_id": "demo_agua_mineral_importada",
       "archetype": "cold_beverage",
       "glb": "assets/products/demo_agua_mineral_importada/exports/demo_agua_mineral_importada__DEMO.glb",
-      "glb_size_bytes": 1274492,
+      "glb_size_bytes": 1274488,
       "qa_report": "assets/products/demo_agua_mineral_importada/qa/demo_agua_mineral_importada__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_agua_mineral_importada/renders/demo_agua_mineral_importada__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 44,
@@ -667,8 +670,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1274492,
-          "file_size_bytes": 1274492,
+          "declared_length_bytes": 1274488,
+          "file_size_bytes": 1274488,
           "length_matches_file": true
         }
       }
@@ -679,6 +682,7 @@
       "glb": "assets/products/demo_agua_mineral_nacional/exports/demo_agua_mineral_nacional__DEMO.glb",
       "glb_size_bytes": 1181072,
       "qa_report": "assets/products/demo_agua_mineral_nacional/qa/demo_agua_mineral_nacional__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_agua_mineral_nacional/renders/demo_agua_mineral_nacional__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 39,
@@ -1023,8 +1027,9 @@
       "product_id": "demo_agua_tonica",
       "archetype": "cold_beverage",
       "glb": "assets/products/demo_agua_tonica/exports/demo_agua_tonica__DEMO.glb",
-      "glb_size_bytes": 1177176,
+      "glb_size_bytes": 1171324,
       "qa_report": "assets/products/demo_agua_tonica/qa/demo_agua_tonica__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_agua_tonica/renders/demo_agua_tonica__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 44,
@@ -1399,8 +1404,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1177176,
-          "file_size_bytes": 1177176,
+          "declared_length_bytes": 1171324,
+          "file_size_bytes": 1171324,
           "length_matches_file": true
         }
       }
@@ -1409,8 +1414,9 @@
       "product_id": "demo_americano",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_americano/exports/demo_americano__DEMO.glb",
-      "glb_size_bytes": 778416,
+      "glb_size_bytes": 778420,
       "qa_report": "assets/products/demo_americano/qa/demo_americano__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_americano/renders/demo_americano__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 12,
@@ -1529,8 +1535,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 778416,
-          "file_size_bytes": 778416,
+          "declared_length_bytes": 778420,
+          "file_size_bytes": 778420,
           "length_matches_file": true
         }
       }
@@ -1539,8 +1545,9 @@
       "product_id": "demo_cacao_50",
       "archetype": "cacao_beverage",
       "glb": "assets/products/demo_cacao_50/exports/demo_cacao_50__DEMO.glb",
-      "glb_size_bytes": 1263616,
+      "glb_size_bytes": 1263604,
       "qa_report": "assets/products/demo_cacao_50/qa/demo_cacao_50__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_cacao_50/renders/demo_cacao_50__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 34,
@@ -1835,8 +1842,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1263616,
-          "file_size_bytes": 1263616,
+          "declared_length_bytes": 1263604,
+          "file_size_bytes": 1263604,
           "length_matches_file": true
         }
       }
@@ -1845,8 +1852,9 @@
       "product_id": "demo_cacao_cardamomo",
       "archetype": "cacao_beverage",
       "glb": "assets/products/demo_cacao_cardamomo/exports/demo_cacao_cardamomo__DEMO.glb",
-      "glb_size_bytes": 890648,
+      "glb_size_bytes": 902344,
       "qa_report": "assets/products/demo_cacao_cardamomo/qa/demo_cacao_cardamomo__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_cacao_cardamomo/renders/demo_cacao_cardamomo__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 21,
@@ -2037,8 +2045,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 890648,
-          "file_size_bytes": 890648,
+          "declared_length_bytes": 902344,
+          "file_size_bytes": 902344,
           "length_matches_file": true
         }
       }
@@ -2047,8 +2055,9 @@
       "product_id": "demo_cappuccino",
       "archetype": "espresso_milk_beverage",
       "glb": "assets/products/demo_cappuccino/exports/demo_cappuccino__DEMO.glb",
-      "glb_size_bytes": 870792,
+      "glb_size_bytes": 870688,
       "qa_report": "assets/products/demo_cappuccino/qa/demo_cappuccino__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_cappuccino/renders/demo_cappuccino__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 14,
@@ -2183,8 +2192,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 870792,
-          "file_size_bytes": 870792,
+          "declared_length_bytes": 870688,
+          "file_size_bytes": 870688,
           "length_matches_file": true
         }
       }
@@ -2193,8 +2202,9 @@
       "product_id": "demo_chai_casa",
       "archetype": "tea_infusion",
       "glb": "assets/products/demo_chai_casa/exports/demo_chai_casa__DEMO.glb",
-      "glb_size_bytes": 676532,
+      "glb_size_bytes": 676516,
       "qa_report": "assets/products/demo_chai_casa/qa/demo_chai_casa__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_chai_casa/renders/demo_chai_casa__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 12,
@@ -2313,8 +2323,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 676532,
-          "file_size_bytes": 676532,
+          "declared_length_bytes": 676516,
+          "file_size_bytes": 676516,
           "length_matches_file": true
         }
       }
@@ -2323,8 +2333,9 @@
       "product_id": "demo_coca",
       "archetype": "cold_beverage",
       "glb": "assets/products/demo_coca/exports/demo_coca__DEMO.glb",
-      "glb_size_bytes": 1079084,
+      "glb_size_bytes": 1079080,
       "qa_report": "assets/products/demo_coca/qa/demo_coca__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_coca/renders/demo_coca__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 34,
@@ -2619,8 +2630,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1079084,
-          "file_size_bytes": 1079084,
+          "declared_length_bytes": 1079080,
+          "file_size_bytes": 1079080,
           "length_matches_file": true
         }
       }
@@ -2631,6 +2642,7 @@
       "glb": "assets/products/demo_cold_brew/exports/demo_cold_brew__DEMO.glb",
       "glb_size_bytes": 797252,
       "qa_report": "assets/products/demo_cold_brew/qa/demo_cold_brew__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_cold_brew/renders/demo_cold_brew__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 25,
@@ -2863,8 +2875,9 @@
       "product_id": "demo_cold_brew_mineral",
       "archetype": "cold_beverage",
       "glb": "assets/products/demo_cold_brew_mineral/exports/demo_cold_brew_mineral__DEMO.glb",
-      "glb_size_bytes": 1042328,
+      "glb_size_bytes": 1018932,
       "qa_report": "assets/products/demo_cold_brew_mineral/qa/demo_cold_brew_mineral__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_cold_brew_mineral/renders/demo_cold_brew_mineral__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 32,
@@ -3143,8 +3156,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1042328,
-          "file_size_bytes": 1042328,
+          "declared_length_bytes": 1018932,
+          "file_size_bytes": 1018932,
           "length_matches_file": true
         }
       }
@@ -3153,8 +3166,9 @@
       "product_id": "demo_cold_brew_tonic",
       "archetype": "cold_beverage",
       "glb": "assets/products/demo_cold_brew_tonic/exports/demo_cold_brew_tonic__DEMO.glb",
-      "glb_size_bytes": 1183048,
+      "glb_size_bytes": 1159652,
       "qa_report": "assets/products/demo_cold_brew_tonic/qa/demo_cold_brew_tonic__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_cold_brew_tonic/renders/demo_cold_brew_tonic__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 44,
@@ -3529,8 +3543,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1183048,
-          "file_size_bytes": 1183048,
+          "declared_length_bytes": 1159652,
+          "file_size_bytes": 1159652,
           "length_matches_file": true
         }
       }
@@ -3539,8 +3553,9 @@
       "product_id": "demo_earl_grey",
       "archetype": "tea_infusion",
       "glb": "assets/products/demo_earl_grey/exports/demo_earl_grey__DEMO.glb",
-      "glb_size_bytes": 520020,
+      "glb_size_bytes": 520008,
       "qa_report": "assets/products/demo_earl_grey/qa/demo_earl_grey__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_earl_grey/renders/demo_earl_grey__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 5,
@@ -3603,8 +3618,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 520020,
-          "file_size_bytes": 520020,
+          "declared_length_bytes": 520008,
+          "file_size_bytes": 520008,
           "length_matches_file": true
         }
       }
@@ -3613,8 +3628,9 @@
       "product_id": "demo_espresso_doble",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_espresso_doble/exports/demo_espresso_doble__DEMO.glb",
-      "glb_size_bytes": 779208,
+      "glb_size_bytes": 779212,
       "qa_report": "assets/products/demo_espresso_doble/qa/demo_espresso_doble__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_espresso_doble/renders/demo_espresso_doble__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 12,
@@ -3733,8 +3749,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 779208,
-          "file_size_bytes": 779208,
+          "declared_length_bytes": 779212,
+          "file_size_bytes": 779212,
           "length_matches_file": true
         }
       }
@@ -3743,8 +3759,9 @@
       "product_id": "demo_espresso_mineral",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_espresso_mineral/exports/demo_espresso_mineral__DEMO.glb",
-      "glb_size_bytes": 1024716,
+      "glb_size_bytes": 1018864,
       "qa_report": "assets/products/demo_espresso_mineral/qa/demo_espresso_mineral__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_espresso_mineral/renders/demo_espresso_mineral__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 31,
@@ -4015,8 +4032,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1024716,
-          "file_size_bytes": 1024716,
+          "declared_length_bytes": 1018864,
+          "file_size_bytes": 1018864,
           "length_matches_file": true
         }
       }
@@ -4025,8 +4042,9 @@
       "product_id": "demo_espresso_tonic",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_espresso_tonic/exports/demo_espresso_tonic__DEMO.glb",
-      "glb_size_bytes": 966540,
+      "glb_size_bytes": 943148,
       "qa_report": "assets/products/demo_espresso_tonic/qa/demo_espresso_tonic__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_espresso_tonic/renders/demo_espresso_tonic__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 34,
@@ -4321,8 +4339,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 966540,
-          "file_size_bytes": 966540,
+          "declared_length_bytes": 943148,
+          "file_size_bytes": 943148,
           "length_matches_file": true
         }
       }
@@ -4331,8 +4349,9 @@
       "product_id": "demo_extra_espresso",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_extra_espresso/exports/demo_extra_espresso__DEMO.glb",
-      "glb_size_bytes": 778444,
+      "glb_size_bytes": 778448,
       "qa_report": "assets/products/demo_extra_espresso/qa/demo_extra_espresso__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_extra_espresso/renders/demo_extra_espresso__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 12,
@@ -4451,8 +4470,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 778444,
-          "file_size_bytes": 778444,
+          "declared_length_bytes": 778448,
+          "file_size_bytes": 778448,
           "length_matches_file": true
         }
       }
@@ -4461,8 +4480,9 @@
       "product_id": "demo_flat_white",
       "archetype": "espresso_milk_beverage",
       "glb": "assets/products/demo_flat_white/exports/demo_flat_white__DEMO.glb",
-      "glb_size_bytes": 869344,
+      "glb_size_bytes": 869240,
       "qa_report": "assets/products/demo_flat_white/qa/demo_flat_white__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_flat_white/renders/demo_flat_white__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 7,
@@ -4541,8 +4561,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 869344,
-          "file_size_bytes": 869344,
+          "declared_length_bytes": 869240,
+          "file_size_bytes": 869240,
           "length_matches_file": true
         }
       }
@@ -4551,8 +4571,9 @@
       "product_id": "demo_good_feeling",
       "archetype": "tea_infusion",
       "glb": "assets/products/demo_good_feeling/exports/demo_good_feeling__DEMO.glb",
-      "glb_size_bytes": 866676,
+      "glb_size_bytes": 878364,
       "qa_report": "assets/products/demo_good_feeling/qa/demo_good_feeling__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_good_feeling/renders/demo_good_feeling__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 20,
@@ -4735,8 +4756,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 866676,
-          "file_size_bytes": 866676,
+          "declared_length_bytes": 878364,
+          "file_size_bytes": 878364,
           "length_matches_file": true
         }
       }
@@ -4747,6 +4768,7 @@
       "glb": "assets/products/demo_jazmin/exports/demo_jazmin__DEMO.glb",
       "glb_size_bytes": 787516,
       "qa_report": "assets/products/demo_jazmin/qa/demo_jazmin__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_jazmin/renders/demo_jazmin__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 16,
@@ -4907,22 +4929,23 @@
       "product_id": "demo_kof_retail_001",
       "archetype": "coffee_bag",
       "glb": "assets/products/demo_kof_retail_001/exports/demo_kof_retail_001__DEMO.glb",
-      "glb_size_bytes": 1147820,
+      "glb_size_bytes": 1147812,
       "qa_report": "assets/products/demo_kof_retail_001/qa/demo_kof_retail_001__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_kof_retail_001/renders/demo_kof_retail_001__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
-        "mesh_object_count": 11,
-        "vertex_count": 1564,
-        "polygon_count": 1602,
-        "triangle_count_estimate": 3036,
-        "material_slot_count": 11,
-        "estimated_draw_calls": 11,
-        "uv_layer_count": 11,
+        "mesh_object_count": 14,
+        "vertex_count": 24334,
+        "polygon_count": 21999,
+        "triangle_count_estimate": 39372,
+        "material_slot_count": 14,
+        "estimated_draw_calls": 14,
+        "uv_layer_count": 14,
         "uv_requirement": "uv_layers_present",
-        "degenerate_face_count": 0,
-        "normal_vectors_checked": 1602,
+        "degenerate_face_count": 4,
+        "normal_vectors_checked": 21999,
         "normal_vectors_finite_and_nonzero": true,
-        "non_manifold_edge_count": 60,
+        "non_manifold_edge_count": 9168,
         "non_manifold_measurement": "measured",
         "bounds_by_object": [
           {
@@ -4955,6 +4978,30 @@
               0.10125,
               0.00217,
               0.0903
+            ]
+          },
+          {
+            "object": "DEMO_PACKAGE_PRODUCT_TITLE",
+            "dimensions_m": [
+              0.079672,
+              0.008096,
+              0.00029
+            ]
+          },
+          {
+            "object": "DEMO_PACKAGE_EDITION",
+            "dimensions_m": [
+              0.041158,
+              0.003872,
+              0.00029
+            ]
+          },
+          {
+            "object": "DEMO_PACKAGE_DISCLOSURE",
+            "dimensions_m": [
+              0.044976,
+              0.002843,
+              0.00029
             ]
           },
           {
@@ -5019,8 +5066,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1147820,
-          "file_size_bytes": 1147820,
+          "declared_length_bytes": 1147812,
+          "file_size_bytes": 1147812,
           "length_matches_file": true
         }
       }
@@ -5029,22 +5076,23 @@
       "product_id": "demo_kof_retail_002",
       "archetype": "coffee_bag",
       "glb": "assets/products/demo_kof_retail_002/exports/demo_kof_retail_002__DEMO.glb",
-      "glb_size_bytes": 1047744,
+      "glb_size_bytes": 1047736,
       "qa_report": "assets/products/demo_kof_retail_002/qa/demo_kof_retail_002__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_kof_retail_002/renders/demo_kof_retail_002__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
-        "mesh_object_count": 11,
-        "vertex_count": 1564,
-        "polygon_count": 1602,
-        "triangle_count_estimate": 3036,
-        "material_slot_count": 11,
-        "estimated_draw_calls": 11,
-        "uv_layer_count": 11,
+        "mesh_object_count": 14,
+        "vertex_count": 21914,
+        "polygon_count": 19789,
+        "triangle_count_estimate": 35468,
+        "material_slot_count": 14,
+        "estimated_draw_calls": 14,
+        "uv_layer_count": 14,
         "uv_requirement": "uv_layers_present",
-        "degenerate_face_count": 0,
-        "normal_vectors_checked": 1602,
+        "degenerate_face_count": 12,
+        "normal_vectors_checked": 19789,
         "normal_vectors_finite_and_nonzero": true,
-        "non_manifold_edge_count": 60,
+        "non_manifold_edge_count": 8200,
         "non_manifold_measurement": "measured",
         "bounds_by_object": [
           {
@@ -5077,6 +5125,30 @@
               0.10125,
               0.00217,
               0.0903
+            ]
+          },
+          {
+            "object": "DEMO_PACKAGE_PRODUCT_TITLE",
+            "dimensions_m": [
+              0.09954,
+              0.008096,
+              0.00029
+            ]
+          },
+          {
+            "object": "DEMO_PACKAGE_EDITION",
+            "dimensions_m": [
+              0.042065,
+              0.003872,
+              0.00029
+            ]
+          },
+          {
+            "object": "DEMO_PACKAGE_DISCLOSURE",
+            "dimensions_m": [
+              0.044976,
+              0.002843,
+              0.00029
             ]
           },
           {
@@ -5141,8 +5213,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1047744,
-          "file_size_bytes": 1047744,
+          "declared_length_bytes": 1047736,
+          "file_size_bytes": 1047736,
           "length_matches_file": true
         }
       }
@@ -5151,22 +5223,23 @@
       "product_id": "demo_kof_retail_003",
       "archetype": "coffee_bag",
       "glb": "assets/products/demo_kof_retail_003/exports/demo_kof_retail_003__DEMO.glb",
-      "glb_size_bytes": 1023520,
+      "glb_size_bytes": 1023512,
       "qa_report": "assets/products/demo_kof_retail_003/qa/demo_kof_retail_003__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_kof_retail_003/renders/demo_kof_retail_003__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
-        "mesh_object_count": 11,
-        "vertex_count": 1564,
-        "polygon_count": 1602,
-        "triangle_count_estimate": 3036,
-        "material_slot_count": 11,
-        "estimated_draw_calls": 11,
-        "uv_layer_count": 11,
+        "mesh_object_count": 14,
+        "vertex_count": 21414,
+        "polygon_count": 19367,
+        "triangle_count_estimate": 34696,
+        "material_slot_count": 14,
+        "estimated_draw_calls": 14,
+        "uv_layer_count": 14,
         "uv_requirement": "uv_layers_present",
-        "degenerate_face_count": 0,
-        "normal_vectors_checked": 1602,
+        "degenerate_face_count": 4,
+        "normal_vectors_checked": 19367,
         "normal_vectors_finite_and_nonzero": true,
-        "non_manifold_edge_count": 60,
+        "non_manifold_edge_count": 8000,
         "non_manifold_measurement": "measured",
         "bounds_by_object": [
           {
@@ -5199,6 +5272,30 @@
               0.10125,
               0.00217,
               0.0903
+            ]
+          },
+          {
+            "object": "DEMO_PACKAGE_PRODUCT_TITLE",
+            "dimensions_m": [
+              0.05176,
+              0.006429,
+              0.00029
+            ]
+          },
+          {
+            "object": "DEMO_PACKAGE_EDITION",
+            "dimensions_m": [
+              0.041835,
+              0.003872,
+              0.00029
+            ]
+          },
+          {
+            "object": "DEMO_PACKAGE_DISCLOSURE",
+            "dimensions_m": [
+              0.044976,
+              0.002843,
+              0.00029
             ]
           },
           {
@@ -5263,8 +5360,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1023520,
-          "file_size_bytes": 1023520,
+          "declared_length_bytes": 1023512,
+          "file_size_bytes": 1023512,
           "length_matches_file": true
         }
       }
@@ -5273,8 +5370,9 @@
       "product_id": "demo_latte",
       "archetype": "espresso_milk_beverage",
       "glb": "assets/products/demo_latte/exports/demo_latte__DEMO.glb",
-      "glb_size_bytes": 870832,
+      "glb_size_bytes": 870728,
       "qa_report": "assets/products/demo_latte/qa/demo_latte__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_latte/renders/demo_latte__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 14,
@@ -5409,8 +5507,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 870832,
-          "file_size_bytes": 870832,
+          "declared_length_bytes": 870728,
+          "file_size_bytes": 870728,
           "length_matches_file": true
         }
       }
@@ -5419,8 +5517,9 @@
       "product_id": "demo_matcha_puro",
       "archetype": "matcha_beverage",
       "glb": "assets/products/demo_matcha_puro/exports/demo_matcha_puro__DEMO.glb",
-      "glb_size_bytes": 839004,
+      "glb_size_bytes": 833148,
       "qa_report": "assets/products/demo_matcha_puro/qa/demo_matcha_puro__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_matcha_puro/renders/demo_matcha_puro__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 15,
@@ -5563,8 +5662,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 839004,
-          "file_size_bytes": 839004,
+          "declared_length_bytes": 833148,
+          "file_size_bytes": 833148,
           "length_matches_file": true
         }
       }
@@ -5573,8 +5672,9 @@
       "product_id": "demo_mint",
       "archetype": "tea_infusion",
       "glb": "assets/products/demo_mint/exports/demo_mint__DEMO.glb",
-      "glb_size_bytes": 580740,
+      "glb_size_bytes": 580744,
       "qa_report": "assets/products/demo_mint/qa/demo_mint__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_mint/renders/demo_mint__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 10,
@@ -5677,8 +5777,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 580740,
-          "file_size_bytes": 580740,
+          "declared_length_bytes": 580744,
+          "file_size_bytes": 580744,
           "length_matches_file": true
         }
       }
@@ -5687,8 +5787,9 @@
       "product_id": "demo_mocha",
       "archetype": "espresso_milk_beverage",
       "glb": "assets/products/demo_mocha/exports/demo_mocha__DEMO.glb",
-      "glb_size_bytes": 1535440,
+      "glb_size_bytes": 1523732,
       "qa_report": "assets/products/demo_mocha/qa/demo_mocha__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_mocha/renders/demo_mocha__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 35,
@@ -5991,8 +6092,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1535440,
-          "file_size_bytes": 1535440,
+          "declared_length_bytes": 1523732,
+          "file_size_bytes": 1523732,
           "length_matches_file": true
         }
       }
@@ -6001,8 +6102,9 @@
       "product_id": "demo_shakerato",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_shakerato/exports/demo_shakerato__DEMO.glb",
-      "glb_size_bytes": 559260,
+      "glb_size_bytes": 559256,
       "qa_report": "assets/products/demo_shakerato/qa/demo_shakerato__DEMO__build-report.json",
+      "editorial_hero": "assets/products/demo_shakerato/renders/demo_shakerato__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
         "mesh_object_count": 6,
@@ -6073,8 +6175,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 559260,
-          "file_size_bytes": 559260,
+          "declared_length_bytes": 559256,
+          "file_size_bytes": 559256,
           "length_matches_file": true
         }
       }

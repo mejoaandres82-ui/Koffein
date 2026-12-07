@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_SHAKERATO",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_shakerato/renders/demo_shakerato__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_shakerato/exports/demo_shakerato__DEMO.glb"
   },
   "warnings": [
@@ -84,8 +85,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 559260,
-      "file_size_bytes": 559260,
+      "declared_length_bytes": 559256,
+      "file_size_bytes": 559256,
       "length_matches_file": true
     }
   },

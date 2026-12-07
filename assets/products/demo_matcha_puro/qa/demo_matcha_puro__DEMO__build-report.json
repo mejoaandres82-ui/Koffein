@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_MATCHA_PURO",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_matcha_puro/renders/demo_matcha_puro__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_matcha_puro/exports/demo_matcha_puro__DEMO.glb"
   },
   "warnings": [
@@ -156,8 +157,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 839004,
-      "file_size_bytes": 839004,
+      "declared_length_bytes": 833148,
+      "file_size_bytes": 833148,
       "length_matches_file": true
     }
   },

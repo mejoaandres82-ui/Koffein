@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_CHAI_CASA",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_chai_casa/renders/demo_chai_casa__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_chai_casa/exports/demo_chai_casa__DEMO.glb"
   },
   "warnings": [
@@ -132,8 +133,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 676532,
-      "file_size_bytes": 676532,
+      "declared_length_bytes": 676516,
+      "file_size_bytes": 676516,
       "length_matches_file": true
     }
   },

@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_AGUA_MINERAL_NACIONAL",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_agua_mineral_nacional/renders/demo_agua_mineral_nacional__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_agua_mineral_nacional/exports/demo_agua_mineral_nacional__DEMO.glb"
   },
   "warnings": [

@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_CACAO_CARDAMOMO",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_cacao_cardamomo/renders/demo_cacao_cardamomo__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_cacao_cardamomo/exports/demo_cacao_cardamomo__DEMO.glb"
   },
   "warnings": [
@@ -204,8 +205,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 890648,
-      "file_size_bytes": 890648,
+      "declared_length_bytes": 902344,
+      "file_size_bytes": 902344,
       "length_matches_file": true
     }
   },

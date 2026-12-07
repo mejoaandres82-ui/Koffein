@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_JAZMIN",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_jazmin/renders/demo_jazmin__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_jazmin/exports/demo_jazmin__DEMO.glb"
   },
   "warnings": [

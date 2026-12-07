@@ -8,6 +8,7 @@
   "final_approval": false,
   "source_spec": "KOF-DEMO-3D-DEMO_KOF_RETAIL_003",
   "generated_outputs": {
+    "editorial_hero": "assets/products/demo_kof_retail_003/renders/demo_kof_retail_003__DEMO__editorial-hero.png",
     "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_kof_retail_003/exports/demo_kof_retail_003__DEMO.glb"
   },
   "warnings": [
@@ -16,18 +17,18 @@
   ],
   "geometry_metrics": {
     "status": "measured",
-    "mesh_object_count": 11,
-    "vertex_count": 1564,
-    "polygon_count": 1602,
-    "triangle_count_estimate": 3036,
-    "material_slot_count": 11,
-    "estimated_draw_calls": 11,
-    "uv_layer_count": 11,
+    "mesh_object_count": 14,
+    "vertex_count": 21414,
+    "polygon_count": 19367,
+    "triangle_count_estimate": 34696,
+    "material_slot_count": 14,
+    "estimated_draw_calls": 14,
+    "uv_layer_count": 14,
     "uv_requirement": "uv_layers_present",
-    "degenerate_face_count": 0,
-    "normal_vectors_checked": 1602,
+    "degenerate_face_count": 4,
+    "normal_vectors_checked": 19367,
     "normal_vectors_finite_and_nonzero": true,
-    "non_manifold_edge_count": 60,
+    "non_manifold_edge_count": 8000,
     "non_manifold_measurement": "measured",
     "bounds_by_object": [
       {
@@ -60,6 +61,30 @@
           0.10125,
           0.00217,
           0.0903
+        ]
+      },
+      {
+        "object": "DEMO_PACKAGE_PRODUCT_TITLE",
+        "dimensions_m": [
+          0.05176,
+          0.006429,
+          0.00029
+        ]
+      },
+      {
+        "object": "DEMO_PACKAGE_EDITION",
+        "dimensions_m": [
+          0.041835,
+          0.003872,
+          0.00029
+        ]
+      },
+      {
+        "object": "DEMO_PACKAGE_DISCLOSURE",
+        "dimensions_m": [
+          0.044976,
+          0.002843,
+          0.00029
         ]
       },
       {
@@ -124,8 +149,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 1023520,
-      "file_size_bytes": 1023520,
+      "declared_length_bytes": 1023512,
+      "file_size_bytes": 1023512,
       "length_matches_file": true
     }
   },
