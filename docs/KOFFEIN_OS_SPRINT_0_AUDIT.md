@@ -335,3 +335,36 @@ Subsequent commits on the PR branch only update documentation/PR description; no
 - `main` remains `ccfa1b87d4da32326cfcd060c8e972352c76934f`.
 - PR #21 remains open, draft and unmerged. The above CI evidence is for the code head `15ef5cbdf3a946c46a2f13e349aea118a82efbf8`; any later documentation-only commits are not represented as code test runs.
 - No real supply movement, purchase order, supplier notification, payment or production deployment was performed. Koffein 0.3.4 storefront/plugin remains untouched.
+
+
+
+## Follow-up engineering — FloCafe atomic supply installer (7 Dec 2026)
+
+### Issues discovered and addressed
+
+- FloCafe's existing `recordSupplyMovement()` converts input quantities into each supply's configured `base_unit`. The original Koffein writer contract expected the stored unit and quantity to remain equal to the request, creating a risk of a committed movement being misclassified as an unknown response. The source-ready writer now loads the actual supply inside the SQLite transaction and rejects a unit mismatch with HTTP 422 before changing stock.
+- The durable idempotency lookup now happens before checks against mutable tenant currency or supply metadata. A committed same-key/same-payload replay returns the original persisted response even after those settings change; a key reused with another payload remains a conflict.
+- Currency mismatch and unsupported currency precision are definite pre-write failures (HTTP 422), avoiding collision with the Koffein client's conservative interpretation of HTTP 409 as potentially ambiguous.
+- `supplies:write` is mapped only to the existing `supplies.manage` permission and must be included in `SENSITIVE_SCOPES`; it is not automatically granted to existing API keys or preselected for new ones.
+
+### Reproducible upstream installer
+
+- Added `integrations/flocafe/upstream-extension/apply-to-pinned-flocafe.mjs`. Default invocation is a dry run; `--apply` is explicit.
+- It verifies the exact FloCafe source pin `5efbb9e8ce332e896fed9fc355f938ed1e8aaf62`, a clean submodule working tree, a non-upstream writable fork origin before applying, and exact single-match source anchors. It refuses version drift and partial installations.
+- The installer prepares changes to `shared/integrations.ts`, `main/services/integrations/openapi.ts`, `main/routes/integration-api.ts`, `main/db.ts`, and the new `main/services/integrations/supply-postings.ts`. It registers migration v141 but does not execute the migration, commit or push.
+- Updated `.github/workflows/koffein-procurement.yml` to checkout submodules and execute that dry run against the actual pinned FloCafe checkout. The workflow also watches `integrations/flocafe/upstream-extension/**`.
+
+### Verification — code head `84b207cf8e8892cc1e0c4f306273ce80606b5087`
+
+- Procurement Domain [run 47927210916](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927210916): **80/80 PASS, 0 failures**; includes installer syntax guard, upstream service contracts and the domain/JSON Schema suite.
+- The installer dry run in the same workflow passed against the pinned submodule and reported the exact v141 target files. It explicitly reported: `Dry run only. No files were changed.`
+- Channel Order Bridge [run 47927210945](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927210945): **44/44 PASS, 0 failures**.
+- Core Contracts [run 47927210884](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927210884): **8/8 PASS, 0 failures**.
+- FloCafe Integration [run 47927211263](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927211263): **12/12 PASS, 0 failures**; Windows demo setup parser also succeeded.
+- Premium Experience [run 47927211124](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927211124): **56/56 PASS, 0 failures**.
+
+### Remaining external installation gate
+
+The source extension is still **not installed in a FloCafe fork or running POS**. The linked GitHub connection has read-only permission on `FreeOpenSourcePOS/FloCafe` and no fork-creation operation; no writable FloCafe fork exists in the connected account search. The next required actions are to create a user-owned FloCafe fork, set the submodule's `origin` to that fork, run the guarded installer with `--apply`, build and test the fork, then commit/push that extension and update Koffein's `.gitmodules` URL and submodule gitlink. Only after the fork passes real replay, concurrency, rollback, timeout, backup/restore and staging write tests may Koffein's adapter be configured for staging.
+
+No production inventory movement, purchase order, supplier notification, payment, or migration against a live database has been performed. The Koffein write adapter remains `DISABLED`; PR #21 remains draft/unmerged and `main` remains untouched.
