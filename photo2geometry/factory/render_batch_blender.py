@@ -27,8 +27,8 @@ def world_bounds(objects):
   if obj.type=="MESH":
    for corner in obj.bound_box: pts.append(obj.matrix_world @ Vector(corner))
  if not pts: raise RuntimeError("No mesh objects imported")
- lo=Vector((min(p[i] for p in pts) for i in range(3)))
- hi=Vector((max(p[i] for p in pts) for i in range(3)))
+ lo=Vector(tuple(min(p[i] for p in pts) for i in range(3)))
+ hi=Vector(tuple(max(p[i] for p in pts) for i in range(3)))
  return lo,hi
 
 def area_light(name,location,target,power,width,height):
