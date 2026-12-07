@@ -183,3 +183,5 @@ No se ha instalado el plugin en WordPress ni se ha probado un pago real en esta 
 Esta versión sigue siendo la implementación de Koffein y conserva su marca/configuración. El patrón reutilizable ya queda separado en módulos: motor de experiencia, conector de comercio, analítica consentida y proveedor de activos. Tras validar el primer despliegue pagado, el siguiente paso será extraer logo, paleta, textos, dominio, categorías, módulos y conectores a una configuración por cliente. Así podremos repetir la instalación en otro negocio sin copiar el branding ni arrastrar sus datos.
 
 NODALTRA Core permanece separado y continúa su propio desarrollo; esta experiencia comercial es un vehículo de ingresos, no un reemplazo de Core.
+
+<!-- Temporary CI verification: this branch validates the V14 GitHub-native asset sync contract. -->
