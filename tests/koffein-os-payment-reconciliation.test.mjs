@@ -66,7 +66,7 @@ test("terminal orders cannot enter the POS bridge", () => {
     id: 1045, status: "refunded", payment_status: "refunded",
     total: "65.00", currency: "MXN"
   }, { verifiedSource: true });
-  assert.equal(result.reason, "TERMINAL_ORDER_STATUS");
+  assert.equal(result.reason, "TERMINAL_ORDER_OR_PAYMENT_STATUS");
 });
 
 test("malformed totals and currencies are rejected", () => {
