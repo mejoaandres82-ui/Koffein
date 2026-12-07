@@ -14,7 +14,7 @@ FloCafe already provides the right primitives:
 - The integration API key model has accountable permissions and scope filtering.
 - `supply_movements` is an append-only movement history; a unique reference can protect the ledger independently of the HTTP response cache.
 
-The current manual route does not forward external references. This extension adds a narrowly scoped integration route instead of changing the manual UI/API.
+The current manual route does not forward external references. This extension adds a narrowly scoped integration route instead of changing the manual UI/API. Its successful response includes `reference_type=integration_supply_posting` and the exact `reference_id`, and Koffein refuses to mark the event POSTED if either value is absent or inconsistent.
 
 ## Files in this extension bundle
 
@@ -77,3 +77,14 @@ Koffein's write adapter refuses to POST unless all three values match. This prev
 5. Do not enable production writes until the business owner accepts the staging evidence and backup/restore recovery has been tested.
 
 The bundle does not alter the pinned third-party submodule or any running FloCafe installation. It is a source-ready extension, not a claim that the upstream endpoint is already installed.
+
+
+## Koffein client contract
+
+The Koffein write adapter will only acknowledge success when FloCafe returns:
+- the inserted movement ID;
+- the requested supply ID, movement type, signed quantity and unit;
+- `reference_type=integration_supply_posting`;
+- `reference_id=koffein:<Idempotency-Key>`.
+
+This lets a lost-response retry reconcile a committed movement using both the permanent idempotency record and the movement ledger. Legacy manually entered reason markers remain supported by the separate read-only reconciliation tool, but are not accepted as proof of success for the atomic write path.
