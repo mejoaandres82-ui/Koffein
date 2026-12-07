@@ -41,6 +41,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender
           blender --version
+          BLENDER_PYTHON="$(blender -b --python-expr 'import sys; print("BLENDER_PYTHON=" + sys.executable)' 2>&1 | sed -n 's/^BLENDER_PYTHON=//p' | tail -n 1)"
+          if [ -z "$BLENDER_PYTHON" ] || [ ! -x "$BLENDER_PYTHON" ]; then
+            echo "Could not locate Blender's own Python interpreter."
+            exit 1
+          fi
+          echo "Installing NumPy into Blender Python: $BLENDER_PYTHON"
+          "$BLENDER_PYTHON" -m ensurepip --upgrade
+          "$BLENDER_PYTHON" -m pip install --disable-pip-version-check --target "$RUNNER_TEMP/blender-python-site" "numpy>=2,<3"
+          echo "PYTHONPATH=$RUNNER_TEMP/blender-python-site" >> "$GITHUB_ENV"
+          export PYTHONPATH="$RUNNER_TEMP/blender-python-site:$PYTHONPATH"
+          "$BLENDER_PYTHON" -c "import numpy; print('Blender NumPy:', numpy.__version__)"
+          blender -b --python-expr "import numpy; print('Exporter NumPy available:', numpy.__version__)"
           npm install --ignore-scripts --no-audit --no-fund
       - name: Validate the concept contract
         run: |
