@@ -25,7 +25,13 @@ function errorCode(error) {
 
 function errorMessage(error) {
   const message = typeof error?.message === "string" ? error.message.trim() : "";
-  return message || "FloCafe did not accept the supply posting";
+  return (message || "FloCafe did not accept the supply posting").slice(0, 160);
+}
+
+function assertTimestamp(value, field) {
+  if (typeof value !== "string" || Number.isNaN(Date.parse(value))) {
+    fail("INVALID_TIMESTAMP", field + " must be an ISO-8601 timestamp");
+  }
 }
 
 function isUnknownRemoteOutcome(error) {
@@ -66,44 +72,18 @@ export async function postPendingStockPosting(event, {
     fail("WRITE_ADAPTER_REQUIRED", "A gated FloCafe supply write adapter is required");
   }
 
+  assertTimestamp(completedAt, "completedAt");
   const claimed = claimStockPosting(event, { workerId, at: claimedAt });
+  let result;
   try {
-    const result = await adapter.postStockMovement(claimed, { signal });
-    if (!result || result.status !== "POSTED" ||
-        (typeof result.remoteMovementId !== "string" && typeof result.remoteMovementId !== "number") ||
-        !String(result.remoteMovementId).trim()) {
-      const reason = "FloCafe's write adapter returned an incomplete success response";
-      const nextEvent = markStockPostingUnknown(claimed, {
-        at: completedAt,
-        reason
-      });
-      return Object.freeze({
-        decision: "REMOTE_OUTCOME_UNKNOWN",
-        nextEvent,
-        error: { code: "REMOTE_RESPONSE_UNKNOWN", message: reason },
-        remoteMutationPossible: true,
-        automaticRetry: false
-      });
-    }
-
-    const nextEvent = markStockPostingSucceeded(claimed, {
-      remoteMovementId: String(result.remoteMovementId),
-      at: completedAt
-    });
-    return Object.freeze({
-      decision: "POSTED",
-      nextEvent,
-      result,
-      remoteMutationPossible: true,
-      automaticRetry: false
-    });
+    result = await adapter.postStockMovement(claimed, { signal });
   } catch (error) {
     const code = errorCode(error);
     const message = errorMessage(error);
     if (isUnknownRemoteOutcome(error)) {
       const nextEvent = markStockPostingUnknown(claimed, {
         at: completedAt,
-        reason: code + ": " + message
+        reason: (code + ": " + message).slice(0, 160)
       });
       return Object.freeze({
         decision: "REMOTE_OUTCOME_UNKNOWN",
@@ -116,7 +96,7 @@ export async function postPendingStockPosting(event, {
 
     const nextEvent = markStockPostingBlocked(claimed, {
       at: completedAt,
-      code,
+      code: code.slice(0, 160),
       reason: message
     });
     return Object.freeze({
@@ -127,4 +107,36 @@ export async function postPendingStockPosting(event, {
       automaticRetry: false
     });
   }
+
+  if (!result || result.status !== "POSTED" ||
+      (typeof result.remoteMovementId !== "string" && typeof result.remoteMovementId !== "number") ||
+      !String(result.remoteMovementId).trim()) {
+    const reason = "FloCafe's write adapter returned an incomplete success response";
+    const nextEvent = markStockPostingUnknown(claimed, {
+      at: completedAt,
+      reason
+    });
+    return Object.freeze({
+      decision: "REMOTE_OUTCOME_UNKNOWN",
+      nextEvent,
+      error: { code: "REMOTE_RESPONSE_UNKNOWN", message: reason },
+      remoteMutationPossible: true,
+      automaticRetry: false
+    });
+  }
+
+  const nextEvent = markStockPostingSucceeded(claimed, {
+    remoteMovementId: String(result.remoteMovementId),
+    at: completedAt
+  });
+  return Object.freeze({
+    decision: "POSTED",
+    nextEvent,
+    result,
+    remoteMutationPossible: true,
+    automaticRetry: false
+  });
+}
+
+  */
 }
