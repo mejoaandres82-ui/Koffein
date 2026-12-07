@@ -193,15 +193,15 @@ export function postSupplyMovement(
     let movement;
     try {
       movement = recordSupplyMovement(db, {
-      supplyId,
-      movementType: movementType as 'receive' | 'adjustment',
-      quantity,
-      unit,
-      ...(totalCost !== undefined ? { totalCost } : {}),
-      reason,
-      actorUserId: context.userId,
-      referenceType: REFERENCE_TYPE,
-      referenceId,
+        supplyId,
+        movementType: movementType as 'receive' | 'adjustment',
+        quantity,
+        unit,
+        ...(totalCost !== undefined ? { totalCost } : {}),
+        reason,
+        actorUserId: context.userId,
+        referenceType: REFERENCE_TYPE,
+        referenceId,
       });
     } catch (error) {
       rethrowSupplyServiceError(error);
