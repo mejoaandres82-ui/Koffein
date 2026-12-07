@@ -170,7 +170,7 @@ test("malformed mappings, products, tables and add-ons fail schema validation",a
     error=>error.code==="INVALID_MAPPING");
   await assert.rejects(()=>make({data:[{id:"p",price:"55",available:true,variants:[]}],next_cursor:null,currency:"MXN",fraction_digits:2}).listProducts(),
     error=>error.code==="INVALID_PRODUCT");
-  await assert.rejects(()=>make({data:[{id:"t",number:7,status:"available",available:true}],next_cursor:null}).listTables(),
+  await assert.rejects(()=>make({data:[{id:"t",number:null,status:"available",available:true}],next_cursor:null}).listTables(),
     error=>error.code==="INVALID_TABLE");
   await assert.rejects(()=>make({data:[{id:"g",name:"Milk",addons:[{id:"a",name:"Oat",price:"8",available:true}]}],next_cursor:null,currency:"MXN",fraction_digits:2}).listAddonGroups(),
     error=>error.code==="INVALID_ADDON");
