@@ -232,7 +232,7 @@ db = replaceExactlyOnce(
 "      `);",
 "    },",
 "  },",
-"].join("\n"),
+].join("\n"),
   dbEntry,
   "migration v141 registry insertion"
 );
