@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nodaltra.mx/koffein-os/v1/procurement.schema.json",
+  "title": "Koffein OS Procurement Contracts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataLabel",
+    "supplier",
+    "purchaseOrder"
+  ],
+  "properties": {
+    "dataLabel": {
+      "const": "SIMULATION"
+    },
+    "supplier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supplierId",
+        "name",
+        "currency",
+        "active",
+        "leadTimeDays"
+      ],
+      "properties": {
+        "supplierId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "leadTimeDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365
+        },
+        "paymentTerms": {
+          "type": "string"
+        },
+        "taxIdReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "purchaseOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purchaseOrderId",
+        "supplierId",
+        "currency",
+        "status",
+        "createdAt",
+        "createdBy",
+        "lines",
+        "subtotalMinor",
+        "dataLabel"
+      ],
+      "properties": {
+        "purchaseOrderId": {
+          "type": "string"
+        },
+        "supplierId": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "status": {
+          "enum": [
+            "DRAFT",
+            "APPROVED",
+            "ORDERED",
+            "PARTIALLY_RECEIVED",
+            "RECEIVED",
+            "CANCELLED"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "subtotalMinor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dataLabel": {
+          "const": "SIMULATION"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "lineId",
+              "supplyId",
+              "itemLabel",
+              "purchaseUnit",
+              "baseUnit",
+              "conversionNumerator",
+              "conversionDenominator",
+              "orderedQuantityMilli",
+              "receivedQuantityMilli",
+              "unitCostMinor",
+              "currency"
+            ],
+            "properties": {
+              "lineId": {
+                "type": "string"
+              },
+              "supplyId": {
+                "type": "string"
+              },
+              "itemLabel": {
+                "type": "string"
+              },
+              "purchaseUnit": {
+                "type": "string"
+              },
+              "baseUnit": {
+                "type": "string"
+              },
+              "conversionNumerator": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "conversionDenominator": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "orderedQuantityMilli": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "receivedQuantityMilli": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unitCostMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
