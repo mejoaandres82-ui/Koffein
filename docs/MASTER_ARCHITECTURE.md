@@ -54,7 +54,7 @@ Un poster, GLB, texto editorial o resultado de recomendación no puede reemplaza
 | Product Configurator | Handoff a variaciones WooCommerce; configurador integrado pendiente |
 | Coffee Lab | UI educativa integrada en plugin 0.3.2; payload aislado y opcional |
 | Customer Experience | Menú, carrito y favoritos locales; historial de compras/recompra backend pendientes |
-| Membership / Loyalty | Pendiente |
+| Membership / Loyalty | Pendiente; favoritos locales no son puntos ni membresía |
 | Checkout | Handoff al checkout nativo; prueba de transacción staging pendiente |
 | Commerce Intelligence | Eventos locales/consentidos; almacenamiento y dashboard pendientes |
 | Experimentation | Hipótesis documentables; asignación A/B y análisis pendientes |
