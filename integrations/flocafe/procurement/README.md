@@ -13,6 +13,9 @@ This is first-party Koffein code, separate from the pinned FloCafe upstream subm
 - Purchase-to-base-unit conversion at 0.001 precision.
 - Integer minor-unit cost calculations.
 - Receipt replay detection via canonical receipt payload comparison and deterministic stock posting keys.
+- Supplier returns/credit references: quantity is capped at received-not-yet-returned stock, credit uses the original PO cost snapshot, reasons and document reference remain auditable.
+- Return replay is idempotent; conflicting return IDs/content are rejected.
+- Inventory events distinguish `PURCHASE_RECEIPT / INCREASE` from `SUPPLIER_RETURN / DECREASE`.
 - Outbox: PENDING → IN_FLIGHT → POSTED, or NEEDS_RECONCILIATION after an unknown network result.
 - An unknown stock-posting result is never blindly retried: verify the remote FloCafe supply movement and explicitly resolve found/confirmed-absent first.
 
@@ -29,6 +32,7 @@ The console:
 - Creates and approves purchase orders.
 - Marks an approved order as sent.
 - Records complete or partial receipts.
+- Records supplier returns, return reasons and synthetic credit-note references.
 - Manages supplier SKUs/pack sizes and suggests replenishment quantities without placing an order.
 - Generates stock-posting events.
 - Simulates success, timeout, and operator reconciliation.
