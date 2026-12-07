@@ -18,8 +18,11 @@ on:
       - "docs/BLENDER_JSON_SCENE_BUILDER.md"
       - "docs/IMAGE_ASSET_PRODUCTION_STANDARD.md"
       - "docs/EXTERNAL_REPOSITORY_INTEGRATIONS.md"
+      - "scripts/validate-koffein-demo-3d-assets.v13.mjs"
+      - ".github/workflows/koffein-demo-3d-build.yml"
       - ".github/workflows/asset-intake-check.yml"
       - ".github/workflows/koffein-approved-production.yml"
+      - ".github/workflows/koffein-demo-3d-build.yml"
       - ".github/workflows/koffein-research-gate.yml"
   push:
     branches:
@@ -76,6 +79,7 @@ jobs:
           node --test tools/asset-intake/test-photo-intake-policy.mjs
           node --check tools/scene-spec/create-demo-product-scenes.mjs
           node tools/scene-spec/create-demo-product-scenes.mjs --write
+          python tools/blender/validate_demo_scenes.py
           node --test scripts/test-koffein-demo-commerce-v13.mjs
           node --check tools/scene-spec/create-product-scene-draft.mjs
           node --check tools/factory/run-product-factory.mjs
@@ -95,7 +99,7 @@ jobs:
           node --test tools/reference-research/tests/test_reference_tools.mjs
           node --test tools/reference-research/test-review-references.mjs
       - name: Check Blender builder Python syntax
-        run: python -m py_compile tools/blender/build_product_scene.py tools/reference-research/analyze-reference.py tools/reference-research/estimate-scale.py
+        run: python -m py_compile tools/blender/build_product_scene.py tools/blender/build_demo_product_batch.py tools/blender/validate_demo_scenes.py tools/reference-research/analyze-reference.py tools/reference-research/estimate-scale.py
       - name: Validate JSON files
         run: |
           node --input-type=module -e "import fs from 'node:fs'; const files = ['catalog/research/schemas/approval.schema.json','catalog/research/schemas/geometry-spec.schema.json','catalog/research/schemas/production-instructions.schema.json','catalog/research/schemas/quality-report.schema.json','catalog/research/schemas/reference-analysis.schema.json','catalog/research/schemas/research-report.schema.json','catalog/koffein_content_model_v7.json','catalog/product-image-index.json','catalog/product_3d_asset_registry.json','catalog/product_3d_prompts_v1.json','catalog/3d-scenes/koffein_3d_scene_system_v1.json','catalog/3d-scenes/product-scene.schema.json','catalog/3d-scenes/product-archetypes.v1.json','catalog/3d-scenes/product-scene.template.json','catalog/3d-scenes/espresso_doble.scene.json','catalog/3d-scenes/reconstruction-standard.v1.json','catalog/3d-scenes/reference-analysis.schema.json','catalog/3d-scenes/image-production-standard.v1.json','catalog/3d-scenes/external-tool-integrations.v1.json','package.json','assets/product-intake/aliases.json','assets/product-intake/intake-policy.v1.json','catalog/3d-scenes/profiles/japanese_small_handleless_cup.v1.json','catalog/demo-commerce-catalog.v1.json','catalog/3d-scenes/demo-product-profiles.v1.json']; for (const p of files) JSON.parse(fs.readFileSync(p,'utf8')); console.log('JSON validation passed');"
