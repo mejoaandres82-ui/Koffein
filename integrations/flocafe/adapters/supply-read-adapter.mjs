@@ -31,6 +31,7 @@ export function normalizeLocalFloCafeBaseUrl(value) {
   const localHost = hostname === "localhost" ||
     hostname === "127.0.0.1" ||
     hostname === "::1" ||
+    hostname === "[::1]" ||
     hostname === "flo.local" ||
     hostname.endsWith(".local") ||
     isPrivateIpv4(hostname);
@@ -100,9 +101,12 @@ export function createFloCafeSupplyReadAdapter({
 
   async function request(path, { signal } = {}) {
     const target = new URL(path, origin);
+    const supplyIdPath = target.pathname.startsWith(BASE_PATH + "/") &&
+      target.pathname.slice(BASE_PATH.length + 1).length > 0 &&
+      !target.pathname.slice(BASE_PATH.length + 1).includes("/");
     const allowedPath = target.pathname === BASE_PATH ||
       target.pathname === BASE_PATH + "/movements" ||
-      /^\\/api\\/supplies\\/[^/]+$/.test(target.pathname);
+      supplyIdPath;
     if (target.origin !== origin || !allowedPath) {
       throw new FloCafeSupplyAdapterError("UNSAFE_PATH", "Only FloCafe supply read paths are permitted");
     }
