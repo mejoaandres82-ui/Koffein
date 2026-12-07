@@ -298,7 +298,11 @@
     renderCards();
     root.dispatchEvent(new CustomEvent("kcx:lab_loaded", {
       bubbles: true,
-      detail: { itemCount: manifest.item_count, originCount: manifest.retail_coffee_count }
+      detail: {
+        itemCount: manifest.item_count,
+        originCount: manifest.retail_coffee_count,
+        technicalConceptCount: manifest.technical_concept_count
+      }
     }));
   }
 
