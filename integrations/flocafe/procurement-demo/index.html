@@ -116,11 +116,11 @@
             <form id="reorder-form" class="form-grid">
               <label>Artículo de proveedor<select name="supplierItemId" id="reorder-item" required></select></label>
               <div class="two-fields">
-                <label>Existencia actual<input name="onHand" type="number" min="0" step="0.001" value="0" required></label>
-                <label>Consumo diario promedio<input name="dailyConsumption" type="number" min="0" step="0.001" value="1" required></label>
+                <label>Existencia actual (unidad base)<input name="onHand" type="number" min="0" step="0.001" value="0" required></label>
+                <label>Consumo diario promedio (unidad base)<input name="dailyConsumption" type="number" min="0" step="0.001" value="1" required></label>
               </div>
               <div class="two-fields">
-                <label>Stock mínimo<input name="minimumStock" type="number" min="0" step="0.001" value="1" required></label>
+                <label>Stock mínimo (unidad base)<input name="minimumStock" type="number" min="0" step="0.001" value="1" required></label>
                 <label>Días de seguridad<input name="safetyDays" type="number" min="0" max="365" value="2" required></label>
               </div>
               <div id="reorder-context" class="form-hint">El plazo de entrega proviene de la ficha del proveedor.</div>
