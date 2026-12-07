@@ -341,7 +341,7 @@
     var image = imageFor(product);
     var productId = String(product.menuId || product.id || "");
     var imageMarkup = image
-      ? '<img src="' + escapeHtml(image) + '" alt="' + name + '" loading="lazy" decoding="async" />'
+      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.storeProduct && product.storeProduct.images && product.storeProduct.images.length ? product.name : ("Imagen conceptual 3D de " + product.name + " · presentación por validar")) + '" loading="lazy" decoding="async" />'
       : '<div class="kcx-product-placeholder" aria-hidden="true"><span>K</span></div>';
     var live = product.storeProduct;
     var available = Boolean(live && live.is_in_stock !== false);
