@@ -1,7 +1,7 @@
 # Koffein — roadmap de implementación
 
 ## P0 — Integridad y base
-- Confirmar que el build V15 persiste 62 conceptos, 29 utensilios, manifiestos y catálogo de menú.
+- Verificado: build V15 47783512658 persiste 62 conceptos, 29 utensilios, manifiestos y catálogo; inspeccionar visualmente los activos y aprobarlos con Koffein.
 - Completar validación del menú, conflictos, ingredientes, precios y alérgenos con Koffein.
 - Ejecutar pruebas visuales, responsive, keyboard y reduced motion.
 - Validar modelo de activos y lista de dependencias/CSP.
