@@ -72,7 +72,8 @@
 
   function productPrice(product) {
     var prices = product && product.prices ? product.prices : {};
-    return moneyFromWoo(prices.price, prices.currency_minor_unit, prices.currency_code);
+    var amount = moneyFromWoo(prices.price, prices.currency_minor_unit, prices.currency_code);
+    return product && product.type === "variable" ? "Desde " + amount : amount;
   }
 
   function apiUrl(path) {
@@ -236,6 +237,7 @@
         '<div class="kcx-toast" data-kcx-toast role="status" aria-live="polite"></div>' +
       '</div>' +
 
+      '<dialog class="kcx-product-dialog" data-kcx-product-dialog aria-labelledby="kcx-product-title"><div data-kcx-product-detail></div></dialog>' +
       '<dialog class="kcx-cart-dialog" data-kcx-cart-dialog aria-labelledby="kcx-cart-title">' +
         '<div class="kcx-cart-head"><div><div class="kcx-section-kicker">YOUR SELECTION</div><h2 id="kcx-cart-title">Tu bolsa.</h2></div><button class="kcx-icon-button" type="button" data-action="close-cart" aria-label="Cerrar bolsa">×</button></div>' +
         '<div class="kcx-cart-content" data-kcx-cart-content><p>Preparando tu bolsa…</p></div>' +
@@ -320,7 +322,7 @@
       '<a class="kcx-product-image" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '" aria-label="Ver ' + name + '">' + imageMarkup + '<span class="kcx-product-category">' + escapeHtml(categoryName(categoryFor(product))) + '</span></a>' +
       '<div class="kcx-product-info"><div class="kcx-product-title-row"><h3>' + name + '</h3><strong>' + escapeHtml(productPrice(product)) + '</strong></div>' +
       (description ? '<p>' + description + '</p>' : '<p>Conoce este producto de la selección Koffein.</p>') +
-      '<div class="kcx-product-bottom">' + actionMarkup + '<a class="kcx-product-more" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '" aria-label="Más información de ' + name + '">Detalles ↗</a></div></div>' +
+      '<div class="kcx-product-bottom">' + actionMarkup + '<button class="kcx-product-more" type="button" data-action="view-product" data-product-id="' + Number(product.id) + '" aria-label="Más información de ' + name + '">Detalles ↗</button></div></div>' +
       '</article>';
   }
 
@@ -359,6 +361,59 @@
       heroPhoto.classList.add("has-product-image");
       heroPhoto.setAttribute("aria-label", "Producto destacado de la selección Koffein");
     }
+  }
+
+  function openProductDialog(productId) {
+    var product = state.products.find(function (item) { return Number(item.id) === Number(productId); });
+    var dialog = root.querySelector("[data-kcx-product-dialog]");
+    var target = root.querySelector("[data-kcx-product-detail]");
+    if (!product || !dialog || !target) return;
+
+    var image = imageFor(product);
+    var description = plainText(product.description || product.short_description || "");
+    var summary = plainText(product.short_description || "");
+    var available = product.is_in_stock !== false;
+    var purchasable = product.is_purchasable !== false;
+    var variable = product.type === "variable";
+    var action = "";
+
+    if (!available) {
+      action = '<span class="kcx-unavailable">Actualmente agotado</span>';
+    } else if (variable) {
+      action = '<a class="kcx-button kcx-button-primary" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '">Elegir presentación ↗</a>';
+    } else if (purchasable) {
+      action = '<button class="kcx-button kcx-button-primary" type="button" data-action="add" data-product-id="' + Number(product.id) + '">Añadir a la bolsa <span aria-hidden="true">+</span></button>';
+    } else {
+      action = '<a class="kcx-button kcx-button-primary" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '">Ver opciones ↗</a>';
+    }
+
+    target.innerHTML =
+      '<div class="kcx-product-detail">' +
+        '<button class="kcx-icon-button kcx-detail-close" type="button" data-action="close-product" aria-label="Cerrar detalle">×</button>' +
+        '<div class="kcx-detail-image">' + (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name || "") + '" />' : '<span>K</span>') + '</div>' +
+        '<div class="kcx-detail-copy"><div class="kcx-section-kicker">' + escapeHtml(categoryName(categoryFor(product))) + '</div>' +
+          '<h2 id="kcx-product-title">' + escapeHtml(product.name || "Producto Koffein") + '</h2>' +
+          '<strong class="kcx-detail-price">' + escapeHtml(productPrice(product)) + '</strong>' +
+          (summary ? '<p class="kcx-detail-summary">' + escapeHtml(summary) + '</p>' : '') +
+          (description ? '<div class="kcx-detail-description">' + escapeHtml(description) + '</div>' : '<p class="kcx-detail-description">Consulta la ficha de tienda para conocer más detalles de este producto.</p>') +
+          '<p class="kcx-detail-source">Información y precio publicados por la tienda Koffein.</p>' +
+          '<div class="kcx-detail-actions">' + action + '<a class="kcx-text-link" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '">Ver ficha en tienda ↗</a></div>' +
+        '</div>' +
+      '</div>';
+
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "open");
+    }
+    event("product_opened", { productId: Number(productId) });
+  }
+
+  function closeProductDialog() {
+    var dialog = root.querySelector("[data-kcx-product-dialog]");
+    if (!dialog) return;
+    if (typeof dialog.close === "function" && dialog.open) dialog.close();
+    else dialog.removeAttribute("open");
   }
 
   function cartItems(cart) {
@@ -597,6 +652,10 @@
 
     if (action === "open-cart") {
       openCart();
+    } else if (action === "view-product") {
+      openProductDialog(Number(target.getAttribute("data-product-id")));
+    } else if (action === "close-product") {
+      closeProductDialog();
     } else if (action === "close-cart") {
       closeCart();
     } else if (action === "close-cart-link") {
@@ -640,6 +699,13 @@
     if (dialog) {
       dialog.addEventListener("click", function (eventObject) {
         if (eventObject.target === dialog) closeCart();
+      });
+    }
+
+    var productDialog = root.querySelector("[data-kcx-product-dialog]");
+    if (productDialog) {
+      productDialog.addEventListener("click", function (eventObject) {
+        if (eventObject.target === productDialog) closeProductDialog();
       });
     }
 
