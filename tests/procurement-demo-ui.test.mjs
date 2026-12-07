@@ -81,3 +81,11 @@ test("supplier return and credit note workflow is exposed in the local demo cons
   assert.match(domain, /SUPPLIER_RETURN/);
   assert.match(domain, /DECREASE/);
 });
+
+
+test("outbox exposes the exact FloCafe idempotency reason marker for manual reconciliation", () => {
+  assert.match(app, /floCafeProcurementReasonMarker/);
+  assert.match(app, /reason-marker/);
+  assert.match(html, /razón exacta/i);
+  assert.match(html, /no envía el movimiento/i);
+});
