@@ -1,0 +1,71 @@
+name: Koffein Commerce Plugin
+
+on:
+  push:
+    branches:
+      - feat/koffein-commerce-experience-v13
+    paths:
+      - "wordpress-plugin/koffein-coffee-experience/**"
+      - "docs/KOFFEIN_COMMERCE_SYSTEM_V13.md"
+      - ".github/workflows/koffein-commerce-plugin.yml"
+  pull_request:
+    paths:
+      - "wordpress-plugin/koffein-coffee-experience/**"
+      - "docs/KOFFEIN_COMMERCE_SYSTEM_V13.md"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate plugin source
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+
+      - name: Check JavaScript syntax
+        run: node --check wordpress-plugin/koffein-coffee-experience/assets/koffein-experience.js
+
+      - name: Check PHP syntax
+        run: php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
+
+      - name: Ensure no private WooCommerce API keys are committed
+        run: |
+          if grep -RniE 'consumer_secret|consumer_key|ck_[A-Za-z0-9]{20,}|cs_[A-Za-z0-9]{20,}' wordpress-plugin/koffein-coffee-experience; then
+            echo "Potential WooCommerce private credential detected."
+            exit 1
+          fi
+
+  package:
+    name: Build installable WordPress plugin ZIP
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Package plugin
+        run: |
+          mkdir -p dist
+          cd wordpress-plugin
+          zip -r ../dist/koffein-coffee-experience-v0.1.0.zip koffein-coffee-experience
+
+      - name: Upload plugin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: koffein-coffee-experience-v0.1.0
+          path: dist/koffein-coffee-experience-v0.1.0.zip
+          if-no-files-found: error
+          retention-days: 30
