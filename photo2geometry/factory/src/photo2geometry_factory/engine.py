@@ -202,13 +202,14 @@ def v60_parts(spec:dict[str,Any])->list[tuple[str,trimesh.Trimesh,str]]:
  rib_count=max(6,min(24,int(d.get("rib_count",12))))
  rise=h-3.0
  radial_delta=inner_top-inner_bottom
- length=math.sqrt(rise*rise+radial_delta*radial_delta)
- direction=np.asarray([radial_delta,0.0,rise],dtype=float); direction/=np.linalg.norm(direction)
  source=np.asarray([0.0,0.0,1.0])
- axis=np.cross(source,direction)
- dot=float(np.clip(np.dot(source,direction),-1.0,1.0))
  for i in range(rib_count):
   angle=2*math.pi*i/rib_count
+  direction=np.asarray([radial_delta*math.cos(angle),radial_delta*math.sin(angle),rise],dtype=float)
+  direction/=np.linalg.norm(direction)
+  axis=np.cross(source,direction)
+  dot=float(np.clip(np.dot(source,direction),-1.0,1.0))
+  length=math.sqrt(rise*rise+radial_delta*radial_delta)
   rib=trimesh.creation.cylinder(radius=.75,height=length,sections=10)
   if np.linalg.norm(axis)>1e-8:
    rib.apply_transform(trimesh.transformations.rotation_matrix(math.acos(dot),axis/np.linalg.norm(axis)))
@@ -224,13 +225,16 @@ def french_press_parts(spec:dict[str,Any])->list[tuple[str,trimesh.Trimesh,str]]
  glass=lathe(vessel_profile(spec),int(spec.get("quality",{}).get("radial_segments",256)))
  lid=trimesh.creation.cylinder(radius=top+3.0,height=6.0,sections=96)
  lid.apply_translation([0,0,h+1.0])
- rod_length=float(d.get("plunger_rod_length",70.0))
+ rod_extension=float(d.get("plunger_rod_length",70.0))
+ rod_start=16.0
+ rod_end=h+rod_extension
+ rod_length=rod_end-rod_start
  rod=trimesh.creation.cylinder(radius=2.2,height=rod_length,sections=32)
- rod.apply_translation([0,0,h+3.0+rod_length*.48])
+ rod.apply_translation([0,0,(rod_start+rod_end)*.5])
  disk=trimesh.creation.cylinder(radius=max(2.0,top-wall-3.0),height=2.2,sections=96)
  disk.apply_translation([0,0,16.0])
  knob=trimesh.creation.icosphere(subdivisions=3,radius=6.5)
- knob.apply_translation([0,0,h+rod_length+2.0])
+ knob.apply_translation([0,0,rod_end+4.0])
  handle_x=top+9.0
  handle=trimesh.creation.cylinder(radius=2.7,height=h*.34,sections=24)
  handle.apply_translation([handle_x,0,h*.55])
