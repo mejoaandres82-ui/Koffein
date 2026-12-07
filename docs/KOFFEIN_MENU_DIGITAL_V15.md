@@ -80,7 +80,7 @@ The serviceware sync publishes:
 - `assets/kcx-serviceware-assets.v1.json`
 - `assets/kcx-menu-serviceware-map.v1.json`
 
-The serviceware map has 62 menu assignments. Chemex, AeroPress, V60 and prensa francesa each point to their dedicated equipment model; the map does not substitute a generic cup for the brewer.
+The serviceware map has 62 menu assignments and uses all 29 factory SKUs at least once. Chemex, AeroPress, V60 and prensa francesa each point to their dedicated equipment model and the proposed service tray; the map does not substitute a generic cup for the brewer.
 
 ### Quality boundary
 
