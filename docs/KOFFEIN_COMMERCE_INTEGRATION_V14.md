@@ -36,7 +36,7 @@ La experiencia visual puede evolucionar sin convertirse en otra tienda. WooComme
 | Desarrollo | Papel en V14 | Límite preservado |
 |---|---|---|
 | V12 segmented menu (PR #1) | Segmentación y descubrimiento por categorías | La carta transcrita no sustituye el catálogo comercial |
-| V13 3D Foundry (PR #2) | Generación automatizada de activos GLB y posters | Modelos procedurales por nombre/categoría no se muestran como producto real |
+| V13 3D Foundry (PR #2) | Generación automatizada de activos GLB y posters; 62 modelos candidatos están indexados | Modelos sin mapeo a un producto WooCommerce y sin revisión visual siguen fuera del escaparate |
 | Product image intake / scene specs (PR #3) | Entrada y especificación por SKU | Las fotos conceptuales no se presentan como fotografía real |
 | PHOTO2GEOMETRY + material lab (PR #4) | Calidad geométrica/material y adaptadores de producción | Licencias y procedencia se conservan; no se asume calibración física |
 | OBSIDIAN / taza y fábrica de utensilios (PR #5–#8) | Productores de modelos candidatos | Solo se publican si corresponden a un producto real y superan revisión |
@@ -114,7 +114,8 @@ Ejemplo de registro:
   "assets": [
     {
       "product_slug": "espresso-doble",
-      "source_path": "photo2geometry/factory/library/generated/espresso-doble/espresso-doble.glb",
+      "source_ref": "2a59648f76e11c6962633a8369e354b410ebd8e2",
+      "source_path": "models/doble.glb",
       "alt": "Modelo tridimensional aprobado de espresso doble servido en su taza Koffein",
       "source_pipeline": "photo2geometry/factory",
       "approved": true,
@@ -128,14 +129,16 @@ Ejemplo de registro:
 
 Al añadir o editar ese registro en la rama de integración:
 
-1. En un PR, GitHub Actions valida el origen, la cabecera GLB, el slug, el texto alternativo y la evidencia de revisión sin escribir en el escaparate.
+1. En un PR, GitHub Actions valida el origen (rama/commit upstream o rama actual), la cabecera GLB, el slug, el texto alternativo y la evidencia de revisión sin escribir en el escaparate.
 2. Al entrar el cambio en la rama de integración, el workflow copia solo los activos con `approved: true`.
 3. Calcula SHA-256, crea un nombre de archivo inmutable, verifica la copia y actualiza `assets/kcx-product-models.v1.json`.
 4. GitHub guarda los modelos publicados y el manifiesto junto al código del plugin; el ZIP se vuelve a empaquetar.
 
 Los registros con `approved: false` se ignoran. Dos modelos aprobados con el mismo slug, rutas inseguras, archivos no GLB o activos sin procedencia hacen fallar el workflow. No se publica un modelo por el mero hecho de haber sido generado. **La revisión humana y la decisión de marcarlo como aprobado siguen siendo obligatorias.**
 
-El registro inicial está vacío, por lo que no se activa todavía ningún visor 3D público. Los pipelines upstream deben tener su salida GLB dentro de una ruta permitida y disponible en la misma rama antes de poder referenciarla.
+El registro inicial está vacío, por lo que no se activa todavía ningún visor 3D público. Los 62 GLB del PR #2 están inventariados en `catalog/kcx-3d-candidate-assets.v1.json`, vinculados al commit inmutable `2a59648f76e11c6962633a8369e354b410ebd8e2` de `feat/v13-3d-model-foundry`. Cada candidato permanece con `product_slug: null` y `approved: false`; no se carga en la web.
+
+La propiedad opcional `source_ref` de un registro aprobado puede contener un SHA de commit de 40 caracteres o el nombre de una rama remota del mismo repositorio. El workflow usa `fetch-depth: 0` y lee el GLB con `git show`, sin descargarlo manualmente ni fusionar toda la rama productora. Preferimos fijar el SHA de commit para que la procedencia sea reproducible.
 
 ### Publicación local alternativa
 
