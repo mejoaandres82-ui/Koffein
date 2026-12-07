@@ -221,7 +221,7 @@ export function markPurchaseOrderOrdered(order, { actorId, at, externalReference
 }
 
 export function cancelPurchaseOrder(order, { actorId, at, reason }) {
-  assertStatus(order, ["DRAFT", "APPROVED", "ORDERED"]);
+  assertStatus(order, ["DRAFT", "APPROVED", "ORDERED", "PARTIALLY_RECEIVED", "RECEIVED"]);
   const actor = assertActor(actorId);
   const timestamp = assertTimestamp(at, "at");
   const note = requiredText(reason, "reason");
@@ -238,7 +238,6 @@ export function cancelPurchaseOrder(order, { actorId, at, reason }) {
 }
 
 export function receivePurchaseOrder(order, receiptInput, { actorId }) {
-  assertStatus(order, ["ORDERED", "PARTIALLY_RECEIVED"]);
   const actor = assertActor(actorId);
   const receiptId = requiredText(receiptInput.receiptId, "receiptId");
   const receivedAt = assertTimestamp(receiptInput.receivedAt, "receivedAt");
@@ -258,6 +257,7 @@ export function receivePurchaseOrder(order, receiptInput, { actorId }) {
       duplicate: true
     };
   }
+  assertStatus(order, ["ORDERED", "PARTIALLY_RECEIVED"]);
 
   const next = deepCopy(order);
   const requestedLines = new Map();
