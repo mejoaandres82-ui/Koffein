@@ -215,7 +215,7 @@ const dbEntry = [
 "      db.exec(" + migrationLiteral + ");",
 "    },",
 "  },",
-"].join("\n");
+].join("\n");
 db = replaceExactlyOnce(
   db,
   [
