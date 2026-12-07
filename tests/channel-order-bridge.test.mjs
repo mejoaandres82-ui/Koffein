@@ -20,6 +20,8 @@ function approvedRegistry() {
     required: true,
     ownerApproved: true,
     stagingVerified: true,
+    priceParityVerified: true,
+    priceParityEvidence: "Synthetic staging price parity check",
     liveEnabled: false
   };
   registry.fulfillment.dineInTableMappingStatus = "STAGING_VERIFIED";
@@ -257,4 +259,29 @@ test("runtime registry validation rejects duplicate product identity and partial
   const duplicateWoo=structuredClone(approvedRegistry());
   duplicateWoo.products[1].wooProductId=1001;
   assert.throws(()=>validateChannelOrderRegistry(duplicateWoo),error=>error.code==="DUPLICATE_MAPPING");
+});
+
+
+test("staging requests fail closed without documented WooCommerce/POS price parity",()=>{
+  const registry=approvedRegistry();
+  registry.approval.priceParityVerified=false;
+  registry.approval.priceParityEvidence=null;
+  assert.throws(()=>buildFloCafeChannelOrderRequest({
+    order:unpaidOrder(),registry,posMappings:mappings()
+  }),error=>error.code==="MAPPING_APPROVAL_REQUIRED");
+});
+
+test("delivery requests are blocked until a supported address contract exists",()=>{
+  assert.throws(()=>buildFloCafeChannelOrderRequest({
+    order:unpaidOrder({fulfillment:{type:"delivery"}}),
+    registry:approvedRegistry(),
+    posMappings:mappings()
+  }),error=>error.code==="DELIVERY_ADDRESS_NOT_SUPPORTED");
+});
+
+test("gateway order identifiers respect FloCafe's 100-character limit",()=>{
+  const longOrder=unpaidOrder({id:"X".repeat(90)});
+  assert.throws(()=>buildFloCafeChannelOrderRequest({
+    order:longOrder,registry:approvedRegistry(),posMappings:mappings()
+  }),error=>error.code==="GATEWAY_ORDER_ID_TOO_LONG");
 });
