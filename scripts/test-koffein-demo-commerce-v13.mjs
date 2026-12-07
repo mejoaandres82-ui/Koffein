@@ -56,7 +56,8 @@ assert.doesNotMatch(moduleSource, /WooCommerceCartClient|\/wp\/json\/wc\/store\/
 assert.doesNotMatch(moduleSource, /Cart-Token/);
 assert.match(moduleSource, /SIMULATED_NOT_SUBMITTED/);
 assert.match(moduleSource, /NO_PAYMENT/);
-assert.match(moduleSource, /personal_data_collection/);
+assert.equal(catalog.commerce_policy.personal_data_collection, false);
+assert.doesNotMatch(moduleSource, /billing_address|shipping_address|phone_number|customer_email|payment_method/);
 
 console.log("PASS: 30 demo products, synthetic prices/recipes/variants, zero real cart/checkout/payment calls, and visible DEMO disclosure.");
 
