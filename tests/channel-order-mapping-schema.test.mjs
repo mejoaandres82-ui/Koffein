@@ -36,6 +36,8 @@ test("an owner-approved staging copy may map explicit IDs but cannot enable live
   staging.dataLabel="STAGING_VERIFIED";
   staging.approval.ownerApproved=true;
   staging.approval.stagingVerified=true;
+  staging.approval.priceParityVerified=true;
+  staging.approval.priceParityEvidence="Synthetic staging price parity verification";
   staging.products[0]={
     ...staging.products[0],
     wooProductId:101,
