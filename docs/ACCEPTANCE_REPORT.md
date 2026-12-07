@@ -35,6 +35,15 @@ Ejecución completa posterior: 47780276364 y nueva cola/reintento V15 4778091576
 - Rechaza reglas que contengan descuento o sobrescritura de precio.
 - Seis pruebas de contrato aprobadas en CI 47780943606.
 
+## Coffee Lab — integración educativa 0.3.2
+
+- Sincronizador y manifiesto aislado implementados.
+- 27 fichas educativas, 3 cafés de origen y 3 conceptos técnicos (CVA, Agtron y agua).
+- Payload sin precios transcritos ni ingredientes, con caveats y fuentes HTTPS.
+- Dinastía Altamirano conserva su discrepancia y no se publica perfil sensorial como hecho confirmado.
+- UI con filtros, búsqueda y diálogo; no incluye acciones de compra/pedido.
+- Revisión editorial de Koffein y pruebas visuales en staging aún pendientes.
+
 ## No aceptado aún para producción
 
 - Instalación en WordPress real.
