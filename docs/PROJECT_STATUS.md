@@ -3,37 +3,35 @@
 ## Repository
 - GitHub: https://github.com/mejoaandres82-ui/Koffein
 - Default branch: main
-- Visibility: public
-- Repository was empty when the connected GitHub account inspected it.
-- Initial documentation commit created README.md; supporting docs and archived prototypes were added afterwards.
+- Implementation branch: \`feat/v12-segmented-menu-foundation\`
+- Public repository; changes are isolated on a feature branch and not merged to \`main\`.
 
-## Available artifacts uploaded
-- Project overview, brand/design system, menu information architecture and transcription.
-- Consumer Coffee Laboratory V7 documentation and product-content model.
-- V12 implementation roadmap and design/technical/WooCommerce specifications.
-- Repository and license references, V9 motion spec and V10 premium design spec.
-- Historical V5 models/system documentation.
-- Prototype HTML archives V5, V7, V8, V9 and V10.
+## Implemented in V12 foundation
+- Runnable native HTML/CSS/JavaScript frontend at repository root.
+- Four primary menu segments and secondary filters.
+- 62 menu records (37 beverages, 14 foods, 6 coffee records, 5 extras).
+- Search, product detail modal, local selection with quantities, safe localStorage fallback, copy-to-bar request, responsive styling and reduced-motion fallback.
+- Generated concept photo atlas and official Koffein logo URL.
+- Basic Node smoke test for catalogue counts, unique IDs and preserved ambiguities.
+
+## Source provenance
+The V12 plan names \`koffein_segmented_premium_menu_v11.html\` and \`koffein_menu_catalog_v11.json\`; those exact files were not accessible in the working file set during this implementation. The V10 historical prototype remains archived. The V12 app is newly implemented from the available V11/V12 requirements, owner-provided transcription and design references.
 
 ## Not yet implemented / not verified
-- V11 segmented-menu HTML file was not present in the available Library when repository setup began; menu navigation and its requirements are captured in docs.
-- No V12 production application source has been built in this repository yet.
-- Figma design file not created; detected seat is View, which may prevent editing.
-- WooCommerce not connected; no staging order has been tested.
-- No production deployment, QR, analytics, CRM or payment configuration has been completed.
-- Product photos generated for prototypes remain illustrative until Koffein approves them.
-- Exact GLB/GLTF product models for all catalogue items do not yet exist.
+- WooCommerce Store API, product/variation ID mapping, stock synchronization, checkout and payment.
+- No real order submission. “Mi selección” is local only and copies a consultation request.
+- Figma editable design file not created.
+- GLB/GLTF product models and Three.js hero scenes not created; first cut uses 2.5D.
+- Product photography is conceptual and awaits Koffein approval.
+- Production hosting, QR, analytics, CRM and payment configuration remain pending.
+- End-to-end browser QA on HTTPS staging remains pending.
 
-## Known technical tasks
-- Fix V11 first-render issue: initial Bebidas list was empty in prior smoke test because renderMenu() was not called during initialization.
-- Add safe fallback for localStorage in restricted contexts.
-- Re-run browser QA on HTTPS staging with live CDN/network.
-- Verify product IDs, variations, prices and stock against WooCommerce.
+## Known data caveats
+- Bagel prices differ between two transcribed menu images.
+- Strudel, cheesecake and panqué prices differ between the two images.
+- The third smoothie name, bulk prices, second bowl name, tea price attribution and “P. Spice” expansion remain unresolved.
+- These items are explicitly marked; no conflict has been silently resolved.
 
-## Next recommended steps
-1. Review and confirm docs/catalog data.
-2. Stabilize the menu source and establish V12 app structure.
-3. Create Figma file once Editor access is available.
-4. Map WooCommerce product IDs and variants on staging.
-5. Produce and approve product photography.
-6. Implement menu/cart/motion in feature branches.
+## Commands
+- \`npm run dev\` — local server on http://127.0.0.1:4173
+- \`npm test\` — catalogue integrity test

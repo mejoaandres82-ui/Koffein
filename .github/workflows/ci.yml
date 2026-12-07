@@ -1,0 +1,42 @@
+name: Koffein menu CI
+on:
+  push:
+    branches:
+      - main
+      - feat/v12-segmented-menu-foundation
+  pull_request:
+    branches:
+      - main
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check src/app.js
+          node --check src/menu-data.js
+          node --check src/photo-atlas.js
+          node --check src/food-photo-atlas.js
+          node --check server.mjs
+      - name: Verify catalogue integrity
+        run: npm test
+      - name: Smoke test local server
+        run: |
+          npm run dev > /tmp/koffein.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID"' EXIT
+          for attempt in $(seq 1 15); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              echo "Menu server responded."
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/koffein.log
+          exit 1

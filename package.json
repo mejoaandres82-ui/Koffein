@@ -1,0 +1,12 @@
+{
+  "name": "koffein-cinematic-menu",
+  "version": "0.12.0",
+  "private": true,
+  "type": "module",
+  "description": "Koffein Casa Tostadora — menú digital interactivo",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node tests/smoke.test.mjs"
+  }
+}
