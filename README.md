@@ -27,9 +27,11 @@ The adapter has passed automated CI and package-integrity checks. The actual Kof
 
 ## Paquete 0.3.4 generado por CI
 
-- [Descargar plugin 0.3.4 desde GitHub Actions](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47885475476/artifacts/16089516191)
-- Tamaño: 38,272,450 bytes.
-- SHA-256: `28cd04cf43424b34cfac0fe311ef2a8813ca6a23ed4a010210851339e649b438`
+- [Descargar plugin 0.3.4 desde GitHub Actions](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47886100297/artifacts/16089561708)
+- Tamaño: 38,272,452 bytes (artefacto de GitHub Actions).
+- SHA-256: `16b184b231d245795bd16034f4eef1d6a8853d1ce21d9266037176c248bc80f7`
+- ZIP instalable extraído del artefacto: `Koffein-Coffee-Experience-0.3.4.zip`, 40,350,513 bytes; SHA-256: `dd9c4c109c950680d68341b0f08db2fae9b05084a2f84c1dac7028f29ba6095c`.
+
 
 Este archivo es un artefacto del piloto. Instalar únicamente en staging HTTPS hasta completar la aceptación del cliente.
 
