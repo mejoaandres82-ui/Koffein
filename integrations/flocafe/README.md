@@ -71,3 +71,6 @@ Visit `http://localhost:8787`. This is a browser-local simulation only: it store
 
 
 For raw supply-ledger reconciliation details and the current read-only boundary, see [FloCafe supply adapter decision](../../docs/KOFFEIN_OS_FLOCAFE_SUPPLY_ADAPTER.md).
+
+## Channel-order bridge
+The Koffein storefront bridge is a separate first-party module at `integrations/flocafe/channel-orders/`. It currently builds a dry-run request only; see [bridge engineering specification](../../../docs/KOFFEIN_OS_CHANNEL_ORDER_BRIDGE.md). It must not be treated as a live connector.
