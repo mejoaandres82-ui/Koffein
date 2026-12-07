@@ -27,7 +27,13 @@ on:
     branches:
       - "feat/automatic-utensil-factory-2026-12-07"
     paths:
-      - "photo2geometry/factory/**"
+      - "photo2geometry/factory/src/**"
+      - "photo2geometry/factory/catalog/**"
+      - "photo2geometry/factory/schemas/**"
+      - "photo2geometry/factory/tests/**"
+      - "photo2geometry/factory/build.py"
+      - "photo2geometry/factory/render_batch_blender.py"
+      - "photo2geometry/factory/requirements.txt"
       - ".github/workflows/photo2geometry-utensil-factory.yml"
 
 permissions:
