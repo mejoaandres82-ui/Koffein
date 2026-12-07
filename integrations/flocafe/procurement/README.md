@@ -50,7 +50,7 @@ Money is integer minor units (centavos); quantities are thousandths of a unit. E
 
 ## Not yet implemented
 
-This domain and console do not yet provide persistent server-side PO storage, multi-user concurrency, authenticated FloCafe transport, supplier invoice/PAC validation, statutory accounting, payroll, or real inventory posting. Those require dedicated adapters and live acceptance. Do not claim remote inventory changed until FloCafe confirms it.
+This domain and console do not yet provide persistent server-side PO storage, multi-user concurrency, supplier invoice/PAC validation, statutory accounting or payroll. A separate authenticated write adapter and posting executor now exist, but they default to DISABLED and cannot post unless FloCafe advertises the owner-approved atomic v141 extension. The extension source is prepared in `integrations/flocafe/upstream-extension/`; it has not been installed in the pinned FloCafe submodule or a live POS. Do not claim remote inventory changed until staging confirms it.
 
 
 ## Manual FloCafe ledger reconciliation (read-only connector)
@@ -74,3 +74,32 @@ The adapter has no write method. A future write capability requires a server-sid
 - The reconciliation module performs no network writes and cannot make an event retryable. An operator must separately confirm remote absence before the outbox returns to `PENDING`.
 
 The isolated tests use synthetic ledger responses; they do not connect to a live FloCafe store.
+
+
+## Gated staging write adapter and outbox executor
+
+Koffein now contains a separate `supply-write-adapter.mjs` and `procurement-posting-executor.mjs`. The existing `supply-read-adapter.mjs` remains GET-only. Write behavior is **DISABLED by default** and requires all of the following:
+
+- A local/LAN FloCafe base URL and caller-owned Integration API bearer key.
+- Owner-approved staging configuration (`ownerApproved=true`, `stagingVerified=true`, `liveEnabled=false`, `externalSystem=koffein`).
+- A Procurement event labelled `VERIFIED`; `SIMULATION` and `UNCONFIRMED` events are refused.
+- FloCafe OpenAPI advertises `supplies:write`, `transactional-ledger-v1` and `integration_supply_posting`.
+- The exact response confirms the requested supply, movement type, signed quantity and unit.
+
+The executor applies three distinct states:
+
+- `POSTED`: the write response contains a matching remote movement ID.
+- `NEEDS_RECONCILIATION`: timeout, HTTP 409/5xx or inconsistent success response means a remote write may have committed. No automatic retry is allowed.
+- `BLOCKED`: a preflight/capability/approval failure or an explicit non-application response means the write did not occur. Only an accountable operator can return it to `PENDING`, with a reason; the stable idempotency key is retained.
+
+The blocked and requeued state transitions are covered by AJV against the procurement JSON Schema. The executor tests use synthetic adapter responses; they do not call a live POS.
+
+## Prepared FloCafe upstream extension
+
+`integrations/flocafe/upstream-extension/` contains:
+- `migration-v141.sql`: permanent idempotency record and unique movement-reference index.
+- `atomic-supply-postings.ts`: transaction-bound claim + supply movement + audit + response persistence.
+- `INTEGRATION-API-ROUTE.md`: precise scope, route, OpenAPI metadata and middleware integration.
+- `README.md`: safety invariants and rollout checklist.
+
+This source bundle is **not yet part of the pinned FloCafe submodule**. It must be applied to a maintained FloCafe build, migrated to schema v141, and validated against a disposable staging database before enabling Koffein's STAGING mode. The Koffein CI checks the bundle's invariants statically; it does not prove the upstream extension is installed or operational.
