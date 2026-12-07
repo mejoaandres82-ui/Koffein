@@ -16,16 +16,16 @@
   ],
   "geometry_metrics": {
     "status": "measured",
-    "mesh_object_count": 2,
-    "vertex_count": 7682,
-    "polygon_count": 7808,
-    "triangle_count_estimate": 15360,
-    "material_slot_count": 2,
-    "estimated_draw_calls": 2,
-    "uv_layer_count": 0,
-    "uv_requirement": "procedural_materials_do_not_require_uvs",
+    "mesh_object_count": 20,
+    "vertex_count": 16866,
+    "polygon_count": 17408,
+    "triangle_count_estimate": 33664,
+    "material_slot_count": 20,
+    "estimated_draw_calls": 20,
+    "uv_layer_count": 18,
+    "uv_requirement": "uv_layers_present",
     "degenerate_face_count": 192,
-    "normal_vectors_checked": 7808,
+    "normal_vectors_checked": 17408,
     "normal_vectors_finite_and_nonzero": true,
     "non_manifold_edge_count": 0,
     "non_manifold_measurement": "measured",
@@ -39,11 +39,155 @@
         ]
       },
       {
+        "object": "DEMO_VESSEL_RIM_DETAIL",
+        "dimensions_m": [
+          0.08615,
+          0.08615,
+          0.00144
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_FOOT_RING",
+        "dimensions_m": [
+          0.04196,
+          0.04196,
+          0.00164
+        ]
+      },
+      {
         "object": "DEMO_PRIMARY_LIQUID",
         "dimensions_m": [
           0.075027,
           0.075027,
           0.06162
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_1",
+        "dimensions_m": [
+          0.003456,
+          0.001824,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_2",
+        "dimensions_m": [
+          0.003456,
+          0.001824,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_3",
+        "dimensions_m": [
+          0.003456,
+          0.001824,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_4",
+        "dimensions_m": [
+          0.003456,
+          0.001824,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_5",
+        "dimensions_m": [
+          0.003456,
+          0.001824,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_FLOWER_CORE",
+        "dimensions_m": [
+          0.00192,
+          0.00192,
+          0.0016
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_1.001",
+        "dimensions_m": [
+          0.003708,
+          0.001957,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_2.001",
+        "dimensions_m": [
+          0.003708,
+          0.001957,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_3.001",
+        "dimensions_m": [
+          0.003708,
+          0.001957,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_4.001",
+        "dimensions_m": [
+          0.003708,
+          0.001957,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_PETAL_5.001",
+        "dimensions_m": [
+          0.003708,
+          0.001957,
+          0.0011
+        ]
+      },
+      {
+        "object": "DEMO_BOTANICAL_FLOWER_CORE.001",
+        "dimensions_m": [
+          0.00206,
+          0.00206,
+          0.0016
+        ]
+      },
+      {
+        "object": "DEMO_BERRY_1",
+        "dimensions_m": [
+          0.0044,
+          0.0044,
+          0.0042
+        ]
+      },
+      {
+        "object": "DEMO_BERRY_2",
+        "dimensions_m": [
+          0.0044,
+          0.0044,
+          0.0042
+        ]
+      },
+      {
+        "object": "DEMO_BERRY_3",
+        "dimensions_m": [
+          0.0044,
+          0.0044,
+          0.0042
+        ]
+      },
+      {
+        "object": "DEMO_BERRY_4",
+        "dimensions_m": [
+          0.0044,
+          0.0044,
+          0.0042
         ]
       }
     ],
@@ -52,8 +196,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 437076,
-      "file_size_bytes": 437076,
+      "declared_length_bytes": 866676,
+      "file_size_bytes": 866676,
       "length_matches_file": true
     }
   },

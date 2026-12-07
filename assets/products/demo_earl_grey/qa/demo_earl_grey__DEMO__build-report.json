@@ -16,18 +16,18 @@
   ],
   "geometry_metrics": {
     "status": "measured",
-    "mesh_object_count": 2,
-    "vertex_count": 7682,
-    "polygon_count": 7808,
-    "triangle_count_estimate": 15360,
-    "material_slot_count": 2,
-    "estimated_draw_calls": 2,
-    "uv_layer_count": 0,
-    "uv_requirement": "procedural_materials_do_not_require_uvs",
+    "mesh_object_count": 5,
+    "vertex_count": 9578,
+    "polygon_count": 9694,
+    "triangle_count_estimate": 19132,
+    "material_slot_count": 5,
+    "estimated_draw_calls": 5,
+    "uv_layer_count": 3,
+    "uv_requirement": "uv_layers_present",
     "degenerate_face_count": 192,
-    "normal_vectors_checked": 7808,
+    "normal_vectors_checked": 9694,
     "normal_vectors_finite_and_nonzero": true,
-    "non_manifold_edge_count": 0,
+    "non_manifold_edge_count": 20,
     "non_manifold_measurement": "measured",
     "bounds_by_object": [
       {
@@ -39,11 +39,35 @@
         ]
       },
       {
+        "object": "DEMO_VESSEL_RIM_DETAIL",
+        "dimensions_m": [
+          0.08615,
+          0.08615,
+          0.00144
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_FOOT_RING",
+        "dimensions_m": [
+          0.04196,
+          0.04196,
+          0.00164
+        ]
+      },
+      {
         "object": "DEMO_PRIMARY_LIQUID",
         "dimensions_m": [
           0.075027,
           0.075027,
           0.06162
+        ]
+      },
+      {
+        "object": "DEMO_BERGAMOT_PEEL_TWIST",
+        "dimensions_m": [
+          0.011877,
+          0.013984,
+          0.00181
         ]
       }
     ],
@@ -52,8 +76,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 437076,
-      "file_size_bytes": 437076,
+      "declared_length_bytes": 520020,
+      "file_size_bytes": 520020,
       "length_matches_file": true
     }
   },

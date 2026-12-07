@@ -16,18 +16,18 @@
   ],
   "geometry_metrics": {
     "status": "measured",
-    "mesh_object_count": 2,
-    "vertex_count": 7490,
-    "polygon_count": 7616,
-    "triangle_count_estimate": 14976,
-    "material_slot_count": 2,
-    "estimated_draw_calls": 2,
-    "uv_layer_count": 0,
-    "uv_requirement": "procedural_materials_do_not_require_uvs",
+    "mesh_object_count": 15,
+    "vertex_count": 14584,
+    "polygon_count": 14808,
+    "triangle_count_estimate": 29104,
+    "material_slot_count": 15,
+    "estimated_draw_calls": 15,
+    "uv_layer_count": 13,
+    "uv_requirement": "uv_layers_present",
     "degenerate_face_count": 192,
-    "normal_vectors_checked": 7616,
+    "normal_vectors_checked": 14808,
     "normal_vectors_finite_and_nonzero": true,
-    "non_manifold_edge_count": 0,
+    "non_manifold_edge_count": 20,
     "non_manifold_measurement": "measured",
     "bounds_by_object": [
       {
@@ -39,11 +39,115 @@
         ]
       },
       {
+        "object": "DEMO_VESSEL_RIM_DETAIL",
+        "dimensions_m": [
+          0.11767,
+          0.11767,
+          0.00144
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_FOOT_RING",
+        "dimensions_m": [
+          0.05372,
+          0.05372,
+          0.00164
+        ]
+      },
+      {
         "object": "DEMO_PRIMARY_LIQUID",
         "dimensions_m": [
           0.104378,
           0.104378,
           0.05304
+        ]
+      },
+      {
+        "object": "DEMO_FINISH_FOAM_SURFACE",
+        "dimensions_m": [
+          0.096028,
+          0.096028,
+          0.00085
+        ]
+      },
+      {
+        "object": "DEMO_MATCHA_WHISK_SPIRAL",
+        "dimensions_m": [
+          0.016103,
+          0.018061,
+          0.00059
+        ]
+      },
+      {
+        "object": "DEMO_MATCHA_MICROFOAM_1",
+        "dimensions_m": [
+          0.0013,
+          0.0013,
+          0.00064
+        ]
+      },
+      {
+        "object": "DEMO_MATCHA_MICROFOAM_2",
+        "dimensions_m": [
+          0.0013,
+          0.0013,
+          0.00064
+        ]
+      },
+      {
+        "object": "DEMO_MATCHA_MICROFOAM_3",
+        "dimensions_m": [
+          0.0013,
+          0.0013,
+          0.00064
+        ]
+      },
+      {
+        "object": "DEMO_MATCHA_MICROFOAM_4",
+        "dimensions_m": [
+          0.0013,
+          0.0013,
+          0.00064
+        ]
+      },
+      {
+        "object": "DEMO_MATCHA_MICROFOAM_5",
+        "dimensions_m": [
+          0.0013,
+          0.0013,
+          0.00064
+        ]
+      },
+      {
+        "object": "DEMO_MATCHA_MICROFOAM_6",
+        "dimensions_m": [
+          0.0013,
+          0.0013,
+          0.00064
+        ]
+      },
+      {
+        "object": "DEMO_MATCHA_MICROFOAM_7",
+        "dimensions_m": [
+          0.0013,
+          0.0013,
+          0.00064
+        ]
+      },
+      {
+        "object": "DEMO_MATCHA_MICROFOAM_8",
+        "dimensions_m": [
+          0.0013,
+          0.0013,
+          0.00064
+        ]
+      },
+      {
+        "object": "DEMO_MATCHA_MICROFOAM_9",
+        "dimensions_m": [
+          0.0013,
+          0.0013,
+          0.00064
         ]
       }
     ],
@@ -52,8 +156,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 436888,
-      "file_size_bytes": 436888,
+      "declared_length_bytes": 839004,
+      "file_size_bytes": 839004,
       "length_matches_file": true
     }
   },

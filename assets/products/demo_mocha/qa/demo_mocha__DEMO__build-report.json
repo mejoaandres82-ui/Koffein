@@ -16,16 +16,16 @@
   ],
   "geometry_metrics": {
     "status": "measured",
-    "mesh_object_count": 4,
-    "vertex_count": 12164,
-    "polygon_count": 12290,
-    "triangle_count_estimate": 24316,
-    "material_slot_count": 4,
-    "estimated_draw_calls": 4,
-    "uv_layer_count": 1,
+    "mesh_object_count": 35,
+    "vertex_count": 27340,
+    "polygon_count": 28068,
+    "triangle_count_estimate": 54552,
+    "material_slot_count": 35,
+    "estimated_draw_calls": 35,
+    "uv_layer_count": 32,
     "uv_requirement": "uv_layers_present",
     "degenerate_face_count": 192,
-    "normal_vectors_checked": 12290,
+    "normal_vectors_checked": 28068,
     "normal_vectors_finite_and_nonzero": true,
     "non_manifold_edge_count": 0,
     "non_manifold_measurement": "measured",
@@ -39,6 +39,22 @@
         ]
       },
       {
+        "object": "DEMO_VESSEL_RIM_DETAIL",
+        "dimensions_m": [
+          0.08615,
+          0.08615,
+          0.00144
+        ]
+      },
+      {
+        "object": "DEMO_VESSEL_FOOT_RING",
+        "dimensions_m": [
+          0.04196,
+          0.04196,
+          0.00164
+        ]
+      },
+      {
         "object": "DEMO_PRIMARY_LIQUID",
         "dimensions_m": [
           0.075027,
@@ -49,17 +65,249 @@
       {
         "object": "DEMO_MILK_LAYER",
         "dimensions_m": [
-          0.077133,
-          0.077133,
-          0.00948
+          0.076431,
+          0.076431,
+          0.01896
         ]
       },
       {
         "object": "DEMO_MICROFOAM_SURFACE",
         "dimensions_m": [
-          0.072505,
-          0.072505,
-          0.001
+          0.071845,
+          0.071845,
+          0.00115
+        ]
+      },
+      {
+        "object": "DEMO_FINISH_SURFACE",
+        "dimensions_m": [
+          0.058088,
+          0.058088,
+          0.00065
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_1",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.000224
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_2",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.000304
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_3",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.000384
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_4",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.000224
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_5",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.000304
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_6",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.000384
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_7",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.000224
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_8",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.000304
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_9",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.000384
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_10",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.000224
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_11",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.000304
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_12",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.000384
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_13",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.000224
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_14",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.000304
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_15",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.000384
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_16",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.000224
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_17",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.000304
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_18",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.000384
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_19",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.000224
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_20",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.000304
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_21",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.000384
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_22",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.000224
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_23",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.000304
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_24",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.000384
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_25",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.000224
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_26",
+        "dimensions_m": [
+          0.00076,
+          0.00076,
+          0.000304
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_27",
+        "dimensions_m": [
+          0.00096,
+          0.00096,
+          0.000384
+        ]
+      },
+      {
+        "object": "DEMO_COCOA_DUST_28",
+        "dimensions_m": [
+          0.00056,
+          0.00056,
+          0.000224
         ]
       }
     ],
@@ -68,8 +316,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 767664,
-      "file_size_bytes": 767664,
+      "declared_length_bytes": 1535440,
+      "file_size_bytes": 1535440,
       "length_matches_file": true
     }
   },

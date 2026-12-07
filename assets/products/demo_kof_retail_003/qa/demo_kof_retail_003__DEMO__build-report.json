@@ -16,18 +16,18 @@
   ],
   "geometry_metrics": {
     "status": "measured",
-    "mesh_object_count": 2,
-    "vertex_count": 16,
-    "polygon_count": 12,
-    "triangle_count_estimate": 24,
-    "material_slot_count": 2,
-    "estimated_draw_calls": 2,
-    "uv_layer_count": 2,
+    "mesh_object_count": 11,
+    "vertex_count": 1564,
+    "polygon_count": 1602,
+    "triangle_count_estimate": 3036,
+    "material_slot_count": 11,
+    "estimated_draw_calls": 11,
+    "uv_layer_count": 11,
     "uv_requirement": "uv_layers_present",
     "degenerate_face_count": 0,
-    "normal_vectors_checked": 12,
+    "normal_vectors_checked": 1602,
     "normal_vectors_finite_and_nonzero": true,
-    "non_manifold_edge_count": 0,
+    "non_manifold_edge_count": 60,
     "non_manifold_measurement": "measured",
     "bounds_by_object": [
       {
@@ -45,6 +45,78 @@
           0.06076,
           0.017
         ]
+      },
+      {
+        "object": "DEMO_RESEALABLE_ZIPPER",
+        "dimensions_m": [
+          0.1107,
+          0.0015,
+          0.0012
+        ]
+      },
+      {
+        "object": "DEMO_ORIGIN_LABEL_PANEL",
+        "dimensions_m": [
+          0.10125,
+          0.00217,
+          0.0903
+        ]
+      },
+      {
+        "object": "DEMO_PACKAGE_LABEL_RULE",
+        "dimensions_m": [
+          0.05265,
+          0.00055,
+          0.00055
+        ]
+      },
+      {
+        "object": "DEMO_PACKAGE_COFFEE_BEAN_1",
+        "dimensions_m": [
+          0.00918,
+          0.0013,
+          0.01092
+        ]
+      },
+      {
+        "object": "DEMO_PACKAGE_COFFEE_BEAN_GROOVE_1",
+        "dimensions_m": [
+          0.005469,
+          0.00029,
+          0.001063
+        ]
+      },
+      {
+        "object": "DEMO_PACKAGE_COFFEE_BEAN_2",
+        "dimensions_m": [
+          0.00918,
+          0.0013,
+          0.01092
+        ]
+      },
+      {
+        "object": "DEMO_PACKAGE_COFFEE_BEAN_GROOVE_2",
+        "dimensions_m": [
+          0.005469,
+          0.00029,
+          0.001063
+        ]
+      },
+      {
+        "object": "DEMO_PACKAGE_COFFEE_BEAN_3",
+        "dimensions_m": [
+          0.00918,
+          0.0013,
+          0.01092
+        ]
+      },
+      {
+        "object": "DEMO_PACKAGE_COFFEE_BEAN_GROOVE_3",
+        "dimensions_m": [
+          0.005469,
+          0.00029,
+          0.001063
+        ]
       }
     ],
     "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
@@ -52,8 +124,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 22044,
-      "file_size_bytes": 22044,
+      "declared_length_bytes": 1023520,
+      "file_size_bytes": 1023520,
       "length_matches_file": true
     }
   },
