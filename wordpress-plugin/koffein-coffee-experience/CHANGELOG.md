@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1 — 2026-12-07
+
+- Integrate Koffein Match with deterministic, explainable recommendations from explicit V15 menu taxonomy.
+- Replace unsupported text-keyword taste matching with explicit category and temperature filters.
+- Preserve the original 62-item menu and keep transcription conflicts and pending data unchanged.
+- Add approved Smart Pairing engine with a fail-closed empty registry, required human approval and live WooCommerce eligibility.
+- Reject automatic pairing discounts and price overrides.
+- Track recommendation/pairing impressions, selections and confirmed cart additions through the existing consent gate.
+- Keep the menu source synchronized into the WordPress plugin asset directory during V15 builds.
+- Add regression tests for menu asset synchronization, recommendations and pairing contracts.
+
 ## 0.1.1 — 2026-12-07
 
 - Add an accessible product-detail dialog using live WooCommerce product data.
