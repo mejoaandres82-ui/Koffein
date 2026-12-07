@@ -16,6 +16,21 @@ on:
       - "scripts/test-koffein-demo-commerce-v13.mjs"
       - "scripts/validate-koffein-demo-3d-assets.v13.mjs"
       - ".github/workflows/koffein-demo-3d-build.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "catalog/demo-commerce-catalog.v1.json"
+      - "catalog/3d-scenes/demo-product-profiles.v1.json"
+      - "catalog/3d-scenes/generated-demo/demo-scene-registry.v1.json"
+      - "tools/scene-spec/create-demo-product-scenes.mjs"
+      - "tools/blender/build_product_scene.py"
+      - "tools/blender/build_demo_product_batch.py"
+      - "tools/blender/validate_demo_scenes.py"
+      - "scripts/test-koffein-demo-commerce-v13.mjs"
+      - "scripts/test-koffein-demo-art-direction-v13.mjs"
+      - "scripts/validate-koffein-demo-3d-assets.v13.mjs"
+      - ".github/workflows/koffein-demo-3d-build.yml"
   workflow_dispatch:
 
 permissions:
@@ -33,7 +48,7 @@ jobs:
       - name: Checkout feature branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
           fetch-depth: 0
 
       - name: Setup Node.js
@@ -113,8 +128,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Commit generated demo scene specs and GLBs to feature branch
+      - name: Commit generated demo scene specs and GLBs to source branch
         shell: bash
+        env:
+          DEMO_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -128,6 +145,10 @@ jobs:
             exit 0
           fi
           git commit -m "build(demo-3d): generate 30 synthetic product GLBs"
-          git fetch origin "${GITHUB_REF_NAME}"
-          git rebase "origin/${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          if [ -z "$DEMO_BRANCH" ]; then
+            echo "Source branch was not resolved; refusing to push generated assets."
+            exit 1
+          fi
+          git fetch origin "$DEMO_BRANCH"
+          git rebase "origin/$DEMO_BRANCH"
+          git push origin "HEAD:$DEMO_BRANCH"
