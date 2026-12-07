@@ -20,6 +20,9 @@ on:
       - "upstream/flocafe"
       - "integrations/flocafe/**"
       - "tests/flocafe-menu-adapter.test.mjs"
+      - "tests/koffein-os-local-demo.test.mjs"
+      - "docs/KOFFEIN_OS_LOCAL_DEMO_GUIDE.md"
+      - "scripts/setup-koffein-os-demo.ps1"
       - "catalog/koffein-digital-menu.v15.json"
       - ".github/workflows/koffein-flocafe-engine.yml"
   workflow_dispatch:
@@ -63,3 +66,20 @@ jobs:
           path: ${{ runner.temp }}/koffein-v15-demo-menu.zip
           if-no-files-found: error
           retention-days: 14
+
+  windows-bootstrap-syntax:
+    name: Parse Windows demo setup script
+    runs-on: windows-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse setup script without executing it
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("scripts/setup-koffein-os-demo.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List | Out-String | Write-Error
+            exit 1
+          }
