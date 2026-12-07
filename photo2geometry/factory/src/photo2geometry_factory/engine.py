@@ -13,6 +13,7 @@ MATERIALS = {
  "brushed_black_steel":{"name":"Black brushed stainless steel","color":[24,26,29,255],"metallic":0.82,"roughness":0.31},
  "borosilicate_glass":{"name":"Clear borosilicate glass","color":[218,231,239,88],"metallic":0.0,"roughness":0.075,"alpha_mode":"BLEND","double_sided":True},
  "bamboo":{"name":"Natural bamboo","color":[174,135,83,255],"metallic":0.0,"roughness":0.64},
+ "matte_polymer":{"name":"Matte charcoal polymer","color":[45,48,51,255],"metallic":0.0,"roughness":0.42},
 }
 def material_for(key:str)->PBRMaterial:
  if key not in MATERIALS: raise ValueError(f"Unknown material preset: {key}")
