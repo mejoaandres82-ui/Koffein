@@ -1,6 +1,6 @@
 # Product Image Intake — Status (7 December 2026)
 
-<badge>PAUSED BY PROJECT POLICY</badge>
+**STATUS: PAUSED BY PROJECT POLICY**
 
 The photo-intake pipeline is intentionally inactive. The machine-readable policy is `assets/product-intake/intake-policy.v1.json`.
 
