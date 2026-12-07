@@ -195,7 +195,93 @@
           ],
           "minLength": 1
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "UNMAPPED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "wooProductId": {
+                "type": "null"
+              },
+              "wooProductType": {
+                "type": "null"
+              },
+              "floCafeProductId": {
+                "type": "null"
+              },
+              "approvedBy": {
+                "type": "null"
+              },
+              "approvedAt": {
+                "type": "null"
+              },
+              "evidence": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "APPROVED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "wooProductId",
+              "wooProductType",
+              "floCafeProductId",
+              "approvedBy",
+              "approvedAt",
+              "evidence"
+            ],
+            "properties": {
+              "wooProductId": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "wooProductType": {
+                "enum": [
+                  "simple",
+                  "variable"
+                ]
+              },
+              "floCafeProductId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approvedBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approvedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
     },
     "VariantMapping": {
       "type": "object",
@@ -296,5 +382,68 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "environment": {
+            "const": "UNMAPPED"
+          }
+        },
+        "required": [
+          "environment"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dataLabel": {
+            "const": "UNMAPPED"
+          },
+          "approval": {
+            "properties": {
+              "ownerApproved": {
+                "const": false
+              },
+              "stagingVerified": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "environment": {
+            "const": "STAGING"
+          }
+        },
+        "required": [
+          "environment"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dataLabel": {
+            "const": "STAGING_VERIFIED"
+          },
+          "approval": {
+            "properties": {
+              "ownerApproved": {
+                "const": true
+              },
+              "stagingVerified": {
+                "const": true
+              },
+              "liveEnabled": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
