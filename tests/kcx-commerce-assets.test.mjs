@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -81,4 +81,114 @@ test("el generador rechaza slugs inseguros", () => {
     "approved-by": "Equipo",
     "approved-at": "2026-12-06T12:00:00.000Z"
   }, "taza.glb", "a".repeat(64)), /slug/i);
+});
+
+import { syncApprovedModels } from "../tools/sync-kcx-approved-assets.mjs";
+
+function makeApprovalRegistry(assets, allowedRoots = ["models/"]) {
+  return {
+    schema_version: "1.0.0",
+    policy: {
+      human_review_required: true,
+      only_approved_assets_publish: true,
+      allowed_source_roots: allowedRoots
+    },
+    assets
+  };
+}
+
+function approvedAsset(overrides = {}) {
+  return {
+    product_slug: "taza-demo",
+    source_path: "models/taza-demo.glb",
+    alt: "Taza de cerámica negra mate, vista en tres dimensiones",
+    source_pipeline: "photo2geometry/factory",
+    approved: true,
+    approved_by: "Revisión humana QA",
+    approved_at: "2026-12-06T12:00:00.000Z",
+    approval_reference: "QA-2026-001",
+    ...overrides
+  };
+}
+
+test("la sincronización desde GitHub copia solo activos aprobados y crea el registro comercial", () => {
+  const temporaryRoot = mkdtempSync(path.join(os.tmpdir(), "kcx-sync-"));
+  const sourceDir = path.join(temporaryRoot, "models");
+  const destinationDir = path.join(temporaryRoot, "plugin-models");
+  const outputManifest = path.join(temporaryRoot, "public-models.json");
+  mkdirSync(sourceDir, { recursive: true });
+
+  try {
+    const bytes = Buffer.concat([Buffer.from("glTF"), Buffer.alloc(24, 9)]);
+    writeFileSync(path.join(sourceDir, "taza-demo.glb"), bytes);
+
+    const registry = makeApprovalRegistry([approvedAsset()]);
+    const result = syncApprovedModels(registry, {
+      root: temporaryRoot,
+      outputDir: destinationDir,
+      manifestPath: outputManifest
+    });
+
+    assert.equal(result.approved.length, 1);
+    assert.equal(result.manifest.models["taza-demo"].approved, true);
+    assert.ok(existsSync(path.join(destinationDir, result.approved[0].filename)));
+    const stored = JSON.parse(readFileSync(outputManifest, "utf8"));
+    assert.deepEqual(stored, result.manifest);
+  } finally {
+    rmSync(temporaryRoot, { recursive: true, force: true });
+  }
+});
+
+test("un activo no aprobado no se publica ni exige que exista su archivo fuente", () => {
+  const temporaryRoot = mkdtempSync(path.join(os.tmpdir(), "kcx-draft-"));
+  try {
+    const registry = makeApprovalRegistry([
+      approvedAsset({ approved: false, source_path: "models/not-yet-created.glb" })
+    ]);
+    const result = syncApprovedModels(registry, {
+      root: temporaryRoot,
+      outputDir: path.join(temporaryRoot, "out"),
+      write: false
+    });
+    assert.equal(result.approved.length, 0);
+    assert.deepEqual(result.manifest.models, {});
+  } finally {
+    rmSync(temporaryRoot, { recursive: true, force: true });
+  }
+});
+
+test("la sincronización rechaza source paths con traversal", () => {
+  const temporaryRoot = mkdtempSync(path.join(os.tmpdir(), "kcx-traversal-"));
+  try {
+    const registry = makeApprovalRegistry([
+      approvedAsset({ source_path: "models/../outside.glb" })
+    ]);
+    assert.throws(() => syncApprovedModels(registry, {
+      root: temporaryRoot,
+      outputDir: path.join(temporaryRoot, "out"),
+      write: false
+    }), /traversal/i);
+  } finally {
+    rmSync(temporaryRoot, { recursive: true, force: true });
+  }
+});
+
+test("la sincronización impide publicar dos modelos aprobados para el mismo slug", () => {
+  const temporaryRoot = mkdtempSync(path.join(os.tmpdir(), "kcx-duplicate-"));
+  mkdirSync(path.join(temporaryRoot, "models"), { recursive: true });
+  try {
+    const bytes = Buffer.concat([Buffer.from("glTF"), Buffer.alloc(24, 9)]);
+    writeFileSync(path.join(temporaryRoot, "models/taza-demo.glb"), bytes);
+    const registry = makeApprovalRegistry([
+      approvedAsset(),
+      approvedAsset({ source_path: "models/taza-demo.glb", approval_reference: "QA-2026-002" })
+    ]);
+    assert.throws(() => syncApprovedModels(registry, {
+      root: temporaryRoot,
+      outputDir: path.join(temporaryRoot, "out"),
+      write: false
+    }), /más de un modelo/i);
+  } finally {
+    rmSync(temporaryRoot, { recursive: true, force: true });
+  }
 });
