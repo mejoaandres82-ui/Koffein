@@ -2,7 +2,7 @@
 
 ## Material classification
 
-OBSIDIAN is rendered as a **black glazed ceramic dielectric**, not as metal, plastic or glass. \`Metallic = 0.0\` is a shader invariant. The vessel body remains opaque (\`Transmission = 0\)); the glaze response is represented by the Principled dielectric IOR/roughness model, a restrained coat lobe and controlled studio reflections.
+OBSIDIAN is rendered as a **black glazed ceramic dielectric**, not as metal, plastic or glass. Metallic = 0.0 is a shader invariant. The vessel body remains opaque (Transmission = 0); the glaze response is represented by the Principled dielectric IOR/roughness model, a restrained coat lobe and controlled studio reflections.
 
 ## Documented evidence vs. look-development choices
 
@@ -22,12 +22,12 @@ OBSIDIAN is rendered as a **black glazed ceramic dielectric**, not as metal, pla
 - Packed ORM uses **R = AO, G = roughness, B = metallic**, following glTF 2.0 metallic-roughness conventions.
 - AO is neutral white. Cycles provides path-traced contact and cavity occlusion; no fake cavity mask is painted into the texture.
 - Metallic is exactly zero in the standalone map and ORM blue channel.
-- The 16-bit microheight image is normalized for storage; the declared physical look-development range is recorded separately in \`material_parameters_pass4.json\`.
+- The 16-bit microheight image is normalized for storage; the declared physical look-development range is recorded separately in material_parameters_pass4.json.
 - Tangent normal mapping is not geometric displacement. Pass 4 uses normal mapping plus a very low-amplitude bump node. Literal micron-scale mesh displacement was rejected because it would add substantial geometry without improving the approved silhouette or this product-camera scale.
 
 ## Coordinate convention
 
-The authoring profile, OBJ and STL remain Z-up. glTF 2.0 is right-handed, +Y-up and uses metres. The source GLB conversion rotates the authoring mesh by −90° around X, mapping \`(x,y,z) -> (x,z,-y)\`. Blender imports glTF to its scene convention and exports Y-up again. The single and pair GLBs are independently re-imported for axis, dimension and watertightness checks.
+The authoring profile, OBJ and STL remain Z-up. glTF 2.0 is right-handed, +Y-up and uses metres. The source GLB conversion rotates the authoring mesh by −90° around X, mapping (x,y,z) -> (x,z,-y). Blender imports glTF to its scene convention and exports Y-up again. The single and pair GLBs are independently re-imported for axis, dimension and watertightness checks.
 
 ## Sources
 
