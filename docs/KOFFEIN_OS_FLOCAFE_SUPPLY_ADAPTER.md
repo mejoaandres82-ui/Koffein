@@ -29,12 +29,12 @@ The public Integration API's `POST /api/integrations/v1/products/:id/stock` mana
 - The local Procurement DEMO outbox displays this exact marker per event. Copy it into the reason field in FloCafe; do not append another description to the same field, or exact matching will fail.
 - Confirms a matching ledger row only after checking supply, exact reason marker, movement type, quantity direction, and unit. A marker match is evidence of a matching row, not cryptographic proof of origin. A match is evidence of a matching ledger row, not proof of how it was created.
 - Treats a missing movement in the current read snapshot as **not proof of absence**, not permission to retry.
-- Exposes `writeMovements: false` and contains no write method.
+- The read adapter exposes `writeMovements: false` and contains no write method; the separate gated write adapter is documented below.
 - Surfaces the built-in Demo guard as `DEMO_MODE_GUARD`; it never bypasses a 403.
 
 ## Write-enablement gate
 
-Before adding a write transport, the FloCafe server needs an owner-reviewed, atomic operation that:
+Before enabling the prepared write transport, the FloCafe server needs the owner-reviewed, atomic operation described in the v141 upstream extension that:
 1. Accepts a globally unique idempotency key and movement payload.
 2. In one SQLite transaction, inserts the idempotency record and invokes the existing supply movement logic.
 3. Returns the original movement for an identical replay and a conflict for the same key with a different payload.
@@ -42,7 +42,7 @@ Before adding a write transport, the FloCafe server needs an owner-reviewed, ato
 5. Is unavailable in built-in Demo mode and gated by `supplies.manage`.
 6. Has concurrency, restart-after-commit-before-response, duplicate-delivery and rollback tests.
 
-Until this server-side contract exists, Procurement events stay in the Koffein outbox and the operator uses the read adapter for reconciliation. No automatic stock post or claim of remote mutation is allowed.
+Until this server-side contract is installed in a maintained FloCafe staging build and the capability handshake succeeds, the write adapter remains DISABLED. Procurement events stay in the Koffein outbox and the operator uses the read adapter for reconciliation. No automatic stock post or claim of remote mutation is allowed.
 
 
 ## Atomic write extension — prepared but not installed
