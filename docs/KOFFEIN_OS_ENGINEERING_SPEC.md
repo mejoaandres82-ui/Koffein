@@ -149,3 +149,11 @@ FloCafe's country profile contains MX, locale es-MX, currency MXN, timezone Amer
 8. Release: Windows workstation, second-screen KDS, tablet/server app, responsive menu, accessibility and rollback.
 
 A feature is complete only when its tests pass and its invariant is documented. A screen without passing state-transition tests is not accepted.
+
+
+### Procurement extension — current implementation
+- Supplier directory and supplier-item catalog with SKU, mapped supply, pack size, MOQ, base/purchase units, conversion factors, quoted cost, currency, quote effective date and quote reference.
+- Reorder proposal algorithm uses base-unit stock, average daily consumption, minimum stock, supplier lead time and safety days; converts required base quantity upward into purchase units, then rounds to supplier pack size and MOQ.
+- Proposals require human approval and explicitly set `autoSubmit: false`. They can prepare a local purchase-order draft; they do not send an order.
+- Purchase orders reject quantities that are not a whole number of supplier packs or are below MOQ.
+- Costs are integer minor units; quantities are thousandths. Historical quote and PO cost snapshots must not be changed by future quotes.
