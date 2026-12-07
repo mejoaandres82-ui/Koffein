@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Koffein Coffee Experience
  * Description: Coffee discovery and WooCommerce storefront experience for Koffein.
- * Version: 0.2.0
+ * Version: 0.3.0
  * Author: Koffein Digital Experience
  * Text Domain: koffein-coffee-experience
  */
@@ -13,11 +13,13 @@ if (!defined('ABSPATH')) {
 
 if (!class_exists('Koffein_Coffee_Experience')) {
     final class Koffein_Coffee_Experience {
-        const VERSION = '0.2.0';
+        const VERSION = '0.3.0';
         const HANDLE = 'koffein-coffee-experience';
         const MOTION_HANDLE = 'koffein-experience-motion';
         const ANALYTICS_HANDLE = 'koffein-experience-analytics';
         const MODEL_HANDLE = 'koffein-experience-3d';
+        const MENU_CONCEPT_HANDLE = 'koffein-menu-concepts';
+        const SERVICEWARE_HANDLE = 'koffein-serviceware';
 
         public static function init() {
             add_action('wp_enqueue_scripts', array(__CLASS__, 'register_assets'));
@@ -72,6 +74,22 @@ if (!class_exists('Koffein_Coffee_Experience')) {
                 self::VERSION,
                 true
             );
+
+            wp_register_script(
+                self::MENU_CONCEPT_HANDLE,
+                $base_url . 'assets/kcx-menu-concepts.js',
+                array(self::HANDLE),
+                self::VERSION,
+                true
+            );
+
+            wp_register_script(
+                self::SERVICEWARE_HANDLE,
+                $base_url . 'assets/kcx-serviceware.js',
+                array(self::HANDLE),
+                self::VERSION,
+                true
+            );
         }
 
         public static function render_shortcode($atts = array(), $content = null) {
@@ -96,6 +114,8 @@ if (!class_exists('Koffein_Coffee_Experience')) {
             wp_enqueue_script(self::MOTION_HANDLE);
             wp_enqueue_script(self::ANALYTICS_HANDLE);
             wp_enqueue_script(self::MODEL_HANDLE);
+            wp_enqueue_script(self::MENU_CONCEPT_HANDLE);
+            wp_enqueue_script(self::SERVICEWARE_HANDLE);
 
             $config = array(
                 'apiRoot' => esc_url_raw(rest_url('wc/store/v1/')),
@@ -106,6 +126,11 @@ if (!class_exists('Koffein_Coffee_Experience')) {
                 'logoUrl' => esc_url_raw('https://koffein.mx/wp-content/uploads/2026/09/Koffein-logo-trans.png'),
                 'modelManifestUrl' => esc_url_raw($base_url . 'assets/kcx-product-models.v1.json'),
                 'modelAssetBaseUrl' => esc_url_raw($base_url . 'assets/models/'),
+                'menuManifestUrl' => esc_url_raw($base_url . 'assets/koffein-digital-menu.v15.json'),
+                'menuConceptManifestUrl' => esc_url_raw($base_url . 'assets/kcx-menu-concept-assets.v1.json'),
+                'menuConceptAssetBaseUrl' => esc_url_raw($base_url . 'assets/menu-concepts/'),
+                'servicewareManifestUrl' => esc_url_raw($base_url . 'assets/kcx-serviceware-assets.v1.json'),
+                'servicewareAssetBaseUrl' => esc_url_raw($base_url . 'assets/serviceware/'),
                 'viewerLibraryUrl' => esc_url_raw('https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js'),
                 'nonce' => wp_create_nonce('wc_store_api'),
                 'currency' => get_woocommerce_currency(),
