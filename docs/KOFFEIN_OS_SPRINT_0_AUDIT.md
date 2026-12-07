@@ -351,20 +351,28 @@ Subsequent commits on the PR branch only update documentation/PR description; no
 
 - Added `integrations/flocafe/upstream-extension/apply-to-pinned-flocafe.mjs`. Default invocation is a dry run; `--apply` is explicit.
 - It verifies the exact FloCafe source pin `5efbb9e8ce332e896fed9fc355f938ed1e8aaf62`, a clean submodule working tree, a non-upstream writable fork origin before applying, and exact single-match source anchors. It refuses version drift and partial installations.
-- The installer prepares changes to `shared/integrations.ts`, `main/services/integrations/openapi.ts`, `main/routes/integration-api.ts`, `main/db.ts`, and the new `main/services/integrations/supply-postings.ts`. It registers migration v141 but does not execute the migration, commit or push.
+- The installer prepares changes to `shared/integrations.ts`, `shared/audit.ts`, `main/services/integrations/openapi.ts`, `main/routes/integration-api.ts`, `main/db.ts`, and the new `main/services/integrations/supply-postings.ts`. It registers migration v141 but does not execute the migration, commit or push.
 - Updated `.github/workflows/koffein-procurement.yml` to checkout submodules and execute that dry run against the actual pinned FloCafe checkout. The workflow also watches `integrations/flocafe/upstream-extension/**`.
 
-### Verification — code head `84b207cf8e8892cc1e0c4f306273ce80606b5087`
+### Verification — code head `87a12ce141f8e7efb67eb6654bf52e5f0b0d7f8d`
 
-- Procurement Domain [run 47927210916](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927210916): **80/80 PASS, 0 failures**; includes installer syntax guard, upstream service contracts and the domain/JSON Schema suite.
-- The installer dry run in the same workflow passed against the pinned submodule and reported the exact v141 target files. It explicitly reported: `Dry run only. No files were changed.`
-- Channel Order Bridge [run 47927210945](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927210945): **44/44 PASS, 0 failures**.
-- Core Contracts [run 47927210884](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927210884): **8/8 PASS, 0 failures**.
-- FloCafe Integration [run 47927211263](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927211263): **12/12 PASS, 0 failures**; Windows demo setup parser also succeeded.
-- Premium Experience [run 47927211124](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927211124): **56/56 PASS, 0 failures**.
+- Procurement Domain [run 47927909119](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927909119): **80/80 PASS, 0 failures**. Includes installer syntax, base-unit guard, idempotency/replay contract, adapter and outbox/JSON Schema tests.
+- The Procurement workflow dry run passed against the actual pinned FloCafe submodule and printed `Dry run only. No files were changed.`
+- Channel Order Bridge [run 47927909163](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927909163): **44/44 PASS, 0 failures**.
+- Core Contracts [run 47927909055](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927909055): **8/8 PASS, 0 failures**.
+- FloCafe Integration [run 47927909120](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927909120): **12/12 PASS, 0 failures**; Windows demo setup parser succeeded.
+- Premium Experience [run 47927909670](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927909670): **56/56 PASS, 0 failures**.
+- New isolated installation/build workflow [run 47927903159](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927903159): successfully applied the installer to a disposable FloCafe checkout, verified the generated diff, installed the pinned dependencies and completed `npm run build` (TypeScript compile + runtime asset copy). A subsequent run on the same PR head also passed: [run 47927909212](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927909212).
 
+The isolated build uses a throwaway CI checkout and a non-routable placeholder remote. It does not push to a fork, install into a developer workstation, or connect to a live POS.
+ 
 ### Remaining external installation gate
 
 The source extension is still **not installed in a FloCafe fork or running POS**. The linked GitHub connection has read-only permission on `FreeOpenSourcePOS/FloCafe` and no fork-creation operation; no writable FloCafe fork exists in the connected account search. The next required actions are to create a user-owned FloCafe fork, set the submodule's `origin` to that fork, run the guarded installer with `--apply`, build and test the fork, then commit/push that extension and update Koffein's `.gitmodules` URL and submodule gitlink. Only after the fork passes real replay, concurrency, rollback, timeout, backup/restore and staging write tests may Koffein's adapter be configured for staging.
 
 No production inventory movement, purchase order, supplier notification, payment, or migration against a live database has been performed. The Koffein write adapter remains `DISABLED`; PR #21 remains draft/unmerged and `main` remains untouched.
+
+
+### Compilation issue discovered and closed
+
+The first isolated build found that `recordAudit()` accepts only IDs from FloCafe's typed `AuditActionId` registry. The new action `supply.integration_movement_posted` was initially absent and caused TS2322. The installer now adds this action to `shared/audit.ts`; the isolated FloCafe build passed after that correction.
