@@ -185,7 +185,7 @@
       <section id="view-outbox" class="view">
         <div class="section-intro"><div><span class="eyebrow">INVENTORY BRIDGE</span><h2>Conciliación de movimientos</h2><p>Simula el ciclo de publicación a FloCafe. No se ejecutan llamadas de red en este entorno.</p></div></div>
         <article class="panel"><div class="panel-heading"><h2>Stock posting outbox</h2><span class="soft-label">LOCAL DEMO</span></div><div id="outbox-list" class="table-wrap"></div></article>
-        <article class="panel insight-panel"><h2>Regla contra doble inventario</h2><p>Cuando el resultado de una escritura remota es desconocido, el evento queda bloqueado en NEEDS_RECONCILIATION. Antes de reintentar, el operador debe comprobar si FloCafe ya registró el movimiento. En producción esta conciliación consultará el ledger real y conservará la evidencia.</p></article>
+        <article class="panel insight-panel"><h2>Regla contra doble inventario</h2><p>Cuando el resultado de una escritura remota es desconocido, el evento queda bloqueado en NEEDS_RECONCILIATION. Antes de reintentar, el operador debe comprobar si FloCafe ya registró el movimiento. En producción esta conciliación consultará el ledger real y conservará la evidencia.</p><p>Para registrar manualmente una recepción o devolución en FloCafe, pega la <strong>razón exacta</strong> que aparece en la tabla. El adaptador de Koffein puede localizarla después en el ledger. Esto no envía el movimiento ni autoriza un reintento automático.</p></article>
       </section>
 
       <footer class="footer"><span>KOFFEIN OS / PROCUREMENT ENGINE</span><span>DEMO LOCAL · DATOS SINTÉTICOS · SIN ESCRITURAS REALES</span></footer>
