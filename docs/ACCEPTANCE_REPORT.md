@@ -26,6 +26,14 @@ Se modificó tools/sync-kcx-menu-concepts.mjs para copiar el menú canónico a l
 
 Ejecución completa posterior: 47780276364. En el snapshot de este informe estaba en progreso; no se registra como aprobada hasta que el job complete y se verifiquen artefactos/manifiestos.
 
+## Smart Pairing — estado de implementación
+
+- Motor determinista implementado y registrado en el plugin 0.3.1.
+- Registro inicial de reglas está vacío, por lo que no se muestran maridajes por defecto.
+- Requiere aprobador, fecha, razón y productos exactos; valida disponibilidad/compra/precio vivos en WooCommerce.
+- Rechaza reglas que contengan descuento o sobrescritura de precio.
+- Pruebas de contrato añadidas; el resultado de la nueva ejecución CI debe confirmarse antes de registrarse como PASS.
+
 ## No aceptado aún para producción
 
 - Instalación en WordPress real.
