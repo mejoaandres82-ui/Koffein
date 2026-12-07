@@ -17,7 +17,7 @@ La experiencia Koffein conecta descubrimiento, presentación de producto, comerc
 4. **Activos:** manifiestos JSON para conceptos de producto, utensilios y modelos aprobados. Los activos conceptuales/prototipos no se publican como réplicas verificadas.
 5. **Descubrimiento:** Koffein Match usa categorías explícitas del menú y devuelve razones deterministas. No presupone un modelo IA ni inventa notas sensoriales.
 6. **Medición:** eventos locales de experiencia; el envío a dataLayer depende de consentimiento explícito.
-7. **Contenido educativo:** documentación Coffee Lab V7 disponible; todavía no equivale a una aplicación Coffee Lab conectada al comercio.
+7. **Coffee Lab:** UI educativa conectada a un manifiesto separado con 27 fichas de preparación, 3 cafés de origen y 3 conceptos técnicos; no crea pedidos ni autoridad comercial.
 8. **Automatización:** GitHub Actions valida, construye geometría, sincroniza manifiestos y empaqueta el plugin.
 
 ## Fuentes de verdad
