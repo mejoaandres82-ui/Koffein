@@ -17,4 +17,19 @@ assert.equal(result.generated_index,"not_modified");
 const review=fs.readFileSync(path.join(root,"tools/asset-intake/review.html"),"utf8");
 assert.match(review,/Photo intake is paused/);
 assert.doesNotMatch(review,/Sube archivos a assets\/product-intake\/incoming/);
+assert.doesNotMatch(review,/type=["']file["']/i);
+
+const readme=fs.readFileSync(path.join(root,"README.md"),"utf8");
+assert.match(readme,/Photo intake is intentionally disabled/i);
+assert.doesNotMatch(readme,/Upload real product photographs/i);
+
+const status=fs.readFileSync(path.join(root,"docs/ASSET_INTAKE_STATUS.md"),"utf8");
+assert.match(status,/PAUSED BY PROJECT POLICY/);
+assert.doesNotMatch(status,/^\\d+\\. Upload images into/m);
+
+const pipeline=fs.readFileSync(path.join(root,"docs/PRODUCT_IMAGE_INTAKE_AND_3D_PIPELINE.md"),"utf8");
+assert.match(pipeline,/Photo intake pause — authoritative policy/i);
+assert.match(pipeline,/Deferred capture protocol \\(not active\\)/i);
+assert.doesNotMatch(pipeline,/node tools\\/asset-intake\\/index-assets\\.mjs/);
+
 console.log("PASS: photo intake is fail-closed, scan-free and upload instructions are disabled.");
