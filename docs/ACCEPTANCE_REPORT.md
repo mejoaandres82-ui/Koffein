@@ -26,7 +26,7 @@ La ejecución 47751745023 produjo 62 conceptos GLB y sincronizó 29 utensilios, 
 
 Se modificó tools/sync-kcx-menu-concepts.mjs para copiar el menú canónico a la ruta requerida y se añadió una prueba de regresión en tests/kcx-menu-v15.test.mjs. El workflow V15 se extendió a esta rama y se actualizó el ZIP de producción a la versión 0.3.1.
 
-Ejecución completa posterior: 47780276364 y nueva cola/reintento V15 47780915760. Al actualizar este informe, el job de render Cycles aún no había finalizado; no se registra el build integral ni la persistencia de 62/29 activos como aprobados.
+Build integral V15 separado: run 47780276364 había generado los 29 GLB y verificado Blender 5.2.4, pero permanecía en Cycles durante la última revisión. La validación PR 47782503650 es smoke/contrato y no ejecuta generación ni persistencia. El build completo de push 47782495314 estaba pendiente; no se declara el render/persistencia de 62/29 activos como completado hasta confirmar esa ejecución.
 
 ## Smart Pairing — estado de implementación
 
