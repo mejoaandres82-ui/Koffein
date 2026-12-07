@@ -15,12 +15,15 @@ const sourceRegistry = JSON.parse(readFileSync(
 function approvedRegistry() {
   const registry = structuredClone(sourceRegistry);
   registry.environment = "STAGING";
+  registry.dataLabel = "STAGING_VERIFIED";
   registry.approval = {
     required: true,
     ownerApproved: true,
     stagingVerified: true,
     liveEnabled: false
   };
+  registry.fulfillment.dineInTableMappingStatus = "STAGING_VERIFIED";
+  registry.fulfillment.posTableIds = ["table-07"];
   const product = registry.products.find(p => p.koffeinMenuId === "cappuccino");
   product.wooProductId = 1001;
   product.wooProductType = "simple";
