@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191411">
+  <title>Koffein OS · Procurement Demo</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-lockup">
+        <span class="brand-mark">K</span>
+        <div><strong>KOFFEIN</strong><small>OPERATING SYSTEM</small></div>
+      </div>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav" aria-label="Navegación principal">
+        <button class="nav-item active" data-view="overview"><span>◫</span> Resumen</button>
+        <button class="nav-item" data-view="suppliers"><span>◈</span> Proveedores</button>
+        <button class="nav-item" data-view="orders"><span>▤</span> Órdenes de compra</button>
+        <button class="nav-item" data-view="receipts"><span>⇩</span> Recepciones</button>
+        <button class="nav-item" data-view="outbox"><span>⇄</span> Conciliación</button>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="live-dot"></span>
+        Entorno local aislado
+        <small>Sin conexión a sistemas reales</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">OPERATIONS / SUPPLY INTELLIGENCE</div>
+          <h1 id="view-title">Resumen de abastecimiento</h1>
+        </div>
+        <div class="status-cluster">
+          <span class="mode-pill">DEMO · SIMULATION</span>
+          <span class="avatar">K</span>
+        </div>
+      </header>
+
+      <div class="demo-banner">
+        <strong>ENTORNO DE DEMOSTRACIÓN</strong>
+        <span>Todos los proveedores, cantidades, precios y movimientos son sintéticos. Nada se envía a FloCafe ni a Koffein real.</span>
+      </div>
+
+      <section id="view-overview" class="view active">
+        <div class="metric-grid">
+          <article class="metric"><span>PROVEEDORES</span><strong id="metric-suppliers">0</strong><small>Registros sintéticos</small></article>
+          <article class="metric"><span>ÓRDENES ABIERTAS</span><strong id="metric-open">0</strong><small>Por recibir</small></article>
+          <article class="metric"><span>RECEPCIONES</span><strong id="metric-receipts">0</strong><small>Recepciones registradas</small></article>
+          <article class="metric"><span>POR CONCILIAR</span><strong id="metric-outbox">0</strong><small>Movimientos pendientes</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><span class="eyebrow">ACTIVIDAD</span><h2>Órdenes recientes</h2></div><button class="text-button" data-view="orders">Ver todas ↗</button></div>
+            <div id="recent-orders" class="table-wrap"></div>
+          </article>
+          <article class="panel insight-panel">
+            <span class="eyebrow">CONTROL DE INTEGRIDAD</span>
+            <h2>Inventario sin duplicados</h2>
+            <p>Las recepciones generan eventos únicos. Si una solicitud pierde respuesta después de enviarse, el evento pasa a conciliación y no se reintenta automáticamente.</p>
+            <div class="integrity-row"><span class="integrity-icon">✓</span><div><strong>Recepción parcial</strong><small>Solo se registra la cantidad recibida.</small></div></div>
+            <div class="integrity-row"><span class="integrity-icon">✓</span><div><strong>Idempotencia</strong><small>Repetir un recibo no duplica movimientos.</small></div></div>
+            <div class="integrity-row"><span class="integrity-icon">✓</span><div><strong>Conciliación</strong><small>Un timeout requiere verificar el resultado remoto.</small></div></div>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">FLUJO</span><h2>De compra a existencias</h2></div><span class="soft-label">Solo simulación</span></div>
+          <div class="flow-strip">
+            <div><b>01</b><strong>Orden</strong><small>Crear y aprobar</small></div><i>→</i>
+            <div><b>02</b><strong>Recepción</strong><small>Completa o parcial</small></div><i>→</i>
+            <div><b>03</b><strong>Outbox</strong><small>Evento idempotente</small></div><i>→</i>
+            <div><b>04</b><strong>Conciliación</strong><small>Confirmar movimiento</small></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="view-suppliers" class="view">
+        <div class="section-intro"><div><span class="eyebrow">DIRECTORIO</span><h2>Proveedores de demostración</h2><p>Estos registros no representan proveedores reales de Koffein.</p></div></div>
+        <div class="split-layout">
+          <article class="panel">
+            <div class="panel-heading"><h2>Nuevo proveedor</h2><span class="soft-label">SIMULATION</span></div>
+            <form id="supplier-form" class="form-grid">
+              <label>Nombre comercial<input name="name" required maxlength="100" placeholder="Proveedor de ejemplo"></label>
+              <div class="two-fields">
+                <label>Moneda<select name="currency"><option value="MXN">MXN</option></select></label>
+                <label>Lead time (días)<input name="leadTimeDays" type="number" min="0" max="365" value="2" required></label>
+              </div>
+              <label>Condiciones de pago<input name="paymentTerms" maxlength="100" placeholder="No configuradas"></label>
+              <button class="primary-button" type="submit">Agregar proveedor</button>
+            </form>
+          </article>
+          <article class="panel"><div class="panel-heading"><h2>Directorio</h2><span class="soft-label">LOCAL</span></div><div id="supplier-list" class="supplier-list"></div></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><span class="eyebrow">SUPPLIER CATALOG</span><h2>Artículo de proveedor</h2></div><span class="soft-label">SIMULATION</span></div>
+            <form id="supplier-item-form" class="form-grid">
+              <label>Proveedor<select name="supplierId" id="supplier-item-supplier" required></select></label>
+              <label>Insumo base<select name="supplyKey" id="supplier-item-supply" required></select></label>
+              <label>SKU del proveedor<input name="supplierSku" maxlength="80" required placeholder="DEMO-SKU-001"></label>
+              <div class="two-fields">
+                <label>Tamaño de empaque<input name="packSize" type="number" min="0.001" step="0.001" value="1" required></label>
+                <label>Pedido mínimo<input name="minimumOrder" type="number" min="0.001" step="0.001" value="2" required></label>
+              </div>
+              <label>Costo cotizado por unidad de compra (MXN)<input name="quotedUnitCost" type="number" min="0" step="0.01" value="180" required></label>
+              <button class="primary-button" type="submit">Guardar artículo de proveedor</button>
+            </form>
+            <div id="supplier-item-list" class="supplier-list"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><span class="eyebrow">REORDER INTELLIGENCE</span><h2>Planificador de reabastecimiento</h2></div><span class="soft-label">NO AUTO-ORDER</span></div>
+            <form id="reorder-form" class="form-grid">
+              <label>Artículo de proveedor<select name="supplierItemId" id="reorder-item" required></select></label>
+              <div class="two-fields">
+                <label>Existencia actual (unidad base)<input name="onHand" type="number" min="0" step="0.001" value="0" required></label>
+                <label>Consumo diario promedio (unidad base)<input name="dailyConsumption" type="number" min="0" step="0.001" value="1" required></label>
+              </div>
+              <div class="two-fields">
+                <label>Stock mínimo (unidad base)<input name="minimumStock" type="number" min="0" step="0.001" value="1" required></label>
+                <label>Días de seguridad<input name="safetyDays" type="number" min="0" max="365" value="2" required></label>
+              </div>
+              <div id="reorder-context" class="form-hint">El plazo de entrega proviene de la ficha del proveedor.</div>
+              <button class="primary-button" type="submit">Calcular propuesta</button>
+            </form>
+            <div id="reorder-result" class="empty-state">La propuesta calcula demanda durante lead time + seguridad y redondea a empaque y MOQ. No envía una orden.</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="view-orders" class="view">
+        <div class="section-intro"><div><span class="eyebrow">PROCUREMENT</span><h2>Órdenes de compra</h2><p>Crea una orden sintética, apruébala y simula su envío al proveedor.</p></div></div>
+        <div class="split-layout">
+          <article class="panel">
+            <div class="panel-heading"><h2>Nueva orden</h2><span class="soft-label">DEMO</span></div>
+            <form id="po-form" class="form-grid">
+              <label>Proveedor<select name="supplierId" id="po-supplier" required></select></label>
+              <label>Artículo de proveedor<select name="supplierItemId" id="po-supply" required></select></label>
+              <div class="two-fields">
+                <label>Cantidad<input name="quantity" type="number" min="0.001" step="0.001" value="2" required></label>
+                <label>Costo por unidad (MXN)<input name="unitCost" type="number" min="0" step="0.01" value="180" required></label>
+              </div>
+              <div id="po-unit-hint" class="form-hint">Unidad de compra → unidad base</div>
+              <button class="primary-button" type="submit">Crear orden de compra</button>
+            </form>
+          </article>
+          <article class="panel"><div class="panel-heading"><h2>Historial de órdenes</h2><span class="soft-label">LOCAL</span></div><div id="order-list" class="table-wrap"></div></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><h2>Detalle de orden seleccionada</h2><span id="selected-po-status" class="soft-label">Selecciona una orden</span></div><div id="order-detail" class="empty-state">Selecciona una orden de la tabla para revisar su estado y avanzar el flujo.</div></article>
+      </section>
+
+      <section id="view-receipts" class="view">
+        <div class="section-intro"><div><span class="eyebrow">GOODS RECEIPT</span><h2>Recepciones</h2><p>Registra cantidades recibidas. El sistema calcula unidades base y costo sin modificar la orden histórica.</p></div></div>
+        <article class="panel"><div class="panel-heading"><h2>Registrar recepción parcial o completa</h2><span class="soft-label">SIMULATION</span></div>
+          <form id="receipt-form" class="form-grid wide-form">
+            <label>Orden de compra<select name="purchaseOrderId" id="receipt-po" required></select></label>
+            <label>Línea de compra<select name="lineId" id="receipt-line" required></select></label>
+            <div class="two-fields">
+              <label>Cantidad recibida<input name="quantity" id="receipt-quantity" type="number" min="0.001" step="0.001" value="1" required></label>
+              <label>Responsable<input name="actorId" value="demo-storekeeper" required></label>
+            </div>
+            <button class="primary-button" type="submit">Registrar recepción</button>
+          </form>
+        </article>
+        <article class="panel"><div class="panel-heading"><h2>Historial de recepciones</h2></div><div id="receipt-list" class="table-wrap"></div></article>
+        <article class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">SUPPLIER RETURN</span><h2>Devolución y nota de crédito</h2></div><span class="soft-label">SIMULATION</span></div>
+          <form id="return-form" class="form-grid wide-form">
+            <label>Orden recibida<select name="purchaseOrderId" id="return-po" required></select></label>
+            <label>Línea recibida<select name="lineId" id="return-line" required></select></label>
+            <label>Cantidad devuelta<input name="quantity" id="return-quantity" type="number" min="0.001" step="0.001" value="0.25" required></label>
+            <label>Responsable<input name="actorId" value="demo-manager" required></label>
+            <label>Motivo<input name="reason" maxlength="160" required placeholder="Producto dañado — SIMULACIÓN"></label>
+            <label>Referencia de nota de crédito<input name="supplierDocumentReference" maxlength="120" placeholder="CREDIT-DEMO-001"></label>
+            <button class="primary-button" type="submit">Registrar devolución</button>
+          </form>
+          <p class="warning-note">La devolución genera un evento de disminución de inventario y una referencia de crédito sintéticas. No se emite ni valida una factura o CFDI.</p>
+        </article>
+        <article class="panel"><div class="panel-heading"><h2>Historial de devoluciones</h2></div><div id="return-list" class="table-wrap"></div></article>
+      </section>
+
+      <section id="view-outbox" class="view">
+        <div class="section-intro"><div><span class="eyebrow">INVENTORY BRIDGE</span><h2>Conciliación de movimientos</h2><p>Simula el ciclo de publicación a FloCafe. No se ejecutan llamadas de red en este entorno.</p></div></div>
+        <article class="panel"><div class="panel-heading"><h2>Stock posting outbox</h2><span class="soft-label">LOCAL DEMO</span></div><div id="outbox-list" class="table-wrap"></div></article>
+        <article class="panel insight-panel"><h2>Regla contra doble inventario</h2><p>Cuando el resultado de una escritura remota es desconocido, el evento queda bloqueado en NEEDS_RECONCILIATION. Antes de reintentar, el operador debe comprobar si FloCafe ya registró el movimiento. En producción esta conciliación consultará el ledger real y conservará la evidencia.</p><p>Para registrar manualmente una recepción o devolución en FloCafe, pega la <strong>razón exacta</strong> que aparece en la tabla. El adaptador de Koffein puede localizarla después en el ledger. Esto no envía el movimiento ni autoriza un reintento automático.</p></article>
+      </section>
+
+      <footer class="footer"><span>KOFFEIN OS / PROCUREMENT ENGINE</span><span>DEMO LOCAL · DATOS SINTÉTICOS · SIN ESCRITURAS REALES</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

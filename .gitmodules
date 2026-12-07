@@ -1,0 +1,3 @@
+[submodule "upstream/flocafe"]
+	path = upstream/flocafe
+	url = https://github.com/FreeOpenSourcePOS/FloCafe.git

@@ -1,0 +1,1081 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nodaltra.mx/koffein-os/v1/procurement.schema.json",
+  "title": "Koffein OS Procurement Contracts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataLabel",
+    "supplier",
+    "purchaseOrder"
+  ],
+  "properties": {
+    "dataLabel": {
+      "const": "SIMULATION"
+    },
+    "supplier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supplierId",
+        "name",
+        "currency",
+        "active",
+        "leadTimeDays",
+        "dataLabel"
+      ],
+      "properties": {
+        "supplierId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "leadTimeDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365
+        },
+        "paymentTerms": {
+          "type": "string"
+        },
+        "taxIdReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataLabel": {
+          "type": "string",
+          "enum": [
+            "SIMULATION",
+            "UNCONFIRMED",
+            "VERIFIED"
+          ]
+        }
+      }
+    },
+    "purchaseOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purchaseOrderId",
+        "supplierId",
+        "currency",
+        "status",
+        "createdAt",
+        "createdBy",
+        "lines",
+        "subtotalMinor",
+        "dataLabel",
+        "supplierNameSnapshot",
+        "receipts",
+        "audit",
+        "returns"
+      ],
+      "properties": {
+        "purchaseOrderId": {
+          "type": "string"
+        },
+        "supplierId": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "status": {
+          "enum": [
+            "DRAFT",
+            "APPROVED",
+            "ORDERED",
+            "PARTIALLY_RECEIVED",
+            "RECEIVED",
+            "CANCELLED"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "subtotalMinor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dataLabel": {
+          "const": "SIMULATION"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "lineId",
+              "supplyId",
+              "itemLabel",
+              "purchaseUnit",
+              "baseUnit",
+              "conversionNumerator",
+              "conversionDenominator",
+              "packSizeMilli",
+              "orderedQuantityMilli",
+              "receivedQuantityMilli",
+              "unitCostMinor",
+              "currency",
+              "minimumOrderQuantityMilli",
+              "returnedQuantityMilli"
+            ],
+            "properties": {
+              "lineId": {
+                "type": "string"
+              },
+              "supplyId": {
+                "type": "string"
+              },
+              "itemLabel": {
+                "type": "string"
+              },
+              "purchaseUnit": {
+                "type": "string"
+              },
+              "baseUnit": {
+                "type": "string"
+              },
+              "conversionNumerator": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "conversionDenominator": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "orderedQuantityMilli": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "receivedQuantityMilli": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unitCostMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "packSizeMilli": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "supplierSku": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "minimumOrderQuantityMilli": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returnedQuantityMilli": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "supplierNameSnapshot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approvedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "orderedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "orderedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "externalReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cancelledBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cancelledAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cancelReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audit": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "actorId",
+              "at",
+              "dataLabel"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "actorId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "dataLabel": {
+                "type": "string",
+                "enum": [
+                  "SIMULATION",
+                  "UNCONFIRMED",
+                  "VERIFIED"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "receiptId": {
+                "type": "string"
+              },
+              "returnId": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "receipts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "receiptId",
+              "purchaseOrderId",
+              "supplierId",
+              "receivedAt",
+              "receivedBy",
+              "lines",
+              "fingerprint",
+              "dataLabel"
+            ],
+            "properties": {
+              "receiptId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "purchaseOrderId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "supplierId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "receivedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "receivedBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fingerprint": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dataLabel": {
+                "type": "string",
+                "enum": [
+                  "SIMULATION",
+                  "UNCONFIRMED",
+                  "VERIFIED"
+                ]
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "lineId",
+                    "supplyId",
+                    "purchaseQuantityMilli",
+                    "purchaseUnit",
+                    "baseQuantityMilli",
+                    "baseUnit",
+                    "totalCostMinor",
+                    "currency"
+                  ],
+                  "properties": {
+                    "lineId": {
+                      "type": "string"
+                    },
+                    "supplyId": {
+                      "type": "string"
+                    },
+                    "purchaseQuantityMilli": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "purchaseUnit": {
+                      "type": "string"
+                    },
+                    "baseQuantityMilli": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "baseUnit": {
+                      "type": "string"
+                    },
+                    "totalCostMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "returns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "returnId",
+              "purchaseOrderId",
+              "supplierId",
+              "returnedAt",
+              "returnedBy",
+              "supplierDocumentReference",
+              "lines",
+              "creditTotalMinor",
+              "currency",
+              "fingerprint",
+              "dataLabel"
+            ],
+            "properties": {
+              "returnId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "purchaseOrderId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "supplierId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "returnedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "returnedBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "supplierDocumentReference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "creditTotalMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "fingerprint": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dataLabel": {
+                "type": "string",
+                "enum": [
+                  "SIMULATION",
+                  "UNCONFIRMED",
+                  "VERIFIED"
+                ]
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "lineId",
+                    "supplyId",
+                    "purchaseQuantityMilli",
+                    "purchaseUnit",
+                    "baseQuantityMilli",
+                    "baseUnit",
+                    "creditMinor",
+                    "currency",
+                    "reason"
+                  ],
+                  "properties": {
+                    "lineId": {
+                      "type": "string"
+                    },
+                    "supplyId": {
+                      "type": "string"
+                    },
+                    "purchaseQuantityMilli": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "purchaseUnit": {
+                      "type": "string"
+                    },
+                    "baseQuantityMilli": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "baseUnit": {
+                      "type": "string"
+                    },
+                    "creditMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "supplierItem": {
+      "$ref": "#/$defs/SupplierItem"
+    },
+    "reorderProposal": {
+      "$ref": "#/$defs/ReorderProposal"
+    },
+    "stockPostingEvent": {
+      "$ref": "#/$defs/StockPostingEvent"
+    },
+    "supplierReturnStockEvent": {
+      "$ref": "#/$defs/StockPostingEvent"
+    }
+  },
+  "$defs": {
+    "SupplierItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supplierItemId",
+        "supplierId",
+        "supplyId",
+        "supplierSku",
+        "itemLabel",
+        "purchaseUnit",
+        "baseUnit",
+        "conversionNumerator",
+        "conversionDenominator",
+        "packSizeMilli",
+        "minimumOrderQuantityMilli",
+        "quotedUnitCostMinor",
+        "currency",
+        "priceEffectiveAt",
+        "active",
+        "dataLabel"
+      ],
+      "properties": {
+        "supplierItemId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supplierId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supplyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supplierSku": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itemLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purchaseUnit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseUnit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conversionNumerator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "conversionDenominator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "packSizeMilli": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minimumOrderQuantityMilli": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quotedUnitCostMinor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "priceEffectiveAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "quoteReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "dataLabel": {
+          "type": "string",
+          "enum": [
+            "SIMULATION",
+            "UNCONFIRMED",
+            "VERIFIED"
+          ]
+        }
+      }
+    },
+    "ReorderProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "supplierItemId",
+        "targetQuantityMilli",
+        "onHandQuantityMilli",
+        "rawRequiredBaseQuantityMilli",
+        "baseUnit",
+        "requiredPurchaseQuantityMilliBeforePack",
+        "purchaseUnit",
+        "recommendedOrderQuantityMilli",
+        "estimatedCostMinor",
+        "currency",
+        "requiresApproval",
+        "autoSubmit",
+        "dataLabel"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "NO_ACTION",
+            "SUGGESTED"
+          ]
+        },
+        "supplierItemId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetQuantityMilli": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "onHandQuantityMilli": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "averageDailyConsumptionMilli": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "leadTimeDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365
+        },
+        "safetyDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365
+        },
+        "minimumStockMilli": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recommendedOrderQuantityMilli": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recommendedPurchaseUnit": {
+          "type": "string"
+        },
+        "estimatedCostMinor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "requiresApproval": {
+          "const": true
+        },
+        "autoSubmit": {
+          "const": false
+        },
+        "dataLabel": {
+          "type": "string",
+          "enum": [
+            "SIMULATION",
+            "UNCONFIRMED",
+            "VERIFIED"
+          ]
+        },
+        "rawRequiredBaseQuantityMilli": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "baseUnit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requiredPurchaseQuantityMilliBeforePack": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "purchaseUnit": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "StockPostingEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "idempotencyKey",
+        "purchaseOrderId",
+        "supplierId",
+        "supplyId",
+        "quantityMilli",
+        "unit",
+        "totalCostMinor",
+        "currency",
+        "status",
+        "attempts",
+        "createdAt",
+        "dataLabel",
+        "movementType",
+        "inventoryDirection"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receiptId": {
+          "type": "string"
+        },
+        "purchaseOrderId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supplierId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supplyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantityMilli": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "totalCostMinor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "IN_FLIGHT",
+            "POSTED",
+            "NEEDS_RECONCILIATION",
+            "BLOCKED",
+            "FAILED_FINAL"
+          ]
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dataLabel": {
+          "type": "string",
+          "enum": [
+            "SIMULATION",
+            "UNCONFIRMED",
+            "VERIFIED"
+          ]
+        },
+        "workerId": {
+          "type": "string"
+        },
+        "claimedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "postedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "remoteMovementId": {
+          "type": "string"
+        },
+        "unknownAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "unknownReason": {
+          "type": "string"
+        },
+        "reconciledAs": {
+          "type": "string",
+          "enum": [
+            "FOUND_REMOTE_MOVEMENT",
+            "CONFIRMED_ABSENT"
+          ]
+        },
+        "reconciledBy": {
+          "type": "string"
+        },
+        "reconciledAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "returnId": {
+          "type": "string"
+        },
+        "movementType": {
+          "type": "string",
+          "enum": [
+            "PURCHASE_RECEIPT",
+            "SUPPLIER_RETURN"
+          ]
+        },
+        "inventoryDirection": {
+          "type": "string",
+          "enum": [
+            "INCREASE",
+            "DECREASE"
+          ]
+        },
+        "blockedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "blockedCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blockedReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requeuedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requeuedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "requeueReason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "movementType": {
+                "const": "PURCHASE_RECEIPT"
+              }
+            },
+            "required": [
+              "movementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "receiptId"
+            ],
+            "properties": {
+              "inventoryDirection": {
+                "const": "INCREASE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "movementType": {
+                "const": "SUPPLIER_RETURN"
+              }
+            },
+            "required": [
+              "movementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "returnId"
+            ],
+            "properties": {
+              "inventoryDirection": {
+                "const": "DECREASE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "IN_FLIGHT"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "workerId",
+              "claimedAt"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "POSTED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "remoteMovementId",
+              "postedAt"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "BLOCKED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "blockedAt",
+              "blockedCode",
+              "blockedReason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requeuedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "requeuedAt"
+            ]
+          },
+          "then": {
+            "required": [
+              "status",
+              "requeuedBy",
+              "requeueReason"
+            ],
+            "properties": {
+              "status": {
+                "const": "PENDING"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NEEDS_RECONCILIATION"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "unknownAt",
+              "unknownReason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reconciledAs": {
+                "const": "FOUND_REMOTE_MOVEMENT"
+              }
+            },
+            "required": [
+              "reconciledAs"
+            ]
+          },
+          "then": {
+            "required": [
+              "status",
+              "remoteMovementId",
+              "postedAt",
+              "reconciledBy",
+              "reconciledAt"
+            ],
+            "properties": {
+              "status": {
+                "const": "POSTED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reconciledAs": {
+                "const": "CONFIRMED_ABSENT"
+              }
+            },
+            "required": [
+              "reconciledAs"
+            ]
+          },
+          "then": {
+            "required": [
+              "status",
+              "reconciledBy",
+              "reconciledAt"
+            ],
+            "properties": {
+              "status": {
+                "const": "PENDING"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

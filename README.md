@@ -101,3 +101,26 @@ The canonical V15 build is `.github/workflows/koffein-menu-v15-build.yml`; the P
 Koffein is a reference experience and paid implementation pilot for learning what a premium restaurant commerce experience requires. The WordPress/WooCommerce layer remains an adapter for the current case, not the architecture of NODALTRA Core.
 
 Koffein Café OS is documented as a future modular application, but it is not connected to NODALTRA or implemented in this repository yet. Reusable engines should be extracted into NODALTRA only after tenant, branch, catalog, pricing/availability, order and permission contracts are stable and tested. Keep Koffein's data and brand isolated.
+
+
+## Koffein OS — Operations integration (development branch)
+
+The existing 0.3.4 premium experience remains preserved. Development of the operations engine and first-party extensions is tracked in [PR #21](https://github.com/mejoaandres82-ui/Koffein/pull/21).
+
+- [Koffein OS engineering specification](docs/KOFFEIN_OS_ENGINEERING_SPEC.md)
+- [Windows local DEMO runbook](docs/KOFFEIN_OS_LOCAL_DEMO_GUIDE.md)
+- [Sprint 0 audit and implementation evidence](docs/KOFFEIN_OS_SPRINT_0_AUDIT.md)
+- [FloCafe engine integration and demo import](integrations/flocafe/README.md)
+- [Procurement demo console](integrations/flocafe/procurement/README.md)
+- [Demo menu import artifact (V15, SIMULATION only)](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47899208321/artifacts/16095272279)
+
+The pinned FloCafe engine is under `upstream/flocafe`. The procurement console is a local-only DEMO; it does not write to FloCafe or Koffein. No production deployment, live payments or real inventory integration is enabled.
+
+
+## Channel-order bridge (staging contract only)
+
+The Koffein→FloCafe channel-order payload builder and its 62-product unmapped registry are documented in [Koffein OS Channel Order Bridge](docs/KOFFEIN_OS_CHANNEL_ORDER_BRIDGE.md). It is dry-run only, excludes price/payment/stock, and rejects paid WooCommerce orders. No live channel submission is enabled.
+
+
+## Channel read adapter (read-only)
+The latest bridge work adds a GET-only staging reader for FloCafe mappings, products/variants, add-on groups and tables, plus exact WooCommerce/POS price parity comparison. See [Channel Read Adapter specification](docs/KOFFEIN_OS_CHANNEL_READ_ADAPTER.md). It exposes no network writes and does not read arbitrary WooCommerce customer orders.

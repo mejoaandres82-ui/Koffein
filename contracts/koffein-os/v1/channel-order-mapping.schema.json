@@ -1,0 +1,474 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nodaltra.mx/koffein-os/v1/channel-order-mapping.schema.json",
+  "title": "Koffein to FloCafe Channel Order Mapping Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "environment",
+    "externalSystem",
+    "sourceAuthority",
+    "posAuthority",
+    "dataLabel",
+    "warning",
+    "products",
+    "variants",
+    "addons",
+    "fulfillment",
+    "approval"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "environment": {
+      "enum": [
+        "UNMAPPED",
+        "STAGING"
+      ]
+    },
+    "externalSystem": {
+      "const": "koffein"
+    },
+    "sourceAuthority": {
+      "const": "WOOCOMMERCE_STORE_API"
+    },
+    "posAuthority": {
+      "const": "FLOCAFE_POS"
+    },
+    "dataLabel": {
+      "enum": [
+        "UNMAPPED",
+        "STAGING_VERIFIED"
+      ]
+    },
+    "warning": {
+      "type": "string",
+      "minLength": 20
+    },
+    "products": {
+      "type": "array",
+      "minItems": 62,
+      "maxItems": 62,
+      "items": {
+        "$ref": "#/$defs/ProductMapping"
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/VariantMapping"
+      }
+    },
+    "addons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AddonMapping"
+      }
+    },
+    "fulfillment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dineInTableMappingStatus",
+        "posTableIds"
+      ],
+      "properties": {
+        "dineInTableMappingStatus": {
+          "enum": [
+            "NOT_CONFIGURED",
+            "STAGING_VERIFIED"
+          ]
+        },
+        "posTableIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "ownerApproved",
+        "stagingVerified",
+        "liveEnabled",
+        "priceParityVerified",
+        "priceParityEvidence"
+      ],
+      "properties": {
+        "required": {
+          "const": true
+        },
+        "ownerApproved": {
+          "type": "boolean"
+        },
+        "stagingVerified": {
+          "type": "boolean"
+        },
+        "liveEnabled": {
+          "const": false
+        },
+        "priceParityVerified": {
+          "type": "boolean"
+        },
+        "priceParityEvidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ProductMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "koffeinMenuId",
+        "wooSlug",
+        "wooProductId",
+        "wooProductType",
+        "floCafeProductId",
+        "status",
+        "approvedBy",
+        "approvedAt",
+        "evidence"
+      ],
+      "properties": {
+        "koffeinMenuId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "wooSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "wooProductId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "wooProductType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "simple",
+            "variable",
+            null
+          ]
+        },
+        "floCafeProductId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "UNMAPPED",
+            "APPROVED",
+            "BLOCKED"
+          ]
+        },
+        "approvedBy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "evidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "UNMAPPED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "wooProductId": {
+                "type": "null"
+              },
+              "wooProductType": {
+                "type": "null"
+              },
+              "floCafeProductId": {
+                "type": "null"
+              },
+              "approvedBy": {
+                "type": "null"
+              },
+              "approvedAt": {
+                "type": "null"
+              },
+              "evidence": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "APPROVED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "wooProductId",
+              "wooProductType",
+              "floCafeProductId",
+              "approvedBy",
+              "approvedAt",
+              "evidence"
+            ],
+            "properties": {
+              "wooProductId": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "wooProductType": {
+                "enum": [
+                  "simple",
+                  "variable"
+                ]
+              },
+              "floCafeProductId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approvedBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approvedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "VariantMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wooProductId",
+        "wooVariationId",
+        "floCafeProductId",
+        "floCafeVariantId",
+        "status",
+        "approvedBy",
+        "approvedAt"
+      ],
+      "properties": {
+        "wooProductId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "wooVariationId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "floCafeProductId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floCafeVariantId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "UNMAPPED",
+            "APPROVED",
+            "BLOCKED"
+          ]
+        },
+        "approvedBy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "AddonMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wooProductId",
+        "wooAddonId",
+        "floCafeAddonId",
+        "status",
+        "approvedBy",
+        "approvedAt"
+      ],
+      "properties": {
+        "wooProductId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "wooAddonId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "floCafeAddonId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "UNMAPPED",
+            "APPROVED",
+            "BLOCKED"
+          ]
+        },
+        "approvedBy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "environment": {
+            "const": "UNMAPPED"
+          }
+        },
+        "required": [
+          "environment"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dataLabel": {
+            "const": "UNMAPPED"
+          },
+          "approval": {
+            "properties": {
+              "ownerApproved": {
+                "const": false
+              },
+              "stagingVerified": {
+                "const": false
+              },
+              "priceParityVerified": {
+                "const": false
+              },
+              "priceParityEvidence": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "environment": {
+            "const": "STAGING"
+          }
+        },
+        "required": [
+          "environment"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dataLabel": {
+            "const": "STAGING_VERIFIED"
+          },
+          "approval": {
+            "properties": {
+              "ownerApproved": {
+                "const": true
+              },
+              "stagingVerified": {
+                "const": true
+              },
+              "liveEnabled": {
+                "const": false
+              },
+              "priceParityVerified": {
+                "const": true
+              },
+              "priceParityEvidence": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

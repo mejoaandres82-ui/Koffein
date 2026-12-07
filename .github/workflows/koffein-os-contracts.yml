@@ -1,0 +1,36 @@
+name: Koffein OS Core Contracts
+
+on:
+  pull_request:
+    paths:
+      - "contracts/koffein-os/**"
+      - "tests/koffein-os-contracts.test.mjs"
+      - ".github/workflows/koffein-os-contracts.yml"
+  push:
+    branches:
+      - feat/koffein-os-foundation-2026-12-07
+    paths:
+      - "contracts/koffein-os/**"
+      - "tests/koffein-os-contracts.test.mjs"
+      - ".github/workflows/koffein-os-contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract-tests:
+    name: Validate Koffein OS contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Parse JSON contracts and fixtures
+        run: |
+          node -e "JSON.parse(require('node:fs').readFileSync('contracts/koffein-os/v1/core.schema.json', 'utf8'))"
+          node -e "JSON.parse(require('node:fs').readFileSync('contracts/koffein-os/v1/demo-fixtures.json', 'utf8'))"
+      - name: Run contract invariants
+        run: node --test tests/koffein-os-contracts.test.mjs

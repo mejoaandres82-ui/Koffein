@@ -1,0 +1,61 @@
+name: FloCafe upstream extension — isolated install and build
+
+on:
+  pull_request:
+    paths:
+      - "integrations/flocafe/upstream-extension/**"
+      - "tests/flocafe-atomic-supply-extension-contract.test.mjs"
+      - ".github/workflows/flocafe-upstream-patch-validation.yml"
+      - "upstream/flocafe"
+  push:
+    branches:
+      - feat/koffein-os-foundation-2026-12-07
+    paths:
+      - "integrations/flocafe/upstream-extension/**"
+      - "tests/flocafe-atomic-supply-extension-contract.test.mjs"
+      - ".github/workflows/flocafe-upstream-patch-validation.yml"
+      - "upstream/flocafe"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-upstream-install:
+    name: Apply extension in disposable FloCafe checkout and compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: upstream/flocafe/package-lock.json
+      - name: Verify immutable upstream source
+        run: |
+          test "$(git -C upstream/flocafe rev-parse HEAD)" = "5efbb9e8ce332e896fed9fc355f938ed1e8aaf62"
+          test -f upstream/flocafe/package-lock.json
+      - name: Set a disposable non-upstream remote for local patch validation
+        run: git -C upstream/flocafe remote set-url origin https://example.invalid/ci-only/FloCafe.git
+      - name: Apply extension to the ephemeral submodule checkout
+        run: node integrations/flocafe/upstream-extension/apply-to-pinned-flocafe.mjs --apply
+      - name: Validate generated upstream diff
+        run: |
+          git -C upstream/flocafe diff --check
+          git -C upstream/flocafe status --short
+          test -f upstream/flocafe/main/services/integrations/supply-postings.ts
+          grep -q "version: 141" upstream/flocafe/main/db.ts
+          grep -q "'supplies:write': 'supplies.manage'" upstream/flocafe/shared/integrations.ts
+          grep -q "'supply.integration_movement_posted': action('inventory', 'notable')" upstream/flocafe/shared/audit.ts
+      - name: Install pinned FloCafe dependencies and Electron runtime
+        working-directory: upstream/flocafe
+        run: npm ci --no-audit --no-fund
+      - name: Compile the patched FloCafe application
+        working-directory: upstream/flocafe
+        run: npm run build
+      - name: Run atomic supply-posting SQLite acceptance tests
+        working-directory: upstream/flocafe
+        run: node tests/run-electron-node-test.cjs tests/integration-supply-posting.test.ts

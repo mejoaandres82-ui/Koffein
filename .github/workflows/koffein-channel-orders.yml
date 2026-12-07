@@ -1,0 +1,56 @@
+name: Koffein OS — Channel Order Bridge
+
+on:
+  pull_request:
+    paths:
+      - "integrations/flocafe/channel-orders/**"
+      - "integrations/flocafe/adapters/**"
+      - "tests/channel-order-read-adapter.test.mjs"
+      - "catalog/koffein-flocafe-channel-map.v1.json"
+      - "contracts/koffein-os/v1/channel-order-mapping.schema.json"
+      - "tests/channel-order-bridge.test.mjs"
+      - "tests/channel-order-mapping-schema.test.mjs"
+      - "tests/channel-order-upstream-contract.test.mjs"
+      - "docs/KOFFEIN_OS_CHANNEL_ORDER_BRIDGE.md"
+      - "docs/KOFFEIN_OS_CHANNEL_READ_ADAPTER.md"
+      - ".github/workflows/koffein-channel-orders.yml"
+  push:
+    branches:
+      - feat/koffein-os-foundation-2026-12-07
+    paths:
+      - "integrations/flocafe/channel-orders/**"
+      - "docs/KOFFEIN_OS_CHANNEL_READ_ADAPTER.md"
+      - "integrations/flocafe/adapters/**"
+      - "tests/channel-order-read-adapter.test.mjs"
+      - "catalog/koffein-flocafe-channel-map.v1.json"
+      - "contracts/koffein-os/v1/channel-order-mapping.schema.json"
+      - "tests/channel-order-bridge.test.mjs"
+      - "tests/channel-order-mapping-schema.test.mjs"
+      - "tests/channel-order-upstream-contract.test.mjs"
+      - "docs/KOFFEIN_OS_CHANNEL_ORDER_BRIDGE.md"
+      - ".github/workflows/koffein-channel-orders.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  channel-order-contracts:
+    name: Validate Koffein channel-order payload and mapping
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install temporary JSON Schema validation tools
+        run: npm install --no-save --no-package-lock --ignore-scripts ajv@8.17.1 ajv-formats@3.0.1
+      - name: Check JavaScript syntax
+        run: |
+          node --check integrations/flocafe/channel-orders/channel-order-payload.mjs
+          node --check integrations/flocafe/channel-orders/channel-read-adapter.mjs
+      - name: Validate channel mapping, payload, read adapter and pinned FloCafe upstream contracts
+        run: node --test tests/channel-order-bridge.test.mjs tests/channel-order-mapping-schema.test.mjs tests/channel-order-upstream-contract.test.mjs tests/channel-order-read-adapter.test.mjs

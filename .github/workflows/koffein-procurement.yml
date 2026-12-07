@@ -1,0 +1,70 @@
+name: Koffein OS — Procurement Domain
+
+on:
+  pull_request:
+    paths:
+      - "integrations/flocafe/procurement/**"
+      - "integrations/flocafe/adapters/**"
+      - "integrations/flocafe/upstream-extension/**"
+      - "tests/procurement-json-schema.test.mjs"
+      - "tests/flocafe-supply-read-adapter.test.mjs"
+      - "tests/flocafe-supply-write-adapter.test.mjs"
+      - "tests/flocafe-atomic-supply-extension-contract.test.mjs"
+      - "tests/flocafe-procurement-reconciliation.test.mjs"
+      - "tests/flocafe-procurement-posting-executor.test.mjs"
+      - "contracts/koffein-os/v1/procurement.schema.json"
+      - "tests/procurement-domain.test.mjs"
+      - "tests/procurement-e2e.test.mjs"
+      - "integrations/flocafe/procurement-demo/**"
+      - "tests/procurement-demo-ui.test.mjs"
+      - ".github/workflows/koffein-procurement.yml"
+  push:
+    branches:
+      - feat/koffein-os-foundation-2026-12-07
+    paths:
+      - "integrations/flocafe/procurement/**"
+      - "integrations/flocafe/adapters/**"
+      - "integrations/flocafe/upstream-extension/**"
+      - "tests/procurement-json-schema.test.mjs"
+      - "tests/flocafe-supply-read-adapter.test.mjs"
+      - "tests/flocafe-supply-write-adapter.test.mjs"
+      - "tests/flocafe-atomic-supply-extension-contract.test.mjs"
+      - "tests/flocafe-procurement-reconciliation.test.mjs"
+      - "tests/flocafe-procurement-posting-executor.test.mjs"
+      - "contracts/koffein-os/v1/procurement.schema.json"
+      - "tests/procurement-domain.test.mjs"
+      - "integrations/flocafe/procurement-demo/**"
+      - "tests/procurement-demo-ui.test.mjs"
+      - ".github/workflows/koffein-procurement.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  procurement-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check procurement domain and UI syntax
+        run: |
+          node --check integrations/flocafe/procurement/procurement-domain.mjs
+          node --check integrations/flocafe/procurement-demo/app.mjs
+          node --check integrations/flocafe/adapters/supply-read-adapter.mjs
+          node --check integrations/flocafe/adapters/supply-write-adapter.mjs
+          node --check integrations/flocafe/procurement/procurement-reconciliation.mjs
+          node --check integrations/flocafe/procurement/procurement-posting-executor.mjs
+      - name: Verify pinned FloCafe extension installer without applying changes
+        run: node integrations/flocafe/upstream-extension/apply-to-pinned-flocafe.mjs
+      - name: Install temporary JSON Schema validation tools
+        run: npm install --no-save --no-package-lock --ignore-scripts ajv@8.17.1 ajv-formats@3.0.1
+      - name: Parse schema
+        run: node -e "JSON.parse(require('node:fs').readFileSync('contracts/koffein-os/v1/procurement.schema.json','utf8'))"
+      - name: Run procurement unit, end-to-end, UI and real JSON Schema tests
+        run: node --test tests/procurement-domain.test.mjs tests/procurement-e2e.test.mjs tests/procurement-demo-ui.test.mjs tests/procurement-json-schema.test.mjs tests/flocafe-supply-read-adapter.test.mjs tests/flocafe-supply-write-adapter.test.mjs tests/flocafe-procurement-reconciliation.test.mjs tests/flocafe-procurement-posting-executor.test.mjs tests/flocafe-atomic-supply-extension-contract.test.mjs

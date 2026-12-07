@@ -1,0 +1,85 @@
+name: Koffein OS — FloCafe Integration
+
+on:
+  pull_request:
+    paths:
+      - ".gitmodules"
+      - "upstream/flocafe"
+      - "integrations/flocafe/**"
+      - "tests/flocafe-menu-adapter.test.mjs"
+      - "tests/koffein-os-local-demo.test.mjs"
+      - "docs/KOFFEIN_OS_LOCAL_DEMO_GUIDE.md"
+      - "scripts/setup-koffein-os-demo.ps1"
+      - "catalog/koffein-digital-menu.v15.json"
+      - ".github/workflows/koffein-flocafe-engine.yml"
+  push:
+    branches:
+      - feat/koffein-os-foundation-2026-12-07
+    paths:
+      - ".gitmodules"
+      - "upstream/flocafe"
+      - "integrations/flocafe/**"
+      - "tests/flocafe-menu-adapter.test.mjs"
+      - "tests/koffein-os-local-demo.test.mjs"
+      - "docs/KOFFEIN_OS_LOCAL_DEMO_GUIDE.md"
+      - "scripts/setup-koffein-os-demo.ps1"
+      - "catalog/koffein-digital-menu.v15.json"
+      - ".github/workflows/koffein-flocafe-engine.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  adapter-contracts:
+    name: Validate pinned FloCafe engine and Koffein adapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify immutable upstream pin and MIT license
+        run: |
+          test "$(git -C upstream/flocafe rev-parse HEAD)" = "5efbb9e8ce332e896fed9fc355f938ed1e8aaf62"
+          node -e "const p=require('./upstream/flocafe/package.json'); if(p.version!=='3.16.0' || p.license!=='MIT') process.exit(1)"
+          grep -q "MIT License" upstream/flocafe/LICENSE
+      - name: Check adapter syntax
+        run: node --check integrations/flocafe/tools/build-menu-import.mjs
+      - name: Run Koffein menu and Windows demo bootstrap contracts
+        run: node --test tests/flocafe-menu-adapter.test.mjs tests/koffein-os-local-demo.test.mjs
+      - name: Generate isolated DEMO import bundle
+        run: |
+          node integrations/flocafe/tools/build-menu-import.mjs --out "$RUNNER_TEMP/koffein-demo-menu"
+          test -s "$RUNNER_TEMP/koffein-demo-menu/categories.csv"
+          test -s "$RUNNER_TEMP/koffein-demo-menu/products.csv"
+          node -e "const s=require(process.argv[1]); if(s.sourceProductCount!==62 || s.activeDemoProducts!==46 || s.inactiveNeedsReview!==16 || s.liveImportAllowed!==false) process.exit(1)" "$RUNNER_TEMP/koffein-demo-menu/summary.json"
+          cd "$RUNNER_TEMP"
+          zip -qr koffein-v15-demo-menu.zip koffein-demo-menu
+      - name: Upload labelled DEMO menu import
+        uses: actions/upload-artifact@v4
+        with:
+          name: Koffein-OS-Demo-Menu-V15
+          path: ${{ runner.temp }}/koffein-v15-demo-menu.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  windows-bootstrap-syntax:
+    name: Parse Windows demo setup script
+    runs-on: windows-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse setup script without executing it
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("scripts/setup-koffein-os-demo.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List | Out-String | Write-Error
+            exit 1
+          }
