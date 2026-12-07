@@ -69,7 +69,7 @@ Fuentes:
 
 ### WordPress
 
-El plugin registra scripts con dependencias y una versión explícita, lo que permite cache busting. La nueva versión 0.3.1 mantiene el runtime principal vanilla JS y registra Match como dependencia del script base.
+El plugin registra scripts con dependencias y una versión explícita, lo que permite cache busting. La nueva versión 0.3.2 mantiene el runtime principal vanilla JS y registra Match, Pairing y Coffee Lab como módulos separados del script base.
 
 Fuente: https://developer.wordpress.org/reference/functions/wp_register_script/
 
