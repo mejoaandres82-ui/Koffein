@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-07  
 **Rama:** feat/koffein-premium-experience-engine-2026-12-07  
-**Plugin:** 0.3.1
+**Plugin:** 0.3.2
 
 ## Aprobado en CI
 
