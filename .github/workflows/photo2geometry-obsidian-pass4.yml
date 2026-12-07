@@ -54,7 +54,7 @@ jobs:
           python -m py_compile "$MODEL_DIR/build_reference_cup_pass4.py"
           python -m py_compile "$MODEL_DIR/build_blender_scene_pass4.py"
           python -m py_compile "$MODEL_DIR/validate_pass4_outputs.py"
-          python -m py_compile "$MODEL_DIR/test_pass4_reference_cup.py"
+          python -m py_compile "$MODEL_DIR/pass4_test_reference_cup.py"
       - name: Generate 4K geometry and PBR maps
         run: python "$MODEL_DIR/build_reference_cup_pass4.py" --output-dir "$MODEL_DIR" --texture-size 4096
       - name: Install Blender runtime libraries
@@ -85,7 +85,7 @@ jobs:
             --samples "$P4_SAMPLES" \
             --resolution "$P4_RESOLUTION"
       - name: Run automated tests
-        run: python -m unittest discover -s "$MODEL_DIR" -p "test_pass4_*.py" -v
+        run: python -m unittest discover -s "$MODEL_DIR" -p "pass4_test_*.py" -v
       - name: Independently re-import GLBs and validate all deliverables
         env:
           GITHUB_SHA: ${{ github.sha }}
