@@ -1,0 +1,279 @@
+import {
+  createSupplier, createPurchaseOrder, approvePurchaseOrder, markPurchaseOrderOrdered,
+  receivePurchaseOrder, claimStockPosting, markStockPostingSucceeded,
+  markStockPostingUnknown, resolveUnknownStockPosting
+} from "../procurement/procurement-domain.mjs";
+
+const STORE_KEY = "koffein-os.procurement.demo.v1";
+const supplies = {
+  coffee: { supplyId:"demo-supply-coffee", itemLabel:"Café verde de ejemplo", purchaseUnit:"KG", baseUnit:"G", conversionNumerator:1000, conversionDenominator:1, defaultUnitCostMinor:18000 },
+  milk: { supplyId:"demo-supply-milk", itemLabel:"Leche entera de ejemplo", purchaseUnit:"L", baseUnit:"ML", conversionNumerator:1000, conversionDenominator:1, defaultUnitCostMinor:2800 },
+  cups: { supplyId:"demo-supply-cups", itemLabel:"Vasos de papel de ejemplo", purchaseUnit:"PACK", baseUnit:"UNIT", conversionNumerator:50, conversionDenominator:1, defaultUnitCostMinor:15000 }
+};
+const titles = {
+  overview:"Resumen de abastecimiento", suppliers:"Proveedores", orders:"Órdenes de compra",
+  receipts:"Recepciones", outbox:"Conciliación de inventario"
+};
+let state = loadState();
+let selectedOrderId = state.orders[0]?.purchaseOrderId || null;
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch { /* use fresh demo seed when storage is unavailable */ }
+  const seed = {
+    suppliers: [
+      createSupplier({supplierId:"demo-supplier-roastery",name:"Tostador de demostración",currency:"MXN",leadTimeDays:2,paymentTerms:"SIMULACIÓN · 7 días",dataLabel:"SIMULATION"}),
+      createSupplier({supplierId:"demo-supplier-packaging",name:"Empaques de demostración",currency:"MXN",leadTimeDays:3,paymentTerms:"SIMULACIÓN · contado",dataLabel:"SIMULATION"})
+    ],
+    orders: [], outbox: [], receipts: [], sequence: 1
+  };
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(seed)); } catch { /* session-only mode */ }
+  return seed;
+}
+function persist() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch { toast("Almacenamiento local no disponible: los cambios viven solo en esta sesión."); }
+}
+function money(minor, currency="MXN") {
+  return new Intl.NumberFormat("es-MX",{style:"currency",currency}).format((minor||0)/100);
+}
+function time(value) {
+  return new Date(value).toLocaleString("es-MX",{dateStyle:"short",timeStyle:"short"});
+}
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function toast(message) {
+  const el=document.querySelector("#toast"); el.textContent=message; el.classList.add("show");
+  clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2800);
+}
+function now() { return new Date().toISOString(); }
+function nextId(prefix) { return prefix + "-" + String(state.sequence++).padStart(4,"0"); }
+function supplierName(id) { return state.suppliers.find(x=>x.supplierId===id)?.name || "Proveedor desconocido"; }
+function poLabel(po) { return po.purchaseOrderId.toUpperCase(); }
+function statusBadge(status) {
+  const cls = ["RECEIVED","POSTED"].includes(status)?"success":
+    ["NEEDS_RECONCILIATION","FAILED_FINAL","CANCELLED"].includes(status)?"danger":"pending";
+  return '<span class="badge '+cls+'">'+esc(status.replaceAll("_"," "))+'</span>';
+}
+function table(headers, rows) {
+  if (!rows.length) return '<div class="empty-state">Todavía no hay registros en esta vista.</div>';
+  return '<table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+}
+function activeOrders() { return state.orders.filter(o=>!["RECEIVED","CANCELLED"].includes(o.status)); }
+function renderMetrics() {
+  document.querySelector("#metric-suppliers").textContent=state.suppliers.length;
+  document.querySelector("#metric-open").textContent=activeOrders().length;
+  document.querySelector("#metric-receipts").textContent=state.receipts.length;
+  document.querySelector("#metric-outbox").textContent=state.outbox.filter(e=>e.status!=="POSTED").length;
+}
+function renderSupplierOptions() {
+  const options=state.suppliers.filter(s=>s.active).map(s=>'<option value="'+esc(s.supplierId)+'">'+esc(s.name)+'</option>').join("");
+  document.querySelector("#po-supplier").innerHTML=options||'<option value="">Agrega un proveedor primero</option>';
+}
+function renderSupplyOptions() {
+  document.querySelector("#po-supply").innerHTML=Object.entries(supplies).map(([key,s])=>'<option value="'+key+'">'+esc(s.itemLabel)+' · '+s.purchaseUnit+'</option>').join("");
+  updateSupplyHint();
+}
+function updateSupplyHint() {
+  const item=supplies[document.querySelector("#po-supply").value];
+  document.querySelector("#po-unit-hint").textContent=item
+    ? 'Unidad de compra: '+item.purchaseUnit+' → unidad base: '+item.baseUnit+' · conversión DEMO '+item.conversionNumerator+'/'+item.conversionDenominator
+    : "Selecciona un insumo.";
+  const cost=document.querySelector('#po-form [name="unitCost"]');
+  if(item && !cost.dataset.manual) cost.value=(item.defaultUnitCostMinor/100).toFixed(2);
+}
+function renderSuppliers() {
+  document.querySelector("#supplier-list").innerHTML=state.suppliers.map(s=>
+    '<div class="supplier-card"><strong>'+esc(s.name)+'</strong><small>'+esc(s.currency)+' · lead time '+s.leadTimeDays+' días · '+esc(s.paymentTerms)+'</small><small>SIMULATION / '+(s.active?"ACTIVO":"INACTIVO")+'</small></div>'
+  ).join("")||'<div class="empty-state">Sin proveedores.</div>';
+}
+function renderOrderRows(target, recent=false) {
+  const orders=[...state.orders].reverse().slice(0,recent?5:100);
+  const rows=orders.map(po=>[
+    '<button class="table-action" data-open-order="'+esc(po.purchaseOrderId)+'">'+esc(poLabel(po))+'</button>',
+    esc(supplierName(po.supplierId)),
+    statusBadge(po.status),
+    money(po.subtotalMinor,po.currency),
+    '<small>'+time(po.createdAt)+'</small>'
+  ]);
+  document.querySelector(target).innerHTML=table(["ORDEN","PROVEEDOR","ESTADO","TOTAL","CREADA"],rows);
+}
+function renderOrderOptions() {
+  const eligible=state.orders.filter(o=>["ORDERED","PARTIALLY_RECEIVED"].includes(o.status));
+  document.querySelector("#receipt-po").innerHTML=eligible.map(o=>'<option value="'+esc(o.purchaseOrderId)+'">'+esc(poLabel(o))+' · '+esc(supplierName(o.supplierId))+'</option>').join("")||'<option value="">No hay órdenes por recibir</option>';
+  renderReceiptLineOptions();
+}
+function renderReceiptLineOptions() {
+  const order=state.orders.find(o=>o.purchaseOrderId===document.querySelector("#receipt-po").value);
+  const lines=(order?.lines||[]).filter(l=>l.receivedQuantityMilli<l.orderedQuantityMilli);
+  document.querySelector("#receipt-line").innerHTML=lines.map(l=>'<option value="'+esc(l.lineId)+'">'+esc(l.itemLabel)+' · restante '+(l.orderedQuantityMilli-l.receivedQuantityMilli)/1000+' '+esc(l.purchaseUnit)+'</option>').join("")||'<option value="">Sin cantidades pendientes</option>';
+  updateReceiptMax();
+}
+function updateReceiptMax() {
+  const order=state.orders.find(o=>o.purchaseOrderId===document.querySelector("#receipt-po").value);
+  const line=order?.lines.find(l=>l.lineId===document.querySelector("#receipt-line").value);
+  const input=document.querySelector("#receipt-quantity");
+  if(line) {
+    input.max=((line.orderedQuantityMilli-line.receivedQuantityMilli)/1000).toString();
+    if(Number(input.value)>Number(input.max)) input.value=input.max;
+  }
+}
+function renderReceipts() {
+  const rows=[...state.receipts].reverse().map(r=>[
+    esc(r.receiptId.toUpperCase()),
+    esc(r.purchaseOrderId.toUpperCase()),
+    esc(r.receivedBy),
+    '<small>'+time(r.receivedAt)+'</small>',
+    r.lines.map(l=>esc(l.itemLabel)+': '+(l.purchaseQuantityMilli/1000)+' '+esc(l.purchaseUnit)).join("<br>")
+  ]);
+  document.querySelector("#receipt-list").innerHTML=table(["RECEPCIÓN","ORDEN","RESPONSABLE","FECHA","CANTIDADES"],rows);
+}
+function renderOutbox() {
+  const rows=[...state.outbox].reverse().map(e=>[
+    esc(e.eventId), esc(e.supplyId), (e.quantityMilli/1000)+' '+esc(e.unit), money(e.totalCostMinor,e.currency),
+    statusBadge(e.status),
+    e.status==="PENDING"
+      ? '<button class="table-action" data-outbox-action="post" data-event="'+esc(e.eventId)+'">Simular publicación</button><button class="table-action" data-outbox-action="timeout" data-event="'+esc(e.eventId)+'">Simular timeout</button>'
+      : e.status==="NEEDS_RECONCILIATION"
+      ? '<button class="table-action" data-outbox-action="found" data-event="'+esc(e.eventId)+'">Encontrado en FloCafe</button><button class="table-action" data-outbox-action="absent" data-event="'+esc(e.eventId)+'">Confirmar ausente</button>'
+      : '<small>'+esc(e.remoteMovementId||e.reconciledAs||"")+'</small>'
+  ]);
+  document.querySelector("#outbox-list").innerHTML=table(["EVENTO","INSUMO","CANTIDAD BASE","COSTO","ESTADO","ACCIÓN"],rows);
+}
+function renderOrderDetail() {
+  const po=state.orders.find(o=>o.purchaseOrderId===selectedOrderId);
+  const target=document.querySelector("#order-detail");
+  document.querySelector("#selected-po-status").textContent=po?po.status:"Sin selección";
+  if(!po) { target.textContent="Selecciona una orden de la tabla."; return; }
+  const lines=po.lines.map(l=>
+    '<tr><td>'+esc(l.itemLabel)+'</td><td>'+l.orderedQuantityMilli/1000+' '+esc(l.purchaseUnit)+'</td><td>'+l.receivedQuantityMilli/1000+' '+esc(l.purchaseUnit)+'</td><td>'+money(l.unitCostMinor,po.currency)+'</td></tr>'
+  ).join("");
+  let action="";
+  if(po.status==="DRAFT") action='<button class="primary-button" data-po-action="approve" data-po="'+esc(po.purchaseOrderId)+'">Aprobar orden</button>';
+  else if(po.status==="APPROVED") action='<button class="primary-button" data-po-action="order" data-po="'+esc(po.purchaseOrderId)+'">Marcar como enviada</button>';
+  else if(["ORDERED","PARTIALLY_RECEIVED"].includes(po.status)) action='<button class="table-action" data-view="receipts">Registrar recepción →</button>';
+  target.innerHTML=
+    '<div class="detail-grid"><div class="detail-tile"><small>PROVEEDOR</small><strong>'+esc(supplierName(po.supplierId))+'</strong></div><div class="detail-tile"><small>TOTAL</small><strong>'+money(po.subtotalMinor,po.currency)+'</strong></div><div class="detail-tile"><small>ESTADO</small><strong>'+esc(po.status)+'</strong></div></div>'+
+    '<div class="table-wrap"><table><thead><tr><th>INSUMO</th><th>ORDENADO</th><th>RECIBIDO</th><th>COSTO / UNIDAD</th></tr></thead><tbody>'+lines+'</tbody></table></div>'+
+    '<div class="detail-actions">'+action+'</div><p class="warning-note">Datos sintéticos. La recepción solo genera un evento local pendiente; no modifica el inventario real.</p>';
+}
+function render() {
+  renderMetrics(); renderSupplierOptions(); renderSupplyOptions(); renderSuppliers();
+  renderOrderRows("#order-list"); renderOrderRows("#recent-orders",true);
+  renderOrderOptions(); renderReceipts(); renderOutbox(); renderOrderDetail();
+}
+function setView(name) {
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
+  document.querySelectorAll(".nav-item").forEach(v=>v.classList.toggle("active",v.dataset.view===name));
+  document.querySelector("#view-title").textContent=titles[name]||titles.overview;
+}
+function formData(form) { return Object.fromEntries(new FormData(form).entries()); }
+function commitOrder(next) {
+  const index=state.orders.findIndex(o=>o.purchaseOrderId===next.purchaseOrderId);
+  if(index<0) state.orders.push(next); else state.orders[index]=next;
+}
+document.addEventListener("click",event=>{
+  const nav=event.target.closest("[data-view]");
+  if(nav) { setView(nav.dataset.view); return; }
+  const open=event.target.closest("[data-open-order]");
+  if(open) { selectedOrderId=open.dataset.openOrder; renderOrderDetail(); return; }
+  const poAction=event.target.closest("[data-po-action]");
+  if(poAction) {
+    const order=state.orders.find(o=>o.purchaseOrderId===poAction.dataset.po);
+    if(!order) return;
+    if(poAction.dataset.poAction==="approve") {
+      commitOrder(approvePurchaseOrder(order,{actorId:"demo-owner",at:now()}));
+    } else if(poAction.dataset.poAction==="order") {
+      commitOrder(markPurchaseOrderOrdered(order,{actorId:"demo-owner",at:now(),externalReference:"DEMO-"+order.purchaseOrderId}));
+    }
+    persist(); render(); toast("Estado de orden actualizado.");
+    return;
+  }
+  const outbox=event.target.closest("[data-outbox-action]");
+  if(outbox) {
+    const index=state.outbox.findIndex(x=>x.eventId===outbox.dataset.event);
+    if(index<0) return;
+    let item=state.outbox[index]; const at=now();
+    if(outbox.dataset.outboxAction==="post") {
+      item=claimStockPosting(item,{workerId:"demo-sync-worker",at});
+      item=markStockPostingSucceeded(item,{remoteMovementId:"DEMO-FLO-"+String(state.sequence++).padStart(5,"0"),at});
+    } else if(outbox.dataset.outboxAction==="timeout") {
+      item=claimStockPosting(item,{workerId:"demo-sync-worker",at});
+      item=markStockPostingUnknown(item,{at,reason:"Timeout simulado después del envío; resultado desconocido."});
+    } else if(outbox.dataset.outboxAction==="found") {
+      item=resolveUnknownStockPosting(item,{actorId:"demo-manager",at,remoteMovementId:"DEMO-FLO-RECONCILED-"+String(state.sequence++).padStart(4,"0")});
+    } else if(outbox.dataset.outboxAction==="absent") {
+      item=resolveUnknownStockPosting(item,{actorId:"demo-manager",at,confirmedAbsent:true});
+    }
+    state.outbox[index]=item; persist(); render(); toast("Evento de inventario actualizado en simulación.");
+  }
+});
+document.querySelector("#supplier-form").addEventListener("submit",event=>{
+  event.preventDefault();
+  try {
+    const d=formData(event.currentTarget);
+    const supplier=createSupplier({
+      supplierId:nextId("demo-supplier"),name:d.name,currency:d.currency,
+      leadTimeDays:Number(d.leadTimeDays),paymentTerms:d.paymentTerms||"NOT_CONFIGURED",
+      dataLabel:"SIMULATION"
+    });
+    state.suppliers.push(supplier); persist(); event.currentTarget.reset(); render();
+    toast("Proveedor sintético agregado.");
+  } catch(error) { toast(error.message||"No se pudo agregar el proveedor."); }
+});
+document.querySelector("#po-supply").addEventListener("change",updateSupplyHint);
+document.querySelector("#receipt-po").addEventListener("change",renderReceiptLineOptions);
+document.querySelector("#receipt-line").addEventListener("change",updateReceiptMax);
+document.querySelector("#po-form [name=unitCost]").addEventListener("input",event=>{event.target.dataset.manual="1";});
+document.querySelector("#po-form").addEventListener("submit",event=>{
+  event.preventDefault();
+  try {
+    const d=formData(event.currentTarget); const supply=supplies[d.supplyKey];
+    const supplier=state.suppliers.find(x=>x.supplierId===d.supplierId);
+    const quantityMilli=Math.round(Number(d.quantity)*1000);
+    const unitCostMinor=Math.round(Number(d.unitCost)*100);
+    const po=createPurchaseOrder({
+      purchaseOrderId:nextId("demo-po"),supplierId:supplier.supplierId,currency:supplier.currency,
+      createdAt:now(),createdBy:"demo-manager",dataLabel:"SIMULATION",
+      lines:[{
+        lineId:nextId("demo-line"),supplyId:supply.supplyId,itemLabel:supply.itemLabel,
+        purchaseUnit:supply.purchaseUnit,baseUnit:supply.baseUnit,
+        conversionNumerator:supply.conversionNumerator,conversionDenominator:supply.conversionDenominator,
+        orderedQuantityMilli:quantityMilli,unitCostMinor,minimumOrderQuantityMilli:1000
+      }]
+    },supplier);
+    state.orders.push(po); selectedOrderId=po.purchaseOrderId; persist(); event.currentTarget.reset();
+    document.querySelector("#po-form [name=quantity]").value="2";
+    document.querySelector("#po-form [name=unitCost]").dataset.manual="";
+    render(); toast("Orden creada. Aprueba y marca como enviada para recibirla.");
+  } catch(error) { toast(error.message||"No se pudo crear la orden."); }
+});
+document.querySelector("#receipt-form").addEventListener("submit",event=>{
+  event.preventDefault();
+  try {
+    const d=formData(event.currentTarget);
+    const po=state.orders.find(x=>x.purchaseOrderId===d.purchaseOrderId);
+    const result=receivePurchaseOrder(po,{
+      receiptId:nextId("demo-receipt"),receivedAt:now(),
+      lines:[{lineId:d.lineId,quantityMilli:Math.round(Number(d.quantity)*1000)}]
+    },{actorId:d.actorId});
+    commitOrder(result.purchaseOrder);
+    state.receipts.push({
+      receiptId:result.receipt.receiptId,purchaseOrderId:result.receipt.purchaseOrderId,
+      receivedBy:result.receipt.receivedBy,receivedAt:result.receipt.receivedAt,
+      lines:result.receipt.lines.map(line=>{
+        const original=po.lines.find(x=>x.lineId===line.lineId);
+        return {...line,itemLabel:original.itemLabel,purchaseUnit:original.purchaseUnit};
+      })
+    });
+    state.outbox.push(...result.stockPostingEvents);
+    selectedOrderId=po.purchaseOrderId; persist(); render();
+    toast("Recepción registrada; "+result.stockPostingEvents.length+" evento(s) pendientes de conciliación.");
+  } catch(error) { toast(error.message||"No se pudo registrar la recepción."); }
+});
+render();
+document.querySelector("#receipt-form").addEventListener("reset",updateReceiptMax);
