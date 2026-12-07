@@ -151,6 +151,8 @@ test("a purchase receipt posts a positive receive with exact integer-minor cost 
           movement_type: "receive",
           quantity_delta: 500,
           unit: "g",
+          reference_type: "integration_supply_posting",
+          reference_id: "koffein:" + receipt().idempotencyKey,
           reason: "KOFFEIN_OS_PROCUREMENT:koffein:procurement:receipt-1:line-1"
         }
       });
@@ -188,7 +190,9 @@ test("a supplier return posts a negative adjustment and retains the credit amoun
           supply_id: "sup_demo_coffee",
           movement_type: "adjustment",
           quantity_delta: -250,
-          unit: "g"
+          unit: "g",
+          reference_type: "integration_supply_posting",
+          reference_id: "koffein:" + supplierReturn().idempotencyKey
         }
       });
     }
@@ -214,7 +218,9 @@ test("a response that does not match supply movement identity is refused", async
           supply_id: "another-supply",
           movement_type: "receive",
           quantity_delta: 500,
-          unit: "g"
+          unit: "g",
+          reference_type: "integration_supply_posting",
+          reference_id: "koffein:" + receipt().idempotencyKey
         } })
   });
   await assert.rejects(
@@ -263,7 +269,9 @@ test("paths and credentials remain constrained to local FloCafe and API bearer k
         ? response(200, capability())
         : response(201, { movement: {
             id: 324,supply_id:"sup_demo_coffee",movement_type:"receive",
-            quantity_delta:500,unit:"g"
+            quantity_delta:500,unit:"g",
+            reference_type:"integration_supply_posting",
+            reference_id:"koffein:"+receipt().idempotencyKey
           } });
     }
   });
