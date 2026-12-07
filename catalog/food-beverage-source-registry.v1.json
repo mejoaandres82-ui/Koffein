@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "sources": [
+    {
+      "id": "mint-free-3d-models",
+      "repository": "mintdotgg/free-3d-models",
+      "repository_url": "https://github.com/mintdotgg/free-3d-models",
+      "pinned_commit": "30616e2cdbb52e363b8ed278ad15a488a6dfccf0",
+      "catalog_url": "https://raw.githubusercontent.com/mintdotgg/free-3d-models/30616e2cdbb52e363b8ed278ad15a488a6dfccf0/catalog.json",
+      "license": "CC0-1.0",
+      "license_url": "https://raw.githubusercontent.com/mintdotgg/free-3d-models/30616e2cdbb52e363b8ed278ad15a488a6dfccf0/LICENSE",
+      "license_scope": "The pinned LICENSE says CC0 covers the catalog data and the linked GLB files / preview images.",
+      "retrieval_mode": "GitHub Actions allowlisted direct GLB download",
+      "source_catalog_snapshot_date": "2026-12-04",
+      "catalog_entries": 3903,
+      "food_category_entries": 80,
+      "status": "accepted_for_curated_asset_intake",
+      "limitations": [
+        "CC0 does not establish Koffein product identity or recipe fidelity.",
+        "Catalog metrics and descriptions are upstream metadata, not independent acceptance.",
+        "Third-party publicity, trademark, privacy or other rights are not waived by CC0.",
+        "Each acquired file is independently checked for byte count, SHA-256 and GLB structure."
+      ],
+      "selected_assets": [
+        {
+          "slug": "avocado-half",
+          "expected_triangles": 19808,
+          "expected_bytes": 1024508
+        },
+        {
+          "slug": "cheesecake-slice",
+          "expected_triangles": 19878,
+          "expected_bytes": 1237864
+        },
+        {
+          "slug": "chocolate-brownie",
+          "expected_triangles": 19866,
+          "expected_bytes": 2070780
+        },
+        {
+          "slug": "chocolate-chip-cookie",
+          "expected_triangles": 19792,
+          "expected_bytes": 2390308
+        },
+        {
+          "slug": "ice-cube",
+          "expected_triangles": 19294,
+          "expected_bytes": 1301792
+        },
+        {
+          "slug": "yellow-lemon",
+          "expected_triangles": 18828,
+          "expected_bytes": 1066624
+        }
+      ]
+    },
+    {
+      "id": "koffein-v13-foundry",
+      "repository": "mejoaandres82-ui/Koffein",
+      "repository_branch": "feat/v13-3d-model-foundry",
+      "source_manifest": "models/manifest.json",
+      "asset_count": 62,
+      "license": "Koffein repository contents; verify upstream source per asset if introduced",
+      "asset_type": "procedural-concept",
+      "approval": "pending-koffein-review",
+      "status": "reference_only_do_not_auto_promote"
+    }
+  ]
+}
