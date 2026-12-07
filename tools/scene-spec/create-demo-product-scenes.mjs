@@ -29,34 +29,95 @@ const VESSEL_FINISHES = {
   satin_ceramic: { base_color_srgb: "#D8CCBB", roughness: 0.4, coat_weight: 0.18, coat_roughness: 0.36 }
 };
 
+const VESSEL_VARIANTS = {
+  espresso_low: { height: 0.92, base: 0.97, rim: 1.04, belly: 0.025 },
+  espresso_taller: { height: 1.04, base: 0.96, rim: 0.98, belly: 0.005 },
+  cappuccino_bowl: { height: 0.94, base: 1.02, rim: 1.055, belly: 0.045 },
+  flat_white_low: { height: 0.90, base: 1.01, rim: 1.035, belly: 0.018 },
+  latte_tall: { height: 1.10, base: 0.95, rim: 0.98, belly: 0.01 },
+  mocha_cacao: { height: 1.02, base: 1.00, rim: 0.97, belly: -0.012 },
+  affogato_bowl: { height: 0.88, base: 1.03, rim: 1.06, belly: 0.055 },
+  highball_classic: { height: 1.04, base: 0.97, rim: 1.00, belly: 0.005 },
+  highball_slim: { height: 1.13, base: 0.92, rim: 0.91, belly: -0.006 },
+  shakerato_tall: { height: 1.17, base: 0.95, rim: 0.93, belly: 0.018 },
+  tea_tulip: { height: 1.10, base: 0.91, rim: 0.98, belly: 0.065 },
+  jasmine_cup: { height: 0.97, base: 0.97, rim: 1.045, belly: 0.035 },
+  botanical_bowl: { height: 0.92, base: 1.02, rim: 1.06, belly: 0.045 },
+  earl_grey_classic: { height: 1.08, base: 0.94, rim: 0.99, belly: 0.018 },
+  mint_tall: { height: 1.12, base: 0.93, rim: 0.96, belly: 0.02 },
+  chai_tumbler: { height: 1.04, base: 0.96, rim: 1.00, belly: -0.018 },
+  matcha_bowl: { height: 0.96, base: 1.02, rim: 1.04, belly: 0.06 },
+  cacao_bowl: { height: 0.94, base: 1.04, rim: 1.045, belly: 0.035 },
+  cacao_tall: { height: 1.08, base: 0.94, rim: 0.98, belly: 0.03 },
+  cold_brew_highball: { height: 1.12, base: 0.96, rim: 0.96, belly: 0.012 },
+  cold_tonic_highball: { height: 1.08, base: 0.94, rim: 0.98, belly: 0.025 },
+  cold_mineral_tall: { height: 1.16, base: 0.91, rim: 0.93, belly: 0.008 },
+  water_highball: { height: 1.02, base: 0.98, rim: 1.02, belly: 0.005 },
+  water_slim_highball: { height: 1.15, base: 0.91, rim: 0.92, belly: -0.004 },
+  tonic_wide_highball: { height: 0.98, base: 1.02, rim: 1.035, belly: 0.012 },
+  cola_classic: { height: 1.06, base: 0.96, rim: 0.99, belly: 0.04 },
+  extra_espresso_low: { height: 0.86, base: 0.98, rim: 1.025, belly: 0.02 }
+};
+
+function applyVesselVariant(profile, variantId) {
+  if (!variantId) return profile;
+  const variant = VESSEL_VARIANTS[variantId];
+  if (!variant) throw new Error("Unknown DEMO vessel variant: " + variantId);
+  if (profile.geometry_type === "soft_pouch_blockout") return profile;
+  const output = structuredClone(profile);
+  const sourceCurve = output.profile_curve || [];
+  const sourceDimensions = output.dimensions_mm || {};
+  const sourceMaxZ = Math.max(...sourceCurve.map(point => Number(point[1])));
+  if (!Number.isFinite(sourceMaxZ) || sourceMaxZ <= 0) {
+    throw new Error("Invalid profile height before applying vessel variant: " + output.id);
+  }
+  output.profile_curve = sourceCurve.map(([radius, z]) => {
+    const t = Number(z) / sourceMaxZ;
+    const radialScale = variant.base + (variant.rim - variant.base) * t + variant.belly * Math.sin(Math.PI * t);
+    return [
+      Number((Number(radius) * radialScale).toFixed(3)),
+      Number((Number(z) * variant.height).toFixed(3))
+    ];
+  });
+  output.dimensions_mm = {
+    ...sourceDimensions,
+    height_mm: Number((Number(sourceDimensions.height_mm || sourceMaxZ) * variant.height).toFixed(2)),
+    max_diameter_mm: Number((Number(sourceDimensions.max_diameter_mm || 0) * Math.max(variant.base, variant.rim, (variant.base + variant.rim) / 2 + Math.abs(variant.belly))).toFixed(2)),
+    inner_diameter_mm: sourceDimensions.inner_diameter_mm ? Number((sourceDimensions.inner_diameter_mm * variant.rim).toFixed(2)) : sourceDimensions.inner_diameter_mm,
+    base_diameter_mm: sourceDimensions.base_diameter_mm ? Number((sourceDimensions.base_diameter_mm * variant.base).toFixed(2)) : sourceDimensions.base_diameter_mm
+  };
+  output.variant_id = variantId;
+  return output;
+}
+
 const PRODUCT_ART_DIRECTION = {
-  espresso_doble: { top_style: "crema", garnish_style: "coffee_beans", liquid_color: "#32180F", accent_color: "#B97742", secondary_color: "#D8B27A", cup_finish: "satin_charcoal" },
-  americano: { top_style: "thin_crema", garnish_style: "coffee_beans", liquid_color: "#5A3828", accent_color: "#C38A58", secondary_color: "#E0C6A1", cup_finish: "satin_charcoal" },
-  cappuccino: { top_style: "latte_rosetta", garnish_style: "latte_art", liquid_color: "#68412E", accent_color: "#A66B45", secondary_color: "#F1E7D8", foam_color: "#F3EBDD", cup_finish: "warm_ivory_glaze" },
-  flat_white: { top_style: "latte_heart", garnish_style: "latte_art", liquid_color: "#744A35", accent_color: "#9D6548", secondary_color: "#F2E9DA", foam_color: "#F3ECDD", cup_finish: "warm_ivory_glaze" },
-  latte: { top_style: "latte_leaf", garnish_style: "latte_art", liquid_color: "#8A6047", accent_color: "#B17B55", secondary_color: "#F1E8D9", foam_color: "#F4EDDF", cup_finish: "warm_ivory_glaze" },
-  mocha: { top_style: "cocoa_dust", garnish_style: "cocoa_dust", liquid_color: "#4A281E", accent_color: "#B67A4E", secondary_color: "#E2C7A7", foam_color: "#EADCCB", cup_finish: "warm_ivory_glaze" },
-  affogato: { top_style: "gelato_scoop", garnish_style: "gelato_and_cacao", liquid_color: "#3A1B12", accent_color: "#E8D9B8", secondary_color: "#B8784B", foam_color: "#F4E7CD", cup_finish: "satin_charcoal" },
-  espresso_tonic: { vessel_profile_override: "glass_tall_demo", top_style: "citrus_wheel", garnish_style: "citrus_and_bubbles", liquid_color: "#C08A4B", accent_color: "#E7A94D", secondary_color: "#F0D9A4", ice_count: 4, bubble_count: 18 },
-  espresso_mineral: { vessel_profile_override: "glass_tall_demo", top_style: "sparkling_bubbles", garnish_style: "coffee_float_and_bubbles", liquid_color: "#8C6749", accent_color: "#D7E6E1", secondary_color: "#B8D6D2", ice_count: 3, bubble_count: 24 },
-  shakerato: { vessel_profile_override: "glass_tall_demo", top_style: "silk_foam", garnish_style: "foam_and_cacao", liquid_color: "#5A3021", accent_color: "#D5B28A", secondary_color: "#F0E4D3", ice_count: 0, bubble_count: 0 },
-  good_feeling: { top_style: "botanical_petals", garnish_style: "berry_rose_petals", liquid_color: "#B56D62", accent_color: "#D77E92", secondary_color: "#E9B5A4", cup_finish: "soft_rose_ceramic" },
-  jazmin: { top_style: "jasmine_petals", garnish_style: "jasmine_blossoms", liquid_color: "#A88B55", accent_color: "#F3EEE0", secondary_color: "#CAD4A9", cup_finish: "soft_rose_ceramic" },
-  abril_mexico: { top_style: "botanical_petals", garnish_style: "mexican_flower_mix", liquid_color: "#A55E48", accent_color: "#D88D72", secondary_color: "#E8C36D", cup_finish: "warm_ivory_glaze" },
-  earl_grey: { top_style: "bergamot_twist", garnish_style: "bergamot_peel", liquid_color: "#9A6532", accent_color: "#D5A34C", secondary_color: "#E7D0A4", cup_finish: "warm_ivory_glaze" },
-  mint: { top_style: "mint_leaves", garnish_style: "mint_leaf_pair", liquid_color: "#9BA66A", accent_color: "#7F9A62", secondary_color: "#C6D2A8", cup_finish: "soft_sage_ceramic" },
-  chai_casa: { top_style: "spice_blossom", garnish_style: "cinnamon_and_spice", liquid_color: "#98613B", accent_color: "#AE7145", secondary_color: "#DAB37A", foam_color: "#E7D5BD", cup_finish: "warm_ivory_glaze" },
-  matcha_puro: { top_style: "matcha_whisk", garnish_style: "matcha_microfoam", liquid_color: "#687D3C", accent_color: "#A9B977", secondary_color: "#D9E0B7", foam_color: "#B9CA8A", cup_finish: "wabi_sabi_sand" },
-  cacao_50: { top_style: "cocoa_dust", garnish_style: "cacao_powder", liquid_color: "#512D22", accent_color: "#A56A48", secondary_color: "#D6B18D", foam_color: "#E8D8C4", cup_finish: "warm_ivory_glaze" },
-  cacao_cardamomo: { top_style: "cardamom_pods", garnish_style: "cardamom_and_cacao", liquid_color: "#4B2A23", accent_color: "#87905B", secondary_color: "#C9A779", foam_color: "#E8D7C1", cup_finish: "soft_sage_ceramic" },
-  cold_brew: { top_style: "ice_window", garnish_style: "ice_and_coffee_beans", liquid_color: "#503020", accent_color: "#C08A55", secondary_color: "#E1C8A0", ice_count: 5, bubble_count: 10 },
-  cold_brew_tonic: { top_style: "citrus_wheel", garnish_style: "citrus_and_bubbles", liquid_color: "#9A714C", accent_color: "#E5AC52", secondary_color: "#D6E5D7", ice_count: 4, bubble_count: 28 },
-  cold_brew_mineral: { top_style: "sparkling_bubbles", garnish_style: "coffee_float_and_bubbles", liquid_color: "#8B6749", accent_color: "#B9D8D5", secondary_color: "#E5EEE8", ice_count: 4, bubble_count: 24 },
-  agua_mineral_nacional: { top_style: "sparkling_bubbles", garnish_style: "clear_bubbles", liquid_color: "#D5E4DF", accent_color: "#A9CCC7", secondary_color: "#F1F4E9", ice_count: 3, bubble_count: 32 },
-  agua_mineral_importada: { top_style: "sparkling_bubbles", garnish_style: "clear_bubbles", liquid_color: "#C8DAD7", accent_color: "#D6E1DD", secondary_color: "#F2F3EA", ice_count: 4, bubble_count: 36 },
-  agua_tonica: { top_style: "citrus_wheel", garnish_style: "citrus_and_bubbles", liquid_color: "#C9B47A", accent_color: "#E5C66D", secondary_color: "#F0E1B5", ice_count: 4, bubble_count: 28 },
-  coca: { top_style: "sparkling_bubbles", garnish_style: "cola_bubbles", liquid_color: "#4B241B", accent_color: "#B86B42", secondary_color: "#E0C3A1", ice_count: 4, bubble_count: 26 },
-  extra_espresso: { top_style: "thin_crema", garnish_style: "coffee_beans", liquid_color: "#32180F", accent_color: "#B97742", secondary_color: "#D8B27A", cup_finish: "satin_charcoal" },
+  espresso_doble: { vessel_variant: "espresso_low", top_style: "crema", garnish_style: "coffee_beans", liquid_color: "#32180F", accent_color: "#B97742", secondary_color: "#D8B27A", cup_finish: "satin_charcoal" },
+  americano: { vessel_variant: "espresso_taller", top_style: "thin_crema", garnish_style: "coffee_beans", liquid_color: "#5A3828", accent_color: "#C38A58", secondary_color: "#E0C6A1", cup_finish: "satin_charcoal" },
+  cappuccino: { vessel_variant: "cappuccino_bowl", top_style: "latte_rosetta", garnish_style: "latte_art", liquid_color: "#68412E", accent_color: "#A66B45", secondary_color: "#F1E7D8", foam_color: "#F3EBDD", cup_finish: "warm_ivory_glaze" },
+  flat_white: { vessel_variant: "flat_white_low", top_style: "latte_heart", garnish_style: "latte_art", liquid_color: "#744A35", accent_color: "#9D6548", secondary_color: "#F2E9DA", foam_color: "#F3ECDD", cup_finish: "warm_ivory_glaze" },
+  latte: { vessel_variant: "latte_tall", top_style: "latte_leaf", garnish_style: "latte_art", liquid_color: "#8A6047", accent_color: "#B17B55", secondary_color: "#F1E8D9", foam_color: "#F4EDDF", cup_finish: "warm_ivory_glaze" },
+  mocha: { vessel_variant: "mocha_cacao", top_style: "cocoa_dust", garnish_style: "cocoa_dust", liquid_color: "#4A281E", accent_color: "#B67A4E", secondary_color: "#E2C7A7", foam_color: "#EADCCB", cup_finish: "warm_ivory_glaze" },
+  affogato: { vessel_variant: "affogato_bowl", top_style: "gelato_scoop", garnish_style: "gelato_and_cacao", liquid_color: "#3A1B12", accent_color: "#E8D9B8", secondary_color: "#B8784B", foam_color: "#F4E7CD", cup_finish: "satin_charcoal" },
+  espresso_tonic: { vessel_variant: "highball_classic", vessel_profile_override: "glass_tall_demo", top_style: "citrus_wheel", garnish_style: "citrus_and_bubbles", liquid_color: "#C08A4B", accent_color: "#E7A94D", secondary_color: "#F0D9A4", ice_count: 4, bubble_count: 18 },
+  espresso_mineral: { vessel_variant: "highball_slim", vessel_profile_override: "glass_tall_demo", top_style: "sparkling_bubbles", garnish_style: "coffee_float_and_bubbles", liquid_color: "#8C6749", accent_color: "#D7E6E1", secondary_color: "#B8D6D2", ice_count: 3, bubble_count: 24 },
+  shakerato: { vessel_variant: "shakerato_tall", vessel_profile_override: "glass_tall_demo", top_style: "silk_foam", garnish_style: "foam_and_cacao", liquid_color: "#5A3021", accent_color: "#D5B28A", secondary_color: "#F0E4D3", ice_count: 0, bubble_count: 0 },
+  good_feeling: { vessel_variant: "tea_tulip", top_style: "botanical_petals", garnish_style: "berry_rose_petals", liquid_color: "#B56D62", accent_color: "#D77E92", secondary_color: "#E9B5A4", cup_finish: "soft_rose_ceramic" },
+  jazmin: { vessel_variant: "jasmine_cup", top_style: "jasmine_petals", garnish_style: "jasmine_blossoms", liquid_color: "#A88B55", accent_color: "#F3EEE0", secondary_color: "#CAD4A9", cup_finish: "soft_rose_ceramic" },
+  abril_mexico: { vessel_variant: "botanical_bowl", top_style: "botanical_petals", garnish_style: "mexican_flower_mix", liquid_color: "#A55E48", accent_color: "#D88D72", secondary_color: "#E8C36D", cup_finish: "warm_ivory_glaze" },
+  earl_grey: { vessel_variant: "earl_grey_classic", top_style: "bergamot_twist", garnish_style: "bergamot_peel", liquid_color: "#9A6532", accent_color: "#D5A34C", secondary_color: "#E7D0A4", cup_finish: "warm_ivory_glaze" },
+  mint: { vessel_variant: "mint_tall", top_style: "mint_leaves", garnish_style: "mint_leaf_pair", liquid_color: "#9BA66A", accent_color: "#7F9A62", secondary_color: "#C6D2A8", cup_finish: "soft_sage_ceramic" },
+  chai_casa: { vessel_variant: "chai_tumbler", top_style: "spice_blossom", garnish_style: "cinnamon_and_spice", liquid_color: "#98613B", accent_color: "#AE7145", secondary_color: "#DAB37A", foam_color: "#E7D5BD", cup_finish: "warm_ivory_glaze" },
+  matcha_puro: { vessel_variant: "matcha_bowl", top_style: "matcha_whisk", garnish_style: "matcha_microfoam", liquid_color: "#687D3C", accent_color: "#A9B977", secondary_color: "#D9E0B7", foam_color: "#B9CA8A", cup_finish: "wabi_sabi_sand" },
+  cacao_50: { vessel_variant: "cacao_bowl", top_style: "cocoa_dust", garnish_style: "cacao_powder", liquid_color: "#512D22", accent_color: "#A56A48", secondary_color: "#D6B18D", foam_color: "#E8D8C4", cup_finish: "warm_ivory_glaze" },
+  cacao_cardamomo: { vessel_variant: "cacao_tall", top_style: "cardamom_pods", garnish_style: "cardamom_and_cacao", liquid_color: "#4B2A23", accent_color: "#87905B", secondary_color: "#C9A779", foam_color: "#E8D7C1", cup_finish: "soft_sage_ceramic" },
+  cold_brew: { vessel_variant: "cold_brew_highball", top_style: "ice_window", garnish_style: "ice_and_coffee_beans", liquid_color: "#503020", accent_color: "#C08A55", secondary_color: "#E1C8A0", ice_count: 5, bubble_count: 10 },
+  cold_brew_tonic: { vessel_variant: "cold_tonic_highball", top_style: "citrus_wheel", garnish_style: "citrus_and_bubbles", liquid_color: "#9A714C", accent_color: "#E5AC52", secondary_color: "#D6E5D7", ice_count: 4, bubble_count: 28 },
+  cold_brew_mineral: { vessel_variant: "cold_mineral_tall", top_style: "sparkling_bubbles", garnish_style: "coffee_float_and_bubbles", liquid_color: "#8B6749", accent_color: "#B9D8D5", secondary_color: "#E5EEE8", ice_count: 4, bubble_count: 24 },
+  agua_mineral_nacional: { vessel_variant: "water_highball", top_style: "sparkling_bubbles", garnish_style: "clear_bubbles", liquid_color: "#D5E4DF", accent_color: "#A9CCC7", secondary_color: "#F1F4E9", ice_count: 3, bubble_count: 32 },
+  agua_mineral_importada: { vessel_variant: "water_slim_highball", top_style: "sparkling_bubbles", garnish_style: "clear_bubbles", liquid_color: "#C8DAD7", accent_color: "#D6E1DD", secondary_color: "#F2F3EA", ice_count: 4, bubble_count: 36 },
+  agua_tonica: { vessel_variant: "tonic_wide_highball", top_style: "citrus_wheel", garnish_style: "citrus_and_bubbles", liquid_color: "#C9B47A", accent_color: "#E5C66D", secondary_color: "#F0E1B5", ice_count: 4, bubble_count: 28 },
+  coca: { vessel_variant: "cola_classic", top_style: "sparkling_bubbles", garnish_style: "cola_bubbles", liquid_color: "#4B241B", accent_color: "#B86B42", secondary_color: "#E0C3A1", ice_count: 4, bubble_count: 26 },
+  extra_espresso: { vessel_variant: "extra_espresso_low", top_style: "thin_crema", garnish_style: "coffee_beans", liquid_color: "#32180F", accent_color: "#B97742", secondary_color: "#D8B27A", cup_finish: "satin_charcoal" },
   "KOF-RETAIL-001": { top_style: "packaging_label", garnish_style: "coffee_beans", label_color: "#D8B98A", accent_color: "#B77A45", secondary_color: "#EFE0C8", label_edition: "ORIGIN SERIES 01" },
   "KOF-RETAIL-002": { top_style: "packaging_label", garnish_style: "coffee_beans", label_color: "#D8D3C1", accent_color: "#657C71", secondary_color: "#ECE9DE", label_edition: "ORIGIN SERIES 02" },
   "KOF-RETAIL-003": { top_style: "packaging_label", garnish_style: "coffee_beans", label_color: "#D8C2A7", accent_color: "#A8644E", secondary_color: "#F0E1D2", label_edition: "ORIGIN SERIES 03" }
@@ -86,12 +147,14 @@ export function makeDemoScene(item, profile, baseScene) {
   }
   const id = "demo_" + item.id.toLowerCase().replace(/[^a-z0-9_]+/g, "_");
   const art = getDemoArtDirection(item);
+  profile = applyVesselVariant(profile, art.vessel_variant);
   const isPackaging = profile.geometry_type === "soft_pouch_blockout";
   const fill = Number(item.sample_geometry?.fill_ratio || 0.72);
   const vessel = {
     object_name: isPackaging ? "DEMO_COFFEE_POUCH" : (item.archetype === "matcha_beverage" ? "DEMO_MATCHA_BOWL" : "DEMO_VESSEL"),
     geometry_type: isPackaging ? "soft_pouch_blockout" : "lathed_vessel",
     design_profile_id: profile.id,
+    design_variant_id: profile.variant_id || null,
     profile_curve: isPackaging ? null : profile.profile_curve,
     dimensions_mm: profile.dimensions_mm,
     radial_segments: 192,
@@ -192,6 +255,7 @@ export function makeDemoScene(item, profile, baseScene) {
     parts,
     archetype_id: item.archetype,
     model_method: profile.geometry_type,
+    vessel_profile_variant: profile.variant_id || null,
     art_direction_id: item.id
   };
   scene.materials = {
