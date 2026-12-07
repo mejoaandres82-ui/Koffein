@@ -112,5 +112,6 @@ The existing 0.3.4 premium experience remains preserved. Development of the oper
 - [Sprint 0 audit and implementation evidence](docs/KOFFEIN_OS_SPRINT_0_AUDIT.md)
 - [FloCafe engine integration and demo import](integrations/flocafe/README.md)
 - [Procurement demo console](integrations/flocafe/procurement/README.md)
+- [Demo menu import artifact (V15, SIMULATION only)](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47899208321/artifacts/16095272279)
 
 The pinned FloCafe engine is under `upstream/flocafe`. The procurement console is a local-only DEMO; it does not write to FloCafe or Koffein. No production deployment, live payments or real inventory integration is enabled.
