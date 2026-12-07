@@ -77,7 +77,7 @@ def main(argv=None):
     summary_dir = root / "assets" / "products" / "_demo-factory"
     summary_dir.mkdir(parents=True, exist_ok=True)
     summary_path = summary_dir / "demo-build-summary.v1.json"
-    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "mode": summary["mode"],
         "built_count": summary["built_count"],
