@@ -37,3 +37,17 @@
 4. Map WooCommerce product IDs and variants on staging.
 5. Produce and approve product photography.
 6. Implement menu/cart/motion in feature branches.
+
+
+## Estado de la rama V13 — 6 de diciembre de 2026
+
+- Rama activa: `feat/neuro-motion-commerce-v13`; el PR de integración a `main` sigue abierto en borrador.
+- Prototipo Neuro Motion Commerce V13 creado a partir de V10; el histórico no se sobrescribe.
+- La fábrica 3D GitHub-first, los dossiers de investigación, los perfiles de escenas, el builder Blender y el validador GLB están integrados en esta rama.
+- Workflows de fábrica, research gate, asset intake/3D validation y producción aprobada están habilitados para V13.
+- Se agregó un registro automático de GLB al visor, bloqueado por aprobación humana, handoff hash-verified y Khronos validation.
+- GitHub Actions pasó los workflows V13, research gate, product factory y asset intake/3D validation en las últimas iteraciones.
+- Piloto `espresso_doble`: expediente `draft`, geometría `draft_blocked`, escala no resuelta, sin fotos propias aprobadas y sin GLB final. Las consultas externas no han devuelto referencias en las iteraciones registradas.
+- Los demás arquetipos tienen especificaciones y perfiles; el builder final de Blender solo implementa `espresso_beverage`.
+- No hay despliegue a producción, checkout headless ni compra confirmada desde V13. Los tres cafés de grano enlazan a las fichas oficiales de la tienda.
+- Próximos gates: fotos propias reales de Koffein desde varios ángulos, medidas del recipiente, confirmación de servicio/receta, QA independiente, aprobación humana y build Blender validado.

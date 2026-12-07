@@ -58,7 +58,7 @@ El diseño persigue una experiencia agradable y clara, no la manipulación de es
 
 ### Visor GLB
 
-El visor está en `assets/js/koffein-product-3d-viewer.v13.js`. La fuente de modelos es `assets/models/koffein-product-models.v13.json`. Para habilitar una bebida, añadir un GLB aprobado a `assets/models/` y actualizar `src` en el manifiesto. La ausencia de modelo no rompe la ficha ni carga Three.js adicional.
+El visor está en `assets/js/koffein-product-3d-viewer.v13.js`. La fuente de modelos es `assets/models/koffein-product-models.v13.json`. El GLB final vive en `assets/products/<product_id>/exports/<product_id>.glb`; no se registra manualmente. El workflow de producción aprobada invoca `tools/glb/sync-approved-to-v13-viewer.mjs`, que vuelve a verificar el gate y el handoff SHA-256, exige un GLB no vacío, ejecuta Khronos Validator y solo entonces agrega la entrada. La ausencia de un modelo aprobado no rompe la ficha ni carga Three.js adicional.
 
 ## 6. Integración comercial pendiente
 

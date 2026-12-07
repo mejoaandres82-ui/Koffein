@@ -19,6 +19,7 @@ The pipeline deliberately does not bulk-download images. A source URL is not a c
 ## Triggering
 
 - A push that changes `catalog/koffein_content_model_v7.json` processes only product records changed in that commit.
+- A change to `tools/factory/dispatch.json` dispatches one named product. The workflow is enabled on `feat/3d-product-lab-2026-12-05` and `feat/neuro-motion-commerce-v13`.
 - Manual workflow dispatch accepts one product ID.
 - The workflow commits generated research manifests and scene drafts back to the same branch.
 
@@ -28,7 +29,7 @@ The existing reference analyzer uses local Ollama/Moondream. GitHub-hosted runne
 
 ## 3D rendering boundary
 
-The repository has a Blender builder, but its production adapter currently supports only the espresso archetype. Other archetypes are specifications, not completed builders. This workflow does not claim to render unsupported products or publish fabricated final models. The separate V13 branch contains a broad procedural concept-model generator; it must be reconciled with these evidence rules before being connected.
+The repository's production Blender adapter currently supports only the `espresso_beverage` archetype. Other archetypes have scene profiles and specifications but not completed production adapters. V13 integrates this factory with a gated GLB-to-viewer handoff; no unsupported archetype is claimed to render or publish. The final-model workflow remains blocked until the product-specific packet, reference identity, measured geometry, independent QA and human approval pass.
 
 ## Files
 
