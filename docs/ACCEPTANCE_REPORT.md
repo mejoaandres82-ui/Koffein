@@ -13,9 +13,10 @@ Ejecución GitHub Actions 47782503576 — Koffein Premium Experience Engine Vali
 - New recommendation tests: PASS.
 - Catalogue and approved-model boundary checks: PASS.
 - ZIP packaging and ZIP integrity: PASS.
-- Total: 25 tests, 25 pass, 0 fail.
-- Incluye 8 contratos del menú/sincronización, 11 pruebas de Koffein Match y 6 pruebas de Smart Pairing.
-- Artefacto: koffein-coffee-experience-v0.3.1 (43,589 bytes), integridad ZIP comprobada.
+- Total: 32 tests, 32 pass, 0 fail.
+- Incluye 8 contratos de menú/sincronización, 11 pruebas de Koffein Match, 6 de Smart Pairing y 7 de Coffee Lab.
+- El sync de Coffee Lab (`node tools/sync-kcx-coffee-lab.mjs --check`) pasó y verificó el payload reducido.
+- Artefacto: koffein-coffee-experience-v0.3.2 (71,435 bytes), integridad ZIP comprobada.
 
 Las 11 pruebas de Match verifican clasificación por categorías, filtrado explícito de temperatura, límite de tres resultados, ranking estable, no invención sensorial, no mutación de precios y uso de estado vivo de WooCommerce. Las 6 pruebas de Pairing verifican aprobación humana, productos vivos, disponibilidad, ausencia de descuentos y priorización/deduplicación.
 
