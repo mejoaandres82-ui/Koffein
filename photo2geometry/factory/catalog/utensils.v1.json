@@ -1,0 +1,183 @@
+{
+  "catalog_version": "1.0.0",
+  "units": "mm",
+  "products": [
+    {
+      "product_id": "obsidian_low_cup",
+      "family": "rotational_vessel",
+      "shape": "cup",
+      "material": "black_ceramic",
+      "dimensions_mm": {
+        "height": 65.8,
+        "top_diameter": 82.2,
+        "base_diameter": 64,
+        "wall": 4.6,
+        "floor": 7.4,
+        "foot_diameter": 58,
+        "body_bulge": 0.2
+      },
+      "quality": {
+        "radial_segments": 256
+      }
+    },
+    {
+      "product_id": "obsidian_espresso_cup",
+      "family": "rotational_vessel",
+      "shape": "cup",
+      "material": "black_ceramic",
+      "dimensions_mm": {
+        "height": 52,
+        "top_diameter": 67,
+        "base_diameter": 49,
+        "wall": 4.2,
+        "floor": 6.8,
+        "foot_diameter": 44,
+        "body_bulge": 0.3
+      },
+      "quality": {
+        "radial_segments": 256
+      }
+    },
+    {
+      "product_id": "obsidian_tumbler",
+      "family": "rotational_vessel",
+      "shape": "tumbler",
+      "material": "black_ceramic",
+      "dimensions_mm": {
+        "height": 105,
+        "top_diameter": 76,
+        "base_diameter": 70,
+        "wall": 3.8,
+        "floor": 6.5,
+        "foot_diameter": 64,
+        "body_bulge": 0
+      },
+      "quality": {
+        "radial_segments": 256
+      }
+    },
+    {
+      "product_id": "obsidian_cereal_bowl",
+      "family": "rotational_vessel",
+      "shape": "bowl",
+      "material": "black_ceramic",
+      "dimensions_mm": {
+        "height": 58,
+        "top_diameter": 148,
+        "base_diameter": 70,
+        "wall": 4.2,
+        "floor": 7,
+        "foot_diameter": 58,
+        "body_bulge": 7
+      },
+      "quality": {
+        "radial_segments": 256
+      }
+    },
+    {
+      "product_id": "obsidian_serving_bowl",
+      "family": "rotational_vessel",
+      "shape": "serving_bowl",
+      "material": "black_ceramic",
+      "dimensions_mm": {
+        "height": 82,
+        "top_diameter": 220,
+        "base_diameter": 92,
+        "wall": 5,
+        "floor": 8,
+        "foot_diameter": 78,
+        "body_bulge": 12
+      },
+      "quality": {
+        "radial_segments": 256
+      }
+    },
+    {
+      "product_id": "obsidian_dinner_plate",
+      "family": "rotational_vessel",
+      "shape": "plate",
+      "material": "black_ceramic",
+      "dimensions_mm": {
+        "height": 22,
+        "top_diameter": 270,
+        "base_diameter": 170,
+        "wall": 4,
+        "floor": 5.5,
+        "foot_diameter": 142,
+        "body_bulge": 7
+      },
+      "quality": {
+        "radial_segments": 256
+      }
+    },
+    {
+      "product_id": "obsidian_saucer",
+      "family": "rotational_vessel",
+      "shape": "saucer",
+      "material": "black_ceramic",
+      "dimensions_mm": {
+        "height": 16,
+        "top_diameter": 148,
+        "base_diameter": 90,
+        "wall": 3.5,
+        "floor": 4.5,
+        "foot_diameter": 74,
+        "body_bulge": 3
+      },
+      "quality": {
+        "radial_segments": 256
+      }
+    },
+    {
+      "product_id": "obsidian_ramekin",
+      "family": "rotational_vessel",
+      "shape": "ramekin",
+      "material": "black_ceramic",
+      "dimensions_mm": {
+        "height": 42,
+        "top_diameter": 94,
+        "base_diameter": 60,
+        "wall": 4,
+        "floor": 6,
+        "foot_diameter": 52,
+        "body_bulge": 2
+      },
+      "quality": {
+        "radial_segments": 256
+      }
+    },
+    {
+      "product_id": "steel_dinner_spoon",
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "stainless_steel",
+      "dimensions_mm": {
+        "length": 185,
+        "handle_width": 12,
+        "thickness": 2.5
+      }
+    },
+    {
+      "product_id": "steel_dinner_fork",
+      "family": "flatware",
+      "shape": "fork",
+      "material": "stainless_steel",
+      "dimensions_mm": {
+        "length": 190,
+        "handle_width": 12,
+        "thickness": 2.5
+      }
+    },
+    {
+      "product_id": "steel_dinner_knife",
+      "family": "flatware",
+      "shape": "knife",
+      "material": "stainless_steel",
+      "dimensions_mm": {
+        "length": 210,
+        "handle_width": 13,
+        "thickness": 2.8
+      }
+    }
+  ]
+}
