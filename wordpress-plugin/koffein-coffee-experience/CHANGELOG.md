@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.3 — 2026-12-07
+
+- Add local-only product favorites and a dedicated Favorites menu filter.
+- Persist only validated product slugs in browser localStorage (maximum 100); no customer identity, email, phone, order history or account data is stored.
+- Fall back to in-memory favorites when browser storage is unavailable.
+- Add accessibility states and consent-gated favorite_saved / favorite_removed analytics events.
+- Add storage boundary, corruption, maximum-capacity and clear-behavior tests.
+
 ## 0.3.2 — 2026-12-07
 
 - Add optional Coffee Lab section using the canonical V7 educational content model.
