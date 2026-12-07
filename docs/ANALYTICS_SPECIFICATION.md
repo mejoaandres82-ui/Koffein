@@ -16,6 +16,8 @@ La nueva rama incorpora:
 
 Los eventos existentes incluyen carga de catálogo, impresión de tarjeta, detalle visto, búsqueda (longitud únicamente), selección de categoría, apertura de carrito y add_to_cart tras respuesta exitosa de Store API.
 
+Smart Pairing añade `pairings_rendered`, `pairing_selected` y `pairing_add_to_cart_confirmed`. El último evento solo se emite después de una respuesta exitosa de Store API. La atribución conserva el producto principal y la regla aprobada. Estos eventos también respetan la compuerta de consentimiento remoto existente.
+
 ## Contrato de evento
 
 Cada evento debe registrar:
