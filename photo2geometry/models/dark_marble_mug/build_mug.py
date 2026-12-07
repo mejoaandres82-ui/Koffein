@@ -418,6 +418,8 @@ def bake_web_textures(body: bpy.types.Object, material: bpy.types.Material,
         nodes.active = image_node
         return image, image_node
 
+    # Cameras and lights are also present in the studio scene. Bake only the product mesh.
+    bpy.ops.object.select_all(action='DESELECT')
     body.select_set(True)
     bpy.context.view_layer.objects.active = body
     maps: dict[str, str] = {}
