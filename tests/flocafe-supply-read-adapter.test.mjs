@@ -61,7 +61,7 @@ test("supply and movement reads use bearer auth, no-store and GET only", async()
   }
 });
 
-test("movement reconciliation pages safely and matches the exact external reference", async() => {
+test("movement reconciliation pages safely and matches the exact Koffein reason marker", async() => {
   const calls=[];
   const adapter=createFloCafeSupplyReadAdapter({
     baseUrl:"http://127.0.0.1:3001",
