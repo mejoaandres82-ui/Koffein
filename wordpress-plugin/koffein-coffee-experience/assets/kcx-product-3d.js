@@ -152,8 +152,10 @@
     currentEntry = null;
     if (!currentProductSlug) return;
 
+    var requestedSlug = currentProductSlug;
     readManifest().then(function (manifest) {
-      var entry = manifest.models && manifest.models[currentProductSlug];
+      if (requestedSlug !== currentProductSlug) return;
+      var entry = manifest.models && manifest.models[requestedSlug];
       if (!entry || entry.approved !== true || entry.status !== "approved") return;
       var url = resolveModelUrl(entry);
       if (!url) return;
