@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Koffein Coffee Experience
  * Description: Coffee discovery and WooCommerce storefront experience for Koffein.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Author: Koffein Digital Experience
  * Text Domain: koffein-coffee-experience
  */
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 
 if (!class_exists('Koffein_Coffee_Experience')) {
     final class Koffein_Coffee_Experience {
-        const VERSION = '0.1.0';
+        const VERSION = '0.1.1';
         const HANDLE = 'koffein-coffee-experience';
 
         public static function init() {
