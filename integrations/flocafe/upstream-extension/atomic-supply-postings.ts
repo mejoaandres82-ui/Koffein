@@ -9,7 +9,7 @@ import { getCurrencyMinorUnitFactor } from '../../countries';
 import { getDatabase, now, withTxn } from '../../db';
 import { getTenantCurrency } from '../../routes/bills';
 import { recordAudit } from '../audit-log';
-import { getSupply, recordSupplyMovement } from '../supplies';
+import { getSupply, recordSupplyMovement, SupplyServiceError } from '../supplies';
 import { IntegrationError } from './errors';
 import { objectInput, textInput } from './input';
 import { requestFingerprint } from './idempotency';
@@ -36,6 +36,14 @@ function finiteQuantity(value: unknown): number {
     throw new IntegrationError(400, 'invalid_request', 'quantity must be a finite non-zero number');
   }
   return value;
+}
+
+function rethrowSupplyServiceError(error: unknown): never {
+  if (error instanceof SupplyServiceError) {
+    const code = error.diagnosticCode ? 'supply_' + error.diagnosticCode : 'supply_not_found';
+    throw new IntegrationError(error.statusCode, code, error.message);
+  }
+  throw error;
 }
 
 function publicMovement(movement: any) {
@@ -159,7 +167,12 @@ export function postSupplyMovement(
       });
     }
 
-    const supply = getSupply(db, supplyId);
+    let supply;
+    try {
+      supply = getSupply(db, supplyId);
+    } catch (error) {
+      rethrowSupplyServiceError(error);
+    }
     const supplyBaseUnit = String(supply.base_unit ?? '').trim().toLowerCase();
     if (unit !== supplyBaseUnit) {
       throw new IntegrationError(422, 'supply_unit_mismatch', 'Movement unit must equal the supply base unit; implicit conversion is not accepted for external procurement postings', {
@@ -177,7 +190,9 @@ export function postSupplyMovement(
       totalCost = totalCostMinor / factor;
     }
 
-    const movement = recordSupplyMovement(db, {
+    let movement;
+    try {
+      movement = recordSupplyMovement(db, {
       supplyId,
       movementType: movementType as 'receive' | 'adjustment',
       quantity,
@@ -187,7 +202,10 @@ export function postSupplyMovement(
       actorUserId: context.userId,
       referenceType: REFERENCE_TYPE,
       referenceId,
-    });
+      });
+    } catch (error) {
+      rethrowSupplyServiceError(error);
+    }
     if (!movement) {
       throw new IntegrationError(500, 'supply_movement_missing', 'FloCafe did not return the inserted supply movement');
     }
