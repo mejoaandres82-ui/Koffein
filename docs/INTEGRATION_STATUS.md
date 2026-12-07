@@ -9,7 +9,7 @@
 | Catálogo/precios | Parcial | 62 registros transcritos; WooCommerce authoritative |
 | Menú 3D | Build automatizado | Conceptos pendientes de revisión; output persistido debe confirmarse tras Actions |
 | Serviceware 3D | Build automatizado | 29 prototipos, no equivalen a vajilla real |
-| Blender | Actions runner | Blender 5.2.4 con checksum |
+| Blender | Actions runner | Blender 5.2.4 con checksum verificado; build integral de 29 prototipos aún en ejecución |
 | model-viewer | CDN | Google CDN 4.4.0; revisar disponibilidad/CSP/SRI |
 | Analítica | Local/consentida | dataLayer externo solo tras CMP; no colector/dashboard |
 | Coffee Lab | UI integrada en 0.3.2; manifiesto de 27 fichas + 3 orígenes + 3 conceptos técnicos | Aprendizaje opcional; no checkout; revisión editorial y staging pendientes |
