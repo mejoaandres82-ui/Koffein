@@ -143,3 +143,17 @@ Following the initial Sprint 0 foundation, this branch adds an operations-engine
 - No CFDI/SAT/PAC or Mexican payroll/ISR/IMSS certification is implemented.
 - No multi-tenant SaaS or multi-branch isolation has been claimed.
 - Production, live payments, supplier orders, external messages and real inventory writes remain blocked pending an approved staging/live integration and owner acceptance.
+
+
+### Procurement extension — supplier items, reorder intelligence and chained tests
+
+The first-party procurement domain was expanded after the initial audit:
+
+- Supplier item catalog: supplier SKU, supply mapping, pack size, minimum order, purchase/base unit mapping, quoted unit cost, currency, quote effective date and reference.
+- Reorder planning: demand horizon = supplier lead time + safety days; target stock = minimum stock + average daily consumption over the horizon. Current stock and demand are expressed in the supply base unit. The algorithm converts required quantity upward into the supplier purchase unit before rounding to pack sizes and MOQ.
+- Proposals are explicitly approval-required and `autoSubmit: false`. The local console can prepare a PO draft for operator review; no supplier is contacted.
+- Purchase orders enforce both MOQ and integer pack multiples.
+- The procurement schema now defines supplier, supplier-item, PO, receipt, receipt lines, reorder proposal, audit records and stock-posting outbox events.
+- The end-to-end procurement test covers two supplies, partial receipt, simulated timeout, reconciliation before retry, final receipt and duplicate replay without extra movements.
+
+Latest CI after these changes is pending at the time of this audit update; only completed successful runs are listed as evidence in the release record.
