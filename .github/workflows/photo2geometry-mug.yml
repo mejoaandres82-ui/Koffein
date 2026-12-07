@@ -1,0 +1,146 @@
+name: PHOTO2GEOMETRY — Obsidian ARC 3D Build
+
+on:
+  push:
+    branches:
+      - "feat/dark-marble-mug-3d-2026-12-06"
+    paths:
+      - "photo2geometry/models/dark_marble_mug/**"
+      - ".github/workflows/photo2geometry-mug.yml"
+  pull_request:
+    paths:
+      - "photo2geometry/models/dark_marble_mug/**"
+      - ".github/workflows/photo2geometry-mug.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-mug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 \
+            libgl1 libegl1 libx11-6 libxext6 libxxf86vm1
+
+      - name: Download and verify Blender 5.2.4 from official mirror with fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="blender-5.2.4-linux-x64.tar.xz"
+          checksum="blender-5.2.4.sha256"
+          archive_path="$RUNNER_TEMP/$archive"
+          checksum_path="$RUNNER_TEMP/$checksum"
+
+          archive_urls=(
+            "https://mirror.blender.org/release/Blender5.2/$archive"
+            "https://mirror.nju.edu.cn/blender/release/Blender5.2/$archive"
+            "https://debian.sbor.net/mirrors/blender/Blender5.2/$archive"
+            "https://download.blender.org/release/Blender5.2/$archive"
+          )
+          downloaded=0
+          for url in "${archive_urls[@]}"; do
+            echo "Trying Blender archive mirror: $url"
+            if curl --fail --location --retry 4 --retry-all-errors --retry-delay 5 \
+                --connect-timeout 20 --max-time 900 "$url" --output "$archive_path"; then
+              if [ -s "$archive_path" ]; then
+                downloaded=1
+                break
+              fi
+            fi
+            rm -f "$archive_path"
+          done
+          test "$downloaded" -eq 1
+          test -s "$archive_path"
+
+          checksum_urls=(
+            "https://download.blender.org/release/Blender5.2/$checksum"
+            "https://mirror.blender.org/release/Blender5.2/$checksum"
+            "https://mirror.nju.edu.cn/blender/release/Blender5.2/$checksum"
+          )
+          checksum_downloaded=0
+          for url in "${checksum_urls[@]}"; do
+            echo "Trying checksum manifest: $url"
+            if curl --fail --location --retry 3 --retry-all-errors --retry-delay 3 \
+                --connect-timeout 20 --max-time 120 "$url" --output "$checksum_path"; then
+              if grep -q "$archive" "$checksum_path"; then
+                checksum_downloaded=1
+                break
+              fi
+            fi
+            rm -f "$checksum_path"
+          done
+          test "$checksum_downloaded" -eq 1
+          grep "$archive" "$checksum_path" > "$RUNNER_TEMP/blender-5.2.4-linux.sha256"
+          cd "$RUNNER_TEMP"
+          sha256sum --check blender-5.2.4-linux.sha256
+          tar -xf "$archive"
+          echo "$RUNNER_TEMP/blender-5.2.4-linux-x64" >> "$GITHUB_PATH"
+
+      - name: Verify Blender, NumPy and glTF exporter
+        run: |
+          blender --background --factory-startup --version
+          blender --background --factory-startup --python-expr "import numpy; print('NUMPY_OK', numpy.__version__)"
+          blender --background --factory-startup --python-expr "import bpy; print('GLTF_EXPORTER_AVAILABLE', hasattr(bpy.ops.export_scene, 'gltf'))"
+
+      - name: Validate source spec and Python syntax
+        run: |
+          python -m json.tool photo2geometry/models/dark_marble_mug/mug_spec.v1.json > /dev/null
+          python -m py_compile photo2geometry/models/dark_marble_mug/build_mug.py
+
+      - name: Generate model, bake web textures and render inspection views
+        run: |
+          set -euo pipefail
+          blender --background --factory-startup --threads 2 --python-exit-code 17 \
+            --python photo2geometry/models/dark_marble_mug/build_mug.py -- \
+            --output-dir build/obsidian_arc
+
+      - name: Verify build report and deliverables
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("build/obsidian_arc")
+          report = json.loads((root / "build_report.json").read_text())
+          assert report["build_status"] == "success"
+          assert report["geometry"]["manifold"] is True
+          assert report["validation"]["glb_basecolor_and_normal_baked"] is True
+          expected = [
+              "obsidian_arc.blend",
+              "obsidian_arc.glb",
+              "obsidian_arc_preview.png",
+              "views/front.png",
+              "views/side.png",
+              "views/top.png",
+              "views/handle_macro.png",
+              "views/surface_macro.png",
+              "textures/obsidian_arc_basecolor.png",
+              "textures/obsidian_arc_normal.png",
+          ]
+          missing = [name for name in expected if not (root / name).is_file() or (root / name).stat().st_size == 0]
+          assert not missing, f"Missing outputs: {missing}"
+          print("OBSIDIAN_ARC_QA_BUILD_PASS")
+          print(json.dumps(report["geometry"], indent=2))
+          PY
+
+      - name: Upload Obsidian ARC deliverables
+        uses: actions/upload-artifact@v4
+        with:
+          name: obsidian-arc-3d-build
+          path: |
+            build/obsidian_arc/obsidian_arc.blend
+            build/obsidian_arc/obsidian_arc.glb
+            build/obsidian_arc/obsidian_arc_preview.png
+            build/obsidian_arc/views/*.png
+            build/obsidian_arc/textures/*.png
+            build/obsidian_arc/build_report.json
+          if-no-files-found: error
+          retention-days: 14
