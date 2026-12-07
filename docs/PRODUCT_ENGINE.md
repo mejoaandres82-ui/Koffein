@@ -1,0 +1,49 @@
+# Koffein — Product Engine y pipeline de activos
+
+## Propósito
+
+Convertir definiciones de producto estructuradas en activos visuales reproducibles, sin convertir la geometría en fuente comercial. La salida gráfica nunca define precio, ingredientes, disponibilidad ni variantes.
+
+## Pipeline de activos
+
+Entrada de menú → clasificación/arquetipo → búsqueda de referencia licenciada → análisis → especificación geométrica → construcción Blender/PHOTO2GEOMETRY → PBR/look development → render → GLB → validación estructural → revisión humana → sincronización al plugin.
+
+## Estado de V15
+
+- 62 productos de menú en catálogo.
+- 62 candidatos procedurales de la rama Foundry, etiquetados como concepto y pendientes de revisión Koffein.
+- 29 SKUs paramétricos para vajilla y equipo de preparación.
+- Mapa de 62 productos a utensilios.
+- Generación Blender y Cycles definida en GitHub Actions.
+- Aprobaciones públicas de GLB separadas del manifiesto de conceptos.
+- catalog/kcx-product-asset-approvals.v1.json inicia con assets vacíos: no se debe inferir que hay GLBs aprobados para producción.
+
+## Límites de realismo
+
+El GLB portable usa las propiedades PBR soportadas por glTF. Un render Cycles puede incluir detalles procedurales que no se exportan al GLB. La validación estructural no demuestra semejanza visual, dimensiones físicas reales, ergonomía ni fidelidad de receta.
+
+Las dimensiones y materiales de la fábrica se consideran propuestas hasta tener medida/referencia real. Los assets CC0 pueden ser estructura base o analogía; un análogo no se transforma en identidad exacta de producto Koffein.
+
+## Política de publicación
+
+Solo se incorpora un modelo al manifest público si:
+1. Coincide con el SKU/producto correspondiente.
+2. La procedencia/licencia está documentada.
+3. Existe checksum.
+4. Un responsable de Koffein lo aprobó.
+5. Se registra revisor, fecha y referencia de aprobación.
+6. El archivo supera QA de estructura e inspección visual.
+
+Los conceptos y prototipos cargan bajo demanda y muestran su estado. No se registran automáticamente como modelos públicos aprobados.
+
+## Estado de sincronización
+
+El pipeline ahora copia el catálogo canónico V15 al directorio del plugin como parte de sync-kcx-menu-concepts. La primera corrida completa había fallado después de generar los activos porque esa copia no se realizaba; se añadió un test de regresión. La ejecución 47780276364 debe finalizar para confirmar generación y persistencia de esta rama.
+
+## Próximas mejoras
+
+- Unificar la aprobación para modelos de comida, bebida y utensilios.
+- Extender QA más allá del validador GLB: escala, malla, normales, UV, texturas y revisión visual.
+- Medir bytes por modelo y textura; establecer un presupuesto por familia.
+- Hacer pruebas de carga y liberar memoria WebGL al cerrar.
+- No producir geometría exacta sin evidencia dimensional/visual suficiente.
