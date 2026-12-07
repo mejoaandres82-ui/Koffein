@@ -2,15 +2,15 @@
 
 **Snapshot:** 2026-12-07  
 **Rama:** feat/koffein-premium-experience-engine-2026-12-07  
-**Versión del adaptador experimental:** 0.3.3  
-**Estado del activo:** prototipo preservado; no comercializado ni desplegado.  
+**Versión del adaptador experimental:** 0.3.4  
+**Estado del activo:** candidato técnico para piloto de implementación supervisada; no producción.  
 **Objetivo futuro:** reutilización como vertical de experiencia dentro de NODALTRA Restaurant OS.
 
 ## Misión
 
 Koffein es un caso de referencia para investigar y conservar una experiencia premium de catálogo, descubrimiento, contenido educativo, visualización 3D y comercio para cafeterías/restaurantes.
 
-No se está creando para vender un plugin WordPress. WordPress/WooCommerce es solo el host y adaptador de una iteración técnica. No es la arquitectura de destino ni una dependencia que NODALTRA deba adoptar.
+No se está creando para vender un plugin WordPress autoinstalable ni un SaaS. Puede ofrecerse como servicio de implementación piloto, con staging, conciliación del catálogo, pruebas de compra y aceptación del negocio antes de cualquier publicación. WordPress/WooCommerce es solo el host y adaptador de una iteración técnica. No es la arquitectura de destino ni una dependencia que NODALTRA deba adoptar.
 
 El objetivo es preservar los aprendizajes, motores, activos y contratos para retomarlos cuando NODALTRA tenga una base funcional.
 
