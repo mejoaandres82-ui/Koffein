@@ -240,3 +240,51 @@ The Windows job parsed the PowerShell setup script; it did not execute a full wo
 - FloCafe limits `gateway_order_id` to 100 chars; the builder rejects requests that exceed the limit after adding the Koffein prefix.
 - Delivery is blocked: the current channel order DTO has no delivery address. Dine-in requires an owner-verified table mapping.
 - Staging approval requires a documented WooCommerce/POS price-parity evidence reference. This dry-run flag is human-approved, not a live comparison; a future server relay must perform fresh price checks on every submission.
+
+
+## AJV procurement lifecycle gate and read-only ledger reconciliation — 2026-12-07
+
+### Procurement contract hardening
+
+- The procurement JSON Schema now constrains the full stock-posting outbox lifecycle, not only object shape:
+  - `PURCHASE_RECEIPT` requires `receiptId` and `INCREASE`.
+  - `SUPPLIER_RETURN` requires `returnId` and `DECREASE`.
+  - `IN_FLIGHT`, `POSTED` and `NEEDS_RECONCILIATION` each require their corresponding worker/time or remote-evidence fields.
+  - `FOUND_REMOTE_MOVEMENT` must resolve to `POSTED`; `CONFIRMED_ABSENT` must resolve to `PENDING`.
+- AJV 8 + `ajv-formats` validates domain-generated suppliers, supplier items, purchase orders, receipts, returns, reorder proposals and actual outbox lifecycle objects. Negative cases reject inconsistent movement direction and incomplete state evidence.
+- Latest Procurement workflow at branch head `3d1f77ef3737125892e000ffcb97c1c5d6a94841`: run [47914000039](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47914000039) — **48/48 PASS, 0 failures**.
+
+### Read-only outbox reconciliation slice
+
+- Added `integrations/flocafe/procurement/procurement-reconciliation.mjs` to compose the Procurement outbox with the existing GET-only FloCafe supply ledger adapter.
+- An exact matching remote movement resolves an unknown outbox event to `POSTED` with its remote movement ID, actor and reconciliation timestamp.
+- A missing movement in the current ledger snapshot remains `NEEDS_RECONCILIATION`; the read snapshot is not proof that an earlier request did not commit, and it does not make the event retryable.
+- Duplicate markers, conflicting type/unit/quantity, missing remote IDs and unknown adapter responses fail closed.
+- Added an integrated synthetic test for both purchase receipt and supplier return, including the corresponding positive `receive` and negative `adjustment` ledger movements. The adapter uses GET only; the reconciler reports `writesPerformed: false`.
+- FloCafe source at pinned commit `5efbb9e8ce332e896fed9fc355f938ed1e8aaf62` confirms `receive` applies a positive delta and `adjustment` accepts a signed non-zero delta, so a supplier return can be represented as a negative adjustment without inventing a new movement type.
+- The current manual supply route still does not persist the Koffein external reference fields. The adapter therefore checks the exact `KOFFEIN_OS_PROCUREMENT:<idempotencyKey>` marker in the movement reason. No automated inventory write is enabled.
+
+### Channel bridge regression fixes
+
+- Corrected the approved product mapping lookup to use the normalized current FloCafe mapping rows rather than an undefined variable.
+- Corrected the read adapter's decimal-to-minor-unit regular expressions, restoring exact MXN price parity checks and precision-loss detection.
+- Corrected tests that previously supplied valid table data as an invalid case, or expected a delivery/table error after delivery had already been blocked for lack of an address contract.
+- Corrected upstream route-block extraction so tests inspect the intended FloCafe route rather than an earlier route with a similar path.
+
+### Latest complete CI gate
+
+All relevant workflows completed successfully against branch head `3d1f77ef3737125892e000ffcb97c1c5d6a94841`:
+
+- Procurement Domain: [run 47914000039](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47914000039) — **48/48 PASS**.
+- Channel Order Bridge: [run 47913999878](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47913999878) — **44/44 PASS**.
+- Core Contracts: [run 47914000049](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47914000049) — SUCCESS.
+- Premium Experience: [run 47913999989](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47913999989) — SUCCESS.
+- FloCafe Integration: [run 47914000372](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47914000372) — SUCCESS.
+- Windows demo setup workflow — PowerShell parser step SUCCESS; it **parses** the script and does not launch FloCafe or perform a complete local workstation smoke test.
+
+### Current Git safety state
+
+- Current `main` SHA remains `ccfa1b87d4da32326cfcd060c8e972352c76934f`.
+- PR #21 remains **open / draft / unmerged**, based on that exact `main` SHA; current PR head is `3d1f77ef3737125892e000ffcb97c1c5d6a94841`.
+- The branch is ahead of the base and has no behind commits; no PR merge, live POS write, live payment, supplier order or production deployment was performed.
+- Koffein 0.3.4 storefront/plugin and production configuration remain untouched.
