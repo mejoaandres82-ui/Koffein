@@ -6,6 +6,7 @@ import {
   approvePurchaseOrder,
   markPurchaseOrderOrdered,
   receivePurchaseOrder,
+  claimStockPosting,
   markStockPostingBlocked,
   requeueBlockedStockPosting
 } from "../integrations/flocafe/procurement/procurement-domain.mjs";
@@ -87,16 +88,7 @@ test("preflight capability or approval rejection becomes BLOCKED, not NEEDS_RECO
   assert.equal(result.nextEvent.blockedCode, "ATOMIC_CAPABILITY_REQUIRED");
   assert.equal(result.remoteMutationPossible, false);
   assert.equal(result.automaticRetry, false);
-  const wrapped = {
-    eventId: "e", idempotencyKey: "i", purchaseOrderId: "po", supplierId: "s",
-    supplyId: "sup_demo_coffee", quantityMilli: 1000, unit: "g",
-    totalCostMinor: 100, currency: "MXN", status: "BLOCKED", attempts: 1,
-    createdAt: at, dataLabel: "VERIFIED", movementType: "PURCHASE_RECEIPT",
-    inventoryDirection: "INCREASE", receiptId: "r",
-    blockedAt: result.nextEvent.blockedAt,
-    blockedCode: result.nextEvent.blockedCode,
-    blockedReason: result.nextEvent.blockedReason
-  };
+
 });
 
 test("an explicit 4xx non-application remains BLOCKED and never auto-retries", async () => {
@@ -142,7 +134,11 @@ test("a timeout or 5xx after POST becomes NEEDS_RECONCILIATION", async () => {
 
 test("BLOCKED events require an accountable operator before returning to PENDING", () => {
   const event = pendingEvent();
-  const blocked = markStockPostingBlocked(event, {
+  const claimed = claimStockPosting(event, {
+    workerId: "posting-worker",
+    at: "2026-12-07T12:00:30-06:00"
+  });
+  const blocked = markStockPostingBlocked(claimed, {
     at: "2026-12-07T12:01:00-06:00",
     code: "ATOMIC_CAPABILITY_REQUIRED",
     reason: "The staging POS has not installed the upstream extension"
