@@ -157,3 +157,17 @@ The first-party procurement domain was expanded after the initial audit:
 - The end-to-end procurement test covers two supplies, partial receipt, simulated timeout, reconciliation before retry, final receipt and duplicate replay without extra movements.
 
 Latest CI after these changes is pending at the time of this audit update; only completed successful runs are listed as evidence in the release record.
+
+
+### Final verified Sprint 0 + Operations Extension CI (commit `d7fb8b2f1547ec3ab99eb1205b808d35e29282f6`)
+
+All three Koffein OS workflows completed successfully against the same branch head:
+
+- Core contracts — run [47897563400](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47897563400): JSON parse + 8/8 contract invariant tests.
+- Procurement domain — run [47897563402](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47897563402): syntax, schema parse, 24/24 unit, end-to-end and UI contract tests.
+- FloCafe integration — run [47897563446](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47897563446): 12/12 menu/Windows-bootstrap contract tests, immutable FloCafe SHA/version/MIT checks, demo bundle generation and Windows PowerShell Parser gate.
+- Demo menu import artifact: [Koffein-OS-Demo-Menu-V15](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47897563446/artifacts/16094382737), 3,448 bytes, temporary CI artifact.
+
+The upstream premium experience CI was not modified by these changes. Existing release 0.3.4 checks remain historical evidence from the earlier release PR; these tests do not prove a real café staging deployment, transaction or customer acceptance.
+
+The Windows job **parses** the PowerShell script but does not launch FloCafe or execute a complete Windows workstation workflow. Full local smoke testing still requires the user's Windows workstation.
