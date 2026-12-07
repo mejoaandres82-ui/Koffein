@@ -1078,7 +1078,7 @@
           : "Eliminado de tus favoritos.", "success");
       }
       if (state.segment === "favorites") renderProducts();
-      else refreshFavoriteButtons();
+      refreshFavoriteButtons();
       return;
     }
 
