@@ -6,6 +6,7 @@ import {
   approvePurchaseOrder,
   markPurchaseOrderOrdered,
   receivePurchaseOrder,
+  recordSupplierReturn,
   claimStockPosting,
   markStockPostingSucceeded,
   markStockPostingUnknown,
@@ -144,4 +145,24 @@ test("end-to-end procurement: supplier → PO → partial receipt → reconciled
   assert.equal(milkEvent.attempts,1);
   assert.ok([coffeeEvent,milkEvent].every(e=>e.status==="POSTED"));
   assert.equal(order.dataLabel,"SIMULATION");
+
+  // Return a damaged portion to the supplier; it must create a stock decrease and a credit snapshot.
+  const supplierReturnInput = {
+    returnId:"demo-e2e-return-1",
+    returnedAt:timestamp(10),
+    supplierDocumentReference:"NOTA-CREDITO-DEMO-002",
+    lines:[{lineId:"coffee",quantityMilli:250,reason:"Empaque dañado — SIMULACIÓN"}]
+  };
+  const supplierReturn = recordSupplierReturn(order,supplierReturnInput,{actorId:"demo-manager"});
+  order = supplierReturn.purchaseOrder;
+  assert.equal(order.lines[0].receivedQuantityMilli,2000);
+  assert.equal(order.lines[0].returnedQuantityMilli,250);
+  assert.equal(supplierReturn.supplierReturn.creditTotalMinor,4500);
+  assert.equal(supplierReturn.stockPostingEvents[0].movementType,"SUPPLIER_RETURN");
+  assert.equal(supplierReturn.stockPostingEvents[0].inventoryDirection,"DECREASE");
+  assert.equal(supplierReturn.stockPostingEvents[0].quantityMilli,250000);
+  const returnReplay = recordSupplierReturn(order,supplierReturnInput,{actorId:"demo-manager"});
+  assert.equal(returnReplay.duplicate,true);
+  assert.equal(returnReplay.stockPostingEvents.length,0);
+  assert.equal(returnReplay.purchaseOrder.lines[0].returnedQuantityMilli,250);
 });
