@@ -112,6 +112,23 @@
     });
   });
 
+  root.addEventListener("kcx:lab_loaded", function (event) {
+    var detail = event.detail || {};
+    send("coffee_lab_loaded", {
+      item_count: numberOrNull(detail.itemCount),
+      origin_count: numberOrNull(detail.originCount),
+      technical_concept_count: numberOrNull(detail.technicalConceptCount)
+    });
+  });
+
+  root.addEventListener("kcx:lab_entry_opened", function (event) {
+    var detail = event.detail || {};
+    send("coffee_lab_entry_opened", {
+      entry_id: String(detail.id || "").slice(0, 80),
+      entry_kind: String(detail.kind || "").slice(0, 24)
+    });
+  });
+
   root.addEventListener("kcx:model_3d_opened", function (event) {
     var slug = String(event.detail && event.detail.productSlug || "").slice(0, 80);
     send("menu_3d_opened", slug ? { product_slug: slug } : {});
