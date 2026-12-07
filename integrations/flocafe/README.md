@@ -68,3 +68,6 @@ python -m http.server 8787 --directory integrations/flocafe/procurement-demo
 ```
 
 Visit `http://localhost:8787`. This is a browser-local simulation only: it stores synthetic suppliers, purchase orders, receipts and outbox events in localStorage. It does not write to FloCafe or to the real café. See [Procurement extension README](integrations/flocafe/procurement/README.md) and [Koffein OS engineering specification](docs/KOFFEIN_OS_ENGINEERING_SPEC.md).
+
+
+For raw supply-ledger reconciliation details and the current read-only boundary, see [FloCafe supply adapter decision](../../docs/KOFFEIN_OS_FLOCAFE_SUPPLY_ADAPTER.md).
