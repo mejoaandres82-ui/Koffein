@@ -13,9 +13,9 @@ La integración de software y el empaquetado automatizado pasan los contratos di
 
 | Flujo | Run | Resultado | Evidencia |
 |---|---:|---|---|
-| Premium Experience Engine | 47882965905 | PASS | Sintaxis JS/PHP, 45/45 pruebas, límites del catálogo, ZIP íntegro 0.3.4 |
-| V15 Menu + 3D Serviceware | 47882966007 | PASS | 40/40 pruebas, sintaxis, contratos de catálogo, Coffee Lab, paquete de vista previa y paquete de fuentes 3D |
-| Commerce Experience V14 | 47882966052 | PASS | 10/10 pruebas, revisión de assets aprobados, registro de aprobaciones y ausencia de claves privadas en frontend |
+| Premium Experience Engine | 47885475476 | PASS | Sintaxis JS/PHP, 56/56 pruebas, límites del catálogo y ZIP íntegro 0.3.4 |
+| V15 Menu + 3D Serviceware | 47885475401 | PASS | 40/40 pruebas, sintaxis, contratos de catálogo, Coffee Lab, paquete de vista previa y paquete de fuentes 3D |
+| Commerce Experience V14 | 47885475220 | PASS | 10/10 pruebas, revisión de assets aprobados, registro de aprobaciones y ausencia de claves privadas en frontend |
 | Build integral previo V15 | 47783512658 | SUCCESS | Generación Blender/Cycles, sincronización de 62 conceptos, 29 modelos de serviceware, 29 renders y persistencia completados |
 
 En la corrida PR del build V15 algunos pasos de regeneración fueron omitidos por las condiciones del workflow; la corrida integral 47783512658 sí ejecutó y completó la generación/sincronización.
