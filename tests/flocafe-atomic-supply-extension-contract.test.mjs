@@ -70,6 +70,9 @@ test("new event validates current currency and exact supply base unit after the 
   assert.ok(supplyLookup > replayReturn && supplyLookup < movementWrite,
     "the actual base unit must be checked before movement insertion");
   assert.match(service, /supply_unit_mismatch/);
+  assert.match(service, /SupplyServiceError/);
+  assert.match(service, /supply_not_found/);
+  assert.match(sqliteAcceptance, /missing-supply-001/);
   assert.match(service, /action: 'supply\.integration_movement_posted'/);
   assert.ok(service.includes("new IntegrationError(422, 'currency_mismatch'"));
   assert.ok(service.includes("new IntegrationError(422, 'currency_precision_unknown'"));
