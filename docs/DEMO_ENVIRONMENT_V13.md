@@ -17,8 +17,9 @@ The current catalogue contains **30 records**:
 - 27 menu samples across espresso, milk beverages, tea, matcha, cacao, cold drinks, sodas and extras.
 - 3 retail coffee samples: Bourbune Ámbar, Dinastía Altamirano and El Mirador.
 - 7 archetypes: `espresso_beverage`, `espresso_milk_beverage`, `tea_infusion`, `matcha_beverage`, `cacao_beverage`, `cold_beverage` and `coffee_bag`.
-- 6 reusable parametric vessel/packaging profile definitions, combined with individual visual direction for each of the 30 products.
+- 6 reusable parametric vessel/packaging base profiles, combined with **27 individual menu-vessel silhouette variants** and a unique retail-pouch direction for each of the three coffee samples.
 - 30 product-specific styling maps with distinct surface finishes, drink-top treatments, botanical/citrus/spice details, ice/carbonation and three retail-package label systems.
+- Automated coverage currently expects **19 distinct top treatments**, **19 garnish treatments** and **27 unique vessel silhouette variants**.
 
 Sample prices, presentation variants, portion sizes, ingredient quantities, recipe ratios, liquid fill levels, vessel dimensions, material values and packaging dimensions are synthetic. Retail product-page links are retained as official references, but synthetic variant IDs and prices are never WooCommerce IDs or offers.
 
@@ -41,9 +42,18 @@ Sample prices, presentation variants, portion sizes, ingredient quantities, reci
 
 The factory derives one independent scene specification per catalogue record, resolves an archetype-specific procedural profile, builds a product-specific mesh, exports a GLB and writes QA provenance. A demo cup is not a recolored copy of a glass or bag: each archetype uses its own synthetic profile and geometry path.
 
-The premium-lookdev batch is designed to build **30 individual GLBs and 30 individual 4:5 editorial hero renders (1200 × 1500 px)** from the same Blender scene for every record. Product direction separates espresso crema, cappuccino rosetta, flat-white heart, latte leaf, mocha/cacao dust, affogato gelato, matcha whisk patterns, botanical infusions, citrus wheels, carbonation and ice, plus three separately labelled synthetic retail pouches. Vessel finishes include satin charcoal, ivory glaze, rose, sage and wabi-sabi sand. Blender material nodes include controlled roughness, coat, transmission, subsurface and procedural microtexture for rendered look-development; portable GLB output preserves glTF PBR material factors, while Blender-only procedural bump detail is not claimed to be baked into the GLB.
+The premium-lookdev batch is designed to build **30 individual GLBs and 30 individual 4:5 editorial hero renders (1200 × 1500 px)** from the same Blender scene for every record. The vessel profiles receive controlled per-product silhouette transformations (height, base width, rim width and body curvature) rather than relying on recoloring alone. Product direction separates espresso crema, cappuccino rosetta, flat-white heart, latte leaf, mocha/cacao dust, affogato gelato, matcha whisk patterns, botanical infusions, citrus wheels, carbonation and ice, plus three separately labelled synthetic retail pouches. Vessel finishes include satin charcoal, ivory glaze, rose, sage and wabi-sabi sand. Blender material nodes include controlled roughness, coat, transmission, subsurface and procedural microtexture for rendered look-development; portable GLB output preserves glTF PBR material factors, while Blender-only procedural bump detail is not claimed to be baked into the GLB.
 
 The earlier structural batch built **30 of 30 GLBs** (approximately 12.2 MB total). Each of those GLBs passed the Khronos structural validator with zero errors and zero warnings. That proves the file/container and glTF structure passed the validator; it does **not** prove visual realism, physical accuracy, collision-free geometry, correct service dimensions or resemblance to a real Koffein product. Human product approval remains false.
+
+
+### Look-development references
+
+- [Blender Principled BSDF](https://docs.blender.org/manual/en/latest/render/shader_nodes/shader/principled.html) — roughness, coat, transmission and subsurface controls used in the studio-render materials.
+- [Khronos glTF 2.0 specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) — portable metallic-roughness PBR material model used by GLB assets.
+- [Khronos glTF Sample Viewer](https://github.khronos.org/glTF-Sample-Viewer-Release/) — reference viewer for checking portable glTF presentation.
+
+The Blender render may show procedural bump/noise that is not baked into the exported GLB; the viewer model retains portable glTF PBR factors and geometric details. This distinction is intentional and prevents promising identical shader features between the render and realtime viewer.
 
 ## Customer-facing demo commerce
 
