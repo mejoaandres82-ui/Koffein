@@ -1,0 +1,153 @@
+{
+  "dataset_id": "KOFFEIN_FLAVOR_RELATIONSHIPS_SEED_V1",
+  "version": "1.0.0",
+  "created_date": "2026-12-07",
+  "status": "hypothesis_graph_seed",
+  "scoring_policy": "No single compatibility score is presented as scientific fact. Each edge has a relation type, evidence level, scope, uncertainty and required validation.",
+  "relationships": [
+    {
+      "id": "REL-COFFEE-COCOA-001",
+      "from": "ING-COFFEE-ROASTED",
+      "to": "ING-COCOA",
+      "type": "shared_chemical_family",
+      "strength": "high_for_family_level_not_consumer_preference",
+      "basis": "Pyrazines are reported in both roasted coffee and processed cocoa; the coffee study associates selected methylpyrazines with cocoa/nut/roasted notes; the cocoa review links pyrazines and Strecker aldehydes to roasted/nutty/malty notes.",
+      "exact_shared_molecules_claimed": false,
+      "evidence_source_ids": [
+        "S01",
+        "S02"
+      ],
+      "confidence": "moderate",
+      "limitations": [
+        "Samples and processing differ; no Koffein-specific concentration.",
+        "Shared family does not prove a pleasant pairing."
+      ],
+      "test": "Compare Koffein coffee alone with a controlled cacao/chocolate accompaniment; measure perceived bitterness, roast congruence and liking."
+    },
+    {
+      "id": "REL-COFFEE-HAZELNUT-002",
+      "from": "ING-COFFEE-ROASTED",
+      "to": "ING-HAZELNUT-ROASTED",
+      "type": "processing_convergence_and_aromatic_congruence",
+      "strength": "moderate",
+      "basis": "Roasting creates/raises pyrazines and related heterocyclic volatiles in coffee and hazelnut; roasted hazelnut sensory ratings included coffee/chocolate-like and roasty attributes.",
+      "exact_shared_molecules_claimed": false,
+      "evidence_source_ids": [
+        "S01",
+        "S06"
+      ],
+      "confidence": "moderate",
+      "limitations": [
+        "Different materials and roasting conditions.",
+        "Nut allergen and cost/availability must be considered."
+      ],
+      "test": "Serve standardized roasted hazelnut in a separate pairing condition; include a nut-free control."
+    },
+    {
+      "id": "REL-COCOA-HAZELNUT-003",
+      "from": "ING-COCOA",
+      "to": "ING-HAZELNUT-ROASTED",
+      "type": "aromatic_congruence",
+      "strength": "moderate",
+      "basis": "Both processed ingredients can present roasted/nutty/malty notes, but no Koffein recipe or consumer study is supplied.",
+      "exact_shared_molecules_claimed": false,
+      "evidence_source_ids": [
+        "S02",
+        "S06"
+      ],
+      "confidence": "low_to_moderate",
+      "limitations": [
+        "Cocoa percentage, fermentation, roast and sugar/fat matrix are unknown."
+      ],
+      "test": "Blind compare cocoa dessert with/without hazelnut; declare allergen and measure liking."
+    },
+    {
+      "id": "REL-COFFEE-MILK-004",
+      "from": "ING-COFFEE-ROASTED",
+      "to": "ING-MILK",
+      "type": "matrix_interaction",
+      "strength": "high_for_interaction_mechanism",
+      "basis": "A review of milk-coffee systems describes non-covalent interactions between coffee chlorogenic acids/polyphenols and dairy proteins, plus fat-interface effects on volatile retention and texture.",
+      "exact_shared_molecules_claimed": false,
+      "evidence_source_ids": [
+        "S03"
+      ],
+      "confidence": "moderate_to_high",
+      "limitations": [
+        "Direction and magnitude depend on protein/fat formulation, temperature and processing; study is a review, not Koffein recipe test."
+      ],
+      "test": "Use the same coffee extraction with black, whole milk and the actual plant-based alternative; compare aroma, astringency, body and liking."
+    },
+    {
+      "id": "REL-SUCROSE-TASTE-005",
+      "from": "ING-SUCROSE",
+      "to": "ING-COFFEE-ROASTED",
+      "type": "taste_mixture_suppression_hypothesis",
+      "strength": "high_in_model_solutions_not_coffee_recipe",
+      "basis": "Sucrose was a strong suppressor of other taste qualities in controlled aqueous mixtures. Coffee pairing study found taste exposure modified coffee attributes, with sample-dependent effects.",
+      "exact_shared_molecules_claimed": false,
+      "evidence_source_ids": [
+        "S04"
+      ],
+      "confidence": "moderate",
+      "limitations": [
+        "Quinine, acids and sucrose model solutions are not equivalent to brewed coffee, cocoa, or milk beverages."
+      ],
+      "test": "Make a stepwise sweetness series using the current approved base; measure bitterness, sweetness and overall liking."
+    },
+    {
+      "id": "REL-COFFEE-STRAWBERRY-006",
+      "from": "ING-COFFEE-ROASTED",
+      "to": "ING-STRAWBERRY",
+      "type": "lot_descriptor_congruence_hypothesis",
+      "strength": "context_specific_to_bourbune_ambar_catalogue_description",
+      "basis": "Koffein's stored retail-coffee record describes Bourbune Ámbar with strawberry/blackberry and citrus sensory notes. Strawberry literature reports esters, furanones and terpenoids as part of its aroma repertoire.",
+      "exact_shared_molecules_claimed": false,
+      "evidence_source_ids": [
+        "S07"
+      ],
+      "koffein_record": "catalog/koffein_content_model_v7.json retail_coffees[0] (repository record, not newly lab-verified)",
+      "confidence": "low_to_moderate",
+      "limitations": [
+        "Tasting notes are sensory descriptors, not evidence of strawberry molecules in the coffee.",
+        "Confirm current lot and producer's profile."
+      ],
+      "test": "Pair the exact lot with a measured fresh strawberry preparation and a control; avoid flavored syrups initially."
+    },
+    {
+      "id": "REL-CACAO-CARDAMOM-007",
+      "from": "ING-COCOA",
+      "to": "ING-CARDAMOM-GREEN",
+      "type": "aromatic_contrast_hypothesis",
+      "strength": "hypothesis_for_recipe",
+      "basis": "Cardamom essential oil contains oxygenated monoterpenes including 1,8-cineole and alpha-terpinyl acetate in published analyses; cocoa provides roasted/nutty/bitter aromatic context. The evidence does not establish consumer preference for this pairing.",
+      "exact_shared_molecules_claimed": false,
+      "evidence_source_ids": [
+        "S02",
+        "S08"
+      ],
+      "confidence": "low",
+      "limitations": [
+        "Essential-oil chemistry is not equivalent to ground spice.",
+        "Cardamom dose, cocoa formula and consumer liking are unknown."
+      ],
+      "test": "Dose curve with culinary ground cardamom; never substitute concentrated essential oil."
+    },
+    {
+      "id": "REL-COFFEE-CITRUS-008",
+      "from": "ING-COFFEE-ROASTED",
+      "to": "ING-CITRUS-PEEL",
+      "type": "lot_descriptor_alignment_and_contrast_hypothesis",
+      "strength": "hypothesis_for_bourbune_ambar",
+      "basis": "Koffein's recorded Bourbune Ámbar listing includes lemon and mandarin sensory descriptors. Citrus peel aroma is distinct from juice acidity; specific citrus composition and coffee-lot volatiles were not measured in this cycle.",
+      "exact_shared_molecules_claimed": false,
+      "evidence_source_ids": [],
+      "confidence": "low",
+      "limitations": [
+        "Need citrus species/cultivar and lot-specific coffee data.",
+        "Do not add juice and peel together in first test; isolate variables."
+      ],
+      "test": "Compare coffee alone, coffee with a small zest aroma cue, and coffee with a juice addition in a separate later experiment."
+    }
+  ]
+}

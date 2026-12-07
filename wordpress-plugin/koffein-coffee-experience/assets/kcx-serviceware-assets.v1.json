@@ -1,0 +1,850 @@
+{
+  "schema_version": "1.0.0",
+  "factory_version": "0.1.0",
+  "product_count": 29,
+  "source_policy": "Generated geometry prototypes; dimensions and materials are design proposals, not measured serving-ware facts.",
+  "approval_policy": {
+    "approved": false,
+    "require_visual_review": true,
+    "require_ergonomic_review": true,
+    "require_material_qa": true,
+    "public_label": "PROTOTIPO 3D · VAJILLA PROPUESTA"
+  },
+  "assets": {
+    "obsidian_low_cup": {
+      "model": "models/obsidian_low_cup.glb",
+      "render": "renders/obsidian_low_cup.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_low_cup/obsidian_low_cup.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_low_cup/obsidian_low_cup.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_low_cup/obsidian_low_cup_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 65.8,
+        "top_diameter": 82.2,
+        "base_diameter": 64,
+        "wall": 4.6,
+        "floor": 7.4,
+        "foot_diameter": 58,
+        "body_bulge": 0.2
+      },
+      "family": "rotational_vessel",
+      "shape": "cup",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "3b4e381dfde4444680bcfe31603f1310337864992e7d1b943624374c16c791b3",
+      "render_sha256": "267006ceaf930a1485df8caf034626c07a5c806926d3ae75e9058981a221f765",
+      "alt": "Prototipo 3D de obsidian low cup. Requiere revisión visual y ergonómica."
+    },
+    "obsidian_espresso_cup": {
+      "model": "models/obsidian_espresso_cup.glb",
+      "render": "renders/obsidian_espresso_cup.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_espresso_cup/obsidian_espresso_cup.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_espresso_cup/obsidian_espresso_cup.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_espresso_cup/obsidian_espresso_cup_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 52,
+        "top_diameter": 67,
+        "base_diameter": 49,
+        "wall": 4.2,
+        "floor": 6.8,
+        "foot_diameter": 44,
+        "body_bulge": 0.3
+      },
+      "family": "rotational_vessel",
+      "shape": "cup",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "f5ed7200df1a36f0015bd5fef2a8e16cda912194fdf40f2e72c1fd92df0673da",
+      "render_sha256": "596c872036179429608b0c932c9121934b82973b831dcb0482320ca51c451ed5",
+      "alt": "Prototipo 3D de obsidian espresso cup. Requiere revisión visual y ergonómica."
+    },
+    "obsidian_tumbler": {
+      "model": "models/obsidian_tumbler.glb",
+      "render": "renders/obsidian_tumbler.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_tumbler/obsidian_tumbler.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_tumbler/obsidian_tumbler.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_tumbler/obsidian_tumbler_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 105,
+        "top_diameter": 76,
+        "base_diameter": 70,
+        "wall": 3.8,
+        "floor": 6.5,
+        "foot_diameter": 64,
+        "body_bulge": 0
+      },
+      "family": "rotational_vessel",
+      "shape": "tumbler",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "b8195e0453001323bc32dc22a5635f33ef575318beec2c2d9d54aed4b230e4b6",
+      "render_sha256": "ee457037a014fc9232f93c810485c357622651bd8301b7b0587fa49e6f444ec3",
+      "alt": "Prototipo 3D de obsidian tumbler. Requiere revisión visual y ergonómica."
+    },
+    "obsidian_cereal_bowl": {
+      "model": "models/obsidian_cereal_bowl.glb",
+      "render": "renders/obsidian_cereal_bowl.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_cereal_bowl/obsidian_cereal_bowl.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_cereal_bowl/obsidian_cereal_bowl.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_cereal_bowl/obsidian_cereal_bowl_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 58,
+        "top_diameter": 148,
+        "base_diameter": 70,
+        "wall": 4.2,
+        "floor": 7,
+        "foot_diameter": 58,
+        "body_bulge": 7
+      },
+      "family": "rotational_vessel",
+      "shape": "bowl",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "b7c631b90a4e441dfb7421db86972a1a526dd4a411b8133a95e91dfbc3554375",
+      "render_sha256": "c989799444bcb84cd0c226cd56a2aca7de3ce3ad3531281cfb22506f6dfbe87e",
+      "alt": "Prototipo 3D de obsidian cereal bowl. Requiere revisión visual y ergonómica."
+    },
+    "obsidian_serving_bowl": {
+      "model": "models/obsidian_serving_bowl.glb",
+      "render": "renders/obsidian_serving_bowl.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_serving_bowl/obsidian_serving_bowl.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_serving_bowl/obsidian_serving_bowl.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_serving_bowl/obsidian_serving_bowl_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 82,
+        "top_diameter": 220,
+        "base_diameter": 92,
+        "wall": 5,
+        "floor": 8,
+        "foot_diameter": 78,
+        "body_bulge": 12
+      },
+      "family": "rotational_vessel",
+      "shape": "serving_bowl",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "23cc4efe07b3426e3cece27a488f563b518f39735a77d26ccb2f45d097875f7c",
+      "render_sha256": "98fc265bef7acba285482ba38e68007223a4fdf341e93cd83cefc6d3bad4591d",
+      "alt": "Prototipo 3D de obsidian serving bowl. Requiere revisión visual y ergonómica."
+    },
+    "obsidian_dinner_plate": {
+      "model": "models/obsidian_dinner_plate.glb",
+      "render": "renders/obsidian_dinner_plate.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_dinner_plate/obsidian_dinner_plate.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_dinner_plate/obsidian_dinner_plate.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_dinner_plate/obsidian_dinner_plate_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 22,
+        "top_diameter": 270,
+        "base_diameter": 170,
+        "wall": 4,
+        "floor": 5.5,
+        "foot_diameter": 142,
+        "body_bulge": 7
+      },
+      "family": "rotational_vessel",
+      "shape": "plate",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "04a520fea5dc764c64ffb7269fe2c45a031ce8898eb9c28a4863e8fb2d9aeff9",
+      "render_sha256": "2814f28d08cc0daeb979372e52ca5d9c9e7f0083f7ea3896195da88c37c3f6e2",
+      "alt": "Prototipo 3D de obsidian dinner plate. Requiere revisión visual y ergonómica."
+    },
+    "obsidian_saucer": {
+      "model": "models/obsidian_saucer.glb",
+      "render": "renders/obsidian_saucer.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_saucer/obsidian_saucer.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_saucer/obsidian_saucer.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_saucer/obsidian_saucer_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 16,
+        "top_diameter": 148,
+        "base_diameter": 90,
+        "wall": 3.5,
+        "floor": 4.5,
+        "foot_diameter": 74,
+        "body_bulge": 3
+      },
+      "family": "rotational_vessel",
+      "shape": "saucer",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "bde36289cec0f14dc9465140b2b2c9489d6be3f43f1f56fd35687258c26518f0",
+      "render_sha256": "5ca32c7218b393dbda7773cf9dfe4a2395e03aa4faa86dfbd8b3a84973eb4585",
+      "alt": "Prototipo 3D de obsidian saucer. Requiere revisión visual y ergonómica."
+    },
+    "obsidian_ramekin": {
+      "model": "models/obsidian_ramekin.glb",
+      "render": "renders/obsidian_ramekin.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_ramekin/obsidian_ramekin.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_ramekin/obsidian_ramekin.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_ramekin/obsidian_ramekin_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 42,
+        "top_diameter": 94,
+        "base_diameter": 60,
+        "wall": 4,
+        "floor": 6,
+        "foot_diameter": 52,
+        "body_bulge": 2
+      },
+      "family": "rotational_vessel",
+      "shape": "ramekin",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "d58a24a1865c01f89b70cc17aafddff5ee54b39dd316ff9aaea50d1cbc883a00",
+      "render_sha256": "c25af3005969011d7e5dd7a61504dce6e4bdb02e33ed198557d5e02f340b3280",
+      "alt": "Prototipo 3D de obsidian ramekin. Requiere revisión visual y ergonómica."
+    },
+    "steel_dinner_spoon": {
+      "model": "models/steel_dinner_spoon.glb",
+      "render": "renders/steel_dinner_spoon.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/steel_dinner_spoon/steel_dinner_spoon.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/steel_dinner_spoon/steel_dinner_spoon.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/steel_dinner_spoon/steel_dinner_spoon_studio.png"
+      },
+      "dimensions_mm": {
+        "length": 185,
+        "handle_width": 12,
+        "thickness": 2.5
+      },
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "stainless_steel",
+      "quality_stage": "parametric_blockout",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "f3ec9511c4bd3681d519c6335b73878c0987b141a70647ab2df0937157f0665f",
+      "render_sha256": "4f402c337ab5d0dfff1b039145ea50b609993e4dcab6229e2cbd3bda63e2f33a",
+      "alt": "Prototipo 3D de steel dinner spoon. Requiere revisión visual y ergonómica."
+    },
+    "steel_dinner_fork": {
+      "model": "models/steel_dinner_fork.glb",
+      "render": "renders/steel_dinner_fork.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/steel_dinner_fork/steel_dinner_fork.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/steel_dinner_fork/steel_dinner_fork.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/steel_dinner_fork/steel_dinner_fork_studio.png"
+      },
+      "dimensions_mm": {
+        "length": 190,
+        "handle_width": 12,
+        "thickness": 2.5
+      },
+      "family": "flatware",
+      "shape": "fork",
+      "material": "stainless_steel",
+      "quality_stage": "parametric_blockout",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "8eb2d29b376b25bf604958bb52d77cea9b630164233cdec6c092d463e5c61109",
+      "render_sha256": "d08db7b56353c17c7ca39d07028571efc1abbdd06b4d14efe3761eab3567f2d3",
+      "alt": "Prototipo 3D de steel dinner fork. Requiere revisión visual y ergonómica."
+    },
+    "steel_dinner_knife": {
+      "model": "models/steel_dinner_knife.glb",
+      "render": "renders/steel_dinner_knife.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/steel_dinner_knife/steel_dinner_knife.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/steel_dinner_knife/steel_dinner_knife.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/steel_dinner_knife/steel_dinner_knife_studio.png"
+      },
+      "dimensions_mm": {
+        "length": 210,
+        "handle_width": 13,
+        "thickness": 2.8
+      },
+      "family": "flatware",
+      "shape": "knife",
+      "material": "stainless_steel",
+      "quality_stage": "parametric_blockout",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "4b942ace4c62c60cf6770c72dd2344cba5c27ed25e651edff746eb1b119d431d",
+      "render_sha256": "44644dd82412727f350c17c79721f815f292d14795ad7ecd65982c7377596517",
+      "alt": "Prototipo 3D de steel dinner knife. Requiere revisión visual y ergonómica."
+    },
+    "obsidian_latte_cup": {
+      "model": "models/obsidian_latte_cup.glb",
+      "render": "renders/obsidian_latte_cup.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_latte_cup/obsidian_latte_cup.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_latte_cup/obsidian_latte_cup.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_latte_cup/obsidian_latte_cup_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 88,
+        "top_diameter": 88,
+        "base_diameter": 64,
+        "wall": 4.2,
+        "floor": 7,
+        "foot_diameter": 58,
+        "body_bulge": 1.2
+      },
+      "family": "rotational_vessel",
+      "shape": "cup",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "a470966d87f47a7fc101ee5676cf27899bd71bea4e4f1b7977bda1c5558ff466",
+      "render_sha256": "8f250ae701192e802db8ff8307ee0b45c6cc181bbaab0fb02d8060c71497dc8c",
+      "alt": "Prototipo 3D de obsidian latte cup. Requiere revisión visual y ergonómica."
+    },
+    "obsidian_tea_cup": {
+      "model": "models/obsidian_tea_cup.glb",
+      "render": "renders/obsidian_tea_cup.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_tea_cup/obsidian_tea_cup.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_tea_cup/obsidian_tea_cup.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_tea_cup/obsidian_tea_cup_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 78,
+        "top_diameter": 86,
+        "base_diameter": 62,
+        "wall": 4,
+        "floor": 6.8,
+        "foot_diameter": 56,
+        "body_bulge": 1
+      },
+      "family": "rotational_vessel",
+      "shape": "cup",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "1e5301f5938b42f80316ed154ca18f02605bb2b3349b104c347eed688b6786df",
+      "render_sha256": "41fdad49ecc638f224b0b2062c17f39a3ccc55b24f8f07273eefbe78677ce225",
+      "alt": "Prototipo 3D de obsidian tea cup. Requiere revisión visual y ergonómica."
+    },
+    "clear_water_glass": {
+      "model": "models/clear_water_glass.glb",
+      "render": "renders/clear_water_glass.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/clear_water_glass/clear_water_glass.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/clear_water_glass/clear_water_glass.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/clear_water_glass/clear_water_glass_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 105,
+        "top_diameter": 72,
+        "base_diameter": 62,
+        "wall": 2.2,
+        "floor": 4.5,
+        "foot_diameter": 42,
+        "body_bulge": 0
+      },
+      "family": "rotational_vessel",
+      "shape": "tumbler",
+      "material": "borosilicate_glass",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "57cd3f38c692c7e8a3de37063d4a3c8fa1c2df33dd6242f9aad3af02e474f9ae",
+      "render_sha256": "21f8141135c7dea016a5fcff0552dbcb4758cb3b77d3b659a71eefdff691df09",
+      "alt": "Prototipo 3D de clear water glass. Requiere revisión visual y ergonómica."
+    },
+    "clear_tumbler": {
+      "model": "models/clear_tumbler.glb",
+      "render": "renders/clear_tumbler.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/clear_tumbler/clear_tumbler.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/clear_tumbler/clear_tumbler.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/clear_tumbler/clear_tumbler_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 145,
+        "top_diameter": 82,
+        "base_diameter": 66,
+        "wall": 2.4,
+        "floor": 4.8,
+        "foot_diameter": 48,
+        "body_bulge": 0
+      },
+      "family": "rotational_vessel",
+      "shape": "tumbler",
+      "material": "borosilicate_glass",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "087643a49ce55b9226a44a5ec69b63391efa2d6c686e4f8f7c37660c9241b44d",
+      "render_sha256": "7ad2db7420342e961b4635ce35d5e9fbb99d801e203efb8a9f3d8635d7d6e63c",
+      "alt": "Prototipo 3D de clear tumbler. Requiere revisión visual y ergonómica."
+    },
+    "obsidian_dessert_plate": {
+      "model": "models/obsidian_dessert_plate.glb",
+      "render": "renders/obsidian_dessert_plate.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_dessert_plate/obsidian_dessert_plate.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_dessert_plate/obsidian_dessert_plate.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_dessert_plate/obsidian_dessert_plate_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 18,
+        "top_diameter": 210,
+        "base_diameter": 125,
+        "wall": 3.8,
+        "floor": 5,
+        "foot_diameter": 108,
+        "body_bulge": 5
+      },
+      "family": "rotational_vessel",
+      "shape": "plate",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "7a8aaf6d498ee4bda7f47fe018b8f64c650493418f38aae06016b24f912421f8",
+      "render_sha256": "e407067cd9cd13d3fa66889d091200b17f134a072c1d7afaeff7f2a905cf0c83",
+      "alt": "Prototipo 3D de obsidian dessert plate. Requiere revisión visual y ergonómica."
+    },
+    "obsidian_matcha_bowl": {
+      "model": "models/obsidian_matcha_bowl.glb",
+      "render": "renders/obsidian_matcha_bowl.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_matcha_bowl/obsidian_matcha_bowl.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_matcha_bowl/obsidian_matcha_bowl.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_matcha_bowl/obsidian_matcha_bowl_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 72,
+        "top_diameter": 132,
+        "base_diameter": 76,
+        "wall": 4,
+        "floor": 7,
+        "foot_diameter": 64,
+        "body_bulge": 6
+      },
+      "family": "rotational_vessel",
+      "shape": "bowl",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "307072e316623acaec535955783005b29387e321292c1c33875a6333c26aac26",
+      "render_sha256": "984fcc4ca651dfa436a69ea1516df8caa57c6a2c5a72034d85c2e320ed92a489",
+      "alt": "Prototipo 3D de obsidian matcha bowl. Requiere revisión visual y ergonómica."
+    },
+    "obsidian_service_tray": {
+      "model": "models/obsidian_service_tray.glb",
+      "render": "renders/obsidian_service_tray.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/obsidian_service_tray/obsidian_service_tray.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/obsidian_service_tray/obsidian_service_tray.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/obsidian_service_tray/obsidian_service_tray_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 18,
+        "top_diameter": 300,
+        "base_diameter": 180,
+        "wall": 4.2,
+        "floor": 5.5,
+        "foot_diameter": 150,
+        "body_bulge": 4
+      },
+      "family": "rotational_vessel",
+      "shape": "tray",
+      "material": "black_ceramic",
+      "quality_stage": "parametric_vessel_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "25e4e7bb6586fa478bb4fb809c4fb4208adc21cfa04d7cfd00431b746811599c",
+      "render_sha256": "6c6fb4085ff6cce53e413eb266135c225bff14c6af43ee66e3d0da9cd7b2c870",
+      "alt": "Prototipo 3D de obsidian service tray. Requiere revisión visual y ergonómica."
+    },
+    "steel_espresso_spoon": {
+      "model": "models/steel_espresso_spoon.glb",
+      "render": "renders/steel_espresso_spoon.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/steel_espresso_spoon/steel_espresso_spoon.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/steel_espresso_spoon/steel_espresso_spoon.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/steel_espresso_spoon/steel_espresso_spoon_studio.png"
+      },
+      "dimensions_mm": {
+        "length": 112,
+        "handle_width": 8,
+        "thickness": 1.8
+      },
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "stainless_steel",
+      "quality_stage": "parametric_blockout",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "c2782406dd85839a70c0f7c46a50f5d1d6ca2e49798998ef8319bbe464382cf3",
+      "render_sha256": "0543530fc01b50dca49ec116caf03086ffabb356be756426c04a1b9afe8f9285",
+      "alt": "Prototipo 3D de steel espresso spoon. Requiere revisión visual y ergonómica."
+    },
+    "steel_tasting_spoon": {
+      "model": "models/steel_tasting_spoon.glb",
+      "render": "renders/steel_tasting_spoon.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/steel_tasting_spoon/steel_tasting_spoon.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/steel_tasting_spoon/steel_tasting_spoon.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/steel_tasting_spoon/steel_tasting_spoon_studio.png"
+      },
+      "dimensions_mm": {
+        "length": 145,
+        "handle_width": 9,
+        "thickness": 1.9
+      },
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "stainless_steel",
+      "quality_stage": "parametric_blockout",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "2be03bd09606cc199dd7010164cfd506de3848df55bfba1f445341883004e0eb",
+      "render_sha256": "0edf8b423361713dda2decee652c494edab719c1f513795d66c9ee837135622f",
+      "alt": "Prototipo 3D de steel tasting spoon. Requiere revisión visual y ergonómica."
+    },
+    "steel_dessert_spoon": {
+      "model": "models/steel_dessert_spoon.glb",
+      "render": "renders/steel_dessert_spoon.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/steel_dessert_spoon/steel_dessert_spoon.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/steel_dessert_spoon/steel_dessert_spoon.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/steel_dessert_spoon/steel_dessert_spoon_studio.png"
+      },
+      "dimensions_mm": {
+        "length": 162,
+        "handle_width": 10,
+        "thickness": 2
+      },
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "stainless_steel",
+      "quality_stage": "parametric_blockout",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "708f0c468273814e65560b53c79ea2e143a512e9cb32f2efd4b37ad38b7c3445",
+      "render_sha256": "f6e8614d675552c544fab091b2a26b49b68622364058cb6bfb274c2a6ffe873f",
+      "alt": "Prototipo 3D de steel dessert spoon. Requiere revisión visual y ergonómica."
+    },
+    "steel_dessert_fork": {
+      "model": "models/steel_dessert_fork.glb",
+      "render": "renders/steel_dessert_fork.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/steel_dessert_fork/steel_dessert_fork.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/steel_dessert_fork/steel_dessert_fork.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/steel_dessert_fork/steel_dessert_fork_studio.png"
+      },
+      "dimensions_mm": {
+        "length": 160,
+        "handle_width": 10,
+        "thickness": 2
+      },
+      "family": "flatware",
+      "shape": "fork",
+      "material": "stainless_steel",
+      "quality_stage": "parametric_blockout",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "6841a2419bbcf1bb515a9b131ae428248438ad52bd54571084302cd64da7f294",
+      "render_sha256": "3223965a1fae93e63654e186ebc1ce1e20908c24fa0eb56fdb81986663645687",
+      "alt": "Prototipo 3D de steel dessert fork. Requiere revisión visual y ergonómica."
+    },
+    "steel_long_spoon": {
+      "model": "models/steel_long_spoon.glb",
+      "render": "renders/steel_long_spoon.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/steel_long_spoon/steel_long_spoon.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/steel_long_spoon/steel_long_spoon.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/steel_long_spoon/steel_long_spoon_studio.png"
+      },
+      "dimensions_mm": {
+        "length": 215,
+        "handle_width": 9,
+        "thickness": 2
+      },
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "stainless_steel",
+      "quality_stage": "parametric_blockout",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "5ae669ef25db5b9b5540f84042a12b85d7a0cbadfc52f65d4e6780e81616c5f8",
+      "render_sha256": "ebedba67708f9cfc8fb85c152f8edc362d484534b8ce46c6f03bd80b769740dd",
+      "alt": "Prototipo 3D de steel long spoon. Requiere revisión visual y ergonómica."
+    },
+    "bamboo_matcha_scoop": {
+      "model": "models/bamboo_matcha_scoop.glb",
+      "render": "renders/bamboo_matcha_scoop.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/bamboo_matcha_scoop/bamboo_matcha_scoop.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/bamboo_matcha_scoop/bamboo_matcha_scoop.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/bamboo_matcha_scoop/bamboo_matcha_scoop_studio.png"
+      },
+      "dimensions_mm": {
+        "length": 180,
+        "handle_width": 10,
+        "thickness": 3
+      },
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "bamboo",
+      "quality_stage": "parametric_blockout",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "c3a068329e786cdb8a21d39465a7f50f46bdb3a807617c7422649593932fd375",
+      "render_sha256": "a252ce75ac6f2bf8393dd0c1aabad3904414b4eb3a1a66bab1b5445a91f4975d",
+      "alt": "Prototipo 3D de bamboo matcha scoop. Requiere revisión visual y ergonómica."
+    },
+    "bamboo_matcha_whisk": {
+      "model": "models/bamboo_matcha_whisk.glb",
+      "render": "renders/bamboo_matcha_whisk.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/bamboo_matcha_whisk/bamboo_matcha_whisk.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/bamboo_matcha_whisk/bamboo_matcha_whisk.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/bamboo_matcha_whisk/bamboo_matcha_whisk_studio.png"
+      },
+      "dimensions_mm": {
+        "length": 112,
+        "handle_width": 30,
+        "thickness": 1.2,
+        "tine_count": 16
+      },
+      "family": "flatware",
+      "shape": "whisk",
+      "material": "bamboo",
+      "quality_stage": "parametric_blockout",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "c7c25ce6be9b5349800d265a2cebbe65661bf09c609b48fa5cd395357c87920e",
+      "render_sha256": "39c56dff85253969b8075afa672f3aa39f9c8441dbd930e629a861b3845a825c",
+      "alt": "Prototipo 3D de bamboo matcha whisk. Requiere revisión visual y ergonómica."
+    },
+    "chemex_carafe": {
+      "model": "models/chemex_carafe.glb",
+      "render": "renders/chemex_carafe.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/chemex_carafe/chemex_carafe.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/chemex_carafe/chemex_carafe.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/chemex_carafe/chemex_carafe_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 225,
+        "top_diameter": 72,
+        "base_diameter": 108,
+        "wall": 2.2,
+        "floor": 4.5,
+        "foot_diameter": 62,
+        "body_bulge": 1,
+        "waist_diameter": 56
+      },
+      "family": "rotational_vessel",
+      "shape": "carafe",
+      "material": "borosilicate_glass",
+      "quality_stage": "parametric_equipment_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "95964850d182d137d175d6f36fac1cabe44c4f98f466a63cdef9f06e0829a8a0",
+      "render_sha256": "05eac3f207296eba6af2fb75e82c93e2a9aa3518909b6c13968b3036c2f9fccd",
+      "alt": "Prototipo 3D de chemex carafe. Requiere revisión visual y ergonómica."
+    },
+    "aeropress_brewer": {
+      "model": "models/aeropress_brewer.glb",
+      "render": "renders/aeropress_brewer.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/aeropress_brewer/aeropress_brewer.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/aeropress_brewer/aeropress_brewer.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/aeropress_brewer/aeropress_brewer_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 145,
+        "top_diameter": 62,
+        "base_diameter": 62,
+        "wall": 3,
+        "floor": 3.5,
+        "foot_diameter": 56,
+        "body_bulge": 0,
+        "plunger_rod_length": 62
+      },
+      "family": "rotational_vessel",
+      "shape": "press_brewer",
+      "material": "matte_polymer",
+      "quality_stage": "parametric_equipment_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "96a27acc3dfa1ae057397c2a3c0d799c56f18dac8ce13ed19a8ffee03881f23b",
+      "render_sha256": "0a45b08e593b5e2be6fe94a9cbb9866ceaff6df19d2a8d14de1f83046d365c7d",
+      "alt": "Prototipo 3D de aeropress brewer. Requiere revisión visual y ergonómica."
+    },
+    "v60_dripper": {
+      "model": "models/v60_dripper.glb",
+      "render": "renders/v60_dripper.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/v60_dripper/v60_dripper.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/v60_dripper/v60_dripper.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/v60_dripper/v60_dripper_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 78,
+        "top_diameter": 120,
+        "base_diameter": 42,
+        "wall": 4,
+        "floor": 5,
+        "foot_diameter": 46,
+        "body_bulge": 0,
+        "rib_count": 12
+      },
+      "family": "rotational_vessel",
+      "shape": "dripper",
+      "material": "white_ceramic",
+      "quality_stage": "parametric_equipment_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "ef3fae790b44c3234d3100245653572f1d67166d705accca180fedf68c792217",
+      "render_sha256": "4957d458849dad82a97a17ddda53235a75c2ff728266aa7db9f2364ed771c8c9",
+      "alt": "Prototipo 3D de v60 dripper. Requiere revisión visual y ergonómica."
+    },
+    "french_press": {
+      "model": "models/french_press.glb",
+      "render": "renders/french_press.png",
+      "source": {
+        "factory_catalog": "photo2geometry/factory/catalog/utensils.v1.json",
+        "generated_glb": "photo2geometry/factory/library/generated/french_press/french_press.glb",
+        "blender_scene": "photo2geometry/factory/library/generated/french_press/french_press.blend",
+        "cycles_preview": "photo2geometry/factory/library/generated/french_press/french_press_studio.png"
+      },
+      "dimensions_mm": {
+        "height": 165,
+        "top_diameter": 82,
+        "base_diameter": 82,
+        "wall": 2.2,
+        "floor": 4.5,
+        "foot_diameter": 70,
+        "body_bulge": 0,
+        "plunger_rod_length": 70
+      },
+      "family": "rotational_vessel",
+      "shape": "press_brewer",
+      "material": "borosilicate_glass",
+      "quality_stage": "parametric_equipment_candidate",
+      "status": "prototype_generated",
+      "approved": false,
+      "approval_status": "pending_visual_ergonomic_material_review",
+      "commercial_ready": false,
+      "model_sha256": "105e5cc2c0d2658a07b999e7b0f91444ac773fbfbbc9c3444e0d1a7671565ae9",
+      "render_sha256": "01168f3692f8a052521c1fbd5b3b90c9dea7794833294bf3026fd399b81ccb79",
+      "alt": "Prototipo 3D de french press. Requiere revisión visual y ergonómica."
+    }
+  }
+}
