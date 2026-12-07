@@ -7,7 +7,7 @@
 - Validar modelo de activos y lista de dependencias/CSP.
 
 ## P1 — Conversión
-- Probar instalación del plugin 0.3.1 en staging HTTPS.
+- Probar instalación del plugin 0.3.2 en staging HTTPS.
 - Verificar Store API, match de slugs, variantes, carrito, cantidades, remove, cupones, checkout y orden de prueba.
 - Completar ficha de producto con campos confirmados y fotos auténticas/aprobadas.
 - Desarrollar configurador solo con variantes reales de WooCommerce.
