@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-07  
 **Repository:** `mejoaandres82-ui/Koffein`  
-**Base:** `main` @ `e5da531b9aea332125440811b3b6b43106968bd3`  
+**Initial audit snapshot:** `main` @ `e5da531b9aea332125440811b3b6b43106968bd3`  
+**PR base snapshot:** `main` @ `c80a22843126ae2d8817522d253967027fe00273`  
 **Working branch:** `feat/koffein-os-foundation-2026-12-07`  
 **Mode:** DEMO only; no café operational access.
 
@@ -17,7 +18,8 @@ This branch adds transport-neutral contracts and test fixtures only. It does not
 - Public repository; default branch `main`; write permission available to the connected GitHub identity.
 - Repository metadata reports 262,687 KB.
 - Recursive Git tree at the audited `main` commit contains 479 entries (not truncated).
-- `main` commit: `e5da531b9aea332125440811b3b6b43106968bd3`.
+- Initial `main` audit commit: `e5da531b9aea332125440811b3b6b43106968bd3`.
+- During Sprint 0 preparation, `main` advanced to `c80a22843126ae2d8817522d253967027fe00273` through four documentation-only updates (`README.md`, `docs/ACCEPTANCE_REPORT.md`, `docs/FINAL_RELEASE_VALIDATION.md`, `docs/INTEGRATION_STATUS.md`). The Sprint 0 branch is based on this newer `main`; GitHub compare confirms 5 commits ahead and 0 behind.
 - Release PR #19 merged to `main`: `release/koffein-commercial-pilot-2026-12-07` → `main`; merge commit `e5da531b9aea332125440811b3b6b43106968bd3`; 326 commits and 371 changed files in the PR.
 - PR #1 V12 remains open/draft; head `feat/v12-segmented-menu-foundation` @ `2880b84f3a4f992703a010e39533b1826e2ce18d`.
 - PR #2 V13 3D Foundry remains open/draft; head `feat/v13-3d-model-foundry` @ `2a59648f76e11c6962633a8369e354b410ebd8e2`; its base is the V12 branch.
