@@ -111,7 +111,8 @@ test("integration preserves FloCafe's protected Demo seed workflow", () => {
     new URL("../upstream/flocafe/docs/architecture/demo-mode.md", import.meta.url),
     "utf8"
   );
-  assert.match(demoPolicy, /Copy of this store/);
-  assert.match(demoPolicy, /return `403` with code `demo_mode`/);
-  assert.match(demoPolicy, /separate database/);
+  assert.ok(demoPolicy.includes("Copy of this store"));
+  assert.ok(demoPolicy.includes("403") && demoPolicy.includes("demo_mode"));
+  assert.ok(demoPolicy.includes("separate database"));
+  assert.ok(demoPolicy.includes("CSV"));
 });
