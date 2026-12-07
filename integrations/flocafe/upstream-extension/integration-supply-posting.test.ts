@@ -78,10 +78,10 @@ try {
     onboarding_completed: 'true',
   });
 
-  db.prepare(\`
+  db.prepare(`
     INSERT INTO supplies (id, name, base_unit, stock_quantity, is_active, created_at, updated_at)
     VALUES (?, ?, ?, ?, 1, ?, ?)
-  \`).run('supply-koffein-test', 'Koffein Test Coffee', 'g', 0, now(), now());
+  `).run('supply-koffein-test', 'Koffein Test Coffee', 'g', 0, now(), now());
 
   const receipt = {
     movement_type: 'receive',
@@ -131,8 +131,8 @@ try {
   // A failed unit validation rolls back the durable claim and stock operation.
   const wrongUnit = { ...receipt, quantity: 10, total_cost_minor: 500 };
   expectIntegrationError(() => call('wrong-unit-001', wrongUnit), 422, 'supply_unit_mismatch');
-  assert.equal(db.prepare(\`SELECT COUNT(*) AS n FROM integration_supply_postings
-    WHERE external_system = 'koffein' AND idempotency_key = 'wrong-unit-001'\`).get().n, 0);
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
+    WHERE external_system = 'koffein' AND idempotency_key = 'wrong-unit-001'`).get().n, 0);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
     .get('supply-koffein-test').n, 1);
 
@@ -144,8 +144,8 @@ try {
     422,
     'currency_mismatch',
   );
-  assert.equal(db.prepare(\`SELECT COUNT(*) AS n FROM integration_supply_postings
-    WHERE external_system = 'koffein' AND idempotency_key = 'wrong-currency-001'\`).get().n, 0);
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
+    WHERE external_system = 'koffein' AND idempotency_key = 'wrong-currency-001'`).get().n, 0);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
     .get('supply-koffein-test').n, 1);
 
@@ -166,12 +166,12 @@ try {
   assert.equal(returned.body.movement.reference_id, 'koffein:return-001');
   assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
     .get('supply-koffein-test').stock_quantity, 225);
-  assert.equal(db.prepare(\`SELECT COUNT(*) AS n FROM audit_log
-    WHERE action = 'supply.integration_movement_posted'\`).get().n, 2);
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM audit_log
+    WHERE action = 'supply.integration_movement_posted'`).get().n, 2);
 
   // Unique references are an independent defense against double application.
-  assert.equal(db.prepare(\`SELECT COUNT(*) AS n FROM supply_movements
-    WHERE reference_type = 'integration_supply_posting'\`).get().n, 2);
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM supply_movements
+    WHERE reference_type = 'integration_supply_posting'`).get().n, 2);
 
   console.log('Koffein atomic supply posting acceptance passed (replay, conflict, rollback, unit, currency, return, audit).');
 } finally {
