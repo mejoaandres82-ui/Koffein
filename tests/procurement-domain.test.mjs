@@ -11,6 +11,7 @@ import {
   markPurchaseOrderOrdered,
   cancelPurchaseOrder,
   receivePurchaseOrder,
+  recordSupplierReturn,
   claimStockPosting,
   markStockPostingSucceeded,
   markStockPostingUnknown,
@@ -374,4 +375,52 @@ test("supplier, PO, receipt and outbox domain objects match their closed JSON Sc
   assertShape(schema.$defs.SupplierItem,item,"supplierItem");
   assertShape(schema.$defs.ReorderProposal,proposal,"reorderProposal");
   assertShape(schema.$defs.StockPostingEvent,event,"stockPostingEvent");
+});
+
+
+test("supplier returns cannot exceed received quantities and create an inventory decrease", () => {
+  const first = receivePurchaseOrder(openedOrder(), {
+    receiptId:"demo-return-receipt",
+    receivedAt:at,
+    lines:[{lineId:"line-coffee",quantityMilli:1000}]
+  }, {actorId:"demo-storekeeper"});
+  const returned = recordSupplierReturn(first.purchaseOrder,{
+    returnId:"demo-return-1",
+    returnedAt:"2026-12-08T13:00:00-06:00",
+    supplierDocumentReference:"NOTA-CREDITO-DEMO-001",
+    lines:[{lineId:"line-coffee",quantityMilli:250,reason:"Empaque dañado — SIMULACIÓN"}]
+  },{actorId:"demo-manager"});
+  assert.equal(returned.purchaseOrder.lines[0].receivedQuantityMilli,1000);
+  assert.equal(returned.purchaseOrder.lines[0].returnedQuantityMilli,250);
+  assert.equal(returned.supplierReturn.creditTotalMinor,4500);
+  assert.equal(returned.stockPostingEvents.length,1);
+  assert.equal(returned.stockPostingEvents[0].movementType,"SUPPLIER_RETURN");
+  assert.equal(returned.stockPostingEvents[0].inventoryDirection,"DECREASE");
+  assert.equal(returned.stockPostingEvents[0].quantityMilli,250000);
+  assert.equal(returned.stockPostingEvents[0].idempotencyKey,"koffein:procurement:return:demo-return-1:line-coffee");
+  assert.throws(()=>recordSupplierReturn(returned.purchaseOrder,{
+    returnId:"demo-return-over",
+    returnedAt:"2026-12-08T14:00:00-06:00",
+    lines:[{lineId:"line-coffee",quantityMilli:751,reason:"Exceso"}]
+  },{actorId:"demo-manager"}),error=>error.code==="OVER_RETURN");
+});
+
+test("supplier return replay is idempotent and conflicting reuse is rejected", () => {
+  const first = receivePurchaseOrder(openedOrder(), {
+    receiptId:"demo-return-replay-receipt",receivedAt:at,
+    lines:[{lineId:"line-coffee",quantityMilli:1000}]
+  }, {actorId:"demo-storekeeper"});
+  const input={
+    returnId:"demo-return-replay",
+    returnedAt:"2026-12-08T13:00:00-06:00",
+    lines:[{lineId:"line-coffee",quantityMilli:250,reason:"Producto incorrecto"}]
+  };
+  const created=recordSupplierReturn(first.purchaseOrder,input,{actorId:"demo-manager"});
+  const replay=recordSupplierReturn(created.purchaseOrder,input,{actorId:"demo-manager"});
+  assert.equal(replay.duplicate,true);
+  assert.equal(replay.stockPostingEvents.length,0);
+  assert.equal(replay.purchaseOrder.lines[0].returnedQuantityMilli,250);
+  assert.throws(()=>recordSupplierReturn(created.purchaseOrder,{
+    ...input,lines:[{lineId:"line-coffee",quantityMilli:300,reason:"Producto incorrecto"}]
+  },{actorId:"demo-manager"}),error=>error.code==="IDEMPOTENCY_CONFLICT");
 });
