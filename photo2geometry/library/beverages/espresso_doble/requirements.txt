@@ -1,0 +1,2 @@
+# The pure-Python liquid geometry module has no third-party dependencies.
+# Geometry and topology tests run with the Python standard library only.
