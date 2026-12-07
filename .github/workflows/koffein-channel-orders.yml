@@ -12,6 +12,7 @@ on:
       - "tests/channel-order-mapping-schema.test.mjs"
       - "tests/channel-order-upstream-contract.test.mjs"
       - "docs/KOFFEIN_OS_CHANNEL_ORDER_BRIDGE.md"
+      - "docs/KOFFEIN_OS_CHANNEL_READ_ADAPTER.md"
       - ".github/workflows/koffein-channel-orders.yml"
   push:
     branches:
