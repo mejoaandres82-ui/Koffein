@@ -23,8 +23,10 @@ The public Integration API's `POST /api/integrations/v1/products/:id/stock` mana
 - Uses staff JWT from a caller-owned token callback; never stores or logs credentials.
 - Restricts base URLs to localhost and private/LAN hosts.
 - Reads supply records and movement pages.
-- Reconciles a Procurement outbox event by exact `reference_type` and `reference_id`.
-- Confirms a matching remote movement only after checking supply, type, quantity and unit.
+- Reconciles a Procurement outbox event by an exact deterministic marker in FloCafe's `reason` field.
+- The manual supply movement route accepts `reason` but does not accept `reference_type` or `reference_id` in its POST body. Those reference fields may be null even when reading the movement ledger.
+- The operator must enter the exact marker `KOFFEIN_OS_PROCUREMENT:<idempotencyKey>` as the movement reason when manually recording a Koffein-originated receipt or return. The marker is designed to fit FloCafe's 500-character reason limit.
+- Confirms a matching remote movement only after checking supply, exact reason marker, movement type, quantity direction, and unit. A match is evidence of a matching ledger row, not proof of how it was created.
 - Treats a missing movement in the current read snapshot as **not proof of absence**, not permission to retry.
 - Exposes `writeMovements: false` and contains no write method.
 - Surfaces the built-in Demo guard as `DEMO_MODE_GUARD`; it never bypasses a 403.
