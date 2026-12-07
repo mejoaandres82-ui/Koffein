@@ -115,3 +115,6 @@ The staging write adapter also requires `approval.supplyMappings[supplyId]`. Eac
 - non-empty `evidence` identifying the reviewed POS catalogue snapshot.
 
 The procurement item's `supplyId` must therefore be a real FloCafe supply ID, not a Koffein-local placeholder. Unmapped items remain blocked before OpenAPI discovery or any write request. Demo fixtures use synthetic IDs and are not eligible for `VERIFIED` staging writes.
+
+
+The approved mapping entry must also include `baseUnit` from the FloCafe supply record. Koffein compares it with the event's inventory unit before it performs OpenAPI discovery or any write. A gram-based Procurement event cannot post to a supply mapped with millilitres (and vice versa). The mapping evidence should identify the exact FloCafe `GET /api/supplies/:id` snapshot used by the reviewer.
