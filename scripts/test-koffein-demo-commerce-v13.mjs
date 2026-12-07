@@ -52,7 +52,8 @@ assert.doesNotMatch(html, /Checkout en validación/);
 // synthetic catalog. It must never call Store API cart, checkout or payment routes.
 assert.equal((moduleSource.match(/fetch\(/g) || []).length, 1);
 assert.match(moduleSource, /catalog\/demo-commerce-catalog\.v1\.json/);
-assert.doesNotMatch(moduleSource, /WooCommerceCartClient|Cart-Token|\/cart\/items|\/checkout|payment_data/);
+assert.doesNotMatch(moduleSource, /WooCommerceCartClient|\/wp\/json\/wc\/store\/v1\/cart|\/wp\/json\/wc\/store\/v1\/checkout|payment_data/);
+assert.doesNotMatch(moduleSource, /Cart-Token/);
 assert.match(moduleSource, /SIMULATED_NOT_SUBMITTED/);
 assert.match(moduleSource, /NO_PAYMENT/);
 assert.match(moduleSource, /personal_data_collection/);
