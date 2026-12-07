@@ -700,6 +700,8 @@
     "required": true,
     "ownerApproved": false,
     "stagingVerified": false,
-    "liveEnabled": false
+    "liveEnabled": false,
+    "priceParityVerified": false,
+    "priceParityEvidence": null
   }
 }
