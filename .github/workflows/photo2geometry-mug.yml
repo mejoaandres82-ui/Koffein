@@ -1,4 +1,4 @@
-name: PHOTO2GEOMETRY — Dark Marble Mug Build
+name: PHOTO2GEOMETRY — Obsidian ARC 3D Build
 
 on:
   push:
@@ -19,7 +19,7 @@ permissions:
 jobs:
   build-mug:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,26 +45,62 @@ jobs:
           tar -xf "$archive"
           echo "$RUNNER_TEMP/blender-5.2.4-linux-x64" >> "$GITHUB_PATH"
 
-      - name: Report Blender and exporter dependencies
+      - name: Verify Blender, NumPy and glTF exporter
         run: |
           blender --background --factory-startup --version
           blender --background --factory-startup --python-expr "import numpy; print('NUMPY_OK', numpy.__version__)"
           blender --background --factory-startup --python-expr "import bpy; print('GLTF_EXPORTER_AVAILABLE', hasattr(bpy.ops.export_scene, 'gltf'))"
 
-      - name: Generate native model, GLB and preview
+      - name: Validate source spec and Python syntax
+        run: |
+          python -m json.tool photo2geometry/models/dark_marble_mug/mug_spec.v1.json > /dev/null
+          python -m py_compile photo2geometry/models/dark_marble_mug/build_mug.py
+
+      - name: Generate model, bake web textures and render inspection views
         run: |
           set -euo pipefail
           blender --background --factory-startup --threads 2 --python-exit-code 17 \
             --python photo2geometry/models/dark_marble_mug/build_mug.py -- \
-            --output-dir build/dark_marble_mug
+            --output-dir build/obsidian_arc
 
-      - name: Upload model artifacts
+      - name: Verify build report and deliverables
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("build/obsidian_arc")
+          report = json.loads((root / "build_report.json").read_text())
+          assert report["build_status"] == "success"
+          assert report["geometry"]["manifold"] is True
+          assert report["validation"]["glb_basecolor_and_normal_baked"] is True
+          expected = [
+              "obsidian_arc.blend",
+              "obsidian_arc.glb",
+              "obsidian_arc_preview.png",
+              "views/front.png",
+              "views/side.png",
+              "views/top.png",
+              "views/handle_macro.png",
+              "views/surface_macro.png",
+              "textures/obsidian_arc_basecolor.png",
+              "textures/obsidian_arc_normal.png",
+          ]
+          missing = [name for name in expected if not (root / name).is_file() or (root / name).stat().st_size == 0]
+          assert not missing, f"Missing outputs: {missing}"
+          print("OBSIDIAN_ARC_QA_BUILD_PASS")
+          print(json.dumps(report["geometry"], indent=2))
+          PY
+
+      - name: Upload Obsidian ARC deliverables
         uses: actions/upload-artifact@v4
         with:
-          name: dark-marble-mug-build
+          name: obsidian-arc-3d-build
           path: |
-            build/dark_marble_mug/dark_marble_mug.blend
-            build/dark_marble_mug/dark_marble_mug.glb
-            build/dark_marble_mug/dark_marble_mug_preview.png
+            build/obsidian_arc/obsidian_arc.blend
+            build/obsidian_arc/obsidian_arc.glb
+            build/obsidian_arc/obsidian_arc_preview.png
+            build/obsidian_arc/views/*.png
+            build/obsidian_arc/textures/*.png
+            build/obsidian_arc/build_report.json
           if-no-files-found: error
           retention-days: 14
