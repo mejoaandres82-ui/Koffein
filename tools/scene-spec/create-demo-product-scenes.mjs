@@ -29,7 +29,7 @@ export function makeDemoScene(item, profile, baseScene) {
     object_name: isPackaging ? "DEMO_COFFEE_POUCH" : "DEMO_VESSEL",
     geometry_type: isPackaging ? "soft_pouch_blockout" : "lathed_vessel",
     design_profile_id: profile.id,
-    profile_curve: profile.profile_curve,
+    profile_curve: isPackaging ? null : profile.profile_curve,
     dimensions_mm: profile.dimensions_mm,
     radial_segments: 144,
     status: "synthetic_design_profile_not_actual_koffein_vessel",
