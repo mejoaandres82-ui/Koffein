@@ -51,7 +51,7 @@ Both viewers load only after customer interaction. Prototype labels stay visible
 
 This patch preserves the V15 experience and adds only small customer-facing refinements: clearer origin/roasting language, more direct navigation labels, accurate availability wording, and a WCAG AA contrast correction for the copper primary action. No menu records, product assets, 3D viewers, recommendation rules, pairing rules, Coffee Lab content, favorites behavior or checkout logic are replaced.
 
-## Installation and staging
+### Installation and staging
 
 1. Use an HTTPS WordPress staging site with WooCommerce active.
 2. Install the V15 ZIP produced by `.github/workflows/koffein-menu-v15-build.yml`.
