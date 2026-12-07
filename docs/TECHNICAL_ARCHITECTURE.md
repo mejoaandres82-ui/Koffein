@@ -1,45 +1,44 @@
-# KOFFEIN — Technical Architecture
+# Koffein — technical architecture of the reference prototype
 
-## Preferred architecture
-Keep the lightweight HTML/CSS/JavaScript foundation unless a concrete need justifies a framework migration.
+## Purpose and boundary
 
-Layers:
-1. Presentation: HTML, responsive CSS, accessible components and design tokens.
-2. Interaction: JS modules for segments, filters, search, product details, selection and cart state.
-3. Motion: GSAP/ScrollTrigger; Lenis as optional smooth-scroll enhancement.
-4. 3D: Three.js for selected WebGL hero objects; CSS perspective/parallax for photo cards.
-5. Commerce adapter: WooCommerce Store API for products, cart and checkout.
-6. Catalogue: structured product metadata, approved descriptions, educational content and WooCommerce IDs.
+This repository preserves a premium café/restaurant experience prototype for possible future reuse in NODALTRA Restaurant OS. It is not intended to be sold as a WordPress plugin. WordPress/WooCommerce is only the host and commerce adapter used by one prototype iteration.
 
-## Runtime and setup
-Recommended structure: `package.json`, `src/`, `public/assets/`, `catalog/`, `docs/`, `archive/`.
+The current code is not yet fully decoupled from that adapter. Do not claim that its engines are already portable packages. The future extraction should happen against the actual NODALTRA architecture when that platform exists.
 
-After a reviewed package configuration exists:
-```bash
-npm install
-npm run dev
-npm run build
-npm run preview
-```
-Do not install dependencies in an unknown folder; confirm active directory and package.json first.
+## Current prototype layers
+1. Presentation: semantic HTML, responsive CSS, visual tokens and accessible interaction patterns.
+2. Interaction: JavaScript for catalogue browsing, filters, search, product details, Match, Pairing, Coffee Lab and local favorites.
+3. Motion: progressive enhancement; reduced-motion and static fallbacks should remain.
+4. 3D: generated GLB concept assets and Cycles renders, with manifests and approval states.
+5. Experimental commerce adapter: WordPress/WooCommerce Store API for product lookup, live prices, availability, cart and checkout in this prototype only.
+6. Catalogue/content: structured product transcription, educational content and asset manifests with validation caveats.
 
-## GitHub development
-GitHub is the source of truth. Codespaces can provide cloud VS Code/Node; Actions can automate checks/build/deploy; GitHub Pages can publish a static frontend but cannot run a private backend or protect WooCommerce secrets. Use HTTPS staging before production.
+## Future NODALTRA integration
+
+When NODALTRA has stable domain contracts, port reusable capabilities behind its own ports/adapters. Expected boundaries include tenant/branch context, catalogue, variants, offers, availability, cart/order, recommendation policies, content, asset registry and experience events.
+
+WooCommerce identifiers and WordPress lifecycle code must remain in the legacy adapter. They must not become NODALTRA domain identifiers or infrastructure assumptions. The exact interfaces must be designed against the real NODALTRA codebase, not prebuilt speculatively here.
+
+## Budget-zero operating rule
+
+Keep GitHub as the source of truth. Prefer existing free CI and reproducible scripts. Do not require paid hosting, managed databases, analytics, APIs or payment services to preserve this work. Do not build a second backend, SaaS or tenant system in this repository.
 
 ## Motion and 3D
-- Keep a static fallback for every WebGL scene.
-- Lazy-load 3D only when visible or requested.
+- Keep static fallbacks for WebGL scenes.
+- Lazy-load 3D only when requested or visible.
 - Avoid one WebGL renderer per product card.
 - Respect `prefers-reduced-motion`.
-- All functions must work without hover or WebGL.
-- Use real GLB/GLTF models only when authorized multi-angle photos, dimensions or models are available.
+- Generated concepts remain unpublished until provenance, license, checksum and human approval are recorded.
+- Procedural renders do not prove physical dimensions, ergonomics, recipe fidelity or exact product resemblance.
 
-## Security
+## Security and data integrity
 - Never expose authenticated WooCommerce REST API keys in browser code.
-- Administrative calls, if needed, run server-side with least-privilege credentials.
-- Use Store API Nonce Token or Cart Token for cart/checkout writes.
-- Never store payment data, passwords or API secrets in localStorage.
-- Separate staging and production.
+- The experimental client flow uses Store API session tokens only.
+- Never store payment data, passwords or administrative secrets in localStorage.
+- Keep DEMO/SIMULATION/UNCONFIRMED data visibly labelled.
+- Do not imply that a payment, order, inventory or kitchen integration exists without a real verified connection.
 
 ## Performance and accessibility
-Optimize images to AVIF/WebP, specify dimensions, lazy-load below the fold, dynamically import 3D, release GPU resources and test on mid-range phones. Use semantic navigation, keyboard control, visible focus, Escape-close dialogs, meaningful alt text, strong contrast and reduced-motion fallbacks.
+
+Preserve lazy loading, responsive asset sizes, dynamic 3D loading, GPU resource cleanup, semantic navigation, keyboard control, visible focus, Escape-close dialogs, meaningful alt text, strong contrast and reduced-motion fallbacks.
