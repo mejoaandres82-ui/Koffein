@@ -27,6 +27,16 @@ function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+export function writeCanonicalMenu(menu, destination) {
+  if (!menu || !Array.isArray(menu.products) || menu.products.length !== menu.product_count) {
+    throw new Error("El menú fuente no cumple su propio conteo de productos.");
+  }
+  const outputPath = path.resolve(destination);
+  mkdirSync(path.dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, JSON.stringify(menu, null, 2) + "\n", "utf8");
+  return outputPath;
+}
+
 export function syncConceptMenuAssets(options = {}) {
   const root = path.resolve(options.root || ROOT);
   const menu = options.menu || JSON.parse(readFileSync(options.menuPath || MENU_PATH, "utf8"));
@@ -142,6 +152,7 @@ export function syncConceptMenuAssets(options = {}) {
   };
 
   if (write) {
+    writeCanonicalMenu(menu, pluginMenuPath);
     mkdirSync(path.join(outputDir, "models"), { recursive: true });
     mkdirSync(path.join(outputDir, "posters"), { recursive: true });
     for (const item of copied) {
