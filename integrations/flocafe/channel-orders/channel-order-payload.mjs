@@ -131,7 +131,8 @@ function ensureStagingApproval(registry) {
   if (registry.externalSystem !== "koffein") {
     fail("EXTERNAL_SYSTEM_MISMATCH", "FloCafe API key must be bound to external_system=koffein");
   }
-  if (registry.approval?.ownerApproved !== true || registry.approval?.stagingVerified !== true) {
+  if (registry.approval?.ownerApproved !== true || registry.approval?.stagingVerified !== true ||
+      registry.dataLabel !== "STAGING_VERIFIED") {
     fail("MAPPING_APPROVAL_REQUIRED", "Owner approval and staging mapping verification are required");
   }
   validateChannelOrderRegistry(registry);
@@ -257,6 +258,13 @@ export function buildFloCafeChannelOrderRequest({ order, registry, posMappings }
   const posTableId = fulfillment.posTableId == null ? null : requiredText(String(fulfillment.posTableId), "POS table ID", 100);
   if (orderType === "dine_in" && !posTableId) {
     fail("POS_TABLE_REQUIRED", "Dine-in channel orders require a real active FloCafe table ID");
+  }
+  if (orderType === "dine_in" && (
+    registry.fulfillment?.dineInTableMappingStatus !== "STAGING_VERIFIED" ||
+    !Array.isArray(registry.fulfillment.posTableIds) ||
+    !registry.fulfillment.posTableIds.includes(posTableId)
+  )) {
+    fail("POS_TABLE_MAPPING_REQUIRED", "Dine-in table must be verified in the staging mapping registry");
   }
   if (orderType !== "dine_in" && posTableId) {
     fail("UNEXPECTED_POS_TABLE", "Only dine-in orders can include a POS table ID");
