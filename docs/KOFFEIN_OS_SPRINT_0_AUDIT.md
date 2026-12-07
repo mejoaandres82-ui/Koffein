@@ -53,6 +53,11 @@ Release PR #19 reports these successful GitHub Actions runs:
 
 The release validation report also records later CI runs 47885475476 and 47885475401 as successful. These are historical checks of the release candidate, not tests of Koffein OS. They do not establish staging, a sandbox purchase, real inventory, kitchen operation, or customer acceptance.
 
+Sprint 0 contract CI:
+- Push run 47887438756: SUCCESS; JSON parsing and 8/8 Node contract invariant tests passed.
+- Pull request run 47887497364: SUCCESS; same workflow and all steps passed.
+- Both runs executed against code commit `5ec88527c79f2cf1040caf893d18957dcb3e59a2`. The subsequent audit-document-only update is commit `2bf2fb1355dd0486883ad5c052545a2d23f243d3`; contract schemas, fixtures, tests and workflow were unchanged.
+
 ## Current gaps (verified from repository documentation and tree)
 
 Not implemented as Koffein OS domain services: first-party POS, cash sessions, kitchen ticket orchestration, recipe-driven stock ledger, purchasing, waste accounting, finance ledger, persistent customer CRM/loyalty, tenant/branch authorization, and an OS event bus. Existing WooCommerce cart/checkout is not a first-party POS or kitchen workflow. Existing local Favorites are not CRM. Existing browser analytics are not a business intelligence warehouse.
