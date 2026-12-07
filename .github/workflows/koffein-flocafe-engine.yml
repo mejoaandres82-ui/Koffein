@@ -51,3 +51,12 @@ jobs:
           test -s "$RUNNER_TEMP/koffein-demo-menu/categories.csv"
           test -s "$RUNNER_TEMP/koffein-demo-menu/products.csv"
           node -e "const s=require(process.argv[1]); if(s.sourceProductCount!==62 || s.activeDemoProducts!==46 || s.inactiveNeedsReview!==16 || s.liveImportAllowed!==false) process.exit(1)" "$RUNNER_TEMP/koffein-demo-menu/summary.json"
+          cd "$RUNNER_TEMP"
+          zip -qr koffein-v15-demo-menu.zip koffein-demo-menu
+      - name: Upload labelled DEMO menu import
+        uses: actions/upload-artifact@v4
+        with:
+          name: Koffein-OS-Demo-Menu-V15
+          path: ${{ runner.temp }}/koffein-v15-demo-menu.zip
+          if-no-files-found: error
+          retention-days: 14
