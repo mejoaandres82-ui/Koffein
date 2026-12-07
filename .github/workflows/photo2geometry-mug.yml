@@ -34,7 +34,8 @@ jobs:
 
       - name: Generate native model, GLB and preview
         run: |
-          blender --background --python photo2geometry/models/dark_marble_mug/build_mug.py -- --output-dir build/dark_marble_mug
+          set -euo pipefail
+          blender --background --python-exit-code 17 --python photo2geometry/models/dark_marble_mug/build_mug.py -- --output-dir build/dark_marble_mug
 
       - name: Upload model artifacts
         uses: actions/upload-artifact@v4
@@ -44,5 +45,5 @@ jobs:
             build/dark_marble_mug/dark_marble_mug.blend
             build/dark_marble_mug/dark_marble_mug.glb
             build/dark_marble_mug/dark_marble_mug_preview.png
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
