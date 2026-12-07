@@ -2,7 +2,7 @@ export const PURCHASE_ORDER_STATUSES = Object.freeze([
   "DRAFT", "APPROVED", "ORDERED", "PARTIALLY_RECEIVED", "RECEIVED", "CANCELLED"
 ]);
 export const OUTBOX_STATUSES = Object.freeze([
-  "PENDING", "IN_FLIGHT", "POSTED", "NEEDS_RECONCILIATION", "FAILED_FINAL"
+  "PENDING", "IN_FLIGHT", "POSTED", "NEEDS_RECONCILIATION", "BLOCKED", "FAILED_FINAL"
 ]);
 
 export class ProcurementError extends Error {
@@ -659,6 +659,30 @@ export function markStockPostingUnknown(event, { at, reason }) {
   next.status = "NEEDS_RECONCILIATION";
   next.unknownAt = assertTimestamp(at, "at");
   next.unknownReason = requiredText(reason, "reason");
+  return next;
+}
+
+export function markStockPostingBlocked(event, { at, code, reason }) {
+  if (event.status !== "IN_FLIGHT") {
+    fail("OUTBOX_NOT_IN_FLIGHT", "Only in-flight events can be blocked after a known non-application");
+  }
+  const next = deepCopy(event);
+  next.status = "BLOCKED";
+  next.blockedAt = assertTimestamp(at, "at");
+  next.blockedCode = requiredText(code, "code");
+  next.blockedReason = requiredText(reason, "reason");
+  return next;
+}
+
+export function requeueBlockedStockPosting(event, { actorId, at, reason }) {
+  if (event.status !== "BLOCKED") {
+    fail("OUTBOX_NOT_BLOCKED", "Only blocked stock events can be manually requeued");
+  }
+  const next = deepCopy(event);
+  next.status = "PENDING";
+  next.requeuedBy = assertActor(actorId);
+  next.requeuedAt = assertTimestamp(at, "at");
+  next.requeueReason = requiredText(reason, "reason");
   return next;
 }
 
