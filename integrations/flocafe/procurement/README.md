@@ -103,3 +103,15 @@ The blocked and requeued state transitions are covered by AJV against the procur
 - `README.md`: safety invariants and rollout checklist.
 
 This source bundle is **not yet part of the pinned FloCafe submodule**. It must be applied to a maintained FloCafe build, migrated to schema v141, and validated against a disposable staging database before enabling Koffein's STAGING mode. The Koffein CI checks the bundle's invariants statically; it does not prove the upstream extension is installed or operational.
+
+
+## Approved FloCafe supply ID mapping
+
+The staging write adapter also requires `approval.supplyMappings[supplyId]`. Each mapping must contain:
+
+- `status: "APPROVED"`
+- the exact `supplyId` returned by FloCafe's supply catalogue;
+- `approvedBy` and a valid `approvedAt` timestamp;
+- non-empty `evidence` identifying the reviewed POS catalogue snapshot.
+
+The procurement item's `supplyId` must therefore be a real FloCafe supply ID, not a Koffein-local placeholder. Unmapped items remain blocked before OpenAPI discovery or any write request. Demo fixtures use synthetic IDs and are not eligible for `VERIFIED` staging writes.
