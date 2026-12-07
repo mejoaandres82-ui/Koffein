@@ -57,3 +57,14 @@ FloCafe Demo mode uses a separate database and blocks external integration API/w
 ## Integration boundary
 
 Koffein 0.3.4 and its WooCommerce adapter remain unchanged. This branch does not enable live order sync. Any future pilot must select one authoritative source for current price, stock and order state, then use scoped API keys, mappings, idempotency, stale-write checks, an outbox and operator reconciliation. Never bypass FloCafe's Demo-mode network guards.
+
+
+## Koffein OS — local operations demo
+
+The pinned FloCafe operations engine lives at `upstream/flocafe`. To open the first Koffein-specific Procurement Demo console without exposing a network service:
+
+```bash
+python -m http.server 8787 --directory integrations/flocafe/procurement-demo
+```
+
+Visit `http://localhost:8787`. This is a browser-local simulation only: it stores synthetic suppliers, purchase orders, receipts and outbox events in localStorage. It does not write to FloCafe or to the real café. See [Procurement extension README](integrations/flocafe/procurement/README.md) and [Koffein OS engineering specification](docs/KOFFEIN_OS_ENGINEERING_SPEC.md).
