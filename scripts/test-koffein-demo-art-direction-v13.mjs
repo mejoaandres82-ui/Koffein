@@ -7,6 +7,7 @@ assert.equal(specs.length, 30, "All 30 demo products must receive one scene.");
 const topStyles = new Set();
 const garnishStyles = new Set();
 const productIds = new Set();
+const vesselVariants = new Set();
 
 for (const entry of specs) {
   const scene = entry.scene;
@@ -16,6 +17,7 @@ for (const entry of specs) {
   productIds.add(id);
   topStyles.add(components.top_style);
   garnishStyles.add(components.garnish_style);
+  if (scene.geometry.vessel_profile_variant) vesselVariants.add(scene.geometry.vessel_profile_variant);
 
   assert.equal(scene.demo_only, true, id + " must remain DEMO_ONLY.");
   assert.equal(scene.simulation_only, true, id + " must remain simulation_only.");
@@ -35,6 +37,7 @@ for (const entry of specs) {
 }
 
 assert.equal(productIds.size, 30, "Product IDs must be unique.");
+assert.equal(vesselVariants.size, 27, "Every menu beverage must have its own parametric vessel silhouette.");
 assert.ok(topStyles.size >= 16, "Expected at least 16 distinct top treatments; got " + topStyles.size + ".");
 assert.ok(garnishStyles.size >= 12, "Expected at least 12 distinct garnish treatments; got " + garnishStyles.size + ".");
 
@@ -43,5 +46,6 @@ console.log(JSON.stringify({
   products: productIds.size,
   unique_top_styles: topStyles.size,
   unique_garnish_styles: garnishStyles.size,
+  unique_vessel_profiles: vesselVariants.size,
   publication: "DEMO_ONLY / never registered in public viewer"
 }, null, 2));
