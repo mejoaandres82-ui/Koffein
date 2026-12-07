@@ -116,3 +116,12 @@ Until those gates are satisfied, Koffein 0.3.4 remains unchanged and its normal 
 - Dine-in requires both a table ID and explicit inclusion in the staging-verified table registry.
 - A staging approval must include a non-empty evidence reference for WooCommerce/POS price parity. This remains a human assertion in the dry-run contract; a future server transport must perform a fresh, per-order price comparison instead of trusting a stale registry boolean.
 - The actual FloCafe mapping response is `{ data: [...] }`; the builder validates and unwraps that structure and checks every row's `entity_type`, `entity_id`, `external_id` and `in_sync`.
+
+
+## Read-only catalogue snapshot and live price checks
+
+The read-only discovery layer is documented in [Koffein OS Channel Read Adapter](KOFFEIN_OS_CHANNEL_READ_ADAPTER.md). It reads FloCafe mappings, products/variants, add-on groups and optional dining tables via the exact integration endpoints. It handles the actual mappings data envelope, paginates products/tables/add-ons and rejects currency drift.
+
+The pure price parity comparator uses WooCommerce Store API minor-unit price strings and FloCafe POS decimal prices plus currency fraction digits. It requires a known matching tax-display basis. The staging registry's parity flag remains a human-approved evidence reference; it does not replace fresh per-order price comparison. A future sender must compare each current Woo product/variation/add-on price against the exact POS price before submission.
+
+The Store API is not an arbitrary order-backoffice API: the future order relay needs an owner-approved signed WooCommerce webhook or authenticated REST API order reader. No such reader or secret is enabled here.
