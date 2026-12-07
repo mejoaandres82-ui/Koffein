@@ -31,6 +31,7 @@ function approvedRegistry() {
   product.status = "APPROVED";
   product.approvedBy = "demo-owner";
   product.approvedAt = "2026-12-07T18:00:00Z";
+  product.evidence = "synthetic staging fixture";
   registry.variants = [{
     wooProductId: 2001,
     wooVariationId: 2002,
