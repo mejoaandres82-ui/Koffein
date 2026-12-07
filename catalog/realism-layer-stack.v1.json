@@ -1,0 +1,229 @@
+{
+  "schema_version": "1.0.0",
+  "system": "KOFFEIN_REPLICA_FIRST_REALISM_STACK",
+  "principle": "Preserve published base geometry and authored maps. Add reversible realism layers to a copy; do not replace or rebuild the base.",
+  "layers": [
+    {
+      "order": 0,
+      "id": "SOURCE_IMMUTABILITY",
+      "method": "Retain original byte-identical asset, source UVs, maps, authorship, license, pinned revision and hash.",
+      "always": true
+    },
+    {
+      "order": 1,
+      "id": "REPLICA_COPY",
+      "method": "Duplicate object, mesh and materials to a separate refinement collection; all edits are reversible and source remains untouched.",
+      "always": true
+    },
+    {
+      "order": 2,
+      "id": "PBR_PRESERVATION",
+      "method": "Keep baseColor, roughness, normal, AO and displacement maps. Add detail layers without disconnecting original maps.",
+      "always": true
+    },
+    {
+      "order": 3,
+      "id": "MACRO_SURFACE",
+      "method": "Add restrained scanned/procedural surface variation tied to model bounds, not arbitrary noise.",
+      "profile_specific": true
+    },
+    {
+      "order": 4,
+      "id": "MICRO_SURFACE",
+      "method": "Layer low-amplitude Voronoi/noise bump, roughness modulation and optional microheight. Preserve base normal signal.",
+      "profile_specific": true
+    },
+    {
+      "order": 5,
+      "id": "SECONDARY_GEOMETRY",
+      "method": "Add crumbs, flakes, seeds, pores, bubbles, ice edges, condensation or seams as separate named layers only where the product reference supports them.",
+      "conditional": true
+    },
+    {
+      "order": 6,
+      "id": "PHYSICAL_COMPONENTS",
+      "method": "Keep liquid, crema, microfoam, ice, filling, crust, fruit, carbonation and garnish separate from the base product mesh.",
+      "conditional": true
+    },
+    {
+      "order": 7,
+      "id": "CONTACT_AND_EDGE",
+      "method": "Use non-destructive bevel/weighted-normal/contact refinement and natural variation without changing product silhouette.",
+      "profile_specific": true
+    },
+    {
+      "order": 8,
+      "id": "PRESENTATION",
+      "method": "Render same refined scene with controlled AgX, key/fill/rim sweeps and inspection views; do not use light to hide geometry defects.",
+      "always": true
+    },
+    {
+      "order": 9,
+      "id": "EXPORT_QA",
+      "method": "Export source/refined GLB separately; validate Khronos, tangents, texture encoding, viewer support and performance.",
+      "always": true
+    }
+  ],
+  "profiles": {
+    "baked_crust": {
+      "layers": [
+        "PBR_PRESERVATION",
+        "MACRO_SURFACE",
+        "MICRO_SURFACE",
+        "SECONDARY_GEOMETRY",
+        "CONTACT_AND_EDGE"
+      ],
+      "details": [
+        "crust mottling",
+        "crumb pores",
+        "scoring only where present",
+        "small flakes only where visible"
+      ],
+      "forbidden": [
+        "colour wash replacing source maps",
+        "invented seeds/toppings"
+      ]
+    },
+    "pastry_lamination": {
+      "layers": [
+        "PBR_PRESERVATION",
+        "MACRO_SURFACE",
+        "MICRO_SURFACE",
+        "CONTACT_AND_EDGE"
+      ],
+      "details": [
+        "preserve folded ridges",
+        "fine flakes",
+        "roughness anisotropy along folds",
+        "baked surface variation"
+      ],
+      "forbidden": [
+        "flattening folds",
+        "uniform noise"
+      ]
+    },
+    "brownie_crackle": {
+      "layers": [
+        "PBR_PRESERVATION",
+        "MACRO_SURFACE",
+        "MICRO_SURFACE",
+        "SECONDARY_GEOMETRY"
+      ],
+      "details": [
+        "thin crackle crust",
+        "porous cut face",
+        "microcrumb",
+        "baked mottling"
+      ],
+      "forbidden": [
+        "plastic shine",
+        "invented nuts/chips"
+      ]
+    },
+    "cheesecake_cut_face": {
+      "layers": [
+        "PBR_PRESERVATION",
+        "MACRO_SURFACE",
+        "MICRO_SURFACE",
+        "CONTACT_AND_EDGE"
+      ],
+      "details": [
+        "crumb grain",
+        "cream density texture",
+        "crust boundary relief"
+      ],
+      "forbidden": [
+        "invented toppings"
+      ]
+    },
+    "fruit_peel": {
+      "layers": [
+        "PBR_PRESERVATION",
+        "MICRO_SURFACE",
+        "SECONDARY_GEOMETRY"
+      ],
+      "details": [
+        "pore pits",
+        "wax/roughness variation",
+        "subtle natural colour variation"
+      ],
+      "forbidden": [
+        "plastic rind",
+        "unreferenced cut face"
+      ]
+    },
+    "frozen_dessert": {
+      "layers": [
+        "PBR_PRESERVATION",
+        "MICRO_SURFACE",
+        "CONTACT_AND_EDGE"
+      ],
+      "details": [
+        "soft scoop contour",
+        "fine frozen surface",
+        "local melt only at warm-liquid contact"
+      ],
+      "forbidden": [
+        "global drips without evidence",
+        "invented flavour"
+      ]
+    },
+    "ice": {
+      "layers": [
+        "PBR_PRESERVATION",
+        "MICRO_SURFACE",
+        "CONTACT_AND_EDGE"
+      ],
+      "details": [
+        "preserve irregular silhouette",
+        "internal scatter",
+        "edge chips only when present",
+        "test transmission fallback"
+      ],
+      "forbidden": [
+        "cyan tint shortcut",
+        "decorative random bubbles"
+      ]
+    },
+    "liquid_surface": {
+      "layers": [
+        "PBR_PRESERVATION",
+        "MICRO_SURFACE",
+        "PHYSICAL_COMPONENTS"
+      ],
+      "details": [
+        "meniscus against measured vessel",
+        "crema/foam cells only if photographed"
+      ],
+      "forbidden": [
+        "invented latte art",
+        "flat solid foam disk"
+      ]
+    },
+    "carbonated_liquid": {
+      "layers": [
+        "MICRO_SURFACE",
+        "PHYSICAL_COMPONENTS"
+      ],
+      "details": [
+        "CO2 nucleation",
+        "bubble growth with height",
+        "surface bursting"
+      ],
+      "forbidden": [
+        "uniform dots",
+        "layers if drink is mixed"
+      ]
+    }
+  },
+  "safeguards": {
+    "source_geometry_immutable": true,
+    "source_materials_immutable": true,
+    "source_uvs_preserved": true,
+    "source_maps_preserved": true,
+    "no_unapproved_remesh": true,
+    "no_silhouette_change_without_reference": true,
+    "default_bump_strength_max": 0.18,
+    "scale_requires_metric_anchor": true
+  }
+}

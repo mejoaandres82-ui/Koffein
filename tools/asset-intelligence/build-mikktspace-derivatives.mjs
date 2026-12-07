@@ -42,7 +42,6 @@ function inspectTangents(document, label) {
       }
     }
   }
-  if(normalMapped===0) throw new Error("Expected normal-mapped primitives but none were found: " + label);
   if(tangentMissing>0) throw new Error("MikkTSpace derivative still lacks tangents on " + tangentMissing + " normal-mapped primitives: " + label);
   return {normal_mapped_primitives:normalMapped,tangent_provided_primitives:tangentProvided,tangent_missing_primitives:tangentMissing};
 }
@@ -64,6 +63,18 @@ async function main() {
     const slug=asset.slug;
     const output=path.join(DERIVATIVE_DIR,slug+".glb");
     const report=path.join(DERIVATIVE_DIR,slug+".validation.json");
+    const sourceBytes=await readFile(source);
+    const sourceDocument=readGlbDocument(sourceBytes,slug);
+    const sourceTangentReport=inspectTangents(sourceDocument,slug);
+    if(sourceTangentReport.normal_mapped_primitives===0) {
+      run(process.execPath,["tools/glb/validate-glb.mjs",source,report],"Khronos validation for "+slug);
+      const validation=JSON.parse(await readFile(report,"utf8"));
+      const issues=validation.issues||{};
+      if(Number(issues.numErrors||0)>0 || Number(issues.numWarnings||0)>0) throw new Error("GLB without normal maps has Khronos issues: "+slug);
+      results.push({slug,source_path:asset.path,derivative_path:null,source_sha256:asset.sha256,derivative_sha256:null,derivative_bytes:0,transform:"not_applicable_no_normal_texture",tangent_inspection:sourceTangentReport,khronos:{errors:Number(issues.numErrors||0),warnings:Number(issues.numWarnings||0),infos:Number(issues.numInfos||0)},status:"no_normal_map_tangent_derivative_not_required",storefront_approved:false});
+      console.log("No normal map; tangent derivative not required: "+slug);
+      continue;
+    }
     run("npx",["--no-install","gltf-transform","tangents",source,output],"MikkTSpace tangent generation for "+slug);
     const outputBytes=await readFile(output);
     const gltf=readGlbDocument(outputBytes,slug);

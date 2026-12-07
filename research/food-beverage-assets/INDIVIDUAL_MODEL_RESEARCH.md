@@ -1,23 +1,26 @@
-# Individual 3D Model Research
+KOFFEIN — Replica-first 3D asset research and realism stack
 
-Generated dossiers live in research/food-beverage-assets/models/ and are indexed in catalog/individual-3d-model-research-index.v1.json.
+## Correct production order
 
-Coverage is 27 structured food/beverage products plus three independent retail coffee-package models. Each dossier defines a product-specific visual thesis, independent mesh namespace, material/PBR roles, micro-surface detail, reference capture needs, scientific sources, unresolved facts, prohibited assumptions and a staged build/QA sequence.
+1. Find an already-published, licensed model for the same product form or closest defensible structure.
+2. Pin its source commit/page/license; download the original and record exact size and SHA-256.
+3. Validate the original source. Preserve it byte-for-byte in the source area.
+4. Duplicate it into a separate refinement collection. Keep original geometry, UVs, materials, texture links and silhouette.
+5. Add realism layers appropriate to the asset type: PBR-preserving roughness/normal detail, macro/micro relief, separate secondary geometry, physical contact and studio presentation.
+6. Compare the refinement copy with Koffein-approved photographs and measured dimensions. An analog is never the exact product.
+7. Export and test a derivative only after visual approval, Khronos validation, tangents and actual web-viewer QA.
 
-The owner-supplied menu transcription and Koffein product catalogue establish recorded names/ingredient strings, not the live recipe or exact serving. Peer-reviewed sources explain generic physical behaviour of coffee extraction/crema, milk microfoam, cold brew, matcha suspension/foam, tea colour, cocoa rheology and carbonation. They cannot confirm Koffein's actual vessel, recipe, portion, fill, art or garnish.
+## Current published sources
 
-## Modelling principles
+- Mint: pinned CC0 catalog at commit 30616e2cdbb52e363b8ed278ad15a488a6dfccf0. Selected bases now include cheesecake, brownie, avocado, ice, bagel, croissant, muffin, sandwich, pie/tart, bread, cookie and container references. The selected catalog does not contain an exact espresso/cappuccino/latte/matcha/chai prepared Koffein serving.
+- Poly Haven: official CC0 scanned-model library. GitHub Actions downloads .blend models and their texture dependencies. Selected scans: croissant, carrot cake and lemon. The first two are structural/surface references; lemon is an ingredient reference. Preserve the original and provide the library's requested visible attribution.
 
-- Espresso crema is a separate gas-cell foam and is enabled only if visible.
-- Milk microfoam varies with milk type and steaming; cappuccino, flat white, latte and mocha are independent product scenes.
-- Affogato requires a frozen dessert mass, espresso and local contact melting; flavour/count are unresolved.
-- Shakerato has transient shake foam, not dairy microfoam; ice may be strained out.
-- Matcha milk and water variants use separate continuous phases/material variants and fine-particle suspension.
-- Tea blend ingredients are not automatically visible petals, leaves or garnish.
-- Cacao has suspension/rheology distinct from brewed coffee.
-- Cold brew is not iced hot coffee.
-- Tonic, mineral and cola have separate liquid identities; carbonation/layers/ice are conditional.
-- Extra espresso is a dose/modifier unless the barista confirms a separate serve.
-- Retail coffee packs require exact SKU artwork and dimensions; the three coffees never share final label geometry.
+## Realism stack
 
-No dossier claims a final model has been built. All 30 remain blocked until exact product photos, physical measurements, final Blender family adapters and human QA/approval exist. Additional menu transcription entries without structured product IDs are not falsely counted as covered.
+Canonical rules are in catalog/realism-layer-stack.v1.json; source/product mappings are in catalog/replica-source-map.v1.json. The order is source immutability, replica copy, PBR preservation, macro surface, micro surface, secondary geometry, physical components, contact/edge refinement, lighting, export QA.
+
+The Blender implementation is tools/blender/replica_realism_stack.py. Its smoke test uses a synthetic control object only to prove that the source mesh/material remain untouched. It does not claim the test cube is a Koffein product.
+
+## Known gaps
+
+Prepared espresso and milk drinks do not have exact published meshes in the pinned Mint food catalog. These will use a mapped Koffein vessel plus independent beverage components, based on approved product references and confirmed service details. Retail coffee pouches require official Koffein artwork and measured packaging. No analog is automatically approved for the storefront.

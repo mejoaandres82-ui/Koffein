@@ -112,6 +112,8 @@ async function main() {
     const item = catalogBySlug.get(candidate.slug);
     if (!item) throw new Error("Source catalog is missing approved candidate slug: " + candidate.slug);
     if (!Number.isInteger(item.glbBytes) || item.glbBytes <= 0) throw new Error("Source catalog has no valid GLB byte count for " + candidate.slug);
+    if (candidate.required_style && item.style !== candidate.required_style) throw new Error("Candidate style mismatch for " + candidate.slug);
+    if (candidate.required_category && item.category !== candidate.required_category) throw new Error("Candidate category mismatch for " + candidate.slug);
     const bytes = await fetchBytes(item.glbUrl);
     if (bytes.length !== item.glbBytes) throw new Error("Byte count mismatch for " + candidate.slug + ": expected " + item.glbBytes + ", received " + bytes.length);
     const geometry = inspectGlb(bytes);

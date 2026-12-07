@@ -8,9 +8,13 @@ on:
       - "catalog/food-beverage-asset-library.v1.json"
       - "catalog/food-beverage-source-registry.v1.json"
       - "catalog/pbr-material-library-food-beverage.v1.json"
+      - "catalog/replica-source-map.v1.json"
+      - "catalog/realism-layer-stack.v1.json"
       - "tools/asset-intelligence/**"
       - "tools/blender/food_beverage_components.py"
       - "tools/blender/test_food_beverage_components.py"
+      - "tools/blender/replica_realism_stack.py"
+      - "tools/blender/test_replica_realism_stack.py"
       - "docs/FOOD_BEVERAGE_ASSET_OS.md"
       - "research/food-beverage-assets/**"
       - ".github/workflows/koffein-food-beverage-assets.yml"
@@ -45,21 +49,28 @@ jobs:
       - name: Build current menu asset requirements matrix
         run: node tools/asset-intelligence/build-requirements-matrix.mjs
 
-      - name: Generate independent product research dossiers
-        run: node tools/asset-intelligence/build-individual-model-research.mjs
+      - name: Validate replica-first source map and realism layer stack
+        run: node tools/asset-intelligence/validate-replica-source-map.mjs
+
+      - name: Test Poly Haven acquisition metadata and path guards
+        run: python -m unittest discover -s tools/asset-intelligence -p "test_polyhaven_acquire.py"
 
       - name: Test acquisition guards and product requirement coverage
-        run: node --test tools/asset-intelligence/test-acquire-mint-cc0.mjs tools/asset-intelligence/test-build-requirements-matrix.mjs tools/asset-intelligence/test-individual-model-research.mjs
+        run: node --test tools/asset-intelligence/test-acquire-mint-cc0.mjs tools/asset-intelligence/test-build-requirements-matrix.mjs tools/asset-intelligence/test-replica-source-map.mjs
 
-      - name: Acquire six pinned CC0 candidates and record provenance
+      - name: Acquire curated pinned CC0 Mint replica bases
         run: node tools/asset-intelligence/acquire-mint-cc0.mjs
+
+      - name: Acquire Poly Haven scanned models and included PBR dependencies
+        run: python tools/asset-intelligence/acquire_polyhaven.py
 
       - name: Run Khronos glTF Validator for every acquired model
         shell: bash
         run: |
           set -euo pipefail
+          expected=$(node -e "const r=require('./catalog/food-beverage-asset-library.v1.json'); process.stdout.write(String(r.external_candidates.length))")
           count=$(find assets/3d-library/external/mint-cc0 -maxdepth 1 -type f -name '*.glb' | wc -l)
-          test "$count" -eq 6
+          test "$count" -eq "$expected"
           for file in assets/3d-library/external/mint-cc0/*.glb; do
             report=$(echo "$file" | sed 's/\.glb$/.validation.json/')
             node tools/glb/validate-glb.mjs "$file" "$report"
@@ -73,13 +84,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender
           blender --version
+          blender --background --factory-startup --python tools/blender/test_replica_realism_stack.py
           blender --background --factory-startup --python tools/blender/test_food_beverage_components.py
 
       - name: Commit acquired assets and validation evidence to this feature branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/3d-library/external/mint-cc0 catalog/food-beverage-requirements.v1.json catalog/individual-3d-model-research-index.v1.json research/food-beverage-assets/models
+          git add assets/3d-library/external/mint-cc0 assets/3d-library/external/polyhaven catalog/food-beverage-requirements.v1.json catalog/replica-source-map.v1.json catalog/realism-layer-stack.v1.json
           if git diff --cached --quiet; then
             echo "No external asset changes."
             exit 0

@@ -1,0 +1,1203 @@
+{
+  "schema_version": "1.0.0",
+  "method": "replica_first",
+  "rule": "Every structured SKU receives its own source mapping. Use exact published form where available, structural analog only as an explicitly labelled base candidate, or state no exact base is available. Refine separate copies.",
+  "source_library_paths": [
+    "catalog/food-beverage-asset-library.v1.json",
+    "catalog/food-beverage-source-registry.v1.json"
+  ],
+  "product_count": 27,
+  "retail_count": 3,
+  "product_mappings": [
+    {
+      "product_id": "espresso_doble",
+      "product_name": "Espresso doble",
+      "category": "barra",
+      "suggested_family": "prepared_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Espresso"
+        ],
+        "technical_note": "2 oz de espresso (cantidad reportada en la carta compartida).",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "americano",
+      "product_name": "Americano",
+      "category": "barra",
+      "suggested_family": "espresso_long_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Espresso",
+          "Agua"
+        ],
+        "technical_note": "La transcripción compartida indica '9 oz de espresso + 4 oz de agua'. La medida de 9 oz parece corresponder al tamaño de bebida y debe confirmarse con barra.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "cappuccino",
+      "product_name": "Cappuccino",
+      "category": "barra",
+      "suggested_family": "espresso_milk_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface",
+        "milk_microfoam"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Espresso",
+          "Leche"
+        ],
+        "technical_note": "1 oz de espresso + 4 oz de leche (fórmula transcrita; confirmar si son volúmenes de servicio).",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "flat_white",
+      "product_name": "Flat White",
+      "category": "barra",
+      "suggested_family": "espresso_milk_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface",
+        "milk_microfoam"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Espresso",
+          "Leche"
+        ],
+        "technical_note": "3 oz de espresso + 2 oz de leche (fórmula reportada; validar estándar interno).",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "latte",
+      "product_name": "Latte",
+      "category": "barra",
+      "suggested_family": "espresso_milk_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface",
+        "milk_microfoam"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Espresso",
+          "Leche"
+        ],
+        "technical_note": "2 oz de espresso + 8 oz de leche (fórmula reportada; confirmar tamaño y proporción).",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "mocha",
+      "product_name": "Mocha",
+      "category": "barra",
+      "suggested_family": "espresso_milk_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface",
+        "milk_microfoam"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Espresso",
+          "Leche",
+          "Cocoa"
+        ],
+        "technical_note": "2 oz de espresso + 8 oz de leche + cocoa (transcripción compartida).",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "affogato",
+      "product_name": "Affogato",
+      "category": "barra",
+      "suggested_family": "frozen_dessert_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/ice-cream-sundae",
+          "mapping_semantics": "frozen_dessert_structural_analog",
+          "reason": "Published sundae can inform scoop/surface topology; it is not the exact Koffein affogato."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "frozen_dessert",
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Espresso",
+          "Helado"
+        ],
+        "technical_note": "2 oz de espresso + helado.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "espresso_tonic",
+      "product_name": "Espresso Tonic",
+      "category": "barra",
+      "suggested_family": "carbonated_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/clear-drinking-glass",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Reference for glass wall/transmission construction only; product vessel must be identified from Koffein photo."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "ice",
+        "liquid_surface",
+        "carbonated_liquid"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Espresso",
+          "Agua tónica"
+        ],
+        "technical_note": "3 oz de espresso + 13 oz de agua tónica (cantidades transcritas; confirmar).",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "espresso_mineral",
+      "product_name": "Espresso Mineral",
+      "category": "barra",
+      "suggested_family": "mineral_water_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/clear-drinking-glass",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Reference for glass wall/transmission construction only; product vessel must be identified from Koffein photo."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "ice",
+        "liquid_surface",
+        "carbonated_liquid"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Espresso",
+          "Agua mineral"
+        ],
+        "technical_note": "2 oz de espresso + 13 oz de agua mineral (cantidades transcritas; confirmar).",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "shakerato",
+      "product_name": "Shakerato",
+      "category": "barra",
+      "suggested_family": "shaken_espresso_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Espresso",
+          "Azúcar mascabado",
+          "Hielo / agitado"
+        ],
+        "technical_note": "3 oz de espresso + azúcar mascabado + shake.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "good_feeling",
+      "product_name": "Good Feeling",
+      "category": "infusiones",
+      "suggested_family": "tea_or_infusion",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/ceramic-teapot",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Tea service vessel reference only if matching Koffein serving photos."
+        },
+        {
+          "source_id": "mint/clear-drinking-glass",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Clear vessel construction reference only if matching actual service."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Té verde",
+          "Rosa",
+          "Fresa",
+          "Frambuesa",
+          "Vainilla",
+          "Piña",
+          "Papaya cristalizada"
+        ],
+        "technical_note": "Blend de té e ingredientes botánicos/frutales tal como aparece en la carta compartida.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "jazmin",
+      "product_name": "Jazmín",
+      "category": "infusiones",
+      "suggested_family": "tea_or_infusion",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/ceramic-teapot",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Tea service vessel reference only if matching Koffein serving photos."
+        },
+        {
+          "source_id": "mint/clear-drinking-glass",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Clear vessel construction reference only if matching actual service."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Té verde",
+          "Concentrado de jazmín"
+        ],
+        "technical_note": "Composición reportada en la carta.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "abril_mexico",
+      "product_name": "Abril en México",
+      "category": "infusiones",
+      "suggested_family": "tea_or_infusion",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/ceramic-teapot",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Tea service vessel reference only if matching Koffein serving photos."
+        },
+        {
+          "source_id": "mint/clear-drinking-glass",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Clear vessel construction reference only if matching actual service."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Té negro",
+          "Hoja de zarza",
+          "Rosa",
+          "Caléndula",
+          "Aciano"
+        ],
+        "technical_note": "Blend de té e ingredientes botánicos reportado en la carta.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "earl_grey",
+      "product_name": "Earl Grey",
+      "category": "infusiones",
+      "suggested_family": "tea_or_infusion",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/ceramic-teapot",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Tea service vessel reference only if matching Koffein serving photos."
+        },
+        {
+          "source_id": "mint/clear-drinking-glass",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Clear vessel construction reference only if matching actual service."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Té negro",
+          "Bergamota"
+        ],
+        "technical_note": "Composición reportada en la carta.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "mint",
+      "product_name": "Mint",
+      "category": "infusiones",
+      "suggested_family": "tea_or_infusion",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/ceramic-teapot",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Tea service vessel reference only if matching Koffein serving photos."
+        },
+        {
+          "source_id": "mint/clear-drinking-glass",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Clear vessel construction reference only if matching actual service."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Té verde",
+          "Menta"
+        ],
+        "technical_note": "Composición reportada en la carta.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "chai_casa",
+      "product_name": "Chai de la casa",
+      "category": "infusiones",
+      "suggested_family": "tea_or_infusion",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/ceramic-teapot",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Tea service vessel reference only if matching Koffein serving photos."
+        },
+        {
+          "source_id": "mint/clear-drinking-glass",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Clear vessel construction reference only if matching actual service."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Blend de especias"
+        ],
+        "technical_note": "La mezcla exacta y la base líquida no se detallan en la transcripción.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "matcha_puro",
+      "product_name": "Matcha puro",
+      "category": "infusiones",
+      "suggested_family": "matcha_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/ceramic-teapot",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Tea service vessel reference only if matching Koffein serving photos."
+        },
+        {
+          "source_id": "mint/clear-drinking-glass",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Clear vessel construction reference only if matching actual service."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Matcha",
+          "Leche o agua"
+        ],
+        "technical_note": "La carta ofrece base de leche o agua; confirmar opciones de leche y tamaños.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "cacao_50",
+      "product_name": "Semiamargo 50% cacao",
+      "category": "cacao",
+      "suggested_family": "cacao_or_chocolate_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface",
+        "brownie_crackle"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Cacao natural",
+          "Piloncillo"
+        ],
+        "technical_note": "Composición reportada en la carta.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "cacao_cardamomo",
+      "product_name": "Fermentado con cardamomo",
+      "category": "cacao",
+      "suggested_family": "cacao_or_chocolate_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface",
+        "brownie_crackle"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Cacao natural",
+          "Piloncillo",
+          "Cardamomo"
+        ],
+        "technical_note": "El nombre incluye 'Fermentado'; confirmar si describe el cacao fermentado o el estilo de preparación antes de publicar esa afirmación.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "cold_brew",
+      "product_name": "Cold Brew",
+      "category": "frio",
+      "suggested_family": "prepared_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/ice-cube",
+          "mapping_semantics": "ingredient_component_candidate",
+          "reason": "Ice is explicitly listed in the transcribed ingredients; actual Koffein cube size/shape remains to confirm."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Café",
+          "Agua",
+          "Hielo"
+        ],
+        "technical_note": "La carta reporta 288 ml / 18 oz. Estas medidas no son equivalentes: 18 fl oz ≈ 532 ml. Confirmar tamaño real.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "cold_brew_tonic",
+      "product_name": "Cold Brew Tonic",
+      "category": "frio",
+      "suggested_family": "prepared_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/clear-drinking-glass",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Reference for glass wall/transmission construction only; product vessel must be identified from Koffein photo."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Cold Brew",
+          "Agua tónica"
+        ],
+        "technical_note": "La carta transcrita indica 200 ml + 15 oz de agua tónica; confirmar si el segundo valor debía ser ml u otra medida.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "cold_brew_mineral",
+      "product_name": "Cold Brew Mineral",
+      "category": "frio",
+      "suggested_family": "mineral_water_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/clear-drinking-glass",
+          "mapping_semantics": "vessel_reference_only",
+          "reason": "Reference for glass wall/transmission construction only; product vessel must be identified from Koffein photo."
+        }
+      ],
+      "internal_vessel_candidate": {
+        "source": "Koffein/OBSIDIAN approved vessel library",
+        "mapping": "internal_vessel_candidate_only",
+        "status": "must_be_matched_to_the_individual_Koffein_product_photo"
+      },
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "ice",
+        "liquid_surface",
+        "carbonated_liquid"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Cold Brew",
+          "Agua mineral"
+        ],
+        "technical_note": "La carta transcrita indica 200 ml + 15 oz de agua mineral; confirmar unidad y proporción.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "agua_mineral_nacional",
+      "product_name": "Agua mineral nacional",
+      "category": "sodas",
+      "suggested_family": "mineral_water_product",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/plastic-water-bottle",
+          "mapping_semantics": "container_reference_only",
+          "reason": "Generic bottle structure only; exact brand, SKU, label and material unconfirmed."
+        }
+      ],
+      "internal_vessel_candidate": null,
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Agua mineral"
+        ],
+        "technical_note": "Origen de marca / presentación no especificados.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "agua_mineral_importada",
+      "product_name": "Agua mineral importada",
+      "category": "sodas",
+      "suggested_family": "mineral_water_product",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/plastic-water-bottle",
+          "mapping_semantics": "container_reference_only",
+          "reason": "Generic bottle structure only; exact brand, SKU, label and material unconfirmed."
+        }
+      ],
+      "internal_vessel_candidate": null,
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Agua mineral"
+        ],
+        "technical_note": "Marca y país de origen no especificados.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "agua_tonica",
+      "product_name": "Agua tónica",
+      "category": "sodas",
+      "suggested_family": "carbonated_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/red-aluminum-soda-can",
+          "mapping_semantics": "container_reference_only",
+          "reason": "Generic can structure only; not an exact Koffein brand/SKU."
+        }
+      ],
+      "internal_vessel_candidate": null,
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "ice",
+        "liquid_surface",
+        "carbonated_liquid"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Agua tónica"
+        ],
+        "technical_note": "Marca y presentación no especificadas.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "coca",
+      "product_name": "Coca regular / light",
+      "category": "sodas",
+      "suggested_family": "branded_carbonated_beverage",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [
+        {
+          "source_id": "mint/red-aluminum-soda-can",
+          "mapping_semantics": "container_reference_only",
+          "reason": "Generic can structure only; not an exact Koffein brand/SKU."
+        }
+      ],
+      "internal_vessel_candidate": null,
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "Refresco"
+        ],
+        "technical_note": "Confirmar presentación y disponibilidad de cada variante.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    },
+    {
+      "product_id": "extra_espresso",
+      "product_name": "Carga de espresso · 1 oz",
+      "category": "extras",
+      "suggested_family": "espresso_addon",
+      "published_product_base_status": "no_exact_published_prepared_beverage_model_found",
+      "published_component_or_reference_candidates": [],
+      "internal_vessel_candidate": null,
+      "replication_rule": "Preserve a published source as immutable and refine a copy only when visual structure matches. If no exact base exists, do not mislabel an analog as the final product.",
+      "realism_profile_candidates": [
+        "liquid_surface"
+      ],
+      "source_evidence": {
+        "ingredients": [
+          "1 oz de espresso"
+        ],
+        "technical_note": "Adición reportada en la carta.",
+        "confirmation_status": "SIMULACIÓN / POR CONFIRMAR"
+      },
+      "blockers": [
+        "No owner-approved Koffein product photo mapped to this row yet.",
+        "No measured vessel profile/fill level mapped yet.",
+        "Menu recipe/volume text is transcribed and must not drive geometry without barista confirmation."
+      ]
+    }
+  ],
+  "retail_mappings": [
+    {
+      "product_id": "KOF-RETAIL-001",
+      "product_name": "Bourbune Ámbar",
+      "published_product_base_status": "no_exact_published_Koffein_coffee_pouch_base_found",
+      "source_candidates": [],
+      "required_base": "actual Koffein package artwork + measured pouch dimensions",
+      "refinement_layers": [
+        "package_fold_geometry",
+        "official_label_art_texture",
+        "pouch_surface_roughness",
+        "roasted_bean_microdetail"
+      ],
+      "blockers": [
+        "Need exact front/back/side/top photos and each bag size.",
+        "Do not replace official label artwork with generic bag or generated text."
+      ]
+    },
+    {
+      "product_id": "KOF-RETAIL-002",
+      "product_name": "Dinastía Altamirano",
+      "published_product_base_status": "no_exact_published_Koffein_coffee_pouch_base_found",
+      "source_candidates": [],
+      "required_base": "actual Koffein package artwork + measured pouch dimensions",
+      "refinement_layers": [
+        "package_fold_geometry",
+        "official_label_art_texture",
+        "pouch_surface_roughness",
+        "roasted_bean_microdetail"
+      ],
+      "blockers": [
+        "Need exact front/back/side/top photos and each bag size.",
+        "Do not replace official label artwork with generic bag or generated text."
+      ]
+    },
+    {
+      "product_id": "KOF-RETAIL-003",
+      "product_name": "El Mirador",
+      "published_product_base_status": "no_exact_published_Koffein_coffee_pouch_base_found",
+      "source_candidates": [],
+      "required_base": "actual Koffein package artwork + measured pouch dimensions",
+      "refinement_layers": [
+        "package_fold_geometry",
+        "official_label_art_texture",
+        "pouch_surface_roughness",
+        "roasted_bean_microdetail"
+      ],
+      "blockers": [
+        "Need exact front/back/side/top photos and each bag size.",
+        "Do not replace official label artwork with generic bag or generated text."
+      ]
+    }
+  ],
+  "unstructured_menu_intake": [
+    {
+      "group": "bagels",
+      "candidates": [
+        {
+          "source_id": "mint/sesame-bagel",
+          "mapping_semantics": "structural_base",
+          "reason": "Published bagel mesh can be the base; confirm actual Koffein shape, sesame, size and fillings."
+        }
+      ],
+      "status": "menu_transcription_only_no_structured_product_id"
+    },
+    {
+      "group": "sandwiches",
+      "candidates": [
+        {
+          "source_id": "mint/club-sandwich",
+          "mapping_semantics": "structural_analog",
+          "reason": "Existing layered sandwich construction; adapt only verified Koffein ingredients."
+        }
+      ],
+      "status": "menu_transcription_only_no_structured_product_id"
+    },
+    {
+      "group": "cheesecake",
+      "candidates": [
+        {
+          "source_id": "mint/cheesecake-slice",
+          "mapping_semantics": "published_product_form_candidate",
+          "reason": "Published cheesecake slice acquired; visual matching to Koffein is pending."
+        }
+      ],
+      "status": "menu_transcription_only_no_structured_product_id"
+    },
+    {
+      "group": "brownie",
+      "candidates": [
+        {
+          "source_id": "mint/chocolate-brownie",
+          "mapping_semantics": "published_product_form_candidate",
+          "reason": "Published brownie acquired; visual matching to Koffein is pending."
+        }
+      ],
+      "status": "menu_transcription_only_no_structured_product_id"
+    },
+    {
+      "group": "panqué",
+      "candidates": [
+        {
+          "source_id": "mint/blueberry-muffin",
+          "mapping_semantics": "structural_analog",
+          "reason": "Crumb and baked dome reference only."
+        }
+      ],
+      "status": "menu_transcription_only_no_structured_product_id"
+    },
+    {
+      "group": "strudel",
+      "candidates": [
+        {
+          "source_id": "mint/apple-pie",
+          "mapping_semantics": "structural_analog",
+          "reason": "Pie crust reference only, not the actual strudel."
+        }
+      ],
+      "status": "menu_transcription_only_no_structured_product_id"
+    },
+    {
+      "group": "pie_de_limon",
+      "candidates": [
+        {
+          "source_id": "mint/fruit-tart",
+          "mapping_semantics": "structural_analog",
+          "reason": "Tart construction reference only; lemon scan is a separate ingredient base."
+        },
+        {
+          "source_id": "polyhaven/lemon",
+          "mapping_semantics": "ingredient_component_reference_only",
+          "reason": "Scanned lemon ingredient component, not the Koffein pie."
+        }
+      ],
+      "status": "menu_transcription_only_no_structured_product_id"
+    },
+    {
+      "group": "galletas",
+      "candidates": [
+        {
+          "source_id": "mint/chocolate-chip-cookie",
+          "mapping_semantics": "generic_structural_reference",
+          "reason": "Cookie flavour is not transcribed; no chocolate chips may be implied."
+        }
+      ],
+      "status": "menu_transcription_only_no_structured_product_id"
+    },
+    {
+      "group": "pastry_surfaces",
+      "candidates": [
+        {
+          "source_id": "mint/butter-croissant",
+          "mapping_semantics": "lamination_reference",
+          "reason": "Published folded pastry surface; construction reference only."
+        },
+        {
+          "source_id": "polyhaven/croissant",
+          "mapping_semantics": "photogrammetry_surface_reference",
+          "reason": "Photogrammetry scan supplies high-quality crust/fold detail to compare with real Koffein pastries."
+        }
+      ],
+      "status": "reference_library_only"
+    }
+  ],
+  "targets": [
+    {
+      "target": "menu_intake_bagels",
+      "candidates": [
+        "mint/sesame-bagel",
+        "mint/avocado-half"
+      ],
+      "mapping": "published_base_plus_component_reference",
+      "status": "candidate"
+    },
+    {
+      "target": "menu_intake_sandwiches",
+      "candidates": [
+        "mint/club-sandwich",
+        "mint/crusty-bread-loaf"
+      ],
+      "mapping": "structural_analog",
+      "status": "candidate"
+    },
+    {
+      "target": "menu_intake_panqué",
+      "candidates": [
+        "mint/blueberry-muffin",
+        "polyhaven/carrot_cake"
+      ],
+      "mapping": "form_and_surface_analog",
+      "status": "candidate"
+    },
+    {
+      "target": "menu_intake_strudel",
+      "candidates": [
+        "mint/apple-pie",
+        "mint/butter-croissant"
+      ],
+      "mapping": "crust_and_lamination_reference",
+      "status": "analog_only"
+    },
+    {
+      "target": "menu_intake_pie_de_limon",
+      "candidates": [
+        "mint/fruit-tart",
+        "polyhaven/lemon"
+      ],
+      "mapping": "tart_structure_plus_ingredient_reference",
+      "status": "analog_only"
+    },
+    {
+      "target": "menu_intake_cheesecake",
+      "candidates": [
+        "mint/cheesecake-slice"
+      ],
+      "mapping": "published_product_form_candidate",
+      "status": "acquired_visual_review_pending"
+    },
+    {
+      "target": "menu_intake_brownie",
+      "candidates": [
+        "mint/chocolate-brownie"
+      ],
+      "mapping": "published_product_form_candidate",
+      "status": "acquired_visual_review_pending"
+    },
+    {
+      "target": "menu_intake_galletas",
+      "candidates": [
+        "mint/chocolate-chip-cookie"
+      ],
+      "mapping": "generic_cookie_structure_reference",
+      "status": "flavour_unconfirmed_reference_only"
+    },
+    {
+      "target": "affogato_component",
+      "candidates": [
+        "mint/ice-cream-sundae"
+      ],
+      "mapping": "frozen_dessert_analog",
+      "status": "reference_only"
+    }
+  ]
+}
