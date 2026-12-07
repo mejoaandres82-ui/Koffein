@@ -66,7 +66,10 @@ function safeSourceRef(value) {
 function readSourceBytes(root, sourcePath, allowedRoots, sourceRef) {
   const resolved = safeSourcePath(root, sourcePath, allowedRoots);
   if (sourceRef) {
-    const gitObject = `refs/remotes/origin/${sourceRef}:${resolved.normalized}`;
+    const revision = /^[a-f0-9]{40}$/.test(sourceRef)
+      ? sourceRef
+      : `refs/remotes/origin/${sourceRef}`;
+    const gitObject = `${revision}:${resolved.normalized}`;
     try {
       return execFileSync("git", ["show", gitObject], {
         cwd: root,
