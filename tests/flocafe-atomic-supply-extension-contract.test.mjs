@@ -51,3 +51,25 @@ test("Koffein write adapter refuses to post without the exact server capability 
   assert.match(adapter, /STAGING_VERIFIED/);
   assert.match(adapter, /liveEnabled !== false/);
 });
+
+test("new event validates current currency and exact supply base unit after the replay branch", () => {
+  const duplicateBranch = service.indexOf("if (claim.changes === 0)");
+  const replayReturn = service.indexOf("replayed: true", duplicateBranch);
+  const currencyCheck = service.indexOf("const tenantCurrency = getTenantCurrency()", duplicateBranch);
+  const supplyLookup = service.indexOf("getSupply(db, supplyId)", duplicateBranch);
+  const movementWrite = service.indexOf("recordSupplyMovement(db", duplicateBranch);
+
+  assert.ok(duplicateBranch >= 0, "durable duplicate lookup must exist");
+  assert.ok(replayReturn > duplicateBranch, "same-key replay must return stored response");
+  assert.ok(currencyCheck > replayReturn, "mutable currency validation must happen after replay");
+  assert.ok(supplyLookup > replayReturn && supplyLookup < movementWrite,
+    "the actual base unit must be checked before movement insertion");
+  assert.match(service, /supply_unit_mismatch/);
+  assert.match(service, /new IntegrationError\\(422, 'currency_mismatch'/);
+  assert.match(service, /new IntegrationError\\(422, 'currency_precision_unknown'/);
+});
+
+test("supply write scope is least-privilege and sensitive by default", () => {
+  assert.match(route, /'supplies:write': 'supplies\\.manage'/);
+  assert.match(route, /SENSITIVE_SCOPES[\\s\\S]*'supplies:write'/);
+});
