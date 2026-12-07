@@ -25,7 +25,8 @@
     "editorial3d:discover:dry-run": "node tools/reference-research/build-editorial-corpus.mjs --execute --dry-run",
     "storefront:cart:test": "node scripts/test-koffein-woocommerce-cart.v13.mjs",
     "demo:catalog:test": "node scripts/test-koffein-demo-commerce-v13.mjs",
-    "demo:scenes:generate": "node tools/scene-spec/create-demo-product-scenes.mjs --write"
+    "demo:scenes:generate": "node tools/scene-spec/create-demo-product-scenes.mjs --write",
+    "demo:3d:validate": "node scripts/validate-koffein-demo-3d-assets.v13.mjs"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.2.0",
