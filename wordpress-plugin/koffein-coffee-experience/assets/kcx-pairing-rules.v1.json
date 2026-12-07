@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "policy": {
+    "requires_human_approval": true,
+    "only_approved_pairings_publish": true,
+    "require_live_store_product": true,
+    "no_automatic_discounts": true,
+    "max_pairings_per_product": 2
+  },
+  "approved_pairings": []
+}
