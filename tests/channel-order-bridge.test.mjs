@@ -110,7 +110,7 @@ test("the bridge requires an approved staging map and never enables live", () =>
 
 test("an unmapped or out-of-sync POS product fails closed", () => {
   const registry=approvedRegistry();
-  registry.products.find(p=>p.koffeinMenuId==="cappuccino").status="UNMAPPED";
+  registry.products.find(p=>p.koffeinMenuId==="cappuccino").status="BLOCKED";
   assert.throws(()=>buildFloCafeChannelOrderRequest({
     order:unpaidOrder(),registry,posMappings:mappings()
   }),error=>error.code==="PRODUCT_NOT_APPROVED");
@@ -249,7 +249,9 @@ test("runtime registry validation rejects duplicate product identity and partial
   assert.throws(()=>validateChannelOrderRegistry(duplicate),error=>error.code==="DUPLICATE_MAPPING");
 
   const unmappedWithId=structuredClone(approvedRegistry());
-  unmappedWithId.products[2].wooProductId=999;
+  const unmappedProduct=unmappedWithId.products.find(p=>p.koffeinMenuId==="cappuccino");
+  unmappedProduct.status="UNMAPPED";
+  unmappedProduct.wooProductId=999;
   assert.throws(()=>validateChannelOrderRegistry(unmappedWithId),error=>error.code==="UNMAPPED_ROW_HAS_IDS");
 
   const incompleteApproved=structuredClone(approvedRegistry());
