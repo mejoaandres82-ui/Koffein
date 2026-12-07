@@ -15,10 +15,10 @@ function check(condition, message) {
 }
 
 check(html.includes("data-quick-add"), "Missing quick-save card action.");
-check(html.includes("transcrito, por confirmar"), "Menu prices are not marked as provisional.");
+check(html.includes("precio sintético de muestra") || html.includes("precio sintético"), "Menu prices are not clearly marked as generated demo values.");
 check(html.includes("readLocalJSON") && html.includes("writeLocalJSON"), "Missing safe local-storage wrappers.");
 check(html.includes("koffein.mx/shop/"), "Missing official store link.");
-check(html.includes("Ver tamaños, molienda y comprar"), "Missing official product-page CTA.");
+check(html.includes("Ver ficha oficial y opciones"), "Missing official product-page CTA.");
 check(html.includes("KOFFEIN_ANALYTICS_CONSENT"), "Missing analytics consent gate.");
 check(html.includes("product_impression"), "Missing product impression measurement.");
 check(html.includes("prefers-reduced-motion"), "Missing reduced-motion handling.");
