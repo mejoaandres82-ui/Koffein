@@ -1,4 +1,3 @@
-const CURRENCY_PATTERN = /^[A-Z]{3}$/;
 const ORDER_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
 
 export class PaymentReconciliationError extends Error {
@@ -32,6 +31,7 @@ function toMinorUnits(value) {
 /**
  * Classifies a server-verified WooCommerce order without submitting anything
  * to FloCafe. Paid orders must never be sent to FloCafe's pay_later channel.
+ * This first adapter deliberately supports MXN only (two decimal places).
  */
 export function classifyWooCommerceOrderPayment(order, { verifiedSource = false } = {}) {
   if (!verifiedSource) {
@@ -47,13 +47,14 @@ export function classifyWooCommerceOrderPayment(order, { verifiedSource = false 
   const datePaid = text(order.date_paid);
   const currency = text(order.currency).toUpperCase();
 
-  if (!CURRENCY_PATTERN.test(currency)) fail("INVALID_CURRENCY", "A valid ISO 4217 currency is required");
+  if (currency !== "MXN") fail("UNSUPPORTED_CURRENCY", "The Koffein pilot reconciliation adapter currently supports MXN only");
   const amountMinor = toMinorUnits(order.total);
 
-  if (["cancelled", "refunded", "failed", "trash"].includes(status)) {
+  if (["cancelled", "refunded", "failed", "trash"].includes(status) ||
+      ["failed", "refunded", "voided"].includes(paymentStatus)) {
     return Object.freeze({
       decision: "BLOCKED",
-      reason: "TERMINAL_ORDER_STATUS",
+      reason: "TERMINAL_ORDER_OR_PAYMENT_STATUS",
       orderId,
       status,
       amountMinor,
@@ -67,7 +68,7 @@ export function classifyWooCommerceOrderPayment(order, { verifiedSource = false 
   const unpaidSignal = ["pending", "on-hold"].includes(status) &&
     paymentStatus === "unpaid" && !datePaid && !transactionId;
 
-  if (paidSignal && unpaidSignal) {
+  if (paidSignal && paymentStatus === "unpaid") {
     return Object.freeze({
       decision: "BLOCKED",
       reason: "CONFLICTING_PAYMENT_EVIDENCE",
