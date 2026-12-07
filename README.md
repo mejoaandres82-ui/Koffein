@@ -96,3 +96,18 @@ The integration branch connects the existing WooCommerce commerce path with the 
 - Product Foundry and PHOTO2GEOMETRY remain reusable upstream asset producers; generated drafts are not automatically exposed to customers.
 
 **Release boundary:** the integration is in a GitHub feature branch. It has not been installed on Koffein production or tested against its live WordPress staging/payment configuration. A real staging order and owner review are required before launch.
+
+
+## Koffein Digital Menu V15 — 3D catalogue and serviceware
+
+V15 extends the V14 commerce candidate with the original 62-product transcription, one procedural-concept 3D entry for each product, and a 29-SKU PHOTO2GEOMETRY serviceware factory.
+
+- [V15 architecture, production pipeline and release gates](docs/KOFFEIN_MENU_DIGITAL_V15.md)
+- Plugin candidate: `0.3.0`, shortcode `[koffein_experience]`.
+- 62 menu entries: Bebidas (37), Alimentos (14), Café en grano (6), Extras (5).
+- 62 generated product concept GLBs/posters, all pending Koffein visual review.
+- 29 proposed serviceware and manual-brew equipment prototypes mapped across 62 menu products.
+- Dynamic subcategory filters and WooCommerce-authoritative live prices and purchase eligibility.
+- One canonical GitHub Actions workflow generates, renders, synchronizes and packages the complete V15 experience.
+
+**Quality boundary:** menu 3D assets are concepts, and serviceware models are prototypes, not verified photographs or measured replicas of Koffein's actual products and tableware. Koffein's visual, recipe, ergonomic and material review plus HTTPS staging QA are required. V15 is not deployed to production.
