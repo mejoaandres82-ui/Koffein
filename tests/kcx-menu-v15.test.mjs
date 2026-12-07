@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { writeCanonicalMenu } from "../tools/sync-kcx-menu-concepts.mjs";
 
 const menu = JSON.parse(readFileSync(new URL("../catalog/koffein-digital-menu.v15.json", import.meta.url), "utf8"));
 const utensilCatalog = JSON.parse(readFileSync(new URL("../photo2geometry/factory/catalog/utensils.v1.json", import.meta.url), "utf8"));
@@ -76,4 +79,19 @@ test("concept 3D assets remain explicitly unapproved previews", () => {
   assert.equal(conceptSource.policy.approval_status, "pending-koffein-review");
   assert.equal(conceptSource.policy.use_as_concept_preview, true);
   assert.equal(conceptSource.policy.not_verified_photography, true);
+});
+
+
+test("menu sync writes the canonical 62-product menu into the plugin asset path", () => {
+  const tempRoot = mkdtempSync(path.join(os.tmpdir(), "kcx-v15-menu-sync-"));
+  const pluginMenuPath = path.join(tempRoot, "plugin", "assets", "koffein-digital-menu.v15.json");
+  try {
+    const writtenPath = writeCanonicalMenu(menu, pluginMenuPath);
+    const copied = JSON.parse(readFileSync(writtenPath, "utf8"));
+    assert.equal(copied.product_count, 62);
+    assert.equal(copied.products.length, 62);
+    assert.deepEqual(copied, menu);
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true });
+  }
 });
