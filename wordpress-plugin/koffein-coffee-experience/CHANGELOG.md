@@ -1,3 +1,14 @@
+## 0.3.4 — 2026-12-07
+
+- Refine the hero proposition around Mexican specialty coffee, the Querétaro roast and product discovery.
+- Clarify the primary menu CTA and coffee-finder CTA without changing navigation structure.
+- Add factual brand proof points for Mexican origin, local roasting and the electric roaster powered in part by solar-panel energy.
+- Make the catalogue introduction more customer-oriented and action-focused.
+- Align the visible product status with both WooCommerce stock and purchasability (`DISPONIBLE`, `AGOTADO` or `CONSULTAR EN BARRA`).
+- Correct white-on-copper primary-button text to dark espresso for a 5.37:1 contrast ratio against the current copper token.
+- Keep catalogue, 3D assets, product detail, WooCommerce cart/checkout, Match, Pairing, Coffee Lab and Favorites behavior unchanged.
+- Add focused regression tests for brand copy, availability labels, CTA contrast and release-version consistency.
+
 # Changelog
 
 ## 0.3.3 — 2026-12-07
