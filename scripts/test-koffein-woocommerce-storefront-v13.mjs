@@ -4,6 +4,7 @@ import {
   buildSkuQueryUrl,
   buildVariationQueryUrl,
   summarizeStoreVariations,
+  reconcileStoreProducts,
   fetchStorefrontCatalog,
   fetchProductVariations
 } from "../assets/js/koffein-woocommerce-storefront.v13.mjs";
