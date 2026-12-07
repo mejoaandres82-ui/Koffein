@@ -1188,7 +1188,7 @@
         }
       ],
       "sample_geometry": {
-        "vessel_profile_id": "cup_ceramic_medium_demo",
+        "vessel_profile_id": "matcha_bowl_demo",
         "scale_status": "synthetic_design_parameters",
         "fill_ratio": 0.78,
         "components": [
