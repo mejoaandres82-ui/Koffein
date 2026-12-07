@@ -24,6 +24,8 @@ if (!class_exists('Koffein_Coffee_Experience')) {
         const MENU_3D_STYLE_HANDLE = 'kcx-menu-3d-style';
         const RECOMMENDATION_HANDLE = 'kcx-recommendation-engine';
         const RECOMMENDATION_STYLE_HANDLE = 'kcx-recommendations-style';
+        const PAIRING_HANDLE = 'kcx-pairing-engine';
+        const PAIRING_STYLE_HANDLE = 'kcx-pairings-style';
 
         public static function init() {
             add_action('wp_enqueue_scripts', array(__CLASS__, 'register_assets'));
@@ -46,6 +48,21 @@ if (!class_exists('Koffein_Coffee_Experience')) {
                 array(),
                 self::VERSION,
                 true
+            );
+
+            wp_register_script(
+                self::PAIRING_HANDLE,
+                $base_url . 'assets/kcx-pairing-engine.js',
+                array(self::HANDLE),
+                self::VERSION,
+                true
+            );
+
+            wp_register_style(
+                self::PAIRING_STYLE_HANDLE,
+                $base_url . 'assets/kcx-pairings.css',
+                array(self::HANDLE),
+                self::VERSION
             );
 
             wp_register_style(
@@ -146,8 +163,10 @@ if (!class_exists('Koffein_Coffee_Experience')) {
             wp_enqueue_style(self::MOTION_HANDLE);
             wp_enqueue_style(self::MENU_3D_STYLE_HANDLE);
             wp_enqueue_style(self::RECOMMENDATION_STYLE_HANDLE);
+            wp_enqueue_style(self::PAIRING_STYLE_HANDLE);
             wp_enqueue_script(self::HANDLE);
             wp_enqueue_script(self::RECOMMENDATION_HANDLE);
+            wp_enqueue_script(self::PAIRING_HANDLE);
             wp_enqueue_script(self::MOTION_HANDLE);
             wp_enqueue_script(self::ANALYTICS_HANDLE);
             wp_enqueue_script(self::SHARED_VIEWER_HANDLE);
@@ -166,6 +185,7 @@ if (!class_exists('Koffein_Coffee_Experience')) {
                 'menuManifestUrl' => esc_url_raw($base_url . 'assets/koffein-digital-menu.v15.json'),
                 'menuConceptManifestUrl' => esc_url_raw($base_url . 'assets/kcx-menu-concept-assets.v1.json'),
                 'menuConceptAssetBaseUrl' => esc_url_raw($base_url . 'assets/menu-concepts/'),
+                'pairingRulesUrl' => esc_url_raw($base_url . 'assets/kcx-pairing-rules.v1.json'),
                 'servicewareManifestUrl' => esc_url_raw($base_url . 'assets/kcx-serviceware-assets.v1.json'),
                 'servicewareAssetBaseUrl' => esc_url_raw($base_url . 'assets/serviceware/'),
                 'servicewareMapUrl' => esc_url_raw($base_url . 'assets/kcx-menu-serviceware-map.v1.json'),
