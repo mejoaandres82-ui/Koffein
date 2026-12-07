@@ -6,7 +6,7 @@
 
 ## Aprobado en CI
 
-Ejecución GitHub Actions 47782836621 — Koffein Premium Experience Engine Validation:
+Ejecución GitHub Actions 47783994386 — Koffein Premium Experience Engine Validation:
 - JavaScript syntax: PASS.
 - PHP lint: PASS.
 - V15 menu contracts: PASS.
@@ -16,7 +16,7 @@ Ejecución GitHub Actions 47782836621 — Koffein Premium Experience Engine Vali
 - Total: 39 tests, 39 pass, 0 fail.
 - Incluye 8 contratos de menú/sincronización, 11 pruebas de Koffein Match, 6 de Smart Pairing, 7 de Coffee Lab y 7 de Favoritos.
 - JavaScript/PHP lint y `node tools/sync-kcx-coffee-lab.mjs --check`: PASS.
-- Artefacto: koffein-coffee-experience-v0.3.3 (74,154 bytes), integridad ZIP comprobada.
+- Artefacto: koffein-coffee-experience-v0.3.3 (74,154 bytes), integridad ZIP comprobada; upload Artifact 16043412198.
 
 Las 11 pruebas de Match verifican clasificación por categorías, filtrado explícito de temperatura, límite de tres resultados, ranking estable, no invención sensorial, no mutación de precios y uso de estado vivo de WooCommerce. Las 6 pruebas de Pairing verifican aprobación humana, productos vivos, disponibilidad, ausencia de descuentos y priorización/deduplicación.
 
@@ -28,13 +28,20 @@ Se modificó tools/sync-kcx-menu-concepts.mjs para copiar el menú canónico a l
 
 Build integral V15 separado: run 47780276364 había generado los 29 GLB y verificado Blender 5.2.4, pero permanecía en Cycles durante la última revisión. La validación PR 47782503650 es smoke/contrato y no ejecuta generación ni persistencia. El build completo de push 47782495314 estaba pendiente; no se declara el render/persistencia de 62/29 activos como completado hasta confirmar esa ejecución.
 
+## Favoritos locales — estado de implementación
+
+- Motor de almacenamiento browser-only, lista de slugs validada, límite de 100, deduplicación y fallback de sesión.
+- Se añadió filtro Favoritos y botones Guardar/Quitar en tarjeta y ficha.
+- Siete pruebas de módulo aprobadas en CI 47783994386, incluidas límite y bloqueo de almacenamiento.
+- Favoritos no es cuenta, puntos, historial ni loyalty; no sincroniza entre dispositivos.
+
 ## Smart Pairing — estado de implementación
 
 - Motor determinista implementado y registrado en el plugin 0.3.2.
 - Registro inicial de reglas está vacío, por lo que no se muestran maridajes por defecto.
 - Requiere aprobador, fecha, razón y productos exactos; valida disponibilidad/compra/precio vivos en WooCommerce.
 - Rechaza reglas que contengan descuento o sobrescritura de precio.
-- Seis pruebas de contrato aprobadas en CI 47780943606.
+- Seis pruebas de contrato de Smart Pairing aprobadas dentro del conjunto 39/39 en CI 47783994386.
 
 ## Coffee Lab — integración educativa 0.3.2
 
@@ -43,7 +50,7 @@ Build integral V15 separado: run 47780276364 había generado los 29 GLB y verifi
 - Payload sin precios transcritos ni ingredientes, con caveats y fuentes HTTPS.
 - Dinastía Altamirano conserva su discrepancia y no se publica perfil sensorial como hecho confirmado.
 - UI con filtros, búsqueda y diálogo; no incluye acciones de compra/pedido.
-- 7 pruebas de contrato de Coffee Lab aprobadas en CI 47782836621.
+- 7 pruebas de contrato de Coffee Lab aprobadas dentro del conjunto 39/39 en CI 47783994386.
 - Revisión editorial de Koffein y pruebas visuales en staging aún pendientes.
 
 ## No aceptado aún para producción
