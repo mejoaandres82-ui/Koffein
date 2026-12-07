@@ -8,6 +8,9 @@
 
   var state = {
     products: [],
+    menu: null,
+    storeProductCount: 0,
+    storeConnected: false,
     cart: null,
     cartLoaded: false,
     cartToken: "",
@@ -72,9 +75,36 @@
   }
 
   function productPrice(product) {
-    var prices = product && product.prices ? product.prices : {};
-    var amount = moneyFromWoo(prices.price, prices.currency_minor_unit, prices.currency_code);
-    return product && product.type === "variable" ? "Desde " + amount : amount;
+    var live = product && product.storeProduct;
+    if (live && live.prices) {
+      var amount = moneyFromWoo(live.prices.price, live.prices.currency_minor_unit, live.prices.currency_code);
+      return live.type === "variable" ? "Desde " + amount : amount;
+    }
+    if (product && product.priceRange) return product.priceRange;
+    if (!product || product.menuPrice == null || product.menuStatus === "conflict" || product.menuStatus === "pending") {
+      return "Por confirmar";
+    }
+    return new Intl.NumberFormat("es-MX", {
+      style: "currency",
+      currency: config.currency || "MXN",
+      maximumFractionDigits: 0
+    }).format(Number(product.menuPrice));
+  }
+
+  function productPriceCaption(product) {
+    if (product && product.storeProduct) return "PRECIO VIGENTE · WOOCOMMERCE";
+    if (product && product.menuStatus === "conflict") return "PRECIOS EN CONFLICTO · VALIDAR";
+    if (product && product.menuStatus === "pending") return "DATO PENDIENTE · CONSULTAR";
+    if (product && product.priceRange) return "RANGO TRANSCRITO · VALIDAR VARIACIÓN";
+    if (product && product.menuPrice != null) return "PRECIO TRANSCRITO · VALIDAR VIGENCIA";
+    return "PRECIO NO LEGIBLE · CONSULTAR";
+  }
+
+  function menuProductById(productId) {
+    return state.products.find(function (item) {
+      return String(item.menuId || item.id) === String(productId) ||
+        (item.wooProductId != null && String(item.wooProductId) === String(productId));
+    });
   }
 
   function apiUrl(path) {
@@ -247,6 +277,7 @@
   }
 
   function categoryFor(product) {
+    if (product && product.menuSegmentId) return product.menuSegmentId;
     var categories = Array.isArray(product.categories) ? product.categories : [];
     var categoryText = categories.map(function (item) {
       return String((item && (item.slug || item.name)) || "");
@@ -281,50 +312,70 @@
       });
     }
     if (state.search) {
-      var term = state.search.toLowerCase();
+      var term = state.search.toLocaleLowerCase("es-MX");
       list = list.filter(function (product) {
-        return (
-          String(product.name || "").toLowerCase().indexOf(term) >= 0 ||
-          plainText(product.short_description || "").toLowerCase().indexOf(term) >= 0 ||
-          plainText(product.description || "").toLowerCase().indexOf(term) >= 0
-        );
+        var searchText = [
+          product.name,
+          product.menuCategory,
+          product.description,
+          product.note,
+          ...(Array.isArray(product.ingredients) ? product.ingredients : [])
+        ].join(" ").toLocaleLowerCase("es-MX");
+        return searchText.indexOf(term) >= 0;
       });
     }
     return list;
   }
 
   function imageFor(product) {
-    var image = Array.isArray(product.images) && product.images.length ? product.images[0] : null;
-    return image && image.src ? image.src : "";
+    var live = product && product.storeProduct;
+    var image = live && Array.isArray(live.images) && live.images.length ? live.images[0] : null;
+    if (image && image.src) return image.src;
+    if (product && product.conceptPoster) return product.conceptPoster;
+    return "";
   }
 
   function cardMarkup(product, index) {
     var name = escapeHtml(product.name || "Producto Koffein");
-    var description = escapeHtml(plainText(product.short_description || product.description || "").slice(0, 160));
+    var description = escapeHtml(plainText(product.description || "").slice(0, 160));
     var image = imageFor(product);
+    var productId = String(product.menuId || product.id || "");
     var imageMarkup = image
       ? '<img src="' + escapeHtml(image) + '" alt="' + name + '" loading="lazy" decoding="async" />'
       : '<div class="kcx-product-placeholder" aria-hidden="true"><span>K</span></div>';
-    var available = product.is_in_stock !== false;
-    var purchasable = product.is_purchasable !== false;
-    var variable = product.type === "variable";
+    var live = product.storeProduct;
+    var available = Boolean(live && live.is_in_stock !== false);
+    var purchasable = Boolean(live && live.is_purchasable !== false);
+    var variable = Boolean(live && live.type === "variable");
     var actionMarkup = "";
-    if (!available) {
+
+    if (live && !available) {
       actionMarkup = '<span class="kcx-unavailable">Agotado</span>';
-    } else if (variable) {
-      actionMarkup = '<a class="kcx-product-action" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '">Elegir presentación <span aria-hidden="true">↗</span></a>';
-    } else if (purchasable) {
-      actionMarkup = '<button class="kcx-product-action" type="button" data-action="add" data-product-id="' + Number(product.id) + '">Añadir a la bolsa <span aria-hidden="true">+</span></button>';
+    } else if (live && variable) {
+      actionMarkup = '<a class="kcx-product-action" href="' + escapeHtml(live.permalink || config.shopUrl || "#") + '">Elegir presentación <span aria-hidden="true">↗</span></a>';
+    } else if (live && purchasable) {
+      actionMarkup = '<button class="kcx-product-action" type="button" data-action="add" data-product-id="' + Number(live.id) + '">Añadir a la bolsa <span aria-hidden="true">+</span></button>';
     } else {
-      actionMarkup = '<a class="kcx-product-action" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '">Ver producto <span aria-hidden="true">↗</span></a>';
+      actionMarkup = '<span class="kcx-unavailable">Consultar en barra · pedido web por validar</span>';
     }
 
-    return '<article class="kcx-product-card" style="--card-index:' + index + '" data-kcx-product-id="' + Number(product.id) + '" data-kcx-product-slug="' + escapeHtml(product.slug || "") + '">' +
-      '<a class="kcx-product-image" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '" aria-label="Ver ' + name + '">' + imageMarkup + '<span class="kcx-product-category">' + escapeHtml(categoryName(categoryFor(product))) + '</span></a>' +
+    var status = live
+      ? (live.is_in_stock === false ? "AGOTADO" : "EN TIENDA")
+      : (product.menuStatus === "conflict" ? "PRECIO POR VALIDAR" :
+         product.menuStatus === "pending" ? "DATO POR CONFIRMAR" : "CARTA TRANSCRITA");
+    var conceptTag = product.conceptPoster
+      ? '<span class="kcx-concept-chip">CONCEPTO 3D</span>'
+      : "";
+
+    return '<article class="kcx-product-card" style="--card-index:' + index + '" data-kcx-product-id="' + escapeHtml(productId) + '" data-kcx-product-slug="' + escapeHtml(productId) + '">' +
+      '<button class="kcx-product-image" type="button" data-action="view-product" data-product-id="' + escapeHtml(productId) + '" aria-label="Ver ' + name + '">' +
+        imageMarkup + '<span class="kcx-product-category">' + escapeHtml(product.menuCategory || categoryName(categoryFor(product))) + '</span>' + conceptTag +
+      '</button>' +
       '<div class="kcx-product-info"><div class="kcx-product-title-row"><h3>' + name + '</h3><strong>' + escapeHtml(productPrice(product)) + '</strong></div>' +
       (description ? '<p>' + description + '</p>' : '<p>Conoce este producto de la selección Koffein.</p>') +
-      '<div class="kcx-product-bottom">' + actionMarkup + '<button class="kcx-product-more" type="button" data-action="view-product" data-product-id="' + Number(product.id) + '" aria-label="Más información de ' + name + '">Detalles ↗</button></div></div>' +
-      '</article>';
+      '<div class="kcx-product-bottom"><span class="kcx-product-status">' + status + '</span><button class="kcx-product-more" type="button" data-action="view-product" data-product-id="' + escapeHtml(productId) + '" aria-label="Más información de ' + name + '">Detalles ↗</button></div>' +
+      '<small class="kcx-price-caption">' + escapeHtml(productPriceCaption(product)) + '</small>' +
+      '</div></article>';
   }
 
   function renderProducts() {
@@ -333,24 +384,22 @@
     if (!grid || !status) return;
 
     if (state.loading) {
-      status.textContent = "Conectando con la tienda Koffein…";
-      grid.innerHTML = '<div class="kcx-empty"><span class="kcx-loader" aria-hidden="true"></span><p>Cargando productos reales de la tienda.</p></div>';
+      status.textContent = "Preparando la carta Koffein…";
+      grid.innerHTML = '<div class="kcx-empty"><span class="kcx-loader" aria-hidden="true"></span><p>Cargando los 62 productos y sus recursos 3D.</p></div>';
       return;
     }
 
     if (state.error) {
-      status.textContent = "No pudimos conectar con la tienda en este momento.";
-      grid.innerHTML = '<div class="kcx-empty"><p>' + escapeHtml(state.error) + '</p><button class="kcx-button kcx-button-outline" type="button" data-action="retry">Intentar de nuevo</button><a class="kcx-text-link" href="' + escapeHtml(config.shopUrl || "#") + '">Abrir tienda Koffein ↗</a></div>';
+      status.textContent = "No pudimos cargar la carta estructurada.";
+      grid.innerHTML = '<div class="kcx-empty"><p>' + escapeHtml(state.error) + '</p><button class="kcx-button kcx-button-outline" type="button" data-action="retry">Intentar de nuevo</button></div>';
       return;
     }
 
     var products = getProductsForSegment();
-    status.textContent = state.products.length + " productos publicados en la tienda";
+    status.textContent = state.products.length + " productos del menú · " +
+      state.storeProductCount + " vinculados a WooCommerce";
     if (!products.length) {
-      var message = state.products.length
-        ? "Todavía no hay productos publicados en esta categoría. La selección aparecerá aquí cuando el equipo la publique en WooCommerce."
-        : "La tienda no devolvió productos publicados. Puedes abrir la tienda actual para continuar.";
-      grid.innerHTML = '<div class="kcx-empty"><span class="kcx-empty-mark">K</span><p>' + message + '</p><a class="kcx-text-link" href="' + escapeHtml(config.shopUrl || "#") + '">Visitar la tienda ↗</a></div>';
+      grid.innerHTML = '<div class="kcx-empty"><span class="kcx-empty-mark">K</span><p>No encontramos productos en esta sección.</p></div>';
       return;
     }
 
@@ -360,45 +409,62 @@
     if (heroPhoto && firstImage) {
       heroPhoto.style.backgroundImage = 'linear-gradient(180deg,rgba(17,14,11,.02),rgba(17,14,11,.38)),url("' + String(firstImage).replace(/"/g, "%22") + '")';
       heroPhoto.classList.add("has-product-image");
-      heroPhoto.setAttribute("aria-label", "Producto destacado de la selección Koffein");
+      heroPhoto.setAttribute("aria-label", "Imagen conceptual de " + String(products[0].name || "un producto Koffein"));
     }
   }
 
   function openProductDialog(productId) {
-    var product = state.products.find(function (item) { return Number(item.id) === Number(productId); });
+    var product = menuProductById(productId);
     var dialog = root.querySelector("[data-kcx-product-dialog]");
     var target = root.querySelector("[data-kcx-product-detail]");
     if (!product || !dialog || !target) return;
 
     var image = imageFor(product);
-    var description = plainText(product.description || product.short_description || "");
-    var summary = plainText(product.short_description || "");
-    var available = product.is_in_stock !== false;
-    var purchasable = product.is_purchasable !== false;
-    var variable = product.type === "variable";
+    var description = plainText(product.description || "");
+    var live = product.storeProduct;
+    var available = Boolean(live && live.is_in_stock !== false);
+    var purchasable = Boolean(live && live.is_purchasable !== false);
+    var variable = Boolean(live && live.type === "variable");
     var action = "";
 
-    if (!available) {
+    if (live && !available) {
       action = '<span class="kcx-unavailable">Actualmente agotado</span>';
-    } else if (variable) {
-      action = '<a class="kcx-button kcx-button-primary" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '">Elegir presentación ↗</a>';
-    } else if (purchasable) {
-      action = '<button class="kcx-button kcx-button-primary" type="button" data-action="add" data-product-id="' + Number(product.id) + '">Añadir a la bolsa <span aria-hidden="true">+</span></button>';
+    } else if (live && variable) {
+      action = '<a class="kcx-button kcx-button-primary" href="' + escapeHtml(live.permalink || config.shopUrl || "#") + '">Elegir presentación ↗</a>';
+    } else if (live && purchasable) {
+      action = '<button class="kcx-button kcx-button-primary" type="button" data-action="add" data-product-id="' + Number(live.id) + '">Añadir a la bolsa <span aria-hidden="true">+</span></button>';
     } else {
-      action = '<a class="kcx-button kcx-button-primary" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '">Ver opciones ↗</a>';
+      action = '<span class="kcx-unavailable">Consulta en barra · este producto aún no está habilitado para compra web</span>';
     }
+
+    var ingredientMarkup = Array.isArray(product.ingredients) && product.ingredients.length
+      ? '<section class="kcx-detail-facts"><strong>Ingredientes transcritos</strong><p>' + product.ingredients.map(escapeHtml).join(" · ") + '</p></section>'
+      : "";
+    var noteMarkup = product.note
+      ? '<p class="kcx-detail-note">' + escapeHtml(product.note) + '</p>'
+      : "";
+    var conflictMarkup = Array.isArray(product.pricesMentioned) && product.pricesMentioned.length
+      ? '<p class="kcx-detail-note">Precios encontrados en las cartas fuente: ' + product.pricesMentioned.map(function (price) { return "$" + Number(price).toFixed(0); }).join(" / ") + '. No se eligió uno de forma arbitraria.</p>'
+      : "";
+    var conceptNotice = product.conceptPoster
+      ? '<p class="kcx-concept-disclaimer">La imagen y el modelo 3D son una visualización conceptual generada por el sistema de producción. No son fotografía verificada ni confirman receta, cristalería, porción o emplatado real de Koffein.</p>'
+      : "";
+    var sourceCaption = live
+      ? "Precio y disponibilidad vigentes consultados en WooCommerce."
+      : "Carta transcrita · precio, ingredientes y disponibilidad deben confirmarse con Koffein.";
 
     target.innerHTML =
       '<div class="kcx-product-detail">' +
         '<button class="kcx-icon-button kcx-detail-close" type="button" data-action="close-product" aria-label="Cerrar detalle">×</button>' +
         '<div class="kcx-detail-image">' + (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name || "") + '" />' : '<span>K</span>') + '</div>' +
-        '<div class="kcx-detail-copy"><div class="kcx-section-kicker">' + escapeHtml(categoryName(categoryFor(product))) + '</div>' +
+        '<div class="kcx-detail-copy"><div class="kcx-section-kicker">' + escapeHtml(product.menuCategory || categoryName(categoryFor(product))) + '</div>' +
           '<h2 id="kcx-product-title">' + escapeHtml(product.name || "Producto Koffein") + '</h2>' +
           '<strong class="kcx-detail-price">' + escapeHtml(productPrice(product)) + '</strong>' +
-          (summary ? '<p class="kcx-detail-summary">' + escapeHtml(summary) + '</p>' : '') +
-          (description ? '<div class="kcx-detail-description">' + escapeHtml(description) + '</div>' : '<p class="kcx-detail-description">Consulta la ficha de tienda para conocer más detalles de este producto.</p>') +
-          '<p class="kcx-detail-source">Información y precio publicados por la tienda Koffein.</p>' +
-          '<div class="kcx-detail-actions">' + action + '<a class="kcx-text-link" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '">Ver ficha en tienda ↗</a></div>' +
+          '<small class="kcx-price-caption">' + escapeHtml(productPriceCaption(product)) + '</small>' +
+          (description ? '<p class="kcx-detail-summary">' + escapeHtml(description) + '</p>' : '') +
+          ingredientMarkup + noteMarkup + conflictMarkup + conceptNotice +
+          '<p class="kcx-detail-source">' + escapeHtml(sourceCaption) + '</p>' +
+          '<div class="kcx-detail-actions">' + action + (live ? '<a class="kcx-text-link" href="' + escapeHtml(live.permalink || config.shopUrl || "#") + '">Ver ficha en tienda ↗</a>' : '') + '</div>' +
         '</div>' +
       '</div>';
 
@@ -408,9 +474,10 @@
       dialog.setAttribute("open", "open");
     }
     event("product_opened", {
-      productId: Number(productId),
-      productSlug: String(product.slug || ""),
-      productName: String(product.name || "")
+      productId: product.wooProductId == null ? null : Number(product.wooProductId),
+      productSlug: String(product.menuId || product.id || ""),
+      productName: String(product.name || ""),
+      productSegment: String(product.menuSegmentId || "")
     });
   }
 
@@ -479,40 +546,114 @@
     renderProducts();
 
     try {
-      var products = await apiRequest("products?per_page=100&orderby=menu_order&order=asc");
-      state.products = Array.isArray(products) ? products : [];
+      var menuPromise = fetch(config.menuManifestUrl || "", {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Accept": "application/json" }
+      }).then(function (response) {
+        if (!response.ok) throw new Error("No se pudo leer el catálogo fuente V15.");
+        return response.json();
+      });
+
+      var storePromise = apiRequest("products?per_page=100&orderby=menu_order&order=asc")
+        .then(function (products) { return Array.isArray(products) ? products : []; })
+        .catch(function (error) {
+          state.storeConnected = false;
+          state.storeError = error && error.message ? error.message : "WooCommerce no respondió.";
+          return [];
+        });
+
+      var results = await Promise.all([menuPromise, storePromise]);
+      var menu = results[0];
+      var storeProducts = results[1];
+      if (!menu || !Array.isArray(menu.products) || menu.products.length !== 62) {
+        throw new Error("El catálogo V15 debe contener los 62 productos originales.");
+      }
+
+      var bySlug = Object.create(null);
+      storeProducts.forEach(function (product) {
+        if (product && product.slug) bySlug[String(product.slug).toLowerCase()] = product;
+      });
+
+      state.menu = menu;
+      state.storeProductCount = 0;
+      state.storeConnected = !state.storeError;
+      state.products = menu.products.map(function (item) {
+        var storeProduct = bySlug[String(item.woocommerceSlug || "").toLowerCase()] ||
+          bySlug[String(item.id || "").toLowerCase()] || null;
+        if (storeProduct) state.storeProductCount += 1;
+
+        return {
+          id: String(item.id),
+          menuId: String(item.id),
+          slug: String(item.id),
+          name: item.name,
+          menuSegment: item.segment,
+          menuSegmentId: item.menuSegmentId,
+          menuCategory: item.category,
+          menuStatus: item.status,
+          menuPrice: item.price,
+          priceRange: item.priceRange,
+          pricesMentioned: Array.isArray(item.pricesMentioned) ? item.pricesMentioned : [],
+          description: item.description || "",
+          short_description: item.description || "",
+          ingredients: Array.isArray(item.ingredients) ? item.ingredients : [],
+          note: item.note || "",
+          source: item.source || "",
+          storeProduct: storeProduct,
+          wooProductId: storeProduct ? Number(storeProduct.id) : null,
+          type: storeProduct ? storeProduct.type : "menu",
+          permalink: storeProduct ? storeProduct.permalink : "",
+          is_in_stock: storeProduct ? storeProduct.is_in_stock !== false : false,
+          is_purchasable: storeProduct ? storeProduct.is_purchasable !== false : false,
+          images: storeProduct && Array.isArray(storeProduct.images) ? storeProduct.images : [],
+          conceptPoster: config.menuConceptAssetBaseUrl
+            ? String(config.menuConceptAssetBaseUrl).replace(/\/+$/, "") + "/posters/" + encodeURIComponent(item.id) + ".jpg"
+            : "",
+          orderable: Boolean(storeProduct && storeProduct.is_purchasable !== false && storeProduct.is_in_stock !== false),
+          sourceUrl: item.url || ""
+        };
+      });
+
       state.loading = false;
       state.error = "";
       renderProducts();
-      event("catalog_loaded", { productCount: state.products.length });
+      event("catalog_loaded", {
+        productCount: state.products.length,
+        storeProductCount: state.storeProductCount,
+        source: "koffein-menu-v15+woocommerce"
+      });
 
-      // A cart-session failure must not hide a catalogue that loaded successfully.
+      // The full transcribed menu stays usable when Store API cart/session is unavailable.
       try {
         state.cart = await apiRequest("cart");
         state.cartLoaded = true;
       } catch (cartError) {
         state.cart = null;
         state.cartLoaded = false;
-        showToast("El catálogo está disponible; no pudimos abrir la bolsa. Puedes continuar en la tienda.", "error");
+        showToast("La carta está disponible; el carrito de WooCommerce no respondió.", "error");
       }
       renderCart();
     } catch (error) {
       state.loading = false;
-      state.error = error && error.message ? error.message : "Comprueba la conexión con WooCommerce.";
+      state.error = error && error.message ? error.message : "Comprueba la conexión con la carta V15.";
       renderProducts();
       renderCart();
     }
   }
 
   async function addToCart(productId, button) {
-    var product = state.products.find(function (item) { return Number(item.id) === Number(productId); });
-    if (!product || product.is_purchasable === false || product.is_in_stock === false || product.type === "variable") {
-      showToast("Este producto debe seleccionarse desde su ficha de tienda.", "error");
+    var product = menuProductById(productId);
+    var wooProductId = product && product.wooProductId != null ? Number(product.wooProductId) : null;
+    var live = product && product.storeProduct;
+    if (!product || !live || !Number.isFinite(wooProductId) ||
+        live.is_purchasable === false || live.is_in_stock === false || live.type === "variable") {
+      showToast("Este producto todavía no está habilitado para compra directa en WooCommerce.", "error");
       return;
     }
 
     if (state.busyProduct) return;
-    state.busyProduct = Number(productId);
+    state.busyProduct = wooProductId;
     if (button) {
       button.disabled = true;
       button.textContent = "Añadiendo…";
@@ -521,16 +662,16 @@
     try {
       var cart = await apiRequest("cart/add-item", {
         method: "POST",
-        body: JSON.stringify({ id: Number(productId), quantity: 1 })
+        body: JSON.stringify({ id: wooProductId, quantity: 1 })
       });
       state.cart = cart;
       state.cartLoaded = true;
       renderCart();
       showToast("Añadido a tu bolsa.", "success");
-      event("add_to_cart", { productId: Number(productId) });
+      event("add_to_cart", { productId: wooProductId, productSlug: product.menuId });
     } catch (error) {
       showToast(error && error.message ? error.message : "No se pudo añadir el producto.", "error");
-      event("add_to_cart_error", { productId: Number(productId) });
+      event("add_to_cart_error", { productId: wooProductId, productSlug: product.menuId });
     } finally {
       state.busyProduct = null;
       renderProducts();
@@ -684,7 +825,7 @@
     if (action === "open-cart") {
       openCart();
     } else if (action === "view-product") {
-      openProductDialog(Number(target.getAttribute("data-product-id")));
+      openProductDialog(String(target.getAttribute("data-product-id") || ""));
     } else if (action === "close-product") {
       closeProductDialog();
     } else if (action === "close-cart") {
