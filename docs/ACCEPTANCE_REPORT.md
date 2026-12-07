@@ -30,7 +30,7 @@ Build integral V15 separado: run 47780276364 había generado los 29 GLB y verifi
 
 ## Smart Pairing — estado de implementación
 
-- Motor determinista implementado y registrado en el plugin 0.3.1.
+- Motor determinista implementado y registrado en el plugin 0.3.2.
 - Registro inicial de reglas está vacío, por lo que no se muestran maridajes por defecto.
 - Requiere aprobador, fecha, razón y productos exactos; valida disponibilidad/compra/precio vivos en WooCommerce.
 - Rechaza reglas que contengan descuento o sobrescritura de precio.
