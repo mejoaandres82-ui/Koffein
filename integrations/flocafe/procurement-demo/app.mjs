@@ -262,6 +262,26 @@ document.addEventListener("click",event=>{
     persist(); render(); toast("Estado de orden actualizado.");
     return;
   }
+  const reorderAction=event.target.closest("[data-reorder-action]");
+  if(reorderAction) {
+    const record=state.reorderProposals.find(x=>x.proposalId===reorderAction.dataset.proposal);
+    const proposal=record?.proposal;
+    const item=state.supplierItems.find(x=>x.supplierItemId===proposal?.supplierItemId);
+    if(!record || !item || proposal.status!=="SUGGESTED" || proposal.autoSubmit!==false) {
+      toast("La propuesta no está disponible para preparar un borrador.");
+      return;
+    }
+    document.querySelector("#po-supplier").value=item.supplierId;
+    renderPOItemOptions();
+    document.querySelector("#po-supply").value=item.supplierItemId;
+    updateSupplyHint();
+    document.querySelector("#po-form [name=quantity]").value=(proposal.recommendedOrderQuantityMilli/1000).toString();
+    document.querySelector("#po-form [name=unitCost]").value=(item.quotedUnitCostMinor/100).toFixed(2);
+    document.querySelector("#po-form [name=unitCost]").dataset.manual="1";
+    setView("orders");
+    toast("Borrador preparado. Revisa y crea la orden; no se envió al proveedor.");
+    return;
+  }
   const outbox=event.target.closest("[data-outbox-action]");
   if(outbox) {
     const index=state.outbox.findIndex(x=>x.eventId===outbox.dataset.event);
@@ -294,32 +314,123 @@ document.querySelector("#supplier-form").addEventListener("submit",event=>{
     toast("Proveedor sintético agregado.");
   } catch(error) { toast(error.message||"No se pudo agregar el proveedor."); }
 });
+document.querySelector("#po-supplier").addEventListener("change",renderPOItemOptions);
 document.querySelector("#po-supply").addEventListener("change",updateSupplyHint);
+document.querySelector("#supplier-item-supply").addEventListener("change",()=>{
+  const supply=supplies[document.querySelector("#supplier-item-supply").value];
+  const form=document.querySelector("#supplier-item-form");
+  if(supply) {
+    form.querySelector('[name="packSize"]').value="1";
+    form.querySelector('[name="minimumOrder"]').value="1";
+    form.querySelector('[name="quotedUnitCost"]').value=(supply.defaultUnitCostMinor/100).toFixed(2);
+  }
+});
+document.querySelector("#reorder-item").addEventListener("change",updateReorderContext);
 document.querySelector("#receipt-po").addEventListener("change",renderReceiptLineOptions);
 document.querySelector("#receipt-line").addEventListener("change",updateReceiptMax);
 document.querySelector("#po-form [name=unitCost]").addEventListener("input",event=>{event.target.dataset.manual="1";});
+
+document.querySelector("#supplier-item-form").addEventListener("submit",event=>{
+  event.preventDefault();
+  try {
+    const d=formData(event.currentTarget);
+    const supplier=state.suppliers.find(x=>x.supplierId===d.supplierId);
+    const supply=supplies[d.supplyKey];
+    if(!supplier || !supply) throw new Error("Selecciona un proveedor e insumo válidos.");
+    const item=createSupplierItem({
+      supplierItemId:nextId("demo-item"),
+      supplyId:supply.supplyId,
+      supplierSku:d.supplierSku,
+      itemLabel:supply.itemLabel,
+      purchaseUnit:supply.purchaseUnit,
+      baseUnit:supply.baseUnit,
+      conversionNumerator:supply.conversionNumerator,
+      conversionDenominator:supply.conversionDenominator,
+      packSizeMilli:Math.round(Number(d.packSize)*1000),
+      minimumOrderQuantityMilli:Math.round(Number(d.minimumOrder)*1000),
+      quotedUnitCostMinor:Math.round(Number(d.quotedUnitCost)*100),
+      currency:supplier.currency,
+      priceEffectiveAt:now(),
+      quoteReference:"COTIZACIÓN SINTÉTICA",
+      dataLabel:"SIMULATION"
+    },supplier);
+    state.supplierItems.push(item);
+    persist(); event.currentTarget.reset(); render();
+    toast("Artículo de proveedor sintético agregado.");
+  } catch(error) {
+    toast(error.message||"No se pudo guardar el artículo de proveedor.");
+  }
+});
+
+document.querySelector("#reorder-form").addEventListener("submit",event=>{
+  event.preventDefault();
+  try {
+    const d=formData(event.currentTarget);
+    const item=state.supplierItems.find(x=>x.supplierItemId===d.supplierItemId);
+    const supplier=state.suppliers.find(x=>x.supplierId===item?.supplierId);
+    if(!item || !supplier) throw new Error("Selecciona un artículo de proveedor válido.");
+    const proposal=buildReorderProposal({
+      supplierItem:item,
+      onHandQuantityMilli:Math.round(Number(d.onHand)*1000),
+      averageDailyConsumptionMilli:Math.round(Number(d.dailyConsumption)*1000),
+      minimumStockMilli:Math.round(Number(d.minimumStock)*1000),
+      leadTimeDays:supplier.leadTimeDays,
+      safetyDays:Number(d.safetyDays),
+      dataLabel:"SIMULATION"
+    });
+    const record={proposalId:nextId("demo-reorder"),createdAt:now(),proposal};
+    state.reorderProposals.unshift(record);
+    persist();
+    renderReorderResult(record);
+    toast(proposal.status==="SUGGESTED"?"Propuesta calculada; requiere aprobación humana.":"Existencia suficiente para el horizonte configurado.");
+  } catch(error) {
+    toast(error.message||"No se pudo calcular el reabastecimiento.");
+  }
+});
+
 document.querySelector("#po-form").addEventListener("submit",event=>{
   event.preventDefault();
   try {
-    const d=formData(event.currentTarget); const supply=supplies[d.supplyKey];
+    const d=formData(event.currentTarget);
     const supplier=state.suppliers.find(x=>x.supplierId===d.supplierId);
+    const item=state.supplierItems.find(x=>x.supplierItemId===d.supplierItemId);
+    if(!supplier || !item || item.supplierId!==supplier.supplierId) {
+      throw new Error("El artículo debe pertenecer al proveedor seleccionado.");
+    }
     const quantityMilli=Math.round(Number(d.quantity)*1000);
     const unitCostMinor=Math.round(Number(d.unitCost)*100);
     const po=createPurchaseOrder({
-      purchaseOrderId:nextId("demo-po"),supplierId:supplier.supplierId,currency:supplier.currency,
-      createdAt:now(),createdBy:"demo-manager",dataLabel:"SIMULATION",
+      purchaseOrderId:nextId("demo-po"),
+      supplierId:supplier.supplierId,
+      currency:supplier.currency,
+      createdAt:now(),
+      createdBy:"demo-manager",
+      dataLabel:"SIMULATION",
       lines:[{
-        lineId:nextId("demo-line"),supplyId:supply.supplyId,itemLabel:supply.itemLabel,
-        purchaseUnit:supply.purchaseUnit,baseUnit:supply.baseUnit,
-        conversionNumerator:supply.conversionNumerator,conversionDenominator:supply.conversionDenominator,
-        orderedQuantityMilli:quantityMilli,unitCostMinor,minimumOrderQuantityMilli:1000
+        lineId:nextId("demo-line"),
+        supplyId:item.supplyId,
+        itemLabel:item.itemLabel,
+        supplierSku:item.supplierSku,
+        purchaseUnit:item.purchaseUnit,
+        baseUnit:item.baseUnit,
+        conversionNumerator:item.conversionNumerator,
+        conversionDenominator:item.conversionDenominator,
+        orderedQuantityMilli:quantityMilli,
+        unitCostMinor,
+        minimumOrderQuantityMilli:item.minimumOrderQuantityMilli
       }]
     },supplier);
-    state.orders.push(po); selectedOrderId=po.purchaseOrderId; persist(); event.currentTarget.reset();
+    state.orders.push(po);
+    selectedOrderId=po.purchaseOrderId;
+    persist();
+    event.currentTarget.reset();
     document.querySelector("#po-form [name=quantity]").value="2";
     document.querySelector("#po-form [name=unitCost]").dataset.manual="";
-    render(); toast("Orden creada. Aprueba y marca como enviada para recibirla.");
-  } catch(error) { toast(error.message||"No se pudo crear la orden."); }
+    render();
+    toast("Orden creada como borrador. Requiere aprobación y envío manual.");
+  } catch(error) {
+    toast(error.message||"No se pudo crear la orden.");
+  }
 });
 document.querySelector("#receipt-form").addEventListener("submit",event=>{
   event.preventDefault();
