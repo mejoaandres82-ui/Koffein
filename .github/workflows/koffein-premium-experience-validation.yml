@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/koffein-premium-experience-engine-2026-12-07
+      - release/koffein-commercial-pilot-2026-12-07
     paths:
       - "wordpress-plugin/koffein-coffee-experience/**"
       - "tests/kcx-recommendation-engine.test.mjs"
