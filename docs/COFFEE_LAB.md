@@ -82,6 +82,10 @@ node --test tests/kcx-coffee-lab.test.mjs
 
 Los tests validan conteos, procedencia HTTPS, exclusión de precios/ingredientes/unresolved entries, tratamiento del conflicto de Dinastía Altamirano y ausencia de mediciones Koffein en las fichas CVA/Agtron/agua.
 
+## Integración en la experiencia
+
+La sección Coffee Lab está habilitada por defecto en `[koffein_experience]` y puede ocultarse con el atributo `show_coffee_lab="no"`. El script y el manifiesto se cargan como módulos opcionales del plugin. El buscador no envía texto a analítica; se registran solamente el tipo/ID de la ficha abierta y el conteo de elementos, bajo la misma compuerta de consentimiento que el resto del sitio.
+
 ## Límite de aceptación
 
 La biblioteca está integrada en el plugin candidato 0.3.2. Aún requiere revisión editorial de Koffein, instalación en WordPress HTTPS staging, prueba de navegación móvil/teclado y confirmación del contenido comercial antes del lanzamiento. No se afirma que Koffein use CVA, mida Agtron ni analice o mineralice su agua.
