@@ -1,0 +1,4550 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "KOFFEIN_DEMO_PRODUCT_SCENE_REGISTRY_V13",
+  "generated_at": "2026-12-07",
+  "mode": "DEMO_ONLY",
+  "product_count": 30,
+  "profile_registry": "catalog/3d-scenes/demo-product-profiles.v1.json",
+  "scene_generator": "tools/scene-spec/create-demo-product-scenes.mjs",
+  "scene_directory": "catalog/3d-scenes/generated-demo/",
+  "blender_builder": "tools/blender/build_product_scene.py",
+  "build_mode": "demo",
+  "validation_command": "python tools/blender/validate_demo_scenes.py",
+  "policy": {
+    "all_dimensions_are_synthetic": true,
+    "all_variants_and_prices_are_synthetic": true,
+    "photographs_required": false,
+    "photo_intake_remains_disabled": true,
+    "public_viewer_registration": false,
+    "live_woocommerce_mutations": false,
+    "checkout_or_payment": false,
+    "personal_data_collection": false
+  },
+  "records": [
+    {
+      "scene_id": "demo_espresso_doble",
+      "catalog_id": "espresso_doble",
+      "name": "Espresso doble",
+      "product_type": "menu_sample",
+      "archetype": "espresso_beverage",
+      "geometry_profile_id": "japanese_cup_small_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 56,
+          "max_diameter_mm": 70,
+          "inner_diameter_mm": 62.4,
+          "wall_thickness_mm": 4,
+          "base_diameter_mm": 46
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            21.5,
+            0
+          ],
+          [
+            22.7,
+            1.2
+          ],
+          [
+            23,
+            4.5
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            26,
+            17
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            28.5,
+            29
+          ],
+          [
+            29.8,
+            35
+          ],
+          [
+            31,
+            42
+          ],
+          [
+            32.8,
+            48
+          ],
+          [
+            34.5,
+            54
+          ],
+          [
+            35,
+            56
+          ],
+          [
+            31.2,
+            56
+          ],
+          [
+            30.9,
+            53
+          ],
+          [
+            29.7,
+            48
+          ],
+          [
+            28.5,
+            42
+          ],
+          [
+            27,
+            35
+          ],
+          [
+            25.7,
+            29
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            22.5,
+            17
+          ],
+          [
+            20.5,
+            9
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.64,
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-ESPRESSO_DOBLE-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 60,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-ESPRESSO_DOBLE-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 70,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#171615",
+        "roughness": 0.78,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 180,
+          "detail": 2,
+          "bump_strength": 0.08,
+          "bump_distance_m": 0.00012
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_espresso_doble/model/demo_espresso_doble__DEMO.blend",
+        "glb": "assets/products/demo_espresso_doble/exports/demo_espresso_doble__DEMO.glb",
+        "qa_report": "assets/products/demo_espresso_doble/qa/demo_espresso_doble__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_americano",
+      "catalog_id": "americano",
+      "name": "Americano",
+      "product_type": "menu_sample",
+      "archetype": "espresso_beverage",
+      "geometry_profile_id": "japanese_cup_small_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 56,
+          "max_diameter_mm": 70,
+          "inner_diameter_mm": 62.4,
+          "wall_thickness_mm": 4,
+          "base_diameter_mm": 46
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            21.5,
+            0
+          ],
+          [
+            22.7,
+            1.2
+          ],
+          [
+            23,
+            4.5
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            26,
+            17
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            28.5,
+            29
+          ],
+          [
+            29.8,
+            35
+          ],
+          [
+            31,
+            42
+          ],
+          [
+            32.8,
+            48
+          ],
+          [
+            34.5,
+            54
+          ],
+          [
+            35,
+            56
+          ],
+          [
+            31.2,
+            56
+          ],
+          [
+            30.9,
+            53
+          ],
+          [
+            29.7,
+            48
+          ],
+          [
+            28.5,
+            42
+          ],
+          [
+            27,
+            35
+          ],
+          [
+            25.7,
+            29
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            22.5,
+            17
+          ],
+          [
+            20.5,
+            9
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.64,
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-AMERICANO-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 60,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-AMERICANO-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 70,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#171615",
+        "roughness": 0.78,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 180,
+          "detail": 2,
+          "bump_strength": 0.08,
+          "bump_distance_m": 0.00012
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_americano/model/demo_americano__DEMO.blend",
+        "glb": "assets/products/demo_americano/exports/demo_americano__DEMO.glb",
+        "qa_report": "assets/products/demo_americano/qa/demo_americano__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_cappuccino",
+      "catalog_id": "cappuccino",
+      "name": "Cappuccino",
+      "product_type": "menu_sample",
+      "archetype": "espresso_milk_beverage",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "espresso_base",
+        "milk_layer",
+        "foam_surface"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "espresso de muestra",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche de muestra",
+          "amount": 150,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "microespuma",
+          "amount": 25,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-CAPPUCCINO-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CAPPUCCINO-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CAPPUCCINO-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_cappuccino/model/demo_cappuccino__DEMO.blend",
+        "glb": "assets/products/demo_cappuccino/exports/demo_cappuccino__DEMO.glb",
+        "qa_report": "assets/products/demo_cappuccino/qa/demo_cappuccino__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_flat_white",
+      "catalog_id": "flat_white",
+      "name": "Flat White",
+      "product_type": "menu_sample",
+      "archetype": "espresso_milk_beverage",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "espresso_base",
+        "milk_layer",
+        "foam_surface"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "espresso de muestra",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche de muestra",
+          "amount": 150,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "microespuma",
+          "amount": 25,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-FLAT_WHITE-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-FLAT_WHITE-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-FLAT_WHITE-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_flat_white/model/demo_flat_white__DEMO.blend",
+        "glb": "assets/products/demo_flat_white/exports/demo_flat_white__DEMO.glb",
+        "qa_report": "assets/products/demo_flat_white/qa/demo_flat_white__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_latte",
+      "catalog_id": "latte",
+      "name": "Latte",
+      "product_type": "menu_sample",
+      "archetype": "espresso_milk_beverage",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "espresso_base",
+        "milk_layer",
+        "foam_surface"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "espresso de muestra",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche de muestra",
+          "amount": 150,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "microespuma",
+          "amount": 25,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-LATTE-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 75,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-LATTE-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 85,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-LATTE-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 95,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_latte/model/demo_latte__DEMO.blend",
+        "glb": "assets/products/demo_latte/exports/demo_latte__DEMO.glb",
+        "qa_report": "assets/products/demo_latte/qa/demo_latte__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_mocha",
+      "catalog_id": "mocha",
+      "name": "Mocha",
+      "product_type": "menu_sample",
+      "archetype": "espresso_milk_beverage",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "espresso_base",
+        "milk_layer",
+        "foam_surface"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "espresso de muestra",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche de muestra",
+          "amount": 150,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "microespuma",
+          "amount": 25,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-MOCHA-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 90,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-MOCHA-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 100,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-MOCHA-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 110,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_mocha/model/demo_mocha__DEMO.blend",
+        "glb": "assets/products/demo_mocha/exports/demo_mocha__DEMO.glb",
+        "qa_report": "assets/products/demo_mocha/qa/demo_mocha__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_affogato",
+      "catalog_id": "affogato",
+      "name": "Affogato",
+      "product_type": "menu_sample",
+      "archetype": "espresso_beverage",
+      "geometry_profile_id": "japanese_cup_small_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 56,
+          "max_diameter_mm": 70,
+          "inner_diameter_mm": 62.4,
+          "wall_thickness_mm": 4,
+          "base_diameter_mm": 46
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            21.5,
+            0
+          ],
+          [
+            22.7,
+            1.2
+          ],
+          [
+            23,
+            4.5
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            26,
+            17
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            28.5,
+            29
+          ],
+          [
+            29.8,
+            35
+          ],
+          [
+            31,
+            42
+          ],
+          [
+            32.8,
+            48
+          ],
+          [
+            34.5,
+            54
+          ],
+          [
+            35,
+            56
+          ],
+          [
+            31.2,
+            56
+          ],
+          [
+            30.9,
+            53
+          ],
+          [
+            29.7,
+            48
+          ],
+          [
+            28.5,
+            42
+          ],
+          [
+            27,
+            35
+          ],
+          [
+            25.7,
+            29
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            22.5,
+            17
+          ],
+          [
+            20.5,
+            9
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.64,
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-AFFOGATO-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 100,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-AFFOGATO-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 110,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#171615",
+        "roughness": 0.78,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 180,
+          "detail": 2,
+          "bump_strength": 0.08,
+          "bump_distance_m": 0.00012
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_affogato/model/demo_affogato__DEMO.blend",
+        "glb": "assets/products/demo_affogato/exports/demo_affogato__DEMO.glb",
+        "qa_report": "assets/products/demo_affogato/qa/demo_affogato__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_espresso_tonic",
+      "catalog_id": "espresso_tonic",
+      "name": "Espresso Tonic",
+      "product_type": "menu_sample",
+      "archetype": "espresso_beverage",
+      "geometry_profile_id": "japanese_cup_small_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 56,
+          "max_diameter_mm": 70,
+          "inner_diameter_mm": 62.4,
+          "wall_thickness_mm": 4,
+          "base_diameter_mm": 46
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            21.5,
+            0
+          ],
+          [
+            22.7,
+            1.2
+          ],
+          [
+            23,
+            4.5
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            26,
+            17
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            28.5,
+            29
+          ],
+          [
+            29.8,
+            35
+          ],
+          [
+            31,
+            42
+          ],
+          [
+            32.8,
+            48
+          ],
+          [
+            34.5,
+            54
+          ],
+          [
+            35,
+            56
+          ],
+          [
+            31.2,
+            56
+          ],
+          [
+            30.9,
+            53
+          ],
+          [
+            29.7,
+            48
+          ],
+          [
+            28.5,
+            42
+          ],
+          [
+            27,
+            35
+          ],
+          [
+            25.7,
+            29
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            22.5,
+            17
+          ],
+          [
+            20.5,
+            9
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.64,
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-ESPRESSO_TONIC-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 95,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-ESPRESSO_TONIC-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 105,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#171615",
+        "roughness": 0.78,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 180,
+          "detail": 2,
+          "bump_strength": 0.08,
+          "bump_distance_m": 0.00012
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_espresso_tonic/model/demo_espresso_tonic__DEMO.blend",
+        "glb": "assets/products/demo_espresso_tonic/exports/demo_espresso_tonic__DEMO.glb",
+        "qa_report": "assets/products/demo_espresso_tonic/qa/demo_espresso_tonic__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_espresso_mineral",
+      "catalog_id": "espresso_mineral",
+      "name": "Espresso Mineral",
+      "product_type": "menu_sample",
+      "archetype": "espresso_beverage",
+      "geometry_profile_id": "japanese_cup_small_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 56,
+          "max_diameter_mm": 70,
+          "inner_diameter_mm": 62.4,
+          "wall_thickness_mm": 4,
+          "base_diameter_mm": 46
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            21.5,
+            0
+          ],
+          [
+            22.7,
+            1.2
+          ],
+          [
+            23,
+            4.5
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            26,
+            17
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            28.5,
+            29
+          ],
+          [
+            29.8,
+            35
+          ],
+          [
+            31,
+            42
+          ],
+          [
+            32.8,
+            48
+          ],
+          [
+            34.5,
+            54
+          ],
+          [
+            35,
+            56
+          ],
+          [
+            31.2,
+            56
+          ],
+          [
+            30.9,
+            53
+          ],
+          [
+            29.7,
+            48
+          ],
+          [
+            28.5,
+            42
+          ],
+          [
+            27,
+            35
+          ],
+          [
+            25.7,
+            29
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            22.5,
+            17
+          ],
+          [
+            20.5,
+            9
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.64,
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-ESPRESSO_MINERAL-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 90,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-ESPRESSO_MINERAL-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 100,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#171615",
+        "roughness": 0.78,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 180,
+          "detail": 2,
+          "bump_strength": 0.08,
+          "bump_distance_m": 0.00012
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_espresso_mineral/model/demo_espresso_mineral__DEMO.blend",
+        "glb": "assets/products/demo_espresso_mineral/exports/demo_espresso_mineral__DEMO.glb",
+        "qa_report": "assets/products/demo_espresso_mineral/qa/demo_espresso_mineral__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_shakerato",
+      "catalog_id": "shakerato",
+      "name": "Shakerato",
+      "product_type": "menu_sample",
+      "archetype": "espresso_beverage",
+      "geometry_profile_id": "japanese_cup_small_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 56,
+          "max_diameter_mm": 70,
+          "inner_diameter_mm": 62.4,
+          "wall_thickness_mm": 4,
+          "base_diameter_mm": 46
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            21.5,
+            0
+          ],
+          [
+            22.7,
+            1.2
+          ],
+          [
+            23,
+            4.5
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            26,
+            17
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            28.5,
+            29
+          ],
+          [
+            29.8,
+            35
+          ],
+          [
+            31,
+            42
+          ],
+          [
+            32.8,
+            48
+          ],
+          [
+            34.5,
+            54
+          ],
+          [
+            35,
+            56
+          ],
+          [
+            31.2,
+            56
+          ],
+          [
+            30.9,
+            53
+          ],
+          [
+            29.7,
+            48
+          ],
+          [
+            28.5,
+            42
+          ],
+          [
+            27,
+            35
+          ],
+          [
+            25.7,
+            29
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            22.5,
+            17
+          ],
+          [
+            20.5,
+            9
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.64,
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-SHAKERATO-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 75,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-SHAKERATO-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 85,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#171615",
+        "roughness": 0.78,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 180,
+          "detail": 2,
+          "bump_strength": 0.08,
+          "bump_distance_m": 0.00012
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_shakerato/model/demo_shakerato__DEMO.blend",
+        "glb": "assets/products/demo_shakerato/exports/demo_shakerato__DEMO.glb",
+        "qa_report": "assets/products/demo_shakerato/qa/demo_shakerato__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_good_feeling",
+      "catalog_id": "good_feeling",
+      "name": "Good Feeling",
+      "product_type": "menu_sample",
+      "archetype": "tea_infusion",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "té o infusión",
+          "amount": 3,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 240,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-GOOD_FEELING-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-GOOD_FEELING-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-GOOD_FEELING-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_good_feeling/model/demo_good_feeling__DEMO.blend",
+        "glb": "assets/products/demo_good_feeling/exports/demo_good_feeling__DEMO.glb",
+        "qa_report": "assets/products/demo_good_feeling/qa/demo_good_feeling__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_jazmin",
+      "catalog_id": "jazmin",
+      "name": "Jazmín",
+      "product_type": "menu_sample",
+      "archetype": "tea_infusion",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "té o infusión",
+          "amount": 3,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 240,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-JAZMIN-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-JAZMIN-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-JAZMIN-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_jazmin/model/demo_jazmin__DEMO.blend",
+        "glb": "assets/products/demo_jazmin/exports/demo_jazmin__DEMO.glb",
+        "qa_report": "assets/products/demo_jazmin/qa/demo_jazmin__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_abril_mexico",
+      "catalog_id": "abril_mexico",
+      "name": "Abril en México",
+      "product_type": "menu_sample",
+      "archetype": "tea_infusion",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "té o infusión",
+          "amount": 3,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 240,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-ABRIL_MEXICO-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-ABRIL_MEXICO-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-ABRIL_MEXICO-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_abril_mexico/model/demo_abril_mexico__DEMO.blend",
+        "glb": "assets/products/demo_abril_mexico/exports/demo_abril_mexico__DEMO.glb",
+        "qa_report": "assets/products/demo_abril_mexico/qa/demo_abril_mexico__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_earl_grey",
+      "catalog_id": "earl_grey",
+      "name": "Earl Grey",
+      "product_type": "menu_sample",
+      "archetype": "tea_infusion",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "té o infusión",
+          "amount": 3,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 240,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-EARL_GREY-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-EARL_GREY-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-EARL_GREY-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_earl_grey/model/demo_earl_grey__DEMO.blend",
+        "glb": "assets/products/demo_earl_grey/exports/demo_earl_grey__DEMO.glb",
+        "qa_report": "assets/products/demo_earl_grey/qa/demo_earl_grey__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_mint",
+      "catalog_id": "mint",
+      "name": "Mint",
+      "product_type": "menu_sample",
+      "archetype": "tea_infusion",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "té o infusión",
+          "amount": 3,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 240,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-MINT-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 70,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-MINT-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 80,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-MINT-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 90,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_mint/model/demo_mint__DEMO.blend",
+        "glb": "assets/products/demo_mint/exports/demo_mint__DEMO.glb",
+        "qa_report": "assets/products/demo_mint/qa/demo_mint__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_chai_casa",
+      "catalog_id": "chai_casa",
+      "name": "Chai de la casa",
+      "product_type": "menu_sample",
+      "archetype": "tea_infusion",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "té o infusión",
+          "amount": 3,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 240,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-CHAI_CASA-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 90,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CHAI_CASA-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 100,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CHAI_CASA-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 110,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_chai_casa/model/demo_chai_casa__DEMO.blend",
+        "glb": "assets/products/demo_chai_casa/exports/demo_chai_casa__DEMO.glb",
+        "qa_report": "assets/products/demo_chai_casa/qa/demo_chai_casa__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_matcha_puro",
+      "catalog_id": "matcha_puro",
+      "name": "Matcha puro",
+      "product_type": "menu_sample",
+      "archetype": "matcha_beverage",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "matcha en polvo",
+          "amount": 2,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua",
+          "amount": 50,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche de muestra",
+          "amount": 160,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-MATCHA_PURO-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 95,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-MATCHA_PURO-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 105,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-MATCHA_PURO-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 115,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_matcha_puro/model/demo_matcha_puro__DEMO.blend",
+        "glb": "assets/products/demo_matcha_puro/exports/demo_matcha_puro__DEMO.glb",
+        "qa_report": "assets/products/demo_matcha_puro/qa/demo_matcha_puro__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_cacao_50",
+      "catalog_id": "cacao_50",
+      "name": "Semiamargo 50% cacao",
+      "product_type": "menu_sample",
+      "archetype": "cacao_beverage",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "cacao de muestra",
+          "amount": 22,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche o agua",
+          "amount": 200,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-CACAO_50-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 90,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CACAO_50-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 100,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CACAO_50-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 110,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_cacao_50/model/demo_cacao_50__DEMO.blend",
+        "glb": "assets/products/demo_cacao_50/exports/demo_cacao_50__DEMO.glb",
+        "qa_report": "assets/products/demo_cacao_50/qa/demo_cacao_50__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_cacao_cardamomo",
+      "catalog_id": "cacao_cardamomo",
+      "name": "Fermentado con cardamomo",
+      "product_type": "menu_sample",
+      "archetype": "cacao_beverage",
+      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 84,
+          "max_diameter_mm": 86,
+          "inner_diameter_mm": 78,
+          "wall_thickness_mm": 3.5,
+          "base_diameter_mm": 52
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            33,
+            36
+          ],
+          [
+            37,
+            56
+          ],
+          [
+            41,
+            76
+          ],
+          [
+            43,
+            82
+          ],
+          [
+            43,
+            84
+          ],
+          [
+            39.5,
+            84
+          ],
+          [
+            39,
+            80
+          ],
+          [
+            37,
+            62
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "cacao de muestra",
+          "amount": 22,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "leche o agua",
+          "amount": 200,
+          "unit": "ml",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-CACAO_CARDAMOMO-1",
+          "label": "Chico",
+          "display_size": "180 ml",
+          "price_mxn": 95,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CACAO_CARDAMOMO-2",
+          "label": "Regular",
+          "display_size": "240 ml",
+          "price_mxn": 105,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-CACAO_CARDAMOMO-3",
+          "label": "Grande",
+          "display_size": "350 ml",
+          "price_mxn": 115,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_cacao_cardamomo/model/demo_cacao_cardamomo__DEMO.blend",
+        "glb": "assets/products/demo_cacao_cardamomo/exports/demo_cacao_cardamomo__DEMO.glb",
+        "qa_report": "assets/products/demo_cacao_cardamomo/qa/demo_cacao_cardamomo__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_cold_brew",
+      "catalog_id": "cold_brew",
+      "name": "Cold Brew",
+      "product_type": "menu_sample",
+      "archetype": "cold_beverage",
+      "geometry_profile_id": "glass_tall_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 145,
+          "max_diameter_mm": 72,
+          "inner_diameter_mm": 66,
+          "wall_thickness_mm": 3,
+          "base_diameter_mm": 54
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            27,
+            0
+          ],
+          [
+            29,
+            1.5
+          ],
+          [
+            30,
+            5
+          ],
+          [
+            31,
+            130
+          ],
+          [
+            35,
+            140
+          ],
+          [
+            36,
+            145
+          ],
+          [
+            33,
+            145
+          ],
+          [
+            32,
+            140
+          ],
+          [
+            28,
+            130
+          ],
+          [
+            27,
+            7
+          ],
+          [
+            25,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid",
+        "sample_ice"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-COLD_BREW-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 80,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-COLD_BREW-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 95,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "glass",
+        "base_color_srgb": "#E5F0EF",
+        "roughness": 0.08,
+        "metallic": 0,
+        "transmission": 0.92,
+        "ior": 1.46
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_cold_brew/model/demo_cold_brew__DEMO.blend",
+        "glb": "assets/products/demo_cold_brew/exports/demo_cold_brew__DEMO.glb",
+        "qa_report": "assets/products/demo_cold_brew/qa/demo_cold_brew__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_cold_brew_tonic",
+      "catalog_id": "cold_brew_tonic",
+      "name": "Cold Brew Tonic",
+      "product_type": "menu_sample",
+      "archetype": "cold_beverage",
+      "geometry_profile_id": "glass_tall_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 145,
+          "max_diameter_mm": 72,
+          "inner_diameter_mm": 66,
+          "wall_thickness_mm": 3,
+          "base_diameter_mm": 54
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            27,
+            0
+          ],
+          [
+            29,
+            1.5
+          ],
+          [
+            30,
+            5
+          ],
+          [
+            31,
+            130
+          ],
+          [
+            35,
+            140
+          ],
+          [
+            36,
+            145
+          ],
+          [
+            33,
+            145
+          ],
+          [
+            32,
+            140
+          ],
+          [
+            28,
+            130
+          ],
+          [
+            27,
+            7
+          ],
+          [
+            25,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid",
+        "sample_ice"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-COLD_BREW_TONIC-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 105,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-COLD_BREW_TONIC-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 120,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "glass",
+        "base_color_srgb": "#E5F0EF",
+        "roughness": 0.08,
+        "metallic": 0,
+        "transmission": 0.92,
+        "ior": 1.46
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_cold_brew_tonic/model/demo_cold_brew_tonic__DEMO.blend",
+        "glb": "assets/products/demo_cold_brew_tonic/exports/demo_cold_brew_tonic__DEMO.glb",
+        "qa_report": "assets/products/demo_cold_brew_tonic/qa/demo_cold_brew_tonic__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_cold_brew_mineral",
+      "catalog_id": "cold_brew_mineral",
+      "name": "Cold Brew Mineral",
+      "product_type": "menu_sample",
+      "archetype": "cold_beverage",
+      "geometry_profile_id": "glass_tall_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 145,
+          "max_diameter_mm": 72,
+          "inner_diameter_mm": 66,
+          "wall_thickness_mm": 3,
+          "base_diameter_mm": 54
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            27,
+            0
+          ],
+          [
+            29,
+            1.5
+          ],
+          [
+            30,
+            5
+          ],
+          [
+            31,
+            130
+          ],
+          [
+            35,
+            140
+          ],
+          [
+            36,
+            145
+          ],
+          [
+            33,
+            145
+          ],
+          [
+            32,
+            140
+          ],
+          [
+            28,
+            130
+          ],
+          [
+            27,
+            7
+          ],
+          [
+            25,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid",
+        "sample_ice"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-COLD_BREW_MINERAL-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 100,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-COLD_BREW_MINERAL-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 115,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "glass",
+        "base_color_srgb": "#E5F0EF",
+        "roughness": 0.08,
+        "metallic": 0,
+        "transmission": 0.92,
+        "ior": 1.46
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_cold_brew_mineral/model/demo_cold_brew_mineral__DEMO.blend",
+        "glb": "assets/products/demo_cold_brew_mineral/exports/demo_cold_brew_mineral__DEMO.glb",
+        "qa_report": "assets/products/demo_cold_brew_mineral/qa/demo_cold_brew_mineral__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_agua_mineral_nacional",
+      "catalog_id": "agua_mineral_nacional",
+      "name": "Agua mineral nacional",
+      "product_type": "menu_sample",
+      "archetype": "cold_beverage",
+      "geometry_profile_id": "glass_tall_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 145,
+          "max_diameter_mm": 72,
+          "inner_diameter_mm": 66,
+          "wall_thickness_mm": 3,
+          "base_diameter_mm": 54
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            27,
+            0
+          ],
+          [
+            29,
+            1.5
+          ],
+          [
+            30,
+            5
+          ],
+          [
+            31,
+            130
+          ],
+          [
+            35,
+            140
+          ],
+          [
+            36,
+            145
+          ],
+          [
+            33,
+            145
+          ],
+          [
+            32,
+            140
+          ],
+          [
+            28,
+            130
+          ],
+          [
+            27,
+            7
+          ],
+          [
+            25,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid",
+        "sample_ice"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-AGUA_MINERAL_NACIONAL-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 45,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-AGUA_MINERAL_NACIONAL-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 60,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "glass",
+        "base_color_srgb": "#E5F0EF",
+        "roughness": 0.08,
+        "metallic": 0,
+        "transmission": 0.92,
+        "ior": 1.46
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_agua_mineral_nacional/model/demo_agua_mineral_nacional__DEMO.blend",
+        "glb": "assets/products/demo_agua_mineral_nacional/exports/demo_agua_mineral_nacional__DEMO.glb",
+        "qa_report": "assets/products/demo_agua_mineral_nacional/qa/demo_agua_mineral_nacional__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_agua_mineral_importada",
+      "catalog_id": "agua_mineral_importada",
+      "name": "Agua mineral importada",
+      "product_type": "menu_sample",
+      "archetype": "cold_beverage",
+      "geometry_profile_id": "glass_tall_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 145,
+          "max_diameter_mm": 72,
+          "inner_diameter_mm": 66,
+          "wall_thickness_mm": 3,
+          "base_diameter_mm": 54
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            27,
+            0
+          ],
+          [
+            29,
+            1.5
+          ],
+          [
+            30,
+            5
+          ],
+          [
+            31,
+            130
+          ],
+          [
+            35,
+            140
+          ],
+          [
+            36,
+            145
+          ],
+          [
+            33,
+            145
+          ],
+          [
+            32,
+            140
+          ],
+          [
+            28,
+            130
+          ],
+          [
+            27,
+            7
+          ],
+          [
+            25,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid",
+        "sample_ice"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-AGUA_MINERAL_IMPORTADA-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 65,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-AGUA_MINERAL_IMPORTADA-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 80,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "glass",
+        "base_color_srgb": "#E5F0EF",
+        "roughness": 0.08,
+        "metallic": 0,
+        "transmission": 0.92,
+        "ior": 1.46
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_agua_mineral_importada/model/demo_agua_mineral_importada__DEMO.blend",
+        "glb": "assets/products/demo_agua_mineral_importada/exports/demo_agua_mineral_importada__DEMO.glb",
+        "qa_report": "assets/products/demo_agua_mineral_importada/qa/demo_agua_mineral_importada__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_agua_tonica",
+      "catalog_id": "agua_tonica",
+      "name": "Agua tónica",
+      "product_type": "menu_sample",
+      "archetype": "cold_beverage",
+      "geometry_profile_id": "glass_tall_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 145,
+          "max_diameter_mm": 72,
+          "inner_diameter_mm": 66,
+          "wall_thickness_mm": 3,
+          "base_diameter_mm": 54
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            27,
+            0
+          ],
+          [
+            29,
+            1.5
+          ],
+          [
+            30,
+            5
+          ],
+          [
+            31,
+            130
+          ],
+          [
+            35,
+            140
+          ],
+          [
+            36,
+            145
+          ],
+          [
+            33,
+            145
+          ],
+          [
+            32,
+            140
+          ],
+          [
+            28,
+            130
+          ],
+          [
+            27,
+            7
+          ],
+          [
+            25,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid",
+        "sample_ice"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-AGUA_TONICA-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 55,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-AGUA_TONICA-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 70,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "glass",
+        "base_color_srgb": "#E5F0EF",
+        "roughness": 0.08,
+        "metallic": 0,
+        "transmission": 0.92,
+        "ior": 1.46
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_agua_tonica/model/demo_agua_tonica__DEMO.blend",
+        "glb": "assets/products/demo_agua_tonica/exports/demo_agua_tonica__DEMO.glb",
+        "qa_report": "assets/products/demo_agua_tonica/qa/demo_agua_tonica__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_coca",
+      "catalog_id": "coca",
+      "name": "Coca regular / light",
+      "product_type": "menu_sample",
+      "archetype": "cold_beverage",
+      "geometry_profile_id": "glass_tall_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 145,
+          "max_diameter_mm": 72,
+          "inner_diameter_mm": 66,
+          "wall_thickness_mm": 3,
+          "base_diameter_mm": 54
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            27,
+            0
+          ],
+          [
+            29,
+            1.5
+          ],
+          [
+            30,
+            5
+          ],
+          [
+            31,
+            130
+          ],
+          [
+            35,
+            140
+          ],
+          [
+            36,
+            145
+          ],
+          [
+            33,
+            145
+          ],
+          [
+            32,
+            140
+          ],
+          [
+            28,
+            130
+          ],
+          [
+            27,
+            7
+          ],
+          [
+            25,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid",
+        "sample_ice"
+      ],
+      "sample_fill_ratio": 0.78,
+      "sample_recipe": [
+        {
+          "ingredient": "base de café o bebida",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua o mixer",
+          "amount": 120,
+          "unit": "ml",
+          "synthetic": true
+        },
+        {
+          "ingredient": "hielo de muestra",
+          "amount": 90,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-COCA-1",
+          "label": "Regular",
+          "display_size": "350 ml",
+          "price_mxn": 60,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-COCA-2",
+          "label": "Grande",
+          "display_size": "500 ml",
+          "price_mxn": 75,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "glass",
+        "base_color_srgb": "#E5F0EF",
+        "roughness": 0.08,
+        "metallic": 0,
+        "transmission": 0.92,
+        "ior": 1.46
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_coca/model/demo_coca__DEMO.blend",
+        "glb": "assets/products/demo_coca/exports/demo_coca__DEMO.glb",
+        "qa_report": "assets/products/demo_coca/qa/demo_coca__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_extra_espresso",
+      "catalog_id": "extra_espresso",
+      "name": "Carga de espresso · 1 oz",
+      "product_type": "menu_sample",
+      "archetype": "espresso_beverage",
+      "geometry_profile_id": "japanese_cup_small_demo",
+      "geometry": {
+        "geometry_type": "lathed_vessel",
+        "dimensions": {
+          "height_mm": 56,
+          "max_diameter_mm": 70,
+          "inner_diameter_mm": 62.4,
+          "wall_thickness_mm": 4,
+          "base_diameter_mm": 46
+        },
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            21.5,
+            0
+          ],
+          [
+            22.7,
+            1.2
+          ],
+          [
+            23,
+            4.5
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            26,
+            17
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            28.5,
+            29
+          ],
+          [
+            29.8,
+            35
+          ],
+          [
+            31,
+            42
+          ],
+          [
+            32.8,
+            48
+          ],
+          [
+            34.5,
+            54
+          ],
+          [
+            35,
+            56
+          ],
+          [
+            31.2,
+            56
+          ],
+          [
+            30.9,
+            53
+          ],
+          [
+            29.7,
+            48
+          ],
+          [
+            28.5,
+            42
+          ],
+          [
+            27,
+            35
+          ],
+          [
+            25.7,
+            29
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            22.5,
+            17
+          ],
+          [
+            20.5,
+            9
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": 0.64,
+      "sample_recipe": [
+        {
+          "ingredient": "café molido",
+          "amount": 18,
+          "unit": "g",
+          "synthetic": true
+        },
+        {
+          "ingredient": "agua de extracción",
+          "amount": 36,
+          "unit": "g",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-EXTRA_ESPRESSO-1",
+          "label": "Doble",
+          "display_size": "60 ml",
+          "price_mxn": 30,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-EXTRA_ESPRESSO-2",
+          "label": "Largo",
+          "display_size": "90 ml",
+          "price_mxn": 40,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#171615",
+        "roughness": 0.78,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 180,
+          "detail": 2,
+          "bump_strength": 0.08,
+          "bump_distance_m": 0.00012
+        }
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_extra_espresso/model/demo_extra_espresso__DEMO.blend",
+        "glb": "assets/products/demo_extra_espresso/exports/demo_extra_espresso__DEMO.glb",
+        "qa_report": "assets/products/demo_extra_espresso/qa/demo_extra_espresso__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_kof_retail_001",
+      "catalog_id": "KOF-RETAIL-001",
+      "name": "Bourbune Ámbar",
+      "product_type": "coffee_retail_sample",
+      "archetype": "coffee_bag",
+      "geometry_profile_id": "coffee_bag_pouch_demo",
+      "geometry": {
+        "geometry_type": "soft_pouch_blockout",
+        "dimensions": {
+          "height_mm": 210,
+          "width_mm": 135,
+          "depth_mm": 62,
+          "seal_height_mm": 17,
+          "gusset_depth_mm": 24
+        },
+        "profile_curve": [],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": null,
+      "sample_recipe": [
+        {
+          "ingredient": "café tostado de muestra",
+          "amount": 1,
+          "unit": "bolsa",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-KOF-RETAIL-001-1",
+          "label": "150 g",
+          "display_size": "150 g",
+          "price_mxn": 185,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-001-2",
+          "label": "250 g",
+          "display_size": "250 g",
+          "price_mxn": 265,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-001-3",
+          "label": "500 g",
+          "display_size": "500 g",
+          "price_mxn": 475,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-001-4",
+          "label": "1 kg",
+          "display_size": "1 kg",
+          "price_mxn": 890,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-001-5",
+          "label": "2.5 kg",
+          "display_size": "2.5 kg",
+          "price_mxn": 1950,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "matte_packaging",
+        "base_color_srgb": "#181614",
+        "roughness": 0.74,
+        "metallic": 0,
+        "transmission": 0
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_kof_retail_001/model/demo_kof_retail_001__DEMO.blend",
+        "glb": "assets/products/demo_kof_retail_001/exports/demo_kof_retail_001__DEMO.glb",
+        "qa_report": "assets/products/demo_kof_retail_001/qa/demo_kof_retail_001__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_kof_retail_002",
+      "catalog_id": "KOF-RETAIL-002",
+      "name": "Dinastía Altamirano",
+      "product_type": "coffee_retail_sample",
+      "archetype": "coffee_bag",
+      "geometry_profile_id": "coffee_bag_pouch_demo",
+      "geometry": {
+        "geometry_type": "soft_pouch_blockout",
+        "dimensions": {
+          "height_mm": 210,
+          "width_mm": 135,
+          "depth_mm": 62,
+          "seal_height_mm": 17,
+          "gusset_depth_mm": 24
+        },
+        "profile_curve": [],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": null,
+      "sample_recipe": [
+        {
+          "ingredient": "café tostado de muestra",
+          "amount": 1,
+          "unit": "bolsa",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-KOF-RETAIL-002-1",
+          "label": "250 g",
+          "display_size": "250 g",
+          "price_mxn": 275,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-002-2",
+          "label": "500 g",
+          "display_size": "500 g",
+          "price_mxn": 490,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-002-3",
+          "label": "1 kg",
+          "display_size": "1 kg",
+          "price_mxn": 920,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-002-4",
+          "label": "2.5 kg",
+          "display_size": "2.5 kg",
+          "price_mxn": 1990,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "matte_packaging",
+        "base_color_srgb": "#181614",
+        "roughness": 0.74,
+        "metallic": 0,
+        "transmission": 0
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_kof_retail_002/model/demo_kof_retail_002__DEMO.blend",
+        "glb": "assets/products/demo_kof_retail_002/exports/demo_kof_retail_002__DEMO.glb",
+        "qa_report": "assets/products/demo_kof_retail_002/qa/demo_kof_retail_002__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    },
+    {
+      "scene_id": "demo_kof_retail_003",
+      "catalog_id": "KOF-RETAIL-003",
+      "name": "El Mirador",
+      "product_type": "coffee_retail_sample",
+      "archetype": "coffee_bag",
+      "geometry_profile_id": "coffee_bag_pouch_demo",
+      "geometry": {
+        "geometry_type": "soft_pouch_blockout",
+        "dimensions": {
+          "height_mm": 210,
+          "width_mm": 135,
+          "depth_mm": 62,
+          "seal_height_mm": 17,
+          "gusset_depth_mm": 24
+        },
+        "profile_curve": [],
+        "scale_status": "synthetic_design_parameters_not_measured"
+      },
+      "components": [
+        "vessel",
+        "liquid"
+      ],
+      "sample_fill_ratio": null,
+      "sample_recipe": [
+        {
+          "ingredient": "café tostado de muestra",
+          "amount": 1,
+          "unit": "bolsa",
+          "synthetic": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "DEMO-KOF-RETAIL-003-1",
+          "label": "250 g",
+          "display_size": "250 g",
+          "price_mxn": 255,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-003-2",
+          "label": "500 g",
+          "display_size": "500 g",
+          "price_mxn": 455,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-003-3",
+          "label": "1 kg",
+          "display_size": "1 kg",
+          "price_mxn": 860,
+          "simulation_only": true
+        },
+        {
+          "id": "DEMO-KOF-RETAIL-003-4",
+          "label": "2.5 kg",
+          "display_size": "2.5 kg",
+          "price_mxn": 1880,
+          "simulation_only": true
+        }
+      ],
+      "material": {
+        "type": "matte_packaging",
+        "base_color_srgb": "#181614",
+        "roughness": 0.74,
+        "metallic": 0,
+        "transmission": 0
+      },
+      "material_status": "synthetic_demo_material_not_actual_koffein_material",
+      "build_outputs": {
+        "blend": "assets/products/demo_kof_retail_003/model/demo_kof_retail_003__DEMO.blend",
+        "glb": "assets/products/demo_kof_retail_003/exports/demo_kof_retail_003__DEMO.glb",
+        "qa_report": "assets/products/demo_kof_retail_003/qa/demo_kof_retail_003__DEMO__build-report.json"
+      },
+      "demo_only": true,
+      "simulation_only": true,
+      "public_viewer_registration": false,
+      "approval_status": "demo_only_not_approved",
+      "product_identity_claim": false
+    }
+  ]
+}
