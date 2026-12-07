@@ -44,6 +44,12 @@ El pipeline ahora copia el catálogo canónico V15 al directorio del plugin como
 
 Las relaciones de pairing viven en `assets/kcx-pairing-rules.v1.json`, no en los manifiestos 3D. La lista está inicialmente vacía y requiere una aprobación de Koffein por regla. No se infieren recetas ni complementos por proximidad textual. El motor solo usa relaciones explícitas y estado vivo de WooCommerce para compra/precio; nunca actualiza precio ni crea bundles/descuentos.
 
+## Coffee Lab como capa editorial
+
+El contenido educativo se sincroniza desde `catalog/koffein_content_model_v7.json` hacia `assets/kcx-coffee-lab.v7.json`. La transformación publica 27 fichas de preparación, 3 cafés de origen y 3 conceptos técnicos con fuentes HTTPS. Se excluyen precios, ingredientes y datos no necesarios para el aprendizaje. Las contradicciones y caveats de los lotes permanecen visibles; Dinastía Altamirano no promueve su perfil sensorial mientras exista discrepancia de identidad.
+
+CVA, Agtron y química del agua se presentan como conceptos documentados, no como prácticas o mediciones de Koffein. La biblioteca no enlaza a checkout ni ordena productos por afinidad educativa.
+
 ## Próximas mejoras
 
 - Unificar la aprobación para modelos de comida, bebida y utensilios.
