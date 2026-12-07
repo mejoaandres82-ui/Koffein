@@ -11,11 +11,13 @@ MATERIALS = {
  "white_ceramic":{"name":"White glazed ceramic","color":[224,220,210,255],"metallic":0.0,"roughness":0.24},
  "stainless_steel":{"name":"Brushed stainless steel","color":[190,196,201,255],"metallic":0.88,"roughness":0.27},
  "brushed_black_steel":{"name":"Black brushed stainless steel","color":[24,26,29,255],"metallic":0.82,"roughness":0.31},
+ "borosilicate_glass":{"name":"Clear borosilicate glass","color":[218,231,239,88],"metallic":0.0,"roughness":0.075,"alpha_mode":"BLEND","double_sided":True},
+ "bamboo":{"name":"Natural bamboo","color":[174,135,83,255],"metallic":0.0,"roughness":0.64},
 }
 def material_for(key:str)->PBRMaterial:
  if key not in MATERIALS: raise ValueError(f"Unknown material preset: {key}")
  p=MATERIALS[key]
- return PBRMaterial(name=p["name"],baseColorFactor=p["color"],metallicFactor=p["metallic"],roughnessFactor=p["roughness"],doubleSided=False)
+ return PBRMaterial(name=p["name"],baseColorFactor=p["color"],metallicFactor=p["metallic"],roughnessFactor=p["roughness"],doubleSided=p.get("double_sided",False),alphaMode=p.get("alpha_mode","OPAQUE"))
 
 def lathe(profile:list[tuple[float,float]],segments:int=192)->trimesh.Trimesh:
  if len(profile)<5 or abs(profile[0][0])>1e-8 or abs(profile[-1][0])>1e-8: raise ValueError("Lathe profile must begin and end on the axis")
@@ -74,6 +76,36 @@ def flatware_parts(kind:str,d:dict[str,Any])->list[tuple[str,trimesh.Trimesh]]:
    y=-width*.875+tw/2+i*(tw+gap); tine=trimesh.creation.box(extents=[head_len*.42,tw,thick*.55]); tine.apply_translation([-head_len*.84,y,0]); parts.append((f"tine_{i+1}",tine))
  elif kind=="knife":
   blade=trimesh.creation.box(extents=[head_len,width*1.12,thick*.65]); blade.apply_translation([-head_len/2,0,0]); parts.append(("blade_blockout",blade))
+ elif kind=="whisk":
+  # Parametric matcha chasen blockout: central handle, collar and individually named bamboo tines.
+  handle_mesh=trimesh.creation.cylinder(radius=max(width*.14,2.2),height=handle_len,sections=24)
+  handle_mesh.apply_transform(trimesh.transformations.rotation_matrix(math.pi/2,[0,1,0]))
+  handle_mesh.apply_translation([handle_len/2-head_len/2,0,0])
+  parts.append(("bamboo_handle",handle_mesh))
+  collar=trimesh.creation.cylinder(radius=max(width*.19,2.8),height=max(thick*2.6,3.2),sections=24)
+  collar.apply_transform(trimesh.transformations.rotation_matrix(math.pi/2,[0,1,0]))
+  collar.apply_translation([-head_len*.12,0,0])
+  parts.append(("bamboo_collar",collar))
+  count=max(8,min(32,int(d.get("tine_count",16))))
+  for i in range(count):
+   angle=2*math.pi*i/count
+   spread=width*.38
+   direction=np.asarray([-1.0,math.cos(angle)*.30,math.sin(angle)*.30],dtype=float)
+   direction=direction/np.linalg.norm(direction)
+   tine_length=head_len*.78
+   tine=trimesh.creation.cylinder(radius=max(thick*.18,.22),height=tine_length,sections=8)
+   source=np.asarray([0.0,0.0,1.0])
+   axis=np.cross(source,direction)
+   dot=float(np.clip(np.dot(source,direction),-1.0,1.0))
+   if np.linalg.norm(axis)>1e-8:
+    axis=axis/np.linalg.norm(axis)
+    tine.apply_transform(trimesh.transformations.rotation_matrix(math.acos(dot),axis))
+   elif dot<0:
+    tine.apply_transform(trimesh.transformations.rotation_matrix(math.pi,[1,0,0]))
+   start=np.asarray([-head_len*.12,math.cos(angle)*spread*.18,math.sin(angle)*spread*.18])
+   end=start+direction*tine_length
+   tine.apply_translation((start+end)*.5)
+   parts.append((f"bamboo_tine_{i+1:02d}",tine))
  else: raise ValueError(f"Unsupported flatware kind: {kind}")
  return parts
 
