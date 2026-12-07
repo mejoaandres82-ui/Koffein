@@ -75,5 +75,5 @@ for (const entry of sceneSpecs) {
   assert.ok(spec.unresolved_fields.length > 0);
 }
 assert.ok(sceneSpecs.some(entry => entry.scene.product_archetype === "coffee_bag"));
-assert.ok(sceneSpecs.some(entry => entry.scene.product_archetype === "food_side"));
+assert.ok(sceneSpecs.some(entry => entry.scene.geometry.parts.vessel.design_profile_id === "matcha_bowl_demo"));
 console.log("PASS: 30 individual DEMO-only Blender scene specs generated in memory across all sample archetypes.");
