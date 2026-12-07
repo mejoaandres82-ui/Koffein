@@ -65,3 +65,6 @@ The source bundle and exact route instructions are in `integrations/flocafe/upst
 ## Additional identity gate: supply mapping
 
 Before discovering the write capability or sending a POST, Koffein checks the event's exact `supplyId` against `approval.supplyMappings`. The approval entry must be `APPROVED` and include the same FloCafe ID, a verifier, a parseable timestamp and evidence of the catalogue lookup. This deliberately separates supplier-item SKUs and Koffein-local identifiers from the canonical raw-supply IDs owned by FloCafe.
+
+
+The supply mapping is also unit-bound: the approved entry must contain `baseUnit` from FloCafe and it must equal the Procurement event unit. A mismatch is rejected locally before network access. This prevents a valid ID from being paired with the wrong physical dimension.
