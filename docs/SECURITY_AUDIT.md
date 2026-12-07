@@ -16,6 +16,14 @@
 - Si `localStorage` está bloqueado/corrupto, Favorites opera en memoria de la sesión; el UI no promete persistencia entre sesiones.
 - El HTML dinámico usa escapeHtml para valores de catálogo y botones con estados de interacción.
 
+## Favoritos locales (0.3.3)
+
+- Solo se almacena una lista de slugs validados bajo `kcx:favorites:v1` en Web Storage; límite de 100.
+- No se almacenan datos personales, contacto, historial de pedidos ni precios.
+- El estado no se sincroniza a servidor ni entre dispositivos.
+- Si el navegador bloquea o rechaza almacenamiento, la lista vive solo en memoria de la sesión.
+- Los eventos de favoritos no se reenvían a dataLayer hasta que la capa de consentimiento lo permita.
+
 ## Riesgos pendientes
 
 1. **Dependencia CDN:** model-viewer 4.4.0 se carga desde Google CDN; revisar CSP, disponibilidad, Subresource Integrity o vendorización.
