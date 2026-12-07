@@ -221,6 +221,32 @@ function paintResults(items, root = document) {
   }
 }
 
+function paintVariationResults(reports, root = document) {
+  for (const report of reports) {
+    const node = root.querySelector('[data-store-api-variants="' + report.mappingId + '"]');
+    if (!node) continue;
+    if (report.state !== "variations_found" || report.variations.length === 0) {
+      node.textContent = "Presentaciones no verificadas. Elige peso y molienda en la tienda oficial.";
+      node.dataset.storeApiVariantsState = report.state;
+      continue;
+    }
+    const labels = report.variations.map(variant => {
+      let label = variant.label;
+      if (!label && variant.attributes.length) {
+        label = variant.attributes.map(attribute => [attribute.name, attribute.value].filter(Boolean).join(": ")).filter(Boolean).join(" · ");
+      }
+      label = (label || "Presentación").replace(/^Peso:\\s*/i, "").trim();
+      if (variant.isInStock === false) return label + " · agotado";
+      if (variant.isPurchasable === false) return label + " · no disponible";
+      if (variant.isInStock === true && variant.isPurchasable === true) return label;
+      return label + " · consultar";
+    });
+    const availableCount = report.variations.filter(variant => variant.isInStock === true && variant.isPurchasable === true).length;
+    node.textContent = availableCount + "/" + report.count + " presentaciones disponibles: " + labels.join(" · ") + ". La molienda se confirma en la ficha oficial.";
+    node.dataset.storeApiVariantsState = report.state;
+  }
+}
+
 function paintFailure(message, root = document) {
   root.querySelectorAll("[data-store-api-status]").forEach(node => {
     node.textContent = message;
@@ -237,12 +263,34 @@ async function bootstrap() {
   try {
     const report = await fetchStorefrontCatalog({ mapping, apiBase });
     paintResults(report.items);
+
+    const variationReports = await Promise.all(report.items
+      .filter(item => item.live?.id && item.live.type === "variable")
+      .map(async item => {
+        try {
+          return { mappingId: item.mappingId, ...(await fetchProductVariations({ apiBase, parentId: item.live.id })) };
+        } catch (error) {
+          return {
+            mappingId: item.mappingId,
+            parentId: item.live.id,
+            state: "variation_lookup_failed",
+            count: 0,
+            variations: [],
+            error: error instanceof Error ? error.message : "unknown"
+          };
+        }
+      }));
+    paintVariationResults(variationReports);
     window.dispatchEvent(new CustomEvent("koffein:storefront-verified", {
-      detail: { state: report.state, items: report.items.map(({ mappingId, sku, state }) => ({ mappingId, sku, state })) }
+      detail: {
+        state: report.state,
+        items: report.items.map(({ mappingId, sku, state }) => ({ mappingId, sku, state })),
+        variations: variationReports.map(({ mappingId, state, count }) => ({ mappingId, state, count }))
+      }
     }));
-    return report;
+    return { ...report, variations: variationReports };
   } catch (error) {
-    paintFailure("No se pudo verificar desde este origen (red, CORS o API). El enlace de compra oficial sigue disponible.");
+    paintFailure("No se pudo verificar desde este origen (red, CORS o API). El enlace de compra oficial sigue disponible.");\n    document.querySelectorAll("[data-store-api-variants]").forEach(node => { node.textContent = "Presentaciones no verificadas. Elige peso y molienda en la tienda oficial."; node.dataset.storeApiVariantsState = "connection_error"; });
     console.warn("[Koffein Store API] Read-only verification unavailable; official product links remain active.", error);
     return { state: "unverified", error: error instanceof Error ? error.message : "unknown" };
   }
