@@ -1,45 +1,42 @@
-# Koffein — estado de integraciones
+# Koffein — estado de integraciones y activos
 
-| Integración | Estado | Evidencia / requisito |
+**Interpretación:** este repositorio es un prototipo/caso de referencia para una futura vertical NODALTRA. No es una oferta de plugin WordPress ni un despliegue comercial.
+
+| Área | Estado real | Límite |
 |---|---|---|
-| GitHub | Conectado | Rama feature, lectura/escritura y Actions |
-| WordPress plugin | Candidato 0.3.3 | CI 47784846602: 40/40 tests y ZIP preview íntegro; build V15 push 47783512658: ZIP completo de 38,266,527 bytes |
-| WooCommerce Store API | Código integrado | Sesión, Nonce/Cart-Token; requiere URL de staging y smoke tests reales |
-| Pago | Externo / pendiente | Proveedor, sandbox y webhooks configurados por Koffein |
-| Catálogo/precios | Parcial | 62 registros transcritos; WooCommerce authoritative |
-| Menú 3D | Generado y persistido | 62 GLB conceptuales + 62 posters; manifiesto 62/62; todos sin aprobación comercial |
-| Serviceware 3D | Generado y persistido | 29 GLB + 29 renders Cycles; mapeo 62 productos / 29 utensilios; prototipos no equivalen a vajilla real |
-| Blender | Build aprobado en Actions | Blender 5.2.4 con checksum; run 47783512658 PASS |
-| model-viewer | CDN | Google CDN 4.4.0; revisar disponibilidad/CSP/SRI |
-| Analítica | Local/consentida | Eventos dataLayer solo tras CMP; no colector/dashboard persistente |
-| Coffee Lab | UI 0.3.3 integrada | 27 fichas, 3 cafés de origen y 3 conceptos técnicos; payload aislado sin precios transcritos ni recetas confirmadas |
-| Pairing | Motor probado; reglas vacías | Solo relaciones aprobadas y productos vivos WooCommerce; no genera descuentos |
-| Favoritos | Implementación local 0.3.3 | 8 tests de contrato dentro del conjunto 40/40; máximo 100 slugs/dispositivo; no cuenta, sincronización ni loyalty |
-| Membership/Loyalty | Pendiente | Backend/ledger y reglas reales |
-| CRM | No conectado | Proveedor/credenciales no suministrados |
-| Inventario y cocina | No conectado | Pertenecen a sistemas operativos reales, no al prototipo de menú |
-| NODALTRA multi-tenant | Diseño posterior | Separar Core y tenant config después de validar Koffein |
+| GitHub | Conectado | Fuente de código, documentación, workflows y activos |
+| WordPress | Adaptador experimental 0.3.3 | No es producto de venta ni arquitectura destino |
+| WooCommerce Store API | Integrada en el adaptador | No se ha probado contra staging/producción real |
+| Pago | No conectado de forma validada | Sin sandbox ni transacción probada |
+| Catálogo | 62 registros transcritos | Faltan validaciones de negocio; no es un catálogo Core |
+| Menú 3D | 62 GLB conceptuales + 62 posters | Generados, sin aprobación comercial/visual |
+| Serviceware 3D | 29 GLB + 29 renders Cycles | Prototipos no aprobados; no equivalen a vajilla real |
+| Pipeline Blender | Build verificado en Actions | Reproducibilidad técnica, no control de calidad físico |
+| Koffein Match | Motor determinista probado | Aún dentro del prototipo; extracción futura pendiente |
+| Smart Pairing | Motor probado, reglas vacías | Requiere aprobaciones comerciales; extracción futura pendiente |
+| Coffee Lab | UI/payload modular integrado | Contenido editorial pendiente de revisión de Koffein |
+| Favoritos | Locales por dispositivo | No son cuentas, fidelidad ni sincronización |
+| Analítica | Eventos locales/consentidos | Sin colector ni dashboard persistente |
+| CRM, inventario y cocina | No conectados | No simular integraciones |
+| NODALTRA Core | No conectado | Se integrará cuando exista una base de plataforma funcional |
 
-## Evidencia de activos V15
+## Evidencia de validación técnica
 
-La ejecución 47783512658 terminó correctamente, generó y sincronizó:
-- 62 modelos conceptuales de producto y 62 posters JPG.
-- 29 modelos de vajilla/equipo GLB y 29 renders PNG de Blender/Cycles.
+- Run V15 push: 47783512658 — build integral completado.
+- 62 modelos de producto y 62 posters JPG generados.
+- 29 modelos de vajilla/equipo y 29 renders PNG de Blender/Cycles generados.
 - 62 asignaciones de menú a 29 utensilios.
-- Catálogo V15 de 62 productos en el directorio de assets del plugin.
+- Catálogo V15 de 62 productos sincronizado al paquete del adaptador.
+- Commit de persistencia: 015e9ba930f1c83902488eeeb8eee09dd47994d8.
+- Validación Premium Experience: 40/40 tests; sintaxis JS/PHP y sincronización Coffee Lab validadas.
+- ZIP de plugin generado íntegro por GitHub Actions.
 
-Commit que persiste el resultado: 015e9ba930f1c83902488eeeb8eee09dd47994d8.
+Los tests verifican contratos del prototipo; no equivalen a QA de producción, pruebas de compra real ni validación comercial.
 
-Los conceptos/prototipos están etiquetados como no aprobados. El build no representa aprobación visual, ergonómica, material o comercial.
+## Dependencias que no se deben construir ahora
 
-## Dependencias externas para producción
+No hacen falta para preservar el activo: staging de venta, pagos, CRM, backend propio, analytics de pago, base de datos, membership o multi-tenancy. No se deben contratar con el presupuesto actual.
 
-- URL HTTPS de staging WordPress.
-- Acceso administrador temporal o proceso de despliegue del responsable.
-- WooCommerce activo y catálogo/variaciones sincronizados.
-- Proveedor de pagos configurado en sandbox.
-- Ajustes reales de impuestos, entrega/recogida, cupones y checkout.
-- Consent Management Platform y textos legales revisados.
-- Aprobación de productos, imágenes, modelos, ingredientes y menú.
+## Condiciones para la futura integración NODALTRA
 
-No se requieren consumer_secret ni llaves REST administrativas para el flujo de cliente Store API actual.
+Retomar solo cuando NODALTRA disponga de contratos estables para tenant/sucursal, catálogo, precios/disponibilidad y pedidos. Después se extraerán los motores reutilizables y se reemplazará el adaptador WooCommerce por puertos de NODALTRA.
