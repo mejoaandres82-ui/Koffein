@@ -209,6 +209,7 @@ function renderDemoSelector(mappingId) {
   const button = $('[data-demo-bean-add="' + mappingId + '"]');
   const status = $('[data-demo-bean-commerce-status="' + mappingId + '"]');
   if (!product || !select || !button || !status) return;
+  if (select.dataset.demoReady === "true") return;
   select.replaceChildren();
   const placeholder = make("option", "", "Selecciona una presentación de muestra");
   placeholder.value = "";
@@ -221,6 +222,7 @@ function renderDemoSelector(mappingId) {
     select.append(option);
   }
   select.disabled = false;
+  select.dataset.demoReady = "true";
   button.disabled = true;
   button.textContent = "Añadir muestra";
   status.textContent = "Variantes y precios sintéticos. No son ofertas ni IDs de WooCommerce.";
@@ -243,10 +245,11 @@ function injectMenuButtons() {
     const actions = $(".product-card-actions", card);
     if (!product) return;
     const price = $(".price", card);
-    if (price) {
+    if (price && price.dataset.demoPriceReady !== product.id) {
       const amount = make("span", "", currency.format(product.demo_price_mxn));
       const caption = make("small", "", "MXN · precio sintético de muestra");
       price.replaceChildren(amount, caption);
+      price.dataset.demoPriceReady = product.id;
     }
     if (!actions || $("[data-demo-add]", actions)) return;
     const button = make("button", "quick-add demo-add", "Añadir muestra");
