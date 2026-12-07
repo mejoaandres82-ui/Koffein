@@ -61,6 +61,29 @@
     send("cart_opened", {});
   });
 
+  root.addEventListener("kcx:recommendations_rendered", function (event) {
+    var detail = event.detail || {};
+    send("recommendations_rendered", {
+      family: String(detail.family || "any").slice(0, 24),
+      temperature: String(detail.temperature || "any").slice(0, 24),
+      recommendation_count: numberOrNull(detail.recommendationCount)
+    });
+  });
+
+  root.addEventListener("kcx:recommendation_selected", function (event) {
+    var detail = event.detail || {};
+    var slug = String(detail.productSlug || "").slice(0, 80);
+    var rank = Number(detail.rank);
+    send("recommendation_selected", Object.assign(
+      slug ? { product_slug: slug } : {},
+      Number.isInteger(rank) && rank > 0 && rank <= 3 ? { recommendation_rank: rank } : {},
+      {
+        family: String(detail.family || "any").slice(0, 24),
+        temperature: String(detail.temperature || "any").slice(0, 24)
+      }
+    ));
+  });
+
   root.addEventListener("kcx:model_3d_opened", function (event) {
     var slug = String(event.detail && event.detail.productSlug || "").slice(0, 80);
     send("menu_3d_opened", slug ? { product_slug: slug } : {});
