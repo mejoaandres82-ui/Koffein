@@ -167,3 +167,10 @@ The bridge uses FloCafe `POST /api/integrations/v1/channel-orders`, with API-key
 ## Additional channel-order safety decisions
 
 The payload builder accepts the actual FloCafe `GET /mappings` `{data:[...]}` response, and validates all mapping rows before matching. It enforces FloCafe's 100-character `gateway_order_id` ceiling. Delivery is blocked because the current upstream channel-order DTO does not include an address; a future delivery integration must add a separately reviewed address/dispatch contract. Staging mapping approval now includes a documented price-parity evidence reference. That is not real-time validation: a future server relay must compare live WooCommerce Store API and POS product/variant prices before every submission and block drift.
+
+
+## Channel bridge read-only staging discovery
+
+Koffein's channel order contracts are supported by a separate read-only FloCafe Integration API adapter. It can capture mappings, catalogue products/variants, add-on groups and optional tables over GET-only authenticated endpoints. It does not submit an order. A pure price parity comparator normalizes the WooCommerce Store API minor-unit price string and FloCafe POS decimal price to integer minor units and requires matching currency precision and an explicitly known equal tax display basis.
+
+The future order relay must not depend on WooCommerce Store API for arbitrary order lookup: it is customer-facing and does not expose other customers' order records. A server-side signed webhook or authenticated WooCommerce REST API reader must be reviewed before orders can be relayed. See [channel read adapter](KOFFEIN_OS_CHANNEL_READ_ADAPTER.md).
