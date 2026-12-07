@@ -31,6 +31,12 @@ Store API utiliza sesión del cliente y Nonce Token o Cart Token para operacione
 - Handoff a tienda/checkout.
 - Koffein Match con salida de compra basada en la misma verdad WooCommerce.
 
+## Smart Pairing — motor aprobado
+
+Se creó `kcx-pairing-engine.js` y el registro `kcx-pairing-rules.v1.json`. La lista inicial está vacía deliberadamente. Una relación solo aparece si contiene aprobación humana, responsable, fecha, razón editorial, producto principal y producto complementario explícitos, y si ambos productos están vinculados a objetos vivos de WooCommerce. Solo se admite compra directa de artículos complementarios simples, disponibles y comprables; los productos variables se excluyen del CTA directo. Los precios mostrados provienen de WooCommerce. El esquema rechaza descuentos y sobrescrituras de precio.
+
+La interfaz permanece oculta cuando no hay reglas aprobadas. La incorporación de una relación requiere revisión explícita de Koffein; el motor no aprende maridajes automáticamente ni concede descuentos.
+
 ## Lo que no está demostrado
 
 - Instalación en la instancia real de WordPress.
