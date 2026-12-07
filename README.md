@@ -70,3 +70,15 @@ See the implementation roadmap before changing application structure.
 ## Historical prototypes
 
 The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in chronological order. They are historical references and should not be treated as production releases. The V12 roadmap describes the intended next implementation.
+
+
+## Koffein Coffee Experience V13
+
+A WordPress plugin integration candidate is available in `wordpress-plugin/koffein-coffee-experience/` on branch `feat/koffein-commerce-experience-v13`. It adds a shortcode-driven coffee discovery and WooCommerce commerce layer without replacing the existing shop or checkout.
+
+- [V13 architecture and rollout](docs/KOFFEIN_COMMERCE_SYSTEM_V13.md)
+- [Plugin installation and requirements](wordpress-plugin/koffein-coffee-experience/README.md)
+- Shortcode: `[koffein_experience]`
+- A GitHub Actions workflow validates PHP/JavaScript syntax and packages an installable ZIP artifact.
+
+This is not deployed to `koffein.mx`; install and test on HTTPS staging first.
