@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const html = readFileSync(path.join(ROOT, "integrations/flocafe/procurement-demo/index.html"), "utf8");
+const app = readFileSync(path.join(ROOT, "integrations/flocafe/procurement-demo/app.mjs"), "utf8");
+const css = readFileSync(path.join(ROOT, "integrations/flocafe/procurement-demo/styles.css"), "utf8");
+
+test("procurement console exposes all intended operational views", () => {
+  for (const view of ["overview","suppliers","orders","receipts","outbox"]) {
+    assert.match(html, new RegExp('id="view-' + view + '"'));
+    assert.match(html, new RegExp('data-view="' + view + '"'));
+  }
+});
+
+test("the console labels every fixture and its simulated remote actions", () => {
+  assert.match(html, /DEMO · SIMULATION/);
+  assert.match(html, /nada se envía a FloCafe ni a Koffein real/i);
+  assert.match(app, /SIMULATION/);
+  assert.match(app, /Simular publicación/);
+  assert.match(app, /Simular timeout/);
+  assert.match(app, /No se ejecutan llamadas de red/);
+});
+
+test("the console uses the tested procurement domain and local-only persistence", () => {
+  assert.match(app, /procurement-domain\.mjs/);
+  assert.match(app, /localStorage/);
+  assert.doesNotMatch(app, /\bfetch\s*\(/);
+  assert.doesNotMatch(app, /XMLHttpRequest/);
+});
+
+test("the console has a responsive mobile layout and accessible status feedback", () => {
+  assert.match(css, /@media\(max-width:700px\)/);
+  assert.match(html, /aria-live="polite"/);
+  assert.match(html, /role="status"/);
+});
