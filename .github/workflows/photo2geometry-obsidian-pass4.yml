@@ -36,37 +36,31 @@ jobs:
     env:
       MODEL_DIR: photo2geometry/library/vessels/obsidian_reference_cup
       OUTPUT_DIR: photo2geometry/library/vessels/obsidian_reference_cup/build/studio_pass4
-      P4_SAMPLES: \${{ inputs.samples || 128 }}
-      P4_RESOLUTION: \${{ inputs.resolution || 1600 }}
+      P4_SAMPLES: ${{ inputs.samples || 128 }}
+      P4_RESOLUTION: ${{ inputs.resolution || 1600 }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: photo2geometry/library/vessels/obsidian_reference_cup/requirements.txt
-
       - name: Install pinned geometry and texture dependencies
         run: python -m pip install --disable-pip-version-check -r "$MODEL_DIR/requirements.txt"
-
       - name: Compile Pass 4 scripts
         run: |
           python -m py_compile "$MODEL_DIR/build_reference_cup_pass4.py"
           python -m py_compile "$MODEL_DIR/build_blender_scene_pass4.py"
           python -m py_compile "$MODEL_DIR/validate_pass4_outputs.py"
           python -m py_compile "$MODEL_DIR/test_pass4_reference_cup.py"
-
       - name: Generate 4K geometry and PBR maps
         run: python "$MODEL_DIR/build_reference_cup_pass4.py" --output-dir "$MODEL_DIR" --texture-size 4096
-
       - name: Install Blender runtime libraries
         run: |
           sudo apt-get update
           sudo apt-get install -y libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 libx11-6 libxext6 libxxf86vm1
-
       - name: Download and checksum Blender 5.2.4
         shell: bash
         run: |
@@ -80,10 +74,8 @@ jobs:
           sha256sum --check blender-linux.sha256
           tar -xf "$archive"
           echo "$RUNNER_TEMP/blender-5.2.4-linux-x64" >> "$GITHUB_PATH"
-
       - name: Record Blender runtime
         run: blender --background --factory-startup --version
-
       - name: Build editable Blender scene, export GLBs and render six views
         run: |
           blender --background --factory-startup --threads 4 --python-exit-code 17 \
@@ -92,20 +84,17 @@ jobs:
             --output-dir "$OUTPUT_DIR" \
             --samples "$P4_SAMPLES" \
             --resolution "$P4_RESOLUTION"
-
       - name: Run automated tests
         run: python -m unittest discover -s "$MODEL_DIR" -p "test_pass4_*.py" -v
-
       - name: Independently re-import GLBs and validate all deliverables
         env:
-          GITHUB_SHA: \${{ github.sha }}
+          GITHUB_SHA: ${{ github.sha }}
         run: python "$MODEL_DIR/validate_pass4_outputs.py"
-
       - name: Upload OBSIDIAN Pass 4 deliverables
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: obsidian-reference-cup-pass4-\${{ github.run_number }}
+          name: obsidian-reference-cup-pass4-${{ github.run_number }}
           if-no-files-found: warn
           retention-days: 14
           path: |
