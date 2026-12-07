@@ -62,6 +62,13 @@ test("purchase order snapshots supplier, currency, lines and total in integer mi
   assert.equal(po.dataLabel, "SIMULATION");
 });
 
+test("purchase orders must be multiples of the supplier pack size", () => {
+  assert.throws(() => createPurchaseOrder({
+    ...poInput,
+    lines: [{ ...poInput.lines[0], packSizeMilli: 1000, orderedQuantityMilli: 1500 }]
+  }, supplier), error => error instanceof ProcurementError && error.code === "PACK_SIZE_MISMATCH");
+});
+
 test("minimum order, supplier status and currency mismatches fail closed", () => {
   assert.throws(() => createPurchaseOrder({
     ...poInput, currency: "USD"
