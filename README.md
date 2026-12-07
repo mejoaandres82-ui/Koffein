@@ -25,6 +25,14 @@ The consolidated candidate is built from the V13 commerce foundation, V14 experi
 
 The adapter has passed automated CI and package-integrity checks. The actual Koffein WordPress/WooCommerce staging environment, live product mapping, sandbox purchase, owner content approvals, privacy/CMP and production rollback have not yet been validated. Production publication is blocked until the client acceptance checklist is complete.
 
+## Paquete 0.3.4 generado por CI
+
+- [Descargar plugin 0.3.4 desde GitHub Actions](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47885475476/artifacts/16089516191)
+- Tamaño: 38,272,450 bytes.
+- SHA-256: `28cd04cf43424b34cfac0fe311ef2a8813ca6a23ed4a010210851339e649b438`
+
+Este archivo es un artefacto del piloto. Instalar únicamente en staging HTTPS hasta completar la aceptación del cliente.
+
 ## Commercial and acceptance documents
 
 1. [Commercial pilot offer](docs/COMMERCIAL_PILOT_OFFER.md)
