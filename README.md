@@ -116,7 +116,7 @@ The integration branch connects the existing WooCommerce commerce path with the 
 V15 extends the V14 commerce candidate with the original 62-product transcription, one procedural-concept 3D entry for each product, and a 29-SKU PHOTO2GEOMETRY serviceware factory.
 
 - [V15 architecture, production pipeline and release gates](docs/KOFFEIN_MENU_DIGITAL_V15.md)
-- Plugin candidate: `0.3.0`, shortcode `[koffein_experience]`.
+- V15 base plugin: `0.3.0`; follow-on integration candidate `0.3.2` is documented in the Premium Experience Engine section above. Shortcode remains `[koffein_experience]`.
 - 62 menu entries: Bebidas (37), Alimentos (14), Café en grano (6), Extras (5).
 - 62 generated product concept GLBs/posters, all pending Koffein visual review.
 - 29 proposed serviceware and manual-brew equipment prototypes mapped across 62 menu products.
