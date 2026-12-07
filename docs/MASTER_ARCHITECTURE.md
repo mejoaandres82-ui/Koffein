@@ -52,8 +52,8 @@ Un poster, GLB, texto editorial o resultado de recomendación no puede reemplaza
 | Koffein Match | Implementado con reglas explícitas y 11 pruebas propias |
 | Smart Pairing / Upsell | Motor approval-gated integrado y probado; registro vacío hasta aprobación comercial |
 | Product Configurator | Handoff a variaciones WooCommerce; configurador integrado pendiente |
-| Coffee Lab | UI educativa integrada en plugin 0.3.2; payload aislado y opcional |
-| Customer Experience | Menú, carrito y favoritos locales; historial de compras/recompra backend pendientes |
+| Coffee Lab | UI educativa integrada en plugin 0.3.3; payload aislado y opcional |
+| Customer Experience | Menú, carrito y favoritos locales (máx. 100 slugs/dispositivo); historial/recompra backend pendientes |
 | Membership / Loyalty | Pendiente; favoritos locales no son puntos ni membresía |
 | Checkout | Handoff al checkout nativo; prueba de transacción staging pendiente |
 | Commerce Intelligence | Eventos locales/consentidos; almacenamiento y dashboard pendientes |
