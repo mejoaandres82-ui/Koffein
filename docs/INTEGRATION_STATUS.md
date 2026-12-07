@@ -3,7 +3,7 @@
 | Integración | Estado | Evidencia / requisito |
 |---|---|---|
 | GitHub | Conectado | Rama feature, lectura/escritura y Actions |
-| WordPress plugin | Candidato 0.3.3 | Integración local Favorites añadida; ZIP 0.3.3 pendiente de nuevo CI; instalar solo tras staging |
+| WordPress plugin | Candidato 0.3.3 | Integración Favorites local añadida; CI 0.3.3 pendiente; instalar solo tras staging |
 | WooCommerce Store API | Código integrado | Sesión, Nonce/Cart-Token; requiere URL y smoke tests reales |
 | Pago | Externo / pendiente | Proveedor, sandbox y webhooks configurados por Koffein |
 | Catálogo/precios | Parcial | 62 registros transcritos; WooCommerce authoritative |
@@ -14,6 +14,7 @@
 | Analítica | Local/consentida | dataLayer externo solo tras CMP; no colector/dashboard |
 | Coffee Lab | UI 0.3.2; 27 fichas + 3 orígenes + 3 conceptos técnicos | Payload aislado y sync probado; aprendizaje opcional; revisión editorial y staging pendientes |
 | Pairing | Motor probado en CI; registro de reglas vacío | Solo mostrará relaciones aprobadas y productos vivos WooCommerce; no genera descuentos |
+| Favorites | Implementación local 0.3.3; suite de módulo añadida | Máximo 100 slugs/dispositivo; fallback memoria de sesión; no cuenta ni loyalty |
 | Favoritos | Implementado localmente en plugin 0.3.3; 7 tests de módulo | Slugs validados en localStorage, máximo 100; sin cuenta/sincronización/ledger; CI nuevo pendiente |
 | Membership/Loyalty | Pendiente | Backend/ledger, reglas, consentimiento |
 | CRM | No conectado | Proveedor/credenciales no suministrados |
