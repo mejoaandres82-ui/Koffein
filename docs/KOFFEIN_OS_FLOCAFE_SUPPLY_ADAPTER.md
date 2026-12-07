@@ -60,3 +60,8 @@ The new outbox executor distinguishes verified success, known non-application (`
 The pinned FloCafe source uses synchronous SQLite transactions via `withTxn()`, and the supply movement service already accepts `referenceType`/`referenceId`. The current manual route does not pass those fields and the generic Integration API response cache is not atomic with the stock movement. The prepared upstream extension adds a durable ledger keyed by `(external_system, idempotency_key)`, stores the request fingerprint, movement ID and exact response, and adds a unique reference index to `supply_movements`. The claim, movement, audit and response are committed in one SQLite transaction.
 
 The source bundle and exact route instructions are in `integrations/flocafe/upstream-extension/`. They are not installed in the pinned FloCafe submodule or any running POS. The Koffein adapter stays disabled until the upstream extension is applied to a disposable staging build and the full response-loss, replay, concurrency, conflict, rollback and restore tests pass.
+
+
+## Additional identity gate: supply mapping
+
+Before discovering the write capability or sending a POST, Koffein checks the event's exact `supplyId` against `approval.supplyMappings`. The approval entry must be `APPROVED` and include the same FloCafe ID, a verifier, a parseable timestamp and evidence of the catalogue lookup. This deliberately separates supplier-item SKUs and Koffein-local identifiers from the canonical raw-supply IDs owned by FloCafe.
