@@ -7,6 +7,7 @@ on:
     paths:
       - "wordpress-plugin/koffein-coffee-experience/**"
       - "catalog/kcx-product-asset-approvals.v1.json"
+      - "catalog/kcx-3d-candidate-assets.v1.json"
       - "models/**/*.glb"
       - "assets/models/**/*.glb"
       - "photo2geometry/**/*.glb"
@@ -20,6 +21,7 @@ on:
     paths:
       - "wordpress-plugin/koffein-coffee-experience/**"
       - "catalog/kcx-product-asset-approvals.v1.json"
+      - "catalog/kcx-3d-candidate-assets.v1.json"
       - "models/**/*.glb"
       - "assets/models/**/*.glb"
       - "photo2geometry/**/*.glb"
@@ -123,7 +125,7 @@ jobs:
       always() &&
       (github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip ci]')) &&
       needs.validate.result == 'success' &&
-      (needs.sync_approved_assets.result == 'success' || needs.sync-approved-assets.result == 'skipped')
+      (needs.sync_approved_assets.result == 'success' || needs.sync_approved_assets.result == 'skipped')
     name: Build installable WordPress plugin ZIP
     needs:
       - validate
