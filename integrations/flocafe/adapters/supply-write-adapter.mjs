@@ -167,17 +167,33 @@ export function createFloCafeSupplyWriteAdapter({
         signal
       });
     } catch (error) {
-      throw new FloCafeSupplyWriteError("TRANSPORT_OUTCOME_UNKNOWN",
-        "FloCafe did not return a response. Keep the outbox event blocked and reconcile with the same idempotency key.",
-        { cause: error instanceof Error ? error.message : "unknown" });
+      const code = method === "POST" ? "TRANSPORT_OUTCOME_UNKNOWN" : "TRANSPORT_UNAVAILABLE";
+      const message = method === "POST"
+        ? "FloCafe did not return the movement response. Keep the outbox event blocked and reconcile with the same idempotency key."
+        : "FloCafe OpenAPI capability lookup failed before a movement POST was attempted.";
+      throw new FloCafeSupplyWriteError(code, message, {
+        cause: error instanceof Error ? error.message : "unknown"
+      });
     }
     const payload = parseJson(await response.text(), "FloCafe");
     if (!response.ok) {
       const apiError = payload?.error;
       const code = typeof apiError?.code === "string" ? apiError.code : "FLOCAFE_HTTP_ERROR";
-      throw new FloCafeSupplyWriteError(code,
-        typeof apiError?.message === "string" ? apiError.message : "FloCafe rejected the supply movement",
-        { status: response.status, details: apiError?.details ?? null });
+      const outcomeCode = method === "POST" && response.status >= 500
+        ? "SERVER_OUTCOME_UNKNOWN"
+        : method === "GET" && response.status >= 500
+          ? "SERVER_UNAVAILABLE"
+          : code;
+      const message = outcomeCode === "SERVER_OUTCOME_UNKNOWN"
+        ? "FloCafe returned a server error after the movement POST. Reconcile the same idempotency key before any retry."
+        : typeof apiError?.message === "string"
+          ? apiError.message
+          : "FloCafe rejected the supply movement";
+      throw new FloCafeSupplyWriteError(outcomeCode, message, {
+        status: response.status,
+        upstreamCode: code,
+        details: apiError?.details ?? null
+      });
     }
     return { payload, response };
   }
