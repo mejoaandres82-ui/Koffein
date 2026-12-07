@@ -171,8 +171,8 @@
   function sourceList(sources) {
     if (!Array.isArray(sources) || !sources.length) return "";
     var links = sources.map(function (source) {
-      var label = typeof source === "string" ? source : source.label;
       var url = safeHttpsUrl(typeof source === "string" ? source : source.url);
+      var label = typeof source === "string" && url ? "Fuente externa · " + new URL(url).hostname : source.label;
       if (!url) return "";
       return '<li><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
         escapeHtml(label || "Consultar fuente") + ' ↗</a></li>';
@@ -334,10 +334,15 @@
         renderCards();
       });
     }
-    if (closeButton && dialog) closeButton.addEventListener("click", function () { dialog.close(); });
+    function closeLabDialog() {
+      if (!dialog) return;
+      if (typeof dialog.close === "function" && dialog.open) dialog.close();
+      else dialog.removeAttribute("open");
+    }
+    if (closeButton && dialog) closeButton.addEventListener("click", closeLabDialog);
     if (dialog) {
       dialog.addEventListener("click", function (event) {
-        if (event.target === dialog) dialog.close();
+        if (event.target === dialog) closeLabDialog();
       });
     }
 
