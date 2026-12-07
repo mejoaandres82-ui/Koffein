@@ -1,5 +1,3 @@
-import { createHash } from "node:crypto";
-
 export const PURCHASE_ORDER_STATUSES = Object.freeze([
   "DRAFT", "APPROVED", "ORDERED", "PARTIALLY_RECEIVED", "RECEIVED", "CANCELLED"
 ]);
@@ -79,7 +77,8 @@ function stableReceiptFingerprint(receipt) {
       }))
       .sort((a, b) => a.lineId.localeCompare(b.lineId))
   };
-  return createHash("sha256").update(JSON.stringify(canonical)).digest("hex");
+  // Exact canonical JSON is used for replay comparison; this is not a security signature.
+  return JSON.stringify(canonical);
 }
 function assertStatus(order, allowed) {
   if (!allowed.includes(order.status)) {
