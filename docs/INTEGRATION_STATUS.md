@@ -26,13 +26,13 @@
 
 ## Evidencia de validación automatizada
 
-- Premium Experience Engine 47882965905: 45/45 PASS; sintaxis JS/PHP; ZIP 0.3.4 íntegro.
-- V15 Menu + 3D Serviceware 47882966007: 40/40 PASS; validación de menú, Coffee Lab, serviceware y paquete de vista previa.
-- Commerce V14 47882966052: 10/10 PASS; revisión de asset approvals y búsqueda de claves privadas.
+- Premium Experience Engine 47886100297: 56/56 PASS; sintaxis JS/PHP; ZIP 0.3.4 íntegro.
+- V15 Menu + 3D Serviceware 47886100224: 40/40 PASS; validación de menú, Coffee Lab, serviceware y paquete de vista previa.
+- Commerce V14 47886100273: 10/10 PASS; revisión de asset approvals y búsqueda de claves privadas.
 - Build integral V15 47783512658: generación Blender/Cycles, sincronización de 62 conceptos, 29 utensilios y 29 renders, manifiestos y persistencia completados.
 
-El ZIP 0.3.4 reportado por CI fue de 38,272,438 bytes. SHA-256:
-e4f56cf9422bd3d4b5024229560a2b798a568eabc8f555e71351a5b2eb36922c.
+El ZIP 0.3.4 reportado por CI fue de 38,272,452 bytes (GitHub artifact wrapper). SHA-256:
+16b184b231d245795bd16034f4eef1d6a8853d1ce21d9266037176c248bc80f7.
 
 ## Qué falta antes de producción
 
@@ -45,3 +45,5 @@ e4f56cf9422bd3d4b5024229560a2b798a568eabc8f555e71351a5b2eb36922c.
 7. Aceptación escrita y autorización de publicación.
 
 Consulte docs/FINAL_RELEASE_VALIDATION.md y docs/CLIENT_ACCEPTANCE_CHECKLIST.md.
+
+ZIP instalable extraído: `Koffein-Coffee-Experience-0.3.4.zip`, 40,350,513 bytes, SHA-256 `dd9c4c109c950680d68341b0f08db2fae9b05084a2f84c1dac7028f29ba6095c`.
