@@ -121,6 +121,21 @@ export function validateChannelOrderRegistry(registry) {
   return true;
 }
 
+function normalizePosMappings(value) {
+  const rows = Array.isArray(value) ? value : value && Array.isArray(value.data) ? value.data : null;
+  if (!rows) fail("POS_MAPPINGS_REQUIRED", "A fresh FloCafe GET /mappings response with a data array is required");
+  for (const [index, row] of rows.entries()) {
+    if (!row || typeof row !== "object" ||
+        typeof row.entity_type !== "string" ||
+        typeof row.entity_id !== "string" ||
+        typeof row.external_id !== "string" ||
+        typeof row.in_sync !== "boolean") {
+      fail("INVALID_POS_MAPPING", "FloCafe mapping row is missing entity_type, entity_id, external_id or in_sync", { index });
+    }
+  }
+  return rows;
+}
+
 function ensureStagingApproval(registry) {
   if (!registry || registry.schemaVersion !== "1.0.0") {
     fail("INVALID_MAPPING_REGISTRY", "A Koffein/FloCafe mapping registry v1 is required");
@@ -155,7 +170,7 @@ function mappingFor(posMappings, entityType, externalId) {
   return requiredText(String(mapping.entity_id ?? ""), "FloCafe entity ID", 100);
 }
 
-function approvedProduct(registry, posMappings, wooProductId, menuId) {
+function approvedProduct(registry, mappingRows, wooProductId, menuId) {
   const records = registry.products.filter(item =>
     Number(item.wooProductId) === wooProductId &&
     (menuId === undefined || menuId === null || item.koffeinMenuId === menuId)
@@ -239,7 +254,7 @@ function resolveAddons(registry, posMappings, lineAddons, wooProductId) {
  */
 export function buildFloCafeChannelOrderRequest({ order, registry, posMappings }) {
   ensureStagingApproval(registry);
-  if (!Array.isArray(posMappings)) fail("POS_MAPPINGS_REQUIRED", "A fresh GET /mappings response is required");
+  const mappingRows = normalizePosMappings(posMappings);
 
   if (!order || typeof order !== "object") fail("INVALID_ORDER", "A WooCommerce order object is required");
   const externalOrderId = safeExternalId(order.id, "WooCommerce order ID", EXTERNAL_KEY_PATTERN);
@@ -286,10 +301,10 @@ export function buildFloCafeChannelOrderRequest({ order, registry, posMappings }
       fail("INVALID_WOO_PRODUCT_ID", "Every line must contain a real WooCommerce product ID", { index });
     }
     const menuId = line.koffeinMenuId == null ? null : requiredText(line.koffeinMenuId, "Koffein menu ID", 100);
-    const productRecord = approvedProduct(registry, posMappings, wooProductId, menuId);
+    const productRecord = approvedProduct(registry, mappingRows, wooProductId, menuId);
     const quantity = positiveInteger(Number(line.quantity), "line quantity");
-    const variantId = resolveVariant(registry, posMappings, productRecord, line.variation_id);
-    const addons = resolveAddons(registry, posMappings, line.addons, wooProductId);
+    const variantId = resolveVariant(registry, mappingRows, productRecord, line.variation_id);
+    const addons = resolveAddons(registry, mappingRows, line.addons, wooProductId);
     const specialInstructions = line.specialInstructions == null
       ? undefined
       : requiredText(line.specialInstructions, "special instructions", 500);
