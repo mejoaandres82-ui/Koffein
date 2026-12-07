@@ -106,7 +106,7 @@
       "evidence_source_ids": [
         "S07"
       ],
-      "koffein_record": "catalog/ koffein_content_model_v7.json retail_coffees[0] (repository record, not newly lab-verified)",
+      "koffein_record": "catalog/koffein_content_model_v7.json retail_coffees[0] (repository record, not newly lab-verified)",
       "confidence": "low_to_moderate",
       "limitations": [
         "Tasting notes are sensory descriptors, not evidence of strawberry molecules in the coffee.",
