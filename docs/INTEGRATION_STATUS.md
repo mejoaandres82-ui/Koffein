@@ -3,7 +3,7 @@
 | Integración | Estado | Evidencia / requisito |
 |---|---|---|
 | GitHub | Conectado | Rama feature, lectura/escritura y Actions |
-| WordPress plugin | Candidato 0.3.2 | ZIP generado por Actions; falta instalarlo en staging |
+| WordPress plugin | Candidato 0.3.2 | ZIP de 71,435 bytes generado y validado por Actions; falta instalarlo en staging |
 | WooCommerce Store API | Código integrado | Sesión, Nonce/Cart-Token; requiere URL y smoke tests reales |
 | Pago | Externo / pendiente | Proveedor, sandbox y webhooks configurados por Koffein |
 | Catálogo/precios | Parcial | 62 registros transcritos; WooCommerce authoritative |
