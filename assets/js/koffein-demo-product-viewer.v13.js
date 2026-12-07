@@ -1,7 +1,7 @@
 /**
  * Koffein V13 — isolated synthetic demo GLB viewer.
  *
- * Reads only DEMO-suffixed product assets under assets/products/demo_*/exports.
+ * Reads only DEMO-suffixed files from each synthetic product export folder.
  * It never reads or mutates the approved public model manifest.
  */
 let THREE = null;
