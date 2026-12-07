@@ -40,7 +40,8 @@ test("62 menu 3D assets remain concepts with an explicit public disclaimer", () 
   assert.equal(conceptAssets.product_count, 62);
   assert.equal(conceptAssets.policy.approved, false);
   assert.equal(conceptAssets.policy.approval_status, "pending-koffein-review");
-  assert.equal(conceptAssets.policy.must_not_claim_exact_replica, true);
+  assert.equal(conceptAssets.policy.do_not_use_as_verified_product_photography, true);
+  assert.match(conceptAssets.policy.description, /no representan una fotografía verificada ni una réplica exacta/i);
 });
 
 test("the 29 serviceware prototypes map to all 62 menu items without claiming actual café tableware", () => {
