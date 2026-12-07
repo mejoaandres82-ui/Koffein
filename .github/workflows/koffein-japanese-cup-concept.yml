@@ -101,4 +101,9 @@ jobs:
             exit 0
           fi
           git commit -m "build(3d): generate Japanese small cup concept assets"
+          # Another approved workflow or maintainer may have advanced the feature
+          # branch while Blender was rendering. Rebase this generated-artifact
+          # commit on the latest branch tip; abort on same-file conflicts.
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
