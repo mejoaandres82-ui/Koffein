@@ -11,7 +11,11 @@ import {
   approvePurchaseOrder,
   markPurchaseOrderOrdered,
   receivePurchaseOrder,
-  recordSupplierReturn
+  recordSupplierReturn,
+  claimStockPosting,
+  markStockPostingSucceeded,
+  markStockPostingUnknown,
+  resolveUnknownStockPosting
 } from "../integrations/flocafe/procurement/procurement-domain.mjs";
 
 const schema = JSON.parse(readFileSync(
@@ -128,4 +132,80 @@ test("Ajv rejects live-looking records and invalid purchase safety invariants", 
   const unknownFieldPayload = structuredClone(payload);
   unknownFieldPayload.purchaseOrder.lines[0].secretLivePrice = 12;
   assert.equal(validate(unknownFieldPayload), false);
+});
+
+
+test("Ajv validates each real outbox lifecycle transition", () => {
+  const payload = validDomainPayload();
+  const pending = payload.stockPostingEvent;
+  assert.equal(validate(payload), true, JSON.stringify(validate.errors, null, 2));
+
+  const inFlight = claimStockPosting(pending, {
+    workerId: "demo-schema-worker",
+    at
+  });
+  const inFlightPayload = { ...payload, stockPostingEvent: inFlight };
+  assert.equal(validate(inFlightPayload), true, JSON.stringify(validate.errors, null, 2));
+
+  const posted = markStockPostingSucceeded(inFlight, {
+    remoteMovementId: "DEMO-REMOTE-001",
+    at
+  });
+  assert.equal(validate({ ...payload, stockPostingEvent: posted }), true,
+    JSON.stringify(validate.errors, null, 2));
+
+  const claimedForUnknown = claimStockPosting(pending, {
+    workerId: "demo-schema-worker",
+    at
+  });
+  const unknown = markStockPostingUnknown(claimedForUnknown, {
+    at,
+    reason: "Synthetic timeout"
+  });
+  assert.equal(validate({ ...payload, stockPostingEvent: unknown }), true,
+    JSON.stringify(validate.errors, null, 2));
+
+  const foundRemote = resolveUnknownStockPosting(unknown, {
+    actorId: "demo-manager",
+    at,
+    remoteMovementId: "DEMO-REMOTE-FOUND-001"
+  });
+  assert.equal(validate({ ...payload, stockPostingEvent: foundRemote }), true,
+    JSON.stringify(validate.errors, null, 2));
+
+  const confirmedAbsent = resolveUnknownStockPosting(unknown, {
+    actorId: "demo-manager",
+    at,
+    confirmedAbsent: true
+  });
+  assert.equal(validate({ ...payload, stockPostingEvent: confirmedAbsent }), true,
+    JSON.stringify(validate.errors, null, 2));
+});
+
+test("Ajv rejects impossible movement directions and incomplete outbox states", () => {
+  const payload = validDomainPayload();
+
+  const receiptWithDecrease = structuredClone(payload);
+  receiptWithDecrease.stockPostingEvent.inventoryDirection = "DECREASE";
+  assert.equal(validate(receiptWithDecrease), false);
+
+  const returnWithIncrease = structuredClone(payload);
+  returnWithIncrease.supplierReturnStockEvent.inventoryDirection = "INCREASE";
+  assert.equal(validate(returnWithIncrease), false);
+
+  const postedWithoutRemoteEvidence = structuredClone(payload);
+  postedWithoutRemoteEvidence.stockPostingEvent.status = "POSTED";
+  assert.equal(validate(postedWithoutRemoteEvidence), false);
+
+  const inFlightWithoutClaim = structuredClone(payload);
+  inFlightWithoutClaim.stockPostingEvent.status = "IN_FLIGHT";
+  assert.equal(validate(inFlightWithoutClaim), false);
+
+  const unknownWithoutReason = structuredClone(payload);
+  unknownWithoutReason.stockPostingEvent.status = "NEEDS_RECONCILIATION";
+  assert.equal(validate(unknownWithoutReason), false);
+
+  const wrongMovementIdentity = structuredClone(payload);
+  wrongMovementIdentity.stockPostingEvent.movementType = "SUPPLIER_RETURN";
+  assert.equal(validate(wrongMovementIdentity), false);
 });
