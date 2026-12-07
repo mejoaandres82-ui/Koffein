@@ -48,6 +48,21 @@ function requireStagingApproval(approval, expectedExternalSystem) {
   }
 }
 
+function requireApprovedSupplyMapping(approval, supplyId) {
+  const mappings = approval?.supplyMappings;
+  const mapping = mappings && Object.prototype.hasOwnProperty.call(mappings, supplyId)
+    ? mappings[supplyId]
+    : null;
+  if (!mapping || mapping.status !== "APPROVED" ||
+      mapping.supplyId !== supplyId ||
+      typeof mapping.approvedBy !== "string" || !mapping.approvedBy.trim() ||
+      typeof mapping.approvedAt !== "string" || !Number.isFinite(Date.parse(mapping.approvedAt)) ||
+      typeof mapping.evidence !== "string" || !mapping.evidence.trim()) {
+    fail("SUPPLY_MAPPING_REQUIRED",
+      "The exact FloCafe supply ID must have an owner-approved mapping with verifier, timestamp and evidence");
+  }
+}
+
 function movementRequest(event, externalSystem) {
   if (!event || typeof event !== "object") fail("INVALID_EVENT", "A Procurement stock-posting event is required");
   if (event.dataLabel !== "VERIFIED") fail("STAGING_EVENT_REQUIRED", "Only explicitly VERIFIED Procurement events may be written; SIMULATION and UNCONFIRMED data are never posted");
@@ -243,6 +258,7 @@ export function createFloCafeSupplyWriteAdapter({
     if (mode !== "STAGING") fail("WRITE_DISABLED", "Supply writes are disabled; explicitly configure approved STAGING mode");
     requireStagingApproval(approval, expectedExternalSystem);
     const expected = movementRequest(event, expectedExternalSystem);
+    requireApprovedSupplyMapping(approval, expected.supplyId);
     await inspectAtomicCapability({ signal });
 
     const path = API_PREFIX + "/supplies/" + encodeURIComponent(expected.supplyId) + "/movements";
