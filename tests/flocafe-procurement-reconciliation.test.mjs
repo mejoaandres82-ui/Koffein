@@ -4,6 +4,10 @@ import {
   reconcileUnknownStockPosting,
   ProcurementReconciliationError
 } from "../integrations/flocafe/procurement/procurement-reconciliation.mjs";
+import {
+  createFloCafeSupplyReadAdapter,
+  floCafeProcurementReasonMarker
+} from "../integrations/flocafe/adapters/supply-read-adapter.mjs";
 
 function unknownEvent() {
   return {
@@ -156,4 +160,76 @@ test("a found ledger row without a stable remote ID cannot acknowledge the outbo
     error => error.code === "REMOTE_MOVEMENT_ID_INVALID"
   );
   assert.equal(event.status, "NEEDS_RECONCILIATION");
+});
+
+
+test("the full read-only adapter reconciles receipts and supplier returns with GET only", async () => {
+  const scenarios = [
+    {
+      id: "receipt",
+      event: unknownEvent(),
+      movementType: "receive",
+      quantityDelta: 500,
+      expectedStatus: "POSTED"
+    },
+    {
+      id: "return",
+      event: {
+        ...unknownEvent(),
+        eventId: "stock-return:return-1:line-1",
+        idempotencyKey: "koffein:procurement:return:return-1:line-1",
+        movementType: "SUPPLIER_RETURN",
+        inventoryDirection: "DECREASE",
+        receiptId: undefined,
+        returnId: "return-1",
+        quantityMilli: 250000
+      },
+      movementType: "adjustment",
+      quantityDelta: -250,
+      expectedStatus: "POSTED"
+    }
+  ];
+
+  for (const [index, scenario] of scenarios.entries()) {
+    const calls = [];
+    const adapter = createFloCafeSupplyReadAdapter({
+      baseUrl: "http://127.0.0.1:3001",
+      getAccessToken: async () => "synthetic-staff-token",
+      fetchImpl: async (url, options) => {
+        calls.push({ url, options });
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({
+            movements: [{
+              id: 9500 + index,
+              supply_id: scenario.event.supplyId,
+              reference_type: null,
+              reference_id: null,
+              movement_type: scenario.movementType,
+              quantity_delta: scenario.quantityDelta,
+              unit: scenario.event.unit,
+              stock_after: index === 0 ? 750 : 250,
+              reason: floCafeProcurementReasonMarker(scenario.event.idempotencyKey)
+            }],
+            nextCursor: null
+          })
+        };
+      }
+    });
+
+    const result = await reconcileUnknownStockPosting(scenario.event, {
+      adapter,
+      actorId: "demo-manager",
+      at: "2026-12-07T12:20:00-06:00"
+    });
+
+    assert.equal(result.decision, "REMOTE_MOVEMENT_CONFIRMED");
+    assert.equal(result.nextEvent.status, scenario.expectedStatus);
+    assert.equal(result.nextEvent.reconciledAs, "FOUND_REMOTE_MOVEMENT");
+    assert.equal(result.writesPerformed, false);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].options.method, "GET");
+    assert.match(calls[0].url, /\/api\/supplies\/movements\?/);
+  }
 });
