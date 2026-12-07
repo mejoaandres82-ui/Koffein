@@ -786,6 +786,7 @@
             "IN_FLIGHT",
             "POSTED",
             "NEEDS_RECONCILIATION",
+            "BLOCKED",
             "FAILED_FINAL"
           ]
         },
@@ -856,6 +857,30 @@
             "INCREASE",
             "DECREASE"
           ]
+        },
+        "blockedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "blockedCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blockedReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requeuedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requeuedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "requeueReason": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "allOf": [
@@ -937,6 +962,49 @@
               "remoteMovementId",
               "postedAt"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "BLOCKED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "blockedAt",
+              "blockedCode",
+              "blockedReason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requeuedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "requeuedAt"
+            ]
+          },
+          "then": {
+            "required": [
+              "status",
+              "requeuedBy",
+              "requeueReason"
+            ],
+            "properties": {
+              "status": {
+                "const": "PENDING"
+              }
+            }
           }
         },
         {
