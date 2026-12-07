@@ -9,29 +9,84 @@ const PROFILE_PATH = resolve(ROOT, "catalog/3d-scenes/demo-product-profiles.v1.j
 const BASE_SCENE_PATH = resolve(ROOT, "catalog/3d-scenes/espresso_doble.scene.json");
 const OUTPUT_DIR = resolve(ROOT, "catalog/3d-scenes/generated-demo");
 
+const ARCHETYPE_PALETTES = {
+  espresso_beverage: "#3A1D13",
+  espresso_milk_beverage: "#71442E",
+  cold_beverage: "#563522",
+  tea_infusion: "#A66B35",
+  matcha_beverage: "#637B3D",
+  cacao_beverage: "#48291F",
+  coffee_bag: "#1B1917"
+};
+
+// Every entry is an art-direction decision, not a claim about Koffein's real recipe or service.
+const PRODUCT_ART_DIRECTION = {
+  espresso_doble: { top_style: "crema", garnish_style: "coffee_beans", liquid_color: "#32180F", accent_color: "#B97742", secondary_color: "#D8B27A", cup_finish: "satin_charcoal" },
+  americano: { top_style: "thin_crema", garnish_style: "coffee_beans", liquid_color: "#5A3828", accent_color: "#C38A58", secondary_color: "#E0C6A1", cup_finish: "satin_charcoal" },
+  cappuccino: { top_style: "latte_rosetta", garnish_style: "latte_art", liquid_color: "#68412E", accent_color: "#A66B45", secondary_color: "#F1E7D8", foam_color: "#F3EBDD", cup_finish: "warm_ivory_glaze" },
+  flat_white: { top_style: "latte_heart", garnish_style: "latte_art", liquid_color: "#744A35", accent_color: "#9D6548", secondary_color: "#F2E9DA", foam_color: "#F3ECDD", cup_finish: "warm_ivory_glaze" },
+  latte: { top_style: "latte_leaf", garnish_style: "latte_art", liquid_color: "#8A6047", accent_color: "#B17B55", secondary_color: "#F1E8D9", foam_color: "#F4EDDF", cup_finish: "warm_ivory_glaze" },
+  mocha: { top_style: "cocoa_dust", garnish_style: "cocoa_dust", liquid_color: "#4A281E", accent_color: "#B67A4E", secondary_color: "#E2C7A7", foam_color: "#EADCCB", cup_finish: "warm_ivory_glaze" },
+  affogato: { top_style: "gelato_scoop", garnish_style: "gelato_and_cacao", liquid_color: "#3A1B12", accent_color: "#E8D9B8", secondary_color: "#B8784B", foam_color: "#F4E7CD", cup_finish: "satin_charcoal" },
+  espresso_tonic: { vessel_profile_override: "glass_tall_demo", top_style: "citrus_wheel", garnish_style: "citrus_and_bubbles", liquid_color: "#C08A4B", accent_color: "#E7A94D", secondary_color: "#F0D9A4", ice_count: 4, bubble_count: 18 },
+  espresso_mineral: { vessel_profile_override: "glass_tall_demo", top_style: "sparkling_bubbles", garnish_style: "coffee_float_and_bubbles", liquid_color: "#8C6749", accent_color: "#D7E6E1", secondary_color: "#B8D6D2", ice_count: 3, bubble_count: 24 },
+  shakerato: { vessel_profile_override: "glass_tall_demo", top_style: "silk_foam", garnish_style: "foam_and_cacao", liquid_color: "#5A3021", accent_color: "#D5B28A", secondary_color: "#F0E4D3", ice_count: 0, bubble_count: 0 },
+  good_feeling: { top_style: "botanical_petals", garnish_style: "berry_rose_petals", liquid_color: "#B56D62", accent_color: "#D77E92", secondary_color: "#E9B5A4", cup_finish: "soft_rose_ceramic" },
+  jazmin: { top_style: "jasmine_petals", garnish_style: "jasmine_blossoms", liquid_color: "#A88B55", accent_color: "#F3EEE0", secondary_color: "#CAD4A9", cup_finish: "soft_rose_ceramic" },
+  abril_mexico: { top_style: "botanical_petals", garnish_style: "mexican_flower_mix", liquid_color: "#A55E48", accent_color: "#D88D72", secondary_color: "#E8C36D", cup_finish: "warm_ivory_glaze" },
+  earl_grey: { top_style: "bergamot_twist", garnish_style: "bergamot_peel", liquid_color: "#9A6532", accent_color: "#D5A34C", secondary_color: "#E7D0A4", cup_finish: "warm_ivory_glaze" },
+  mint: { top_style: "mint_leaves", garnish_style: "mint_leaf_pair", liquid_color: "#9BA66A", accent_color: "#7F9A62", secondary_color: "#C6D2A8", cup_finish: "soft_sage_ceramic" },
+  chai_casa: { top_style: "spice_blossom", garnish_style: "cinnamon_and_spice", liquid_color: "#98613B", accent_color: "#AE7145", secondary_color: "#DAB37A", foam_color: "#E7D5BD", cup_finish: "warm_ivory_glaze" },
+  matcha_puro: { top_style: "matcha_whisk", garnish_style: "matcha_microfoam", liquid_color: "#687D3C", accent_color: "#A9B977", secondary_color: "#D9E0B7", foam_color: "#B9CA8A", cup_finish: "wabi_sabi_sand" },
+  cacao_50: { top_style: "cocoa_dust", garnish_style: "cacao_powder", liquid_color: "#512D22", accent_color: "#A56A48", secondary_color: "#D6B18D", foam_color: "#E8D8C4", cup_finish: "warm_ivory_glaze" },
+  cacao_cardamomo: { top_style: "cardamom_pods", garnish_style: "cardamom_and_cacao", liquid_color: "#4B2A23", accent_color: "#87905B", secondary_color: "#C9A779", foam_color: "#E8D7C1", cup_finish: "soft_sage_ceramic" },
+  cold_brew: { top_style: "ice_window", garnish_style: "ice_and_coffee_beans", liquid_color: "#503020", accent_color: "#C08A55", secondary_color: "#E1C8A0", ice_count: 5, bubble_count: 10 },
+  cold_brew_tonic: { top_style: "citrus_wheel", garnish_style: "citrus_and_bubbles", liquid_color: "#9A714C", accent_color: "#E5AC52", secondary_color: "#D6E5D7", ice_count: 4, bubble_count: 28 },
+  cold_brew_mineral: { top_style: "sparkling_bubbles", garnish_style: "coffee_float_and_bubbles", liquid_color: "#8B6749", accent_color: "#B9D8D5", secondary_color: "#E5EEE8", ice_count: 4, bubble_count: 24 },
+  agua_mineral_nacional: { top_style: "sparkling_bubbles", garnish_style: "clear_bubbles", liquid_color: "#D5E4DF", accent_color: "#A9CCC7", secondary_color: "#F1F4E9", ice_count: 3, bubble_count: 32 },
+  agua_mineral_importada: { top_style: "sparkling_bubbles", garnish_style: "clear_bubbles", liquid_color: "#C8DAD7", accent_color: "#D6E1DD", secondary_color: "#F2F3EA", ice_count: 4, bubble_count: 36 },
+  agua_tonica: { top_style: "citrus_wheel", garnish_style: "citrus_and_bubbles", liquid_color: "#C9B47A", accent_color: "#E5C66D", secondary_color: "#F0E1B5", ice_count: 4, bubble_count: 28 },
+  coca: { top_style: "sparkling_bubbles", garnish_style: "cola_bubbles", liquid_color: "#4B241B", accent_color: "#B86B42", secondary_color: "#E0C3A1", ice_count: 4, bubble_count: 26 },
+  extra_espresso: { top_style: "thin_crema", garnish_style: "coffee_beans", liquid_color: "#32180F", accent_color: "#B97742", secondary_color: "#D8B27A", cup_finish: "satin_charcoal" },
+  "KOF-RETAIL-001": { top_style: "packaging_label", garnish_style: "coffee_beans", label_color: "#D8B98A", accent_color: "#B77A45", secondary_color: "#EFE0C8", label_edition: "ORIGIN SERIES 01" },
+  "KOF-RETAIL-002": { top_style: "packaging_label", garnish_style: "coffee_beans", label_color: "#D8D3C1", accent_color: "#657C71", secondary_color: "#ECE9DE", label_edition: "ORIGIN SERIES 02" },
+  "KOF-RETAIL-003": { top_style: "packaging_label", garnish_style: "coffee_beans", label_color: "#D8C2A7", accent_color: "#A8644E", secondary_color: "#F0E1D2", label_edition: "ORIGIN SERIES 03" }
+};
+
+export function getDemoArtDirection(item) {
+  const defaults = {
+    top_style: item.archetype === "espresso_milk_beverage" ? "latte_art" : (item.archetype === "matcha_beverage" ? "matcha_whisk" : "crema"),
+    garnish_style: "none",
+    liquid_color: ARCHETYPE_PALETTES[item.archetype] || "#583522",
+    accent_color: "#B9794F",
+    secondary_color: "#E8DCCB",
+    foam_color: "#F1E7D8",
+    ice_count: item.archetype === "cold_beverage" ? 4 : 0,
+    bubble_count: item.archetype === "cold_beverage" ? 16 : 0,
+    vessel_profile_override: null,
+    cup_finish: "satin_ceramic",
+    label_color: "#E7D8C2",
+    label_edition: "DEMO / SAMPLE"
+  };
+  return { ...defaults, ...(PRODUCT_ART_DIRECTION[item.id] || {}), product_id: item.id, title: item.name };
+}
+
 export function makeDemoScene(item, profile, baseScene) {
   if (!item?.simulation_only || !profile?.id || !baseScene?.scene) {
     throw new TypeError("A DEMO-only catalog item, geometry profile and base scene are required.");
   }
   const id = "demo_" + item.id.toLowerCase().replace(/[^a-z0-9_]+/g, "_");
-  const liquidPalette = {
-    espresso_beverage: "#2B160F",
-    espresso_milk_beverage: "#6A3C27",
-    cold_beverage: "#583522",
-    tea_infusion: "#A66B2E",
-    matcha_beverage: "#607343",
-    cacao_beverage: "#3B241D",
-    coffee_bag: "#181614"
-  };
-  const fill = Number(item.sample_geometry?.fill_ratio || 0.72);
+  const art = getDemoArtDirection(item);
   const isPackaging = profile.geometry_type === "soft_pouch_blockout";
+  const fill = Number(item.sample_geometry?.fill_ratio || 0.72);
   const vessel = {
-    object_name: isPackaging ? "DEMO_COFFEE_POUCH" : "DEMO_VESSEL",
+    object_name: isPackaging ? "DEMO_COFFEE_POUCH" : (item.archetype === "matcha_beverage" ? "DEMO_MATCHA_BOWL" : "DEMO_VESSEL"),
     geometry_type: isPackaging ? "soft_pouch_blockout" : "lathed_vessel",
     design_profile_id: profile.id,
     profile_curve: isPackaging ? null : profile.profile_curve,
     dimensions_mm: profile.dimensions_mm,
-    radial_segments: 144,
+    radial_segments: 192,
+    surface_finish: art.cup_finish,
     status: "synthetic_design_profile_not_actual_koffein_vessel",
     simulation_only: true
   };
@@ -47,16 +102,22 @@ export function makeDemoScene(item, profile, baseScene) {
     },
     crema: { visibility: "demo_visual_layer", thickness_mm: 0.8, status: "synthetic_visual_only" },
     demo_components: {
-      ice_count: item.archetype === "cold_beverage" ? 3 : 0,
+      top_style: art.top_style,
+      garnish_style: art.garnish_style,
+      accent_color: art.accent_color,
+      secondary_color: art.secondary_color,
+      foam_color: art.foam_color,
+      label_color: art.label_color,
+      label_edition: art.label_edition,
+      product_label: item.name,
+      ice_count: art.ice_count,
+      bubble_count: art.bubble_count,
       milk_layer: item.archetype === "espresso_milk_beverage",
       steam_enabled: false,
       packaging_seam: isPackaging,
       simulation_only: true
     }
   };
-  if (item.archetype === "food_side") parts.vessel.object_name = "DEMO_PLATE";
-  if (item.archetype === "matcha_beverage") parts.vessel.object_name = "DEMO_MATCHA_BOWL";
-  const color = liquidPalette[item.archetype] || "#583522";
   const material = {
     material_type: profile.material.type,
     base_color_srgb: profile.material.base_color_srgb,
@@ -64,6 +125,8 @@ export function makeDemoScene(item, profile, baseScene) {
     metallic: profile.material.metallic || 0,
     transmission: profile.material.transmission || 0,
     ior: profile.material.ior,
+    coat_weight: profile.material.type === "ceramic" ? 0.22 : 0.08,
+    coat_roughness: profile.material.type === "ceramic" ? 0.28 : 0.12,
     surface_texture: profile.material.surface_texture,
     evidence_status: "synthetic_demo_material_not_actual_koffein_material",
     simulation_only: true
@@ -75,19 +138,20 @@ export function makeDemoScene(item, profile, baseScene) {
   scene.product_id = id;
   scene.product_archetype = item.archetype;
   scene.status = "blockout_only";
-  scene.production_stage = "demo_parametric_scene_generated";
+  scene.production_stage = "premium_demo_lookdev";
   scene.demo_only = true;
   scene.simulation_only = true;
   scene.system_intent = {
-    summary: "Geometría individual de demostración generada para " + item.name + ". Todos los parámetros son sintéticos y no identifican el producto servido por Koffein.",
-    generation_strategy: "DEMO_CATALOG_RECORD_TO_ARCHETYPE_TO_PARAMETRIC_PROFILE_TO_BLENDER",
+    summary: "Modelo 3D editorial individual para " + item.name + ". Geometría, presentación, acabados y detalles visuales generados exclusivamente para demostración.",
+    generation_strategy: "DEMO_CATALOG_RECORD_TO_PRODUCT_ART_DIRECTION_TO_PARAMETRIC_PROFILE_TO_BLENDER",
     image_generation_required: false,
-    outputs_per_product: ["GLB individual de demostración", "Blend de fuente reproducible", "Vistas QA bajo demanda"],
-    principle: "No es una reconstrucción de un producto real ni es elegible para publicación comercial."
+    outputs_per_product: ["GLB premium de demostración", "Render editorial hero individual", "Vistas QA reproducibles bajo demanda"],
+    principle: "El diseño es una propuesta visual sintética; no reconstruye ni identifica el producto o servicio real de Koffein."
   };
   scene.sources_of_truth = {
     demo_catalogue: { path: "catalog/demo-commerce-catalog.v1.json", role: "Synthetic product sample; not a commercial source of truth." },
     demo_geometry_profiles: { path: "catalog/3d-scenes/demo-product-profiles.v1.json", role: "Synthetic profile parameters for this demonstration." },
+    per_product_art_direction: { source: "tools/scene-spec/create-demo-product-scenes.mjs", role: "Synthetic product-specific visual brief." },
     photography: { state: "disabled_by_project_policy", use: false },
     no_real_product_identity_claim: true
   };
@@ -106,36 +170,57 @@ export function makeDemoScene(item, profile, baseScene) {
   scene.reference_contract = {
     minimum_for_first_blockout: [],
     recommended_for_model_approval: [],
-    consistency: "No photographs are used. Only synthetic parameterized geometry is rendered.",
+    consistency: "No photographs are used. Only synthetic parameterized geometry and product-specific decorative geometry are rendered.",
     reference_images: [],
-    reference_roles: { dimensions: "Synthetic sample parameters only.", rule: "Never describe this geometry as Koffein's actual vessel or packaging." }
+    reference_roles: { dimensions: "Synthetic sample parameters only.", rule: "Never describe this geometry as Koffein's actual vessel, recipe or packaging." }
   };
   scene.geometry = {
     status: "demo_only",
     coordinate_system: { up_axis: "Z", units: "metric", real_world_scale: "synthetic_demo_dimensions_not_measured" },
-    modeling_strategy: "Independent procedural geometry based on the product archetype and a synthetic profile; no generic mesh is recolored as another product.",
+    modeling_strategy: "Independent product scene with product-specific surface treatment, liquid finish and decorative geometry. No product is a generic mesh recolored as another.",
     parts,
     archetype_id: item.archetype,
-    model_method: profile.geometry_type
+    model_method: profile.geometry_type,
+    art_direction_id: item.id
   };
   scene.materials = {
     status: "synthetic_demo_lookdev",
     vessel: material,
-    espresso_liquid: { base_color_srgb: color, roughness: 0.24, metallic: 0, ior: 1.333, transmission: 0, evidence_status: "synthetic_demo_only" },
-    milk: { base_color_srgb: "#E8DCCB", roughness: 0.3, evidence_status: "synthetic_demo_only" },
-    ice: { base_color_srgb: "#D5E7EA", roughness: 0.12, transmission: 0.75, ior: 1.31, evidence_status: "synthetic_demo_only" }
+    espresso_liquid: {
+      base_color_srgb: art.liquid_color,
+      roughness: 0.2,
+      metallic: 0,
+      ior: 1.333,
+      transmission: 0,
+      coat_weight: 0.18,
+      coat_roughness: 0.18,
+      evidence_status: "synthetic_demo_only"
+    },
+    milk: { base_color_srgb: art.foam_color, roughness: 0.31, subsurface: 0.08, evidence_status: "synthetic_demo_only" },
+    foam: { base_color_srgb: art.foam_color, roughness: 0.38, subsurface: 0.1, evidence_status: "synthetic_demo_only" },
+    ice: { base_color_srgb: "#D8E8E6", roughness: 0.16, transmission: 0.62, ior: 1.31, coat_weight: 0.2, evidence_status: "synthetic_demo_only" },
+    garnish: { base_color_srgb: art.accent_color, roughness: 0.42, coat_weight: 0.12, evidence_status: "synthetic_demo_only" },
+    garnish_secondary: { base_color_srgb: art.secondary_color, roughness: 0.46, evidence_status: "synthetic_demo_only" },
+    packaging_label: { base_color_srgb: art.label_color, roughness: 0.72, evidence_status: "synthetic_demo_only" },
+    packaging_ink: { base_color_srgb: art.accent_color, roughness: 0.66, evidence_status: "synthetic_demo_only" }
   };
   scene.visual_direction = {
     source: "Koffein visual system · demonstration",
-    style: "Editorial product studio, warm cream / charcoal / copper contrast, tactile PBR look-development.",
-    prohibitions: ["No real Koffein product identity claim.", "No made-up logo on packaging.", "No unsupported garnishes, latte art or accessories."]
+    style: "Premium editorial product studio, tactile ceramics, polished drink surfaces, botanical and ingredient details, warm charcoal / cream / copper contrast.",
+    product_art_direction: art,
+    prohibitions: ["No real Koffein product identity claim.", "No official Koffein logo or unsupported packaging claim.", "All garnish, finish and ingredient details are synthetic visual proposals."]
   };
   scene.scene = structuredClone(baseScene.scene);
   scene.scene.blender.project_file = "assets/products/" + id + "/model/" + id + "__DEMO.blend";
   scene.image_deliverables = {
     generation_strategy: "render_from_individual_demo_scene",
     ai_image_generation_required: false,
-    editorial_hero: { file: "assets/products/" + id + "/renders/" + id + "__DEMO__editorial-hero.png", type: "synthetic_demo_render" },
+    editorial_hero: {
+      file: "assets/products/" + id + "/renders/" + id + "__DEMO__editorial-hero.png",
+      type: "synthetic_demo_render",
+      target_resolution: [1200, 1500],
+      aspect_ratio: "4:5"
+    },
     three_zone_lookbook: { file: "assets/products/" + id + "/renders/" + id + "__DEMO__three-zone-lookbook.png", type: "synthetic_demo_composite", exact_zone_count: 3 }
   };
   scene.motion = { status: "static_demo_asset", auto_rotation: false, simulation_only: true };
@@ -146,25 +231,28 @@ export function makeDemoScene(item, profile, baseScene) {
     approval_status: "demo_only_not_approved"
   };
   scene.quality_assurance = {
-    build_contract: "synthetic_demo_geometry",
+    build_contract: "synthetic_demo_geometry_and_premium_lookdev",
     structural_glb_validation_required: true,
+    individual_hero_render_required: true,
+    product_art_direction_required: true,
     human_product_identity_approval: "not_applicable_demo_not_for_publication",
     self_intersections: "requires_dedicated_mesh_intersection_test_not_claimed_here",
     simulation_only: true
   };
   scene.unresolved_fields = [
-    "All physical dimensions are generated sample values.",
-    "Actual Koffein vessel, ingredients, recipes, portions and product packaging are not represented.",
+    "All physical dimensions and vessel materials are generated sample values.",
+    "Actual Koffein products, serviceware, ingredients, recipes, portions and packaging are not reconstructed.",
+    "The decorative details are conceptual demo styling, not verified service instructions.",
     "This asset is not approved for the public storefront."
   ];
   scene.build_sequence = [
     "Load the DEMO_ONLY product record.",
-    "Resolve the product-specific synthetic geometry profile.",
-    "Build independent vessel or packaging geometry.",
-    "Build the separate liquid, foam or ice components required by this archetype.",
-    "Apply sample PBR materials and the shared studio rig.",
-    "Export a DEMO-suffixed GLB and inspect its QA report.",
-    "Keep the asset outside the approved public viewer manifest."
+    "Resolve the product-specific synthetic geometry profile and art direction.",
+    "Build independent vessel or retail packaging geometry with tactile finish details.",
+    "Build product-specific liquid, microfoam, ice, bubbles, botanical or garnish components.",
+    "Apply PBR material parameters and the shared editorial studio rig.",
+    "Render the individual 4:5 editorial hero and export a DEMO-suffixed GLB.",
+    "Inspect QA outputs and keep the asset outside the approved public viewer manifest."
   ];
   return scene;
 }
@@ -179,7 +267,8 @@ export async function buildDemoSpecs({ write = false } = {}) {
   const profiles = new Map(profilesFile.profiles.map(profile => [profile.id, profile]));
   const specs = [];
   for (const item of catalog.items) {
-    const profileId = item.sample_geometry?.vessel_profile_id || (item.type === "coffee_retail_sample" ? "coffee_bag_pouch_demo" : undefined);
+    const art = getDemoArtDirection(item);
+    const profileId = art.vessel_profile_override || item.sample_geometry?.vessel_profile_id || (item.type === "coffee_retail_sample" ? "coffee_bag_pouch_demo" : undefined);
     const profile = profiles.get(profileId);
     if (!profile) throw new Error("Missing profile " + profileId + " for " + item.id);
     const scene = makeDemoScene(item, profile, baseScene);
@@ -204,7 +293,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     mode: "DEMO_ONLY",
     spec_count: specs.length,
     output: write ? OUTPUT_DIR : "validation_only_no_files_written",
-    archetypes: [...new Set(specs.map(entry => entry.scene.product_archetype))],
+    art_directions: specs.map(entry => ({
+      product_id: entry.scene.geometry.art_direction_id,
+      top_style: entry.scene.geometry.parts.demo_components.top_style,
+      garnish_style: entry.scene.geometry.parts.demo_components.garnish_style
+    })),
     public_approval: false
   }, null, 2));
 }
