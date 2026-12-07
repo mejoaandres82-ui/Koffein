@@ -39,7 +39,7 @@ The exported pure helper compareWooToFloCafePriceParity() converts both represen
 
 Missing tax-basis configuration returns UNVERIFIED. A different currency, precision, tax basis or amount returns MISMATCH. A number that would need non-zero rounding returns UNVERIFIED. Do not use a rounded display label to authorize a request.
 
-The human-approved mapping registry has a priceParityVerified flag and evidence reference for staging, but that is only an owner-reviewed assertion. A future server relay must fetch fresh current Woo Store API product/variation prices and fresh FloCafe product/variant prices for every checkout attempt, compare all selected items/add-ons, and reject missing/stale/mismatched data before sending a channel order. Any Woo/POS price change invalidates the previous parity approval.
+The human-approved mapping registry has a priceParityVerified flag and evidence reference for staging, but that is only an owner-reviewed assertion. A future server relay must fetch fresh current Woo Store API product/variation prices and fresh FloCafe product/variant prices for every checkout attempt, compare all selected items/add-ons, and reject missing/stale/mismatched data before sending a channel order. Any Woo/POS price change invalidates the previous parity approval. The comparison must use FloCafe products.price, product_variants.price and addons.price because the pinned channel-order estimate reads those POS prices; online_price is not used in that estimate.
 
 ## WooCommerce order retrieval boundary
 
@@ -63,3 +63,7 @@ The payload builder currently accepts a normalized WooCommerce order object supp
 - FloCafe: main/routes/integration-api.ts; main/services/integrations/read.ts; main/services/channel-orders.ts; shared/channel-orders.ts; shared/integrations.ts.
 - WooCommerce official Store API docs: https://developer.woocommerce.com/docs/apis/store-api/resources-endpoints/products
 - WooCommerce Store API overview: https://developer.woocommerce.com/docs/apis/store-api/
+
+## Price parity helper tests
+
+The test suite covers exact MXN minor-unit equality (for example, Woo Store API "5500" vs FloCafe 55.00), one-cent differences, currency mismatch, fraction-digit mismatch, tax display basis mismatch/unknown, invalid Woo minor amounts and POS decimal precision that would require non-zero rounding. All non-MATCH outcomes block approval.
