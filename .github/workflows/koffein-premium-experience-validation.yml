@@ -17,6 +17,9 @@ on:
     paths:
       - "wordpress-plugin/koffein-coffee-experience/**"
       - "tests/kcx-recommendation-engine.test.mjs"
+      - "tests/kcx-pairing-engine.test.mjs"
+      - "tests/kcx-coffee-lab.test.mjs"
+      - "tools/sync-kcx-coffee-lab.mjs"
       - "catalog/koffein-digital-menu.v15.json"
       - "docs/**"
       - ".github/workflows/koffein-premium-experience-validation.yml"
@@ -30,7 +33,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate Match and package plugin
+    name: Validate Koffein Premium Experience Engine and package plugin
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
