@@ -288,3 +288,45 @@ All relevant workflows completed successfully against branch head `3d1f77ef37371
 - PR #21 remains **open / draft / unmerged**, based on that exact `main` SHA. The last application-code head validated by CI is `3d1f77ef3737125892e000ffcb97c1c5d6a94841`; all subsequent branch commits in this validation pass only update the audit documentation.
 - The branch is ahead of the base and has no behind commits; no PR merge, live POS write, live payment, supplier order or production deployment was performed.
 - Koffein 0.3.4 storefront/plugin and production configuration remain untouched.
+
+
+## Transactional FloCafe supply posting and controlled outbox — 2026-12-07
+
+### Koffein write transport
+
+- Added `integrations/flocafe/adapters/supply-write-adapter.mjs`. It defaults to `DISABLED`; `STAGING` requires explicit owner approval, staging verification, `liveEnabled=false`, `externalSystem=koffein`, and a Procurement event labelled `VERIFIED`. `SIMULATION` and `UNCONFIRMED` events are refused before any network request.
+- Before POST, the adapter reads FloCafe OpenAPI and requires the exact capability contract: `supplies:write`, `transactional-ledger-v1`, and `integration_supply_posting`.
+- Each `supplyId` must have a separate approved entry in `approval.supplyMappings` with the exact FloCafe ID, approver, timestamp and evidence from the POS supply catalogue. A syntactically valid but unmapped Koffein ID cannot be written.
+- Receipt writes use positive `receive` quantities and integer `total_cost_minor`. Supplier returns use negative `adjustment` quantities; `credit_total_minor` remains audit evidence and does not rewrite purchase cost.
+- The success response must include the movement ID, exact supply, movement type, signed quantity, unit, and durable `reference_type=integration_supply_posting` / `reference_id=koffein:<Idempotency-Key>`. An inconsistent success response is treated as an unknown remote outcome, never as a safe retry.
+- The separate read adapter remains GET-only. It can reconcile legacy/manual movements by the exact `reason` marker when both reference columns are null; any non-null reference must match the same external system and idempotency key.
+
+### Outbox reliability
+
+- Added `procurement-posting-executor.mjs`: a single attempt maps a pending event to `POSTED`, `BLOCKED`, or `NEEDS_RECONCILIATION`.
+- A definite preflight/authorization refusal or 4xx non-application is `BLOCKED`, with code and reason. Timeout, 409, 5xx, or a contradictory/unreadable post-response is `NEEDS_RECONCILIATION` because a remote commit may have happened.
+- Neither state retries automatically. A blocked event can return to `PENDING` only through an accountable operator requeue with actor, timestamp and reason; its original idempotency key is preserved.
+- Procurement JSON Schema + AJV now validate `BLOCKED` and manual requeue transitions in addition to the existing receipt/return/outbox lifecycle.
+- The local demo console exposes the blocked state and an explicitly simulated manual requeue; it still performs no network requests.
+
+### Prepared FloCafe upstream v141 extension — not installed
+
+- `integrations/flocafe/upstream-extension/migration-v141.sql` creates a permanent `integration_supply_postings` ledger keyed by `(external_system, idempotency_key)`, storing request hash, movement ID and exact response. It also adds a unique partial index to the supply movement reference columns.
+- `atomic-supply-postings.ts` is the source-ready synchronous service. Its SQLite transaction includes durable claim, existing FloCafe supply movement, audit evidence and replay response. It bypasses only the generic one-day response-cache idempotency for this route; other Integration API routes remain unchanged.
+- `INTEGRATION-API-ROUTE.md` documents the least-privilege `supplies:write` scope mapped to `supplies.manage`, OpenAPI capability metadata, atomic route and required upstream acceptance tests.
+- The extension has **not** been applied to the pinned FloCafe submodule or a running POS. Koffein's adapter therefore stays `DISABLED` until a maintained FloCafe staging build advertises the capability handshake and passes real replay, concurrency, timeout, rollback and restore tests.
+
+### Complete CI evidence — code head `15ef5cbdf3a946c46a2f13e349aea118a82efbf8`
+
+- Procurement Domain [run 47923253968](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923253968): **76/76 PASS, 0 failures**. Includes domain, end-to-end, AJV schema, read/write adapter, reconciliation, posting executor, upstream-extension contract and demo UI.
+- Channel Order Bridge [run 47923254003](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923254003): **44/44 PASS, 0 failures**.
+- Core Contracts [run 47923254043](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923254043): SUCCESS.
+- FloCafe Integration [run 47923254072](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923254072): SUCCESS; the test verifies the pinned upstream and Koffein adapter contract, not a real POS extension install.
+- Premium Experience [run 47922934223](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47922934223): SUCCESS.
+- Windows setup parser [run 47923254072](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923254072): SUCCESS. It parses the PowerShell setup; it does not launch FloCafe on the workstation.
+
+### Git safety state
+
+- `main` remains `ccfa1b87d4da32326cfcd060c8e972352c76934f`.
+- PR #21 remains open, draft and unmerged. The above CI evidence is for the code head `15ef5cbdf3a946c46a2f13e349aea118a82efbf8`; any later documentation-only commits are not represented as code test runs.
+- No real supply movement, purchase order, supplier notification, payment or production deployment was performed. Koffein 0.3.4 storefront/plugin remains untouched.
