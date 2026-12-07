@@ -1,0 +1,82 @@
+{
+  "builder_version": "1.1.0",
+  "product_id": "demo_cappuccino",
+  "mode": "demo",
+  "build_result": "demo_built_not_approved",
+  "demo_only": true,
+  "simulation_only": true,
+  "final_approval": false,
+  "source_spec": "KOF-DEMO-3D-DEMO_CAPPUCCINO",
+  "generated_outputs": {
+    "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_cappuccino/exports/demo_cappuccino__DEMO.glb"
+  },
+  "warnings": [
+    "DEMO ONLY: geometry, dimensions, fills, recipes and packaging are synthetic sample values.",
+    "The __DEMO GLB is not eligible for public viewer registration or real product claims."
+  ],
+  "geometry_metrics": {
+    "status": "measured",
+    "mesh_object_count": 4,
+    "vertex_count": 11300,
+    "polygon_count": 11426,
+    "triangle_count_estimate": 22588,
+    "material_slot_count": 4,
+    "estimated_draw_calls": 4,
+    "uv_layer_count": 1,
+    "uv_requirement": "uv_layers_present",
+    "degenerate_face_count": 144,
+    "normal_vectors_checked": 11426,
+    "normal_vectors_finite_and_nonzero": true,
+    "non_manifold_edge_count": 0,
+    "non_manifold_measurement": "measured",
+    "bounds_by_object": [
+      {
+        "object": "DEMO_VESSEL",
+        "dimensions_m": [
+          0.086,
+          0.086,
+          0.084
+        ]
+      },
+      {
+        "object": "DEMO_PRIMARY_LIQUID",
+        "dimensions_m": [
+          0.075027,
+          0.075027,
+          0.06162
+        ]
+      },
+      {
+        "object": "DEMO_MILK_LAYER",
+        "dimensions_m": [
+          0.077133,
+          0.077133,
+          0.00948
+        ]
+      },
+      {
+        "object": "DEMO_MICROFOAM_SURFACE",
+        "dimensions_m": [
+          0.072505,
+          0.072505,
+          0.001
+        ]
+      }
+    ],
+    "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+    "glb_container": {
+      "status": "valid_container_header",
+      "magic": "glTF",
+      "version": 2,
+      "declared_length_bytes": 736252,
+      "file_size_bytes": 736252,
+      "length_matches_file": true
+    }
+  },
+  "unresolved_fields": [
+    "All physical dimensions are generated sample values.",
+    "Actual Koffein vessel, ingredients, recipes, portions and product packaging are not represented.",
+    "This asset is not approved for the public storefront."
+  ],
+  "human_review_required": true
+}

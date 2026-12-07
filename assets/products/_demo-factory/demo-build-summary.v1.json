@@ -1,0 +1,1741 @@
+{
+  "mode": "DEMO_ONLY",
+  "built_count": 30,
+  "expected_count": 30,
+  "outputs": [
+    {
+      "product_id": "demo_abril_mexico",
+      "archetype": "tea_infusion",
+      "glb": "assets/products/demo_abril_mexico/exports/demo_abril_mexico__DEMO.glb",
+      "glb_size_bytes": 405656,
+      "qa_report": "assets/products/demo_abril_mexico/qa/demo_abril_mexico__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 6818,
+        "polygon_count": 6944,
+        "triangle_count_estimate": 13632,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6944,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.086,
+              0.086,
+              0.084
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.075027,
+              0.075027,
+              0.06162
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 405656,
+          "file_size_bytes": 405656,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_affogato",
+      "archetype": "espresso_beverage",
+      "glb": "assets/products/demo_affogato/exports/demo_affogato__DEMO.glb",
+      "glb_size_bytes": 448788,
+      "qa_report": "assets/products/demo_affogato/qa/demo_affogato__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 7682,
+        "polygon_count": 7808,
+        "triangle_count_estimate": 15360,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 7808,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.07,
+              0.07,
+              0.056
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055131,
+              0.055131,
+              0.03264
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 448788,
+          "file_size_bytes": 448788,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_agua_mineral_importada",
+      "archetype": "cold_beverage",
+      "glb": "assets/products/demo_agua_mineral_importada/exports/demo_agua_mineral_importada__DEMO.glb",
+      "glb_size_bytes": 344564,
+      "qa_report": "assets/products/demo_agua_mineral_importada/qa/demo_agua_mineral_importada__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 5,
+        "vertex_count": 6134,
+        "polygon_count": 6284,
+        "triangle_count_estimate": 12252,
+        "material_slot_count": 5,
+        "estimated_draw_calls": 5,
+        "uv_layer_count": 3,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6284,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.072,
+              0.072,
+              0.145
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055743,
+              0.055743,
+              0.1092
+            ]
+          },
+          {
+            "object": "DEMO_ICE_1",
+            "dimensions_m": [
+              0.007865,
+              0.006433,
+              0.010377
+            ]
+          },
+          {
+            "object": "DEMO_ICE_2",
+            "dimensions_m": [
+              0.007883,
+              0.006448,
+              0.0104
+            ]
+          },
+          {
+            "object": "DEMO_ICE_3",
+            "dimensions_m": [
+              0.007901,
+              0.007514,
+              0.008834
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 344564,
+          "file_size_bytes": 344564,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_agua_mineral_nacional",
+      "archetype": "cold_beverage",
+      "glb": "assets/products/demo_agua_mineral_nacional/exports/demo_agua_mineral_nacional__DEMO.glb",
+      "glb_size_bytes": 344572,
+      "qa_report": "assets/products/demo_agua_mineral_nacional/qa/demo_agua_mineral_nacional__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 5,
+        "vertex_count": 6134,
+        "polygon_count": 6284,
+        "triangle_count_estimate": 12252,
+        "material_slot_count": 5,
+        "estimated_draw_calls": 5,
+        "uv_layer_count": 3,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6284,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.072,
+              0.072,
+              0.145
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055743,
+              0.055743,
+              0.1092
+            ]
+          },
+          {
+            "object": "DEMO_ICE_1",
+            "dimensions_m": [
+              0.007865,
+              0.006433,
+              0.010377
+            ]
+          },
+          {
+            "object": "DEMO_ICE_2",
+            "dimensions_m": [
+              0.007883,
+              0.006448,
+              0.0104
+            ]
+          },
+          {
+            "object": "DEMO_ICE_3",
+            "dimensions_m": [
+              0.007901,
+              0.007514,
+              0.008834
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 344572,
+          "file_size_bytes": 344572,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_agua_tonica",
+      "archetype": "cold_beverage",
+      "glb": "assets/products/demo_agua_tonica/exports/demo_agua_tonica__DEMO.glb",
+      "glb_size_bytes": 344572,
+      "qa_report": "assets/products/demo_agua_tonica/qa/demo_agua_tonica__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 5,
+        "vertex_count": 6134,
+        "polygon_count": 6284,
+        "triangle_count_estimate": 12252,
+        "material_slot_count": 5,
+        "estimated_draw_calls": 5,
+        "uv_layer_count": 3,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6284,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.072,
+              0.072,
+              0.145
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055743,
+              0.055743,
+              0.1092
+            ]
+          },
+          {
+            "object": "DEMO_ICE_1",
+            "dimensions_m": [
+              0.007865,
+              0.006433,
+              0.010377
+            ]
+          },
+          {
+            "object": "DEMO_ICE_2",
+            "dimensions_m": [
+              0.007883,
+              0.006448,
+              0.0104
+            ]
+          },
+          {
+            "object": "DEMO_ICE_3",
+            "dimensions_m": [
+              0.007901,
+              0.007514,
+              0.008834
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 344572,
+          "file_size_bytes": 344572,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_americano",
+      "archetype": "espresso_beverage",
+      "glb": "assets/products/demo_americano/exports/demo_americano__DEMO.glb",
+      "glb_size_bytes": 448788,
+      "qa_report": "assets/products/demo_americano/qa/demo_americano__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 7682,
+        "polygon_count": 7808,
+        "triangle_count_estimate": 15360,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 7808,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.07,
+              0.07,
+              0.056
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055131,
+              0.055131,
+              0.03264
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 448788,
+          "file_size_bytes": 448788,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_cacao_50",
+      "archetype": "cacao_beverage",
+      "glb": "assets/products/demo_cacao_50/exports/demo_cacao_50__DEMO.glb",
+      "glb_size_bytes": 405672,
+      "qa_report": "assets/products/demo_cacao_50/qa/demo_cacao_50__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 6818,
+        "polygon_count": 6944,
+        "triangle_count_estimate": 13632,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6944,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.086,
+              0.086,
+              0.084
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.075027,
+              0.075027,
+              0.06162
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 405672,
+          "file_size_bytes": 405672,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_cacao_cardamomo",
+      "archetype": "cacao_beverage",
+      "glb": "assets/products/demo_cacao_cardamomo/exports/demo_cacao_cardamomo__DEMO.glb",
+      "glb_size_bytes": 405672,
+      "qa_report": "assets/products/demo_cacao_cardamomo/qa/demo_cacao_cardamomo__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 6818,
+        "polygon_count": 6944,
+        "triangle_count_estimate": 13632,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6944,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.086,
+              0.086,
+              0.084
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.075027,
+              0.075027,
+              0.06162
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 405672,
+          "file_size_bytes": 405672,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_cappuccino",
+      "archetype": "espresso_milk_beverage",
+      "glb": "assets/products/demo_cappuccino/exports/demo_cappuccino__DEMO.glb",
+      "glb_size_bytes": 736252,
+      "qa_report": "assets/products/demo_cappuccino/qa/demo_cappuccino__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 4,
+        "vertex_count": 11300,
+        "polygon_count": 11426,
+        "triangle_count_estimate": 22588,
+        "material_slot_count": 4,
+        "estimated_draw_calls": 4,
+        "uv_layer_count": 1,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 11426,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.086,
+              0.086,
+              0.084
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.075027,
+              0.075027,
+              0.06162
+            ]
+          },
+          {
+            "object": "DEMO_MILK_LAYER",
+            "dimensions_m": [
+              0.077133,
+              0.077133,
+              0.00948
+            ]
+          },
+          {
+            "object": "DEMO_MICROFOAM_SURFACE",
+            "dimensions_m": [
+              0.072505,
+              0.072505,
+              0.001
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 736252,
+          "file_size_bytes": 736252,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_chai_casa",
+      "archetype": "tea_infusion",
+      "glb": "assets/products/demo_chai_casa/exports/demo_chai_casa__DEMO.glb",
+      "glb_size_bytes": 405672,
+      "qa_report": "assets/products/demo_chai_casa/qa/demo_chai_casa__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 6818,
+        "polygon_count": 6944,
+        "triangle_count_estimate": 13632,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6944,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.086,
+              0.086,
+              0.084
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.075027,
+              0.075027,
+              0.06162
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 405672,
+          "file_size_bytes": 405672,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_coca",
+      "archetype": "cold_beverage",
+      "glb": "assets/products/demo_coca/exports/demo_coca__DEMO.glb",
+      "glb_size_bytes": 344572,
+      "qa_report": "assets/products/demo_coca/qa/demo_coca__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 5,
+        "vertex_count": 6134,
+        "polygon_count": 6284,
+        "triangle_count_estimate": 12252,
+        "material_slot_count": 5,
+        "estimated_draw_calls": 5,
+        "uv_layer_count": 3,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6284,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.072,
+              0.072,
+              0.145
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055743,
+              0.055743,
+              0.1092
+            ]
+          },
+          {
+            "object": "DEMO_ICE_1",
+            "dimensions_m": [
+              0.007865,
+              0.006433,
+              0.010377
+            ]
+          },
+          {
+            "object": "DEMO_ICE_2",
+            "dimensions_m": [
+              0.007883,
+              0.006448,
+              0.0104
+            ]
+          },
+          {
+            "object": "DEMO_ICE_3",
+            "dimensions_m": [
+              0.007901,
+              0.007514,
+              0.008834
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 344572,
+          "file_size_bytes": 344572,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_cold_brew",
+      "archetype": "cold_beverage",
+      "glb": "assets/products/demo_cold_brew/exports/demo_cold_brew__DEMO.glb",
+      "glb_size_bytes": 344572,
+      "qa_report": "assets/products/demo_cold_brew/qa/demo_cold_brew__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 5,
+        "vertex_count": 6134,
+        "polygon_count": 6284,
+        "triangle_count_estimate": 12252,
+        "material_slot_count": 5,
+        "estimated_draw_calls": 5,
+        "uv_layer_count": 3,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6284,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.072,
+              0.072,
+              0.145
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055743,
+              0.055743,
+              0.1092
+            ]
+          },
+          {
+            "object": "DEMO_ICE_1",
+            "dimensions_m": [
+              0.007865,
+              0.006433,
+              0.010377
+            ]
+          },
+          {
+            "object": "DEMO_ICE_2",
+            "dimensions_m": [
+              0.007883,
+              0.006448,
+              0.0104
+            ]
+          },
+          {
+            "object": "DEMO_ICE_3",
+            "dimensions_m": [
+              0.007901,
+              0.007514,
+              0.008834
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 344572,
+          "file_size_bytes": 344572,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_cold_brew_mineral",
+      "archetype": "cold_beverage",
+      "glb": "assets/products/demo_cold_brew_mineral/exports/demo_cold_brew_mineral__DEMO.glb",
+      "glb_size_bytes": 344572,
+      "qa_report": "assets/products/demo_cold_brew_mineral/qa/demo_cold_brew_mineral__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 5,
+        "vertex_count": 6134,
+        "polygon_count": 6284,
+        "triangle_count_estimate": 12252,
+        "material_slot_count": 5,
+        "estimated_draw_calls": 5,
+        "uv_layer_count": 3,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6284,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.072,
+              0.072,
+              0.145
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055743,
+              0.055743,
+              0.1092
+            ]
+          },
+          {
+            "object": "DEMO_ICE_1",
+            "dimensions_m": [
+              0.007865,
+              0.006433,
+              0.010377
+            ]
+          },
+          {
+            "object": "DEMO_ICE_2",
+            "dimensions_m": [
+              0.007883,
+              0.006448,
+              0.0104
+            ]
+          },
+          {
+            "object": "DEMO_ICE_3",
+            "dimensions_m": [
+              0.007901,
+              0.007514,
+              0.008834
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 344572,
+          "file_size_bytes": 344572,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_cold_brew_tonic",
+      "archetype": "cold_beverage",
+      "glb": "assets/products/demo_cold_brew_tonic/exports/demo_cold_brew_tonic__DEMO.glb",
+      "glb_size_bytes": 344572,
+      "qa_report": "assets/products/demo_cold_brew_tonic/qa/demo_cold_brew_tonic__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 5,
+        "vertex_count": 6134,
+        "polygon_count": 6284,
+        "triangle_count_estimate": 12252,
+        "material_slot_count": 5,
+        "estimated_draw_calls": 5,
+        "uv_layer_count": 3,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6284,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.072,
+              0.072,
+              0.145
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055743,
+              0.055743,
+              0.1092
+            ]
+          },
+          {
+            "object": "DEMO_ICE_1",
+            "dimensions_m": [
+              0.007865,
+              0.006433,
+              0.010377
+            ]
+          },
+          {
+            "object": "DEMO_ICE_2",
+            "dimensions_m": [
+              0.007883,
+              0.006448,
+              0.0104
+            ]
+          },
+          {
+            "object": "DEMO_ICE_3",
+            "dimensions_m": [
+              0.007901,
+              0.007514,
+              0.008834
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 344572,
+          "file_size_bytes": 344572,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_earl_grey",
+      "archetype": "tea_infusion",
+      "glb": "assets/products/demo_earl_grey/exports/demo_earl_grey__DEMO.glb",
+      "glb_size_bytes": 405672,
+      "qa_report": "assets/products/demo_earl_grey/qa/demo_earl_grey__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 6818,
+        "polygon_count": 6944,
+        "triangle_count_estimate": 13632,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6944,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.086,
+              0.086,
+              0.084
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.075027,
+              0.075027,
+              0.06162
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 405672,
+          "file_size_bytes": 405672,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_espresso_doble",
+      "archetype": "espresso_beverage",
+      "glb": "assets/products/demo_espresso_doble/exports/demo_espresso_doble__DEMO.glb",
+      "glb_size_bytes": 448788,
+      "qa_report": "assets/products/demo_espresso_doble/qa/demo_espresso_doble__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 7682,
+        "polygon_count": 7808,
+        "triangle_count_estimate": 15360,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 7808,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.07,
+              0.07,
+              0.056
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055131,
+              0.055131,
+              0.03264
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 448788,
+          "file_size_bytes": 448788,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_espresso_mineral",
+      "archetype": "espresso_beverage",
+      "glb": "assets/products/demo_espresso_mineral/exports/demo_espresso_mineral__DEMO.glb",
+      "glb_size_bytes": 448788,
+      "qa_report": "assets/products/demo_espresso_mineral/qa/demo_espresso_mineral__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 7682,
+        "polygon_count": 7808,
+        "triangle_count_estimate": 15360,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 7808,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.07,
+              0.07,
+              0.056
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055131,
+              0.055131,
+              0.03264
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 448788,
+          "file_size_bytes": 448788,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_espresso_tonic",
+      "archetype": "espresso_beverage",
+      "glb": "assets/products/demo_espresso_tonic/exports/demo_espresso_tonic__DEMO.glb",
+      "glb_size_bytes": 448788,
+      "qa_report": "assets/products/demo_espresso_tonic/qa/demo_espresso_tonic__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 7682,
+        "polygon_count": 7808,
+        "triangle_count_estimate": 15360,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 7808,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.07,
+              0.07,
+              0.056
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055131,
+              0.055131,
+              0.03264
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 448788,
+          "file_size_bytes": 448788,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_extra_espresso",
+      "archetype": "espresso_beverage",
+      "glb": "assets/products/demo_extra_espresso/exports/demo_extra_espresso__DEMO.glb",
+      "glb_size_bytes": 448788,
+      "qa_report": "assets/products/demo_extra_espresso/qa/demo_extra_espresso__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 7682,
+        "polygon_count": 7808,
+        "triangle_count_estimate": 15360,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 7808,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.07,
+              0.07,
+              0.056
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055131,
+              0.055131,
+              0.03264
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 448788,
+          "file_size_bytes": 448788,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_flat_white",
+      "archetype": "espresso_milk_beverage",
+      "glb": "assets/products/demo_flat_white/exports/demo_flat_white__DEMO.glb",
+      "glb_size_bytes": 736260,
+      "qa_report": "assets/products/demo_flat_white/qa/demo_flat_white__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 4,
+        "vertex_count": 11300,
+        "polygon_count": 11426,
+        "triangle_count_estimate": 22588,
+        "material_slot_count": 4,
+        "estimated_draw_calls": 4,
+        "uv_layer_count": 1,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 11426,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.086,
+              0.086,
+              0.084
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.075027,
+              0.075027,
+              0.06162
+            ]
+          },
+          {
+            "object": "DEMO_MILK_LAYER",
+            "dimensions_m": [
+              0.077133,
+              0.077133,
+              0.00948
+            ]
+          },
+          {
+            "object": "DEMO_MICROFOAM_SURFACE",
+            "dimensions_m": [
+              0.072505,
+              0.072505,
+              0.001
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 736260,
+          "file_size_bytes": 736260,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_good_feeling",
+      "archetype": "tea_infusion",
+      "glb": "assets/products/demo_good_feeling/exports/demo_good_feeling__DEMO.glb",
+      "glb_size_bytes": 405672,
+      "qa_report": "assets/products/demo_good_feeling/qa/demo_good_feeling__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 6818,
+        "polygon_count": 6944,
+        "triangle_count_estimate": 13632,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6944,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.086,
+              0.086,
+              0.084
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.075027,
+              0.075027,
+              0.06162
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 405672,
+          "file_size_bytes": 405672,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_jazmin",
+      "archetype": "tea_infusion",
+      "glb": "assets/products/demo_jazmin/exports/demo_jazmin__DEMO.glb",
+      "glb_size_bytes": 405672,
+      "qa_report": "assets/products/demo_jazmin/qa/demo_jazmin__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 6818,
+        "polygon_count": 6944,
+        "triangle_count_estimate": 13632,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6944,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.086,
+              0.086,
+              0.084
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.075027,
+              0.075027,
+              0.06162
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 405672,
+          "file_size_bytes": 405672,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_kof_retail_001",
+      "archetype": "coffee_bag",
+      "glb": "assets/products/demo_kof_retail_001/exports/demo_kof_retail_001__DEMO.glb",
+      "glb_size_bytes": 21868,
+      "qa_report": "assets/products/demo_kof_retail_001/qa/demo_kof_retail_001__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 16,
+        "polygon_count": 12,
+        "triangle_count_estimate": 24,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 2,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 0,
+        "normal_vectors_checked": 12,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_COFFEE_BAG_POUCH",
+            "dimensions_m": [
+              0.135,
+              0.062,
+              0.189
+            ]
+          },
+          {
+            "object": "DEMO_COFFEE_BAG_TOP_SEAL",
+            "dimensions_m": [
+              0.1296,
+              0.06076,
+              0.017
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 21868,
+          "file_size_bytes": 21868,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_kof_retail_002",
+      "archetype": "coffee_bag",
+      "glb": "assets/products/demo_kof_retail_002/exports/demo_kof_retail_002__DEMO.glb",
+      "glb_size_bytes": 21872,
+      "qa_report": "assets/products/demo_kof_retail_002/qa/demo_kof_retail_002__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 16,
+        "polygon_count": 12,
+        "triangle_count_estimate": 24,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 2,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 0,
+        "normal_vectors_checked": 12,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_COFFEE_BAG_POUCH",
+            "dimensions_m": [
+              0.135,
+              0.062,
+              0.189
+            ]
+          },
+          {
+            "object": "DEMO_COFFEE_BAG_TOP_SEAL",
+            "dimensions_m": [
+              0.1296,
+              0.06076,
+              0.017
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 21872,
+          "file_size_bytes": 21872,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_kof_retail_003",
+      "archetype": "coffee_bag",
+      "glb": "assets/products/demo_kof_retail_003/exports/demo_kof_retail_003__DEMO.glb",
+      "glb_size_bytes": 21872,
+      "qa_report": "assets/products/demo_kof_retail_003/qa/demo_kof_retail_003__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 16,
+        "polygon_count": 12,
+        "triangle_count_estimate": 24,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 2,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 0,
+        "normal_vectors_checked": 12,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_COFFEE_BAG_POUCH",
+            "dimensions_m": [
+              0.135,
+              0.062,
+              0.189
+            ]
+          },
+          {
+            "object": "DEMO_COFFEE_BAG_TOP_SEAL",
+            "dimensions_m": [
+              0.1296,
+              0.06076,
+              0.017
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 21872,
+          "file_size_bytes": 21872,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_latte",
+      "archetype": "espresso_milk_beverage",
+      "glb": "assets/products/demo_latte/exports/demo_latte__DEMO.glb",
+      "glb_size_bytes": 736260,
+      "qa_report": "assets/products/demo_latte/qa/demo_latte__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 4,
+        "vertex_count": 11300,
+        "polygon_count": 11426,
+        "triangle_count_estimate": 22588,
+        "material_slot_count": 4,
+        "estimated_draw_calls": 4,
+        "uv_layer_count": 1,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 11426,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.086,
+              0.086,
+              0.084
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.075027,
+              0.075027,
+              0.06162
+            ]
+          },
+          {
+            "object": "DEMO_MILK_LAYER",
+            "dimensions_m": [
+              0.077133,
+              0.077133,
+              0.00948
+            ]
+          },
+          {
+            "object": "DEMO_MICROFOAM_SURFACE",
+            "dimensions_m": [
+              0.072505,
+              0.072505,
+              0.001
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 736260,
+          "file_size_bytes": 736260,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_matcha_puro",
+      "archetype": "matcha_beverage",
+      "glb": "assets/products/demo_matcha_puro/exports/demo_matcha_puro__DEMO.glb",
+      "glb_size_bytes": 407212,
+      "qa_report": "assets/products/demo_matcha_puro/qa/demo_matcha_puro__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 6674,
+        "polygon_count": 6800,
+        "triangle_count_estimate": 13344,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6800,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_MATCHA_BOWL",
+            "dimensions_m": [
+              0.12,
+              0.12,
+              0.073
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.104378,
+              0.104378,
+              0.05304
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 407212,
+          "file_size_bytes": 407212,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_mint",
+      "archetype": "tea_infusion",
+      "glb": "assets/products/demo_mint/exports/demo_mint__DEMO.glb",
+      "glb_size_bytes": 405672,
+      "qa_report": "assets/products/demo_mint/qa/demo_mint__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 6818,
+        "polygon_count": 6944,
+        "triangle_count_estimate": 13632,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 6944,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.086,
+              0.086,
+              0.084
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.075027,
+              0.075027,
+              0.06162
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 405672,
+          "file_size_bytes": 405672,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_mocha",
+      "archetype": "espresso_milk_beverage",
+      "glb": "assets/products/demo_mocha/exports/demo_mocha__DEMO.glb",
+      "glb_size_bytes": 736260,
+      "qa_report": "assets/products/demo_mocha/qa/demo_mocha__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 4,
+        "vertex_count": 11300,
+        "polygon_count": 11426,
+        "triangle_count_estimate": 22588,
+        "material_slot_count": 4,
+        "estimated_draw_calls": 4,
+        "uv_layer_count": 1,
+        "uv_requirement": "uv_layers_present",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 11426,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.086,
+              0.086,
+              0.084
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.075027,
+              0.075027,
+              0.06162
+            ]
+          },
+          {
+            "object": "DEMO_MILK_LAYER",
+            "dimensions_m": [
+              0.077133,
+              0.077133,
+              0.00948
+            ]
+          },
+          {
+            "object": "DEMO_MICROFOAM_SURFACE",
+            "dimensions_m": [
+              0.072505,
+              0.072505,
+              0.001
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 736260,
+          "file_size_bytes": 736260,
+          "length_matches_file": true
+        }
+      }
+    },
+    {
+      "product_id": "demo_shakerato",
+      "archetype": "espresso_beverage",
+      "glb": "assets/products/demo_shakerato/exports/demo_shakerato__DEMO.glb",
+      "glb_size_bytes": 448788,
+      "qa_report": "assets/products/demo_shakerato/qa/demo_shakerato__DEMO__build-report.json",
+      "geometry_metrics": {
+        "status": "measured",
+        "mesh_object_count": 2,
+        "vertex_count": 7682,
+        "polygon_count": 7808,
+        "triangle_count_estimate": 15360,
+        "material_slot_count": 2,
+        "estimated_draw_calls": 2,
+        "uv_layer_count": 0,
+        "uv_requirement": "procedural_materials_do_not_require_uvs",
+        "degenerate_face_count": 144,
+        "normal_vectors_checked": 7808,
+        "normal_vectors_finite_and_nonzero": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_measurement": "measured",
+        "bounds_by_object": [
+          {
+            "object": "DEMO_VESSEL",
+            "dimensions_m": [
+              0.07,
+              0.07,
+              0.056
+            ]
+          },
+          {
+            "object": "DEMO_PRIMARY_LIQUID",
+            "dimensions_m": [
+              0.055131,
+              0.055131,
+              0.03264
+            ]
+          }
+        ],
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+        "glb_container": {
+          "status": "valid_container_header",
+          "magic": "glTF",
+          "version": 2,
+          "declared_length_bytes": 448788,
+          "file_size_bytes": 448788,
+          "length_matches_file": true
+        }
+      }
+    }
+  ],
+  "public_viewer_registration": false,
+  "human_product_approval": false
+}

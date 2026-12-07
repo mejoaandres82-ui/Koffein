@@ -1,0 +1,66 @@
+{
+  "builder_version": "1.1.0",
+  "product_id": "demo_kof_retail_002",
+  "mode": "demo",
+  "build_result": "demo_built_not_approved",
+  "demo_only": true,
+  "simulation_only": true,
+  "final_approval": false,
+  "source_spec": "KOF-DEMO-3D-DEMO_KOF_RETAIL_002",
+  "generated_outputs": {
+    "glb": "/home/runner/work/Koffein/Koffein/assets/products/demo_kof_retail_002/exports/demo_kof_retail_002__DEMO.glb"
+  },
+  "warnings": [
+    "DEMO ONLY: geometry, dimensions, fills, recipes and packaging are synthetic sample values.",
+    "The __DEMO GLB is not eligible for public viewer registration or real product claims."
+  ],
+  "geometry_metrics": {
+    "status": "measured",
+    "mesh_object_count": 2,
+    "vertex_count": 16,
+    "polygon_count": 12,
+    "triangle_count_estimate": 24,
+    "material_slot_count": 2,
+    "estimated_draw_calls": 2,
+    "uv_layer_count": 2,
+    "uv_requirement": "uv_layers_present",
+    "degenerate_face_count": 0,
+    "normal_vectors_checked": 12,
+    "normal_vectors_finite_and_nonzero": true,
+    "non_manifold_edge_count": 0,
+    "non_manifold_measurement": "measured",
+    "bounds_by_object": [
+      {
+        "object": "DEMO_COFFEE_BAG_POUCH",
+        "dimensions_m": [
+          0.135,
+          0.062,
+          0.189
+        ]
+      },
+      {
+        "object": "DEMO_COFFEE_BAG_TOP_SEAL",
+        "dimensions_m": [
+          0.1296,
+          0.06076,
+          0.017
+        ]
+      }
+    ],
+    "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test",
+    "glb_container": {
+      "status": "valid_container_header",
+      "magic": "glTF",
+      "version": 2,
+      "declared_length_bytes": 21872,
+      "file_size_bytes": 21872,
+      "length_matches_file": true
+    }
+  },
+  "unresolved_fields": [
+    "All physical dimensions are generated sample values.",
+    "Actual Koffein vessel, ingredients, recipes, portions and product packaging are not represented.",
+    "This asset is not approved for the public storefront."
+  ],
+  "human_review_required": true
+}
