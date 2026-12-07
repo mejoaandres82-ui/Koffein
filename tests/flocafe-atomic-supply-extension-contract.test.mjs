@@ -11,6 +11,7 @@ const route = readFileSync(new URL("INTEGRATION-API-ROUTE.md", ROOT), "utf8");
 const adapter = readFileSync(new URL("../adapters/supply-write-adapter.mjs", ROOT), "utf8");
 const installerPath = fileURLToPath(new URL("apply-to-pinned-flocafe.mjs", ROOT));
 const installer = readFileSync(installerPath, "utf8");
+const sqliteAcceptance = readFileSync(new URL("integration-supply-posting.test.ts", ROOT), "utf8");
 
 test("upstream migration stores durable external idempotency and unique ledger references", () => {
   assert.match(migration, /CREATE TABLE IF NOT EXISTS integration_supply_postings/);
@@ -86,6 +87,11 @@ test("pinned FloCafe installer is syntactically valid and fail-closed by default
   assert.match(installer, /const APPLY = process\.argv\.includes\("--apply"\)/);
   assert.match(installer, /status = git\("status", "--porcelain"/);
   assert.match(installer, /replaceExactlyOnce/);
+  assert.match(installer, /integration-supply-posting\.test\.ts/);
+  assert.match(sqliteAcceptance, /idempotency_conflict/);
+  assert.match(sqliteAcceptance, /supply_unit_mismatch/);
+  assert.match(sqliteAcceptance, /currency_mismatch/);
+  assert.match(sqliteAcceptance, /integration_supply_posting/);
   assert.match(installer, /add_atomic_integration_supply_postings/);
   assert.match(installer, /feat\/koffein-supply-postings-v141/);
   assert.match(installer, /if \(!APPLY\)/);
