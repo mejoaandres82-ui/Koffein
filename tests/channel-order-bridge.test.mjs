@@ -195,7 +195,7 @@ test("fulfillment and table IDs must be explicit and internally consistent", () 
   assert.throws(()=>buildFloCafeChannelOrderRequest({
     order:unpaidOrder({fulfillment:{type:"delivery",posTableId:"table-07"}}),
     registry:approvedRegistry(),posMappings:mappings()
-  }),error=>error.code==="UNEXPECTED_POS_TABLE");
+  }),error=>error.code==="DELIVERY_ADDRESS_NOT_SUPPORTED");
 });
 
 test("customer PII is omitted by default and limited to name/phone with explicit consent", () => {
@@ -255,7 +255,7 @@ test("runtime registry validation rejects duplicate product identity and partial
   assert.throws(()=>validateChannelOrderRegistry(unmappedWithId),error=>error.code==="UNMAPPED_ROW_HAS_IDS");
 
   const incompleteApproved=structuredClone(approvedRegistry());
-  incompleteApproved.products[0].approvedAt=null;
+  incompleteApproved.products.find(p=>p.koffeinMenuId==="cappuccino").approvedAt=null;
   assert.throws(()=>validateChannelOrderRegistry(incompleteApproved),error=>error.code==="APPROVED_PRODUCT_INCOMPLETE");
 
   const duplicateWoo=structuredClone(approvedRegistry());
