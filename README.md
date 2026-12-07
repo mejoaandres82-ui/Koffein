@@ -82,3 +82,17 @@ A WordPress plugin integration candidate is available in `wordpress-plugin/koffe
 - A GitHub Actions workflow validates PHP/JavaScript syntax and packages an installable ZIP artifact.
 
 This is not deployed to `koffein.mx`; install and test on HTTPS staging first.
+
+## Koffein Commerce Experience V14 — integrated candidate
+
+The integration branch connects the existing WooCommerce commerce path with the V13 editorial/motion experience and a gated 3D product asset provider.
+
+- [V14 integration architecture, QA gates and rollout](docs/KOFFEIN_COMMERCE_INTEGRATION_V14.md)
+- WordPress plugin release candidate: `0.2.0`, shortcode `[koffein_experience]`.
+- WooCommerce stays authoritative for live product, price, stock, variation, cart and checkout data.
+- Motion is progressive and respects reduced-motion preferences.
+- Remote analytics delivery requires explicit consent.
+- 3D models stay out of the public experience until a product-specific GLB is reviewed and registered with its checksum and approval record.
+- Product Foundry and PHOTO2GEOMETRY remain reusable upstream asset producers; generated drafts are not automatically exposed to customers.
+
+**Release boundary:** the integration is in a GitHub feature branch. It has not been installed on Koffein production or tested against its live WordPress staging/payment configuration. A real staging order and owner review are required before launch.
