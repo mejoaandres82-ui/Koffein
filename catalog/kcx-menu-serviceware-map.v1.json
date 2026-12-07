@@ -90,7 +90,8 @@
       "product_id": "chemex",
       "serviceware_ids": [
         "chemex_carafe",
-        "obsidian_low_cup"
+        "obsidian_low_cup",
+        "obsidian_service_tray"
       ],
       "equipment_product_id": "chemex",
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
@@ -100,7 +101,8 @@
       "product_id": "aeropress",
       "serviceware_ids": [
         "aeropress_brewer",
-        "obsidian_low_cup"
+        "obsidian_low_cup",
+        "obsidian_service_tray"
       ],
       "equipment_product_id": "aeropress",
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
@@ -110,7 +112,8 @@
       "product_id": "v60",
       "serviceware_ids": [
         "v60_dripper",
-        "obsidian_low_cup"
+        "obsidian_low_cup",
+        "obsidian_service_tray"
       ],
       "equipment_product_id": "v60",
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
@@ -120,7 +123,8 @@
       "product_id": "prensa-francesa",
       "serviceware_ids": [
         "french_press",
-        "obsidian_low_cup"
+        "obsidian_low_cup",
+        "obsidian_service_tray"
       ],
       "equipment_product_id": "prensa-francesa",
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
@@ -129,6 +133,7 @@
     {
       "product_id": "cold-brew",
       "serviceware_ids": [
+        "obsidian_tumbler",
         "clear_tumbler",
         "steel_long_spoon"
       ],
@@ -459,7 +464,7 @@
     {
       "product_id": "bowl-mediterraneo",
       "serviceware_ids": [
-        "obsidian_serving_bowl",
+        "obsidian_cereal_bowl",
         "steel_dinner_fork",
         "steel_dinner_spoon"
       ],
