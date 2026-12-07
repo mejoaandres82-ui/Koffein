@@ -1,57 +1,90 @@
-# PHOTO2GEOMETRY — Automatic Utensil Factory 0.1.0
+# PHOTO2GEOMETRY — Koffein Serviceware Factory 0.2.0
 
-**The production system lives in this GitHub repository.** Source code, JSON specifications, tests, generated GLB products, editable Blender scenes, Cycles previews and manifests are versioned here. No local download is required to operate the production pathway.
+**The production source lives in this GitHub repository.** JSON product specifications, geometry families, tests, generated GLBs, editable Blender scenes, Cycles renders and checksums are persisted here. No manual local asset download is required for the V15 pipeline.
 
-## GitHub-native operation
+## Integrated V15 production pathway
 
-The workflow `.github/workflows/photo2geometry-utensil-factory.yml` runs when the catalog, geometry engine, tests, render script or factory workflow changes, and can also be started manually from the GitHub Actions tab.
+The canonical end-to-end workflow for Koffein's menu is:
 
-For each run GitHub:
+`.github/workflows/koffein-menu-v15-build.yml`
 
-1. Installs pinned geometry dependencies.
-2. Runs factory compilation and tests.
-3. Builds every SKU from the JSON catalog.
-4. Downloads and verifies the pinned Blender runtime.
-5. Creates an editable `.blend` and Cycles preview for each GLB.
-6. Generates a checksum manifest.
-7. Commits the generated library back into this branch.
+It runs on a push to the V15 feature branch or manual GitHub Actions dispatch. Pull requests run the lighter code, catalogue and geometry-contract checks plus a plugin preview; they do not duplicate the full Blender render batch.
 
-Permanent generated outputs are stored under:
+For a production build GitHub:
+
+1. Installs the pinned Python dependencies.
+2. Runs Python compilation, unit tests and catalogue contract checks.
+3. Builds every serviceware/equipment SKU from `catalog/utensils.v1.json`.
+4. Downloads and verifies the pinned Blender 5.2.4 runtime.
+5. Imports each GLB into Blender and saves an editable `.blend` scene.
+6. Produces a Cycles PNG preview for each SKU.
+7. Synchronizes the 29 serviceware models to the WordPress plugin.
+8. Persists generated source models, Blender files, renders, manifests and checksums in this branch.
+9. Packages the V15 WordPress plugin ZIP.
+
+Permanent generated outputs:
 
 `photo2geometry/factory/library/generated/<product_id>/`
 
-The generated library includes the GLB, editable Blender project and Cycles preview for each product, plus batch manifests and checksums. GitHub Actions artifacts are only a temporary secondary copy; the committed library is the persistent source of truth.
-
-The workflow's path filters intentionally exclude `library/generated/**`, so committing generated products does not start an endless rebuild loop.
+Each product folder should contain its GLB, editable Blender scene and Cycles preview. GitHub Actions artifacts are temporary secondary copies; the committed generated library is the persistent source of truth.
 
 ## Architecture
 
-**One production pathway, multiple parametric families, many product specifications.** Product-specific information lives in JSON; reusable geometry, material, export, validation and rendering engines are shared.
+**One shared production pathway, reusable shape families and product-specific JSON specifications.**
 
-- Product JSON catalog.
-- Geometry-family dispatcher.
-- Parametric vessel builder.
-- Flatware blockout builder.
-- Shared material preset registry.
-- GLB export in metres and re-import validation.
-- Blender batch scene and Cycles rendering.
-- Persistent generated-product library in GitHub.
+- Product specification catalog and JSON schema.
+- Geometry-family dispatch.
+- Parametric rotational vessels.
+- Dedicated manual-brew equipment assemblies.
+- Flatware and matcha tool geometry.
+- PBR material presets for ceramic, steel, glass, bamboo and polymer.
+- GLB export in metres and re-import checks.
+- Blender batch scenes and Cycles renders.
+- SHA-256 manifests and synchronized WordPress assets.
 
-No per-SKU Python script is needed when a product fits an existing family. A new family requires one reusable builder, not a new end-to-end workflow.
+No per-SKU end-to-end script is needed. A product fitting an existing geometry family is added through JSON; a genuinely new family requires one reusable builder.
 
-## Implemented families
+## V15 catalogue — 29 SKUs
 
-- **rotational_vessel:** cups, espresso cups, tumblers, cereal/serving bowls, plates, saucers and ramekins. Shared parametric lathe with inner wall and floor.
-- **flatware:** spoon, fork and knife starter blockouts. These use named solid parts; spoon concavity, cutlery edge profiles, ergonomics and connected-shell refinement remain future product-quality work.
+### Vessels and serving objects
+- OBISIDIAN low cup, espresso cup, latte cup and tea cup.
+- OBISIDIAN tumbler, cereal bowl, serving bowl, dessert plate, dinner plate, saucer, ramekin, matcha bowl and service tray.
+- Clear borosilicate water glass and tumbler.
 
-## Add products
+### Flatware and matcha tools
+- Dinner spoon, fork and knife.
+- Espresso, tasting, dessert and long spoons; dessert fork.
+- Bamboo matcha scoop and matcha whisk.
 
-Add another record to `catalog/utensils.v1.json` conforming to `schemas/product_spec.schema.json`. If it belongs to an existing family, the next GitHub build automatically creates its GLB, Blender scene, Cycles preview and permanent generated-library entry.
+### Dedicated manual-brew equipment
+- **Chemex:** hourglass glass body, bamboo neck collar and retaining band.
+- **AeroPress:** polymer barrel, filter cap, internal plunger disk, rod and grip.
+- **V60:** open conical dripper shell, support rim and individual internal ribs.
+- **French press:** glass body, metal lid, plunger rod, filter disk, knob, handle and handle links.
 
-A new family such as pitcher, teapot, kettle or kitchen tool needs one reusable geometry builder; after that, variants are catalog data.
+Each product is an independently named SKU with its own dimensions, material and GLB. Equipment assemblies use shared builder functions and parts, not copied per-product scripts.
 
-## Current quality boundary
+## Add or refine products
 
-Generated assets are prototypes until they pass product-specific proportions, ergonomics, topology, UV/material QA, independent GLB inspection and human visual review. The initial flatware is blockout geometry, not commercial-ready industrial design. Dimensions are proposals, not measured products.
+Add a record to `catalog/utensils.v1.json` conforming to `schemas/product_spec.schema.json`. If it belongs to an existing family, the shared builder generates it on the next build.
 
-The full OBSIDIAN ceramic microtexture/shader workflow is currently the high-quality reference implementation; its complete material stack still needs to be generalized into family-level material builders before every utensil reaches the same realism standard.
+The V15 menu-to-serviceware relation is stored in:
+
+`catalog/kcx-menu-serviceware-map.v1.json`
+
+It contains 62 assignments. The four manual-brew entries point to dedicated brewer/equipment models rather than a generic drinking vessel.
+
+## Quality boundary
+
+Generated assets are prototypes, not commercial-ready industrial designs.
+
+- Dimensions are proposals unless independently measured from the actual Koffein object.
+- Vessels are parametric geometry candidates.
+- Flatware and matcha tools still need fine surface, ergonomic and connected-shell refinement.
+- The four brew-equipment assemblies have recognizable product-specific structure but still require scale and detail review against actual equipment references.
+- Transparent glass and reflective/metallic surfaces require independent GLB and render inspection.
+- Blender Cycles images are previews of the generated meshes; they do not establish that Koffein owns or uses that exact serviceware.
+
+Required quality gates: proportion review, ergonomics, topology, PBR material QA, independent GLB inspection and human visual approval. Assets remain `prototype_generated`, `approved: false` and `commercial_ready: false` until approved.
+
+The OBSIDIAN ceramic microtexture/shader work is a realism reference. The complete OBSIDIAN material stack still needs to be generalized into family-level shader builders before every generated utensil reaches that benchmark.
