@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import {
-  copyFileSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -190,10 +189,7 @@ export function syncApprovedModels(approvals, options = {}) {
       if (currentHash !== asset.sha256) {
         throw new Error(`El origen de ${asset.slug} cambió durante la sincronización.`);
       }
-      copyFileSync(
-        asset.sourceRef ? writeSourceToTemporaryFile(bytes, outputDir, asset.filename) : path.resolve(root, asset.source),
-        path.join(outputDir, asset.filename)
-      );
+      writeFileSync(path.join(outputDir, asset.filename), bytes);
     }
 
     const fileErrors = validateManifest(manifest, { modelDir: outputDir, verifyFiles: true });
@@ -203,13 +199,7 @@ export function syncApprovedModels(approvals, options = {}) {
 
   return { manifest, approved, errors: [] };
 }
-
-function writeSourceToTemporaryFile(bytes, outputDir, filename) {
-  const temp = path.join(outputDir, `.${filename}.source.tmp`);
-  writeFileSync(temp, bytes);
-  return temp;
-}
-
+\n
 function main() {
   const approvals = JSON.parse(readFileSync(APPROVALS_PATH, "utf8"));
   const checkOnly = process.argv.includes("--check");
