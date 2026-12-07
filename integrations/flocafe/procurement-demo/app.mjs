@@ -1,10 +1,11 @@
 import {
-  createSupplier, createPurchaseOrder, approvePurchaseOrder, markPurchaseOrderOrdered,
-  receivePurchaseOrder, claimStockPosting, markStockPostingSucceeded,
-  markStockPostingUnknown, resolveUnknownStockPosting
+  createSupplier, createSupplierItem, buildReorderProposal, createPurchaseOrder,
+  approvePurchaseOrder, markPurchaseOrderOrdered, receivePurchaseOrder,
+  claimStockPosting, markStockPostingSucceeded, markStockPostingUnknown,
+  resolveUnknownStockPosting
 } from "../procurement/procurement-domain.mjs";
 
-const STORE_KEY = "koffein-os.procurement.demo.v1";
+const STORE_KEY = "koffein-os.procurement.demo.v2";
 const supplies = {
   coffee: { supplyId:"demo-supply-coffee", itemLabel:"Café verde de ejemplo", purchaseUnit:"KG", baseUnit:"G", conversionNumerator:1000, conversionDenominator:1, defaultUnitCostMinor:18000 },
   milk: { supplyId:"demo-supply-milk", itemLabel:"Leche entera de ejemplo", purchaseUnit:"L", baseUnit:"ML", conversionNumerator:1000, conversionDenominator:1, defaultUnitCostMinor:2800 },
@@ -22,11 +23,36 @@ function loadState() {
     const saved = localStorage.getItem(STORE_KEY);
     if (saved) return JSON.parse(saved);
   } catch { /* use fresh demo seed when storage is unavailable */ }
+  const suppliers = [
+    createSupplier({supplierId:"demo-supplier-roastery",name:"Tostador de demostración",currency:"MXN",leadTimeDays:2,paymentTerms:"SIMULACIÓN · 7 días",dataLabel:"SIMULATION"}),
+    createSupplier({supplierId:"demo-supplier-packaging",name:"Empaques de demostración",currency:"MXN",leadTimeDays:3,paymentTerms:"SIMULACIÓN · contado",dataLabel:"SIMULATION"}),
+    createSupplier({supplierId:"demo-supplier-dairy",name:"Lácteos de demostración",currency:"MXN",leadTimeDays:1,paymentTerms:"SIMULACIÓN · contado",dataLabel:"SIMULATION"})
+  ];
+  const supplierItems = [
+    createSupplierItem({
+      supplierItemId:"demo-item-coffee",supplyId:supplies.coffee.supplyId,supplierSku:"DEMO-COFFEE-KG",
+      itemLabel:supplies.coffee.itemLabel,purchaseUnit:supplies.coffee.purchaseUnit,baseUnit:supplies.coffee.baseUnit,
+      conversionNumerator:supplies.coffee.conversionNumerator,conversionDenominator:supplies.coffee.conversionDenominator,
+      packSizeMilli:1000,minimumOrderQuantityMilli:2000,quotedUnitCostMinor:18000,currency:"MXN",
+      priceEffectiveAt:now(),quoteReference:"COTIZACIÓN SINTÉTICA",dataLabel:"SIMULATION"
+    },suppliers[0]),
+    createSupplierItem({
+      supplierItemId:"demo-item-cups",supplyId:supplies.cups.supplyId,supplierSku:"DEMO-CUPS-PACK",
+      itemLabel:supplies.cups.itemLabel,purchaseUnit:supplies.cups.purchaseUnit,baseUnit:supplies.cups.baseUnit,
+      conversionNumerator:supplies.cups.conversionNumerator,conversionDenominator:supplies.cups.conversionDenominator,
+      packSizeMilli:1000,minimumOrderQuantityMilli:1000,quotedUnitCostMinor:15000,currency:"MXN",
+      priceEffectiveAt:now(),quoteReference:"COTIZACIÓN SINTÉTICA",dataLabel:"SIMULATION"
+    },suppliers[1]),
+    createSupplierItem({
+      supplierItemId:"demo-item-milk",supplyId:supplies.milk.supplyId,supplierSku:"DEMO-MILK-L",
+      itemLabel:supplies.milk.itemLabel,purchaseUnit:supplies.milk.purchaseUnit,baseUnit:supplies.milk.baseUnit,
+      conversionNumerator:supplies.milk.conversionNumerator,conversionDenominator:supplies.milk.conversionDenominator,
+      packSizeMilli:1000,minimumOrderQuantityMilli:2000,quotedUnitCostMinor:2800,currency:"MXN",
+      priceEffectiveAt:now(),quoteReference:"COTIZACIÓN SINTÉTICA",dataLabel:"SIMULATION"
+    },suppliers[2])
+  ];
   const seed = {
-    suppliers: [
-      createSupplier({supplierId:"demo-supplier-roastery",name:"Tostador de demostración",currency:"MXN",leadTimeDays:2,paymentTerms:"SIMULACIÓN · 7 días",dataLabel:"SIMULATION"}),
-      createSupplier({supplierId:"demo-supplier-packaging",name:"Empaques de demostración",currency:"MXN",leadTimeDays:3,paymentTerms:"SIMULACIÓN · contado",dataLabel:"SIMULATION"})
-    ],
+    suppliers, supplierItems, reorderProposals:[],
     orders: [], outbox: [], receipts: [], sequence: 1
   };
   try { localStorage.setItem(STORE_KEY, JSON.stringify(seed)); } catch { /* session-only mode */ }
@@ -73,23 +99,66 @@ function renderMetrics() {
 function renderSupplierOptions() {
   const options=state.suppliers.filter(s=>s.active).map(s=>'<option value="'+esc(s.supplierId)+'">'+esc(s.name)+'</option>').join("");
   document.querySelector("#po-supplier").innerHTML=options||'<option value="">Agrega un proveedor primero</option>';
+  document.querySelector("#supplier-item-supplier").innerHTML=options||'<option value="">Agrega un proveedor primero</option>';
+  renderPOItemOptions();
+  renderSupplierSupplyOptions();
+  renderReorderItemOptions();
 }
-function renderSupplyOptions() {
-  document.querySelector("#po-supply").innerHTML=Object.entries(supplies).map(([key,s])=>'<option value="'+key+'">'+esc(s.itemLabel)+' · '+s.purchaseUnit+'</option>').join("");
+function renderSupplierSupplyOptions() {
+  document.querySelector("#supplier-item-supply").innerHTML=Object.entries(supplies).map(([key,s])=>'<option value="'+key+'">'+esc(s.itemLabel)+' · '+s.purchaseUnit+'</option>').join("");
+}
+function renderPOItemOptions() {
+  const supplierId=document.querySelector("#po-supplier").value;
+  const items=state.supplierItems.filter(item=>item.active && item.supplierId===supplierId);
+  document.querySelector("#po-supply").innerHTML=items.map(item=>'<option value="'+esc(item.supplierItemId)+'">'+esc(item.itemLabel)+' · '+esc(item.purchaseUnit)+'</option>').join("")||'<option value="">No hay artículos para este proveedor</option>';
   updateSupplyHint();
 }
 function updateSupplyHint() {
-  const item=supplies[document.querySelector("#po-supply").value];
+  const item=state.supplierItems.find(x=>x.supplierItemId===document.querySelector("#po-supply").value);
   document.querySelector("#po-unit-hint").textContent=item
-    ? 'Unidad de compra: '+item.purchaseUnit+' → unidad base: '+item.baseUnit+' · conversión DEMO '+item.conversionNumerator+'/'+item.conversionDenominator
-    : "Selecciona un insumo.";
+    ? 'Unidad de compra: '+item.purchaseUnit+' → unidad base: '+item.baseUnit+' · empaque '+(item.packSizeMilli/1000)+' · MOQ '+(item.minimumOrderQuantityMilli/1000)+' · cotización '+money(item.quotedUnitCostMinor,item.currency)
+    : "Selecciona un artículo de proveedor.";
   const cost=document.querySelector('#po-form [name="unitCost"]');
-  if(item && !cost.dataset.manual) cost.value=(item.defaultUnitCostMinor/100).toFixed(2);
+  if(item && !cost.dataset.manual) cost.value=(item.quotedUnitCostMinor/100).toFixed(2);
 }
 function renderSuppliers() {
   document.querySelector("#supplier-list").innerHTML=state.suppliers.map(s=>
     '<div class="supplier-card"><strong>'+esc(s.name)+'</strong><small>'+esc(s.currency)+' · lead time '+s.leadTimeDays+' días · '+esc(s.paymentTerms)+'</small><small>SIMULATION / '+(s.active?"ACTIVO":"INACTIVO")+'</small></div>'
   ).join("")||'<div class="empty-state">Sin proveedores.</div>';
+}
+function renderSupplierItems() {
+  const rows=state.supplierItems.map(item=>[
+    esc(item.supplierSku)+'<small>'+esc(item.itemLabel)+'</small>',
+    esc(supplierName(item.supplierId)),
+    (item.packSizeMilli/1000)+' '+esc(item.purchaseUnit),
+    'MOQ '+(item.minimumOrderQuantityMilli/1000),
+    money(item.quotedUnitCostMinor,item.currency)
+  ]);
+  document.querySelector("#supplier-item-list").innerHTML=table(["SKU / ARTÍCULO","PROVEEDOR","EMPAQUE","MÍNIMO","COTIZACIÓN"],rows);
+}
+function renderReorderItemOptions() {
+  document.querySelector("#reorder-item").innerHTML=state.supplierItems.filter(x=>x.active).map(item=>
+    '<option value="'+esc(item.supplierItemId)+'">'+esc(item.itemLabel)+' · '+esc(supplierName(item.supplierId))+' · '+esc(item.purchaseUnit)+'</option>'
+  ).join("")||'<option value="">Crea un artículo de proveedor primero</option>';
+  updateReorderContext();
+}
+function updateReorderContext() {
+  const item=state.supplierItems.find(x=>x.supplierItemId===document.querySelector("#reorder-item").value);
+  const supplier=state.suppliers.find(x=>x.supplierId===item?.supplierId);
+  document.querySelector("#reorder-context").textContent=item && supplier
+    ? 'Unidad de planeación: '+item.purchaseUnit+' · plazo de entrega: '+supplier.leadTimeDays+' días · empaque: '+(item.packSizeMilli/1000)+' · MOQ: '+(item.minimumOrderQuantityMilli/1000)
+    : "El plazo de entrega proviene de la ficha del proveedor.";
+}
+function renderReorderResult(proposalRecord) {
+  const target=document.querySelector("#reorder-result");
+  if(!proposalRecord) { target.textContent="La propuesta calcula demanda durante lead time + seguridad y redondea a empaque y MOQ. No envía una orden."; return; }
+  const proposal=proposalRecord.proposal;
+  const item=state.supplierItems.find(x=>x.supplierItemId===proposal.supplierItemId);
+  if(!proposal || !item) { target.textContent="No hay propuesta seleccionada."; return; }
+  const status=proposal.status==="SUGGESTED"?"Propuesta sugerida":"No se requiere compra";
+  target.innerHTML='<div class="detail-grid"><div class="detail-tile"><small>RESULTADO</small><strong>'+esc(status)+'</strong></div><div class="detail-tile"><small>CANTIDAD</small><strong>'+(proposal.recommendedOrderQuantityMilli/1000)+' '+esc(item.purchaseUnit)+'</strong></div><div class="detail-tile"><small>COSTO ESTIMADO</small><strong>'+money(proposal.estimatedCostMinor,proposal.currency)+'</strong></div></div>'+
+    '<p class="warning-note">DEMO / SIMULATION. Requiere aprobación humana. No se envía ni confirma ninguna compra.</p>'+
+    (proposal.status==="SUGGESTED"?'<button class="table-action" data-reorder-action="prepare" data-proposal="'+esc(proposalRecord.proposalId)+'">Preparar borrador de compra →</button>':"");
 }
 function renderOrderRows(target, recent=false) {
   const orders=[...state.orders].reverse().slice(0,recent?5:100);
@@ -162,7 +231,7 @@ function renderOrderDetail() {
     '<div class="detail-actions">'+action+'</div><p class="warning-note">Datos sintéticos. La recepción solo genera un evento local pendiente; no modifica el inventario real.</p>';
 }
 function render() {
-  renderMetrics(); renderSupplierOptions(); renderSupplyOptions(); renderSuppliers();
+  renderMetrics(); renderSupplierOptions(); renderSuppliers(); renderSupplierItems(); renderReorderItemOptions();
   renderOrderRows("#order-list"); renderOrderRows("#recent-orders",true);
   renderOrderOptions(); renderReceipts(); renderOutbox(); renderOrderDetail();
 }
