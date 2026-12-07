@@ -65,18 +65,18 @@ No fuzzy matching, name-only mapping, SKU guessing or transcription-derived POS 
 ## Payload and privacy rules
 
 `integrations/flocafe/channel-orders/channel-order-payload.mjs` is a pure payload builder. It performs no network access. It:
-- requires a mapping registry with `environment: STAGING`, `ownerApproved: true`, `stagingVerified: true` and `liveEnabled: false`;
-- requires a fresh POS `GET /mappings` snapshot;
+- requires a mapping registry with `environment: STAGING`, `ownerApproved: true`, `stagingVerified: true`, `priceParityVerified: true`, a non-empty `priceParityEvidence` reference and `liveEnabled: false`;
+- requires a fresh POS `GET /mappings` response and accepts its actual `{ data: [...] }` envelope; each row must contain `entity_type`, `entity_id`, `external_id` and `in_sync`;
 - requires a WooCommerce order that is unpaid and has no transaction;
-- requires explicit fulfillment type; dine-in also requires a real, previously verified FloCafe table ID;
+- requires explicit fulfillment type; dine-in also requires a real, previously verified FloCafe table ID; delivery is rejected because FloCafe's current channel-order payload has no delivery-address field;
 - validates each line quantity is a whole number 1–99 and validates POS mappings;
-- emits `gateway_order_id = koffein-woo-<Woo order ID>` and a stable `Idempotency-Key = koffein-woo-order-<Woo order ID>`;
+- emits `gateway_order_id = koffein-woo-<Woo order ID>` (enforcing FloCafe's 100-character limit) and a stable `Idempotency-Key = koffein-woo-order-<Woo order ID>` (1–128 printable characters);
 - omits `source` because FloCafe binds it from the API key;
 - omits price, subtotal, tax, discount, payment, transaction, currency, stock and availability fields. FloCafe calculates its own estimate;
 - omits customer details by default. Name and phone are included only when `customerConsent === true`; email and address are never copied by this adapter;
 - returns `mode: STAGING_DRY_RUN_ONLY` and `networkSubmitted: false`. It does not submit the request.
 
-The mapping template's `liveEnabled` field is schema-locked to `false`. This module has no HTTP client and no live submission feature.
+The mapping template's `liveEnabled` field is schema-locked to `false`. The `priceParityVerified` flag is a human-reviewed staging assertion with an evidence reference; it is not a real-time price comparison. A future server-side relay must fetch fresh WooCommerce Store API and FloCafe POS product/variant prices for every submission, normalize currency and tax presentation, and reject any mismatch or stale snapshot before it can send a request. This module has no HTTP client and no live submission feature.
 
 ## Credentials and network boundary
 
@@ -103,5 +103,16 @@ FloCafe runs on a trusted local/LAN network. A public WordPress host cannot norm
 | Unpaid request/order path in Koffein website | Not implemented as a separate checkout mode |
 | Automatic submission / network transport | Deliberately not implemented |
 | Paid WooCommerce order reconciliation | Blocked; requires a distinct payment integration contract |
+| Delivery-address payload / dispatch | Blocked; upstream channel-order DTO has no delivery address |
+| Fresh price parity per order | Human staging evidence required now; runtime price comparison must be implemented before a sender exists |
 
 Until those gates are satisfied, Koffein 0.3.4 remains unchanged and its normal WooCommerce cart/checkout remains independent of FloCafe. The bridge is an auditable contract and dry-run builder, not an active order integration.
+
+
+## Additional fail-closed checks
+
+- `gateway_order_id` is limited to 100 characters by FloCafe, so the builder rejects external Woo order IDs that would exceed this after adding its `koffein-woo-` prefix.
+- Delivery requests are rejected; although FloCafe accepts `order_type: "delivery"`, its current channel-order input does not persist a delivery address or dispatch instructions. Sending such an order would be incomplete.
+- Dine-in requires both a table ID and explicit inclusion in the staging-verified table registry.
+- A staging approval must include a non-empty evidence reference for WooCommerce/POS price parity. This remains a human assertion in the dry-run contract; a future server transport must perform a fresh, per-order price comparison instead of trusting a stale registry boolean.
+- The actual FloCafe mapping response is `{ data: [...] }`; the builder validates and unwraps that structure and checks every row's `entity_type`, `entity_id`, `external_id` and `in_sync`.
