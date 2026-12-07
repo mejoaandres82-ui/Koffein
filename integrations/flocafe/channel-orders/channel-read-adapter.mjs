@@ -87,6 +87,97 @@ function validateAddonGroup(group, index) {
   return group;
 }
 
+function decimalToMinorUnits(value, fractionDigits) {
+  if (!Number.isSafeInteger(fractionDigits) || fractionDigits < 0 || fractionDigits > 6) {
+    fail("INVALID_PRICE_PRECISION", "Price fraction digits must be from 0 to 6");
+  }
+  const text = typeof value === "number" && Number.isFinite(value) ? String(value) : String(value ?? "");
+  const match = /^(\\d+)(?:\\.(\\d+))?$/.exec(text);
+  if (!match) fail("INVALID_POS_PRICE", "FloCafe POS price must be a non-negative decimal number");
+  const whole = match[1];
+  const fraction = match[2] ?? "";
+  if (fraction.length > fractionDigits && /[^0]/.test(fraction.slice(fractionDigits))) {
+    fail("POS_PRICE_PRECISION_LOSS", "FloCafe POS price has more precision than the currency supports");
+  }
+  const normalizedFraction = fraction.slice(0, fractionDigits).padEnd(fractionDigits, "0");
+  const factor = 10n ** BigInt(fractionDigits);
+  const result = BigInt(whole) * factor + BigInt(normalizedFraction || "0");
+  if (result > BigInt(Number.MAX_SAFE_INTEGER)) {
+    fail("PRICE_OVERFLOW", "Price exceeds safe integer minor-unit precision");
+  }
+  return Number(result);
+}
+
+export function compareWooToFloCafePriceParity({
+  wooPriceMinor,
+  wooCurrency,
+  wooFractionDigits,
+  wooTaxBasis,
+  floCafePrice,
+  floCafeCurrency,
+  floCafeFractionDigits,
+  floCafeTaxBasis
+}) {
+  const validBasis = value => value === "INCLUSIVE" || value === "EXCLUSIVE";
+  if (!validBasis(wooTaxBasis) || !validBasis(floCafeTaxBasis)) {
+    return { status: "UNVERIFIED", reason: "TAX_DISPLAY_BASIS_UNKNOWN" };
+  }
+  if (wooTaxBasis !== floCafeTaxBasis) {
+    return {
+      status: "MISMATCH",
+      reason: "TAX_DISPLAY_BASIS_MISMATCH",
+      wooTaxBasis,
+      floCafeTaxBasis
+    };
+  }
+  if (typeof wooCurrency !== "string" || !/^[A-Z]{3}$/.test(wooCurrency) ||
+      typeof floCafeCurrency !== "string" || !/^[A-Z]{3}$/.test(floCafeCurrency) ||
+      wooCurrency !== floCafeCurrency) {
+    return {
+      status: "MISMATCH",
+      reason: "CURRENCY_MISMATCH",
+      wooCurrency: wooCurrency ?? null,
+      floCafeCurrency: floCafeCurrency ?? null
+    };
+  }
+  if (!Number.isSafeInteger(wooFractionDigits) || wooFractionDigits < 0 || wooFractionDigits > 6 ||
+      wooFractionDigits !== floCafeFractionDigits) {
+    return {
+      status: "MISMATCH",
+      reason: "CURRENCY_PRECISION_MISMATCH",
+      wooFractionDigits,
+      floCafeFractionDigits
+    };
+  }
+  const wooText = String(wooPriceMinor ?? "");
+  if (!/^\\d+$/.test(wooText)) {
+    return { status: "UNVERIFIED", reason: "WOO_PRICE_MINOR_UNAVAILABLE" };
+  }
+  const wooMinor = Number(wooText);
+  if (!Number.isSafeInteger(wooMinor) || wooMinor < 0) {
+    return { status: "UNVERIFIED", reason: "WOO_PRICE_MINOR_INVALID" };
+  }
+  let floCafeMinor;
+  try {
+    floCafeMinor = decimalToMinorUnits(floCafePrice, floCafeFractionDigits);
+  } catch (error) {
+    return {
+      status: "UNVERIFIED",
+      reason: error instanceof Error && "code" in error ? error.code : "POS_PRICE_INVALID"
+    };
+  }
+  return {
+    status: wooMinor === floCafeMinor ? "MATCH" : "MISMATCH",
+    reason: wooMinor === floCafeMinor ? "EXACT_MINOR_UNIT_MATCH" : "PRICE_MISMATCH",
+    currency: wooCurrency,
+    fractionDigits: wooFractionDigits,
+    taxBasis: wooTaxBasis,
+    wooPriceMinor: wooMinor,
+    floCafePriceMinor: floCafeMinor,
+    deltaMinor: floCafeMinor - wooMinor
+  };
+}
+
 export function createFloCafeChannelReadAdapter({
   baseUrl,
   getAccessToken,
