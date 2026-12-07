@@ -117,6 +117,112 @@ export function createSupplier(input) {
   };
 }
 
+
+export function createSupplierItem(input, supplier) {
+  if (!supplier || supplier.active !== true) {
+    fail("SUPPLIER_UNAVAILABLE", "An active supplier is required for a supplier item");
+  }
+  const currency = currencyCode(input.currency || supplier.currency);
+  if (currency !== supplier.currency) {
+    fail("CURRENCY_MISMATCH", "Supplier item currency must match supplier currency");
+  }
+  const conversionNumerator = positiveSafeInteger(input.conversionNumerator ?? 1, "conversionNumerator");
+  const conversionDenominator = positiveSafeInteger(input.conversionDenominator ?? 1, "conversionDenominator");
+  const packSizeMilli = positiveSafeInteger(input.packSizeMilli, "packSizeMilli");
+  const minimumOrderQuantityMilli = positiveSafeInteger(
+    input.minimumOrderQuantityMilli ?? packSizeMilli, "minimumOrderQuantityMilli"
+  );
+  const quotedUnitCostMinor = nonNegativeSafeInteger(input.quotedUnitCostMinor, "quotedUnitCostMinor");
+  const priceEffectiveAt = assertTimestamp(input.priceEffectiveAt, "priceEffectiveAt");
+  return {
+    supplierItemId: requiredText(input.supplierItemId, "supplierItemId"),
+    supplierId: supplier.supplierId,
+    supplyId: requiredText(input.supplyId, "supplyId"),
+    supplierSku: requiredText(input.supplierSku, "supplierSku"),
+    itemLabel: requiredText(input.itemLabel, "itemLabel"),
+    purchaseUnit: requiredText(input.purchaseUnit, "purchaseUnit"),
+    baseUnit: requiredText(input.baseUnit, "baseUnit"),
+    conversionNumerator,
+    conversionDenominator,
+    packSizeMilli,
+    minimumOrderQuantityMilli,
+    quotedUnitCostMinor,
+    currency,
+    priceEffectiveAt,
+    quoteReference: input.quoteReference ? String(input.quoteReference) : null,
+    active: input.active !== false,
+    dataLabel: input.dataLabel || "SIMULATION"
+  };
+}
+
+export function buildReorderProposal(input) {
+  const item = input.supplierItem;
+  if (!item || item.active !== true) {
+    fail("SUPPLIER_ITEM_UNAVAILABLE", "An active supplier item is required");
+  }
+  const onHandQuantityMilli = nonNegativeSafeInteger(input.onHandQuantityMilli, "onHandQuantityMilli");
+  const averageDailyConsumptionMilli = nonNegativeSafeInteger(
+    input.averageDailyConsumptionMilli, "averageDailyConsumptionMilli"
+  );
+  const minimumStockMilli = nonNegativeSafeInteger(input.minimumStockMilli ?? 0, "minimumStockMilli");
+  const leadTimeDays = input.leadTimeDays;
+  const safetyDays = input.safetyDays ?? 0;
+  if (!Number.isSafeInteger(leadTimeDays) || leadTimeDays < 0 || leadTimeDays > 365) {
+    fail("INVALID_LEAD_TIME", "leadTimeDays must be an integer from 0 to 365");
+  }
+  if (!Number.isSafeInteger(safetyDays) || safetyDays < 0 || safetyDays > 365) {
+    fail("INVALID_SAFETY_DAYS", "safetyDays must be an integer from 0 to 365");
+  }
+  const targetQuantityMilli = minimumStockMilli +
+    averageDailyConsumptionMilli * (leadTimeDays + safetyDays);
+  if (!Number.isSafeInteger(targetQuantityMilli)) {
+    fail("QUANTITY_OVERFLOW", "Reorder target exceeds safe integer precision");
+  }
+  const rawRequired = Math.max(0, targetQuantityMilli - onHandQuantityMilli);
+  if (rawRequired === 0) {
+    return {
+      status: "NO_ACTION",
+      supplierItemId: item.supplierItemId,
+      targetQuantityMilli,
+      onHandQuantityMilli,
+      recommendedOrderQuantityMilli: 0,
+      estimatedCostMinor: 0,
+      currency: item.currency,
+      requiresApproval: true,
+      autoSubmit: false,
+      dataLabel: input.dataLabel || "SIMULATION"
+    };
+  }
+  const pack = BigInt(item.packSizeMilli);
+  const required = BigInt(rawRequired);
+  const packRounded = ((required + pack - 1n) / pack) * pack;
+  const minimum = BigInt(item.minimumOrderQuantityMilli);
+  const minimumRounded = ((minimum + pack - 1n) / pack) * pack;
+  const recommended = packRounded > minimumRounded ? packRounded : minimumRounded;
+  if (recommended > BigInt(Number.MAX_SAFE_INTEGER)) {
+    fail("QUANTITY_OVERFLOW", "Recommended order quantity exceeds safe integer precision");
+  }
+  const recommendedOrderQuantityMilli = Number(recommended);
+  const estimatedCostMinor = lineTotalMinor(item.quotedUnitCostMinor, recommendedOrderQuantityMilli);
+  return {
+    status: "SUGGESTED",
+    supplierItemId: item.supplierItemId,
+    targetQuantityMilli,
+    onHandQuantityMilli,
+    averageDailyConsumptionMilli,
+    leadTimeDays,
+    safetyDays,
+    minimumStockMilli,
+    recommendedOrderQuantityMilli,
+    recommendedPurchaseUnit: item.purchaseUnit,
+    estimatedCostMinor,
+    currency: item.currency,
+    requiresApproval: true,
+    autoSubmit: false,
+    dataLabel: input.dataLabel || "SIMULATION"
+  };
+}
+
 export function createPurchaseOrder(input, supplier) {
   const purchaseOrderId = requiredText(input.purchaseOrderId, "purchaseOrderId");
   if (!supplier || supplier.active !== true) {
