@@ -267,7 +267,7 @@ document.addEventListener("click",event=>{
     const record=state.reorderProposals.find(x=>x.proposalId===reorderAction.dataset.proposal);
     const proposal=record?.proposal;
     const item=state.supplierItems.find(x=>x.supplierItemId===proposal?.supplierItemId);
-    if(!record || !item || proposal.status!=="SUGGESTED" || proposal.autoSubmit!==false) {
+    if(!record || !item || proposal.status!=="SUGGESTED" || proposal.requiresApproval!==true || proposal.autoSubmit!==false) {
       toast("La propuesta no está disponible para preparar un borrador.");
       return;
     }
