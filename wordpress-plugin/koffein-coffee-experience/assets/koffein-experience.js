@@ -319,7 +319,7 @@
       actionMarkup = '<a class="kcx-product-action" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '">Ver producto <span aria-hidden="true">↗</span></a>';
     }
 
-    return '<article class="kcx-product-card" style="--card-index:' + index + '">' +
+    return '<article class="kcx-product-card" style="--card-index:' + index + '" data-kcx-product-id="' + Number(product.id) + '" data-kcx-product-slug="' + escapeHtml(product.slug || "") + '">' +
       '<a class="kcx-product-image" href="' + escapeHtml(product.permalink || config.shopUrl || "#") + '" aria-label="Ver ' + name + '">' + imageMarkup + '<span class="kcx-product-category">' + escapeHtml(categoryName(categoryFor(product))) + '</span></a>' +
       '<div class="kcx-product-info"><div class="kcx-product-title-row"><h3>' + name + '</h3><strong>' + escapeHtml(productPrice(product)) + '</strong></div>' +
       (description ? '<p>' + description + '</p>' : '<p>Conoce este producto de la selección Koffein.</p>') +
@@ -407,7 +407,11 @@
     } else {
       dialog.setAttribute("open", "open");
     }
-    event("product_opened", { productId: Number(productId) });
+    event("product_opened", {
+      productId: Number(productId),
+      productSlug: String(product.slug || ""),
+      productName: String(product.name || "")
+    });
   }
 
   function closeProductDialog() {
@@ -415,6 +419,7 @@
     if (!dialog) return;
     if (typeof dialog.close === "function" && dialog.open) dialog.close();
     else dialog.removeAttribute("open");
+    event("product_closed");
   }
 
   function cartItems(cart) {
