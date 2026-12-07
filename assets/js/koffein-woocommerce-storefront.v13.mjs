@@ -2,7 +2,7 @@ export const DEFAULT_STORE_API_BASE = "https://koffein.mx/wp-json/wc/store/v1";
 const MAPPING_URL = new URL("../../catalog/koffein-online-store-mapping.v13.json", import.meta.url);
 
 export function buildSkuQueryUrl(apiBase, skus) {
-  const base = new URL(String(apiBase).replace(/\\/+$/, "") + "/");
+  let normalizedBase = String(apiBase);\n  while (normalizedBase.endsWith("/")) normalizedBase = normalizedBase.slice(0, -1);\n  const base = new URL(normalizedBase + "/");
   if (base.protocol !== "https:") {
     throw new TypeError("La Store API debe usar HTTPS.");
   }
