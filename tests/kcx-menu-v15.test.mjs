@@ -59,7 +59,7 @@ test("every referenced piece of serviceware exists in the 3D factory catalog", (
   assert.equal(utensilCatalog.products.length, 29);
   const catalogIds = new Set(utensilCatalog.products.map((item) => item.product_id));
   const usedIds = new Set(servicewareMap.assignments.flatMap((item) => item.serviceware_ids || []));
-  assert.ok(usedIds.size >= 20);
+  assert.equal(usedIds.size, 29, "Every serviceware SKU must be assigned at least once.");
   assert.deepEqual([...usedIds].filter((id) => !catalogIds.has(id)), []);
 });
 
