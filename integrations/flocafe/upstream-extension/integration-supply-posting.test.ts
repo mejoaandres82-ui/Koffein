@@ -134,6 +134,7 @@ async function main() {
     .get('supply-koffein-test').n, 1);
 
   // A missing/deleted supply is a clear 404 and leaves no durable claim.
+  dbModule.upsertSettings({ currency: 'MXN' });
   expectIntegrationError(
     () => postSupplyMovement(context('missing-supply-001', receipt), 'missing-supply-id', receipt),
     404,
