@@ -226,17 +226,41 @@ function renderDemoSelector(mappingId) {
 }
 
 function injectMenuButtons() {
-  $$("#productsGrid .product-card").forEach(card => {
+  $("#productsGrid .product-card").forEach(card => {
     const id = $('[data-quick-add]', card)?.dataset.quickAdd;
     const product = findProduct(id);
     const actions = $(".product-card-actions", card);
-    if (!product || !actions || $("[data-demo-add]", actions)) return;
+    if (!product) return;
+    const price = $(".price", card);
+    if (price) {
+      const amount = make("span", "", currency.format(product.demo_price_mxn));
+      const caption = make("small", "", "MXN · precio sintético de muestra");
+      price.replaceChildren(amount, caption);
+    }
+    if (!actions || $("[data-demo-add]", actions)) return;
     const button = make("button", "quick-add demo-add", "Añadir muestra");
     button.type = "button";
     button.dataset.demoAdd = product.id;
     button.setAttribute("aria-label", "Añadir " + product.name + " al carrito de muestra");
     actions.append(button);
   });
+}
+
+function paintModalSampleData() {
+  const modal = $("#productModal");
+  const product = findProduct(modal?.dataset.productId);
+  if (!product) return;
+  const price = $("#modalPrice");
+  if (price) price.textContent = currency.format(product.demo_price_mxn) + " MXN · precio sintético de muestra";
+  const status = $("#modalStatus");
+  if (status) status.textContent = "DEMO · DATOS SIMULADOS";
+  const tech = $("#modalTech");
+  if (tech) {
+    tech.textContent = product.recipe_status + ". " + product.allergen_status +
+      ". Los ingredientes y cantidades de la ficha son ilustrativos y deben sustituirse por datos confirmados antes de cualquier uso comercial.";
+  }
+  const editorial = $("#modalEditorialStatus");
+  if (editorial) editorial.textContent = "FICHA DE MUESTRA · no representa receta, tamaño o declaración de alérgenos de Koffein.";
 }
 
 function injectModalButton() {
@@ -440,6 +464,12 @@ async function init() {
   bindEvents();
   injectMenuButtons();
   injectModalButton();
+  const modal = $("#productModal");
+  if (modal && "MutationObserver" in window) {
+    const modalObserver = new MutationObserver(paintModalSampleData);
+    modalObserver.observe(modal, { attributes: true, attributeFilter: ["data-product-id"] });
+  }
+  paintModalSampleData();
   for (const bean of catalog.items.filter(item => item.type === "coffee_retail_sample")) {
     renderDemoSelector(bean.id);
   }
