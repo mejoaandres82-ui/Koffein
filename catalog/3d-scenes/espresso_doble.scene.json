@@ -222,7 +222,8 @@
         "base_geometry": "flat_stable_foot_with_soft_transition",
         "rim_geometry": "subtle_rounded_open_rim",
         "material_id": "MAT_VESSEL",
-        "status": "provisional_design_profile_not_actual_koffein_vessel"
+        "status": "provisional_design_profile_not_actual_koffein_vessel",
+        "radial_segments": 192
       },
       "espresso_liquid": {
         "object_name": "ESPRESSO_LIQUID",

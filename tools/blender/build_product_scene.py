@@ -519,7 +519,7 @@ def build_model(spec: Dict[str, Any], mode: str) -> Tuple[List[Any], float, floa
 
     vessel_params = spec["materials"].get("vessel", {})
     vessel_mat = make_material("MAT_VESSEL", vessel_params, "#C8BCAF")
-    vessel_obj = create_lathe_vessel(profile, vessel_mat)
+    vessel_obj = create_lathe_vessel(profile, vessel_mat, int(vessel.get("radial_segments", 192)))
     model_objects.append(vessel_obj)
 
     espresso_mat = make_material("MAT_ESPRESSO_LIQUID",
@@ -751,7 +751,7 @@ def build(spec: Dict[str, Any], mode: str, root: Path, render_lookbook: bool,
 
     clear_scene()
     scene = bpy.context.scene
-    configure_render(scene, spec)
+    configure_render(scene, spec, mode)
 
     model_objects, height, diameter = build_model(spec, mode)
     create_floor()
