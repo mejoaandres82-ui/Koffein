@@ -41,7 +41,13 @@ Only event names and allowlisted aggregate parameters are exposed. Search text i
 
 The public viewer reads `assets/kcx-product-models.v1.json`. The manifest currently contains no published models.
 
-A generated or placeholder GLB must not be represented as the actual product. After a human confirms product fidelity, use:
+A generated or placeholder GLB must not be represented as the actual product.
+
+The GitHub-native approval registry lives at `catalog/kcx-product-asset-approvals.v1.json`. After a human has reviewed a product-specific model, add its source path, WooCommerce slug, reviewer, date and approval reference, then set `approved: true`. The GitHub Actions workflow validates that source on PR and copies the approved GLB into this plugin's model directory after the approved change is pushed to the integration branch. It writes the SHA-256-bound public registry automatically. No manual file download or upload is required.
+
+Only source paths under `models/`, `assets/models/` or `photo2geometry/` are accepted. Unapproved models remain excluded; duplicate product slugs, untrusted paths, malformed GLBs or missing review metadata fail validation.
+
+For local technical testing only, the alternative CLI publisher is available:
 
 ```bash
 node tools/publish-approved-kcx-model.mjs \
@@ -55,11 +61,10 @@ node tools/publish-approved-kcx-model.mjs \
   --approved
 ```
 
-The publisher copies the GLB into the plugin's model directory, computes SHA-256 and writes the approval record. The product slug must match WooCommerce. A new review is required for replacements.
-
-Run:
+Run the validation suite:
 ```bash
 node tools/validate-kcx-commerce-assets.mjs
+node tools/sync-kcx-approved-assets.mjs --check
 node --test tests/kcx-commerce-assets.test.mjs
 ```
 
