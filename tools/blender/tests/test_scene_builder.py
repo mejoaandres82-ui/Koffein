@@ -48,6 +48,26 @@ class SceneSpecValidationTests(unittest.TestCase):
         self.assertTrue(any("profile_curve is unresolved" in item for item in errors))
         self.assertTrue(any("approved reference image" in item for item in errors))
 
+ 
+    def test_japanese_cup_scene_is_valid_as_concept_without_photos(self):
+        spec = BUILDER.load_json(ROOT / "catalog/3d-scenes/espresso_doble.scene.json")
+        self.assertEqual(spec["reference_contract"]["reference_images"], [])
+        self.assertEqual(BUILDER.validate_spec(spec, "concept", ROOT), [])
+        final_errors = BUILDER.validate_spec(spec, "final", ROOT)
+        self.assertTrue(any("approved reference image" in item for item in final_errors))
+
+    def test_concept_rejects_missing_parametric_identity_boundary(self):
+        spec = BUILDER.load_json(ROOT / "catalog/3d-scenes/espresso_doble.scene.json")
+        spec["geometry"]["parts"]["vessel"]["status"] = "measured_koffein_product"
+        errors = BUILDER.validate_spec(spec, "concept", ROOT)
+        self.assertTrue(any("non-identity design-profile status" in item for item in errors))
+
+    def test_concept_rejects_missing_provisional_dimension(self):
+        spec = BUILDER.load_json(ROOT / "catalog/3d-scenes/espresso_doble.scene.json")
+        spec["geometry"]["parts"]["vessel"]["dimensions_mm"]["height_mm"] = None
+        errors = BUILDER.validate_spec(spec, "concept", ROOT)
+        self.assertTrue(any("height_mm" in item for item in errors))
+
     def test_final_mode_accepts_resolved_contract_with_approved_source(self):
         spec = fixture()
         spec["geometry"]["parts"]["vessel"] = {

@@ -31,7 +31,7 @@ except ImportError:
     bpy = None
     Vector = None
 
-BUILDER_VERSION = "1.0.0"
+BUILDER_VERSION = "1.1.0"
 SCENE_SYSTEM_PATH = "catalog/3d-scenes/koffein_3d_scene_system_v1.json"
 
 
@@ -44,7 +44,7 @@ def blender_arguments(argv: Sequence[str]) -> List[str]:
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec", required=True, help="Product scene JSON path")
-    parser.add_argument("--mode", choices=("validate", "validate-final", "preview", "final"), default="validate")
+    parser.add_argument("--mode", choices=("validate", "validate-concept", "validate-final", "preview", "concept", "final"), default="validate")
     parser.add_argument("--output-root", default=".", help="Repository root for generated artifacts")
     parser.add_argument("--render-lookbook", action="store_true", help="Render hero, QA views and 3-zone lookbook")
     parser.add_argument("--no-save-blend", action="store_true")
@@ -111,6 +111,31 @@ def validate_spec(spec: Dict[str, Any], mode: str = "validate", root: Optional[P
         errors.append("image_deliverables.editorial_hero.file is required")
     if lookbook.get("exact_zone_count") != 3:
         errors.append("three_zone_lookbook.exact_zone_count must equal 3")
+
+    if mode == "concept":
+        archetype_id = spec.get("product_archetype")
+        if archetype_id != "espresso_beverage":
+            errors.append("Concept mode blocked: only the espresso_beverage builder is implemented.")
+        if vessel.get("geometry_type") != "parametric_reference_profile":
+            errors.append("Concept mode requires an explicit parametric_reference_profile; no generic proxy is allowed.")
+        if vessel.get("status") != "provisional_design_profile_not_actual_koffein_vessel":
+            errors.append("Concept mode requires an explicit non-identity design-profile status.")
+        dimensions = vessel.get("dimensions_mm") or {}
+        for key in ("height_mm", "max_diameter_mm", "inner_diameter_mm", "wall_thickness_mm", "base_diameter_mm"):
+            value = dimensions.get(key)
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0:
+                errors.append("Concept mode requires positive provisional vessel dimension {}".format(key))
+        if not profile:
+            errors.append("Concept mode requires a closed parametric vessel profile.")
+        if fill is None or liquid.get("interior_floor_z_mm") is None:
+            errors.append("Concept mode requires an explicit look-development fill profile.")
+        vessel_material = spec.get("materials", {}).get("vessel", {})
+        if vessel_material.get("material_type") != "ceramic":
+            errors.append("Concept mode requires the selected opaque ceramic design material.")
+        if not vessel_material.get("base_color_srgb") or vessel_material.get("roughness") is None:
+            errors.append("Concept mode requires a base color and roughness for ceramic look-development.")
+        if spec.get("reference_contract", {}).get("reference_images"):
+            errors.append("Concept mode must not attach external photographs as Koffein product identity.")
 
     if mode == "final":
         archetype_id = spec.get("product_archetype")
@@ -187,6 +212,21 @@ def make_material(name: str, params: Dict[str, Any], fallback: str) -> Any:
         assign_socket(principled, ("Coat Weight", "Clearcoat"), float(params["coat"]))
     if params.get("subsurface") is not None:
         assign_socket(principled, ("Subsurface Weight", "Subsurface"), float(params["subsurface"]))
+
+    texture = params.get("surface_texture")
+    if isinstance(texture, dict):
+        nodes = material.node_tree.nodes
+        links = material.node_tree.links
+        tex_coord = nodes.new("ShaderNodeTexCoord")
+        noise = nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = float(texture.get("noise_scale", 180.0))
+        noise.inputs["Detail"].default_value = float(texture.get("detail", 2.0))
+        bump = nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = float(texture.get("bump_strength", 0.08))
+        bump.inputs["Distance"].default_value = float(texture.get("bump_distance_m", 0.00012))
+        links.new(tex_coord.outputs["Generated"], noise.inputs["Vector"])
+        links.new(noise.outputs["Fac"], bump.inputs["Height"])
+        links.new(bump.outputs["Normal"], principled.inputs["Normal"])
     return material
 
 
@@ -248,6 +288,8 @@ def create_lathe_vessel(profile: Sequence[Sequence[float]], material: Any, segme
     mesh.from_pydata(vertices, [], faces)
     mesh.validate(verbose=True)
     recalculate_normals(mesh)
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
     obj = bpy.data.objects.new("ESPRESSO_VESSEL", mesh)
     ensure_collection("VESSEL").objects.link(obj)
     mesh.materials.append(material)
@@ -412,7 +454,7 @@ def create_area_light(name: str, location: Tuple[float, float, float], target: T
 
 def configure_render(scene: Any, spec: Dict[str, Any], mode: str) -> str:
     settings = spec.get("scene", {}).get("blender", {}).get("render_settings", {})
-    if mode == "preview":
+    if mode in ("preview", "concept"):
         # Use Eevee Next for fast layout/lookdev checks on modest GPUs.
         try:
             scene.render.engine = "BLENDER_EEVEE_NEXT"
@@ -609,12 +651,12 @@ def compose_three_zone_lookbook(left_path: Path, top_right_path: Path, bottom_ri
         bpy.data.images.remove(canvas)
 
 
-def render_all_views(spec: Dict[str, Any], root: Path, cameras: Dict[str, Any]) -> Dict[str, str]:
+def render_all_views(spec: Dict[str, Any], root: Path, cameras: Dict[str, Any], suffix: str = "") -> Dict[str, str]:
     product_id = spec["product_id"]
     render_folder = root / "assets" / "products" / product_id / "renders"
     render_folder.mkdir(parents=True, exist_ok=True)
 
-    hero_path = output_path(root, product_id, "renders", product_id + "__editorial-hero.png")
+    hero_path = output_path(root, product_id, "renders", product_id + suffix + "__editorial-hero.png")
     render_camera(bpy.context.scene, cameras["hero_three_quarter"], (2048, 2560), hero_path)
 
     qa_paths = {}
@@ -624,7 +666,7 @@ def render_all_views(spec: Dict[str, Any], root: Path, cameras: Dict[str, Any]) 
         ("top_inspection", (1024, 1024)),
         ("macro_surface", (1200, 800))
     ):
-        file_path = output_path(root, product_id, "qa", product_id + "__" + view + ".png")
+        file_path = output_path(root, product_id, "qa", product_id + suffix + "__" + view + ".png")
         render_camera(bpy.context.scene, cameras[view], resolution, file_path)
         qa_paths[view] = str(file_path)
 
@@ -635,14 +677,14 @@ def render_all_views(spec: Dict[str, Any], root: Path, cameras: Dict[str, Any]) 
     right_w = width - left_w - gutter
     right_h = (height - gutter) // 2
 
-    left = output_path(root, product_id, "renders", product_id + "__panel-left.png")
-    top_right = output_path(root, product_id, "renders", product_id + "__panel-top-right.png")
-    bottom_right = output_path(root, product_id, "renders", product_id + "__panel-bottom-right.png")
+    left = output_path(root, product_id, "renders", product_id + suffix + "__panel-left.png")
+    top_right = output_path(root, product_id, "renders", product_id + suffix + "__panel-top-right.png")
+    bottom_right = output_path(root, product_id, "renders", product_id + suffix + "__panel-bottom-right.png")
     render_camera(bpy.context.scene, cameras["hero_three_quarter"], (left_w, height), left)
     render_camera(bpy.context.scene, cameras["top_inspection"], (right_w, height - right_h - gutter), top_right)
     render_camera(bpy.context.scene, cameras["macro_surface"], (right_w, right_h), bottom_right)
 
-    lookbook_path = output_path(root, product_id, "renders", product_id + "__three-zone-lookbook.png")
+    lookbook_path = output_path(root, product_id, "renders", product_id + suffix + "__three-zone-lookbook.png")
     compose_three_zone_lookbook(left, top_right, bottom_right, lookbook_path, width, height, gutter)
     return {
         "editorial_hero": str(hero_path),
@@ -655,16 +697,16 @@ def render_all_views(spec: Dict[str, Any], root: Path, cameras: Dict[str, Any]) 
 def save_blend(root: Path, product_id: str, mode: str) -> Path:
     folder = root / "assets" / "products" / product_id / "model"
     folder.mkdir(parents=True, exist_ok=True)
-    suffix = "__BLOCKOUT" if mode == "preview" else ""
+    suffix = "__BLOCKOUT" if mode == "preview" else ("__CONCEPT" if mode == "concept" else "")
     path = folder / (product_id + suffix + ".blend")
     bpy.ops.wm.save_as_mainfile(filepath=str(path))
     return path
 
 
-def export_glb(root: Path, product_id: str) -> Path:
+def export_glb(root: Path, product_id: str, mode: str = "final") -> Path:
     folder = root / "assets" / "products" / product_id / "exports"
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / (product_id + ".glb")
+    path = folder / (product_id + ("__CONCEPT" if mode == "concept" else "") + ".glb")
     bpy.ops.object.select_all(action="DESELECT")
     export_names = {"VESSEL", "LIQUID_AND_CREMA"}
     for obj in bpy.context.scene.objects:
@@ -687,7 +729,7 @@ def write_report(root: Path, spec: Dict[str, Any], mode: str,
         "builder_version": BUILDER_VERSION,
         "product_id": product_id,
         "mode": mode,
-        "build_result": "blockout_only" if mode == "preview" else "built_pending_human_qa",
+        "build_result": "blockout_only" if mode == "preview" else ("concept_preview_not_approved" if mode == "concept" else "built_pending_human_qa"),
         "final_approval": False,
         "source_spec": spec.get("asset_id"),
         "generated_outputs": outputs,
@@ -695,7 +737,7 @@ def write_report(root: Path, spec: Dict[str, Any], mode: str,
         "unresolved_fields": spec.get("unresolved_fields", []),
         "human_review_required": True
     }
-    path = folder / (product_id + "__build-report.json")
+    path = folder / (product_id + ("__CONCEPT" if mode == "concept" else "") + "__build-report.json")
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return path
 
@@ -722,13 +764,19 @@ def build(spec: Dict[str, Any], mode: str, root: Path, render_lookbook: bool,
     if save_project:
         outputs["blend"] = str(save_blend(root, product_id, mode))
     if render_lookbook:
-        outputs.update(render_all_views(spec, root, cameras))
-    if mode == "final" and do_export:
-        outputs["glb"] = str(export_glb(root, product_id))
+        outputs.update(render_all_views(spec, root, cameras, "__CONCEPT" if mode == "concept" else ""))
+    if mode in ("concept", "final") and do_export:
+        outputs["glb"] = str(export_glb(root, product_id, mode))
 
     warnings = []
     if mode == "preview":
         warnings.append("BLOCKOUT ONLY: wireframe envelope has arbitrary visualization scale and is not the real Koffein vessel.")
+    if mode == "concept":
+        warnings.extend([
+            "CONCEPT ONLY: dimensions are provisional Japanese small-cup design estimates, not physical measurements of Koffein equipment.",
+            "The concept GLB is deliberately suffixed __CONCEPT and is not eligible for public viewer registration.",
+            "The look-development fill and matte-black ceramic finish are not confirmed service facts."
+        ])
     if mode == "final":
         warnings.append("Final approval remains false until a reviewer compares all outputs with approved product photographs.")
     report_path = write_report(root, spec, mode, outputs, warnings)
@@ -742,15 +790,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     root = Path(args.output_root).resolve()
     spec = load_json(spec_path)
 
-    if args.mode in ("validate", "validate-final"):
-        validation_mode = "final" if args.mode == "validate-final" else "validate"
+    if args.mode in ("validate", "validate-concept", "validate-final"):
+        validation_mode = "final" if args.mode == "validate-final" else ("concept" if args.mode == "validate-concept" else "validate")
         errors = validate_spec(spec, validation_mode, root)
         if errors:
             print("Koffein scene spec rejected:")
             for error in errors:
                 print(" - " + error)
             return 2
-        label = "final production contract valid" if validation_mode == "final" else "scene spec valid"
+        label = "final production contract valid" if validation_mode == "final" else ("parametric cup concept contract valid" if validation_mode == "concept" else "scene spec valid")
         print("Koffein {}: {}".format(label, spec["product_id"]))
         return 0
 
