@@ -857,7 +857,157 @@
             "DECREASE"
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "movementType": {
+                "const": "PURCHASE_RECEIPT"
+              }
+            },
+            "required": [
+              "movementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "receiptId"
+            ],
+            "properties": {
+              "inventoryDirection": {
+                "const": "INCREASE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "movementType": {
+                "const": "SUPPLIER_RETURN"
+              }
+            },
+            "required": [
+              "movementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "returnId"
+            ],
+            "properties": {
+              "inventoryDirection": {
+                "const": "DECREASE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "IN_FLIGHT"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "workerId",
+              "claimedAt"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "POSTED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "remoteMovementId",
+              "postedAt"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NEEDS_RECONCILIATION"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "unknownAt",
+              "unknownReason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reconciledAs": {
+                "const": "FOUND_REMOTE_MOVEMENT"
+              }
+            },
+            "required": [
+              "reconciledAs"
+            ]
+          },
+          "then": {
+            "required": [
+              "status",
+              "remoteMovementId",
+              "postedAt",
+              "reconciledBy",
+              "reconciledAt"
+            ],
+            "properties": {
+              "status": {
+                "const": "POSTED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reconciledAs": {
+                "const": "CONFIRMED_ABSENT"
+              }
+            },
+            "required": [
+              "reconciledAs"
+            ]
+          },
+          "then": {
+            "required": [
+              "status",
+              "reconciledBy",
+              "reconciledAt"
+            ],
+            "properties": {
+              "status": {
+                "const": "PENDING"
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }
