@@ -67,8 +67,7 @@ jobs:
         run: php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
 
       - name: Run V15 menu and recommendation contracts
-        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs tests/kcx-favorites.test.mjs"
-      - "tests/kcx-favorites.test.mjs
+        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs tests/kcx-favorites.test.mjs
 
       - name: Validate catalogue and approval boundaries
         run: |
