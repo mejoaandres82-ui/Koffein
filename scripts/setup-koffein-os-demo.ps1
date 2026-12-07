@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$floRoot = Join-Path $repoRoot "upstream\flocafe"
+$floRoot = Join-Path $repoRoot "upstream/flocafe"
 $expectedSha = "5efbb9e8ce332e896fed9fc355f938ed1e8aaf62"
 $requiredNode = [version]"22.12.0"
 
@@ -60,7 +60,8 @@ if ($package.version -ne "3.16.0" -or $package.license -ne "MIT") {
 Push-Location $repoRoot
 try {
     Write-Host "Generating labelled Koffein DEMO menu bundle..." -ForegroundColor Cyan
-    & node ".integrationslocafe	oolsuild-menu-import.mjs"
+    $menuScript = Join-Path $repoRoot "integrations/flocafe/tools/build-menu-import.mjs"
+    & node $menuScript
     if ($LASTEXITCODE -ne 0) { throw "Koffein menu bundle generation failed." }
 
     if ($InstallDependencies) {
@@ -84,7 +85,7 @@ try {
             throw "Dependencies are not installed. Run with -InstallDependencies first."
         }
         Assert-PortsFree
-        Write-Host "Launching FloCafe. Only use a fresh disposable local preparation store; do not enter real data or credentials." -ForegroundColor Yellow
+        Write-Host "Launching FloCafe. Use a fresh disposable local preparation store; do not enter real data or credentials." -ForegroundColor Yellow
         Write-Host "After seeding synthetic catalog data, enter Settings > Demo mode > Start > Copy of this store." -ForegroundColor Yellow
         Push-Location $floRoot
         try {
@@ -96,9 +97,9 @@ try {
         }
     }
     else {
-        Write-Host "Menu bundle ready: .generatedlocafe-koffein-demo" -ForegroundColor Green
-        Write-Host "To install dependencies: .scriptssetup-koffein-os-demo.ps1 -InstallDependencies"
-        Write-Host "To launch after install: .scriptssetup-koffein-os-demo.ps1 -LaunchFloCafe"
+        Write-Host "Menu bundle ready: .generated/flocafe-koffein-demo" -ForegroundColor Green
+        Write-Host "To install dependencies: ./scripts/setup-koffein-os-demo.ps1 -InstallDependencies"
+        Write-Host "To launch after install: ./scripts/setup-koffein-os-demo.ps1 -LaunchFloCafe"
     }
 }
 finally {
