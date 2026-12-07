@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { buildDemoSpecs } from "../tools/scene-spec/create-demo-product-scenes.mjs";
 
 const catalog = JSON.parse(await readFile(new URL("../catalog/demo-commerce-catalog.v1.json", import.meta.url), "utf8"));
 const html = await readFile(new URL("../prototypes/koffein_neuro_motion_commerce_v13.html", import.meta.url), "utf8");
@@ -57,3 +58,20 @@ assert.match(moduleSource, /NO_PAYMENT/);
 assert.match(moduleSource, /personal_data_collection/);
 
 console.log("PASS: 30 demo products, synthetic prices/recipes/variants, zero real cart/checkout/payment calls, and visible DEMO disclosure.");
+
+const sceneSpecs = await buildDemoSpecs();
+assert.equal(sceneSpecs.length, 30);
+for (const entry of sceneSpecs) {
+  const spec = entry.scene;
+  assert.equal(spec.demo_only, true);
+  assert.equal(spec.simulation_only, true);
+  assert.equal(spec.web_export.public_viewer_registration, false);
+  assert.equal(spec.reference_contract.reference_images.length, 0);
+  assert.ok(spec.product_archetype);
+  assert.ok(spec.geometry.parts.vessel);
+  assert.equal(spec.quality_assurance.simulation_only, true);
+  assert.ok(spec.unresolved_fields.length > 0);
+}
+assert.ok(sceneSpecs.some(entry => entry.scene.product_archetype === "coffee_bag"));
+assert.ok(sceneSpecs.some(entry => entry.scene.product_archetype === "food_side"));
+console.log("PASS: 30 individual DEMO-only Blender scene specs generated in memory across all sample archetypes.");
