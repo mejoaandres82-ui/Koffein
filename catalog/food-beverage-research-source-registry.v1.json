@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_date": "2026-12-06",
+  "policy": "Peer-reviewed papers and technical standards support generic physical behaviour only. They do not establish Koffein recipes, portions, presentation, vessels, packaging or SKU identity.",
+  "sources": [
+    {
+      "id": "KOFFEIN_MENU_TRANSCRIPTION",
+      "title": "Koffein owner-supplied menu transcription",
+      "kind": "owner_source",
+      "url": "https://github.com/mejoaandres82-ui/Koffein/blob/feat/koffein-food-beverage-asset-library-2026-12-06/docs/MENU_TRANSCRIPTION.md",
+      "scope": "Recorded names, ingredients and unresolved uncertainties from the supplied menu photographs.",
+      "limit": "Not a live orderable catalogue; conflicts remain unresolved."
+    },
+    {
+      "id": "KOFFEIN_PRODUCT_CATALOG_V7",
+      "title": "Koffein content model v7",
+      "kind": "repository_catalog",
+      "url": "https://github.com/mejoaandres82-ui/Koffein/blob/feat/koffein-food-beverage-asset-library-2026-12-06/catalog/koffein_content_model_v7.json",
+      "scope": "Structured product names, ingredient strings and technical notes.",
+      "limit": "Not all prices, recipes or volumes are live verified."
+    },
+    {
+      "id": "COFFEE_EXTRACTION_REVIEW_2020",
+      "title": "Coffee extraction: review of parameters and their influence on physicochemical characteristics and flavour",
+      "kind": "peer_reviewed_review",
+      "year": 2020,
+      "url": "https://doi.org/10.1016/j.tifs.2019.12.004",
+      "scope": "Temperature, pressure, grind, water quality, ratio and contact time change brewed coffee composition.",
+      "limit": "Does not establish a Koffein extraction recipe."
+    },
+    {
+      "id": "ESPRESSO_CREMA_STABILITY_2019",
+      "title": "Investigation of the factors that affect the volume and stability of espresso crema",
+      "kind": "peer_reviewed_research",
+      "year": 2019,
+      "url": "https://doi.org/10.1016/j.foodres.2018.08.095",
+      "scope": "Crema is a reddish-brown gas-cell foam; freshness, variety and extraction variables affect its volume and stability.",
+      "limit": "Does not prove crema is present on any Koffein serving."
+    },
+    {
+      "id": "COFFEE_FOAM_REVIEW_2021",
+      "title": "Unraveling the science of coffee foam",
+      "kind": "peer_reviewed_review",
+      "year": 2021,
+      "url": "https://doi.org/10.1080/10408398.2020.1765136",
+      "scope": "CO2 and coffee compounds contribute to crema formation and foam stability; foam is metastable.",
+      "limit": "General coffee-foam behaviour only."
+    },
+    {
+      "id": "MILK_MICROFOAM_2022",
+      "title": "Effect of steam frothing on milk microfoam",
+      "kind": "peer_reviewed_research",
+      "year": 2022,
+      "url": "https://doi.org/10.1016/j.idairyj.2022.105476",
+      "scope": "Milk type, processing and steaming conditions affect foam stability, viscosity and bubble distribution.",
+      "limit": "Not a Koffein barista formula."
+    },
+    {
+      "id": "MILK_FOAM_TEMPERATURE_2014",
+      "title": "Temperature effect on foamability, foam stability, and foam structure of milk",
+      "kind": "peer_reviewed_research",
+      "year": 2014,
+      "url": "https://doi.org/10.1016/j.colsurfa.2014.01.086",
+      "scope": "Milk foam and bubble distribution vary with temperature and milk type.",
+      "limit": "Experimental conditions are not Koffein operating parameters."
+    },
+    {
+      "id": "COLD_BREW_PILOT_2021",
+      "title": "Cold Brew Coffee pilot studies on definition, extraction and chemical characterization",
+      "kind": "peer_reviewed_open_access",
+      "year": 2021,
+      "url": "https://doi.org/10.3390/foods10040865",
+      "scope": "Cold brew differs chemically and sensorially from iced hot coffee; practice is variable.",
+      "limit": "Does not specify Koffein's process or size."
+    },
+    {
+      "id": "COLD_BREW_STABILITY_2024",
+      "title": "Shelf life of cold brew coffee and influence of extraction temperature",
+      "kind": "peer_reviewed_open_access",
+      "year": 2024,
+      "url": "https://doi.org/10.1002/fsn3.3812",
+      "scope": "Cold and hot extracted coffees differ and sensory states change during storage.",
+      "limit": "Does not set Koffein's colour or concentration."
+    },
+    {
+      "id": "MATCHA_FOAM_2024",
+      "title": "Study of matcha foam formation and physicochemical mechanisms",
+      "kind": "peer_reviewed_research",
+      "year": 2024,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39550972/",
+      "scope": "Matcha foam depends on powder composition, catechins, amino acids, pectin, proteins and lipids.",
+      "limit": "Not Koffein's matcha grade or recipe."
+    },
+    {
+      "id": "TEA_INFUSION_COLOR_2025",
+      "title": "Effect of tea manufacturing processes and cultivars on tea infusion color",
+      "kind": "peer_reviewed_open_access",
+      "year": 2025,
+      "url": "https://doi.org/10.1038/s41598-025-14852-w",
+      "scope": "Tea infusion colour changes with processing and cultivar; black tea pigments contribute yellow-orange to red-brown hues.",
+      "limit": "Does not establish the colour of a Koffein blend."
+    },
+    {
+      "id": "CHOCOLATE_MICROSTRUCTURE_2025",
+      "title": "Microstructure and Rheology of Chocolate",
+      "kind": "peer_reviewed_review",
+      "year": 2025,
+      "url": "https://doi.org/10.1146/annurev-matsci-080423-012401",
+      "scope": "Chocolate/cocoa systems suspend solids in a continuous phase; composition and processing change rheology.",
+      "limit": "Does not identify Koffein's cacao base or recipe."
+    },
+    {
+      "id": "CACAO_FERMENTATION_2024",
+      "title": "Fermentation effects on physicochemical and sensory properties of cocoa beans",
+      "kind": "peer_reviewed_open_access",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11449339/",
+      "scope": "Fermentation and drying affect cocoa-bean state and colour.",
+      "limit": "Bean-processing research, not evidence of beverage garnish or visible fermentation."
+    },
+    {
+      "id": "CARBONATED_BUBBLES_REVIEW_2005",
+      "title": "Physics and chemistry of CO2 bubbling in sparkling beverages",
+      "kind": "peer_reviewed_review",
+      "year": 2005,
+      "url": "https://doi.org/10.1021/jf048259e",
+      "scope": "CO2 bubbles nucleate at surfaces, rise and grow, then burst at the surface.",
+      "limit": "Generic carbonation physics, not a tonic-water recipe."
+    },
+    {
+      "id": "CARDAMOM_MORPHOLOGY_2023",
+      "title": "IFEAT socio-economic report — Cardamom",
+      "kind": "industry_botanical_reference",
+      "year": 2023,
+      "url": "https://www.sniaa.org/files/articles/2023/03/Cardamom-IFEAT-Socio-Economic-Report.pdf",
+      "scope": "Green cardamom pod morphology: spindle-shaped capsule, papery shell and dark seeds.",
+      "limit": "Koffein's cardamom form/species is unknown."
+    },
+    {
+      "id": "BLENDER_PRINCIPLED_5_2",
+      "title": "Blender 5.2 manual — Principled BSDF",
+      "kind": "official_software_documentation",
+      "year": 2026,
+      "url": "https://docs.blender.org/manual/en/latest/render/shader_nodes/shader/principled.html",
+      "scope": "PBR shader controls for colour, roughness, IOR, transmission, coat and subsurface.",
+      "limit": "Still requires visual calibration."
+    },
+    {
+      "id": "KHRONOS_GLTF_PBR",
+      "title": "Khronos glTF Physically Based Rendering",
+      "kind": "official_technical_standard",
+      "url": "https://www.khronos.org/gltf/pbr/",
+      "scope": "glTF PBR base color, roughness, metallic, normals, IOR and extensions.",
+      "limit": "Viewer support may differ for optional extensions."
+    },
+    {
+      "id": "KHRONOS_TRANSMISSION",
+      "title": "KHR_materials_transmission extension",
+      "kind": "ratified_technical_extension",
+      "url": "https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_transmission",
+      "scope": "Transmission differs from alpha coverage; macroscopic glass needs reflection/transmission and can be difficult in real-time viewers.",
+      "limit": "Test in the exact Koffein viewer; maintain fallback."
+    },
+    {
+      "id": "KOFFEIN_BOURBUNE_PAGE",
+      "title": "Café Bourbune Ámbar Natural Puebla — Koffein",
+      "kind": "official_product_page",
+      "url": "https://koffein.mx/product/cafe-bourbune-ambar-natural-puebla/",
+      "scope": "Official retail coffee page.",
+      "limit": "Exact package art/dimensions and spelling need confirmation."
+    },
+    {
+      "id": "KOFFEIN_DINASTIA_PAGE",
+      "title": "Café Dinastía Altamirano Lavado Veracruz — Koffein",
+      "kind": "official_product_page",
+      "url": "https://koffein.mx/product/cafe-dinastia-altamirano-lavado-veracruz/",
+      "scope": "Official retail coffee page.",
+      "limit": "Do not merge conflicting provenance from other listings."
+    },
+    {
+      "id": "KOFFEIN_EL_MIRADOR_PAGE",
+      "title": "Café El Mirador Lavado Puebla — Koffein",
+      "kind": "official_product_page",
+      "url": "https://koffein.mx/product/cafe-el-mirador-lavado-puebla/",
+      "scope": "Official retail coffee page.",
+      "limit": "Do not invent producer, farm, variety or tasting note not stated."
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0.0",
+  "sources": [
+    {
+      "id": "mint-free-3d-models",
+      "repository": "mintdotgg/free-3d-models",
+      "repository_url": "https://github.com/mintdotgg/free-3d-models",
+      "pinned_commit": "30616e2cdbb52e363b8ed278ad15a488a6dfccf0",
+      "catalog_url": "https://raw.githubusercontent.com/mintdotgg/free-3d-models/30616e2cdbb52e363b8ed278ad15a488a6dfccf0/catalog.json",
+      "license": "CC0-1.0",
+      "license_url": "https://raw.githubusercontent.com/mintdotgg/free-3d-models/30616e2cdbb52e363b8ed278ad15a488a6dfccf0/LICENSE",
+      "license_scope": "The pinned LICENSE says CC0 covers the catalog data and the linked GLB files / preview images.",
+      "retrieval_mode": "GitHub Actions allowlisted direct GLB download",
+      "source_catalog_snapshot_date": "2026-12-04",
+      "catalog_entries": 3903,
+      "food_category_entries": 80,
+      "status": "accepted_for_curated_asset_intake",
+      "limitations": [
+        "CC0 does not establish Koffein product identity or recipe fidelity.",
+        "Catalog metrics and descriptions are upstream metadata, not independent acceptance.",
+        "Third-party publicity, trademark, privacy or other rights are not waived by CC0.",
+        "Each acquired file is independently checked for byte count, SHA-256 and GLB structure."
+      ],
+      "selected_assets": [
+        {
+          "slug": "avocado-half",
+          "role": "ingredient_component",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "existing_review_policy"
+        },
+        {
+          "slug": "cheesecake-slice",
+          "role": "product_form_candidate",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "existing_review_policy"
+        },
+        {
+          "slug": "chocolate-brownie",
+          "role": "product_form_candidate",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "existing_review_policy"
+        },
+        {
+          "slug": "chocolate-chip-cookie",
+          "role": "reference_only",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "existing_review_policy"
+        },
+        {
+          "slug": "ice-cube",
+          "role": "reusable_beverage_component_candidate",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "existing_review_policy"
+        },
+        {
+          "slug": "yellow-lemon",
+          "role": "ingredient_reference_only",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "existing_review_policy"
+        },
+        {
+          "slug": "sesame-bagel",
+          "role": "structural_base",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "published_structural_base_not_koffein_identity"
+        },
+        {
+          "slug": "butter-croissant",
+          "role": "construction_reference",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "construction_or_surface_reference_only"
+        },
+        {
+          "slug": "blueberry-muffin",
+          "role": "structural_analog",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "structural_analog_not_exact_product"
+        },
+        {
+          "slug": "club-sandwich",
+          "role": "structural_analog",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "structural_analog_not_exact_product"
+        },
+        {
+          "slug": "crusty-bread-loaf",
+          "role": "surface_construction_reference",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "construction_or_surface_reference_only"
+        },
+        {
+          "slug": "apple-pie",
+          "role": "structural_analog",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "structural_analog_not_exact_product"
+        },
+        {
+          "slug": "fruit-tart",
+          "role": "structural_analog",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "structural_analog_not_exact_product"
+        },
+        {
+          "slug": "slice-of-toast",
+          "role": "surface_construction_reference",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "construction_or_surface_reference_only"
+        },
+        {
+          "slug": "ice-cream-sundae",
+          "role": "structural_analog",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "structural_analog_not_exact_product"
+        },
+        {
+          "slug": "milk-carton",
+          "role": "ingredient_packaging_reference",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "construction_or_surface_reference_only"
+        },
+        {
+          "slug": "orange-juice-glass",
+          "role": "liquid_vessel_reference",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "construction_or_surface_reference_only"
+        },
+        {
+          "slug": "paper-takeaway-coffee-cup",
+          "role": "vessel_reference_only",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "construction_or_surface_reference_only"
+        },
+        {
+          "slug": "chocolate-eclair",
+          "role": "pastry_surface_reference",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "construction_or_surface_reference_only"
+        },
+        {
+          "slug": "strawberry-layer-cake",
+          "role": "layered_dessert_reference",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "construction_or_surface_reference_only"
+        },
+        {
+          "slug": "clear-drinking-glass",
+          "role": "vessel_reference_only",
+          "required_category": "kitchen",
+          "required_style": "realistic",
+          "mapping_semantics": "container_or_vessel_reference_only"
+        },
+        {
+          "slug": "ceramic-teapot",
+          "role": "vessel_reference_only",
+          "required_category": "kitchen",
+          "required_style": "realistic",
+          "mapping_semantics": "container_or_vessel_reference_only"
+        },
+        {
+          "slug": "plastic-water-bottle",
+          "role": "container_reference_only",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "container_or_vessel_reference_only"
+        },
+        {
+          "slug": "red-aluminum-soda-can",
+          "role": "container_reference_only",
+          "required_category": "food",
+          "required_style": "realistic",
+          "mapping_semantics": "container_or_vessel_reference_only"
+        }
+      ],
+      "selected_asset_count": 24,
+      "license_check_policy": "For each candidate, verify category and style against pinned source catalog, byte count, SHA-256 and GLB structure; analogs never imply exact Koffein product identity."
+    },
+    {
+      "id": "koffein-v13-foundry",
+      "repository": "mejoaandres82-ui/Koffein",
+      "repository_branch": "feat/v13-3d-model-foundry",
+      "source_manifest": "models/manifest.json",
+      "asset_count": 62,
+      "license": "Koffein repository contents; verify upstream source per asset if introduced",
+      "asset_type": "procedural-concept",
+      "approval": "pending-koffein-review",
+      "status": "reference_only_do_not_auto_promote"
+    },
+    {
+      "id": "polyhaven-cc0-models",
+      "repository": "Poly Haven",
+      "repository_url": "https://polyhaven.com/",
+      "api_url": "https://api.polyhaven.com",
+      "model_catalog_url": "https://api.polyhaven.com/assets?type=models",
+      "file_endpoint": "https://api.polyhaven.com/files/{asset_id}",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "retrieval_mode": "GitHub Actions downloads .blend models and included texture dependencies",
+      "attribution_requirement": "Include visible Powered by Poly Haven attribution in third-party asset credits.",
+      "selected_assets": [
+        {
+          "asset_id": "croissant",
+          "page": "https://polyhaven.com/a/croissant",
+          "role": "photogrammetry pastry base and lamination reference",
+          "mapping": "structural_reference_only"
+        },
+        {
+          "asset_id": "carrot_cake",
+          "page": "https://polyhaven.com/a/carrot_cake",
+          "role": "photogrammetry cake crumb/surface reference",
+          "mapping": "surface_reference_only"
+        },
+        {
+          "asset_id": "lemon",
+          "page": "https://polyhaven.com/a/lemon",
+          "role": "scanned citrus ingredient reference",
+          "mapping": "ingredient_component_reference_only"
+        }
+      ],
+      "limitations": [
+        "Scanned models are not proof of Koffein product identity.",
+        "Preserve original .blend and dependencies; apply changes only to a duplicate collection.",
+        "Use a project-identifying User-Agent and visible credit.",
+        "Owner-approved Koffein images and measured scale are required for adaptation."
+      ],
+      "status": "accepted_for_curated_replica_base_research"
+    }
+  ]
+}

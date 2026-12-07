@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-07T04:25:45.012Z",
+  "transform": "glTF Transform tangents / MikkTSpace",
+  "originals_preserved": true,
+  "asset_count": 6,
+  "policy": "Tangents address the Khronos generated-tangent-space warning. This is not visual acceptance, product identity validation, or storefront approval.",
+  "derivatives": [
+    {
+      "slug": "avocado-half",
+      "source_path": "assets/3d-library/external/mint-cc0/avocado-half.glb",
+      "derivative_path": "assets/3d-library/external/mint-cc0/derivatives/mikktspace/avocado-half.glb",
+      "source_sha256": "7ff1e283c6c992de7c7c72cd739ca7f654eb366c737fc07d99e8c2d630987db4",
+      "derivative_sha256": "f1545f5886556da72ec900080f33a14ccde0664e24851a8b85629d4d707b6aee",
+      "derivative_bytes": 1081352,
+      "transform": "glTF Transform CLI tangents / MikkTSpace",
+      "tangent_inspection": {
+        "normal_mapped_primitives": 1,
+        "tangent_provided_primitives": 1,
+        "tangent_missing_primitives": 0
+      },
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0
+      },
+      "status": "tangent_generated_and_khronos_valid_pending_visual_review",
+      "storefront_approved": false
+    },
+    {
+      "slug": "cheesecake-slice",
+      "source_path": "assets/3d-library/external/mint-cc0/cheesecake-slice.glb",
+      "derivative_path": "assets/3d-library/external/mint-cc0/derivatives/mikktspace/cheesecake-slice.glb",
+      "source_sha256": "089054ae0be985da3ae6589a5cf3aa7c3496ce3445b566d6acefaed8948e461f",
+      "derivative_sha256": "06362104407249df5026cbd6b73fe55bfb738736feced7d361ca568314947c4f",
+      "derivative_bytes": 1305456,
+      "transform": "glTF Transform CLI tangents / MikkTSpace",
+      "tangent_inspection": {
+        "normal_mapped_primitives": 1,
+        "tangent_provided_primitives": 1,
+        "tangent_missing_primitives": 0
+      },
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0
+      },
+      "status": "tangent_generated_and_khronos_valid_pending_visual_review",
+      "storefront_approved": false
+    },
+    {
+      "slug": "chocolate-brownie",
+      "source_path": "assets/3d-library/external/mint-cc0/chocolate-brownie.glb",
+      "derivative_path": "assets/3d-library/external/mint-cc0/derivatives/mikktspace/chocolate-brownie.glb",
+      "source_sha256": "b7ab5dbec0b1f5a432b8359a47003be13c5dea27c581096897fd3571b3f4af62",
+      "derivative_sha256": "db33eb23ef204e330c37ce89956b10931ee37bc1dd060ba2ed65df0feb8f881b",
+      "derivative_bytes": 2178028,
+      "transform": "glTF Transform CLI tangents / MikkTSpace",
+      "tangent_inspection": {
+        "normal_mapped_primitives": 1,
+        "tangent_provided_primitives": 1,
+        "tangent_missing_primitives": 0
+      },
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0
+      },
+      "status": "tangent_generated_and_khronos_valid_pending_visual_review",
+      "storefront_approved": false
+    },
+    {
+      "slug": "chocolate-chip-cookie",
+      "source_path": "assets/3d-library/external/mint-cc0/chocolate-chip-cookie.glb",
+      "derivative_path": "assets/3d-library/external/mint-cc0/derivatives/mikktspace/chocolate-chip-cookie.glb",
+      "source_sha256": "90fbb3e5a76b4e375f83b4d6d41747f9da017e2a6813643bad3fff8de16ec4bb",
+      "derivative_sha256": "8c47675be78007931b6e2b436ae9dc834924a147d6593e2752ef58480b5a9bdb",
+      "derivative_bytes": 2481420,
+      "transform": "glTF Transform CLI tangents / MikkTSpace",
+      "tangent_inspection": {
+        "normal_mapped_primitives": 1,
+        "tangent_provided_primitives": 1,
+        "tangent_missing_primitives": 0
+      },
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0
+      },
+      "status": "tangent_generated_and_khronos_valid_pending_visual_review",
+      "storefront_approved": false
+    },
+    {
+      "slug": "ice-cube",
+      "source_path": "assets/3d-library/external/mint-cc0/ice-cube.glb",
+      "derivative_path": "assets/3d-library/external/mint-cc0/derivatives/mikktspace/ice-cube.glb",
+      "source_sha256": "3aef94f2444e05725d992251355a72171058ab6d16b724dfc937d926eeebe373",
+      "derivative_sha256": "0bcc8e9824e99cfbd1d8e367acc14cfcf0941da34b84a707f3b71a7a31e2de51",
+      "derivative_bytes": 1375496,
+      "transform": "glTF Transform CLI tangents / MikkTSpace",
+      "tangent_inspection": {
+        "normal_mapped_primitives": 1,
+        "tangent_provided_primitives": 1,
+        "tangent_missing_primitives": 0
+      },
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0
+      },
+      "status": "tangent_generated_and_khronos_valid_pending_visual_review",
+      "storefront_approved": false
+    },
+    {
+      "slug": "yellow-lemon",
+      "source_path": "assets/3d-library/external/mint-cc0/yellow-lemon.glb",
+      "derivative_path": "assets/3d-library/external/mint-cc0/derivatives/mikktspace/yellow-lemon.glb",
+      "source_sha256": "d431399ec14e1369d12486d1e613257c6cc0184b50feae6d876aadcea686ced5",
+      "derivative_sha256": "c80d3a92fe0ff254d85edb6820c121d31a4208a87f14c57ab4faa75ea6493e5c",
+      "derivative_bytes": 1113976,
+      "transform": "glTF Transform CLI tangents / MikkTSpace",
+      "tangent_inspection": {
+        "normal_mapped_primitives": 1,
+        "tangent_provided_primitives": 1,
+        "tangent_missing_primitives": 0
+      },
+      "khronos": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0
+      },
+      "status": "tangent_generated_and_khronos_valid_pending_visual_review",
+      "storefront_approved": false
+    }
+  ]
+}

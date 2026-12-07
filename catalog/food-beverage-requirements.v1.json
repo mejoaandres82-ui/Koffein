@@ -1,0 +1,1920 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-07T04:25:39.136Z",
+  "project": "Koffein",
+  "source_catalog": "catalog/koffein_content_model_v7.json",
+  "source_3d_registry": "catalog/product_3d_asset_registry.json",
+  "source_menu_transcription": "docs/MENU_TRANSCRIPTION.md",
+  "counts": {
+    "catalog_products": 27,
+    "registry_products": 27,
+    "awaiting_individual_reference_photos": 27,
+    "storefront_registered": 0,
+    "products_with_external_candidates": 4
+  },
+  "source_integrity_rules": [
+    "The current product catalog is an enriched draft derived from a transcribed menu, not a verified live WooCommerce catalog.",
+    "Raw menu transcription conflicts and unresolved names/prices remain in docs/MENU_TRANSCRIPTION.md and are not silently reconciled here.",
+    "Candidate archetypes only organize asset requirements; they do not assert the exact recipe, geometry, vessel or visual presentation.",
+    "External third-party assets remain unapproved until human visual comparison and product-specific review.",
+    "Only the existing V13 hash-bound evidence, measured vessel, Khronos and human approval handoff can enable the storefront viewer."
+  ],
+  "product_requirements": [
+    {
+      "product_id": "espresso_doble",
+      "product_name": "Espresso doble",
+      "source_catalog_category": "barra",
+      "catalog_price_mxn": 49,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "espresso_beverage",
+      "source_ingredients": [
+        "Espresso"
+      ],
+      "source_technical_note": "2 oz de espresso (cantidad reportada en la carta compartida).",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "coffee_or_espresso_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Coffee/espresso is explicitly present in the catalog ingredient list."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "americano",
+      "product_name": "Americano",
+      "source_catalog_category": "barra",
+      "catalog_price_mxn": 50,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "espresso_beverage",
+      "source_ingredients": [
+        "Espresso",
+        "Agua"
+      ],
+      "source_technical_note": "La transcripción compartida indica '9 oz de espresso + 4 oz de agua'. La medida de 9 oz parece corresponder al tamaño de bebida y debe confirmarse con barra.",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "coffee_or_espresso_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Coffee/espresso is explicitly present in the catalog ingredient list."
+        },
+        {
+          "component": "water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Water appears in the ingredient list; exact water type and serving details need confirmation."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "cappuccino",
+      "product_name": "Cappuccino",
+      "source_catalog_category": "barra",
+      "catalog_price_mxn": 59,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "espresso_milk_beverage",
+      "source_ingredients": [
+        "Espresso",
+        "Leche"
+      ],
+      "source_technical_note": "1 oz de espresso + 4 oz de leche (fórmula transcrita; confirmar si son volúmenes de servicio).",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "coffee_or_espresso_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Coffee/espresso is explicitly present in the catalog ingredient list."
+        },
+        {
+          "component": "milk_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Milk appears in the catalog ingredient list."
+        },
+        {
+          "component": "milk_microfoam",
+          "requirement": "conditional",
+          "evidence": "Only if the actual bar preparation and product photo confirms microfoam."
+        },
+        {
+          "component": "latte_art",
+          "requirement": "conditional",
+          "evidence": "Only if product-specific Koffein service reference confirms latte art."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "flat_white",
+      "product_name": "Flat White",
+      "source_catalog_category": "barra",
+      "catalog_price_mxn": 59,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "espresso_milk_beverage",
+      "source_ingredients": [
+        "Espresso",
+        "Leche"
+      ],
+      "source_technical_note": "3 oz de espresso + 2 oz de leche (fórmula reportada; validar estándar interno).",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "coffee_or_espresso_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Coffee/espresso is explicitly present in the catalog ingredient list."
+        },
+        {
+          "component": "milk_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Milk appears in the catalog ingredient list."
+        },
+        {
+          "component": "milk_microfoam",
+          "requirement": "conditional",
+          "evidence": "Only if the actual bar preparation and product photo confirms microfoam."
+        },
+        {
+          "component": "latte_art",
+          "requirement": "conditional",
+          "evidence": "Only if product-specific Koffein service reference confirms latte art."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "latte",
+      "product_name": "Latte",
+      "source_catalog_category": "barra",
+      "catalog_price_mxn": 65,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "espresso_milk_beverage",
+      "source_ingredients": [
+        "Espresso",
+        "Leche"
+      ],
+      "source_technical_note": "2 oz de espresso + 8 oz de leche (fórmula reportada; confirmar tamaño y proporción).",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "coffee_or_espresso_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Coffee/espresso is explicitly present in the catalog ingredient list."
+        },
+        {
+          "component": "milk_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Milk appears in the catalog ingredient list."
+        },
+        {
+          "component": "milk_microfoam",
+          "requirement": "conditional",
+          "evidence": "Only if the actual bar preparation and product photo confirms microfoam."
+        },
+        {
+          "component": "latte_art",
+          "requirement": "conditional",
+          "evidence": "Only if product-specific Koffein service reference confirms latte art."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "mocha",
+      "product_name": "Mocha",
+      "source_catalog_category": "barra",
+      "catalog_price_mxn": 75,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "espresso_milk_beverage",
+      "source_ingredients": [
+        "Espresso",
+        "Leche",
+        "Cocoa"
+      ],
+      "source_technical_note": "2 oz de espresso + 8 oz de leche + cocoa (transcripción compartida).",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "coffee_or_espresso_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Coffee/espresso is explicitly present in the catalog ingredient list."
+        },
+        {
+          "component": "milk_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Milk appears in the catalog ingredient list."
+        },
+        {
+          "component": "milk_microfoam",
+          "requirement": "conditional",
+          "evidence": "Only if the actual bar preparation and product photo confirms microfoam."
+        },
+        {
+          "component": "latte_art",
+          "requirement": "conditional",
+          "evidence": "Only if product-specific Koffein service reference confirms latte art."
+        },
+        {
+          "component": "cocoa_or_chocolate_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Cocoa/cacao appears in the ingredient list."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "affogato",
+      "product_name": "Affogato",
+      "source_catalog_category": "barra",
+      "catalog_price_mxn": 85,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "espresso_beverage",
+      "source_ingredients": [
+        "Espresso",
+        "Helado"
+      ],
+      "source_technical_note": "2 oz de espresso + helado.",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "coffee_or_espresso_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Coffee/espresso is explicitly present in the catalog ingredient list."
+        },
+        {
+          "component": "ice_cream_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Ice cream appears in the ingredient list; flavor, scoop shape, count and serving must be confirmed."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "espresso_tonic",
+      "product_name": "Espresso Tonic",
+      "source_catalog_category": "barra",
+      "catalog_price_mxn": 79,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "coffee_tonic_mixer_beverage",
+      "source_ingredients": [
+        "Espresso",
+        "Agua tónica"
+      ],
+      "source_technical_note": "3 oz de espresso + 13 oz de agua tónica (cantidades transcritas; confirmar).",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "coffee_or_espresso_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Coffee/espresso is explicitly present in the catalog ingredient list."
+        },
+        {
+          "component": "tonic_liquid_and_carbonation",
+          "requirement": "required_as_scene_component",
+          "evidence": "Tonic water appears in the ingredient list; brand, recipe, bubbles and layers need confirmation."
+        },
+        {
+          "component": "water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Water appears in the ingredient list; exact water type and serving details need confirmation."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "espresso_mineral",
+      "product_name": "Espresso Mineral",
+      "source_catalog_category": "barra",
+      "catalog_price_mxn": 75,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "coffee_mineral_mixer_beverage",
+      "source_ingredients": [
+        "Espresso",
+        "Agua mineral"
+      ],
+      "source_technical_note": "2 oz de espresso + 13 oz de agua mineral (cantidades transcritas; confirmar).",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "coffee_or_espresso_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Coffee/espresso is explicitly present in the catalog ingredient list."
+        },
+        {
+          "component": "mineral_water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Mineral water appears in the ingredient list; carbonation/brand/volume need confirmation."
+        },
+        {
+          "component": "water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Water appears in the ingredient list; exact water type and serving details need confirmation."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "shakerato",
+      "product_name": "Shakerato",
+      "source_catalog_category": "barra",
+      "catalog_price_mxn": 65,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "shaken_or_iced_coffee",
+      "source_ingredients": [
+        "Espresso",
+        "Azúcar mascabado",
+        "Hielo / agitado"
+      ],
+      "source_technical_note": "3 oz de espresso + azúcar mascabado + shake.",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "coffee_or_espresso_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Coffee/espresso is explicitly present in the catalog ingredient list."
+        },
+        {
+          "component": "ice_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Ice appears in the ingredient list; cube shape/count/size need reference confirmation."
+        },
+        {
+          "component": "sweetener_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Sugar appears in the ingredient list; visibility and surface appearance are not assumed."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [
+        {
+          "candidate_id": "mint-ice-cube",
+          "slug": "ice-cube",
+          "role": "reusable_beverage_component_candidate",
+          "candidate_status": "awaiting_preparation_confirmation",
+          "storefront_approved": false,
+          "use_limit": "Possible reusable component only, subject to visual review."
+        }
+      ],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "good_feeling",
+      "product_name": "Good Feeling",
+      "source_catalog_category": "infusiones",
+      "catalog_price_mxn": 60,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "tea_or_infusion",
+      "source_ingredients": [
+        "Té verde",
+        "Rosa",
+        "Fresa",
+        "Frambuesa",
+        "Vainilla",
+        "Piña",
+        "Papaya cristalizada"
+      ],
+      "source_technical_note": "Blend de té e ingredientes botánicos/frutales tal como aparece en la carta compartida.",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "tea_or_botanical_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Tea or botanical ingredients appear in the catalog; botanical geometry only when visible and confirmed."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "jazmin",
+      "product_name": "Jazmín",
+      "source_catalog_category": "infusiones",
+      "catalog_price_mxn": 60,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "tea_or_infusion",
+      "source_ingredients": [
+        "Té verde",
+        "Concentrado de jazmín"
+      ],
+      "source_technical_note": "Composición reportada en la carta.",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "tea_or_botanical_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Tea or botanical ingredients appear in the catalog; botanical geometry only when visible and confirmed."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "abril_mexico",
+      "product_name": "Abril en México",
+      "source_catalog_category": "infusiones",
+      "catalog_price_mxn": 60,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "tea_or_infusion",
+      "source_ingredients": [
+        "Té negro",
+        "Hoja de zarza",
+        "Rosa",
+        "Caléndula",
+        "Aciano"
+      ],
+      "source_technical_note": "Blend de té e ingredientes botánicos reportado en la carta.",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "tea_or_botanical_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Tea or botanical ingredients appear in the catalog; botanical geometry only when visible and confirmed."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "earl_grey",
+      "product_name": "Earl Grey",
+      "source_catalog_category": "infusiones",
+      "catalog_price_mxn": 60,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "tea_or_infusion",
+      "source_ingredients": [
+        "Té negro",
+        "Bergamota"
+      ],
+      "source_technical_note": "Composición reportada en la carta.",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "tea_or_botanical_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Tea or botanical ingredients appear in the catalog; botanical geometry only when visible and confirmed."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "mint",
+      "product_name": "Mint",
+      "source_catalog_category": "infusiones",
+      "catalog_price_mxn": 60,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "tea_or_infusion",
+      "source_ingredients": [
+        "Té verde",
+        "Menta"
+      ],
+      "source_technical_note": "Composición reportada en la carta.",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "tea_or_botanical_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Tea or botanical ingredients appear in the catalog; botanical geometry only when visible and confirmed."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "chai_casa",
+      "product_name": "Chai de la casa",
+      "source_catalog_category": "infusiones",
+      "catalog_price_mxn": 75,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "tea_or_infusion",
+      "source_ingredients": [
+        "Blend de especias"
+      ],
+      "source_technical_note": "La mezcla exacta y la base líquida no se detallan en la transcripción.",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "matcha_puro",
+      "product_name": "Matcha puro",
+      "source_catalog_category": "infusiones",
+      "catalog_price_mxn": 79,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "tea_or_infusion",
+      "source_ingredients": [
+        "Matcha",
+        "Leche o agua"
+      ],
+      "source_technical_note": "La carta ofrece base de leche o agua; confirmar opciones de leche y tamaños.",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "milk_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Milk appears in the catalog ingredient list."
+        },
+        {
+          "component": "milk_microfoam",
+          "requirement": "conditional",
+          "evidence": "Only if the actual bar preparation and product photo confirms microfoam."
+        },
+        {
+          "component": "latte_art",
+          "requirement": "conditional",
+          "evidence": "Only if product-specific Koffein service reference confirms latte art."
+        },
+        {
+          "component": "water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Water appears in the ingredient list; exact water type and serving details need confirmation."
+        },
+        {
+          "component": "tea_or_botanical_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Tea or botanical ingredients appear in the catalog; botanical geometry only when visible and confirmed."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "cacao_50",
+      "product_name": "Semiamargo 50% cacao",
+      "source_catalog_category": "cacao",
+      "catalog_price_mxn": 75,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "cacao_or_chocolate_beverage",
+      "source_ingredients": [
+        "Cacao natural",
+        "Piloncillo"
+      ],
+      "source_technical_note": "Composición reportada en la carta.",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "cocoa_or_chocolate_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Cocoa/cacao appears in the ingredient list."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "cacao_cardamomo",
+      "product_name": "Fermentado con cardamomo",
+      "source_catalog_category": "cacao",
+      "catalog_price_mxn": 80,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "cacao_or_chocolate_beverage",
+      "source_ingredients": [
+        "Cacao natural",
+        "Piloncillo",
+        "Cardamomo"
+      ],
+      "source_technical_note": "El nombre incluye 'Fermentado'; confirmar si describe el cacao fermentado o el estilo de preparación antes de publicar esa afirmación.",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "cocoa_or_chocolate_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Cocoa/cacao appears in the ingredient list."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "cold_brew",
+      "product_name": "Cold Brew",
+      "source_catalog_category": "frio",
+      "catalog_price_mxn": 69,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "cold_beverage",
+      "source_ingredients": [
+        "Café",
+        "Agua",
+        "Hielo"
+      ],
+      "source_technical_note": "La carta reporta 288 ml / 18 oz. Estas medidas no son equivalentes: 18 fl oz ≈ 532 ml. Confirmar tamaño real.",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "coffee_or_espresso_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Coffee/espresso is explicitly present in the catalog ingredient list."
+        },
+        {
+          "component": "water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Water appears in the ingredient list; exact water type and serving details need confirmation."
+        },
+        {
+          "component": "ice_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Ice appears in the ingredient list; cube shape/count/size need reference confirmation."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [
+        {
+          "candidate_id": "mint-ice-cube",
+          "slug": "ice-cube",
+          "role": "reusable_beverage_component_candidate",
+          "candidate_status": "awaiting_preparation_confirmation",
+          "storefront_approved": false,
+          "use_limit": "Possible reusable component only, subject to visual review."
+        }
+      ],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "cold_brew_tonic",
+      "product_name": "Cold Brew Tonic",
+      "source_catalog_category": "frio",
+      "catalog_price_mxn": 89,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "cold_beverage",
+      "source_ingredients": [
+        "Cold Brew",
+        "Agua tónica"
+      ],
+      "source_technical_note": "La carta transcrita indica 200 ml + 15 oz de agua tónica; confirmar si el segundo valor debía ser ml u otra medida.",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "tonic_liquid_and_carbonation",
+          "requirement": "required_as_scene_component",
+          "evidence": "Tonic water appears in the ingredient list; brand, recipe, bubbles and layers need confirmation."
+        },
+        {
+          "component": "water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Water appears in the ingredient list; exact water type and serving details need confirmation."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [
+        {
+          "candidate_id": "mint-ice-cube",
+          "slug": "ice-cube",
+          "role": "reusable_beverage_component_candidate",
+          "candidate_status": "awaiting_preparation_confirmation",
+          "storefront_approved": false,
+          "use_limit": "Possible reusable component only, subject to visual review."
+        }
+      ],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "cold_brew_mineral",
+      "product_name": "Cold Brew Mineral",
+      "source_catalog_category": "frio",
+      "catalog_price_mxn": 85,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "cold_beverage",
+      "source_ingredients": [
+        "Cold Brew",
+        "Agua mineral"
+      ],
+      "source_technical_note": "La carta transcrita indica 200 ml + 15 oz de agua mineral; confirmar unidad y proporción.",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "mineral_water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Mineral water appears in the ingredient list; carbonation/brand/volume need confirmation."
+        },
+        {
+          "component": "water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Water appears in the ingredient list; exact water type and serving details need confirmation."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [
+        {
+          "candidate_id": "mint-ice-cube",
+          "slug": "ice-cube",
+          "role": "reusable_beverage_component_candidate",
+          "candidate_status": "awaiting_preparation_confirmation",
+          "storefront_approved": false,
+          "use_limit": "Possible reusable component only, subject to visual review."
+        }
+      ],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "agua_mineral_nacional",
+      "product_name": "Agua mineral nacional",
+      "source_catalog_category": "sodas",
+      "catalog_price_mxn": 39,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "packaged_or_mixer_beverage",
+      "source_ingredients": [
+        "Agua mineral"
+      ],
+      "source_technical_note": "Origen de marca / presentación no especificados.",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "mineral_water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Mineral water appears in the ingredient list; carbonation/brand/volume need confirmation."
+        },
+        {
+          "component": "water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Water appears in the ingredient list; exact water type and serving details need confirmation."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "agua_mineral_importada",
+      "product_name": "Agua mineral importada",
+      "source_catalog_category": "sodas",
+      "catalog_price_mxn": 55,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "packaged_or_mixer_beverage",
+      "source_ingredients": [
+        "Agua mineral"
+      ],
+      "source_technical_note": "Marca y país de origen no especificados.",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "mineral_water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Mineral water appears in the ingredient list; carbonation/brand/volume need confirmation."
+        },
+        {
+          "component": "water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Water appears in the ingredient list; exact water type and serving details need confirmation."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "agua_tonica",
+      "product_name": "Agua tónica",
+      "source_catalog_category": "sodas",
+      "catalog_price_mxn": 45,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "packaged_or_mixer_beverage",
+      "source_ingredients": [
+        "Agua tónica"
+      ],
+      "source_technical_note": "Marca y presentación no especificadas.",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        },
+        {
+          "component": "tonic_liquid_and_carbonation",
+          "requirement": "required_as_scene_component",
+          "evidence": "Tonic water appears in the ingredient list; brand, recipe, bubbles and layers need confirmation."
+        },
+        {
+          "component": "water_component",
+          "requirement": "required_as_scene_component",
+          "evidence": "Water appears in the ingredient list; exact water type and serving details need confirmation."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "coca",
+      "product_name": "Coca regular / light",
+      "source_catalog_category": "sodas",
+      "catalog_price_mxn": 50,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "requires_product_data_confirmation",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "packaged_or_mixer_beverage",
+      "source_ingredients": [
+        "Refresco"
+      ],
+      "source_technical_note": "Confirmar presentación y disponibilidad de cada variante.",
+      "source_verification_flag": true,
+      "geometry_requirements": [
+        {
+          "component": "product_specific_geometry",
+          "requirement": "required_as_scene_component",
+          "evidence": "Each product must have its own product scene/configuration."
+        },
+        {
+          "component": "serving_vessel_interior_profile",
+          "requirement": "required_as_scene_component",
+          "evidence": "Exact serving vessel and measured interior radius/z profile are absent from current product source photos."
+        },
+        {
+          "component": "liquid_body",
+          "requirement": "required_as_scene_component",
+          "evidence": "Beverage category requires a separate 3D liquid body; volume and fill height remain unconfirmed."
+        },
+        {
+          "component": "liquid_surface_and_meniscus",
+          "requirement": "required_as_scene_component",
+          "evidence": "Surface geometry depends on actual product reference and preparation."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    },
+    {
+      "product_id": "extra_espresso",
+      "product_name": "Carga de espresso · 1 oz",
+      "source_catalog_category": "extras",
+      "catalog_price_mxn": 25,
+      "catalog_price_status": "Precio transcrito de la carta compartida; confirmar vigencia antes de publicar.",
+      "menu_transcription_reference": "docs/MENU_TRANSCRIPTION.md",
+      "live_menu_status": "transcribed_not_live_verified",
+      "product_3d_model_status": "awaiting_individual_reference_photos",
+      "product_confirmation_status": "SIMULACIÓN / POR CONFIRMAR",
+      "archetype_candidate": "modifier_or_addon",
+      "source_ingredients": [
+        "1 oz de espresso"
+      ],
+      "source_technical_note": "Adición reportada en la carta.",
+      "source_verification_flag": false,
+      "geometry_requirements": [
+        {
+          "component": "modifier_visual_or_recipe_delta",
+          "requirement": "required_as_scene_component",
+          "evidence": "Catalog category is extras; confirm whether it is a standalone sellable product or an add-on."
+        },
+        {
+          "component": "coffee_or_espresso_liquid",
+          "requirement": "required_as_scene_component",
+          "evidence": "Coffee/espresso is explicitly present in the catalog ingredient list."
+        }
+      ],
+      "serving_vessel": {
+        "approved_vessel_asset": null,
+        "obsidian_eligible_only_after_product_mapping": true,
+        "reference_photos": [],
+        "measured_interior_profile_mm": null,
+        "fill_height_mm": null,
+        "status": "blocked_pending_product_specific_reference_and_measurement"
+      },
+      "external_asset_candidates": [],
+      "product_scene_status": "not_built_from_unverified_source_data",
+      "storefront_asset_status": "not_registered",
+      "unresolved_source_fields": [
+        "Current price and availability must be reconciled with live approved menu/WooCommerce.",
+        "Serving vessel, dimensions, fill height and product presentation require owner-approved references.",
+        "Recipe quantities, texture, foam, crema, ice, garnish and portion are not inferred from category names."
+      ]
+    }
+  ],
+  "transcription_only_categories": [
+    {
+      "category": "Métodos de preparación",
+      "items": [
+        "Chemex",
+        "Aeropress",
+        "V60",
+        "Prensa francesa",
+        "Cold Brew"
+      ],
+      "note": "Method-based products in the menu transcription; exact vessel, recipe and visual service require specific references."
+    },
+    {
+      "category": "Tisanas / frappés / smoothies",
+      "items": [
+        "Chai Herbal",
+        "Maracuyá",
+        "Moras de la Selva",
+        "Chai frappé",
+        "Taro frappé",
+        "Pumpkin Spice frappé",
+        "Mango smoothie",
+        "Fresa smoothie",
+        "Third smoothie (name unreadable)"
+      ],
+      "note": "Several items are not represented in the current 27-row product model. The unreadable smoothie name remains unresolved."
+    },
+    {
+      "category": "Matcha",
+      "items": [
+        "Usucha",
+        "Koicha",
+        "Frappé",
+        "Caliente"
+      ],
+      "note": "Distinct menu preparations; no product ID is inferred from a family name."
+    },
+    {
+      "category": "Otros alimentos",
+      "items": [
+        "Bagels (two menu price sets)",
+        "Savoury bowls (one name unreadable)",
+        "Strudel de manzana",
+        "Panqué",
+        "Cheesecake",
+        "Brownie",
+        "Galletas (flavour unspecified)",
+        "Pie de limón"
+      ],
+      "note": "Ingredient, plating, portion and exact product mapping remain pending."
+    },
+    {
+      "category": "Bebidas calientes / soda",
+      "items": [
+        "Taro caliente",
+        "P. Spice caliente",
+        "Chai caliente",
+        "Agua mineral",
+        "Soda"
+      ],
+      "note": "P. Spice requires its full name and recipe to be confirmed."
+    }
+  ],
+  "retail_coffee_assets": {
+    "catalog_path": "catalog/koffein_content_model_v7.json",
+    "product_ids": [
+      "KOF-RETAIL-001",
+      "KOF-RETAIL-002",
+      "KOF-RETAIL-003"
+    ],
+    "requirement": "Separate retail packaging / bag geometry and approved packaging graphics; do not reuse a beverage mesh as a coffee bag.",
+    "status": "outside_the_27_product_3d_registry"
+  }
+}

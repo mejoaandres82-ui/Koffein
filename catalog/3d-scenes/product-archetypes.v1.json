@@ -465,6 +465,300 @@
         "detail_macro",
         "three_zone_lookbook"
       ]
+    },
+    {
+      "id": "affogato_dessert_beverage",
+      "label": "Affogato / espresso with frozen dessert",
+      "status": "design_pending",
+      "applicable_examples": [
+        "affogato"
+      ],
+      "geometry_parts": [
+        "serving_vessel",
+        "ice_cream_mass",
+        "espresso_liquid",
+        "contact_melt_zone"
+      ],
+      "model_method": "independent_frozen_dessert_mesh_plus_contained_espresso_and_local_contact_state",
+      "required_evidence": [
+        "approved_product_photos_immediately_after_service",
+        "vessel_dimensions",
+        "ice_cream_flavour_and_scoop_count",
+        "espresso_position_and_fill"
+      ],
+      "optional_evidence": [],
+      "materials": [
+        "product-specific vessel/container",
+        "product-specific primary body",
+        "conditional components only when visually confirmed"
+      ],
+      "motion": "static_product_by_default",
+      "special_constraints": [
+        "Do not assume ice cream flavour, serving vessel, spoon or toppings.",
+        "Melting is limited to the real coffee/ice-cream contact region.",
+        "Do not use a generic sphere for frozen dessert."
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_or_material_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "shaken_espresso_beverage",
+      "label": "Shaken espresso beverage",
+      "status": "design_pending",
+      "applicable_examples": [
+        "shakerato"
+      ],
+      "geometry_parts": [
+        "vessel",
+        "shaken_espresso_body",
+        "transient_surface_foam",
+        "ice_if_retained"
+      ],
+      "model_method": "contained_shaken_coffee_body_plus_optional_transient_bubble_surface",
+      "required_evidence": [
+        "approved_immediate_post_shake_photo",
+        "service_delay_reference",
+        "actual_vessel",
+        "whether_ice_is_strained_or_retained"
+      ],
+      "optional_evidence": [],
+      "materials": [
+        "product-specific vessel/container",
+        "product-specific primary body",
+        "conditional components only when visually confirmed"
+      ],
+      "motion": "static_product_by_default",
+      "special_constraints": [
+        "Do not assume martini/coupe glass or sugar rim.",
+        "Transient fine bubbles are not dairy microfoam.",
+        "Do not retain ice unless visible in final serving."
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_or_material_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "matcha_beverage",
+      "label": "Matcha beverage with separate milk/water variants",
+      "status": "design_pending",
+      "applicable_examples": [
+        "matcha_puro",
+        "usucha",
+        "koicha"
+      ],
+      "geometry_parts": [
+        "variant_vessel",
+        "matcha_particle_suspension",
+        "water_or_milk_continuous_phase",
+        "foam_if_confirmed"
+      ],
+      "model_method": "independent_scene_variants_for_water_and_milk_with_fine_particle_suspension",
+      "required_evidence": [
+        "approved_water_variant_photos",
+        "approved_milk_variant_photos",
+        "powder_grade_or_package",
+        "vessel_dimensions",
+        "surface_foam_reference"
+      ],
+      "optional_evidence": [],
+      "materials": [
+        "product-specific vessel/container",
+        "product-specific primary body",
+        "conditional components only when visually confirmed"
+      ],
+      "motion": "static_product_by_default",
+      "special_constraints": [
+        "Water and milk versions are separate scene/material states.",
+        "Do not make a flat neon-green opaque mesh.",
+        "No chasen, bowl or foam unless actually served."
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_or_material_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "mineral_water_beverage",
+      "label": "Coffee and mineral water beverage",
+      "status": "design_pending",
+      "applicable_examples": [
+        "espresso_mineral",
+        "cold_brew_mineral"
+      ],
+      "geometry_parts": [
+        "vessel",
+        "coffee_region",
+        "mineral_water_region",
+        "carbonation_if_confirmed",
+        "ice_if_confirmed"
+      ],
+      "model_method": "product_specific_mixed_or_multi_region_liquid_volumes_with_conditional_carbonation",
+      "required_evidence": [
+        "approved_serving_photos",
+        "water_brand_and_sparkling_state",
+        "mixing_order",
+        "vessel_profile",
+        "ice_state"
+      ],
+      "optional_evidence": [],
+      "materials": [
+        "product-specific vessel/container",
+        "product-specific primary body",
+        "conditional components only when visually confirmed"
+      ],
+      "motion": "static_product_by_default",
+      "special_constraints": [
+        "This family is not tonic water.",
+        "Carbonation and visible separation are conditional.",
+        "Do not add lemon, ice or garnish by default."
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_or_material_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "mineral_water_product",
+      "label": "Standalone mineral water product or serving",
+      "status": "design_pending",
+      "applicable_examples": [
+        "agua_mineral_nacional",
+        "agua_mineral_importada"
+      ],
+      "geometry_parts": [
+        "exact_container_or_serving_vessel",
+        "water_volume",
+        "carbonation_if_confirmed",
+        "official_label_if_packaged"
+      ],
+      "model_method": "sku_specific_package_model_or_measured_glass_serving",
+      "required_evidence": [
+        "exact_brand_and_sku",
+        "front_back_side_photos",
+        "package_dimensions_or_vessel_profile",
+        "sparkling_or_still_confirmation"
+      ],
+      "optional_evidence": [],
+      "materials": [
+        "product-specific vessel/container",
+        "product-specific primary body",
+        "conditional components only when visually confirmed"
+      ],
+      "motion": "static_product_by_default",
+      "special_constraints": [
+        "Do not invent brand, country, volume, label or container.",
+        "If bottle/can, model exact SKU; if glass, actual vessel.",
+        "No carbonation unless specified."
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_or_material_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "branded_carbonated_beverage",
+      "label": "Branded carbonated beverage variants",
+      "status": "design_pending",
+      "applicable_examples": [
+        "coca"
+      ],
+      "geometry_parts": [
+        "variant_specific_container",
+        "variant_specific_liquid",
+        "co2_bubbles_if_visible",
+        "official_package_graphics"
+      ],
+      "model_method": "separate_variant_scenes_for_exact_brand_skus",
+      "required_evidence": [
+        "exact_regular_sku_photos",
+        "exact_light_sku_photos",
+        "official_brand_artwork",
+        "container_dimensions",
+        "served_glass_photo_if_applicable"
+      ],
+      "optional_evidence": [],
+      "materials": [
+        "product-specific vessel/container",
+        "product-specific primary body",
+        "conditional components only when visually confirmed"
+      ],
+      "motion": "static_product_by_default",
+      "special_constraints": [
+        "Regular and Light are separate variants where packaging differs.",
+        "No trademark/logo generation.",
+        "No generic can or bottle substitution."
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_or_material_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "espresso_addon",
+      "label": "Espresso dose / add-on component",
+      "status": "design_pending",
+      "applicable_examples": [
+        "extra_espresso"
+      ],
+      "geometry_parts": [
+        "espresso_dose_component",
+        "crema_if_visible",
+        "parent_product_interface_if_added_to_drink"
+      ],
+      "model_method": "reusable_dose_volume_component_not_assumed_standalone_cup",
+      "required_evidence": [
+        "barista_dose_measurement",
+        "whether_served_separately_or_added_to_parent",
+        "actual_vessel_if_separate",
+        "crema_reference"
+      ],
+      "optional_evidence": [],
+      "materials": [
+        "product-specific vessel/container",
+        "product-specific primary body",
+        "conditional components only when visually confirmed"
+      ],
+      "motion": "static_product_by_default",
+      "special_constraints": [
+        "Do not create a separate cup by default.",
+        "Do not convert transcribed 1 oz into geometry without confirmation.",
+        "Keep add-on identity separate from full espresso beverage."
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_or_material_macro",
+        "three_zone_lookbook"
+      ]
     }
   ],
   "shared_output_contract": [
