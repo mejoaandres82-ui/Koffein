@@ -24,9 +24,9 @@
     {
       "product_id": "americano",
       "serviceware_ids": [
-        "obsidian_espresso_cup",
+        "obsidian_low_cup",
         "obsidian_saucer",
-        "steel_espresso_spoon"
+        "steel_tasting_spoon"
       ],
       "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
@@ -35,7 +35,7 @@
     {
       "product_id": "cappuccino",
       "serviceware_ids": [
-        "obsidian_espresso_cup",
+        "obsidian_latte_cup",
         "obsidian_saucer",
         "steel_espresso_spoon"
       ],
@@ -46,7 +46,7 @@
     {
       "product_id": "flat-white",
       "serviceware_ids": [
-        "obsidian_espresso_cup",
+        "obsidian_latte_cup",
         "obsidian_saucer",
         "steel_espresso_spoon"
       ],
@@ -57,7 +57,7 @@
     {
       "product_id": "latte",
       "serviceware_ids": [
-        "obsidian_espresso_cup",
+        "obsidian_latte_cup",
         "obsidian_saucer",
         "steel_espresso_spoon"
       ],
@@ -68,7 +68,7 @@
     {
       "product_id": "mocha",
       "serviceware_ids": [
-        "obsidian_espresso_cup",
+        "obsidian_latte_cup",
         "obsidian_saucer",
         "steel_espresso_spoon"
       ],
@@ -89,6 +89,7 @@
     {
       "product_id": "chemex",
       "serviceware_ids": [
+        "chemex_carafe",
         "obsidian_low_cup"
       ],
       "equipment_product_id": "chemex",
@@ -98,6 +99,7 @@
     {
       "product_id": "aeropress",
       "serviceware_ids": [
+        "aeropress_brewer",
         "obsidian_low_cup"
       ],
       "equipment_product_id": "aeropress",
@@ -107,6 +109,7 @@
     {
       "product_id": "v60",
       "serviceware_ids": [
+        "v60_dripper",
         "obsidian_low_cup"
       ],
       "equipment_product_id": "v60",
@@ -116,6 +119,7 @@
     {
       "product_id": "prensa-francesa",
       "serviceware_ids": [
+        "french_press",
         "obsidian_low_cup"
       ],
       "equipment_product_id": "prensa-francesa",
@@ -125,7 +129,8 @@
     {
       "product_id": "cold-brew",
       "serviceware_ids": [
-        "obsidian_low_cup"
+        "clear_tumbler",
+        "steel_long_spoon"
       ],
       "equipment_product_id": "cold-brew",
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
@@ -641,5 +646,6 @@
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
       "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     }
-  ]
+  ],
+  "catalog_source": "PHOTO2GEOMETRY utensil factory catalog v1, expanded to 29 SKUs"
 }
