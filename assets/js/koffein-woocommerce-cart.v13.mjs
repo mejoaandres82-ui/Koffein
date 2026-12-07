@@ -195,10 +195,10 @@ export class WooCommerceCartClient {
   }
 
   async addItem({ id, quantity = 1, variation } = {}) {
-    this.requireCartToken();
     const productId = positiveInteger(id, "id");
     const amount = positiveInteger(quantity, "quantity");
     const attributes = normalizeVariation(variation);
+    this.requireCartToken();
     const params = { id: productId, quantity: amount };
     attributes.forEach((entry, index) => {
       params["variation[" + index + "][attribute]"] = entry.attribute;
@@ -209,12 +209,12 @@ export class WooCommerceCartClient {
   }
 
   async updateItem({ key, quantity } = {}) {
-    this.requireCartToken();
     const itemKey = String(key || "");
     if (!/^[a-zA-Z0-9_-]{1,128}$/.test(itemKey)) {
       throw new TypeError("key de carrito inválida.");
     }
     const amount = positiveInteger(quantity, "quantity");
+    this.requireCartToken();
     await this.request("cart/items/" + encodeURIComponent(itemKey), {
       method: "PUT",
       params: { quantity: amount }
@@ -223,11 +223,11 @@ export class WooCommerceCartClient {
   }
 
   async removeItem({ key } = {}) {
-    this.requireCartToken();
     const itemKey = String(key || "");
     if (!/^[a-zA-Z0-9_-]{1,128}$/.test(itemKey)) {
       throw new TypeError("key de carrito inválida.");
     }
+    this.requireCartToken();
     await this.request("cart/items/" + encodeURIComponent(itemKey), { method: "DELETE" });
     return this.refreshAfterMutation();
   }
