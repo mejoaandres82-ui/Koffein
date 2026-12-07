@@ -1,0 +1,62 @@
+/* Approved Smart Pairing: no section is rendered while the approved relation list is empty. */
+.kcx-root .kcx-approved-pairings {
+  margin: 20px 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--kcx-line, rgba(241,228,211,.18));
+  border-bottom: 1px solid var(--kcx-line, rgba(241,228,211,.18));
+}
+.kcx-root .kcx-approved-pairings-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+.kcx-root .kcx-approved-pairings-heading strong {
+  color: var(--kcx-cream, #f1e4d3);
+  font: 400 22px/1.1 var(--kcx-display, Georgia, serif);
+}
+.kcx-root .kcx-approved-pairings-heading span {
+  color: var(--kcx-gold, #d8b78e);
+  font-size: 8px;
+  letter-spacing: .14em;
+}
+.kcx-root .kcx-pairing-list { display: grid; gap: 10px; }
+.kcx-root .kcx-pairing-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid rgba(241,228,211,.12);
+  background: rgba(255,255,255,.02);
+}
+.kcx-root .kcx-pairing-image {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  background: #1b1510;
+}
+.kcx-root .kcx-pairing-copy strong {
+  display: block;
+  color: var(--kcx-cream, #f1e4d3);
+  font-size: 12px;
+}
+.kcx-root .kcx-pairing-copy p {
+  margin: 4px 0 0;
+  color: var(--kcx-muted, #ad9d8e);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.kcx-root .kcx-pairing-item button {
+  border: 1px solid rgba(216,183,142,.42);
+  padding: 9px 11px;
+  background: transparent;
+  color: var(--kcx-gold, #d8b78e);
+  font-size: 9px;
+}
+@media (max-width: 520px) {
+  .kcx-root .kcx-pairing-item { grid-template-columns: 54px minmax(0,1fr); }
+  .kcx-root .kcx-pairing-image { width: 54px; height: 54px; }
+  .kcx-root .kcx-pairing-item button { grid-column: 2; justify-self: start; }
+}
