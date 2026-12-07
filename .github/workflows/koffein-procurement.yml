@@ -22,6 +22,7 @@ on:
       - "integrations/flocafe/adapters/**"
       - "tests/procurement-json-schema.test.mjs"
       - "tests/flocafe-supply-read-adapter.test.mjs"
+      - "tests/flocafe-procurement-reconciliation.test.mjs"
       - "contracts/koffein-os/v1/procurement.schema.json"
       - "tests/procurement-domain.test.mjs"
       - "integrations/flocafe/procurement-demo/**"
