@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { validateManifest } from "../tools/validate-kcx-commerce-assets.mjs";
 import { buildApprovedRecord } from "../tools/publish-approved-kcx-model.mjs";
+import { syncApprovedModels } from "../tools/sync-kcx-approved-assets.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(readFileSync(
@@ -84,7 +85,6 @@ test("el generador rechaza slugs inseguros", () => {
   }, "taza.glb", "a".repeat(64)), /slug/i);
 });
 
-import { syncApprovedModels } from "../tools/sync-kcx-approved-assets.mjs";
 
 function makeApprovalRegistry(assets, allowedRoots = ["models/"]) {
   return {
