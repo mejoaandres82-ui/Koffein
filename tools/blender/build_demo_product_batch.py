@@ -18,7 +18,6 @@ def parse_args(argv):
     parser.add_argument("--scene-dir", default="catalog/3d-scenes/generated-demo")
     parser.add_argument("--render-lookbook", action="store_true")
     parser.add_argument("--render-hero", action="store_true", help="Render one 4:5 editorial hero per DEMO product.")
-    parser.add_argument("--render-hero", action="store_true", help="Render one 4:5 editorial hero per DEMO product.")
     parser.add_argument("--save-blend", action="store_true")
     parser.add_argument("--limit", type=int, default=0, help="Optional small smoke-build count; 0 means all.")
     return parser.parse_args(argv)
