@@ -64,7 +64,7 @@ if (!class_exists('Koffein_Coffee_Experience')) {
             wp_register_script(
                 self::HANDLE,
                 $base_url . 'assets/koffein-experience.js',
-                array(),
+                array(self::FAVORITES_HANDLE),
                 self::VERSION,
                 true
             );
