@@ -29,8 +29,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: koffein-menu-v15-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   validate-build-and-package:
+    if: github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip ci]')
     name: Validate menu, build 3D library and package plugin
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -94,18 +99,22 @@ jobs:
           python -m py_compile "$FACTORY_DIR/build.py"
           python -m unittest discover -s "$FACTORY_DIR/tests" -v
 
+      - name: Validate 62-product concept source without writing
+        if: github.event_name == 'pull_request'
+        run: node tools/sync-kcx-menu-concepts.mjs --check
+
       - name: Generate all serviceware and brew-equipment GLBs
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: python "$FACTORY_DIR/build.py" --catalog catalog/utensils.v1.json --output library/generated
 
       - name: Install Blender runtime libraries
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           sudo apt-get update
           sudo apt-get install -y libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 libx11-6 libxext6 libxxf86vm1
 
       - name: Download and verify Blender 5.2.4
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
@@ -120,33 +129,33 @@ jobs:
           echo "$RUNNER_TEMP/blender-5.2.4-linux-x64" >> "$GITHUB_PATH"
 
       - name: Record Blender runtime
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: blender --background --factory-startup --version
 
       - name: Create editable Blender scenes and Cycles previews for all serviceware
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           blender --background --factory-startup --threads 2 --python-exit-code 17 \
             --python "$FACTORY_DIR/render_batch_blender.py" -- \
             --input "$FACTORY_DIR/library/generated" --samples "$P2G_SAMPLES" --resolution "$P2G_RESOLUTION"
 
       - name: Sync pinned 62-product concept library into the menu
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: node tools/sync-kcx-menu-concepts.mjs
 
       - name: Sync 29 utensil models, renders and 62 menu mappings
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: node tools/sync-kcx-serviceware-assets.mjs
 
       - name: Validate synchronized storefront asset manifests
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           node -e "const m=require('./wordpress-plugin/koffein-coffee-experience/assets/kcx-menu-concept-assets.v1.json'); if(m.product_count!==62 || Object.keys(m.assets).length!==62) process.exit(1);"
           node -e "const m=require('./wordpress-plugin/koffein-coffee-experience/assets/kcx-serviceware-assets.v1.json'); if(m.product_count!==29 || Object.keys(m.assets).length!==29) process.exit(1);"
           node -e "const m=require('./wordpress-plugin/koffein-coffee-experience/assets/koffein-digital-menu.v15.json'); if(m.products.length!==62) process.exit(1);"
 
       - name: Persist source scenes, GLBs, Cycles renders and storefront copies in GitHub
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -169,16 +178,25 @@ jobs:
           fi
 
       - name: Build installable WordPress plugin ZIP
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           mkdir -p dist
           cd wordpress-plugin
           zip -qr ../dist/koffein-coffee-experience-v0.3.0.zip koffein-coffee-experience
+          unzip -t ../dist/koffein-coffee-experience-v0.3.0.zip
 
-      - name: Upload WordPress plugin
+      - name: Build pull request preview ZIP
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p dist
+          cd wordpress-plugin
+          zip -qr ../dist/koffein-coffee-experience-v0.3.0-preview.zip koffein-coffee-experience
+
+      - name: Upload WordPress plugin artifact
         uses: actions/upload-artifact@v4
         with:
-          name: koffein-coffee-experience-v0.3.0
-          path: dist/koffein-coffee-experience-v0.3.0.zip
+          name: ${{ github.event_name == 'pull_request' && 'koffein-v15-plugin-preview' || 'koffein-coffee-experience-v0.3.0' }}
+          path: ${{ github.event_name == 'pull_request' && 'dist/koffein-coffee-experience-v0.3.0-preview.zip' || 'dist/koffein-coffee-experience-v0.3.0.zip' }}
           if-no-files-found: error
           retention-days: 30
 
