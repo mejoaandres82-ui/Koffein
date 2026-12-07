@@ -1,0 +1,479 @@
+{
+  "schema_version": "2.0.0",
+  "asset_id": "p2g.mug.obsidian_arc.v3",
+  "name": "Obsidian ARC — low-profile graphite ceramic cup",
+  "purpose": "Procedural product model for web presentation; shape, material, UV maps and render parameters remain reproducible and editable.",
+  "status": "art_direction_model_pending_visual_review_and_physical_validation",
+  "units": {
+    "system": "SI",
+    "length": "m",
+    "display": "mm",
+    "origin": "body_axis_at_bottom_center",
+    "up_axis": "Z",
+    "handle_plane": "XZ"
+  },
+  "design_intent": {
+    "style": "Japanese minimalism with a sculptural architectural silhouette",
+    "body": "wide low soft-cylinder / rounded-square cup",
+    "finish": "deep black graphite ceramic with restrained tonal flecks and controlled glaze reflections",
+    "handle": "compact rounded squared-D loop, integrated into the body",
+    "avoid": [
+      "white marble veins",
+      "high-contrast stone webbing",
+      "generic tall coffee mug proportions",
+      "metallic ceramic shader",
+      "decorative branding or unsupported surface defects"
+    ]
+  },
+  "dimensions": {
+    "overall_body_height_mm": 68,
+    "outer_width_top_mm": 96,
+    "outer_depth_top_mm": 90,
+    "outer_width_base_mm": 86,
+    "outer_depth_base_mm": 80,
+    "wall_thickness_nominal_mm": 4,
+    "base_thickness_nominal_mm": 8,
+    "handle_tube_diameter_mm": 12.5,
+    "handle_outer_reach_from_axis_mm": 90,
+    "capacity_ml": null,
+    "measurement_status": "provisional_art_direction_not_measured_from_a_physical_cup"
+  },
+  "geometry": {
+    "shape_class": "low_profile_superellipse_ceramic_vessel",
+    "superellipse_exponent": 2.8,
+    "radial_segments": 256,
+    "body_profile_mm": [
+      [
+        41.5,
+        38.5,
+        1
+      ],
+      [
+        42.5,
+        39.5,
+        2.5
+      ],
+      [
+        43,
+        40,
+        4.5
+      ],
+      [
+        43.5,
+        40.5,
+        7
+      ],
+      [
+        44,
+        41,
+        14
+      ],
+      [
+        45,
+        42,
+        34
+      ],
+      [
+        46.5,
+        43.5,
+        56
+      ],
+      [
+        48,
+        45,
+        64
+      ],
+      [
+        47.7,
+        44.7,
+        66.5
+      ],
+      [
+        46.8,
+        43.8,
+        68
+      ],
+      [
+        44.5,
+        41.5,
+        68
+      ],
+      [
+        44,
+        41,
+        66.8
+      ],
+      [
+        43.7,
+        40.7,
+        64
+      ],
+      [
+        43,
+        40,
+        56
+      ],
+      [
+        41.5,
+        38.5,
+        34
+      ],
+      [
+        39.5,
+        36.5,
+        14
+      ],
+      [
+        37.5,
+        34.5,
+        9
+      ],
+      [
+        36,
+        33,
+        8
+      ]
+    ],
+    "wall_thickness_nominal_mm": 4,
+    "base_thickness_nominal_mm": 8,
+    "profile_sampling": "superellipse rings generated from metric profile control points",
+    "silhouette": "broad low body, subtly tapered base, eased rim, continuous hollow cavity",
+    "handle": {
+      "method": "sampled cubic Bezier centerline swept with circular ceramic section",
+      "tube_diameter_mm": 12.5,
+      "bevel_resolution": 8,
+      "samples_per_bezier_segment": 16,
+      "bezier_segments_mm": [
+        [
+          [
+            43,
+            56
+          ],
+          [
+            56,
+            56
+          ],
+          [
+            66,
+            57
+          ],
+          [
+            72,
+            51
+          ]
+        ],
+        [
+          [
+            72,
+            51
+          ],
+          [
+            80,
+            47
+          ],
+          [
+            84,
+            42
+          ],
+          [
+            84,
+            35
+          ]
+        ],
+        [
+          [
+            84,
+            35
+          ],
+          [
+            84,
+            28
+          ],
+          [
+            79,
+            21
+          ],
+          [
+            71,
+            17
+          ]
+        ],
+        [
+          [
+            71,
+            17
+          ],
+          [
+            63,
+            13
+          ],
+          [
+            54,
+            13
+          ],
+          [
+            43,
+            13
+          ]
+        ]
+      ],
+      "anchor_embedding_mm": 4,
+      "attachment": "exact boolean union; intersecting unconnected parts are not accepted",
+      "aperture": "open rounded-D grip space"
+    },
+    "uv_policy": "Smart UV unwrap for baked Base Color and tangent Normal maps; generated procedural source graph retained in Blender file",
+    "manifold_required": true,
+    "origin": "world center at vessel axis; base z=0",
+    "union_voxel_size_mm": 0.35
+  },
+  "material": {
+    "name": "Obsidian graphite glazed ceramic",
+    "classification": "opaque_dielectric_non_metallic",
+    "base_color_hex": "#0B0D10",
+    "base_color_shadow_hex": "#08090B",
+    "base_color_highlight_hex": "#171B1F",
+    "fleck_color_hex": "#20262B",
+    "fleck_mix": 0.1,
+    "broad_noise_scale": 46,
+    "fleck_noise_scale": 420,
+    "metallic": 0,
+    "transmission": 0,
+    "roughness": 0.28,
+    "ior": 1.48,
+    "coat_weight": 0.42,
+    "coat_roughness": 0.18,
+    "coat_ior": 1.5,
+    "finish_character": "deep near-black satin-gloss ceramic; thin broad highlights; low-contrast graphite flecks only",
+    "texture_provenance": "procedural art direction; not a scan, calibrated glaze measurement or manufacturer formula",
+    "surface_defects": {
+      "crazing": false,
+      "pinholes": false,
+      "fingerprints": false,
+      "scratches": false,
+      "dust": false,
+      "stains": false
+    }
+  },
+  "microtexture": {
+    "enabled": true,
+    "source_type": "procedural",
+    "physical_feature_scale_um": 80,
+    "noise_scale_per_meter": 12000,
+    "bump_distance_m": 0.000016,
+    "bump_strength": 0.025,
+    "roughness_variation": 0.012,
+    "detail": 2.2,
+    "roughness": 0.55,
+    "note": "Subtle 80 µm relief and low-amplitude roughness modulation; do not exaggerate at hero scale."
+  },
+  "lighting": {
+    "environment": "near-black charcoal studio with softbox reflection cards",
+    "world_color_hex": "#090B0E",
+    "world_strength": 0.12,
+    "floor_color_hex": "#101317",
+    "floor_roughness": 0.82,
+    "softboxes": [
+      {
+        "name": "LIGHT | cool vertical key strip",
+        "location_m": [
+          -0.12,
+          -0.1,
+          0.12
+        ],
+        "power_w": 52,
+        "size_x_m": 0.045,
+        "size_y_m": 0.19,
+        "color_rgb": [
+          0.78,
+          0.86,
+          1
+        ]
+      },
+      {
+        "name": "LIGHT | warm right rim strip",
+        "location_m": [
+          0.13,
+          0.035,
+          0.105
+        ],
+        "power_w": 68,
+        "size_x_m": 0.045,
+        "size_y_m": 0.17,
+        "color_rgb": [
+          1,
+          0.8,
+          0.63
+        ]
+      },
+      {
+        "name": "LIGHT | overhead softbox",
+        "location_m": [
+          0,
+          0.035,
+          0.18
+        ],
+        "power_w": 34,
+        "size_x_m": 0.12,
+        "size_y_m": 0.045,
+        "color_rgb": [
+          0.91,
+          0.94,
+          1
+        ]
+      },
+      {
+        "name": "LIGHT | low frontal fill",
+        "location_m": [
+          -0.04,
+          -0.17,
+          0.035
+        ],
+        "power_w": 13,
+        "size_x_m": 0.11,
+        "size_y_m": 0.075,
+        "color_rgb": [
+          0.78,
+          0.84,
+          0.92
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "projection": "orthographic_product_study",
+    "lens_mm": 70,
+    "depth_of_field": false,
+    "views": [
+      {
+        "id": "hero",
+        "location_m": [
+          0.19,
+          -0.28,
+          0.145
+        ],
+        "target_m": [
+          0.012,
+          0,
+          0.034
+        ],
+        "ortho_scale_m": 0.225,
+        "resolution_px": 1600
+      },
+      {
+        "id": "front",
+        "location_m": [
+          0,
+          -0.34,
+          0.075
+        ],
+        "target_m": [
+          0,
+          0,
+          0.034
+        ],
+        "ortho_scale_m": 0.205,
+        "resolution_px": 1100
+      },
+      {
+        "id": "side",
+        "location_m": [
+          0,
+          0.34,
+          0.075
+        ],
+        "target_m": [
+          0,
+          0,
+          0.034
+        ],
+        "ortho_scale_m": 0.18,
+        "resolution_px": 1100
+      },
+      {
+        "id": "top",
+        "location_m": [
+          0,
+          -0.06,
+          0.32
+        ],
+        "target_m": [
+          0,
+          0,
+          0.02
+        ],
+        "ortho_scale_m": 0.205,
+        "resolution_px": 1100
+      },
+      {
+        "id": "handle_macro",
+        "location_m": [
+          0.105,
+          -0.145,
+          0.073
+        ],
+        "target_m": [
+          0.058,
+          0,
+          0.035
+        ],
+        "ortho_scale_m": 0.082,
+        "resolution_px": 1250
+      },
+      {
+        "id": "surface_macro",
+        "location_m": [
+          0,
+          -0.135,
+          0.075
+        ],
+        "target_m": [
+          0,
+          -0.041,
+          0.036
+        ],
+        "ortho_scale_m": 0.058,
+        "resolution_px": 1250
+      }
+    ]
+  },
+  "render": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "resolution_px": [
+      1600,
+      1600
+    ],
+    "exposure": 0,
+    "denoising": true,
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "bake_texture_resolution": 2048
+  },
+  "outputs": [
+    "obsidian_arc.blend",
+    "obsidian_arc.glb",
+    "obsidian_arc_preview.png",
+    "views/front.png",
+    "views/side.png",
+    "views/top.png",
+    "views/handle_macro.png",
+    "views/surface_macro.png",
+    "textures/obsidian_arc_basecolor.png",
+    "textures/obsidian_arc_normal.png",
+    "build_report.json"
+  ],
+  "validation": {
+    "must_validate": [
+      "continuous hollow cavity and rim",
+      "closed manifold body/handle union",
+      "positive wall and base thickness",
+      "UV unwrap and packed glTF texture maps",
+      "dark neutral base colour and dielectric response",
+      "non-clipped studio reflections",
+      "hero, front, side, top and macro views"
+    ],
+    "visual_qa": "pending_human_inspection",
+    "physical_validation": "not_claimed"
+  }
+}
