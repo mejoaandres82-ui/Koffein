@@ -18,24 +18,45 @@ permissions:
 
 jobs:
   build-mug:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Blender
+      - name: Install Blender runtime libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y \
+            libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 \
+            libgl1 libegl1 libx11-6 libxext6 libxxf86vm1
 
-      - name: Report Blender version
-        run: blender --version
+      - name: Download and verify Blender 5.2.4
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://download.blender.org/release/Blender5.2"
+          archive="blender-5.2.4-linux-x64.tar.xz"
+          curl --fail --location --retry 3 --retry-delay 2 "$base/$archive" --output "$RUNNER_TEMP/$archive"
+          curl --fail --location --retry 3 "$base/blender-5.2.4.sha256" --output "$RUNNER_TEMP/blender-5.2.4.sha256"
+          grep "$archive" "$RUNNER_TEMP/blender-5.2.4.sha256" > "$RUNNER_TEMP/blender-5.2.4-linux.sha256"
+          cd "$RUNNER_TEMP"
+          sha256sum --check blender-5.2.4-linux.sha256
+          tar -xf "$archive"
+          echo "$RUNNER_TEMP/blender-5.2.4-linux-x64" >> "$GITHUB_PATH"
+
+      - name: Report Blender and exporter dependencies
+        run: |
+          blender --background --factory-startup --version
+          blender --background --factory-startup --python-expr "import numpy; print('NUMPY_OK', numpy.__version__)"
+          blender --background --factory-startup --python-expr "import bpy; print('GLTF_EXPORTER_AVAILABLE', hasattr(bpy.ops.export_scene, 'gltf'))"
 
       - name: Generate native model, GLB and preview
         run: |
           set -euo pipefail
-          blender --background --python-exit-code 17 --python photo2geometry/models/dark_marble_mug/build_mug.py -- --output-dir build/dark_marble_mug
+          blender --background --factory-startup --threads 2 --python-exit-code 17 \
+            --python photo2geometry/models/dark_marble_mug/build_mug.py -- \
+            --output-dir build/dark_marble_mug
 
       - name: Upload model artifacts
         uses: actions/upload-artifact@v4
