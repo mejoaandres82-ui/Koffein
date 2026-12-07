@@ -38,7 +38,7 @@ The console:
 - Simulates success, timeout, and operator reconciliation.
 - Persists state locally; use browser storage reset to reset the demo.
 
-Every value is synthetic. The console **does not** call FloCafe, change its database, create real purchase orders, or post inventory. The "Simular publicación" action changes only the local demo state. Production transport is a later, separately gated adapter.
+Every value is synthetic. The console **does not** call FloCafe, change its database, create real purchase orders, or post inventory. The "Simular publicación" action changes only the local demo state. An isolated, separately gated write adapter now exists in the OS layer; this local console still does not invoke it.
 
 ### FloCafe built-in Demo safety
 
@@ -61,7 +61,7 @@ FloCafe's manual `POST /api/supplies/:id/movements` route accepts `reason`, but 
 
 When recording a synthetic/manual movement in an isolated FloCafe test store, enter that marker as the **entire reason**. The read-only adapter can then find the row and verify supply, movement type, quantity delta and unit. Do not append free text to this reason. Missing marker in the current ledger is not permission to retry; an unknown result remains blocked for operator reconciliation.
 
-The adapter has no write method. A future write capability requires a server-side atomic idempotency key in the same SQLite transaction as stock movement insertion.
+The read adapter has no write method. The separate OS write adapter remains DISABLED until FloCafe exposes a server-side atomic idempotency key in the same SQLite transaction as stock movement insertion.
 
 
 ## Read-only stock-posting reconciliation
