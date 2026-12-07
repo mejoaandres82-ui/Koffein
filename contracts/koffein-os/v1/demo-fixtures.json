@@ -1,0 +1,145 @@
+{
+  "$schema": "./core.schema.json",
+  "tenant": {
+    "tenantId": "demo-koffein",
+    "environment": "DEMO",
+    "dataLabel": "SIMULATION"
+  },
+  "branch": {
+    "branchId": "demo-centro",
+    "tenantId": "demo-koffein",
+    "timezone": "America/Mexico_City"
+  },
+  "product": {
+    "productId": "demo-cappuccino",
+    "tenantId": "demo-koffein",
+    "name": "Cappuccino de demostración",
+    "categoryId": "bebidas",
+    "status": "ACTIVE",
+    "sourceOfTruth": "DEMO_FIXTURE",
+    "dataLabel": "SIMULATION"
+  },
+  "offer": {
+    "offerId": "demo-offer-cappuccino",
+    "tenantId": "demo-koffein",
+    "branchId": "demo-centro",
+    "productId": "demo-cappuccino",
+    "variantId": null,
+    "price": {
+      "amountMinor": 6500,
+      "currency": "MXN"
+    },
+    "availability": "AVAILABLE",
+    "purchasable": true,
+    "authority": "DEMO_ADAPTER",
+    "observedAt": "2026-12-07T12:00:00-06:00",
+    "dataLabel": "SIMULATION"
+  },
+  "order": {
+    "orderId": "demo-order-0001",
+    "tenantId": "demo-koffein",
+    "branchId": "demo-centro",
+    "channel": "DEMO",
+    "status": "PLACED",
+    "lines": [
+      {
+        "lineId": "line-1",
+        "productId": "demo-cappuccino",
+        "variantId": null,
+        "quantity": 1,
+        "unitPrice": {
+          "amountMinor": 6500,
+          "currency": "MXN"
+        },
+        "lineTotal": {
+          "amountMinor": 6500,
+          "currency": "MXN"
+        },
+        "modifiers": []
+      }
+    ],
+    "subtotal": {
+      "amountMinor": 6500,
+      "currency": "MXN"
+    },
+    "total": {
+      "amountMinor": 6500,
+      "currency": "MXN"
+    },
+    "createdAt": "2026-12-07T12:00:00-06:00",
+    "dataLabel": "SIMULATION"
+  },
+  "payment": {
+    "paymentId": "demo-payment-0001",
+    "tenantId": "demo-koffein",
+    "orderId": "demo-order-0001",
+    "status": "CAPTURED",
+    "amount": {
+      "amountMinor": 6500,
+      "currency": "MXN"
+    },
+    "environment": "DEMO",
+    "provider": "SIMULATOR",
+    "createdAt": "2026-12-07T12:00:01-06:00",
+    "dataLabel": "SIMULATION"
+  },
+  "recipe": {
+    "recipeId": "demo-recipe-cappuccino-v1",
+    "tenantId": "demo-koffein",
+    "productId": "demo-cappuccino",
+    "yieldQuantity": 1,
+    "yieldUnit": "CUP",
+    "ingredients": [
+      {
+        "ingredientId": "demo-espresso",
+        "quantity": 18,
+        "unit": "G"
+      },
+      {
+        "ingredientId": "demo-milk",
+        "quantity": 150,
+        "unit": "ML"
+      }
+    ],
+    "version": 1,
+    "dataLabel": "SIMULATION"
+  },
+  "movement": {
+    "movementId": "demo-movement-0001",
+    "tenantId": "demo-koffein",
+    "branchId": "demo-centro",
+    "ingredientId": "demo-espresso",
+    "movementType": "ORDER_CONSUMPTION",
+    "quantity": 18,
+    "unit": "G",
+    "referenceId": "demo-order-0001",
+    "idempotencyKey": "demo-order-0001:demo-espresso:recipe-v1",
+    "occurredAt": "2026-12-07T12:00:02-06:00",
+    "dataLabel": "SIMULATION"
+  },
+  "ticket": {
+    "ticketId": "demo-ticket-0001",
+    "tenantId": "demo-koffein",
+    "branchId": "demo-centro",
+    "orderId": "demo-order-0001",
+    "status": "QUEUED",
+    "station": "BAR",
+    "priority": 2,
+    "createdAt": "2026-12-07T12:00:00-06:00",
+    "dataLabel": "SIMULATION"
+  },
+  "event": {
+    "eventId": "demo-event-0001",
+    "eventType": "ORDER_PLACED",
+    "tenantId": "demo-koffein",
+    "branchId": "demo-centro",
+    "occurredAt": "2026-12-07T12:00:00-06:00",
+    "source": "DEMO_ADAPTER",
+    "correlationId": "demo-order-0001",
+    "idempotencyKey": "demo-order-0001:ORDER_PLACED",
+    "dataLabel": "SIMULATION",
+    "payload": {
+      "orderId": "demo-order-0001"
+    }
+  }
+}
