@@ -49,6 +49,6 @@ class FactoryTests(unittest.TestCase):
   from photo2geometry_factory.engine import flatware_parts
   parts=flatware_parts("whisk",spec["dimensions_mm"])
   self.assertGreaterEqual(len(parts),18)
-  self.assertEqual(parts[0][0],"handle")
+  self.assertEqual(parts[0][0],"bamboo_handle")
 
 if __name__=="__main__": unittest.main()
