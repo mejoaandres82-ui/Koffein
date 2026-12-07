@@ -87,3 +87,16 @@ Con presupuesto cero:
 **Escala:** probar con Koffein como primer tenant de referencia y luego con un segundo negocio aislado, sin copiar marca ni datos entre tenants.
 
 Ver también: [Estrategia de reutilización NODALTRA](NODALTRA_REUSE_STRATEGY.md).
+
+
+## Separación del sistema operativo futuro
+
+Este documento se limita al **Premium Experience Engine y al release candidate 0.3.4**. No describe POS, caja, KDS, inventario, compras ni finanzas operativas.
+
+La arquitectura objetivo más amplia está documentada en:
+- [Koffein Café OS](KOFFEIN_CAFE_OS_ARCHITECTURE.md)
+- [Flujos operativos](OPERATING_WORKFLOWS.md)
+- [Modelo de dominio y API](DOMAIN_MODEL_AND_API_CONTRACTS.md)
+- [Roadmap y aceptación](DELIVERY_ROADMAP_AND_ACCEPTANCE.md)
+
+Esos documentos son especificaciones de diseño y roadmap; **no significan que exista un backend, API, base de datos operacional o módulos construidos**. La restricción de no construir infraestructura con presupuesto cero se mantiene para el estado actual. Una nueva fase de backend solo debe comenzar después del descubrimiento operacional, aprobación de alcance y presupuesto del cliente.
