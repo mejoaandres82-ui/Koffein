@@ -100,7 +100,7 @@ test("the report records CI evidence and explicitly blocks production until stag
   assert.match(rAndD, /MikkTSpace/);
 });
 
-test("the installable adapter release is consistently versioned 0.3.4", () => {
-  assert.match(plugin, /Version: 0\.3\.4/);
-  assert.match(plugin, /const VERSION = '0\.3\.4'/);
+test("the installable adapter release is consistently versioned 0.3.5", () => {
+  assert.match(plugin, /Version: 0\.3\.5/);
+  assert.match(plugin, /const VERSION = '0\.3\.5'/);
 });

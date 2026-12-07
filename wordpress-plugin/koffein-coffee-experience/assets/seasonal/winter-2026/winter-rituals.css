@@ -1,0 +1,57 @@
+/* Koffein Winter Rituals 2026 — additive, opt-in brand layer.
+   Scoped to the existing Koffein hero; base commerce styles are untouched. */
+.kcx-root .kcx-app.kcx-winter-2026 .kcx-winter-edition {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  margin: 0 0 16px;
+  padding: 7px 10px;
+  border: 1px solid rgba(216, 183, 142, .34);
+  color: var(--kcx-gold, #d8b78e);
+  background: rgba(33, 24, 17, .72);
+  font: 600 9px/1.2 var(--kcx-ui, Inter, Arial, sans-serif);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.kcx-root .kcx-app.kcx-winter-2026 .kcx-winter-edition-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  object-fit: contain;
+}
+.kcx-root .kcx-app.kcx-winter-2026 .kcx-hero-visual { isolation: isolate; }
+.kcx-root .kcx-app.kcx-winter-2026 .kcx-hero-visual::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 4% 3%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: .7;
+  background:
+    radial-gradient(circle at 16% 22%, rgba(216,183,142,.68) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 17%, rgba(184,121,69,.72) 0 1px, transparent 2px),
+    radial-gradient(circle at 87% 68%, rgba(216,183,142,.55) 0 1px, transparent 2px),
+    radial-gradient(circle at 23% 79%, rgba(184,121,69,.48) 0 1px, transparent 2px),
+    radial-gradient(ellipse at 52% 46%, rgba(184,121,69,.12), transparent 66%);
+  animation: kcx-winter-ambient 10s ease-in-out infinite alternate;
+}
+.kcx-root .kcx-app.kcx-winter-2026 .kcx-hero-photo {
+  box-shadow: 0 22px 76px rgba(184, 121, 69, .12);
+}
+@keyframes kcx-winter-ambient {
+  from { opacity: .42; transform: scale(.985); }
+  to { opacity: .82; transform: scale(1.015); }
+}
+@media (max-width: 760px) {
+  .kcx-root .kcx-app.kcx-winter-2026 .kcx-winter-edition { margin-bottom: 12px; font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kcx-root .kcx-app.kcx-winter-2026 .kcx-hero-visual::before {
+    animation: none !important;
+    opacity: .55;
+    transform: none !important;
+  }
+}

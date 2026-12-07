@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/koffein-premium-experience-engine-2026-12-07
+      - feat/winter-rituals-2026-brand-extension
       - release/koffein-commercial-pilot-2026-12-07
     paths:
       - "wordpress-plugin/koffein-coffee-experience/**"
@@ -12,6 +13,7 @@ on:
       - "tests/kcx-coffee-lab.test.mjs"
       - "tests/kcx-favorites.test.mjs"
       - "tests/kcx-brand-commerce-polish.test.mjs"
+      - "tests/kcx-winter-rituals.test.mjs"
       - "tests/kcx-commercial-release.test.mjs"
       - "tools/sync-kcx-coffee-lab.mjs"
       - "catalog/koffein-digital-menu.v15.json"
@@ -25,6 +27,7 @@ on:
       - "tests/kcx-coffee-lab.test.mjs"
       - "tests/kcx-favorites.test.mjs"
       - "tests/kcx-brand-commerce-polish.test.mjs"
+      - "tests/kcx-winter-rituals.test.mjs"
       - "tests/kcx-commercial-release.test.mjs"
       - "tools/sync-kcx-coffee-lab.mjs"
       - "catalog/koffein-digital-menu.v15.json"
@@ -65,6 +68,7 @@ jobs:
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-pairing-engine.js
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-coffee-lab.js
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-favorites.js
+          node --check wordpress-plugin/koffein-coffee-experience/assets/seasonal/winter-2026/winter-rituals.js
           node --check tools/sync-kcx-coffee-lab.mjs
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-neuro-analytics.js
 
@@ -72,7 +76,7 @@ jobs:
         run: php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
 
       - name: Run V15 menu and recommendation contracts
-        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs tests/kcx-favorites.test.mjs tests/kcx-brand-commerce-polish.test.mjs tests/kcx-commercial-release.test.mjs
+        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs tests/kcx-favorites.test.mjs tests/kcx-brand-commerce-polish.test.mjs tests/kcx-winter-rituals.test.mjs tests/kcx-commercial-release.test.mjs
 
       - name: Validate catalogue and approval boundaries
         run: |
@@ -85,13 +89,13 @@ jobs:
         run: |
           mkdir -p dist
           cd wordpress-plugin
-          zip -qr ../dist/koffein-coffee-experience-v0.3.4.zip koffein-coffee-experience
-          unzip -t ../dist/koffein-coffee-experience-v0.3.4.zip
+          zip -qr ../dist/koffein-coffee-experience-v0.3.5.zip koffein-coffee-experience
+          unzip -t ../dist/koffein-coffee-experience-v0.3.5.zip
 
       - name: Upload plugin artifact
         uses: actions/upload-artifact@v4
         with:
-          name: koffein-coffee-experience-v0.3.4
-          path: dist/koffein-coffee-experience-v0.3.4.zip
+          name: koffein-coffee-experience-v0.3.5
+          path: dist/koffein-coffee-experience-v0.3.5.zip
           if-no-files-found: error
           retention-days: 30

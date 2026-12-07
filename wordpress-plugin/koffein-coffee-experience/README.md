@@ -4,9 +4,9 @@ WordPress plugin for Koffein's digital menu, product discovery and WooCommerce s
 
 ## V15 integration candidate
 
-**Version:** 0.3.4  
+**Version:** 0.3.5  
 **Shortcode:** `[koffein_experience]`  
-**Branch:** `feat/koffein-market-conversion-polish-2026-12-07` (incremental refinement of the premium experience engine)
+**Branch:** `feat/winter-rituals-2026-brand-extension` (incremental refinement of the premium experience engine)
 
 V15 joins the 62-item owner-transcribed menu, 62 generated 3D concept assets, the 29-SKU PHOTO2GEOMETRY serviceware factory and the WooCommerce purchase path.
 
@@ -28,8 +28,19 @@ V15 joins the 62-item owner-transcribed menu, 62 generated 3D concept assets, th
 - Progressive motion, keyboard focus and `prefers-reduced-motion` support.
 - Local-first analytics; remote `dataLayer` delivery requires explicit consent.
 - Refined hero proposition and action labels around Mexican origin, Querétaro roasting and coffee discovery.
+- Optional Winter Rituals 2026 campaign layer: seasonal badge, warm ambient hero treatment and a WordPress admin on/off setting; it does not alter products or commerce behavior.
 - Added concise proof points for the electric roaster and solar-panel energy contribution.
 - Improved the copper primary-button contrast and aligned visible availability labels with WooCommerce stock and purchasability.
+
+### Optional seasonal layer — Winter Rituals 2026
+
+The campaign is opt-in and disabled by default. A site administrator can enable or disable it under **Settings → Koffein Experience**. When enabled, the plugin loads a small, locally hosted seasonal CSS/JS layer and a Tabler sparkles SVG mark.
+
+The layer is intentionally limited to the existing hero: a compact “WINTER RITUALS · 2026” label and a restrained copper/gold ambient treatment. The existing menu, product records, product imagery, 3D concepts, prices, stock, recommendations, cart and checkout remain unchanged. No seasonal product, ingredient, discount or availability claim is created.
+
+The effect is scoped to the Koffein experience root, does not intercept input, and respects `prefers-reduced-motion`. The base experience remains visually unchanged when the setting is off.
+
+Implementation notes and the first-client seasonal offer are documented in [Winter Rituals 2026](../../../docs/WINTER_RITUALS_2026.md).
 
 ### Menu data and purchasing
 
@@ -47,9 +58,9 @@ The 29 serviceware/equipment models are parametric prototypes with proposed dime
 
 Both viewers load only after customer interaction. Prototype labels stay visible.
 
-### Incremental brand and conversion refinements — 0.3.4
+### Incremental brand and conversion refinements — 0.3.5
 
-This patch preserves the V15 experience and adds only small customer-facing refinements: clearer origin/roasting language, more direct navigation labels, accurate availability wording, and a WCAG AA contrast correction for the copper primary action. No menu records, product assets, 3D viewers, recommendation rules, pairing rules, Coffee Lab content, favorites behavior or checkout logic are replaced.
+This patch preserves the V15 experience and adds the opt-in Winter Rituals 2026 visual layer. No menu records, product assets, 3D viewers, recommendation rules, pairing rules, Coffee Lab content, favorites behavior or checkout logic are replaced.
 
 ### Installation and staging
 
