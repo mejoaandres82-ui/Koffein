@@ -27,11 +27,14 @@ Module._load = function (request: string, parent: unknown, isMain: boolean) {
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'koffein-supply-posting-test-secret';
 process.env.FLO_E2E_DB_PATH = path.join(testDir, 'flo.db');
+process.env.PORT = String(20_000 + Math.floor(Math.random() * 20_000));
 
 const { initTestDb, seedOwnerUser, now } = require('./helpers/test-setup');
 const dbModule = require('../main/db');
 const { postSupplyMovement } = require('../main/services/integrations/supply-postings');
 const { IntegrationError } = require('../main/services/integrations/errors');
+const { startServer, stopServer } = require('../main/server');
+const { getServerPort } = require('../main/server-state');
 
 let db: any;
 let owner: any;
@@ -66,8 +69,10 @@ function expectIntegrationError(fn: () => unknown, statusCode: number, code: str
   assert.equal(caught.code, code);
 }
 
-try {
-  db = initTestDb();
+async function main() {
+  let serverStarted = false;
+  try {
+    db = initTestDb();
   owner = seedOwnerUser(db);
   dbModule.upsertSettings({
     country: 'MX',
@@ -200,8 +205,130 @@ try {
   assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM supply_movements
     WHERE reference_type = 'integration_supply_posting'`).get().n, 2);
 
-  console.log('Koffein atomic supply posting acceptance passed (replay, conflict, rollback, unit, currency, return, audit-failure atomicity).');
-} finally {
-  try { dbModule.closeDatabase(); } catch {}
-  try { fs.rmSync(testDir, { recursive: true, force: true }); } catch {}
+  // Exercise the real Express route, its least-privilege scope, the OpenAPI
+  // capability handshake and same-key requests arriving concurrently.
+  db.prepare(`
+    INSERT INTO supplies (id, name, base_unit, stock_quantity, is_active, created_at, updated_at)
+    VALUES (?, ?, ?, ?, 1, ?, ?)
+  `).run('supply-http-test', 'Koffein HTTP Test Milk', 'ml', 0, now(), now());
+
+  await startServer();
+  serverStarted = true;
+  const base = `http://127.0.0.1:${getServerPort()}`;
+
+  async function staff(method: string, url: string, body?: unknown) {
+    const response = await fetch(base + '/api/integrations' + url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${owner.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await response.text();
+    return { status: response.status, body: text ? JSON.parse(text) : null };
+  }
+
+  async function createApiKey(label: string, scopes: string[]) {
+    const result = await staff('POST', '/keys', {
+      label,
+      external_system: 'koffein',
+      scopes,
+    });
+    assert.equal(result.status, 201, 'API key creation: ' + JSON.stringify(result.body));
+    return result.body.secret as string;
+  }
+
+  async function integration(method: string, url: string, secret: string, body?: unknown, key?: string) {
+    const response = await fetch(base + '/api/integrations/v1' + url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${secret}`,
+        'Content-Type': 'application/json',
+        ...(key ? { 'Idempotency-Key': key } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await response.text();
+    return {
+      status: response.status,
+      body: text ? JSON.parse(text) : null,
+      replayed: response.headers.get('Idempotent-Replayed') === 'true',
+    };
+  }
+
+  const enable = await staff('PUT', '/settings', { api_enabled: true });
+  assert.equal(enable.status, 200, 'enable integration API');
+
+  const readOnlySecret = await createApiKey('Koffein read-only test', ['inventory:read']);
+  const writerSecret = await createApiKey('Koffein supply writer test', ['supplies:write']);
+
+  const openApi = await integration('GET', '/openapi.json', writerSecret);
+  assert.equal(openApi.status, 200);
+  const operation = openApi.body.paths['/supplies/{id}/movements'].post;
+  assert.equal(operation['x-required-scope'], 'supplies:write');
+  assert.equal(operation['x-idempotency-mode'], 'transactional-ledger-v1');
+  assert.equal(operation['x-durable-ledger-reference'], 'integration_supply_posting');
+
+  const httpReceipt = {
+    movement_type: 'receive',
+    quantity: 100,
+    unit: 'ml',
+    currency: 'MXN',
+    total_cost_minor: 2000,
+  };
+  const denied = await integration(
+    'POST',
+    '/supplies/supply-http-test/movements',
+    readOnlySecret,
+    httpReceipt,
+    'http-supply-001',
+  );
+  assert.equal(denied.status, 403);
+  assert.equal(denied.body.error.code, 'missing_scope');
+  assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+    .get('supply-http-test').stock_quantity, 0);
+
+  const concurrent = await Promise.all([
+    integration('POST', '/supplies/supply-http-test/movements', writerSecret, httpReceipt, 'http-supply-001'),
+    integration('POST', '/supplies/supply-http-test/movements', writerSecret, httpReceipt, 'http-supply-001'),
+  ]);
+  assert.equal(concurrent[0].status, 201);
+  assert.equal(concurrent[1].status, 201);
+  assert.equal(concurrent.filter((item) => item.replayed).length, 1);
+  assert.deepEqual(concurrent[0].body, concurrent[1].body);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+    .get('supply-http-test').n, 1);
+  assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+    .get('supply-http-test').stock_quantity, 100);
+
+  const httpConflict = await integration(
+    'POST',
+    '/supplies/supply-http-test/movements',
+    writerSecret,
+    { ...httpReceipt, quantity: 101 },
+    'http-supply-001',
+  );
+  assert.equal(httpConflict.status, 409);
+  assert.equal(httpConflict.body.error.code, 'idempotency_conflict');
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+    .get('supply-http-test').n, 1);
+  assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+    .get('supply-http-test').stock_quantity, 100);
+
+  console.log('Koffein atomic supply posting acceptance passed (SQLite replay, conflict, rollback, unit, currency, returns, audit failure, HTTP scope, OpenAPI and concurrent duplicate requests).');
+  } finally {
+    if (serverStarted) {
+      try { await stopServer(); } catch {}
+    }
+    try { dbModule.closeDatabase(); } catch {}
+    try { fs.rmSync(testDir, { recursive: true, force: true }); } catch {}
+  }
 }
+
+main()
+  .then(() => process.exit(0))
+  .catch((error: any) => {
+    console.error(error);
+    process.exit(1);
+  });
