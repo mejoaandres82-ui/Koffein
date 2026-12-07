@@ -16,14 +16,14 @@ La línea consolidada hereda:
 
 ## 2. GitHub Actions
 
-### Premium Experience Engine — run 47882965905
+### Premium Experience Engine — run 47886100297
 - JavaScript syntax: PASS.
 - PHP lint: PASS.
-- Contratos de menú, Match, Pairing, Coffee Lab, Favorites y release: 45/45 PASS.
+- Contratos de menú, Match, Pairing, Coffee Lab, Favorites y release: 56/56 PASS.
 - Validación de límites del catálogo y políticas de aprobación: PASS.
-- ZIP 0.3.4: 38,272,438 bytes; integridad ZIP comprobada; SHA-256 e4f56cf9422bd3d4b5024229560a2b798a568eabc8f555e71351a5b2eb36922c.
+- ZIP 0.3.4: 38,272,452 bytes (GitHub artifact wrapper); integridad ZIP comprobada; SHA-256 16b184b231d245795bd16034f4eef1d6a8853d1ce21d9266037176c248bc80f7.
 
-### V15 Menu + 3D Serviceware — run 47882966007
+### V15 Menu + 3D Serviceware — run 47886100224
 - Sintaxis JavaScript/PHP: PASS.
 - Tests de menú/fábrica: 40/40 PASS.
 - Validación del contrato de 62 productos, mapa serviceware y manifiesto Coffee Lab: PASS.
@@ -31,7 +31,7 @@ La línea consolidada hereda:
 
 Nota: por condición del evento pull_request, la regeneración pesada de Blender/3D se omitió en esta corrida de validación. La corrida integral de push 47783512658 ejecutó generación de modelos, render Cycles, sincronización de manifiestos y persistencia.
 
-### Commerce Experience V14 — run 47882966052
+### Commerce Experience V14 — run 47886100273
 - Sintaxis JS/PHP: PASS.
 - Tests de comercio y assets: 10/10 PASS.
 - Registro de aprobaciones y escaneo de claves privadas: PASS.
@@ -64,3 +64,8 @@ No se ha completado:
 **PENDIENTE — aceptación de negocio, staging, compra y producción.**
 
 El siguiente límite de avance es el checklist de cliente, no agregar más módulos de software.
+
+
+## ZIP instalable final
+
+El paquete instalable extraído de GitHub Actions es `Koffein-Coffee-Experience-0.3.4.zip` (40,350,513 bytes), SHA-256 `dd9c4c109c950680d68341b0f08db2fae9b05084a2f84c1dac7028f29ba6095c`; integridad `unzip -t`: PASS.
