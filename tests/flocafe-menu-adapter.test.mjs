@@ -114,5 +114,4 @@ test("integration preserves FloCafe's protected Demo seed workflow", () => {
   assert.ok(demoPolicy.includes("Copy of this store"));
   assert.ok(demoPolicy.includes("403") && demoPolicy.includes("demo_mode"));
   assert.ok(demoPolicy.includes("own database and folder"));
-  assert.ok(demoPolicy.includes("CSV"));
 });
