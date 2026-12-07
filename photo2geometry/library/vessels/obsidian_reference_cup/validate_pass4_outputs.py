@@ -100,7 +100,7 @@ def main():
     deliverables += [blend,OUT/"blender_build_report_pass4.json",validation]
     deliverables += [Path(x) for x in blender["renders"].values()]
     deliverables += [ROOT/n for n in ["build_reference_cup_pass4.py","build_blender_scene_pass4.py",
-      "validate_pass4_outputs.py","test_pass4_reference_cup.py","README_PASS4.md","MATERIAL_CALIBRATION_PASS4.md","requirements.txt"]]
+      "validate_pass4_outputs.py","pass4_test_reference_cup.py","README_PASS4.md","MATERIAL_CALIBRATION_PASS4.md","requirements.txt"]]
     manifest={"asset":"OBSIDIAN Reference Cup","pass":4,
       "source_pass3_branch":"feat/obsidian-reference-cup-realism-2026-12-07",
       "commit":os.environ.get("GITHUB_SHA","local"),"blender_version":blender["blender_version"],
