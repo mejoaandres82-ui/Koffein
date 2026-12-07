@@ -7,6 +7,14 @@ function upstream(path) {
   return readFileSync(new URL(path, ROOT), "utf8");
 }
 
+function routeBlock(source, routePath) {
+  const marker = `path: '${routePath}'`;
+  const start = source.indexOf(marker);
+  assert.ok(start >= 0, `route ${routePath} exists`);
+  const next = source.indexOf("\\n  },", start);
+  return source.slice(start, next < 0 ? source.length : next);
+}
+
 test("pinned FloCafe exposes the expected channel-order route and exact payload fields", () => {
   const route = upstream("main/routes/integration-api.ts");
   const shared = upstream("shared/channel-orders.ts");
@@ -67,7 +75,7 @@ test("FloCafe API key scopes are least-privilege and bound to an accountable sta
   assert.ok(integrations.includes("'payments:record': 'payments.take'"));
   assert.ok(integrations.includes("SENSITIVE_SCOPES"));
   assert.ok(keys.includes("external_system: unknown"));
-  assert.ok(keys.includes("normalizeScopes(value, actorId)"));
+  assert.ok(/normalizeScopes\(value:\s*unknown,\s*actorId:\s*string\)/.test(keys));
   assert.ok(keys.includes("hasPermission(actorId, permission)"));
   assert.ok(keys.includes("EXTERNAL_SYSTEM_PATTERN"));
 });
@@ -88,10 +96,10 @@ test("FloCafe mapping API returns typed mappings with in_sync drift detection", 
 test("pinned FloCafe read routes expose mappings, POS products, add-ons and optional dining tables",()=>{
   const route=upstream("main/routes/integration-api.ts");
   const read=upstream("main/services/integrations/read.ts");
-  const mappingRoute=route.slice(route.indexOf("path: '/mappings'"),route.indexOf("path: '/orders'"));
-  const productsRoute=route.slice(route.indexOf("path: '/products'"),route.indexOf("path: '/addon-groups'"));
-  const addonRoute=route.slice(route.indexOf("path: '/addon-groups'"),route.indexOf("path: '/inventory'"));
-  const tablesRoute=route.slice(route.indexOf("path: '/tables'"),route.indexOf("path: '/orders'"));
+  const mappingRoute=routeBlock(route, "/mappings");
+  const productsRoute=routeBlock(route, "/products");
+  const addonRoute=routeBlock(route, "/addon-groups");
+  const tablesRoute=routeBlock(route, "/tables");
 
   assert.ok(mappingRoute.includes("scope: 'menu:read'"));
   assert.ok(mappingRoute.includes("listMappings(key.externalSystem)"));
