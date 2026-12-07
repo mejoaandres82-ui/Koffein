@@ -1,0 +1,37 @@
+name: Koffein OS — Procurement Domain
+
+on:
+  pull_request:
+    paths:
+      - "integrations/flocafe/procurement/**"
+      - "contracts/koffein-os/v1/procurement.schema.json"
+      - "tests/procurement-domain.test.mjs"
+      - ".github/workflows/koffein-procurement.yml"
+  push:
+    branches:
+      - feat/koffein-os-foundation-2026-12-07
+    paths:
+      - "integrations/flocafe/procurement/**"
+      - "contracts/koffein-os/v1/procurement.schema.json"
+      - "tests/procurement-domain.test.mjs"
+      - ".github/workflows/koffein-procurement.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  procurement-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check procurement domain syntax
+        run: node --check integrations/flocafe/procurement/procurement-domain.mjs
+      - name: Parse schema
+        run: node -e "JSON.parse(require('node:fs').readFileSync('contracts/koffein-os/v1/procurement.schema.json','utf8'))"
+      - name: Run procurement state and failure tests
+        run: node --test tests/procurement-domain.test.mjs
