@@ -1,0 +1,1374 @@
+{
+  "factory_version": "0.1.0",
+  "products": [
+    {
+      "product_id": "obsidian_low_cup",
+      "family": "rotational_vessel",
+      "shape": "cup",
+      "material": "black_ceramic",
+      "glb": "obsidian_low_cup.glb",
+      "glb_bytes": 544860,
+      "parts": 1,
+      "part_names": [
+        "cup_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -41.25,
+          -41.25,
+          0.0
+        ],
+        [
+          41.25,
+          41.25,
+          65.8
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "obsidian_espresso_cup",
+      "family": "rotational_vessel",
+      "shape": "cup",
+      "material": "black_ceramic",
+      "glb": "obsidian_espresso_cup.glb",
+      "glb_bytes": 544876,
+      "parts": 1,
+      "part_names": [
+        "cup_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -33.65,
+          -33.65,
+          0.0
+        ],
+        [
+          33.65,
+          33.65,
+          52.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "obsidian_tumbler",
+      "family": "rotational_vessel",
+      "shape": "tumbler",
+      "material": "black_ceramic",
+      "glb": "obsidian_tumbler.glb",
+      "glb_bytes": 544872,
+      "parts": 1,
+      "part_names": [
+        "tumbler_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -38.15,
+          -38.15,
+          0.0
+        ],
+        [
+          38.15,
+          38.15,
+          105.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "obsidian_cereal_bowl",
+      "family": "rotational_vessel",
+      "shape": "bowl",
+      "material": "black_ceramic",
+      "glb": "obsidian_cereal_bowl.glb",
+      "glb_bytes": 544872,
+      "parts": 1,
+      "part_names": [
+        "bowl_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -74.15,
+          -74.15,
+          0.0
+        ],
+        [
+          74.15,
+          74.15,
+          58.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "obsidian_serving_bowl",
+      "family": "rotational_vessel",
+      "shape": "serving_bowl",
+      "material": "black_ceramic",
+      "glb": "obsidian_serving_bowl.glb",
+      "glb_bytes": 544888,
+      "parts": 1,
+      "part_names": [
+        "serving_bowl_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -110.15,
+          -110.15,
+          0.0
+        ],
+        [
+          110.15,
+          110.15,
+          82.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "obsidian_dinner_plate",
+      "family": "rotational_vessel",
+      "shape": "plate",
+      "material": "black_ceramic",
+      "glb": "obsidian_dinner_plate.glb",
+      "glb_bytes": 544872,
+      "parts": 1,
+      "part_names": [
+        "plate_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -135.15,
+          -135.15,
+          0.0
+        ],
+        [
+          135.15,
+          135.15,
+          22.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "obsidian_saucer",
+      "family": "rotational_vessel",
+      "shape": "saucer",
+      "material": "black_ceramic",
+      "glb": "obsidian_saucer.glb",
+      "glb_bytes": 544868,
+      "parts": 1,
+      "part_names": [
+        "saucer_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -74.15,
+          -74.15,
+          0.0
+        ],
+        [
+          74.15,
+          74.15,
+          16.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "obsidian_ramekin",
+      "family": "rotational_vessel",
+      "shape": "ramekin",
+      "material": "black_ceramic",
+      "glb": "obsidian_ramekin.glb",
+      "glb_bytes": 544872,
+      "parts": 1,
+      "part_names": [
+        "ramekin_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -47.15,
+          -47.15,
+          0.0
+        ],
+        [
+          47.15,
+          47.15,
+          42.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "steel_dinner_spoon",
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "stainless_steel",
+      "glb": "steel_dinner_spoon.glb",
+      "glb_bytes": 94180,
+      "parts": 2,
+      "part_names": [
+        "handle",
+        "spoon_bowl_blockout"
+      ],
+      "part_watertight": [
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -56.129000000000005,
+          -16.56,
+          -3.625
+        ],
+        [
+          82.32499999999999,
+          16.56,
+          3.625
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_blockout",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "steel_dinner_fork",
+      "family": "flatware",
+      "shape": "fork",
+      "material": "stainless_steel",
+      "glb": "steel_dinner_fork.glb",
+      "glb_bytes": 4316,
+      "parts": 6,
+      "part_names": [
+        "handle",
+        "fork_head",
+        "tine_1",
+        "tine_2",
+        "tine_3",
+        "tine_4"
+      ],
+      "part_watertight": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -73.815,
+          -10.5,
+          -1.25
+        ],
+        [
+          84.55000000000001,
+          10.500000000000004,
+          1.25
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_blockout",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "steel_dinner_knife",
+      "family": "flatware",
+      "shape": "knife",
+      "material": "stainless_steel",
+      "glb": "steel_dinner_knife.glb",
+      "glb_bytes": 1960,
+      "parts": 2,
+      "part_names": [
+        "handle",
+        "blade_blockout"
+      ],
+      "part_watertight": [
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -77.69999999999999,
+          -7.280000000000001,
+          -1.4
+        ],
+        [
+          93.45000000000002,
+          7.280000000000001,
+          1.4
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_blockout",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "obsidian_latte_cup",
+      "family": "rotational_vessel",
+      "shape": "cup",
+      "material": "black_ceramic",
+      "glb": "obsidian_latte_cup.glb",
+      "glb_bytes": 544868,
+      "parts": 1,
+      "part_names": [
+        "cup_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -44.15,
+          -44.15,
+          0.0
+        ],
+        [
+          44.15,
+          44.15,
+          88.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "obsidian_tea_cup",
+      "family": "rotational_vessel",
+      "shape": "cup",
+      "material": "black_ceramic",
+      "glb": "obsidian_tea_cup.glb",
+      "glb_bytes": 544868,
+      "parts": 1,
+      "part_names": [
+        "cup_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -43.15,
+          -43.15,
+          0.0
+        ],
+        [
+          43.15,
+          43.15,
+          78.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "clear_water_glass",
+      "family": "rotational_vessel",
+      "shape": "tumbler",
+      "material": "borosilicate_glass",
+      "glb": "clear_water_glass.glb",
+      "glb_bytes": 544872,
+      "parts": 1,
+      "part_names": [
+        "tumbler_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -36.15,
+          -36.15,
+          0.0
+        ],
+        [
+          36.15,
+          36.15,
+          105.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "clear_tumbler",
+      "family": "rotational_vessel",
+      "shape": "tumbler",
+      "material": "borosilicate_glass",
+      "glb": "clear_tumbler.glb",
+      "glb_bytes": 544868,
+      "parts": 1,
+      "part_names": [
+        "tumbler_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -41.15,
+          -41.15,
+          0.0
+        ],
+        [
+          41.15,
+          41.15,
+          145.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "obsidian_dessert_plate",
+      "family": "rotational_vessel",
+      "shape": "plate",
+      "material": "black_ceramic",
+      "glb": "obsidian_dessert_plate.glb",
+      "glb_bytes": 544876,
+      "parts": 1,
+      "part_names": [
+        "plate_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -105.15,
+          -105.15,
+          0.0
+        ],
+        [
+          105.15,
+          105.15,
+          18.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "obsidian_matcha_bowl",
+      "family": "rotational_vessel",
+      "shape": "bowl",
+      "material": "black_ceramic",
+      "glb": "obsidian_matcha_bowl.glb",
+      "glb_bytes": 544860,
+      "parts": 1,
+      "part_names": [
+        "bowl_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -66.15,
+          -66.15,
+          0.0
+        ],
+        [
+          66.15,
+          66.15,
+          72.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "obsidian_service_tray",
+      "family": "rotational_vessel",
+      "shape": "tray",
+      "material": "black_ceramic",
+      "glb": "obsidian_service_tray.glb",
+      "glb_bytes": 544876,
+      "parts": 1,
+      "part_names": [
+        "tray_body"
+      ],
+      "part_watertight": [
+        true
+      ],
+      "part_components": [
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -150.15,
+          -150.15,
+          0.0
+        ],
+        [
+          150.15,
+          150.15,
+          18.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_vessel_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "steel_espresso_spoon",
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "stainless_steel",
+      "glb": "steel_espresso_spoon.glb",
+      "glb_bytes": 94188,
+      "parts": 2,
+      "part_names": [
+        "handle",
+        "spoon_bowl_blockout"
+      ],
+      "part_watertight": [
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -33.9808,
+          -11.04,
+          -2.61
+        ],
+        [
+          49.84,
+          11.04,
+          2.61
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_blockout",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "steel_tasting_spoon",
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "stainless_steel",
+      "glb": "steel_tasting_spoon.glb",
+      "glb_bytes": 94184,
+      "parts": 2,
+      "part_names": [
+        "handle",
+        "spoon_bowl_blockout"
+      ],
+      "part_watertight": [
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -43.99300000000001,
+          -12.419999999999998,
+          -2.755
+        ],
+        [
+          64.52499999999999,
+          12.419999999999998,
+          2.755
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_blockout",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "steel_dessert_spoon",
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "stainless_steel",
+      "glb": "steel_dessert_spoon.glb",
+      "glb_bytes": 94184,
+      "parts": 2,
+      "part_names": [
+        "handle",
+        "spoon_bowl_blockout"
+      ],
+      "part_watertight": [
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -49.150800000000004,
+          -13.799999999999999,
+          -2.9
+        ],
+        [
+          72.09,
+          13.799999999999999,
+          2.9
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_blockout",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "steel_dessert_fork",
+      "family": "flatware",
+      "shape": "fork",
+      "material": "stainless_steel",
+      "glb": "steel_dessert_fork.glb",
+      "glb_bytes": 4264,
+      "parts": 6,
+      "part_names": [
+        "handle",
+        "fork_head",
+        "tine_1",
+        "tine_2",
+        "tine_3",
+        "tine_4"
+      ],
+      "part_watertight": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -62.160000000000004,
+          -8.75,
+          -1.0
+        ],
+        [
+          71.19999999999999,
+          8.75,
+          1.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_blockout",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "steel_long_spoon",
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "stainless_steel",
+      "glb": "steel_long_spoon.glb",
+      "glb_bytes": 94172,
+      "parts": 2,
+      "part_names": [
+        "handle",
+        "spoon_bowl_blockout"
+      ],
+      "part_watertight": [
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -65.23100000000001,
+          -12.419999999999998,
+          -2.9
+        ],
+        [
+          95.67499999999998,
+          12.419999999999998,
+          2.9
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_blockout",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "bamboo_matcha_scoop",
+      "family": "flatware",
+      "shape": "spoon",
+      "material": "bamboo",
+      "glb": "bamboo_matcha_scoop.glb",
+      "glb_bytes": 94172,
+      "parts": 2,
+      "part_names": [
+        "handle",
+        "spoon_bowl_blockout"
+      ],
+      "part_watertight": [
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -54.611999999999995,
+          -13.799999999999999,
+          -4.35
+        ],
+        [
+          80.10000000000001,
+          13.799999999999999,
+          4.35
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_blockout",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "bamboo_matcha_whisk",
+      "family": "flatware",
+      "shape": "whisk",
+      "material": "bamboo",
+      "glb": "bamboo_matcha_whisk.glb",
+      "glb_bytes": 16548,
+      "parts": 18,
+      "part_names": [
+        "bamboo_handle",
+        "collar",
+        "bamboo_tine_01",
+        "bamboo_tine_02",
+        "bamboo_tine_03",
+        "bamboo_tine_04",
+        "bamboo_tine_05",
+        "bamboo_tine_06",
+        "bamboo_tine_07",
+        "bamboo_tine_08",
+        "bamboo_tine_09",
+        "bamboo_tine_10",
+        "bamboo_tine_11",
+        "bamboo_tine_12",
+        "bamboo_tine_13",
+        "bamboo_tine_14",
+        "bamboo_tine_15",
+        "bamboo_tine_16"
+      ],
+      "part_watertight": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -35.99602711728492,
+          -11.541838037123417,
+          -11.55072495748675
+        ],
+        [
+          49.84,
+          11.541838037123417,
+          11.550724957486748
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_blockout",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "chemex_carafe",
+      "family": "rotational_vessel",
+      "shape": "carafe",
+      "material": "borosilicate_glass",
+      "glb": "chemex_carafe.glb",
+      "glb_bytes": 159396,
+      "parts": 3,
+      "part_names": [
+        "chemex_hourglass_glass_body",
+        "chemex_bamboo_neck_collar",
+        "chemex_collar_retaining_band"
+      ],
+      "part_watertight": [
+        true,
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -54.0,
+          -54.0,
+          0.0
+        ],
+        [
+          54.0,
+          54.0,
+          224.5
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_equipment_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "aeropress_brewer",
+      "family": "rotational_vessel",
+      "shape": "press_brewer",
+      "material": "matte_polymer",
+      "glb": "aeropress_brewer.glb",
+      "glb_bytes": 446376,
+      "parts": 5,
+      "part_names": [
+        "aeropress_polymer_barrel",
+        "aeropress_filter_cap",
+        "aeropress_internal_plunger_disk",
+        "aeropress_plunger_rod",
+        "aeropress_plunger_grip"
+      ],
+      "part_watertight": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -33.2,
+          -33.2,
+          0.0
+        ],
+        [
+          33.2,
+          33.2,
+          207.5
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_equipment_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "v60_dripper",
+      "family": "rotational_vessel",
+      "shape": "dripper",
+      "material": "white_ceramic",
+      "glb": "v60_dripper.glb",
+      "glb_bytes": 76480,
+      "parts": 14,
+      "part_names": [
+        "v60_conical_dripper_shell",
+        "v60_lower_support_rim",
+        "v60_internal_rib_01",
+        "v60_internal_rib_02",
+        "v60_internal_rib_03",
+        "v60_internal_rib_04",
+        "v60_internal_rib_05",
+        "v60_internal_rib_06",
+        "v60_internal_rib_07",
+        "v60_internal_rib_08",
+        "v60_internal_rib_09",
+        "v60_internal_rib_10",
+        "v60_internal_rib_11",
+        "v60_internal_rib_12"
+      ],
+      "part_watertight": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -60.0,
+          -60.0,
+          0.2
+        ],
+        [
+          60.0,
+          60.0,
+          78.0
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_equipment_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    },
+    {
+      "product_id": "french_press",
+      "family": "rotational_vessel",
+      "shape": "press_brewer",
+      "material": "borosilicate_glass",
+      "glb": "french_press.glb",
+      "glb_bytes": 588124,
+      "parts": 8,
+      "part_names": [
+        "french_press_glass_body",
+        "french_press_metal_lid",
+        "french_press_plunger_rod",
+        "french_press_filter_disk",
+        "french_press_plunger_knob",
+        "french_press_handle",
+        "french_press_handle_link_top",
+        "french_press_handle_link_bottom"
+      ],
+      "part_watertight": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "part_components": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source_units": "millimeters",
+      "glb_units": "meters",
+      "bounds_mm": [
+        [
+          -44.0,
+          -44.0,
+          0.0
+        ],
+        [
+          52.7,
+          44.0,
+          245.5
+        ]
+      ],
+      "status": "prototype_generated",
+      "quality_stage": "parametric_equipment_candidate",
+      "commercial_ready": false,
+      "required_next_gates": [
+        "Blender Cycles visual inspection",
+        "product-specific proportion and ergonomic review",
+        "PBR material QA",
+        "GLB independent-viewer inspection"
+      ]
+    }
+  ]
+}

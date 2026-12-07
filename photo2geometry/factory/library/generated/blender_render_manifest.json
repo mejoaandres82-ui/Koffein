@@ -1,0 +1,644 @@
+{
+  "blender_version": "5.2.4 LTS",
+  "rendered_products": [
+    {
+      "product_id": "aeropress_brewer",
+      "blend": "aeropress_brewer.blend",
+      "render": "aeropress_brewer_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.03319999948143959,
+          -0.20749999582767487,
+          -0.03319999948143959
+        ],
+        [
+          0.03319999948143959,
+          0.0,
+          0.03319999948143959
+        ]
+      ]
+    },
+    {
+      "product_id": "bamboo_matcha_scoop",
+      "blend": "bamboo_matcha_scoop.blend",
+      "render": "bamboo_matcha_scoop_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.05461199954152107,
+          -0.004350000061094761,
+          -0.013799999840557575
+        ],
+        [
+          0.08009999990463257,
+          0.004350000061094761,
+          0.013799999840557575
+        ]
+      ]
+    },
+    {
+      "product_id": "bamboo_matcha_whisk",
+      "blend": "bamboo_matcha_whisk.blend",
+      "render": "bamboo_matcha_whisk_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.035996027290821075,
+          -0.011550724506378174,
+          -0.011541837826371193
+        ],
+        [
+          0.04983999952673912,
+          0.011550724506378174,
+          0.011541837826371193
+        ]
+      ]
+    },
+    {
+      "product_id": "chemex_carafe",
+      "blend": "chemex_carafe.blend",
+      "render": "chemex_carafe_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.05400000140070915,
+          -0.22450000047683716,
+          -0.05400000140070915
+        ],
+        [
+          0.05400000140070915,
+          0.0,
+          0.05400000140070915
+        ]
+      ]
+    },
+    {
+      "product_id": "clear_tumbler",
+      "blend": "clear_tumbler.blend",
+      "render": "clear_tumbler_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.04114999994635582,
+          -0.14499999582767487,
+          -0.04114999994635582
+        ],
+        [
+          0.04114999994635582,
+          0.0,
+          0.04114999994635582
+        ]
+      ]
+    },
+    {
+      "product_id": "clear_water_glass",
+      "blend": "clear_water_glass.blend",
+      "render": "clear_water_glass_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.0361500009894371,
+          -0.10499999672174454,
+          -0.0361500009894371
+        ],
+        [
+          0.0361500009894371,
+          0.0,
+          0.0361500009894371
+        ]
+      ]
+    },
+    {
+      "product_id": "french_press",
+      "blend": "french_press.blend",
+      "render": "french_press_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.04399999976158142,
+          -0.24549999833106995,
+          -0.04399999976158142
+        ],
+        [
+          0.05270000174641609,
+          0.0,
+          0.04399999976158142
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_cereal_bowl",
+      "blend": "obsidian_cereal_bowl.blend",
+      "render": "obsidian_cereal_bowl_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.07415000349283218,
+          -0.057999998331069946,
+          -0.07415000349283218
+        ],
+        [
+          0.07415000349283218,
+          0.0,
+          0.07415000349283218
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_dessert_plate",
+      "blend": "obsidian_dessert_plate.blend",
+      "render": "obsidian_dessert_plate_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.1051499992609024,
+          -0.017999999225139618,
+          -0.1051499992609024
+        ],
+        [
+          0.1051499992609024,
+          0.0,
+          0.1051499992609024
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_dinner_plate",
+      "blend": "obsidian_dinner_plate.blend",
+      "render": "obsidian_dinner_plate_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.1351500004529953,
+          -0.02199999988079071,
+          -0.1351500004529953
+        ],
+        [
+          0.1351500004529953,
+          0.0,
+          0.1351500004529953
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_espresso_cup",
+      "blend": "obsidian_espresso_cup.blend",
+      "render": "obsidian_espresso_cup_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.033649999648332596,
+          -0.052000001072883606,
+          -0.033649999648332596
+        ],
+        [
+          0.033649999648332596,
+          0.0,
+          0.033649999648332596
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_latte_cup",
+      "blend": "obsidian_latte_cup.blend",
+      "render": "obsidian_latte_cup_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.04414999857544899,
+          -0.08799999952316284,
+          -0.04414999857544899
+        ],
+        [
+          0.04414999857544899,
+          0.0,
+          0.04414999857544899
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_low_cup",
+      "blend": "obsidian_low_cup.blend",
+      "render": "obsidian_low_cup_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.04125000163912773,
+          -0.0658000037074089,
+          -0.04125000163912773
+        ],
+        [
+          0.04125000163912773,
+          0.0,
+          0.04125000163912773
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_matcha_bowl",
+      "blend": "obsidian_matcha_bowl.blend",
+      "render": "obsidian_matcha_bowl_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.06615000218153,
+          -0.07199999690055847,
+          -0.06615000218153
+        ],
+        [
+          0.06615000218153,
+          0.0,
+          0.06615000218153
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_ramekin",
+      "blend": "obsidian_ramekin.blend",
+      "render": "obsidian_ramekin_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.04715000092983246,
+          -0.041999999433755875,
+          -0.04715000092983246
+        ],
+        [
+          0.04715000092983246,
+          0.0,
+          0.04715000092983246
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_saucer",
+      "blend": "obsidian_saucer.blend",
+      "render": "obsidian_saucer_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.07415000349283218,
+          -0.01600000075995922,
+          -0.07415000349283218
+        ],
+        [
+          0.07415000349283218,
+          0.0,
+          0.07415000349283218
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_service_tray",
+      "blend": "obsidian_service_tray.blend",
+      "render": "obsidian_service_tray_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.15015000104904175,
+          -0.017999999225139618,
+          -0.15015000104904175
+        ],
+        [
+          0.15015000104904175,
+          0.0,
+          0.15015000104904175
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_serving_bowl",
+      "blend": "obsidian_serving_bowl.blend",
+      "render": "obsidian_serving_bowl_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.11015000194311142,
+          -0.0820000022649765,
+          -0.11015000194311142
+        ],
+        [
+          0.11015000194311142,
+          0.0,
+          0.11015000194311142
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_tea_cup",
+      "blend": "obsidian_tea_cup.blend",
+      "render": "obsidian_tea_cup_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.043150000274181366,
+          -0.07800000160932541,
+          -0.043150000274181366
+        ],
+        [
+          0.043150000274181366,
+          0.0,
+          0.043150000274181366
+        ]
+      ]
+    },
+    {
+      "product_id": "obsidian_tumbler",
+      "blend": "obsidian_tumbler.blend",
+      "render": "obsidian_tumbler_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.03815000131726265,
+          -0.10499999672174454,
+          -0.03815000131726265
+        ],
+        [
+          0.03815000131726265,
+          0.0,
+          0.03815000131726265
+        ]
+      ]
+    },
+    {
+      "product_id": "steel_dessert_fork",
+      "blend": "steel_dessert_fork.blend",
+      "render": "steel_dessert_fork_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.06216000020503998,
+          -0.0010000000474974513,
+          -0.008750000037252903
+        ],
+        [
+          0.07119999825954437,
+          0.0010000000474974513,
+          0.008750000037252903
+        ]
+      ]
+    },
+    {
+      "product_id": "steel_dessert_spoon",
+      "blend": "steel_dessert_spoon.blend",
+      "render": "steel_dessert_spoon_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.049150798469781876,
+          -0.002899999963119626,
+          -0.013799999840557575
+        ],
+        [
+          0.07208999991416931,
+          0.002899999963119626,
+          0.013799999840557575
+        ]
+      ]
+    },
+    {
+      "product_id": "steel_dinner_fork",
+      "blend": "steel_dinner_fork.blend",
+      "render": "steel_dinner_fork_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.0738150030374527,
+          -0.0012499999720603228,
+          -0.010499999858438969
+        ],
+        [
+          0.08455000072717667,
+          0.0012499999720603228,
+          0.010499999858438969
+        ]
+      ]
+    },
+    {
+      "product_id": "steel_dinner_knife",
+      "blend": "steel_dinner_knife.blend",
+      "render": "steel_dinner_knife_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.07769999653100967,
+          -0.00139999995008111,
+          -0.007280000019818544
+        ],
+        [
+          0.09345000237226486,
+          0.00139999995008111,
+          0.007280000019818544
+        ]
+      ]
+    },
+    {
+      "product_id": "steel_dinner_spoon",
+      "blend": "steel_dinner_spoon.blend",
+      "render": "steel_dinner_spoon_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.05612900108098984,
+          -0.0036249998956918716,
+          -0.01655999943614006
+        ],
+        [
+          0.08232499659061432,
+          0.0036249998956918716,
+          0.01655999943614006
+        ]
+      ]
+    },
+    {
+      "product_id": "steel_espresso_spoon",
+      "blend": "steel_espresso_spoon.blend",
+      "render": "steel_espresso_spoon_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.033980801701545715,
+          -0.0026100000832229853,
+          -0.01104000024497509
+        ],
+        [
+          0.04983999952673912,
+          0.0026100000832229853,
+          0.01104000024497509
+        ]
+      ]
+    },
+    {
+      "product_id": "steel_long_spoon",
+      "blend": "steel_long_spoon.blend",
+      "render": "steel_long_spoon_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.06523100286722183,
+          -0.002899999963119626,
+          -0.012419999577105045
+        ],
+        [
+          0.09567499905824661,
+          0.002899999963119626,
+          0.012419999577105045
+        ]
+      ]
+    },
+    {
+      "product_id": "steel_tasting_spoon",
+      "blend": "steel_tasting_spoon.blend",
+      "render": "steel_tasting_spoon_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.04399299994111061,
+          -0.0027550000231713057,
+          -0.012419999577105045
+        ],
+        [
+          0.06452500075101852,
+          0.0027550000231713057,
+          0.012419999577105045
+        ]
+      ]
+    },
+    {
+      "product_id": "v60_dripper",
+      "blend": "v60_dripper.blend",
+      "render": "v60_dripper_studio.png",
+      "samples": 48,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "bounds_m": [
+        [
+          -0.05999999865889549,
+          -0.07800000160932541,
+          -0.05999999865889549
+        ],
+        [
+          0.05999999865889549,
+          -0.00019999999494757503,
+          0.05999999865889549
+        ]
+      ]
+    }
+  ],
+  "count": 29
+}
