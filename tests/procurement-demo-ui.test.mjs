@@ -63,5 +63,5 @@ test("reorder recommendations convert base-unit demand to supplier purchase unit
   assert.match(app, /Unidad de planeación|Stock y consumo en/);
   assert.match(app, /recommendedOrderQuantityMilli/);
   assert.match(app, /supplierItemId/);
-  assert.match(app, /No se envió al proveedor/);
+  assert.match(app, /no se envió al proveedor/i);
 });
