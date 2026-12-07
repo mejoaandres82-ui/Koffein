@@ -82,7 +82,8 @@ const paths = {
   openapi: path.join(SUBMODULE_ROOT, "main", "services", "integrations", "openapi.ts"),
   scopes: path.join(SUBMODULE_ROOT, "shared", "integrations.ts"),
   audit: path.join(SUBMODULE_ROOT, "shared", "audit.ts"),
-  service: path.join(SUBMODULE_ROOT, "main", "services", "integrations", "supply-postings.ts")
+  service: path.join(SUBMODULE_ROOT, "main", "services", "integrations", "supply-postings.ts"),
+  test: path.join(SUBMODULE_ROOT, "tests", "integration-supply-posting.test.ts")
 };
 
 const dbOriginal = readUtf8(paths.db);
@@ -92,6 +93,7 @@ const scopesOriginal = readUtf8(paths.scopes);
 const auditOriginal = readUtf8(paths.audit);
 const serviceBundle = readUtf8(path.join(EXTENSION_ROOT, "atomic-supply-postings.ts"));
 const migration = readUtf8(path.join(EXTENSION_ROOT, "migration-v141.sql"));
+const testBundle = readUtf8(path.join(EXTENSION_ROOT, "integration-supply-posting.test.ts"));
 
 const installedMarkers = [
   routesOriginal.includes("postSupplyMovement") && routesOriginal.includes("atomic: true"),
@@ -99,7 +101,8 @@ const installedMarkers = [
   scopesOriginal.includes("'supplies:write'") && scopesOriginal.includes("SENSITIVE_SCOPES"),
   auditOriginal.includes("'supply.integration_movement_posted'"),
   dbOriginal.includes("version: 141") && dbOriginal.includes("add_atomic_integration_supply_postings"),
-  existsSync(paths.service) && readUtf8(paths.service) === serviceBundle
+  existsSync(paths.service) && readUtf8(paths.service) === serviceBundle,
+  existsSync(paths.test) && readUtf8(paths.test) === testBundle
 ];
 if (installedMarkers.every(Boolean)) {
   console.log("[FloCafe installer] Extension v141 is already installed in this checkout.");
@@ -253,7 +256,8 @@ const updates = [
   { file: paths.audit, content: audit },
   { file: paths.openapi, content: openapi },
   { file: paths.routes, content: routes },
-  { file: paths.db, content: db }
+  { file: paths.db, content: db },
+  { file: paths.test, content: testBundle }
 ];
 
 console.log("[FloCafe installer] Preflight passed.");
