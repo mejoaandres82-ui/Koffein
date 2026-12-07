@@ -29,7 +29,7 @@ This repository was empty when connected on 2026-12-05. The first commit establi
 - [Blender Agentic Workflow](docs/BLENDER_AGENTIC_WORKFLOW.md) — 28 specialist skills, live MCP inspection, visual QA and asset approval gates.
 - Root [AGENTS.md](AGENTS.md) — mandatory routing and safety rules for AI coding agents.
 
-Install the skills once on the Windows workstation with `npx --yes @el4cteo/blender-skills@1.4.2 --agent all`. The live Blender bridge is a separate tool: `uvx mcp-for-blender setup`. See the workflow before installation. These commands are not executed by GitHub and do not mean the workstation is already connected.
+Install the skills once on the Windows workstation with `npx --yes @el4cteo/blender-skills@1.4.2 --agent all`. The live Blender bridge is a separate tool: `uvx --python 3.11 --from "mcp-for-blender==2.5.0" mcp-for-blender setup`. See the workflow before installation. These commands are not executed by GitHub and do not mean the workstation is already connected.
 
 ## Repository map
 
