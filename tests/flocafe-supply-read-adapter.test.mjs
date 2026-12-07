@@ -209,3 +209,70 @@ test("a marker with a different supply ID is never considered a matching remote 
   });
   assert.equal(match,null);
 });
+
+
+test("atomic integration postings reconcile by durable reference as well as exact reason marker", async () => {
+  const idempotencyKey = "koffein:procurement:receipt-durable:line-1";
+  const adapter = createFloCafeSupplyReadAdapter({
+    baseUrl: "http://127.0.0.1:3001",
+    getAccessToken: async () => "staff-token",
+    fetchImpl: async () => response(200, {
+      movements: [{
+        id: 902,
+        supply_id: "demo-coffee",
+        reference_type: "integration_supply_posting",
+        reference_id: "koffein:" + idempotencyKey,
+        reason: floCafeProcurementReasonMarker(idempotencyKey),
+        movement_type: "receive",
+        quantity_delta: 500,
+        unit: "g",
+        stock_after: 750
+      }],
+      nextCursor: null
+    })
+  });
+  const result = await adapter.inspectStockPosting({
+    supplyId: "demo-coffee",
+    idempotencyKey,
+    movementType: "PURCHASE_RECEIPT",
+    inventoryDirection: "INCREASE",
+    quantityMilli: 500000,
+    unit: "g"
+  });
+  assert.equal(result.status, "FOUND_MATCHING_MOVEMENT");
+  assert.equal(result.referenceMode, "DURABLE_LEDGER_REFERENCE");
+  assert.equal(result.safeToRetry, false);
+});
+
+test("a wrong non-null integration reference blocks an otherwise matching ledger reason", async () => {
+  const idempotencyKey = "koffein:procurement:receipt-ref-conflict:line-1";
+  const adapter = createFloCafeSupplyReadAdapter({
+    baseUrl: "http://127.0.0.1:3001",
+    getAccessToken: async () => "staff-token",
+    fetchImpl: async () => response(200, {
+      movements: [{
+        id: 903,
+        supply_id: "demo-coffee",
+        reference_type: "integration_supply_posting",
+        reference_id: "koffein:another-key",
+        reason: floCafeProcurementReasonMarker(idempotencyKey),
+        movement_type: "receive",
+        quantity_delta: 500,
+        unit: "g",
+        stock_after: 750
+      }],
+      nextCursor: null
+    })
+  });
+  await assert.rejects(
+    () => adapter.inspectStockPosting({
+      supplyId: "demo-coffee",
+      idempotencyKey,
+      movementType: "PURCHASE_RECEIPT",
+      inventoryDirection: "INCREASE",
+      quantityMilli: 500000,
+      unit: "g"
+    }),
+    error => error.code === "REMOTE_MOVEMENT_CONFLICT"
+  );
+});
