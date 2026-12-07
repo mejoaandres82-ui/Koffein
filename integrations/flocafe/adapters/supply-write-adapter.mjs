@@ -50,6 +50,7 @@ function requireStagingApproval(approval, expectedExternalSystem) {
 
 function movementRequest(event) {
   if (!event || typeof event !== "object") fail("INVALID_EVENT", "A Procurement stock-posting event is required");
+  if (event.dataLabel !== "STAGING_VERIFIED") fail("STAGING_EVENT_REQUIRED", "Only explicitly STAGING_VERIFIED Procurement events may be written");
   const supplyId = safeEventText(event.supplyId, "supplyId", 100);
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(supplyId)) {
     fail("INVALID_EVENT", "supplyId contains unsupported path characters");
@@ -183,7 +184,7 @@ export function createFloCafeSupplyWriteAdapter({
 
   async function inspectAtomicCapability({ signal } = {}) {
     const { payload } = await request(OPENAPI_PATH, { signal });
-    const path = payload?.paths?.[API_PREFIX + "/supplies/{id}/movements"];
+    const path = payload?.paths?.["/supplies/{id}/movements"];
     const operation = path?.post;
     if (!operation ||
         operation["x-required-scope"] !== "supplies:write" ||
