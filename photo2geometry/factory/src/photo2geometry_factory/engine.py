@@ -114,19 +114,171 @@ def flatware_parts(kind:str,d:dict[str,Any])->list[tuple[str,trimesh.Trimesh]]:
  else: raise ValueError(f"Unsupported flatware kind: {kind}")
  return parts
 
+def lathe_open_profile(profile:list[tuple[float,float]],segments:int=192)->trimesh.Trimesh:
+ if len(profile)<4: raise ValueError("Open lathe profile requires at least four points")
+ if any(r<=0 for r,_ in profile): raise ValueError("Open lathe radii must be positive")
+ verts=[]
+ for r,z in profile:
+  for i in range(segments):
+   a=2*math.pi*i/segments; verts.append([r*math.cos(a),r*math.sin(a),z])
+ faces=[]; nr=len(profile)
+ for j in range(nr):
+  nj=(j+1)%nr
+  for i in range(segments):
+   ni=(i+1)%segments
+   a=j*segments+i; b=j*segments+ni; c=nj*segments+ni; d=nj*segments+i
+   faces.extend(([a,b,c],[a,c,d]))
+ mesh=trimesh.Trimesh(vertices=np.asarray(verts),faces=np.asarray(faces),process=True)
+ trimesh.repair.fix_normals(mesh)
+ return mesh
+
+def ring_mesh(inner_radius:float,outer_radius:float,z0:float,z1:float,segments:int=192)->trimesh.Trimesh:
+ if inner_radius<=0 or outer_radius<=inner_radius or z1<=z0:
+  raise ValueError("Invalid ring dimensions")
+ return lathe_open_profile([
+  (inner_radius,z0),(outer_radius,z0),(outer_radius,z1),(inner_radius,z1)
+ ],segments)
+
+def chemex_parts(spec:dict[str,Any])->list[tuple[str,trimesh.Trimesh,str]]:
+ d=spec["dimensions_mm"]; h=float(d["height"])
+ top=float(d["top_diameter"])/2; base=float(d["base_diameter"])/2
+ waist=float(d.get("waist_diameter",d["top_diameter"]*.72))/2
+ wall=float(d.get("wall",2.2)); foot=float(d.get("foot_diameter",d["base_diameter"]*.58))/2
+ floor=float(d.get("floor",4.5)); rim_z=h-.5; floor_z=floor
+ profile=[
+  (0.0,0.0),(max(foot,1.0),.5),(base*.88,h*.08),(base,h*.17),
+  (base*.84,h*.34),(waist,h*.62),(top,rim_z),(max(top-wall,1.0),rim_z),
+  (max(top-wall,1.0),h*.91),(max(waist-wall,1.0),h*.62),
+  (base*.84-wall,h*.34),(base-wall,h*.17),(base*.82-wall,h*.08),
+  (max(foot-wall,1.0),floor_z),(0.0,floor_z)
+ ]
+ body=lathe(profile,int(spec.get("quality",{}).get("radial_segments",256)))
+ collar=ring_mesh(waist+1.0,waist+7.0,h*.62-5.5,h*.62+5.5,192)
+ strap=ring_mesh(waist+7.1,waist+8.3,h*.62-3.2,h*.62+3.2,192)
+ return [
+  ("chemex_hourglass_glass_body",body,"borosilicate_glass"),
+  ("chemex_bamboo_neck_collar",collar,"bamboo"),
+  ("chemex_collar_retaining_band",strap,"brushed_black_steel")
+ ]
+
+def aeropress_parts(spec:dict[str,Any])->list[tuple[str,trimesh.Trimesh,str]]:
+ d=spec["dimensions_mm"]; h=float(d["height"])
+ top=float(d["top_diameter"])/2; base=float(d.get("base_diameter",d["top_diameter"]))/2
+ wall=float(d.get("wall",3.0)); floor=float(d.get("floor",3.5))
+ vessel=vessel_profile(spec)
+ barrel=lathe(vessel,int(spec.get("quality",{}).get("radial_segments",192)))
+ inner=max(2.0,top-wall-1.0)
+ cap=trimesh.creation.cylinder(radius=base+2.2,height=4.0,sections=96)
+ cap.apply_translation([0,0,4.0])
+ filter_disk=trimesh.creation.cylinder(radius=inner*.92,height=3.0,sections=96)
+ filter_disk.apply_translation([0,0,max(7.0,floor+4.0)])
+ rod_length=float(d.get("plunger_rod_length",62.0))
+ rod=trimesh.creation.cylinder(radius=2.7,height=rod_length,sections=32)
+ rod.apply_translation([0,0,h-5.0+rod_length*.5])
+ knob=trimesh.creation.icosphere(subdivisions=3,radius=6.5)
+ knob.apply_translation([0,0,h+rod_length-5.0])
+ return [
+  ("aeropress_polymer_barrel",barrel,"matte_polymer"),
+  ("aeropress_filter_cap",cap,"brushed_black_steel"),
+  ("aeropress_internal_plunger_disk",filter_disk,"matte_polymer"),
+  ("aeropress_plunger_rod",rod,"matte_polymer"),
+  ("aeropress_plunger_grip",knob,"matte_polymer")
+ ]
+
+def v60_parts(spec:dict[str,Any])->list[tuple[str,trimesh.Trimesh,str]]:
+ d=spec["dimensions_mm"]; h=float(d["height"])
+ top=float(d["top_diameter"])/2; bottom=float(d["base_diameter"])/2
+ wall=float(d.get("wall",4.0)); floor=float(d.get("floor",5.0))
+ inner_bottom=max(2.0,bottom-wall)
+ inner_top=max(inner_bottom+1.0,top-wall)
+ shell=lathe_open_profile([
+  (inner_bottom,1.2),(bottom,1.2),(top,h),(inner_top,h)
+ ],int(spec.get("quality",{}).get("radial_segments",256)))
+ foot=ring_mesh(max(1.0,bottom-3.2),bottom+2.0,.2,4.0,192)
+ parts=[
+  ("v60_conical_dripper_shell",shell,"white_ceramic"),
+  ("v60_lower_support_rim",foot,"white_ceramic")
+ ]
+ rib_count=max(6,min(24,int(d.get("rib_count",12))))
+ rise=h-3.0
+ radial_delta=inner_top-inner_bottom
+ length=math.sqrt(rise*rise+radial_delta*radial_delta)
+ direction=np.asarray([radial_delta,0.0,rise],dtype=float); direction/=np.linalg.norm(direction)
+ source=np.asarray([0.0,0.0,1.0])
+ axis=np.cross(source,direction)
+ dot=float(np.clip(np.dot(source,direction),-1.0,1.0))
+ for i in range(rib_count):
+  angle=2*math.pi*i/rib_count
+  rib=trimesh.creation.cylinder(radius=.75,height=length,sections=10)
+  if np.linalg.norm(axis)>1e-8:
+   rib.apply_transform(trimesh.transformations.rotation_matrix(math.acos(dot),axis/np.linalg.norm(axis)))
+  start=np.asarray([inner_bottom*math.cos(angle),inner_bottom*math.sin(angle),2.0])
+  end=np.asarray([inner_top*math.cos(angle),inner_top*math.sin(angle),h-1.0])
+  rib.apply_translation((start+end)*.5)
+  parts.append(("v60_internal_rib_"+str(i+1).zfill(2),rib,"white_ceramic"))
+ return parts
+
+def french_press_parts(spec:dict[str,Any])->list[tuple[str,trimesh.Trimesh,str]]:
+ d=spec["dimensions_mm"]; h=float(d["height"])
+ top=float(d["top_diameter"])/2; wall=float(d.get("wall",2.2))
+ glass=lathe(vessel_profile(spec),int(spec.get("quality",{}).get("radial_segments",256)))
+ lid=trimesh.creation.cylinder(radius=top+3.0,height=6.0,sections=96)
+ lid.apply_translation([0,0,h+1.0])
+ rod_length=float(d.get("plunger_rod_length",70.0))
+ rod=trimesh.creation.cylinder(radius=2.2,height=rod_length,sections=32)
+ rod.apply_translation([0,0,h+3.0+rod_length*.48])
+ disk=trimesh.creation.cylinder(radius=max(2.0,top-wall-3.0),height=2.2,sections=96)
+ disk.apply_translation([0,0,16.0])
+ knob=trimesh.creation.icosphere(subdivisions=3,radius=6.5)
+ knob.apply_translation([0,0,h+rod_length+2.0])
+ handle_x=top+9.0
+ handle=trimesh.creation.cylinder(radius=2.7,height=h*.34,sections=24)
+ handle.apply_translation([handle_x,0,h*.55])
+ links=[]
+ for z in (h*.39,h*.71):
+  link=trimesh.creation.cylinder(radius=2.1,height=9.5,sections=20)
+  link.apply_transform(trimesh.transformations.rotation_matrix(math.pi/2,[0,1,0]))
+  link.apply_translation([top+4.5,0,z])
+  links.append(link)
+ return [
+  ("french_press_glass_body",glass,"borosilicate_glass"),
+  ("french_press_metal_lid",lid,"brushed_black_steel"),
+  ("french_press_plunger_rod",rod,"stainless_steel"),
+  ("french_press_filter_disk",disk,"stainless_steel"),
+  ("french_press_plunger_knob",knob,"brushed_black_steel"),
+  ("french_press_handle",handle,"brushed_black_steel"),
+  ("french_press_handle_link_top",links[0],"brushed_black_steel"),
+  ("french_press_handle_link_bottom",links[1],"brushed_black_steel")
+ ]
+
 def build_product(spec:dict[str,Any],output_dir:Path)->dict[str,Any]:
- pid=spec["product_id"]; family=spec["family"]; preset=spec["material"]; mat=material_for(preset); scene=trimesh.Scene(); parts=[]
+ pid=spec["product_id"]; family=spec["family"]; preset=spec["material"]; scene=trimesh.Scene(); parts=[]
  if family=="rotational_vessel":
-  m=lathe(vessel_profile(spec),int(spec.get("quality",{}).get("radial_segments",192))); m.visual.material=mat; parts.append(m)
+  shape=spec["shape"]
+  if shape=="carafe":
+   parts=chemex_parts(spec)
+  elif shape=="press_brewer" and preset=="matte_polymer":
+   parts=aeropress_parts(spec)
+  elif shape=="press_brewer" and preset=="borosilicate_glass":
+   parts=french_press_parts(spec)
+  elif shape=="dripper":
+   parts=v60_parts(spec)
+  else:
+   mesh=lathe(vessel_profile(spec),int(spec.get("quality",{}).get("radial_segments",192)))
+   parts=[(shape+"_body",mesh,preset)]
  elif family=="flatware":
-  for _,m in flatware_parts(spec["shape"],spec["dimensions_mm"]): m.visual.material=mat; parts.append(m)
- else: raise ValueError(f"Unsupported family: {family}")
- for i,m in enumerate(parts):
-  x=m.copy(); x.vertices*=.001
-  scene.add_geometry(x,geom_name=f"{pid}_part_{i+1}",node_name=f"{pid}_part_{i+1}")
+  parts=[(name,mesh,preset) for name,mesh in flatware_parts(spec["shape"],spec["dimensions_mm"])]
+ else:
+  raise ValueError(f"Unsupported family: {family}")
+ meshes=[]; part_names=[]
+ for i,(name,mesh,material_key) in enumerate(parts):
+  item=mesh.copy(); item.vertices*=.001
+  item.visual.material=material_for(material_key)
+  scene.add_geometry(item,geom_name=f"{pid}_{name}",node_name=f"{pid}_{name}")
+  meshes.append(mesh); part_names.append(name)
  output_dir.mkdir(parents=True,exist_ok=True); path=output_dir/f"{pid}.glb"; scene.export(path)
- bounds=np.asarray([m.bounds for m in parts])
- return {"product_id":pid,"family":family,"shape":spec["shape"],"material":preset,"glb":path.name,"glb_bytes":path.stat().st_size,"parts":len(parts),"part_watertight":[bool(m.is_watertight) for m in parts],"part_components":[int(m.body_count) for m in parts],"source_units":"millimeters","glb_units":"meters","bounds_mm":[bounds[:,0,:].min(axis=0).tolist(),bounds[:,1,:].max(axis=0).tolist()],"status":"prototype_generated","quality_stage":"parametric_blockout" if family=="flatware" else "parametric_vessel_candidate","commercial_ready":False,"required_next_gates":["Blender Cycles visual inspection","product-specific proportion and ergonomic review","PBR material QA","GLB independent-viewer inspection"]}
+ bounds=np.asarray([m.bounds for m in meshes])
+ return {"product_id":pid,"family":family,"shape":spec["shape"],"material":preset,"glb":path.name,"glb_bytes":path.stat().st_size,"parts":len(meshes),"part_names":part_names,"part_watertight":[bool(m.is_watertight) for m in meshes],"part_components":[int(m.body_count) for m in meshes],"source_units":"millimeters","glb_units":"meters","bounds_mm":[bounds[:,0,:].min(axis=0).tolist(),bounds[:,1,:].max(axis=0).tolist()],"status":"prototype_generated","quality_stage":"parametric_equipment_candidate" if spec["shape"] in {"carafe","press_brewer","dripper"} else "parametric_blockout" if family=="flatware" else "parametric_vessel_candidate","commercial_ready":False,"required_next_gates":["Blender Cycles visual inspection","product-specific proportion and ergonomic review","PBR material QA","GLB independent-viewer inspection"]}
 
 def build_catalog(catalog_path:Path,output_dir:Path)->list[dict[str,Any]]:
  catalog=json.loads(catalog_path.read_text(encoding="utf-8")); reports=[]
