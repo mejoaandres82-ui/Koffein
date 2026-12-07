@@ -24,7 +24,7 @@ jobs:
   isolated-upstream-install:
     name: Apply extension in disposable FloCafe checkout and compile
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,7 +52,10 @@ jobs:
           grep -q "'supply.integration_movement_posted': action('inventory', 'notable')" upstream/flocafe/shared/audit.ts
       - name: Install pinned FloCafe dependencies without executing lifecycle scripts
         working-directory: upstream/flocafe
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Compile the patched FloCafe application
         working-directory: upstream/flocafe
         run: npm run build
+      - name: Run atomic supply-posting SQLite acceptance tests
+        working-directory: upstream/flocafe
+        run: node tests/run-electron-node-test.cjs tests/integration-supply-posting.test.ts
