@@ -26,7 +26,7 @@ function capability() {
   return {
     openapi: "3.0.3",
     paths: {
-      "/api/integrations/v1/supplies/{id}/movements": {
+      "/supplies/{id}/movements": {
         post: {
           "x-required-scope": "supplies:write",
           "x-idempotency-mode": "transactional-ledger-v1",
@@ -109,12 +109,12 @@ test("STAGING requires explicit approval and permanently disabled live writes", 
 test("the server must advertise the transactional idempotency contract before writes", async () => {
   for (const openapi of [
     { paths: {} },
-    { paths: { "/api/integrations/v1/supplies/{id}/movements": { post: {
+    { paths: { "/supplies/{id}/movements": { post: {
       "x-required-scope": "supplies:write",
       "x-idempotency-mode": "request-cache",
       "x-durable-ledger-reference": "integration_supply_posting"
     } } } },
-    { paths: { "/api/integrations/v1/supplies/{id}/movements": { post: {
+    { paths: { "/supplies/{id}/movements": { post: {
       "x-required-scope": "inventory:write",
       "x-idempotency-mode": "transactional-ledger-v1",
       "x-durable-ledger-reference": "integration_supply_posting"
