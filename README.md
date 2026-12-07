@@ -19,8 +19,9 @@ Create a premium, editorial, cinematic and interactive experience inspired by th
 The active implementation is developed on `feat/neuro-motion-commerce-v13`. Pull request [#9](https://github.com/mejoaandres82-ui/Koffein/pull/9) targets `main` and remains open as a draft; it has not been merged or deployed.
 
 - The V13 experience is a native HTML/CSS/JavaScript prototype with GSAP/ScrollTrigger, optional Lenis scrolling, progressive enhancement and a lazy Three.js GLB viewer.
-- The storefront connector currently performs **read-only** WooCommerce Store API queries for the three mapped retail coffee SKUs and public variations. The official store product pages remain the purchase destination.
-- The local product shortlist is not a cart, order or reservation. Headless cart mutation, checkout and payment are **not implemented or enabled** in V13.
+- The catalog connector performs **read-only** WooCommerce Store API queries for the three mapped retail coffee SKUs and public variations. The official store product pages remain the purchase destination.
+- A separate Cart-Token headless cart client now implements server-side cart reads/add/update/remove and mocked unit tests. It is **not wired into the V13 UI** and is awaiting a real browser-origin/CORS test. The local product shortlist remains a selection aid, not a cart, order or reservation.
+- Checkout and payment submission remain **not implemented or enabled**; no live cart mutation or order/payment request has been executed.
 - A GitHub-first product research/factory pipeline, JSON scene specifications, Blender builder, Khronos GLB validator, approval gate and concept-asset workflow exist. Final Blender geometry currently supports the `espresso_beverage` adapter only.
 - Prices and menu attributes transcribed from source material remain provisional until verified against the current shop catalogue.
 - Photo intake is deliberately paused. Do not upload, scan, index or reactivate incoming product photos. Historical files remain untouched.
