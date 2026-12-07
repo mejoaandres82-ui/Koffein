@@ -31,15 +31,55 @@ jobs:
             libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 \
             libgl1 libegl1 libx11-6 libxext6 libxxf86vm1
 
-      - name: Download and verify Blender 5.2.4
+      - name: Download and verify Blender 5.2.4 from official mirror with fallback
         shell: bash
         run: |
           set -euo pipefail
-          base="https://download.blender.org/release/Blender5.2"
           archive="blender-5.2.4-linux-x64.tar.xz"
-          curl --fail --location --retry 3 --retry-delay 2 "$base/$archive" --output "$RUNNER_TEMP/$archive"
-          curl --fail --location --retry 3 "$base/blender-5.2.4.sha256" --output "$RUNNER_TEMP/blender-5.2.4.sha256"
-          grep "$archive" "$RUNNER_TEMP/blender-5.2.4.sha256" > "$RUNNER_TEMP/blender-5.2.4-linux.sha256"
+          checksum="blender-5.2.4.sha256"
+          archive_path="$RUNNER_TEMP/$archive"
+          checksum_path="$RUNNER_TEMP/$checksum"
+
+          archive_urls=(
+            "https://mirror.blender.org/release/Blender5.2/$archive"
+            "https://mirror.nju.edu.cn/blender/release/Blender5.2/$archive"
+            "https://debian.sbor.net/mirrors/blender/Blender5.2/$archive"
+            "https://download.blender.org/release/Blender5.2/$archive"
+          )
+          downloaded=0
+          for url in "\${archive_urls[@]}"; do
+            echo "Trying Blender archive mirror: $url"
+            if curl --fail --location --retry 4 --retry-all-errors --retry-delay 5 \
+                --connect-timeout 20 --max-time 900 "$url" --output "$archive_path"; then
+              if [ -s "$archive_path" ]; then
+                downloaded=1
+                break
+              fi
+            fi
+            rm -f "$archive_path"
+          done
+          test "$downloaded" -eq 1
+          test -s "$archive_path"
+
+          checksum_urls=(
+            "https://download.blender.org/release/Blender5.2/$checksum"
+            "https://mirror.blender.org/release/Blender5.2/$checksum"
+            "https://mirror.nju.edu.cn/blender/release/Blender5.2/$checksum"
+          )
+          checksum_downloaded=0
+          for url in "\${checksum_urls[@]}"; do
+            echo "Trying checksum manifest: $url"
+            if curl --fail --location --retry 3 --retry-all-errors --retry-delay 3 \
+                --connect-timeout 20 --max-time 120 "$url" --output "$checksum_path"; then
+              if grep -q "$archive" "$checksum_path"; then
+                checksum_downloaded=1
+                break
+              fi
+            fi
+            rm -f "$checksum_path"
+          done
+          test "$checksum_downloaded" -eq 1
+          grep "$archive" "$checksum_path" > "$RUNNER_TEMP/blender-5.2.4-linux.sha256"
           cd "$RUNNER_TEMP"
           sha256sum --check blender-5.2.4-linux.sha256
           tar -xf "$archive"
