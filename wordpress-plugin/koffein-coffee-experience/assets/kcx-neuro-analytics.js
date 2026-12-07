@@ -84,6 +84,34 @@
     ));
   });
 
+  root.addEventListener("kcx:pairings_rendered", function (event) {
+    var detail = event.detail || {};
+    var slug = String(detail.primaryProductSlug || "").slice(0, 80);
+    var count = Number(detail.pairingCount);
+    send("pairings_rendered", Object.assign(
+      slug ? { primary_product_slug: slug } : {},
+      Number.isInteger(count) && count > 0 && count <= 2 ? { pairing_count: count } : {}
+    ));
+  });
+
+  root.addEventListener("kcx:pairing_selected", function (event) {
+    var detail = event.detail || {};
+    send("pairing_selected", {
+      pairing_rule_id: String(detail.ruleId || "").slice(0, 80),
+      product_slug: String(detail.productSlug || "").slice(0, 80),
+      primary_product_slug: String(detail.primaryProductSlug || "").slice(0, 80)
+    });
+  });
+
+  root.addEventListener("kcx:pairing_add_to_cart_confirmed", function (event) {
+    var detail = event.detail || {};
+    send("pairing_add_to_cart_confirmed", {
+      pairing_rule_id: String(detail.ruleId || "").slice(0, 80),
+      product_slug: String(detail.productSlug || "").slice(0, 80),
+      primary_product_slug: String(detail.primaryProductSlug || "").slice(0, 80)
+    });
+  });
+
   root.addEventListener("kcx:model_3d_opened", function (event) {
     var slug = String(event.detail && event.detail.productSlug || "").slice(0, 80);
     send("menu_3d_opened", slug ? { product_slug: slug } : {});
