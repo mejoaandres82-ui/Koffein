@@ -20,6 +20,8 @@
 - Probar Koffein Match con preferencias de clientes; medir selección/adición sin afirmar aumento de conversión antes de tiempo.
 
 ## P3 — Retención
+- Favoritos locales ya están disponibles como lista privada de este dispositivo; no equivalen a cuenta ni membresía.
+- Definir con Koffein si se requiere sincronización, cuenta o favoritos multi-dispositivo y qué datos requiere.
 - Definir si Koffein quiere cuenta/favoritos y qué datos necesita.
 - Diseñar Koffein Regulars como ledger backend auditable.
 - No crear puntos ficticios ni persistencia local que simule saldos reales.
