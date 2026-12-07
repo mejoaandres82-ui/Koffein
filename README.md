@@ -108,6 +108,7 @@ Koffein Café OS is documented as a future modular application, but it is not co
 The existing 0.3.4 premium experience remains preserved. Development of the operations engine and first-party extensions is tracked in [PR #21](https://github.com/mejoaandres82-ui/Koffein/pull/21).
 
 - [Koffein OS engineering specification](docs/KOFFEIN_OS_ENGINEERING_SPEC.md)
+- [Windows local DEMO runbook](docs/KOFFEIN_OS_LOCAL_DEMO_GUIDE.md)
 - [Sprint 0 audit and implementation evidence](docs/KOFFEIN_OS_SPRINT_0_AUDIT.md)
 - [FloCafe engine integration and demo import](integrations/flocafe/README.md)
 - [Procurement demo console](integrations/flocafe/procurement/README.md)
