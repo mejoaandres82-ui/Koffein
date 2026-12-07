@@ -80,6 +80,7 @@
         "object_name": "DEMO_COFFEE_POUCH",
         "geometry_type": "soft_pouch_blockout",
         "design_profile_id": "coffee_bag_pouch_demo",
+        "design_variant_id": null,
         "profile_curve": null,
         "dimensions_mm": {
           "height_mm": 210,
@@ -125,6 +126,7 @@
     },
     "archetype_id": "coffee_bag",
     "model_method": "soft_pouch_blockout",
+    "vessel_profile_variant": null,
     "art_direction_id": "KOF-RETAIL-002"
   },
   "materials": {

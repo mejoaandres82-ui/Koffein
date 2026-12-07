@@ -89,110 +89,111 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "japanese_cup_small_demo",
+        "design_variant_id": "affogato_bowl",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            21.5,
+            22.145,
             0
           ],
           [
-            22.7,
-            1.2
+            23.48,
+            1.056
           ],
           [
-            23,
-            4.5
+            24.061,
+            3.96
           ],
           [
-            24,
-            9
+            25.474,
+            7.92
           ],
           [
-            26,
-            17
+            28.183,
+            14.96
           ],
           [
-            27,
-            22
+            29.53,
+            19.36
           ],
           [
-            28.5,
-            29
+            31.363,
+            25.52
           ],
           [
-            29.8,
-            35
+            32.767,
+            30.8
           ],
           [
-            31,
-            42
+            33.833,
+            36.96
           ],
           [
-            32.8,
-            48
+            35.41,
+            42.24
           ],
           [
-            34.5,
-            54
+            36.745,
+            47.52
           ],
           [
-            35,
-            56
+            37.1,
+            49.28
           ],
           [
-            31.2,
-            56
+            33.072,
+            49.28
           ],
           [
-            30.9,
-            53
+            32.989,
+            46.64
           ],
           [
-            29.7,
-            48
+            32.063,
+            42.24
           ],
           [
-            28.5,
-            42
+            31.105,
+            36.96
           ],
           [
-            27,
-            35
+            29.688,
+            30.8
           ],
           [
-            25.7,
-            29
+            28.282,
+            25.52
           ],
           [
-            24,
-            22
+            26.249,
+            19.36
           ],
           [
-            22.5,
-            17
+            24.389,
+            14.96
           ],
           [
-            20.5,
-            9
+            21.759,
+            7.92
           ],
           [
-            19,
-            5
+            19.91,
+            4.4
           ],
           [
             0,
-            5
+            4.4
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 56,
-          "max_diameter_mm": 70,
-          "inner_diameter_mm": 62.4,
+          "height_mm": 49.28,
+          "max_diameter_mm": 77,
+          "inner_diameter_mm": 66.14,
           "wall_thickness_mm": 4,
-          "base_diameter_mm": 46
+          "base_diameter_mm": 47.38
         },
         "radial_segments": 192,
         "surface_finish": "satin_charcoal",
@@ -231,6 +232,7 @@
     },
     "archetype_id": "espresso_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "affogato_bowl",
     "art_direction_id": "affogato"
   },
   "materials": {
@@ -320,6 +322,7 @@
       "cup_finish": "satin_charcoal",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "affogato_bowl",
       "product_id": "affogato",
       "title": "Affogato"
     },

@@ -94,66 +94,67 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "glass_tall_demo",
+        "design_variant_id": "water_highball",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            27,
+            26.46,
             0
           ],
           [
-            29,
-            1.5
+            28.437,
+            1.53
           ],
           [
-            30,
-            5
+            29.458,
+            5.1
           ],
           [
-            31,
-            130
+            31.541,
+            132.6
           ],
           [
-            35,
-            140
+            35.671,
+            142.8
           ],
           [
-            36,
-            145
+            36.72,
+            147.9
           ],
           [
-            33,
-            145
+            33.66,
+            147.9
           ],
           [
-            32,
-            140
+            32.613,
+            142.8
           ],
           [
-            28,
-            130
+            28.489,
+            132.6
           ],
           [
-            27,
-            7
+            26.533,
+            7.14
           ],
           [
-            25,
-            4
+            24.538,
+            4.08
           ],
           [
             0,
-            4
+            4.08
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 145,
-          "max_diameter_mm": 72,
-          "inner_diameter_mm": 66,
+          "height_mm": 147.9,
+          "max_diameter_mm": 73.44,
+          "inner_diameter_mm": 67.32,
           "wall_thickness_mm": 3,
-          "base_diameter_mm": 54
+          "base_diameter_mm": 52.92
         },
         "radial_segments": 192,
         "surface_finish": "satin_ceramic",
@@ -192,6 +193,7 @@
     },
     "archetype_id": "cold_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "water_highball",
     "art_direction_id": "agua_mineral_nacional"
   },
   "materials": {
@@ -276,6 +278,7 @@
       "cup_finish": "satin_ceramic",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "water_highball",
       "product_id": "agua_mineral_nacional",
       "title": "Agua mineral nacional"
     },

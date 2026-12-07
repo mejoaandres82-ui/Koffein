@@ -17,16 +17,16 @@
   ],
   "geometry_metrics": {
     "status": "measured",
-    "mesh_object_count": 6,
-    "vertex_count": 8770,
-    "polygon_count": 8644,
-    "triangle_count_estimate": 17528,
-    "material_slot_count": 6,
-    "estimated_draw_calls": 6,
-    "uv_layer_count": 4,
+    "mesh_object_count": 5,
+    "vertex_count": 8514,
+    "polygon_count": 8514,
+    "triangle_count_estimate": 17020,
+    "material_slot_count": 5,
+    "estimated_draw_calls": 5,
+    "uv_layer_count": 3,
     "uv_requirement": "uv_layers_present",
     "degenerate_face_count": 192,
-    "normal_vectors_checked": 8644,
+    "normal_vectors_checked": 8514,
     "normal_vectors_finite_and_nonzero": true,
     "non_manifold_edge_count": 0,
     "non_manifold_measurement": "measured",
@@ -34,48 +34,40 @@
       {
         "object": "DEMO_VESSEL",
         "dimensions_m": [
-          0.072,
-          0.072,
-          0.145
+          0.06696,
+          0.06696,
+          0.16965
         ]
       },
       {
         "object": "DEMO_VESSEL_RIM_DETAIL",
         "dimensions_m": [
-          0.07236,
-          0.07236,
+          0.067396,
+          0.067396,
           0.00144
         ]
       },
       {
         "object": "DEMO_VESSEL_FOOT_RING",
         "dimensions_m": [
-          0.047,
-          0.047,
+          0.044732,
+          0.044732,
           0.00164
         ]
       },
       {
         "object": "DEMO_PRIMARY_LIQUID",
         "dimensions_m": [
-          0.055424,
-          0.055424,
-          0.0896
-        ]
-      },
-      {
-        "object": "DEMO_FINISH_FOAM_SURFACE",
-        "dimensions_m": [
-          0.05099,
-          0.05099,
-          0.00085
+          0.052192,
+          0.052192,
+          0.105376
         ]
       },
       {
         "object": "DEMO_FINISH_SURFACE",
         "dimensions_m": [
-          0.042123,
-          0.042123,
+          0.039666,
+          0.039666,
           0.00065
         ]
       }
@@ -85,8 +77,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 559256,
-      "file_size_bytes": 559256,
+      "declared_length_bytes": 494116,
+      "file_size_bytes": 494116,
       "length_matches_file": true
     }
   },

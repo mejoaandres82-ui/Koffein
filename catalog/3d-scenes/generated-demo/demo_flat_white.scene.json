@@ -95,86 +95,87 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "cup_ceramic_medium_demo",
+        "design_variant_id": "flat_white_low",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            24,
+            24.24,
             0
           ],
           [
-            26,
-            2
+            26.31,
+            1.8
           ],
           [
-            27,
-            6
+            27.426,
+            5.4
           ],
           [
-            29,
-            18
+            29.771,
+            16.2
           ],
           [
-            33,
-            36
+            34.263,
+            32.4
           ],
           [
-            37,
-            56
+            38.563,
+            50.4
           ],
           [
-            41,
-            76
+            42.555,
+            68.4
           ],
           [
-            43,
-            82
+            44.537,
+            73.8
           ],
           [
-            43,
-            84
+            44.505,
+            75.6
           ],
           [
-            39.5,
-            84
+            40.883,
+            75.6
           ],
           [
-            39,
-            80
+            40.423,
+            72
           ],
           [
-            37,
-            62
+            38.541,
+            55.8
           ],
           [
-            33,
-            42
+            34.337,
+            37.8
           ],
           [
-            29,
-            24
+            29.905,
+            21.6
           ],
           [
-            25,
-            9
+            25.466,
+            8.1
           ],
           [
-            22,
-            5
+            22.326,
+            4.5
           ],
           [
             0,
-            5
+            4.5
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 84,
-          "max_diameter_mm": 86,
-          "inner_diameter_mm": 78,
+          "height_mm": 75.6,
+          "max_diameter_mm": 89.48,
+          "inner_diameter_mm": 80.73,
           "wall_thickness_mm": 3.5,
-          "base_diameter_mm": 52
+          "base_diameter_mm": 52.52
         },
         "radial_segments": 192,
         "surface_finish": "warm_ivory_glaze",
@@ -213,6 +214,7 @@
     },
     "archetype_id": "espresso_milk_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "flat_white_low",
     "art_direction_id": "flat_white"
   },
   "materials": {
@@ -302,6 +304,7 @@
       "cup_finish": "warm_ivory_glaze",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "flat_white_low",
       "product_id": "flat_white",
       "title": "Flat White"
     },

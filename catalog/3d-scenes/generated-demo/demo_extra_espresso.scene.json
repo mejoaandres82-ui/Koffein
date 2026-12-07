@@ -88,110 +88,111 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "japanese_cup_small_demo",
+        "design_variant_id": "extra_espresso_low",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            21.5,
+            21.07,
             0
           ],
           [
-            22.7,
-            1.2
+            22.298,
+            1.032
           ],
           [
-            23,
-            4.5
+            22.738,
+            3.87
           ],
           [
-            24,
-            9
+            23.926,
+            7.74
           ],
           [
-            26,
-            17
+            26.259,
+            14.62
           ],
           [
-            27,
-            22
+            27.447,
+            18.92
           ],
           [
-            28.5,
-            29
+            29.163,
+            24.94
           ],
           [
-            29.8,
-            35
+            30.593,
+            30.1
           ],
           [
-            31,
-            42
+            31.865,
+            36.12
           ],
           [
-            32.8,
-            48
+            33.694,
+            41.28
           ],
           [
-            34.5,
-            54
+            35.384,
+            46.44
           ],
           [
-            35,
-            56
+            35.875,
+            48.16
           ],
           [
-            31.2,
-            56
+            31.98,
+            48.16
           ],
           [
-            30.9,
-            53
+            31.702,
+            45.58
           ],
           [
-            29.7,
-            48
+            30.509,
+            41.28
           ],
           [
-            28.5,
-            42
+            29.295,
+            36.12
           ],
           [
-            27,
-            35
+            27.718,
+            30.1
           ],
           [
-            25.7,
-            29
+            26.298,
+            24.94
           ],
           [
-            24,
-            22
+            24.397,
+            18.92
           ],
           [
-            22.5,
-            17
+            22.724,
+            14.62
           ],
           [
-            20.5,
-            9
+            20.437,
+            7.74
           ],
           [
-            19,
-            5
+            18.802,
+            4.3
           ],
           [
             0,
-            5
+            4.3
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 56,
-          "max_diameter_mm": 70,
-          "inner_diameter_mm": 62.4,
+          "height_mm": 48.16,
+          "max_diameter_mm": 71.75,
+          "inner_diameter_mm": 63.96,
           "wall_thickness_mm": 4,
-          "base_diameter_mm": 46
+          "base_diameter_mm": 45.08
         },
         "radial_segments": 192,
         "surface_finish": "satin_charcoal",
@@ -230,6 +231,7 @@
     },
     "archetype_id": "espresso_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "extra_espresso_low",
     "art_direction_id": "extra_espresso"
   },
   "materials": {
@@ -319,6 +321,7 @@
       "cup_finish": "satin_charcoal",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "extra_espresso_low",
       "product_id": "extra_espresso",
       "title": "Carga de espresso · 1 oz"
     },

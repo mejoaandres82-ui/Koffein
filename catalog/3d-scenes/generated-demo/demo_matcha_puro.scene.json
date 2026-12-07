@@ -95,82 +95,83 @@
         "object_name": "DEMO_MATCHA_BOWL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "matcha_bowl_demo",
+        "design_variant_id": "matcha_bowl",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            31,
+            31.62,
             0
           ],
           [
-            34,
-            3
+            34.971,
+            2.88
           ],
           [
-            39,
-            10
+            40.863,
+            9.6
           ],
           [
-            46,
-            23
+            49.517,
+            22.08
           ],
           [
-            53,
-            40
+            57.785,
+            38.4
           ],
           [
-            58,
-            58
+            62.175,
+            55.68
           ],
           [
-            60,
-            68
+            63.086,
+            65.28
           ],
           [
-            59,
-            73
+            61.36,
+            70.08
           ],
           [
-            55,
-            73
+            57.2,
+            70.08
           ],
           [
-            54,
-            68
+            56.778,
+            65.28
           ],
           [
-            52,
-            57
+            55.835,
+            54.72
           ],
           [
-            47,
-            41
+            51.235,
+            39.36
           ],
           [
-            40,
-            25
+            43.186,
+            24
           ],
           [
-            34,
-            12
+            35.799,
+            11.52
           ],
           [
-            29,
-            7
+            30.152,
+            6.72
           ],
           [
             0,
-            7
+            6.72
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 73,
-          "max_diameter_mm": 120,
-          "inner_diameter_mm": 110,
+          "height_mm": 70.08,
+          "max_diameter_mm": 130.8,
+          "inner_diameter_mm": 114.4,
           "wall_thickness_mm": 5,
-          "base_diameter_mm": 68
+          "base_diameter_mm": 69.36
         },
         "radial_segments": 192,
         "surface_finish": "wabi_sabi_sand",
@@ -209,6 +210,7 @@
     },
     "archetype_id": "matcha_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "matcha_bowl",
     "art_direction_id": "matcha_puro"
   },
   "materials": {
@@ -298,6 +300,7 @@
       "cup_finish": "wabi_sabi_sand",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "matcha_bowl",
       "product_id": "matcha_puro",
       "title": "Matcha puro"
     },

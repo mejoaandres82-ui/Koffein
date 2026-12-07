@@ -94,66 +94,67 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "glass_tall_demo",
+        "design_variant_id": "cola_classic",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            27,
+            25.92,
             0
           ],
           [
-            29,
-            1.5
+            27.887,
+            1.59
           ],
           [
-            30,
-            5
+            28.961,
+            5.3
           ],
           [
-            31,
-            130
+            30.99,
+            137.8
           ],
           [
-            35,
-            140
+            34.765,
+            148.4
           ],
           [
-            36,
-            145
+            35.64,
+            153.7
           ],
           [
-            33,
-            145
+            32.67,
+            153.7
           ],
           [
-            32,
-            140
+            31.785,
+            148.4
           ],
           [
-            28,
-            130
+            27.991,
+            137.8
           ],
           [
-            27,
-            7
+            26.122,
+            7.42
           ],
           [
-            25,
-            4
+            24.107,
+            4.24
           ],
           [
             0,
-            4
+            4.24
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 145,
-          "max_diameter_mm": 72,
-          "inner_diameter_mm": 66,
+          "height_mm": 153.7,
+          "max_diameter_mm": 73.08,
+          "inner_diameter_mm": 65.34,
           "wall_thickness_mm": 3,
-          "base_diameter_mm": 54
+          "base_diameter_mm": 51.84
         },
         "radial_segments": 192,
         "surface_finish": "satin_ceramic",
@@ -192,6 +193,7 @@
     },
     "archetype_id": "cold_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "cola_classic",
     "art_direction_id": "coca"
   },
   "materials": {
@@ -276,6 +278,7 @@
       "cup_finish": "satin_ceramic",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "cola_classic",
       "product_id": "coca",
       "title": "Coca regular / light"
     },

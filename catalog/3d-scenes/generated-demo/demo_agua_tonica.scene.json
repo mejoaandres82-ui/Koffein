@@ -94,66 +94,67 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "glass_tall_demo",
+        "design_variant_id": "tonic_wide_highball",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            27,
+            27.54,
             0
           ],
           [
-            29,
-            1.5
+            29.596,
+            1.47
           ],
           [
-            30,
-            5
+            30.654,
+            4.9
           ],
           [
-            31,
-            130
+            32.156,
+            127.4
           ],
           [
-            35,
-            140
+            36.252,
+            137.2
           ],
           [
-            36,
-            145
+            37.26,
+            142.1
           ],
           [
-            33,
-            145
+            34.155,
+            142.1
           ],
           [
-            32,
-            140
+            33.145,
+            137.2
           ],
           [
-            28,
-            130
+            29.044,
+            127.4
           ],
           [
-            27,
-            7
+            27.609,
+            6.86
           ],
           [
-            25,
-            4
+            25.536,
+            3.92
           ],
           [
             0,
-            4
+            3.92
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 145,
-          "max_diameter_mm": 72,
-          "inner_diameter_mm": 66,
+          "height_mm": 142.1,
+          "max_diameter_mm": 74.84,
+          "inner_diameter_mm": 68.31,
           "wall_thickness_mm": 3,
-          "base_diameter_mm": 54
+          "base_diameter_mm": 55.08
         },
         "radial_segments": 192,
         "surface_finish": "satin_ceramic",
@@ -192,6 +193,7 @@
     },
     "archetype_id": "cold_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "tonic_wide_highball",
     "art_direction_id": "agua_tonica"
   },
   "materials": {
@@ -276,6 +278,7 @@
       "cup_finish": "satin_ceramic",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "tonic_wide_highball",
       "product_id": "agua_tonica",
       "title": "Agua tónica"
     },

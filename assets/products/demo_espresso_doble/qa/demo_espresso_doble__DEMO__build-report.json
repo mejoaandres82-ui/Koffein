@@ -34,48 +34,48 @@
       {
         "object": "DEMO_VESSEL",
         "dimensions_m": [
-          0.07,
-          0.07,
-          0.056
+          0.0728,
+          0.0728,
+          0.05152
         ]
       },
       {
         "object": "DEMO_VESSEL_RIM_DETAIL",
         "dimensions_m": [
-          0.07039,
-          0.07039,
+          0.073148,
+          0.073148,
           0.00144
         ]
       },
       {
         "object": "DEMO_VESSEL_FOOT_RING",
         "dimensions_m": [
-          0.03776,
-          0.03776,
+          0.036676,
+          0.036676,
           0.00164
         ]
       },
       {
         "object": "DEMO_PRIMARY_LIQUID",
         "dimensions_m": [
-          0.055131,
-          0.055131,
-          0.03264
+          0.057308,
+          0.057308,
+          0.029773
         ]
       },
       {
         "object": "DEMO_CREMA_SURFACE",
         "dimensions_m": [
-          0.049618,
-          0.049618,
+          0.051578,
+          0.051578,
           0.00062
         ]
       },
       {
         "object": "ESPRESSO_CREMA",
         "dimensions_m": [
-          0.049618,
-          0.049618,
+          0.051578,
+          0.051578,
           0.00058
         ]
       },
@@ -133,8 +133,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 779212,
-      "file_size_bytes": 779212,
+      "declared_length_bytes": 778644,
+      "file_size_bytes": 778644,
       "length_matches_file": true
     }
   },

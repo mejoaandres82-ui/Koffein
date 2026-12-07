@@ -89,110 +89,111 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "japanese_cup_small_demo",
+        "design_variant_id": "espresso_taller",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            21.5,
+            20.64,
             0
           ],
           [
-            22.7,
-            1.2
+            21.809,
+            1.248
           ],
           [
-            23,
-            4.5
+            22.146,
+            4.68
           ],
           [
-            24,
-            9
+            23.175,
+            9.36
           ],
           [
-            26,
-            17
+            25.224,
+            17.68
           ],
           [
-            27,
-            22
+            26.26,
+            22.88
           ],
           [
-            28.5,
-            29
+            27.797,
+            30.16
           ],
           [
-            29.8,
-            35
+            29.118,
+            36.4
           ],
           [
-            31,
-            42
+            30.335,
+            43.68
           ],
           [
-            32.8,
-            48
+            32.121,
+            49.92
           ],
           [
-            34.5,
-            54
+            33.805,
+            56.16
           ],
           [
-            35,
-            56
+            34.3,
+            58.24
           ],
           [
-            31.2,
-            56
+            30.576,
+            58.24
           ],
           [
-            30.9,
-            53
+            30.275,
+            55.12
           ],
           [
-            29.7,
-            48
+            29.086,
+            49.92
           ],
           [
-            28.5,
-            42
+            27.888,
+            43.68
           ],
           [
-            27,
-            35
+            26.382,
+            36.4
           ],
           [
-            25.7,
-            29
+            25.066,
+            30.16
           ],
           [
-            24,
-            22
+            23.342,
+            22.88
           ],
           [
-            22.5,
-            17
+            21.828,
+            17.68
           ],
           [
-            20.5,
-            9
+            19.795,
+            9.36
           ],
           [
-            19,
-            5
+            18.3,
+            5.2
           ],
           [
             0,
-            5
+            5.2
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 56,
-          "max_diameter_mm": 70,
-          "inner_diameter_mm": 62.4,
+          "height_mm": 58.24,
+          "max_diameter_mm": 68.6,
+          "inner_diameter_mm": 61.15,
           "wall_thickness_mm": 4,
-          "base_diameter_mm": 46
+          "base_diameter_mm": 44.16
         },
         "radial_segments": 192,
         "surface_finish": "satin_charcoal",
@@ -231,6 +232,7 @@
     },
     "archetype_id": "espresso_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "espresso_taller",
     "art_direction_id": "americano"
   },
   "materials": {
@@ -320,6 +322,7 @@
       "cup_finish": "satin_charcoal",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "espresso_taller",
       "product_id": "americano",
       "title": "Americano"
     },

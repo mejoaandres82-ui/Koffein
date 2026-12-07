@@ -89,86 +89,87 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "cup_ceramic_medium_demo",
+        "design_variant_id": "jasmine_cup",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            24,
+            23.28,
             0
           ],
           [
-            26,
-            2
+            25.334,
+            1.94
           ],
           [
-            27,
-            6
+            26.545,
+            5.82
           ],
           [
-            29,
-            18
+            29.229,
+            17.46
           ],
           [
-            33,
-            36
+            34.197,
+            34.92
           ],
           [
-            37,
-            56
+            38.862,
+            54.32
           ],
           [
-            41,
-            76
+            42.975,
+            73.72
           ],
           [
-            43,
-            82
+            44.971,
+            79.54
           ],
           [
-            43,
-            84
+            44.935,
+            81.48
           ],
           [
-            39.5,
-            84
+            41.277,
+            81.48
           ],
           [
-            39,
-            80
+            40.819,
+            77.6
           ],
           [
-            37,
-            62
+            38.888,
+            60.14
           ],
           [
-            33,
-            42
+            34.402,
+            40.74
           ],
           [
-            29,
-            24
+            29.545,
+            23.28
           ],
           [
-            25,
-            9
+            24.74,
+            8.73
           ],
           [
-            22,
-            5
+            21.581,
+            4.85
           ],
           [
             0,
-            5
+            4.85
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 84,
-          "max_diameter_mm": 86,
-          "inner_diameter_mm": 78,
+          "height_mm": 81.48,
+          "max_diameter_mm": 89.87,
+          "inner_diameter_mm": 81.51,
           "wall_thickness_mm": 3.5,
-          "base_diameter_mm": 52
+          "base_diameter_mm": 50.44
         },
         "radial_segments": 192,
         "surface_finish": "soft_rose_ceramic",
@@ -207,6 +208,7 @@
     },
     "archetype_id": "tea_infusion",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "jasmine_cup",
     "art_direction_id": "jazmin"
   },
   "materials": {
@@ -296,6 +298,7 @@
       "cup_finish": "soft_rose_ceramic",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "jasmine_cup",
       "product_id": "jazmin",
       "title": "Jazmín"
     },

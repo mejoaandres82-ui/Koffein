@@ -34,41 +34,41 @@
       {
         "object": "DEMO_VESSEL",
         "dimensions_m": [
-          0.07,
-          0.07,
-          0.056
+          0.0742,
+          0.0742,
+          0.04928
         ]
       },
       {
         "object": "DEMO_VESSEL_RIM_DETAIL",
         "dimensions_m": [
-          0.07039,
-          0.07039,
+          0.074527,
+          0.074527,
           0.00144
         ]
       },
       {
         "object": "DEMO_VESSEL_FOOT_RING",
         "dimensions_m": [
-          0.03776,
-          0.03776,
+          0.038844,
+          0.038844,
           0.00164
         ]
       },
       {
         "object": "DEMO_PRIMARY_LIQUID",
         "dimensions_m": [
-          0.055131,
-          0.055131,
-          0.03264
+          0.060544,
+          0.060544,
+          0.028339
         ]
       },
       {
         "object": "DEMO_GELATO_SCOOP",
         "dimensions_m": [
-          0.030874,
-          0.02933,
-          0.024081
+          0.033905,
+          0.03221,
+          0.026446
         ]
       }
     ],
@@ -77,8 +77,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 579840,
-      "file_size_bytes": 579840,
+      "declared_length_bytes": 588484,
+      "file_size_bytes": 588484,
       "length_matches_file": true
     }
   },

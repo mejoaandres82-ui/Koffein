@@ -88,110 +88,111 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "japanese_cup_small_demo",
+        "design_variant_id": "espresso_low",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            21.5,
+            20.855,
             0
           ],
           [
-            22.7,
-            1.2
+            22.091,
+            1.104
           ],
           [
-            23,
-            4.5
+            22.583,
+            4.14
           ],
           [
-            24,
-            9
+            23.84,
+            8.28
           ],
           [
-            26,
-            17
+            26.303,
+            15.64
           ],
           [
-            27,
-            22
+            27.57,
+            20.24
           ],
           [
-            28.5,
-            29
+            29.39,
+            26.68
           ],
           [
-            29.8,
-            35
+            30.898,
+            32.2
           ],
           [
-            31,
-            42
+            32.246,
+            38.64
           ],
           [
-            32.8,
-            48
+            34.14,
+            44.16
           ],
           [
-            34.5,
-            54
+            35.89,
+            49.68
           ],
           [
-            35,
-            56
+            36.4,
+            51.52
           ],
           [
-            31.2,
-            56
+            32.448,
+            51.52
           ],
           [
-            30.9,
-            53
+            32.15,
+            48.76
           ],
           [
-            29.7,
-            48
+            30.913,
+            44.16
           ],
           [
-            28.5,
-            42
+            29.645,
+            38.64
           ],
           [
-            27,
-            35
+            27.995,
+            32.2
           ],
           [
-            25.7,
-            29
+            26.502,
+            26.68
           ],
           [
-            24,
-            22
+            24.506,
+            20.24
           ],
           [
-            22.5,
-            17
+            22.762,
+            15.64
           ],
           [
-            20.5,
-            9
+            20.364,
+            8.28
           ],
           [
-            19,
-            5
+            18.68,
+            4.6
           ],
           [
             0,
-            5
+            4.6
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 56,
-          "max_diameter_mm": 70,
-          "inner_diameter_mm": 62.4,
+          "height_mm": 51.52,
+          "max_diameter_mm": 72.8,
+          "inner_diameter_mm": 64.9,
           "wall_thickness_mm": 4,
-          "base_diameter_mm": 46
+          "base_diameter_mm": 44.62
         },
         "radial_segments": 192,
         "surface_finish": "satin_charcoal",
@@ -230,6 +231,7 @@
     },
     "archetype_id": "espresso_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "espresso_low",
     "art_direction_id": "espresso_doble"
   },
   "materials": {
@@ -319,6 +321,7 @@
       "cup_finish": "satin_charcoal",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "espresso_low",
       "product_id": "espresso_doble",
       "title": "Espresso doble"
     },

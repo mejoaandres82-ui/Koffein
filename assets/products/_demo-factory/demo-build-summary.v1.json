@@ -7,7 +7,7 @@
       "product_id": "demo_abril_mexico",
       "archetype": "tea_infusion",
       "glb": "assets/products/demo_abril_mexico/exports/demo_abril_mexico__DEMO.glb",
-      "glb_size_bytes": 909600,
+      "glb_size_bytes": 911900,
       "qa_report": "assets/products/demo_abril_mexico/qa/demo_abril_mexico__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_abril_mexico/renders/demo_abril_mexico__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -29,33 +29,33 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.086,
-              0.086,
-              0.084
+              0.091368,
+              0.091368,
+              0.07728
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.08615,
-              0.08615,
+              0.091233,
+              0.091233,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.04196,
-              0.04196,
+              0.042766,
+              0.042766,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.075027,
-              0.075027,
-              0.06162
+              0.080878,
+              0.080878,
+              0.056378
             ]
           },
           {
@@ -208,8 +208,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 909600,
-          "file_size_bytes": 909600,
+          "declared_length_bytes": 911900,
+          "file_size_bytes": 911900,
           "length_matches_file": true
         }
       }
@@ -218,7 +218,7 @@
       "product_id": "demo_affogato",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_affogato/exports/demo_affogato__DEMO.glb",
-      "glb_size_bytes": 579840,
+      "glb_size_bytes": 588484,
       "qa_report": "assets/products/demo_affogato/qa/demo_affogato__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_affogato/renders/demo_affogato__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -240,41 +240,41 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.07,
-              0.07,
-              0.056
+              0.0742,
+              0.0742,
+              0.04928
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07039,
-              0.07039,
+              0.074527,
+              0.074527,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.03776,
-              0.03776,
+              0.038844,
+              0.038844,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055131,
-              0.055131,
-              0.03264
+              0.060544,
+              0.060544,
+              0.028339
             ]
           },
           {
             "object": "DEMO_GELATO_SCOOP",
             "dimensions_m": [
-              0.030874,
-              0.02933,
-              0.024081
+              0.033905,
+              0.03221,
+              0.026446
             ]
           }
         ],
@@ -283,8 +283,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 579840,
-          "file_size_bytes": 579840,
+          "declared_length_bytes": 588484,
+          "file_size_bytes": 588484,
           "length_matches_file": true
         }
       }
@@ -293,7 +293,7 @@
       "product_id": "demo_agua_mineral_importada",
       "archetype": "cold_beverage",
       "glb": "assets/products/demo_agua_mineral_importada/exports/demo_agua_mineral_importada__DEMO.glb",
-      "glb_size_bytes": 1274488,
+      "glb_size_bytes": 1283996,
       "qa_report": "assets/products/demo_agua_mineral_importada/qa/demo_agua_mineral_importada__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_agua_mineral_importada/renders/demo_agua_mineral_importada__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -315,65 +315,65 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.072,
-              0.072,
-              0.145
+              0.06624,
+              0.06624,
+              0.16675
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07236,
-              0.07236,
+              0.066686,
+              0.066686,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.047,
-              0.047,
+              0.042918,
+              0.042918,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055743,
-              0.055743,
-              0.1092
+              0.051098,
+              0.051098,
+              0.126165
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_1",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.008533,
+              0.007509,
+              0.010069
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_2",
             "dimensions_m": [
-              0.009377,
-              0.008252,
-              0.011065
+              0.008574,
+              0.007545,
+              0.010117
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_3",
             "dimensions_m": [
-              0.009413,
-              0.008283,
-              0.011107
+              0.008615,
+              0.007581,
+              0.010165
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_4",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.008533,
+              0.007509,
+              0.010069
             ]
           },
           {
@@ -670,8 +670,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1274488,
-          "file_size_bytes": 1274488,
+          "declared_length_bytes": 1283996,
+          "file_size_bytes": 1283996,
           "length_matches_file": true
         }
       }
@@ -680,7 +680,7 @@
       "product_id": "demo_agua_mineral_nacional",
       "archetype": "cold_beverage",
       "glb": "assets/products/demo_agua_mineral_nacional/exports/demo_agua_mineral_nacional__DEMO.glb",
-      "glb_size_bytes": 1181072,
+      "glb_size_bytes": 1189712,
       "qa_report": "assets/products/demo_agua_mineral_nacional/qa/demo_agua_mineral_nacional__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_agua_mineral_nacional/renders/demo_agua_mineral_nacional__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -702,57 +702,57 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.072,
-              0.072,
-              0.145
+              0.07344,
+              0.07344,
+              0.1479
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07236,
-              0.07236,
+              0.073778,
+              0.073778,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.047,
-              0.047,
+              0.046093,
+              0.046093,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055743,
-              0.055743,
-              0.1092
+              0.056475,
+              0.056475,
+              0.111462
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_1",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.009335,
+              0.008215,
+              0.011015
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_2",
             "dimensions_m": [
-              0.009377,
-              0.008252,
-              0.011065
+              0.009406,
+              0.008277,
+              0.011099
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_3",
             "dimensions_m": [
-              0.009413,
-              0.008283,
-              0.011107
+              0.009477,
+              0.008339,
+              0.011182
             ]
           },
           {
@@ -1017,8 +1017,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1181072,
-          "file_size_bytes": 1181072,
+          "declared_length_bytes": 1189712,
+          "file_size_bytes": 1189712,
           "length_matches_file": true
         }
       }
@@ -1027,7 +1027,7 @@
       "product_id": "demo_agua_tonica",
       "archetype": "cold_beverage",
       "glb": "assets/products/demo_agua_tonica/exports/demo_agua_tonica__DEMO.glb",
-      "glb_size_bytes": 1171324,
+      "glb_size_bytes": 1163656,
       "qa_report": "assets/products/demo_agua_tonica/qa/demo_agua_tonica__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_agua_tonica/renders/demo_agua_tonica__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -1049,65 +1049,65 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.072,
-              0.072,
-              0.145
+              0.07452,
+              0.07452,
+              0.1421
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07236,
-              0.07236,
+              0.074842,
+              0.074842,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.047,
-              0.047,
+              0.047907,
+              0.047907,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055743,
-              0.055743,
-              0.1092
+              0.05772,
+              0.05772,
+              0.106938
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_1",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.009618,
+              0.008463,
+              0.011349
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_2",
             "dimensions_m": [
-              0.009377,
-              0.008252,
-              0.011065
+              0.00967,
+              0.008509,
+              0.01141
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_3",
             "dimensions_m": [
-              0.009413,
-              0.008283,
-              0.011107
+              0.009721,
+              0.008555,
+              0.011471
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_4",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.009618,
+              0.008463,
+              0.011349
             ]
           },
           {
@@ -1337,23 +1337,23 @@
           {
             "object": "DEMO_CITRUS_RIND",
             "dimensions_m": [
-              0.015244,
-              0.015244,
+              0.015706,
+              0.015706,
               0.0022
             ]
           },
           {
             "object": "DEMO_CITRUS_PULP",
             "dimensions_m": [
-              0.011539,
-              0.011539,
+              0.011948,
+              0.011948,
               0.0012
             ]
           },
           {
             "object": "DEMO_CITRUS_SEGMENT_1",
             "dimensions_m": [
-              0.00485,
+              0.005022,
               0.00026,
               0.000247
             ]
@@ -1361,23 +1361,23 @@
           {
             "object": "DEMO_CITRUS_SEGMENT_2",
             "dimensions_m": [
-              0.00265,
-              0.00433,
+              0.002736,
+              0.004479,
               0.000247
             ]
           },
           {
             "object": "DEMO_CITRUS_SEGMENT_3",
             "dimensions_m": [
-              0.00265,
-              0.00433,
+              0.002736,
+              0.004479,
               0.000247
             ]
           },
           {
             "object": "DEMO_CITRUS_SEGMENT_4",
             "dimensions_m": [
-              0.00485,
+              0.005022,
               0.00026,
               0.000247
             ]
@@ -1385,16 +1385,16 @@
           {
             "object": "DEMO_CITRUS_SEGMENT_5",
             "dimensions_m": [
-              0.00265,
-              0.00433,
+              0.002736,
+              0.004479,
               0.000247
             ]
           },
           {
             "object": "DEMO_CITRUS_SEGMENT_6",
             "dimensions_m": [
-              0.00265,
-              0.00433,
+              0.002736,
+              0.004479,
               0.000247
             ]
           }
@@ -1404,8 +1404,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1171324,
-          "file_size_bytes": 1171324,
+          "declared_length_bytes": 1163656,
+          "file_size_bytes": 1163656,
           "length_matches_file": true
         }
       }
@@ -1414,7 +1414,7 @@
       "product_id": "demo_americano",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_americano/exports/demo_americano__DEMO.glb",
-      "glb_size_bytes": 778420,
+      "glb_size_bytes": 781648,
       "qa_report": "assets/products/demo_americano/qa/demo_americano__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_americano/renders/demo_americano__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -1436,48 +1436,48 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.07,
-              0.07,
-              0.056
+              0.0686,
+              0.0686,
+              0.05824
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07039,
-              0.07039,
+              0.069011,
+              0.069011,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.03776,
-              0.03776,
+              0.036315,
+              0.036315,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055131,
-              0.055131,
-              0.03264
+              0.05387,
+              0.05387,
+              0.034074
             ]
           },
           {
             "object": "DEMO_CREMA_SURFACE",
             "dimensions_m": [
-              0.04631,
-              0.04631,
+              0.045251,
+              0.045251,
               0.00062
             ]
           },
           {
             "object": "ESPRESSO_CREMA",
             "dimensions_m": [
-              0.049618,
-              0.049618,
+              0.048483,
+              0.048483,
               0.00058
             ]
           },
@@ -1535,8 +1535,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 778420,
-          "file_size_bytes": 778420,
+          "declared_length_bytes": 781648,
+          "file_size_bytes": 781648,
           "length_matches_file": true
         }
       }
@@ -1545,21 +1545,21 @@
       "product_id": "demo_cacao_50",
       "archetype": "cacao_beverage",
       "glb": "assets/products/demo_cacao_50/exports/demo_cacao_50__DEMO.glb",
-      "glb_size_bytes": 1263604,
+      "glb_size_bytes": 1198956,
       "qa_report": "assets/products/demo_cacao_50/qa/demo_cacao_50__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_cacao_50/renders/demo_cacao_50__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
-        "mesh_object_count": 34,
-        "vertex_count": 23114,
-        "polygon_count": 23716,
-        "triangle_count_estimate": 46104,
-        "material_slot_count": 34,
-        "estimated_draw_calls": 34,
-        "uv_layer_count": 32,
+        "mesh_object_count": 33,
+        "vertex_count": 22858,
+        "polygon_count": 23586,
+        "triangle_count_estimate": 45596,
+        "material_slot_count": 33,
+        "estimated_draw_calls": 33,
+        "uv_layer_count": 31,
         "uv_requirement": "uv_layers_present",
         "degenerate_face_count": 192,
-        "normal_vectors_checked": 23716,
+        "normal_vectors_checked": 23586,
         "normal_vectors_finite_and_nonzero": true,
         "non_manifold_edge_count": 0,
         "non_manifold_measurement": "measured",
@@ -1567,48 +1567,40 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.086,
-              0.086,
-              0.084
+              0.090084,
+              0.090084,
+              0.07896
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.08615,
-              0.08615,
+              0.089962,
+              0.089962,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.04196,
-              0.04196,
+              0.043573,
+              0.043573,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.075027,
-              0.075027,
-              0.06162
-            ]
-          },
-          {
-            "object": "DEMO_FINISH_FOAM_SURFACE",
-            "dimensions_m": [
-              0.069025,
-              0.069025,
-              0.00085
+              0.079853,
+              0.079853,
+              0.057689
             ]
           },
           {
             "object": "DEMO_FINISH_SURFACE",
             "dimensions_m": [
-              0.05702,
-              0.05702,
+              0.060688,
+              0.060688,
               0.00065
             ]
           },
@@ -1842,8 +1834,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1263604,
-          "file_size_bytes": 1263604,
+          "declared_length_bytes": 1198956,
+          "file_size_bytes": 1198956,
           "length_matches_file": true
         }
       }
@@ -1852,7 +1844,7 @@
       "product_id": "demo_cacao_cardamomo",
       "archetype": "cacao_beverage",
       "glb": "assets/products/demo_cacao_cardamomo/exports/demo_cacao_cardamomo__DEMO.glb",
-      "glb_size_bytes": 902344,
+      "glb_size_bytes": 916732,
       "qa_report": "assets/products/demo_cacao_cardamomo/qa/demo_cacao_cardamomo__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_cacao_cardamomo/renders/demo_cacao_cardamomo__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -1874,33 +1866,33 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.086,
-              0.086,
-              0.084
+              0.08439,
+              0.08439,
+              0.09072
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.08615,
-              0.08615,
+              0.084456,
+              0.084456,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.04196,
-              0.04196,
+              0.039541,
+              0.039541,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.075027,
-              0.075027,
-              0.06162
+              0.074196,
+              0.074196,
+              0.066862
             ]
           },
           {
@@ -2045,8 +2037,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 902344,
-          "file_size_bytes": 902344,
+          "declared_length_bytes": 916732,
+          "file_size_bytes": 916732,
           "length_matches_file": true
         }
       }
@@ -2055,7 +2047,7 @@
       "product_id": "demo_cappuccino",
       "archetype": "espresso_milk_beverage",
       "glb": "assets/products/demo_cappuccino/exports/demo_cappuccino__DEMO.glb",
-      "glb_size_bytes": 870688,
+      "glb_size_bytes": 889532,
       "qa_report": "assets/products/demo_cappuccino/qa/demo_cappuccino__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_cappuccino/renders/demo_cappuccino__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -2077,48 +2069,48 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.086,
-              0.086,
-              0.084
+              0.090948,
+              0.090948,
+              0.07896
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.08615,
-              0.08615,
+              0.090809,
+              0.090809,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.04196,
-              0.04196,
+              0.042766,
+              0.042766,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.075027,
-              0.075027,
-              0.06162
+              0.080575,
+              0.080575,
+              0.057689
             ]
           },
           {
             "object": "DEMO_MILK_LAYER",
             "dimensions_m": [
-              0.076431,
-              0.076431,
-              0.01896
+              0.081572,
+              0.081572,
+              0.01775
             ]
           },
           {
             "object": "DEMO_MICROFOAM_SURFACE",
             "dimensions_m": [
-              0.071845,
-              0.071845,
+              0.076678,
+              0.076678,
               0.00115
             ]
           },
@@ -2192,8 +2184,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 870688,
-          "file_size_bytes": 870688,
+          "declared_length_bytes": 889532,
+          "file_size_bytes": 889532,
           "length_matches_file": true
         }
       }
@@ -2202,7 +2194,7 @@
       "product_id": "demo_chai_casa",
       "archetype": "tea_infusion",
       "glb": "assets/products/demo_chai_casa/exports/demo_chai_casa__DEMO.glb",
-      "glb_size_bytes": 676516,
+      "glb_size_bytes": 684088,
       "qa_report": "assets/products/demo_chai_casa/qa/demo_chai_casa__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_chai_casa/renders/demo_chai_casa__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -2226,7 +2218,7 @@
             "dimensions_m": [
               0.086,
               0.086,
-              0.084
+              0.08736
             ]
           },
           {
@@ -2240,17 +2232,17 @@
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.04196,
-              0.04196,
+              0.040347,
+              0.040347,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.075027,
-              0.075027,
-              0.06162
+              0.07362,
+              0.07362,
+              0.064241
             ]
           },
           {
@@ -2323,8 +2315,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 676516,
-          "file_size_bytes": 676516,
+          "declared_length_bytes": 684088,
+          "file_size_bytes": 684088,
           "length_matches_file": true
         }
       }
@@ -2333,7 +2325,7 @@
       "product_id": "demo_coca",
       "archetype": "cold_beverage",
       "glb": "assets/products/demo_coca/exports/demo_coca__DEMO.glb",
-      "glb_size_bytes": 1079080,
+      "glb_size_bytes": 1063620,
       "qa_report": "assets/products/demo_coca/qa/demo_coca__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_coca/renders/demo_coca__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -2355,65 +2347,65 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.072,
-              0.072,
-              0.145
+              0.07128,
+              0.07128,
+              0.1537
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07236,
-              0.07236,
+              0.071651,
+              0.071651,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.047,
-              0.047,
+              0.045186,
+              0.045186,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055743,
-              0.055743,
-              0.1092
+              0.0555,
+              0.0555,
+              0.115986
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_1",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.009181,
+              0.008079,
+              0.010833
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_2",
             "dimensions_m": [
-              0.009377,
-              0.008252,
-              0.011065
+              0.009248,
+              0.008139,
+              0.010913
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_3",
             "dimensions_m": [
-              0.009413,
-              0.008283,
-              0.011107
+              0.009316,
+              0.008198,
+              0.010993
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_4",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.009181,
+              0.008079,
+              0.010833
             ]
           },
           {
@@ -2630,8 +2622,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1079080,
-          "file_size_bytes": 1079080,
+          "declared_length_bytes": 1063620,
+          "file_size_bytes": 1063620,
           "length_matches_file": true
         }
       }
@@ -2640,7 +2632,7 @@
       "product_id": "demo_cold_brew",
       "archetype": "cold_beverage",
       "glb": "assets/products/demo_cold_brew/exports/demo_cold_brew__DEMO.glb",
-      "glb_size_bytes": 797252,
+      "glb_size_bytes": 805392,
       "qa_report": "assets/products/demo_cold_brew/qa/demo_cold_brew__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_cold_brew/renders/demo_cold_brew__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -2662,73 +2654,73 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.072,
-              0.072,
-              0.145
+              0.06912,
+              0.06912,
+              0.1624
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07236,
-              0.07236,
+              0.069523,
+              0.069523,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.047,
-              0.047,
+              0.045186,
+              0.045186,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055743,
-              0.055743,
-              0.1092
+              0.053711,
+              0.053711,
+              0.122772
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_1",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.008992,
+              0.007913,
+              0.010611
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_2",
             "dimensions_m": [
-              0.009377,
-              0.008252,
-              0.011065
+              0.009029,
+              0.007946,
+              0.010654
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_3",
             "dimensions_m": [
-              0.009413,
-              0.008283,
-              0.011107
+              0.009066,
+              0.007978,
+              0.010698
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_4",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.008992,
+              0.007913,
+              0.010611
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_5",
             "dimensions_m": [
-              0.009377,
-              0.008252,
-              0.011065
+              0.009029,
+              0.007946,
+              0.010654
             ]
           },
           {
@@ -2865,8 +2857,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 797252,
-          "file_size_bytes": 797252,
+          "declared_length_bytes": 805392,
+          "file_size_bytes": 805392,
           "length_matches_file": true
         }
       }
@@ -2875,7 +2867,7 @@
       "product_id": "demo_cold_brew_mineral",
       "archetype": "cold_beverage",
       "glb": "assets/products/demo_cold_brew_mineral/exports/demo_cold_brew_mineral__DEMO.glb",
-      "glb_size_bytes": 1018932,
+      "glb_size_bytes": 1007452,
       "qa_report": "assets/products/demo_cold_brew_mineral/qa/demo_cold_brew_mineral__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_cold_brew_mineral/renders/demo_cold_brew_mineral__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -2897,65 +2889,65 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.072,
-              0.072,
-              0.145
+              0.06696,
+              0.06696,
+              0.1682
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07236,
-              0.07236,
+              0.067396,
+              0.067396,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.047,
-              0.047,
+              0.042918,
+              0.042918,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055743,
-              0.055743,
-              0.1092
+              0.051738,
+              0.051738,
+              0.127296
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_1",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.008601,
+              0.007569,
+              0.010149
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_2",
             "dimensions_m": [
-              0.009377,
-              0.008252,
-              0.011065
+              0.008653,
+              0.007615,
+              0.01021
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_3",
             "dimensions_m": [
-              0.009413,
-              0.008283,
-              0.011107
+              0.008705,
+              0.00766,
+              0.010272
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_4",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.008601,
+              0.007569,
+              0.010149
             ]
           },
           {
@@ -3156,8 +3148,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1018932,
-          "file_size_bytes": 1018932,
+          "declared_length_bytes": 1007452,
+          "file_size_bytes": 1007452,
           "length_matches_file": true
         }
       }
@@ -3166,7 +3158,7 @@
       "product_id": "demo_cold_brew_tonic",
       "archetype": "cold_beverage",
       "glb": "assets/products/demo_cold_brew_tonic/exports/demo_cold_brew_tonic__DEMO.glb",
-      "glb_size_bytes": 1159652,
+      "glb_size_bytes": 1172972,
       "qa_report": "assets/products/demo_cold_brew_tonic/qa/demo_cold_brew_tonic__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_cold_brew_tonic/renders/demo_cold_brew_tonic__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -3188,65 +3180,65 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.072,
-              0.072,
-              0.145
+              0.07056,
+              0.07056,
+              0.1566
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07236,
-              0.07236,
+              0.070942,
+              0.070942,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.047,
-              0.047,
+              0.044278,
+              0.044278,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055743,
-              0.055743,
-              0.1092
+              0.054576,
+              0.054576,
+              0.118248
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_1",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.009004,
+              0.007923,
+              0.010624
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_2",
             "dimensions_m": [
-              0.009377,
-              0.008252,
-              0.011065
+              0.009077,
+              0.007988,
+              0.010711
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_3",
             "dimensions_m": [
-              0.009413,
-              0.008283,
-              0.011107
+              0.00915,
+              0.008052,
+              0.010797
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_4",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.009004,
+              0.007923,
+              0.010624
             ]
           },
           {
@@ -3476,23 +3468,23 @@
           {
             "object": "DEMO_CITRUS_RIND",
             "dimensions_m": [
-              0.015244,
-              0.015244,
+              0.014971,
+              0.014971,
               0.0022
             ]
           },
           {
             "object": "DEMO_CITRUS_PULP",
             "dimensions_m": [
-              0.011539,
-              0.011539,
+              0.011297,
+              0.011297,
               0.0012
             ]
           },
           {
             "object": "DEMO_CITRUS_SEGMENT_1",
             "dimensions_m": [
-              0.00485,
+              0.004748,
               0.00026,
               0.000247
             ]
@@ -3500,23 +3492,23 @@
           {
             "object": "DEMO_CITRUS_SEGMENT_2",
             "dimensions_m": [
-              0.00265,
-              0.00433,
+              0.002599,
+              0.004242,
               0.000247
             ]
           },
           {
             "object": "DEMO_CITRUS_SEGMENT_3",
             "dimensions_m": [
-              0.00265,
-              0.00433,
+              0.002599,
+              0.004242,
               0.000247
             ]
           },
           {
             "object": "DEMO_CITRUS_SEGMENT_4",
             "dimensions_m": [
-              0.00485,
+              0.004748,
               0.00026,
               0.000247
             ]
@@ -3524,16 +3516,16 @@
           {
             "object": "DEMO_CITRUS_SEGMENT_5",
             "dimensions_m": [
-              0.00265,
-              0.00433,
+              0.002599,
+              0.004242,
               0.000247
             ]
           },
           {
             "object": "DEMO_CITRUS_SEGMENT_6",
             "dimensions_m": [
-              0.00265,
-              0.00433,
+              0.002599,
+              0.004242,
               0.000247
             ]
           }
@@ -3543,8 +3535,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1159652,
-          "file_size_bytes": 1159652,
+          "declared_length_bytes": 1172972,
+          "file_size_bytes": 1172972,
           "length_matches_file": true
         }
       }
@@ -3553,7 +3545,7 @@
       "product_id": "demo_earl_grey",
       "archetype": "tea_infusion",
       "glb": "assets/products/demo_earl_grey/exports/demo_earl_grey__DEMO.glb",
-      "glb_size_bytes": 520008,
+      "glb_size_bytes": 526448,
       "qa_report": "assets/products/demo_earl_grey/qa/demo_earl_grey__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_earl_grey/renders/demo_earl_grey__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -3575,33 +3567,33 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.086,
-              0.086,
-              0.084
+              0.085154,
+              0.085154,
+              0.09072
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.08615,
-              0.08615,
+              0.085303,
+              0.085303,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.04196,
-              0.04196,
+              0.039541,
+              0.039541,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.075027,
-              0.075027,
-              0.06162
+              0.074271,
+              0.074271,
+              0.066862
             ]
           },
           {
@@ -3618,8 +3610,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 520008,
-          "file_size_bytes": 520008,
+          "declared_length_bytes": 526448,
+          "file_size_bytes": 526448,
           "length_matches_file": true
         }
       }
@@ -3628,7 +3620,7 @@
       "product_id": "demo_espresso_doble",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_espresso_doble/exports/demo_espresso_doble__DEMO.glb",
-      "glb_size_bytes": 779212,
+      "glb_size_bytes": 778644,
       "qa_report": "assets/products/demo_espresso_doble/qa/demo_espresso_doble__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_espresso_doble/renders/demo_espresso_doble__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -3650,48 +3642,48 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.07,
-              0.07,
-              0.056
+              0.0728,
+              0.0728,
+              0.05152
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07039,
-              0.07039,
+              0.073148,
+              0.073148,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.03776,
-              0.03776,
+              0.036676,
+              0.036676,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055131,
-              0.055131,
-              0.03264
+              0.057308,
+              0.057308,
+              0.029773
             ]
           },
           {
             "object": "DEMO_CREMA_SURFACE",
             "dimensions_m": [
-              0.049618,
-              0.049618,
+              0.051578,
+              0.051578,
               0.00062
             ]
           },
           {
             "object": "ESPRESSO_CREMA",
             "dimensions_m": [
-              0.049618,
-              0.049618,
+              0.051578,
+              0.051578,
               0.00058
             ]
           },
@@ -3749,8 +3741,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 779212,
-          "file_size_bytes": 779212,
+          "declared_length_bytes": 778644,
+          "file_size_bytes": 778644,
           "length_matches_file": true
         }
       }
@@ -3759,7 +3751,7 @@
       "product_id": "demo_espresso_mineral",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_espresso_mineral/exports/demo_espresso_mineral__DEMO.glb",
-      "glb_size_bytes": 1018864,
+      "glb_size_bytes": 999204,
       "qa_report": "assets/products/demo_espresso_mineral/qa/demo_espresso_mineral__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_espresso_mineral/renders/demo_espresso_mineral__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -3781,57 +3773,57 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.072,
-              0.072,
-              0.145
+              0.06552,
+              0.06552,
+              0.16385
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07236,
-              0.07236,
+              0.065977,
+              0.065977,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.047,
-              0.047,
+              0.043371,
+              0.043371,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055424,
-              0.055424,
-              0.0896
+              0.050532,
+              0.050532,
+              0.101664
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_1",
             "dimensions_m": [
-              0.009311,
-              0.008193,
-              0.010987
+              0.008517,
+              0.007495,
+              0.01005
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_2",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.008537,
+              0.007512,
+              0.010073
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_3",
             "dimensions_m": [
-              0.00937,
-              0.008246,
-              0.011057
+              0.008556,
+              0.00753,
+              0.010096
             ]
           },
           {
@@ -4032,8 +4024,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1018864,
-          "file_size_bytes": 1018864,
+          "declared_length_bytes": 999204,
+          "file_size_bytes": 999204,
           "length_matches_file": true
         }
       }
@@ -4042,7 +4034,7 @@
       "product_id": "demo_espresso_tonic",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_espresso_tonic/exports/demo_espresso_tonic__DEMO.glb",
-      "glb_size_bytes": 943148,
+      "glb_size_bytes": 949924,
       "qa_report": "assets/products/demo_espresso_tonic/qa/demo_espresso_tonic__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_espresso_tonic/renders/demo_espresso_tonic__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -4066,7 +4058,7 @@
             "dimensions_m": [
               0.072,
               0.072,
-              0.145
+              0.1508
             ]
           },
           {
@@ -4080,49 +4072,49 @@
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.047,
-              0.047,
+              0.045639,
+              0.045639,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055424,
-              0.055424,
-              0.0896
+              0.05493,
+              0.05493,
+              0.093312
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_1",
             "dimensions_m": [
-              0.009311,
-              0.008193,
-              0.010987
+              0.009147,
+              0.00805,
+              0.010794
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_2",
             "dimensions_m": [
-              0.00934,
-              0.00822,
-              0.011022
+              0.009198,
+              0.008094,
+              0.010854
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_3",
             "dimensions_m": [
-              0.00937,
-              0.008246,
-              0.011057
+              0.009249,
+              0.008139,
+              0.010914
             ]
           },
           {
             "object": "DEMO_ICE_CUBE_4",
             "dimensions_m": [
-              0.009311,
-              0.008193,
-              0.010987
+              0.009147,
+              0.00805,
+              0.010794
             ]
           },
           {
@@ -4272,23 +4264,23 @@
           {
             "object": "DEMO_CITRUS_RIND",
             "dimensions_m": [
-              0.015169,
-              0.015169,
+              0.015054,
+              0.015054,
               0.0022
             ]
           },
           {
             "object": "DEMO_CITRUS_PULP",
             "dimensions_m": [
-              0.011473,
-              0.011473,
+              0.011371,
+              0.011371,
               0.0012
             ]
           },
           {
             "object": "DEMO_CITRUS_SEGMENT_1",
             "dimensions_m": [
-              0.004822,
+              0.004779,
               0.00026,
               0.000247
             ]
@@ -4296,23 +4288,23 @@
           {
             "object": "DEMO_CITRUS_SEGMENT_2",
             "dimensions_m": [
-              0.002636,
-              0.004306,
+              0.002615,
+              0.004269,
               0.000247
             ]
           },
           {
             "object": "DEMO_CITRUS_SEGMENT_3",
             "dimensions_m": [
-              0.002636,
-              0.004306,
+              0.002615,
+              0.004269,
               0.000247
             ]
           },
           {
             "object": "DEMO_CITRUS_SEGMENT_4",
             "dimensions_m": [
-              0.004822,
+              0.004779,
               0.00026,
               0.000247
             ]
@@ -4320,16 +4312,16 @@
           {
             "object": "DEMO_CITRUS_SEGMENT_5",
             "dimensions_m": [
-              0.002636,
-              0.004306,
+              0.002615,
+              0.004269,
               0.000247
             ]
           },
           {
             "object": "DEMO_CITRUS_SEGMENT_6",
             "dimensions_m": [
-              0.002636,
-              0.004306,
+              0.002615,
+              0.004269,
               0.000247
             ]
           }
@@ -4339,8 +4331,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 943148,
-          "file_size_bytes": 943148,
+          "declared_length_bytes": 949924,
+          "file_size_bytes": 949924,
           "length_matches_file": true
         }
       }
@@ -4349,7 +4341,7 @@
       "product_id": "demo_extra_espresso",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_extra_espresso/exports/demo_extra_espresso__DEMO.glb",
-      "glb_size_bytes": 778448,
+      "glb_size_bytes": 777216,
       "qa_report": "assets/products/demo_extra_espresso/qa/demo_extra_espresso__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_extra_espresso/renders/demo_extra_espresso__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -4371,48 +4363,48 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.07,
-              0.07,
-              0.056
+              0.07175,
+              0.07175,
+              0.04816
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07039,
-              0.07039,
+              0.072114,
+              0.072114,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.03776,
-              0.03776,
+              0.037038,
+              0.037038,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055131,
-              0.055131,
-              0.03264
+              0.056758,
+              0.056758,
+              0.027622
             ]
           },
           {
             "object": "DEMO_CREMA_SURFACE",
             "dimensions_m": [
-              0.04631,
-              0.04631,
+              0.047676,
+              0.047676,
               0.00062
             ]
           },
           {
             "object": "ESPRESSO_CREMA",
             "dimensions_m": [
-              0.049618,
-              0.049618,
+              0.051082,
+              0.051082,
               0.00058
             ]
           },
@@ -4470,8 +4462,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 778448,
-          "file_size_bytes": 778448,
+          "declared_length_bytes": 777216,
+          "file_size_bytes": 777216,
           "length_matches_file": true
         }
       }
@@ -4480,7 +4472,7 @@
       "product_id": "demo_flat_white",
       "archetype": "espresso_milk_beverage",
       "glb": "assets/products/demo_flat_white/exports/demo_flat_white__DEMO.glb",
-      "glb_size_bytes": 869240,
+      "glb_size_bytes": 869520,
       "qa_report": "assets/products/demo_flat_white/qa/demo_flat_white__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_flat_white/renders/demo_flat_white__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -4502,48 +4494,48 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.086,
-              0.086,
-              0.084
+              0.089074,
+              0.089074,
+              0.0756
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.08615,
-              0.08615,
+              0.089115,
+              0.089115,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.04196,
-              0.04196,
+              0.042363,
+              0.042363,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.075027,
-              0.075027,
-              0.06162
+              0.078074,
+              0.078074,
+              0.055068
             ]
           },
           {
             "object": "DEMO_MILK_LAYER",
             "dimensions_m": [
-              0.076431,
-              0.076431,
-              0.01896
+              0.079386,
+              0.079386,
+              0.016944
             ]
           },
           {
             "object": "DEMO_MICROFOAM_SURFACE",
             "dimensions_m": [
-              0.071845,
-              0.071845,
+              0.074623,
+              0.074623,
               0.00115
             ]
           },
@@ -4561,8 +4553,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 869240,
-          "file_size_bytes": 869240,
+          "declared_length_bytes": 869520,
+          "file_size_bytes": 869520,
           "length_matches_file": true
         }
       }
@@ -4571,7 +4563,7 @@
       "product_id": "demo_good_feeling",
       "archetype": "tea_infusion",
       "glb": "assets/products/demo_good_feeling/exports/demo_good_feeling__DEMO.glb",
-      "glb_size_bytes": 878364,
+      "glb_size_bytes": 881920,
       "qa_report": "assets/products/demo_good_feeling/qa/demo_good_feeling__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_good_feeling/renders/demo_good_feeling__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -4593,33 +4585,33 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.086,
-              0.086,
-              0.084
+              0.084554,
+              0.084554,
+              0.0924
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.08615,
-              0.08615,
+              0.084456,
+              0.084456,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.04196,
-              0.04196,
+              0.038331,
+              0.038331,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.075027,
-              0.075027,
-              0.06162
+              0.075254,
+              0.075254,
+              0.068172
             ]
           },
           {
@@ -4756,8 +4748,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 878364,
-          "file_size_bytes": 878364,
+          "declared_length_bytes": 881920,
+          "file_size_bytes": 881920,
           "length_matches_file": true
         }
       }
@@ -4766,7 +4758,7 @@
       "product_id": "demo_jazmin",
       "archetype": "tea_infusion",
       "glb": "assets/products/demo_jazmin/exports/demo_jazmin__DEMO.glb",
-      "glb_size_bytes": 787516,
+      "glb_size_bytes": 786736,
       "qa_report": "assets/products/demo_jazmin/qa/demo_jazmin__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_jazmin/renders/demo_jazmin__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -4788,33 +4780,33 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.086,
-              0.086,
-              0.084
+              0.089942,
+              0.089942,
+              0.08148
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.08615,
-              0.08615,
+              0.089962,
+              0.089962,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.04196,
-              0.04196,
+              0.04075,
+              0.04075,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.075027,
-              0.075027,
-              0.06162
+              0.078775,
+              0.078775,
+              0.059654
             ]
           },
           {
@@ -4919,8 +4911,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 787516,
-          "file_size_bytes": 787516,
+          "declared_length_bytes": 786736,
+          "file_size_bytes": 786736,
           "length_matches_file": true
         }
       }
@@ -5223,7 +5215,7 @@
       "product_id": "demo_kof_retail_003",
       "archetype": "coffee_bag",
       "glb": "assets/products/demo_kof_retail_003/exports/demo_kof_retail_003__DEMO.glb",
-      "glb_size_bytes": 1023512,
+      "glb_size_bytes": 1017664,
       "qa_report": "assets/products/demo_kof_retail_003/qa/demo_kof_retail_003__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_kof_retail_003/renders/demo_kof_retail_003__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -5360,8 +5352,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1023512,
-          "file_size_bytes": 1023512,
+          "declared_length_bytes": 1017664,
+          "file_size_bytes": 1017664,
           "length_matches_file": true
         }
       }
@@ -5370,7 +5362,7 @@
       "product_id": "demo_latte",
       "archetype": "espresso_milk_beverage",
       "glb": "assets/products/demo_latte/exports/demo_latte__DEMO.glb",
-      "glb_size_bytes": 870728,
+      "glb_size_bytes": 889544,
       "qa_report": "assets/products/demo_latte/qa/demo_latte__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_latte/renders/demo_latte__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -5392,48 +5384,48 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.086,
-              0.086,
-              0.084
+              0.084282,
+              0.084282,
+              0.0924
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.08615,
-              0.08615,
+              0.084456,
+              0.084456,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.04196,
-              0.04196,
+              0.039944,
+              0.039944,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.075027,
-              0.075027,
-              0.06162
+              0.073477,
+              0.073477,
+              0.068172
             ]
           },
           {
             "object": "DEMO_MILK_LAYER",
             "dimensions_m": [
-              0.076431,
-              0.076431,
-              0.01896
+              0.074876,
+              0.074876,
+              0.020976
             ]
           },
           {
             "object": "DEMO_MICROFOAM_SURFACE",
             "dimensions_m": [
-              0.071845,
-              0.071845,
+              0.070383,
+              0.070383,
               0.00115
             ]
           },
@@ -5507,8 +5499,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 870728,
-          "file_size_bytes": 870728,
+          "declared_length_bytes": 889544,
+          "file_size_bytes": 889544,
           "length_matches_file": true
         }
       }
@@ -5517,7 +5509,7 @@
       "product_id": "demo_matcha_puro",
       "archetype": "matcha_beverage",
       "glb": "assets/products/demo_matcha_puro/exports/demo_matcha_puro__DEMO.glb",
-      "glb_size_bytes": 833148,
+      "glb_size_bytes": 837360,
       "qa_report": "assets/products/demo_matcha_puro/qa/demo_matcha_puro__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_matcha_puro/renders/demo_matcha_puro__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -5539,40 +5531,40 @@
           {
             "object": "DEMO_MATCHA_BOWL",
             "dimensions_m": [
-              0.12,
-              0.12,
-              0.073
+              0.126172,
+              0.126172,
+              0.07008
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.11767,
-              0.11767,
+              0.122319,
+              0.122319,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.05372,
-              0.05372,
+              0.054762,
+              0.054762,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.104378,
-              0.104378,
-              0.05304
+              0.111856,
+              0.111856,
+              0.050762
             ]
           },
           {
             "object": "DEMO_FINISH_FOAM_SURFACE",
             "dimensions_m": [
-              0.096028,
-              0.096028,
+              0.102908,
+              0.102908,
               0.00085
             ]
           },
@@ -5662,8 +5654,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 833148,
-          "file_size_bytes": 833148,
+          "declared_length_bytes": 837360,
+          "file_size_bytes": 837360,
           "length_matches_file": true
         }
       }
@@ -5672,7 +5664,7 @@
       "product_id": "demo_mint",
       "archetype": "tea_infusion",
       "glb": "assets/products/demo_mint/exports/demo_mint__DEMO.glb",
-      "glb_size_bytes": 580744,
+      "glb_size_bytes": 586308,
       "qa_report": "assets/products/demo_mint/qa/demo_mint__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_mint/renders/demo_mint__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -5694,33 +5686,33 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.086,
-              0.086,
-              0.084
+              0.082628,
+              0.082628,
+              0.09408
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.08615,
-              0.08615,
+              0.082762,
+              0.082762,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.04196,
-              0.04196,
+              0.039138,
+              0.039138,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.075027,
-              0.075027,
-              0.06162
+              0.072409,
+              0.072409,
+              0.069482
             ]
           },
           {
@@ -5777,8 +5769,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 580744,
-          "file_size_bytes": 580744,
+          "declared_length_bytes": 586308,
+          "file_size_bytes": 586308,
           "length_matches_file": true
         }
       }
@@ -5787,7 +5779,7 @@
       "product_id": "demo_mocha",
       "archetype": "espresso_milk_beverage",
       "glb": "assets/products/demo_mocha/exports/demo_mocha__DEMO.glb",
-      "glb_size_bytes": 1523732,
+      "glb_size_bytes": 1567748,
       "qa_report": "assets/products/demo_mocha/qa/demo_mocha__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_mocha/renders/demo_mocha__DEMO__editorial-hero.png",
       "geometry_metrics": {
@@ -5809,16 +5801,16 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.086,
-              0.086,
-              0.084
+              0.08342,
+              0.08342,
+              0.08568
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.08615,
-              0.08615,
+              0.083609,
+              0.083609,
               0.00144
             ]
           },
@@ -5833,32 +5825,32 @@
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.075027,
-              0.075027,
-              0.06162
+              0.072712,
+              0.072712,
+              0.06293
             ]
           },
           {
             "object": "DEMO_MILK_LAYER",
             "dimensions_m": [
-              0.076431,
-              0.076431,
-              0.01896
+              0.074091,
+              0.074091,
+              0.019363
             ]
           },
           {
             "object": "DEMO_MICROFOAM_SURFACE",
             "dimensions_m": [
-              0.071845,
-              0.071845,
+              0.069645,
+              0.069645,
               0.00115
             ]
           },
           {
             "object": "DEMO_FINISH_SURFACE",
             "dimensions_m": [
-              0.058088,
-              0.058088,
+              0.056309,
+              0.056309,
               0.00065
             ]
           },
@@ -6092,8 +6084,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 1523732,
-          "file_size_bytes": 1523732,
+          "declared_length_bytes": 1567748,
+          "file_size_bytes": 1567748,
           "length_matches_file": true
         }
       }
@@ -6102,21 +6094,21 @@
       "product_id": "demo_shakerato",
       "archetype": "espresso_beverage",
       "glb": "assets/products/demo_shakerato/exports/demo_shakerato__DEMO.glb",
-      "glb_size_bytes": 559256,
+      "glb_size_bytes": 494116,
       "qa_report": "assets/products/demo_shakerato/qa/demo_shakerato__DEMO__build-report.json",
       "editorial_hero": "assets/products/demo_shakerato/renders/demo_shakerato__DEMO__editorial-hero.png",
       "geometry_metrics": {
         "status": "measured",
-        "mesh_object_count": 6,
-        "vertex_count": 8770,
-        "polygon_count": 8644,
-        "triangle_count_estimate": 17528,
-        "material_slot_count": 6,
-        "estimated_draw_calls": 6,
-        "uv_layer_count": 4,
+        "mesh_object_count": 5,
+        "vertex_count": 8514,
+        "polygon_count": 8514,
+        "triangle_count_estimate": 17020,
+        "material_slot_count": 5,
+        "estimated_draw_calls": 5,
+        "uv_layer_count": 3,
         "uv_requirement": "uv_layers_present",
         "degenerate_face_count": 192,
-        "normal_vectors_checked": 8644,
+        "normal_vectors_checked": 8514,
         "normal_vectors_finite_and_nonzero": true,
         "non_manifold_edge_count": 0,
         "non_manifold_measurement": "measured",
@@ -6124,48 +6116,40 @@
           {
             "object": "DEMO_VESSEL",
             "dimensions_m": [
-              0.072,
-              0.072,
-              0.145
+              0.06696,
+              0.06696,
+              0.16965
             ]
           },
           {
             "object": "DEMO_VESSEL_RIM_DETAIL",
             "dimensions_m": [
-              0.07236,
-              0.07236,
+              0.067396,
+              0.067396,
               0.00144
             ]
           },
           {
             "object": "DEMO_VESSEL_FOOT_RING",
             "dimensions_m": [
-              0.047,
-              0.047,
+              0.044732,
+              0.044732,
               0.00164
             ]
           },
           {
             "object": "DEMO_PRIMARY_LIQUID",
             "dimensions_m": [
-              0.055424,
-              0.055424,
-              0.0896
-            ]
-          },
-          {
-            "object": "DEMO_FINISH_FOAM_SURFACE",
-            "dimensions_m": [
-              0.05099,
-              0.05099,
-              0.00085
+              0.052192,
+              0.052192,
+              0.105376
             ]
           },
           {
             "object": "DEMO_FINISH_SURFACE",
             "dimensions_m": [
-              0.042123,
-              0.042123,
+              0.039666,
+              0.039666,
               0.00065
             ]
           }
@@ -6175,8 +6159,8 @@
           "status": "valid_container_header",
           "magic": "glTF",
           "version": 2,
-          "declared_length_bytes": 559256,
-          "file_size_bytes": 559256,
+          "declared_length_bytes": 494116,
+          "file_size_bytes": 494116,
           "length_matches_file": true
         }
       }

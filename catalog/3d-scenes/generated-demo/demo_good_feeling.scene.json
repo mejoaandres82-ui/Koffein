@@ -94,86 +94,87 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "cup_ceramic_medium_demo",
+        "design_variant_id": "tea_tulip",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            24,
+            21.84,
             0
           ],
           [
-            26,
-            2
+            23.83,
+            2.2
           ],
           [
-            27,
-            6
+            25.096,
+            6.6
           ],
           [
-            29,
-            18
+            28,
+            19.8
           ],
           [
-            33,
-            36
+            33.111,
+            39.6
           ],
           [
-            37,
-            56
+            37.479,
+            61.6
           ],
           [
-            41,
-            76
+            40.692,
+            83.6
           ],
           [
-            43,
-            82
+            42.277,
+            90.2
           ],
           [
-            43,
-            84
+            42.14,
+            92.4
           ],
           [
-            39.5,
-            84
+            38.71,
+            92.4
           ],
           [
-            39,
-            80
+            38.468,
+            88
           ],
           [
-            37,
-            62
+            37.345,
+            68.2
           ],
           [
-            33,
-            42
+            33.33,
+            46.2
           ],
           [
-            29,
-            24
+            28.444,
+            26.4
           ],
           [
-            25,
-            9
+            23.474,
+            9.9
           ],
           [
-            22,
-            5
+            20.378,
+            5.5
           ],
           [
             0,
-            5
+            5.5
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 84,
-          "max_diameter_mm": 86,
-          "inner_diameter_mm": 78,
+          "height_mm": 92.4,
+          "max_diameter_mm": 86.86,
+          "inner_diameter_mm": 76.44,
           "wall_thickness_mm": 3.5,
-          "base_diameter_mm": 52
+          "base_diameter_mm": 47.32
         },
         "radial_segments": 192,
         "surface_finish": "soft_rose_ceramic",
@@ -212,6 +213,7 @@
     },
     "archetype_id": "tea_infusion",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "tea_tulip",
     "art_direction_id": "good_feeling"
   },
   "materials": {
@@ -301,6 +303,7 @@
       "cup_finish": "soft_rose_ceramic",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "tea_tulip",
       "product_id": "good_feeling",
       "title": "Good Feeling"
     },

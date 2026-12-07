@@ -95,86 +95,87 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "cup_ceramic_medium_demo",
+        "design_variant_id": "latte_tall",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            24,
+            22.8,
             0
           ],
           [
-            26,
-            2
+            24.738,
+            2.2
           ],
           [
-            27,
-            6
+            25.768,
+            6.6
           ],
           [
-            29,
-            18
+            27.917,
+            19.8
           ],
           [
-            33,
-            36
+            32.096,
+            39.6
           ],
           [
-            37,
-            56
+            36.21,
+            61.6
           ],
           [
-            41,
-            76
+            40.184,
+            83.6
           ],
           [
-            43,
-            82
+            42.141,
+            90.2
           ],
           [
-            43,
-            84
+            42.14,
+            92.4
           ],
           [
-            39.5,
-            84
+            38.71,
+            92.4
           ],
           [
-            39,
-            80
+            38.222,
+            88
           ],
           [
-            37,
-            62
+            36.241,
+            68.2
           ],
           [
-            33,
-            42
+            32.175,
+            46.2
           ],
           [
-            29,
-            24
+            28.025,
+            26.4
           ],
           [
-            25,
-            9
+            23.913,
+            9.9
           ],
           [
-            22,
-            5
+            20.98,
+            5.5
           ],
           [
             0,
-            5
+            5.5
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 84,
-          "max_diameter_mm": 86,
-          "inner_diameter_mm": 78,
+          "height_mm": 92.4,
+          "max_diameter_mm": 84.28,
+          "inner_diameter_mm": 76.44,
           "wall_thickness_mm": 3.5,
-          "base_diameter_mm": 52
+          "base_diameter_mm": 49.4
         },
         "radial_segments": 192,
         "surface_finish": "warm_ivory_glaze",
@@ -213,6 +214,7 @@
     },
     "archetype_id": "espresso_milk_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "latte_tall",
     "art_direction_id": "latte"
   },
   "materials": {
@@ -302,6 +304,7 @@
       "cup_finish": "warm_ivory_glaze",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "latte_tall",
       "product_id": "latte",
       "title": "Latte"
     },

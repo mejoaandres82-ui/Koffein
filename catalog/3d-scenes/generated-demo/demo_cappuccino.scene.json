@@ -95,86 +95,87 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "cup_ceramic_medium_demo",
+        "design_variant_id": "cappuccino_bowl",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            24,
+            24.48,
             0
           ],
           [
-            26,
-            2
+            26.629,
+            1.88
           ],
           [
-            27,
-            6
+            27.878,
+            5.64
           ],
           [
-            29,
-            18
+            30.611,
+            16.92
           ],
           [
-            33,
-            36
+            35.603,
+            33.84
           ],
           [
-            37,
-            56
+            40.045,
+            52.64
           ],
           [
-            41,
-            76
+            43.662,
+            71.44
           ],
           [
-            43,
-            82
+            45.474,
+            77.08
           ],
           [
-            43,
-            84
+            45.365,
+            78.96
           ],
           [
-            39.5,
-            84
+            41.672,
+            78.96
           ],
           [
-            39,
-            80
+            41.342,
+            75.2
           ],
           [
-            37,
-            62
+            39.916,
+            58.28
           ],
           [
-            33,
-            42
+            35.723,
+            39.48
           ],
           [
-            29,
-            24
+            30.89,
+            22.56
           ],
           [
-            25,
-            9
+            25.965,
+            8.46
           ],
           [
-            22,
-            5
+            22.67,
+            4.7
           ],
           [
             0,
-            5
+            4.7
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 84,
-          "max_diameter_mm": 86,
-          "inner_diameter_mm": 78,
+          "height_mm": 78.96,
+          "max_diameter_mm": 93.09,
+          "inner_diameter_mm": 82.29,
           "wall_thickness_mm": 3.5,
-          "base_diameter_mm": 52
+          "base_diameter_mm": 53.04
         },
         "radial_segments": 192,
         "surface_finish": "warm_ivory_glaze",
@@ -213,6 +214,7 @@
     },
     "archetype_id": "espresso_milk_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "cappuccino_bowl",
     "art_direction_id": "cappuccino"
   },
   "materials": {
@@ -302,6 +304,7 @@
       "cup_finish": "warm_ivory_glaze",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "cappuccino_bowl",
       "product_id": "cappuccino",
       "title": "Cappuccino"
     },

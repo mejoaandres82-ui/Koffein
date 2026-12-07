@@ -34,40 +34,40 @@
       {
         "object": "DEMO_MATCHA_BOWL",
         "dimensions_m": [
-          0.12,
-          0.12,
-          0.073
+          0.126172,
+          0.126172,
+          0.07008
         ]
       },
       {
         "object": "DEMO_VESSEL_RIM_DETAIL",
         "dimensions_m": [
-          0.11767,
-          0.11767,
+          0.122319,
+          0.122319,
           0.00144
         ]
       },
       {
         "object": "DEMO_VESSEL_FOOT_RING",
         "dimensions_m": [
-          0.05372,
-          0.05372,
+          0.054762,
+          0.054762,
           0.00164
         ]
       },
       {
         "object": "DEMO_PRIMARY_LIQUID",
         "dimensions_m": [
-          0.104378,
-          0.104378,
-          0.05304
+          0.111856,
+          0.111856,
+          0.050762
         ]
       },
       {
         "object": "DEMO_FINISH_FOAM_SURFACE",
         "dimensions_m": [
-          0.096028,
-          0.096028,
+          0.102908,
+          0.102908,
           0.00085
         ]
       },
@@ -157,8 +157,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 833148,
-      "file_size_bytes": 833148,
+      "declared_length_bytes": 837360,
+      "file_size_bytes": 837360,
       "length_matches_file": true
     }
   },

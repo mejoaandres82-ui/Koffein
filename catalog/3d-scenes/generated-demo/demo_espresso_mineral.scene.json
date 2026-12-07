@@ -89,66 +89,67 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "glass_tall_demo",
+        "design_variant_id": "highball_slim",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            27,
+            24.84,
             0
           ],
           [
-            29,
-            1.5
+            26.671,
+            1.695
           ],
           [
-            30,
-            5
+            27.57,
+            5.65
           ],
           [
-            31,
-            130
+            28.183,
+            146.9
           ],
           [
-            35,
-            140
+            31.839,
+            158.2
           ],
           [
-            36,
-            145
+            32.76,
+            163.85
           ],
           [
-            33,
-            145
+            30.03,
+            163.85
           ],
           [
-            32,
-            140
+            29.11,
+            158.2
           ],
           [
-            28,
-            130
+            25.455,
+            146.9
           ],
           [
-            27,
-            7
+            24.802,
+            7.91
           ],
           [
-            25,
-            4
+            22.98,
+            4.52
           ],
           [
             0,
-            4
+            4.52
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 145,
-          "max_diameter_mm": 72,
-          "inner_diameter_mm": 66,
+          "height_mm": 163.85,
+          "max_diameter_mm": 66.31,
+          "inner_diameter_mm": 60.06,
           "wall_thickness_mm": 3,
-          "base_diameter_mm": 54
+          "base_diameter_mm": 49.68
         },
         "radial_segments": 192,
         "surface_finish": "satin_ceramic",
@@ -187,6 +188,7 @@
     },
     "archetype_id": "espresso_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "highball_slim",
     "art_direction_id": "espresso_mineral"
   },
   "materials": {
@@ -271,6 +273,7 @@
       "cup_finish": "satin_ceramic",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "highball_slim",
       "product_id": "espresso_mineral",
       "title": "Espresso Mineral"
     },

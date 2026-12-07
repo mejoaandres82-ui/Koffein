@@ -88,86 +88,87 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "cup_ceramic_medium_demo",
+        "design_variant_id": "chai_tumbler",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            24,
+            23.04,
             0
           ],
           [
-            26,
-            2
+            24.95,
+            2.08
           ],
           [
-            27,
-            6
+            25.889,
+            6.24
           ],
           [
-            29,
-            18
+            27.763,
+            18.72
           ],
           [
-            33,
-            36
+            31.667,
+            37.44
           ],
           [
-            37,
-            56
+            35.93,
+            58.24
           ],
           [
-            41,
-            76
+            40.626,
+            79.04
+          ],
+          [
+            42.901,
+            85.28
           ],
           [
             43,
-            82
-          ],
-          [
-            43,
-            84
+            87.36
           ],
           [
             39.5,
-            84
+            87.36
           ],
           [
-            39,
-            80
+            38.821,
+            83.2
           ],
           [
-            37,
-            62
+            36.124,
+            64.48
           ],
           [
-            33,
-            42
+            31.746,
+            43.68
           ],
           [
-            29,
-            24
+            27.763,
+            24.96
           ],
           [
-            25,
-            9
+            23.959,
+            9.36
           ],
           [
-            22,
-            5
+            21.099,
+            5.2
           ],
           [
             0,
-            5
+            5.2
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 84,
+          "height_mm": 87.36,
           "max_diameter_mm": 86,
           "inner_diameter_mm": 78,
           "wall_thickness_mm": 3.5,
-          "base_diameter_mm": 52
+          "base_diameter_mm": 49.92
         },
         "radial_segments": 192,
         "surface_finish": "warm_ivory_glaze",
@@ -206,6 +207,7 @@
     },
     "archetype_id": "tea_infusion",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "chai_tumbler",
     "art_direction_id": "chai_casa"
   },
   "materials": {
@@ -295,6 +297,7 @@
       "cup_finish": "warm_ivory_glaze",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "chai_tumbler",
       "product_id": "chai_casa",
       "title": "Chai de la casa"
     },

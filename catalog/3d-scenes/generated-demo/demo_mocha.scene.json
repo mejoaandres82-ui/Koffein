@@ -96,6 +96,7 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "cup_ceramic_medium_demo",
+        "design_variant_id": "mocha_cacao",
         "profile_curve": [
           [
             0,
@@ -106,74 +107,74 @@
             0
           ],
           [
-            26,
-            2
+            25.958,
+            2.04
           ],
           [
-            27,
-            6
+            26.87,
+            6.12
           ],
           [
-            29,
-            18
+            28.597,
+            18.36
           ],
           [
-            33,
-            36
+            32.19,
+            36.72
           ],
           [
-            37,
-            56
+            35.875,
+            57.12
           ],
           [
-            41,
-            76
+            39.742,
+            77.52
           ],
           [
-            43,
-            82
+            41.702,
+            83.64
           ],
           [
-            43,
-            84
+            41.71,
+            85.68
           ],
           [
-            39.5,
-            84
+            38.315,
+            85.68
           ],
           [
-            39,
-            80
+            37.816,
+            81.6
           ],
           [
-            37,
-            62
+            35.855,
+            63.24
           ],
           [
-            33,
-            42
+            32.109,
+            42.84
           ],
           [
-            29,
-            24
+            28.479,
+            24.48
           ],
           [
-            25,
-            9
+            24.821,
+            9.18
           ],
           [
-            22,
-            5
+            21.912,
+            5.1
           ],
           [
             0,
-            5
+            5.1
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 84,
+          "height_mm": 85.68,
           "max_diameter_mm": 86,
-          "inner_diameter_mm": 78,
+          "inner_diameter_mm": 75.66,
           "wall_thickness_mm": 3.5,
           "base_diameter_mm": 52
         },
@@ -214,6 +215,7 @@
     },
     "archetype_id": "espresso_milk_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "mocha_cacao",
     "art_direction_id": "mocha"
   },
   "materials": {
@@ -303,6 +305,7 @@
       "cup_finish": "warm_ivory_glaze",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "mocha_cacao",
       "product_id": "mocha",
       "title": "Mocha"
     },

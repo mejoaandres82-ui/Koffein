@@ -92,86 +92,87 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "cup_ceramic_medium_demo",
+        "design_variant_id": "botanical_bowl",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            24,
+            24.48,
             0
           ],
           [
-            26,
-            2
+            26.632,
+            1.84
           ],
           [
-            27,
-            6
+            27.888,
+            5.52
           ],
           [
-            29,
-            18
+            30.642,
+            16.56
           ],
           [
-            33,
-            36
+            35.673,
+            33.12
           ],
           [
-            37,
-            56
+            40.169,
+            51.52
           ],
           [
-            41,
-            76
+            43.848,
+            69.92
           ],
           [
-            43,
-            82
+            45.684,
+            75.44
           ],
           [
-            43,
-            84
+            45.58,
+            77.28
           ],
           [
-            39.5,
-            84
+            41.87,
+            77.28
           ],
           [
-            39,
-            80
+            41.527,
+            73.6
           ],
           [
-            37,
-            62
+            40.053,
+            57.04
           ],
           [
-            33,
-            42
+            35.805,
+            38.64
           ],
           [
-            29,
-            24
+            30.932,
+            22.08
           ],
           [
-            25,
-            9
+            25.979,
+            8.28
           ],
           [
-            22,
-            5
+            22.676,
+            4.6
           ],
           [
             0,
-            5
+            4.6
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 84,
-          "max_diameter_mm": 86,
-          "inner_diameter_mm": 78,
+          "height_mm": 77.28,
+          "max_diameter_mm": 93.31,
+          "inner_diameter_mm": 82.68,
           "wall_thickness_mm": 3.5,
-          "base_diameter_mm": 52
+          "base_diameter_mm": 53.04
         },
         "radial_segments": 192,
         "surface_finish": "warm_ivory_glaze",
@@ -210,6 +211,7 @@
     },
     "archetype_id": "tea_infusion",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "botanical_bowl",
     "art_direction_id": "abril_mexico"
   },
   "materials": {
@@ -299,6 +301,7 @@
       "cup_finish": "warm_ivory_glaze",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "botanical_bowl",
       "product_id": "abril_mexico",
       "title": "Abril en México"
     },

@@ -90,66 +90,67 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "glass_tall_demo",
+        "design_variant_id": "shakerato_tall",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            27,
+            25.65,
             0
           ],
           [
-            29,
-            1.5
+            27.561,
+            1.755
           ],
           [
-            30,
-            5
+            28.538,
+            5.85
           ],
           [
-            31,
-            130
+            29.072,
+            152.1
           ],
           [
-            35,
-            140
+            32.642,
+            163.8
           ],
           [
-            36,
-            145
+            33.48,
+            169.65
           ],
           [
-            33,
-            145
+            30.69,
+            169.65
           ],
           [
-            32,
-            140
+            29.844,
+            163.8
           ],
           [
-            28,
-            130
+            26.259,
+            152.1
           ],
           [
-            27,
-            7
+            25.697,
+            8.19
           ],
           [
-            25,
-            4
+            23.775,
+            4.68
           ],
           [
             0,
-            4
+            4.68
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 145,
-          "max_diameter_mm": 72,
-          "inner_diameter_mm": 66,
+          "height_mm": 169.65,
+          "max_diameter_mm": 68.98,
+          "inner_diameter_mm": 61.38,
           "wall_thickness_mm": 3,
-          "base_diameter_mm": 54
+          "base_diameter_mm": 51.3
         },
         "radial_segments": 192,
         "surface_finish": "satin_ceramic",
@@ -188,6 +189,7 @@
     },
     "archetype_id": "espresso_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "shakerato_tall",
     "art_direction_id": "shakerato"
   },
   "materials": {
@@ -272,6 +274,7 @@
       "cup_finish": "satin_ceramic",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "shakerato_tall",
       "product_id": "shakerato",
       "title": "Shakerato"
     },

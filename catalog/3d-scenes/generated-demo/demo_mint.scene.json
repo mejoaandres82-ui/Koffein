@@ -89,86 +89,87 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "cup_ceramic_medium_demo",
+        "design_variant_id": "mint_tall",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            24,
+            22.32,
             0
           ],
           [
-            26,
-            2
+            24.237,
+            2.24
           ],
           [
-            27,
-            6
+            25.288,
+            6.72
           ],
           [
-            29,
-            18
+            27.518,
+            20.16
           ],
           [
-            33,
-            36
+            31.758,
+            40.32
           ],
           [
-            37,
-            56
+            35.791,
+            62.72
           ],
           [
-            41,
-            76
+            39.485,
+            85.12
           ],
           [
-            43,
-            82
+            41.314,
+            91.84
           ],
           [
-            43,
-            84
+            41.28,
+            94.08
           ],
           [
-            39.5,
-            84
+            37.92,
+            94.08
           ],
           [
-            39,
-            80
+            37.501,
+            89.6
           ],
           [
-            37,
-            62
+            35.772,
+            69.44
           ],
           [
-            33,
-            42
+            31.845,
+            47.04
           ],
           [
-            29,
-            24
+            27.672,
+            26.88
           ],
           [
-            25,
-            9
+            23.495,
+            10.08
           ],
           [
-            22,
-            5
+            20.581,
+            5.6
           ],
           [
             0,
-            5
+            5.6
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 84,
-          "max_diameter_mm": 86,
-          "inner_diameter_mm": 78,
+          "height_mm": 94.08,
+          "max_diameter_mm": 82.99,
+          "inner_diameter_mm": 74.88,
           "wall_thickness_mm": 3.5,
-          "base_diameter_mm": 52
+          "base_diameter_mm": 48.36
         },
         "radial_segments": 192,
         "surface_finish": "soft_sage_ceramic",
@@ -207,6 +208,7 @@
     },
     "archetype_id": "tea_infusion",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "mint_tall",
     "art_direction_id": "mint"
   },
   "materials": {
@@ -296,6 +298,7 @@
       "cup_finish": "soft_sage_ceramic",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "mint_tall",
       "product_id": "mint",
       "title": "Mint"
     },

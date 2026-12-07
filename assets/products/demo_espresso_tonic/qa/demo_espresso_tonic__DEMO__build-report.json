@@ -36,7 +36,7 @@
         "dimensions_m": [
           0.072,
           0.072,
-          0.145
+          0.1508
         ]
       },
       {
@@ -50,49 +50,49 @@
       {
         "object": "DEMO_VESSEL_FOOT_RING",
         "dimensions_m": [
-          0.047,
-          0.047,
+          0.045639,
+          0.045639,
           0.00164
         ]
       },
       {
         "object": "DEMO_PRIMARY_LIQUID",
         "dimensions_m": [
-          0.055424,
-          0.055424,
-          0.0896
+          0.05493,
+          0.05493,
+          0.093312
         ]
       },
       {
         "object": "DEMO_ICE_CUBE_1",
         "dimensions_m": [
-          0.009311,
-          0.008193,
-          0.010987
+          0.009147,
+          0.00805,
+          0.010794
         ]
       },
       {
         "object": "DEMO_ICE_CUBE_2",
         "dimensions_m": [
-          0.00934,
-          0.00822,
-          0.011022
+          0.009198,
+          0.008094,
+          0.010854
         ]
       },
       {
         "object": "DEMO_ICE_CUBE_3",
         "dimensions_m": [
-          0.00937,
-          0.008246,
-          0.011057
+          0.009249,
+          0.008139,
+          0.010914
         ]
       },
       {
         "object": "DEMO_ICE_CUBE_4",
         "dimensions_m": [
-          0.009311,
-          0.008193,
-          0.010987
+          0.009147,
+          0.00805,
+          0.010794
         ]
       },
       {
@@ -242,23 +242,23 @@
       {
         "object": "DEMO_CITRUS_RIND",
         "dimensions_m": [
-          0.015169,
-          0.015169,
+          0.015054,
+          0.015054,
           0.0022
         ]
       },
       {
         "object": "DEMO_CITRUS_PULP",
         "dimensions_m": [
-          0.011473,
-          0.011473,
+          0.011371,
+          0.011371,
           0.0012
         ]
       },
       {
         "object": "DEMO_CITRUS_SEGMENT_1",
         "dimensions_m": [
-          0.004822,
+          0.004779,
           0.00026,
           0.000247
         ]
@@ -266,23 +266,23 @@
       {
         "object": "DEMO_CITRUS_SEGMENT_2",
         "dimensions_m": [
-          0.002636,
-          0.004306,
+          0.002615,
+          0.004269,
           0.000247
         ]
       },
       {
         "object": "DEMO_CITRUS_SEGMENT_3",
         "dimensions_m": [
-          0.002636,
-          0.004306,
+          0.002615,
+          0.004269,
           0.000247
         ]
       },
       {
         "object": "DEMO_CITRUS_SEGMENT_4",
         "dimensions_m": [
-          0.004822,
+          0.004779,
           0.00026,
           0.000247
         ]
@@ -290,16 +290,16 @@
       {
         "object": "DEMO_CITRUS_SEGMENT_5",
         "dimensions_m": [
-          0.002636,
-          0.004306,
+          0.002615,
+          0.004269,
           0.000247
         ]
       },
       {
         "object": "DEMO_CITRUS_SEGMENT_6",
         "dimensions_m": [
-          0.002636,
-          0.004306,
+          0.002615,
+          0.004269,
           0.000247
         ]
       }
@@ -309,8 +309,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 943148,
-      "file_size_bytes": 943148,
+      "declared_length_bytes": 949924,
+      "file_size_bytes": 949924,
       "length_matches_file": true
     }
   },

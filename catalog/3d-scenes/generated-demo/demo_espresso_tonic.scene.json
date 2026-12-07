@@ -89,66 +89,67 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "glass_tall_demo",
+        "design_variant_id": "highball_classic",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            27,
+            26.19,
             0
           ],
           [
-            29,
-            1.5
+            28.144,
+            1.56
           ],
           [
-            30,
-            5
+            29.147,
+            5.2
           ],
           [
-            31,
-            130
+            30.953,
+            135.2
           ],
           [
-            35,
-            140
+            34.983,
+            145.6
           ],
           [
             36,
-            145
+            150.8
           ],
           [
             33,
-            145
+            150.8
           ],
           [
-            32,
-            140
+            31.984,
+            145.6
           ],
           [
-            28,
-            130
+            27.958,
+            135.2
           ],
           [
-            27,
-            7
+            26.249,
+            7.28
           ],
           [
-            25,
-            4
+            24.282,
+            4.16
           ],
           [
             0,
-            4
+            4.16
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 145,
+          "height_mm": 150.8,
           "max_diameter_mm": 72,
           "inner_diameter_mm": 66,
           "wall_thickness_mm": 3,
-          "base_diameter_mm": 54
+          "base_diameter_mm": 52.38
         },
         "radial_segments": 192,
         "surface_finish": "satin_ceramic",
@@ -187,6 +188,7 @@
     },
     "archetype_id": "espresso_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "highball_classic",
     "art_direction_id": "espresso_tonic"
   },
   "materials": {
@@ -271,6 +273,7 @@
       "cup_finish": "satin_ceramic",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "highball_classic",
       "product_id": "espresso_tonic",
       "title": "Espresso Tonic"
     },

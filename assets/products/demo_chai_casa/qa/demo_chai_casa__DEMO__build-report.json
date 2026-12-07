@@ -36,7 +36,7 @@
         "dimensions_m": [
           0.086,
           0.086,
-          0.084
+          0.08736
         ]
       },
       {
@@ -50,17 +50,17 @@
       {
         "object": "DEMO_VESSEL_FOOT_RING",
         "dimensions_m": [
-          0.04196,
-          0.04196,
+          0.040347,
+          0.040347,
           0.00164
         ]
       },
       {
         "object": "DEMO_PRIMARY_LIQUID",
         "dimensions_m": [
-          0.075027,
-          0.075027,
-          0.06162
+          0.07362,
+          0.07362,
+          0.064241
         ]
       },
       {
@@ -133,8 +133,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 676516,
-      "file_size_bytes": 676516,
+      "declared_length_bytes": 684088,
+      "file_size_bytes": 684088,
       "length_matches_file": true
     }
   },

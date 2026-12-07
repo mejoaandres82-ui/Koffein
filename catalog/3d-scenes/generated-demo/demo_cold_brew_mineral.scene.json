@@ -95,66 +95,67 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "glass_tall_demo",
+        "design_variant_id": "cold_mineral_tall",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            27,
+            24.57,
             0
           ],
           [
-            29,
-            1.5
+            26.404,
+            1.74
           ],
           [
-            30,
-            5
+            27.347,
+            5.8
           ],
           [
-            31,
-            130
+            28.845,
+            150.8
           ],
           [
-            35,
-            140
+            32.556,
+            162.4
           ],
           [
-            36,
-            145
+            33.48,
+            168.2
           ],
           [
-            33,
-            145
+            30.69,
+            168.2
           ],
           [
-            32,
-            140
+            29.766,
+            162.4
           ],
           [
-            28,
-            130
+            26.054,
+            150.8
           ],
           [
-            27,
-            7
+            24.629,
+            8.12
           ],
           [
-            25,
-            4
+            22.781,
+            4.64
           ],
           [
             0,
-            4
+            4.64
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 145,
-          "max_diameter_mm": 72,
-          "inner_diameter_mm": 66,
+          "height_mm": 168.2,
+          "max_diameter_mm": 66.96,
+          "inner_diameter_mm": 61.38,
           "wall_thickness_mm": 3,
-          "base_diameter_mm": 54
+          "base_diameter_mm": 49.14
         },
         "radial_segments": 192,
         "surface_finish": "satin_ceramic",
@@ -193,6 +194,7 @@
     },
     "archetype_id": "cold_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "cold_mineral_tall",
     "art_direction_id": "cold_brew_mineral"
   },
   "materials": {
@@ -277,6 +279,7 @@
       "cup_finish": "satin_ceramic",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "cold_mineral_tall",
       "product_id": "cold_brew_mineral",
       "title": "Cold Brew Mineral"
     },

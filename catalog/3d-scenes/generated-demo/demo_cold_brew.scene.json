@@ -96,66 +96,67 @@
         "object_name": "DEMO_VESSEL",
         "geometry_type": "lathed_vessel",
         "design_profile_id": "glass_tall_demo",
+        "design_variant_id": "cold_brew_highball",
         "profile_curve": [
           [
             0,
             0
           ],
           [
-            27,
+            25.92,
             0
           ],
           [
-            29,
-            1.5
+            27.851,
+            1.68
           ],
           [
-            30,
-            5
+            28.839,
+            5.6
           ],
           [
-            31,
-            130
+            29.879,
+            145.6
           ],
           [
-            35,
-            140
+            33.645,
+            156.8
           ],
           [
-            36,
-            145
+            34.56,
+            162.4
           ],
           [
-            33,
-            145
+            31.68,
+            162.4
           ],
           [
-            32,
-            140
+            30.762,
+            156.8
           ],
           [
-            28,
-            130
+            26.987,
+            145.6
           ],
           [
-            27,
-            7
+            25.969,
+            7.84
           ],
           [
-            25,
-            4
+            24.026,
+            4.48
           ],
           [
             0,
-            4
+            4.48
           ]
         ],
         "dimensions_mm": {
-          "height_mm": 145,
-          "max_diameter_mm": 72,
-          "inner_diameter_mm": 66,
+          "height_mm": 162.4,
+          "max_diameter_mm": 69.98,
+          "inner_diameter_mm": 63.36,
           "wall_thickness_mm": 3,
-          "base_diameter_mm": 54
+          "base_diameter_mm": 51.84
         },
         "radial_segments": 192,
         "surface_finish": "satin_ceramic",
@@ -194,6 +195,7 @@
     },
     "archetype_id": "cold_beverage",
     "model_method": "lathed_vessel",
+    "vessel_profile_variant": "cold_brew_highball",
     "art_direction_id": "cold_brew"
   },
   "materials": {
@@ -278,6 +280,7 @@
       "cup_finish": "satin_ceramic",
       "label_color": "#E7D8C2",
       "label_edition": "DEMO / SAMPLE",
+      "vessel_variant": "cold_brew_highball",
       "product_id": "cold_brew",
       "title": "Cold Brew"
     },
