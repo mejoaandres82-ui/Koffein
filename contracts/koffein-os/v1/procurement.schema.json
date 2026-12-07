@@ -512,6 +512,9 @@
     },
     "stockPostingEvent": {
       "$ref": "#/$defs/StockPostingEvent"
+    },
+    "supplierReturnStockEvent": {
+      "$ref": "#/$defs/StockPostingEvent"
     }
   },
   "$defs": {
