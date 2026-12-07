@@ -55,6 +55,18 @@ Fuentes:
 
 El workflow V15 instala dependencias fijadas, genera 29 SKUs, descarga Blender 5.2.4, comprueba el checksum publicado y crea archivos .blend y previews Cycles. La salida sigue siendo prototipo hasta revisión de proporción, ergonomía, material y correspondencia con el objeto real.
 
+### Coffee Lab / conocimiento técnico
+
+Se reutiliza el modelo editorial V7 ya existente en el repositorio, pero se proyecta a un payload de aprendizaje separado que no incluye precios ni atributos de checkout. Las cápsulas CVA, Agtron y química del agua se basan en fuentes primarias/sectoriales; no equivalen a mediciones de Koffein. El CVA de SCA organiza evaluaciones física, descriptiva, afectiva y extrínseca; el contenido Agtron explica medición instrumental de color y el bloque de agua explica minerales/alcalinidad sin fijar valores de operación.
+
+Fuentes:
+- https://sca.coffee/value-assessment
+- https://www.agtroninc.com/product-applications/coffee/
+- https://www.agtroninc.com/s/M-BASIC-II-OM.pdf
+- https://sca.coffee/sca-news/25/issue-21/what-color-is-your-coffee-37lk7
+- https://sca.coffee/sca-news/news-from-our-partners/water-and-the-taste-of-coffee-ay9gh
+- https://static1.squarespace.com/static/587af1d4db29d69a1a226b95/t/62d5e2682f806f1ecf0501d4/1658184296410/SCAE%2Bwater-standards.pdf
+
 ### WordPress
 
 El plugin registra scripts con dependencias y una versión explícita, lo que permite cache busting. La nueva versión 0.3.1 mantiene el runtime principal vanilla JS y registra Match como dependencia del script base.
