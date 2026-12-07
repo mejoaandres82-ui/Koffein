@@ -114,6 +114,17 @@ The Python factory tests assert 29 generated SKUs, expected geometry/material fa
 
 CI success proves those automated checks and artifact packaging. It does **not** prove compatibility with the live Koffein WordPress installation, WooCommerce configuration, payment provider, tax/shipping settings or a successful real transaction.
 
+
+## Follow-on integration — Premium Experience Engine 0.3.2
+
+A separate integration branch based on V15 adds three commercial/educational capabilities without changing the V15 catalogue or WooCommerce source of truth:
+
+- **Koffein Match:** deterministic discovery using explicit menu categories; no inferred sensory data.
+- **Smart Pairing:** approval-gated rules, empty by default; only exact, live WooCommerce products qualify, and no discounts are generated.
+- **Coffee Lab:** 27 optional preparation cards, three origin coffees and three sourced explainers (CVA, Agtron and water chemistry). The learning payload excludes menu prices and ingredients and does not expose recipes as confirmed Koffein operations.
+
+The follow-on branch is `feat/koffein-premium-experience-engine-2026-12-07`; plugin candidate **0.3.2**. It remains a draft integration candidate; staging, payment and owner approval are pending. See [Coffee Lab policy](COFFEE_LAB.md) and [acceptance report](ACCEPTANCE_REPORT.md).
+
 ## Before production
 
 1. Koffein reviews each concept render against the actual drink/food and approves or rejects the 62 assets.
