@@ -170,13 +170,15 @@ def aeropress_parts(spec:dict[str,Any])->list[tuple[str,trimesh.Trimesh,str]]:
  inner=max(2.0,top-wall-1.0)
  cap=trimesh.creation.cylinder(radius=base+2.2,height=4.0,sections=96)
  cap.apply_translation([0,0,4.0])
+ plunger_start=h-10.0
  filter_disk=trimesh.creation.cylinder(radius=inner*.92,height=3.0,sections=96)
- filter_disk.apply_translation([0,0,max(7.0,floor+4.0)])
+ filter_disk.apply_translation([0,0,plunger_start])
  rod_length=float(d.get("plunger_rod_length",62.0))
  rod=trimesh.creation.cylinder(radius=2.7,height=rod_length,sections=32)
- rod.apply_translation([0,0,h-5.0+rod_length*.5])
+ rod_end=plunger_start+rod_length
+ rod.apply_translation([0,0,(plunger_start+rod_end)*.5])
  knob=trimesh.creation.icosphere(subdivisions=3,radius=6.5)
- knob.apply_translation([0,0,h+rod_length-5.0])
+ knob.apply_translation([0,0,rod_end+4.0])
  return [
   ("aeropress_polymer_barrel",barrel,"matte_polymer"),
   ("aeropress_filter_cap",cap,"brushed_black_steel"),
