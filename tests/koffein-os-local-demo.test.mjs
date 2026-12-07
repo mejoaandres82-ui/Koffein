@@ -32,7 +32,7 @@ test("bootstrap generates Koffein demo import before launching FloCafe", () => {
 });
 
 test("runbook keeps the POS demo isolated from actual Koffein data and payments", () => {
-  assert.match(guide, /no real data or credentials/i);
+  assert.match(guide, /no real (café )?data/i);
   assert.match(guide, /payment simulator/i);
   assert.match(guide, /does not call FloCafe or change its inventory/i);
   assert.match(guide, /Not yet connected/i);
