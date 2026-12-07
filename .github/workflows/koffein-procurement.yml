@@ -6,6 +6,8 @@ on:
       - "integrations/flocafe/procurement/**"
       - "contracts/koffein-os/v1/procurement.schema.json"
       - "tests/procurement-domain.test.mjs"
+      - "integrations/flocafe/procurement-demo/**"
+      - "tests/procurement-demo-ui.test.mjs"
       - ".github/workflows/koffein-procurement.yml"
   push:
     branches:
@@ -29,9 +31,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Check procurement domain syntax
-        run: node --check integrations/flocafe/procurement/procurement-domain.mjs
+      - name: Check procurement domain and UI syntax
+        run: |
+          node --check integrations/flocafe/procurement/procurement-domain.mjs
+          node --check integrations/flocafe/procurement-demo/app.mjs
       - name: Parse schema
         run: node -e "JSON.parse(require('node:fs').readFileSync('contracts/koffein-os/v1/procurement.schema.json','utf8'))"
-      - name: Run procurement state and failure tests
-        run: node --test tests/procurement-domain.test.mjs
+      - name: Run procurement domain and UI contract tests
+        run: node --test tests/procurement-domain.test.mjs tests/procurement-demo-ui.test.mjs
