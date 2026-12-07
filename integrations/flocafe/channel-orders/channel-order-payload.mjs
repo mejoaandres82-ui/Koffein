@@ -35,6 +35,92 @@ function positiveInteger(value, field) {
   return value;
 }
 
+export function validateChannelOrderRegistry(registry) {
+  if (!registry || typeof registry !== "object" || !Array.isArray(registry.products) ||
+      !Array.isArray(registry.variants) || !Array.isArray(registry.addons)) {
+    fail("INVALID_MAPPING_REGISTRY", "Registry must contain products, variants and add-ons arrays");
+  }
+  if (registry.products.length !== 62) {
+    fail("INVALID_MAPPING_REGISTRY", "V15 channel map must contain exactly 62 menu products");
+  }
+
+  const unique = (values, label) => {
+    const keys = values.filter(value => value !== null && value !== undefined && value !== "");
+    if (new Set(keys).size !== keys.length) {
+      fail("DUPLICATE_MAPPING", "Duplicate " + label + " in channel mapping registry");
+    }
+  };
+
+  unique(registry.products.map(item => item.koffeinMenuId), "Koffein menu ID");
+  unique(registry.products.map(item => item.wooSlug), "WooCommerce slug");
+
+  const approvedWooIds = [];
+  for (const item of registry.products) {
+    if (item.status === "UNMAPPED") {
+      if (item.wooProductId !== null || item.wooProductType !== null || item.floCafeProductId !== null ||
+          item.approvedBy !== null || item.approvedAt !== null) {
+        fail("UNMAPPED_ROW_HAS_IDS", "An UNMAPPED product row cannot contain WooCommerce or FloCafe IDs", {
+          koffeinMenuId: item.koffeinMenuId
+        });
+      }
+    } else if (item.status === "APPROVED") {
+      const id = Number(item.wooProductId);
+      if (!Number.isSafeInteger(id) || id <= 0 ||
+          !["simple", "variable"].includes(item.wooProductType) ||
+          typeof item.floCafeProductId !== "string" || !item.floCafeProductId.trim() ||
+          typeof item.approvedBy !== "string" || !item.approvedBy.trim() ||
+          typeof item.approvedAt !== "string" || !Number.isFinite(Date.parse(item.approvedAt)) ||
+          typeof item.evidence !== "string" || !item.evidence.trim()) {
+        fail("APPROVED_PRODUCT_INCOMPLETE", "APPROVED product row is missing identity, type, evidence or approval metadata", {
+          koffeinMenuId: item.koffeinMenuId
+        });
+      }
+      approvedWooIds.push(id);
+    } else if (item.status !== "BLOCKED") {
+      fail("INVALID_PRODUCT_MAPPING_STATUS", "Product mapping status is not valid", {
+        koffeinMenuId: item.koffeinMenuId
+      });
+    }
+  }
+  unique(approvedWooIds, "approved WooCommerce product ID");
+
+  unique(registry.variants.map(item => item.wooVariationId), "WooCommerce variation ID");
+  for (const item of registry.variants) {
+    if (item.status === "APPROVED" && (
+      !Number.isSafeInteger(Number(item.wooProductId)) || Number(item.wooProductId) <= 0 ||
+      !Number.isSafeInteger(Number(item.wooVariationId)) || Number(item.wooVariationId) <= 0 ||
+      typeof item.floCafeProductId !== "string" || !item.floCafeProductId.trim() ||
+      typeof item.floCafeVariantId !== "string" || !item.floCafeVariantId.trim() ||
+      typeof item.approvedBy !== "string" || !item.approvedBy.trim() ||
+      typeof item.approvedAt !== "string" || !Number.isFinite(Date.parse(item.approvedAt))
+    )) {
+      fail("APPROVED_VARIATION_INCOMPLETE", "APPROVED variant mapping is incomplete");
+    }
+  }
+  unique(registry.addons.map(item => String(item.wooProductId) + ":" + String(item.wooAddonId)), "WooCommerce add-on identity");
+  for (const item of registry.addons) {
+    if (item.status === "APPROVED" && (
+      !Number.isSafeInteger(Number(item.wooProductId)) || Number(item.wooProductId) <= 0 ||
+      !Number.isSafeInteger(Number(item.wooAddonId)) || Number(item.wooAddonId) <= 0 ||
+      typeof item.floCafeAddonId !== "string" || !item.floCafeAddonId.trim() ||
+      typeof item.approvedBy !== "string" || !item.approvedBy.trim() ||
+      typeof item.approvedAt !== "string" || !Number.isFinite(Date.parse(item.approvedAt))
+    )) {
+      fail("APPROVED_ADDON_INCOMPLETE", "APPROVED add-on mapping is incomplete");
+    }
+  }
+
+  if (registry.approval?.liveEnabled !== false) {
+    fail("LIVE_BRIDGE_DISABLED", "The channel-order bridge cannot be enabled for live traffic");
+  }
+  if (registry.environment === "UNMAPPED" &&
+      (registry.approval?.ownerApproved === true || registry.approval?.stagingVerified === true ||
+       registry.products.some(item => item.status === "APPROVED"))) {
+    fail("UNMAPPED_REGISTRY_APPROVED", "An UNMAPPED registry cannot claim owner approval or staging verification");
+  }
+  return true;
+}
+
 function ensureStagingApproval(registry) {
   if (!registry || registry.schemaVersion !== "1.0.0") {
     fail("INVALID_MAPPING_REGISTRY", "A Koffein/FloCafe mapping registry v1 is required");
@@ -48,6 +134,7 @@ function ensureStagingApproval(registry) {
   if (registry.approval?.ownerApproved !== true || registry.approval?.stagingVerified !== true) {
     fail("MAPPING_APPROVAL_REQUIRED", "Owner approval and staging mapping verification are required");
   }
+  validateChannelOrderRegistry(registry);
   if (registry.approval?.liveEnabled === true) {
     fail("LIVE_BRIDGE_DISABLED", "This Koffein bridge module never enables live order submission");
   }
