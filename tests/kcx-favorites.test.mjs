@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+
+const menu = JSON.parse(readFileSync(
+  new URL("../catalog/koffein-digital-menu.v15.json", import.meta.url),
+  "utf8"
+));
 
 const require = createRequire(import.meta.url);
 const favorites = require("../wordpress-plugin/koffein-coffee-experience/assets/kcx-favorites.js");
@@ -95,4 +101,13 @@ test("favorites never exceed 100 and a new save at the limit is reported explici
   assert.equal(rejected.limitReached, true);
   assert.equal(store.has("new-product"), false);
   assert.equal(store.has("product-0"), true);
+});
+
+
+test("all 62 canonical menu product IDs are valid favorites keys", () => {
+  assert.equal(menu.products.length, 62);
+  const invalid = menu.products
+    .map((product) => product.id)
+    .filter((id) => favorites.cleanIds([id]).length !== 1);
+  assert.deepEqual(invalid, []);
 });
