@@ -167,6 +167,195 @@
           }
         }
       }
+    },
+    "supplierItem": {
+      "$ref": "#/$defs/SupplierItem"
+    },
+    "reorderProposal": {
+      "$ref": "#/$defs/ReorderProposal"
+    }
+  },
+  "$defs": {
+    "SupplierItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supplierItemId",
+        "supplierId",
+        "supplyId",
+        "supplierSku",
+        "itemLabel",
+        "purchaseUnit",
+        "baseUnit",
+        "conversionNumerator",
+        "conversionDenominator",
+        "packSizeMilli",
+        "minimumOrderQuantityMilli",
+        "quotedUnitCostMinor",
+        "currency",
+        "priceEffectiveAt",
+        "active",
+        "dataLabel"
+      ],
+      "properties": {
+        "supplierItemId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supplierId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supplyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supplierSku": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itemLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purchaseUnit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseUnit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conversionNumerator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "conversionDenominator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "packSizeMilli": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minimumOrderQuantityMilli": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quotedUnitCostMinor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "priceEffectiveAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "quoteReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "dataLabel": {
+          "type": "string",
+          "enum": [
+            "SIMULATION",
+            "UNCONFIRMED",
+            "VERIFIED"
+          ]
+        }
+      }
+    },
+    "ReorderProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "supplierItemId",
+        "targetQuantityMilli",
+        "onHandQuantityMilli",
+        "recommendedOrderQuantityMilli",
+        "estimatedCostMinor",
+        "currency",
+        "requiresApproval",
+        "autoSubmit",
+        "dataLabel"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "NO_ACTION",
+            "SUGGESTED"
+          ]
+        },
+        "supplierItemId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetQuantityMilli": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "onHandQuantityMilli": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "averageDailyConsumptionMilli": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "leadTimeDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365
+        },
+        "safetyDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365
+        },
+        "minimumStockMilli": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recommendedOrderQuantityMilli": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recommendedPurchaseUnit": {
+          "type": "string"
+        },
+        "estimatedCostMinor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "requiresApproval": {
+          "const": true
+        },
+        "autoSubmit": {
+          "const": false
+        },
+        "dataLabel": {
+          "type": "string",
+          "enum": [
+            "SIMULATION",
+            "UNCONFIRMED",
+            "VERIFIED"
+          ]
+        }
+      }
     }
   }
 }
