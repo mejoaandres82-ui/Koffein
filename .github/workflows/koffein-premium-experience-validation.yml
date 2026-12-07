@@ -8,6 +8,8 @@ on:
       - "wordpress-plugin/koffein-coffee-experience/**"
       - "tests/kcx-recommendation-engine.test.mjs"
       - "tests/kcx-pairing-engine.test.mjs"
+      - "tests/kcx-coffee-lab.test.mjs"
+      - "tools/sync-kcx-coffee-lab.mjs"
       - "catalog/koffein-digital-menu.v15.json"
       - "docs/**"
       - ".github/workflows/koffein-premium-experience-validation.yml"
@@ -51,31 +53,34 @@ jobs:
           node --check wordpress-plugin/koffein-coffee-experience/assets/koffein-experience.js
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-recommendation-engine.js
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-pairing-engine.js
+          node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-coffee-lab.js
+          node --check tools/sync-kcx-coffee-lab.mjs
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-neuro-analytics.js
 
       - name: Check PHP syntax
         run: php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
 
       - name: Run V15 menu and recommendation contracts
-        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs
+        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs
 
       - name: Validate catalogue and approval boundaries
         run: |
           node -e "const m=require('./catalog/koffein-digital-menu.v15.json'); if(m.product_count!==62 || m.products.length!==62) process.exit(1);"
           node -e "const a=require('./catalog/kcx-product-asset-approvals.v1.json'); if(a.policy.only_approved_assets_publish!==true) process.exit(1);"
           node -e "const p=require('./wordpress-plugin/koffein-coffee-experience/assets/kcx-pairing-rules.v1.json'); if(p.policy.only_approved_pairings_publish!==true || p.approved_pairings.length!==0) process.exit(1);"
+          node tools/sync-kcx-coffee-lab.mjs --check
 
       - name: Build and inspect installable plugin ZIP
         run: |
           mkdir -p dist
           cd wordpress-plugin
-          zip -qr ../dist/koffein-coffee-experience-v0.3.1.zip koffein-coffee-experience
-          unzip -t ../dist/koffein-coffee-experience-v0.3.1.zip
+          zip -qr ../dist/koffein-coffee-experience-v0.3.2.zip koffein-coffee-experience
+          unzip -t ../dist/koffein-coffee-experience-v0.3.2.zip
 
       - name: Upload plugin artifact
         uses: actions/upload-artifact@v4
         with:
-          name: koffein-coffee-experience-v0.3.1
-          path: dist/koffein-coffee-experience-v0.3.1.zip
+          name: koffein-coffee-experience-v0.3.2
+          path: dist/koffein-coffee-experience-v0.3.2.zip
           if-no-files-found: error
           retention-days: 30
