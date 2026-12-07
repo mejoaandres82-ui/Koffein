@@ -65,3 +65,15 @@ test("reorder recommendations convert base-unit demand to supplier purchase unit
   assert.match(app, /supplierItemId/);
   assert.match(app, /no se envió al proveedor/i);
 });
+
+
+test("supplier return and credit note workflow is exposed in the local demo console", () => {
+  assert.match(html, /id="return-form"/);
+  assert.match(html, /id="return-list"/);
+  assert.match(html, /Referencia de nota de crédito/);
+  assert.match(html, /no se emite ni valida una factura o CFDI/i);
+  assert.match(app, /recordSupplierReturn/);
+  assert.match(app, /supplierReturn\.creditTotalMinor/);
+  assert.match(app, /inventoryDirection/);
+  assert.match(app, /SUPPLIER_RETURN/);
+});
