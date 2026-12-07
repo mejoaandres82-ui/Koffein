@@ -37,3 +37,10 @@ test("the console has a responsive mobile layout and accessible status feedback"
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /role="status"/);
 });
+
+
+test("the Koffein procurement demo uses MXN consistently in its form labels and options", () => {
+  assert.match(html, /Costo por unidad \(MXN\)/);
+  assert.match(html, /option value="MXN"/);
+  assert.doesNotMatch(html, /option value="USD"/);
+});
