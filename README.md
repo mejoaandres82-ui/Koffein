@@ -72,6 +72,7 @@ See the implementation roadmap before changing application structure.
 The V15 feature branch has a follow-on integration candidate in `feat/koffein-premium-experience-engine-2026-12-07`. It contains the WordPress plugin candidate 0.3.2, Koffein Match, approval-gated Smart Pairing and an optional Coffee Lab section.
 
 - [Coffee Lab architecture and evidence policy](docs/COFFEE_LAB.md)
+- [Customer retention and local Favorites boundary](docs/CUSTOMER_RETENTION.md)
 - [Master architecture](docs/MASTER_ARCHITECTURE.md)
 - [Repository audit](docs/REPOSITORY_AUDIT.md)
 - [Technology research](docs/TECHNOLOGY_RESEARCH.md)
