@@ -178,13 +178,15 @@ export function buildReorderProposal(input) {
   if (!Number.isSafeInteger(targetQuantityMilli)) {
     fail("QUANTITY_OVERFLOW", "Reorder target exceeds safe integer precision");
   }
-  const rawRequired = Math.max(0, targetQuantityMilli - onHandQuantityMilli);
-  if (rawRequired === 0) {
+  const rawRequiredBaseQuantityMilli = Math.max(0, targetQuantityMilli - onHandQuantityMilli);
+  if (rawRequiredBaseQuantityMilli === 0) {
     return {
       status: "NO_ACTION",
       supplierItemId: item.supplierItemId,
       targetQuantityMilli,
       onHandQuantityMilli,
+      baseUnit: item.baseUnit,
+      requiredPurchaseQuantityMilliBeforePack: 0,
       recommendedOrderQuantityMilli: 0,
       estimatedCostMinor: 0,
       currency: item.currency,
@@ -193,8 +195,23 @@ export function buildReorderProposal(input) {
       dataLabel: input.dataLabel || "SIMULATION"
     };
   }
+
+  // Stock and demand use the base unit (e.g. grams); supplier pack/MOQ/cost use the purchase unit (e.g. kilograms).
+  // Convert the required base quantity back to purchase quantity, rounding upward so the plan never under-orders.
+  const conversionNumerator = BigInt(item.conversionNumerator);
+  const conversionDenominator = BigInt(item.conversionDenominator);
+  if (conversionNumerator <= 0n || conversionDenominator <= 0n) {
+    fail("INVALID_CONVERSION", "Supplier item conversion factors must be positive");
+  }
+  const requiredNumerator = BigInt(rawRequiredBaseQuantityMilli) * conversionDenominator;
+  const requiredDenominator = conversionNumerator;
+  const requiredPurchaseBig = (requiredNumerator + requiredDenominator - 1n) / requiredDenominator;
+  if (requiredPurchaseBig > BigInt(Number.MAX_SAFE_INTEGER)) {
+    fail("QUANTITY_OVERFLOW", "Required purchase quantity exceeds safe integer precision");
+  }
+  const requiredPurchaseQuantityMilli = Number(requiredPurchaseBig);
   const pack = BigInt(item.packSizeMilli);
-  const required = BigInt(rawRequired);
+  const required = requiredPurchaseBig;
   const packRounded = ((required + pack - 1n) / pack) * pack;
   const minimum = BigInt(item.minimumOrderQuantityMilli);
   const minimumRounded = ((minimum + pack - 1n) / pack) * pack;
@@ -213,6 +230,9 @@ export function buildReorderProposal(input) {
     leadTimeDays,
     safetyDays,
     minimumStockMilli,
+    rawRequiredBaseQuantityMilli,
+    baseUnit: item.baseUnit,
+    requiredPurchaseQuantityMilliBeforePack: requiredPurchaseQuantityMilli,
     recommendedOrderQuantityMilli,
     recommendedPurchaseUnit: item.purchaseUnit,
     estimatedCostMinor,
