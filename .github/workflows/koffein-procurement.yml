@@ -5,6 +5,7 @@ on:
     paths:
       - "integrations/flocafe/procurement/**"
       - "integrations/flocafe/adapters/**"
+      - "integrations/flocafe/upstream-extension/**"
       - "tests/procurement-json-schema.test.mjs"
       - "tests/flocafe-supply-read-adapter.test.mjs"
       - "tests/flocafe-supply-write-adapter.test.mjs"
@@ -23,6 +24,7 @@ on:
     paths:
       - "integrations/flocafe/procurement/**"
       - "integrations/flocafe/adapters/**"
+      - "integrations/flocafe/upstream-extension/**"
       - "tests/procurement-json-schema.test.mjs"
       - "tests/flocafe-supply-read-adapter.test.mjs"
       - "tests/flocafe-supply-write-adapter.test.mjs"
@@ -45,6 +47,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -56,6 +60,8 @@ jobs:
           node --check integrations/flocafe/adapters/supply-write-adapter.mjs
           node --check integrations/flocafe/procurement/procurement-reconciliation.mjs
           node --check integrations/flocafe/procurement/procurement-posting-executor.mjs
+      - name: Verify pinned FloCafe extension installer without applying changes
+        run: node integrations/flocafe/upstream-extension/apply-to-pinned-flocafe.mjs
       - name: Install temporary JSON Schema validation tools
         run: npm install --no-save --no-package-lock --ignore-scripts ajv@8.17.1 ajv-formats@3.0.1
       - name: Parse schema
