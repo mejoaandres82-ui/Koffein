@@ -24,6 +24,7 @@ on:
   push:
     branches:
       - "feat/3d-product-lab-2026-12-05"
+      - "feat/neuro-motion-commerce-v13"
     paths:
       - "assets/product-intake/**"
       - "research/**"
@@ -81,6 +82,8 @@ jobs:
           node --test tools/research/test-validate-research-packet.mjs tools/research/test-init-research-package.mjs tools/research/test-apply-approved-handoff.mjs
           node tools/research/validate-research-packet.mjs --all
           node --check tools/glb/validate-glb.mjs
+          node --check tools/glb/sync-approved-to-v13-viewer.mjs
+          node --test tools/glb/test-sync-approved-to-v13-viewer.mjs
           node --test tools/reference-research/tests/test_reference_tools.mjs
       - name: Check Blender builder Python syntax
         run: python -m py_compile tools/blender/build_product_scene.py tools/reference-research/analyze-reference.py tools/reference-research/estimate-scale.py

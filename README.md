@@ -171,3 +171,15 @@ The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in 
 - Run helper tests: `npm run editorial3d:test`.
 
 Current baseline: six exploratory visual probes, zero license-verified corpus references and zero statistical observations. Third-party images remain in the local `.cache/koffein-editorial-3d/` directory and are excluded from Git. Candidate ranges are not final parameter selections until evidence, holdout and Blender render gates pass.
+
+
+## V13 approved 3D model handoff
+
+The product factory/research/Blender pipeline is part of this feature branch. It stays evidence-gated: external image references are not product identity, and no unapproved mesh is published.
+
+- [Product image intake](assets/product-intake/README.md)
+- [Research-to-production gate](docs/KOFFEIN_RESEARCH_TO_PRODUCTION.md)
+- [Product factory](docs/KOFFEIN_PRODUCT_FACTORY.md)
+- [Approved GLB → V13 viewer synchronizer](tools/glb/sync-approved-to-v13-viewer.mjs)
+
+The approved-production GitHub Actions workflow registers a model in the V13 viewer only after the research packet, human approval, independent QA, hash-bound handoff, Blender build and Khronos GLB validation all pass. The current `espresso_doble` dossier remains pending/blocked and is not enabled in the viewer.

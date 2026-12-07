@@ -1,9 +1,10 @@
-name: KOFFEIN | FACTORIA 3D — ESPRESSO
+name: KOFFEIN | FACTORIA 3D — PRODUCT DISCOVERY
 
 on:
   push:
     branches:
       - "feat/3d-product-lab-2026-12-05"
+      - "feat/neuro-motion-commerce-v13"
     paths:
       - "catalog/koffein_content_model_v7.json"
       - "tools/factory/**"

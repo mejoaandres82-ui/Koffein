@@ -2,10 +2,10 @@ name: KOFFEIN | RESEARCH PACKET GATE
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/neuro-motion-commerce-v13]
     paths: ["research/**", "catalog/research/**", "assets/product-intake/research/**", "tools/research/**", ".github/workflows/koffein-research-gate.yml"]
   push:
-    branches: ["feat/3d-product-lab-2026-12-05"]
+    branches: ["feat/3d-product-lab-2026-12-05", "feat/neuro-motion-commerce-v13"]
     paths: ["research/**", "catalog/research/**", "assets/product-intake/research/**", "tools/research/**", ".github/workflows/koffein-research-gate.yml"]
   workflow_dispatch:
     inputs:

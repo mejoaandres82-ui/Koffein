@@ -75,6 +75,12 @@ jobs:
             node tools/research/apply-approved-handoff.mjs --product-id "$PRODUCT_ID"
           fi
 
+      - name: Register approved GLB in V13 product viewer manifest
+        if: inputs.build_assets
+        env:
+          PRODUCT_ID: ${{ inputs.product_id }}
+        run: node tools/glb/sync-approved-to-v13-viewer.mjs --product-id "$PRODUCT_ID"
+
       - name: Upload approved scene and production outputs
         uses: actions/upload-artifact@v4
         with:
@@ -83,6 +89,7 @@ jobs:
             assets/product-intake/research/${{ inputs.product_id }}/production-handoff.json
             assets/product-intake/research/${{ inputs.product_id }}/production-scene.generated.json
             assets/products/${{ inputs.product_id }}/
+            assets/models/koffein-product-models.v13.json
           if-no-files-found: warn
           retention-days: 30
 
@@ -96,6 +103,9 @@ jobs:
           git add "assets/product-intake/research/$PRODUCT_ID/production-scene.generated.json"
           if [ -d "assets/products/$PRODUCT_ID" ]; then
             git add "assets/products/$PRODUCT_ID"
+          fi
+          if [ -f "assets/models/koffein-product-models.v13.json" ]; then
+            git add assets/models/koffein-product-models.v13.json
           fi
           if git diff --cached --quiet; then
             echo "No generated production changes to commit."

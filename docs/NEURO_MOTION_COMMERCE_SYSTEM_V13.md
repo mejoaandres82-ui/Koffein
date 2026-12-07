@@ -106,3 +106,16 @@ Do not confuse the in-café shortlist with the online store cart. The shortlist 
 Numeric product IDs and variation IDs are intentionally null until they can be reconciled through the live Store API or an authorized WooCommerce admin export. The Store API endpoint/CORS behavior could not be validated via public page inspection; do not claim that a headless cart is connected.
 
 See [Online Store Connection Status V13](ONLINE_STORE_CONNECTION_STATUS_V13.md).
+
+
+## 11. Integrated product 3D pipeline
+
+The V13 branch now includes the GitHub-first product factory, source-provenance dossier, per-product scene schemas, Blender scene builder and Khronos GLB validator.
+
+- Reference discovery is not product identity. External images remain E2 visual inspiration.
+- The espresso pilot remains `pending`, with `geometry-spec.status=draft_blocked`, unresolved scale and no approved identity photos.
+- The Blender final adapter currently supports only the `espresso_beverage` archetype. Do not infer support for the other archetypes from their schema profiles.
+- `tools/glb/sync-approved-to-v13-viewer.mjs` is the only automated handoff into the browser viewer. It verifies the hash-bound approved production handoff, checks a non-empty final GLB, runs Khronos validation, and only then registers the relative GLB path.
+- The approved production workflow adds the manifest to the branch only after `build_assets=true`; without an approved GLB, the viewer remains on its static fallback.
+
+The factory, research, QA and approved-production workflows are enabled on the V13 branch. They are not enabled as a production deployment on `main`.
