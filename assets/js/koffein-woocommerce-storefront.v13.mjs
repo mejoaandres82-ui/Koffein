@@ -100,21 +100,22 @@ export function summarizeStoreVariations(parentId, variations) {
   if (!Array.isArray(variations)) {
     throw new TypeError("La respuesta de variaciones Store API no es una lista.");
   }
+  const normalized = variations.filter(item => item && Number.isSafeInteger(item.id) && item.id > 0).map(item => ({
+    id: item.id,
+    sku: typeof item.sku === "string" ? item.sku : "",
+    label: typeof item.variation === "string" ? item.variation : (typeof item.name === "string" ? item.name : ""),
+    attributes: Array.isArray(item.attributes) ? item.attributes.map(attribute => ({
+      name: typeof attribute?.name === "string" ? attribute.name : "",
+      value: typeof attribute?.value === "string" ? attribute.value : ""
+    })).filter(attribute => attribute.name || attribute.value) : [],
+    isInStock: typeof item.is_in_stock === "boolean" ? item.is_in_stock : null,
+    isPurchasable: typeof item.is_purchasable === "boolean" ? item.is_purchasable : null
+  }));
   return {
     parentId,
-    state: variations.length ? "variations_found" : "no_variations_returned",
-    count: variations.length,
-    variations: variations.filter(item => item && Number.isSafeInteger(item.id) && item.id > 0).map(item => ({
-      id: item.id,
-      sku: typeof item.sku === "string" ? item.sku : "",
-      label: typeof item.variation === "string" ? item.variation : (typeof item.name === "string" ? item.name : ""),
-      attributes: Array.isArray(item.attributes) ? item.attributes.map(attribute => ({
-        name: typeof attribute?.name === "string" ? attribute.name : "",
-        value: typeof attribute?.value === "string" ? attribute.value : ""
-      })).filter(attribute => attribute.name || attribute.value) : [],
-      isInStock: typeof item.is_in_stock === "boolean" ? item.is_in_stock : null,
-      isPurchasable: typeof item.is_purchasable === "boolean" ? item.is_purchasable : null
-    }))
+    state: normalized.length ? "variations_found" : "no_variations_returned",
+    count: normalized.length,
+    variations: normalized
   };
 }
 

@@ -96,7 +96,7 @@ for (const group of variationReports) {
 
 summary.push("Los ID padre y de variación detectados son efímeros para esta verificación y no se escriben al mapping. La tienda sigue siendo la fuente de verdad de precios, variantes y stock.");
 
-console.log(JSON.stringify(report, null, 2));
+console.log(JSON.stringify({ catalog: report, variations: variationReports }, null, 2));
 if (process.env.GITHUB_STEP_SUMMARY) {
   await appendFile(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n", "utf8");
 }
