@@ -60,5 +60,6 @@
 - Perfil reutilizable `japanese_small_handleless_cup_v1`: 70 mm de diámetro máximo, 56 mm de altura, Ø interior superior 62.4 mm, base 46 mm y pared nominal de 4 mm.
 - Dirección: silueta baja/ancha, sin asa ni plato, cerámica negro carbón mate.
 - Las dimensiones se basan en comparables japoneses publicados y se mantienen provisionales; no representan el recipiente real de Koffein.
-- Un modo Blender `concept` producirá activos `__CONCEPT` separados del GLB final y del registro público V13.
-- La aprobación humana, el QA independiente y la compuerta de producción final permanecen activos.
+- El modo Blender `concept` generó espresso_doble__CONCEPT.blend, espresso_doble__CONCEPT.glb, cuatro vistas QA y cinco renders/lookbook; Khronos validó el GLB con 0 errores y 0 warnings.
+- El GLB conceptual no está registrado en assets/models/koffein-product-models.v13.json; src sigue null y el estado awaiting_approved_glb.
+- La taza es un arquetipo paramétrico y no una réplica verificada del recipiente de servicio de Koffein. La aprobación humana, QA independiente y compuerta final permanecen activos.
