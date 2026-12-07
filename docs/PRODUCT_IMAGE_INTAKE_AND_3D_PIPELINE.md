@@ -4,32 +4,19 @@
 
 Give the project owner one predictable inbox for real product photographs, then create a separate visual/3D asset for each confirmed menu item. A shared viewer may render the assets, but product identity, geometry, materials, and animation remain product-specific.
 
-## Manual intake
+## Photo intake pause — authoritative policy (7 December 2026)
 
-Upload source images into `assets/product-intake/incoming/`.
+**This pipeline is currently disabled. Do not upload photographs, scan the incoming folder, run the indexer, or process historical files.** The source of truth is `assets/product-intake/intake-policy.v1.json` (`enabled=false`, `accepts_uploads=false`, `scans_incoming=false`). The review page is a paused-state notice without an upload input. Existing files remain untouched.
 
-Filename grammar:
+The intake directory, filename aliases and indexing utility are retained as legacy infrastructure only. Their presence is not permission to use them. Re-enabling requires an explicit policy change and review.
 
-`<product-alias>__<sequence>-<view>.<extension>`
+While intake is paused, continue with product-specific parametric specifications, geometry, material look-development, lighting, Blender builds, renders and technical QA. Any output based only on a prior or provisional profile remains a concept; it cannot assert real Koffein identity, dimensions, recipe, fill level or ingredients.
 
-Examples:
-- `matcha__01-front.jpg`
-- `matcha__02-three-quarter.jpg`
-- `matcha__03-side.jpg`
-- `matcha__04-top.jpg`
-- `latte__01-front.jpg`
-- `latte__02-detail.jpg`
+### Deferred capture protocol (not active)
 
-Aliases are maintained in `assets/product-intake/aliases.json`. The indexer reads the product catalog and creates `catalog/product-image-index.json`.
+The notes below describe future evidence requirements only. They are not current upload instructions and must not be executed until photo intake is explicitly re-enabled.
 
-Run the indexer from the repository root:
-
-```bash
-node tools/asset-intake/index-assets.mjs
-node tools/asset-intake/index-assets.mjs --check
-```
-
-The first command writes the index. The second validates and reports matches without writing. The tool has no dependencies beyond Node.js.
+If a future authorized capture takes place, the preferred view set is front, left/right three-quarter, side, top, material/surface detail and (optionally) documented preparation. Use the same serving across views, retain originals and record a calibrated scale anchor or direct measurements. A single uncalibrated image cannot establish absolute dimensions.
 
 ## Capture protocol for each beverage
 
