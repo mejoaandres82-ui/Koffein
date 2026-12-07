@@ -118,6 +118,7 @@
               "baseUnit",
               "conversionNumerator",
               "conversionDenominator",
+              "packSizeMilli",
               "orderedQuantityMilli",
               "receivedQuantityMilli",
               "unitCostMinor",
@@ -162,6 +163,10 @@
               "currency": {
                 "type": "string",
                 "pattern": "^[A-Z]{3}$"
+              },
+              "packSizeMilli": {
+                "type": "integer",
+                "minimum": 1
               }
             }
           }
