@@ -110,7 +110,7 @@ export async function postPendingStockPosting(event, {
 
   if (!result || result.status !== "POSTED" ||
       (typeof result.remoteMovementId !== "string" && typeof result.remoteMovementId !== "number") ||
-      !String(result.remoteMovementId).trim()) {
+      !String(result.remoteMovementId).trim() || String(result.remoteMovementId).trim().length > 160) {
     const reason = "FloCafe's write adapter returned an incomplete success response";
     const nextEvent = markStockPostingUnknown(claimed, {
       at: completedAt,
