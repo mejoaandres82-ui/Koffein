@@ -34,7 +34,10 @@
         "fork",
         "knife",
         "tray",
-        "whisk"
+        "whisk",
+        "carafe",
+        "press_brewer",
+        "dripper"
       ]
     },
     "material": {
@@ -44,7 +47,8 @@
         "stainless_steel",
         "brushed_black_steel",
         "borosilicate_glass",
-        "bamboo"
+        "bamboo",
+        "matte_polymer"
       ]
     },
     "dimensions_mm": {
