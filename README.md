@@ -48,6 +48,7 @@ The latest implementation and verification state is recorded in [Project Status]
 7. [WooCommerce integration](docs/WOOCOMMERCE_INTEGRATION.md)
 8. [V12 implementation roadmap](docs/IMPLEMENTATION_ROADMAP_V12.md)
 9. [GitHub references and licensing](docs/REPOSITORIES_AND_LICENSES.md)
+10. [V13 repository research and decisions](docs/REPOSITORY_RESEARCH_REGISTER_V13.md)
 
 ## Product-photo intake — paused by policy
 
