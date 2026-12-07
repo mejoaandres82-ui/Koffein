@@ -63,3 +63,38 @@
 - El modo Blender `concept` generó espresso_doble__CONCEPT.blend, espresso_doble__CONCEPT.glb, cuatro vistas QA y cinco renders/lookbook; Khronos validó el GLB con 0 errores y 0 warnings.
 - El GLB conceptual no está registrado en assets/models/koffein-product-models.v13.json; src sigue null y el estado awaiting_approved_glb.
 - La taza es un arquetipo paramétrico y no una réplica verificada del recipiente de servicio de Koffein. La aprobación humana, QA independiente y compuerta final permanecen activos.
+
+
+## Auditoría de ejecución — 7 de diciembre de 2026
+
+### Estado verificado del repositorio y PR
+- Rama de trabajo: `feat/neuro-motion-commerce-v13`.
+- PR [#9](https://github.com/mejoaandres82-ui/Koffein/pull/9) continúa abierto como borrador, con destino `main`. No se hizo merge, no se modificó `main` y no se realizó despliegue.
+- La rama conserva V13, sus artefactos conceptuales, el viewer, la conexión Store API de solo lectura y la fábrica procedural; no se reconstruyeron prototipos históricos.
+- README actualizado para reflejar el estado real de V13 y prohibir instrucciones de carga mientras intake permanezca desactivado.
+- Se agregó [REPOSITORY_RESEARCH_REGISTER_V13.md](REPOSITORY_RESEARCH_REGISTER_V13.md) con evaluación comparativa de repositorios, licencias, compatibilidad, puntuaciones, decisiones y gaps de reproducibilidad.
+- Se actualizó [EXTERNAL_REPOSITORY_INTEGRATIONS.md](EXTERNAL_REPOSITORY_INTEGRATIONS.md) para diferenciar capacidades implementadas, smoke tests y gates aún no completados.
+
+### Cambios implementados en esta ejecución
+- `tools/blender/build_product_scene.py`: los reportes QA ahora registran recuentos de mallas, vértices, polígonos, estimación de triángulos/draw calls, slots de materiales, capas UV, caras degeneradas, validez finita/no nula de normales, dimensiones por objeto y medida de bordes no manifold cuando `bmesh` está disponible.
+- El builder inspecciona el contenedor GLB exportado (magic, versión y longitud declarada) y falla si el encabezado/longitud no es válido.
+- El reporte indica explícitamente que las auto-intersecciones no se han evaluado; no se presenta esta métrica como un QA geométrico completo.
+- `tools/blender/tests/test_scene_builder.py`: se añadieron pruebas unitarias para métricas de geometría y encabezado/longitud GLB, incluyendo casos de GLB inválido y ausente.
+
+### CI observado
+Para el commit de código `ec234be0781fdd875bd6bdd8b16d14378018eb9b`, GitHub Actions reportó:
+- V13 prototype validation — **success**, run [47768084133](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47768084133).
+- WooCommerce Store API read-only probe + unit tests — **success**, run [47768084135](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47768084135).
+- Product asset / 3D scene validation — **success**, run [47768084147](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47768084147); incluyó sintaxis Python y suite unitaria del builder.
+- Research packet gate — **success**, run [47768084180](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47768084180).
+- Push validation for asset / 3D scene — **success**, run [47768080394](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47768080394).
+- El workflow de reconstrucción visual de taza [47768080510](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47768080510) se observó en estado `pending` sin job asignado durante esta auditoría. No se reporta como completado. La generación visual previa en otro commit sí había producido el artefacto de concepto con Khronos sin errores/advertencias, pero no sustituye esta nueva ejecución pendiente.
+
+### Límites y tareas pendientes
+- Store API permanece en modo GET/solo lectura. La selección local no es carrito, pedido ni reserva. No se ejecutaron mutaciones de carrito, POST de checkout, pagos ni órdenes reales.
+- El siguiente gate comercial requiere origen HTTPS de staging autorizado, prueba de CORS desde navegador, verificación del Cart-Token y revisión de métodos/gateway de pago en esa instalación.
+- El builder final continúa limitado a `espresso_beverage`; los demás arquetipos son perfiles/specs, no adaptadores Blender de producción.
+- El GLB japonés sigue marcado como concepto; identidad física, material real, volumen servido y receta de Koffein permanecen sin verificar. No se publica en el manifiesto del viewer.
+- Playwright no está instalado; no se han medido LCP/INP/CLS en un dominio desplegado. Los workflows actuales no equivalen a E2E de navegador ni a una auditoría WCAG 2.2 AA completa.
+- `package.json` utiliza rangos semver y no había lockfile raíz en la rama inspeccionada. La cadena Node y la versión de Blender aún necesitan fijación para reproducibilidad de release.
+- Las licencias/permisos de medios y contenido de marca deben revisarse antes de un despliegue comercial público; el registro de investigación marca la licencia/atribución de cada referencia como gate independiente.
