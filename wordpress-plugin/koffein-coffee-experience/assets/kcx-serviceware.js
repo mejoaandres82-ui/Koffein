@@ -89,7 +89,7 @@
     var base = new URL(config.servicewareAssetBaseUrl, window.location.href);
     var url = new URL(relativePath, base);
     if (url.origin !== window.location.origin || !url.pathname.startsWith(base.pathname)) return null;
-    var expression = expectedExtension === "glb" ? /\.glb$/i : /\.png$/i;
+    var expression = expectedExtension === "glb" ? /\.glb$/i : /\.webp$/i;
     if (!expression.test(url.pathname)) return null;
     return url.href;
   }
@@ -112,7 +112,7 @@
 
   function servicewareCard(id, record) {
     var name = names[id] || id.replace(/_/g, " ");
-    var renderUrl = safeAssetUrl(record.render, "png");
+    var renderUrl = safeAssetUrl(record.render, "webp");
     var modelUrl = safeAssetUrl(record.model, "glb");
     var material = materialNames[record.material] || record.material || "Material por validar";
     var render = renderUrl
