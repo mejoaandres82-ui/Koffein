@@ -50,7 +50,7 @@ Un poster, GLB, texto editorial o resultado de recomendación no puede reemplaza
 | Product Engine | Pipeline de conceptos y prototipos; aprobación visual pendiente |
 | Product Experience | Ficha, precio, estado y CTA WooCommerce disponibles |
 | Koffein Match | Implementado con reglas explícitas y 11 pruebas propias |
-| Smart Pairing / Upsell | Pendiente de relaciones comerciales aprobadas |
+| Smart Pairing / Upsell | Motor approval-gated integrado y probado; registro vacío hasta aprobación comercial |
 | Product Configurator | Handoff a variaciones WooCommerce; configurador integrado pendiente |
 | Coffee Lab | Contenido documentado; UI conectada pendiente |
 | Customer Experience | Menú y carrito cubiertos; historial/favoritos/recompra pendientes |
