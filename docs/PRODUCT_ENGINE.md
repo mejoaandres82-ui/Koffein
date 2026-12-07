@@ -2,11 +2,15 @@
 
 ## Propósito
 
-Convertir definiciones de producto estructuradas en activos visuales reproducibles, sin convertir la geometría en fuente comercial. La salida gráfica nunca define precio, ingredientes, disponibilidad ni variantes.
+Preservar un pipeline reproducible que convierta definiciones estructuradas de productos en activos visuales, sin convertir la geometría en fuente comercial. La salida gráfica nunca define precio, ingredientes, disponibilidad ni variantes.
 
-## Pipeline de activos
+Este pipeline es un activo de referencia para una futura integración en NODALTRA. El plugin WordPress actual es solo el destino de sincronización de esta implementación histórica; no es el producto ni el registro de activos de la arquitectura futura.
 
-Entrada de menú → clasificación/arquetipo → búsqueda de referencia licenciada → análisis → especificación geométrica → construcción Blender/PHOTO2GEOMETRY → PBR/look development → render → GLB → validación estructural → revisión humana → sincronización al plugin.
+## Pipeline actual
+
+Entrada de menú → clasificación/arquetipo → búsqueda de referencia licenciada → análisis → especificación geométrica → construcción Blender/PHOTO2GEOMETRY → PBR/look development → render → GLB → validación estructural → revisión humana → manifiestos y empaquetado del prototipo.
+
+La sincronización actual también copia los resultados al directorio del adaptador WordPress para que la iteración 0.3.3 pueda consumirlos. Esta ubicación es circunstancial. Al integrarlo en NODALTRA, el registro de activos deberá ser independiente del framework y mantener referencias, checksum, licencia, procedencia y estado de aprobación.
 
 ## Estado de V15
 
@@ -16,7 +20,7 @@ Entrada de menú → clasificación/arquetipo → búsqueda de referencia licenc
 - Mapa de 62 productos a utensilios.
 - Generación Blender y Cycles definida en GitHub Actions.
 - Aprobaciones públicas de GLB separadas del manifiesto de conceptos.
-- catalog/kcx-product-asset-approvals.v1.json inicia con assets vacíos: no se debe inferir que hay GLBs aprobados para producción.
+- `catalog/kcx-product-asset-approvals.v1.json` inicia con assets vacíos: no se debe inferir que hay GLBs aprobados para producción.
 
 ## Límites de realismo
 
@@ -26,34 +30,44 @@ Las dimensiones y materiales de la fábrica se consideran propuestas hasta tener
 
 ## Política de publicación
 
-Solo se incorpora un modelo al manifest público si:
+Solo se incorpora un modelo a una futura experiencia pública si:
 1. Coincide con el SKU/producto correspondiente.
 2. La procedencia/licencia está documentada.
 3. Existe checksum.
-4. Un responsable de Koffein lo aprobó.
+4. Un responsable del tenant lo aprobó.
 5. Se registra revisor, fecha y referencia de aprobación.
 6. El archivo supera QA de estructura e inspección visual.
 
-Los conceptos y prototipos cargan bajo demanda y muestran su estado. No se registran automáticamente como modelos públicos aprobados.
+Los conceptos y prototipos muestran su estado. No se registran automáticamente como modelos aprobados.
 
 ## Estado de sincronización
 
-El pipeline ahora copia el catálogo canónico V15 al directorio del plugin como parte de sync-kcx-menu-concepts. La primera corrida completa había fallado después de generar los activos porque esa copia no se realizaba; se añadió un test de regresión. La ejecución 47783512658 completó correctamente el build integral V15 y persistió los 62 GLB/posters de menú, los 29 GLB/renders Cycles de serviceware, sus manifiestos y la copia del catálogo V15. El commit de salida es 015e9ba930f1c83902488eeeb8eee09dd47994d. Todos los modelos siguen etiquetados como concepto/prototipo sin aprobación comercial.
+El pipeline copia el catálogo canónico V15 al directorio del adaptador WordPress como parte de `sync-kcx-menu-concepts`. La primera corrida completa había fallado después de generar los activos porque esa copia no se realizaba; se añadió un test de regresión. La ejecución 47783512658 completó correctamente el build integral V15 y persistió los 62 GLB/posters de menú, los 29 GLB/renders Cycles de serviceware, sus manifiestos y la copia del catálogo V15. El commit de salida es `015e9ba930f1c83902488eeeb8eee09dd47994d`. Todos los modelos siguen etiquetados como concepto/prototipo sin aprobación comercial.
 
-## Smart Pairing (contrato comercial aparte de los assets)
+## Reutilización futura en NODALTRA
 
-Las relaciones de pairing viven en `assets/kcx-pairing-rules.v1.json`, no en los manifiestos 3D. La lista está inicialmente vacía y requiere una aprobación de Koffein por regla. No se infieren recetas ni complementos por proximidad textual. El motor solo usa relaciones explícitas y estado vivo de WooCommerce para compra/precio; nunca actualiza precio ni crea bundles/descuentos.
+Cuando exista una base funcional, los activos deberán migrarse/registrarse en un almacén neutral y multi-tenant de acuerdo con la arquitectura real de NODALTRA. Cada referencia deberá separar:
+- Asset ID interno independiente de WordPress.
+- Tenant y producto/sucursal a los que pertenece.
+- URI/versionado y formato.
+- Checksum.
+- Fuente, licencia y restricciones de uso.
+- Estado: draft, generated, review-required, approved, rejected o deprecated.
+- Revisor, fecha y evidencia de aprobación.
 
-## Coffee Lab como capa editorial
+No construir ahora un almacén ni servicio pagado: preservar los archivos y metadatos en GitHub es suficiente para esta etapa.
 
-El contenido educativo se sincroniza desde `catalog/koffein_content_model_v7.json` hacia `assets/kcx-coffee-lab.v7.json`. La transformación publica 27 fichas de preparación, 3 cafés de origen y 3 conceptos técnicos con fuentes HTTPS. Se excluyen precios, ingredientes y datos no necesarios para el aprendizaje. Las contradicciones y caveats de los lotes permanecen visibles; Dinastía Altamirano no promueve su perfil sensorial mientras exista discrepancia de identidad.
+## Smart Pairing y Coffee Lab
 
-CVA, Agtron y química del agua se presentan como conceptos documentados, no como prácticas o mediciones de Koffein. La biblioteca no enlaza a checkout ni ordena productos por afinidad educativa.
+Las reglas de pairing viven en `assets/kcx-pairing-rules.v1.json`, no en los manifiestos 3D. La lista está inicialmente vacía y requiere aprobación explícita. No se infieren recetas ni complementos por proximidad textual.
 
-## Próximas mejoras
+El contenido educativo se sincroniza desde `catalog/koffein_content_model_v7.json` hacia `assets/kcx-coffee-lab.v7.json`: 27 fichas de preparación, 3 cafés de origen y 3 conceptos técnicos con fuentes HTTPS. Se excluyen precios y datos que no son necesarios para el aprendizaje. Las contradicciones y caveats permanecen visibles; CVA, Agtron y química del agua se presentan como conceptos documentados, no como mediciones de Koffein.
+
+## Próximas mejoras — solo al retomar
 
 - Unificar la aprobación para modelos de comida, bebida y utensilios.
-- Extender QA más allá del validador GLB: escala, malla, normales, UV, texturas y revisión visual.
-- Medir bytes por modelo y textura; establecer un presupuesto por familia.
-- Hacer pruebas de carga y liberar memoria WebGL al cerrar.
+- Extender QA: escala, malla, normales, UV, texturas y revisión visual.
+- Medir bytes por modelo/textura y establecer presupuestos por familia.
+- Probar carga y liberar memoria WebGL al cerrar.
 - No producir geometría exacta sin evidencia dimensional/visual suficiente.
+- Extraer el pipeline a un módulo neutro solo cuando NODALTRA tenga arquitectura y necesidades concretas.
