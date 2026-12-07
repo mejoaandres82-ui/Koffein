@@ -113,7 +113,7 @@ function movementRequest(event) {
 function validateMovement(movement, expected) {
   if (!movement || typeof movement !== "object" ||
       (typeof movement.id !== "number" && typeof movement.id !== "string") ||
-      String(movement.id).trim() === "" ||
+      String(movement.id).trim() === "" || String(movement.id).trim().length > 160 ||
       movement.supply_id !== expected.supplyId ||
       movement.movement_type !== expected.expectedMovementType ||
       typeof movement.quantity_delta !== "number" ||
