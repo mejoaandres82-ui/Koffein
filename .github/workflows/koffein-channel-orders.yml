@@ -20,6 +20,7 @@ on:
       - "contracts/koffein-os/v1/channel-order-mapping.schema.json"
       - "tests/channel-order-bridge.test.mjs"
       - "tests/channel-order-mapping-schema.test.mjs"
+      - "tests/channel-order-upstream-contract.test.mjs"
       - "docs/KOFFEIN_OS_CHANNEL_ORDER_BRIDGE.md"
       - ".github/workflows/koffein-channel-orders.yml"
   workflow_dispatch:
