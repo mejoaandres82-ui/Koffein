@@ -161,3 +161,22 @@ test("BLOCKED events require an accountable operator before returning to PENDING
   assert.equal(requeued.requeueReason, "Atomic v141 extension installed and capability verified");
   assert.equal(requeued.idempotencyKey, event.idempotencyKey, "the stable key is never rotated");
 });
+
+
+test("an unpersistable remote movement ID remains unknown instead of leaving IN_FLIGHT", async () => {
+  const event = pendingEvent();
+  const result = await postPendingStockPosting(event, {
+    workerId: "posting-worker",
+    claimedAt: "2026-12-07T12:01:00-06:00",
+    completedAt: "2026-12-07T12:01:02-06:00",
+    adapter: {
+      postStockMovement: async () => ({
+        status: "POSTED",
+        remoteMovementId: "R".repeat(161)
+      })
+    }
+  });
+  assert.equal(result.nextEvent.status, "NEEDS_RECONCILIATION");
+  assert.equal(result.decision, "REMOTE_OUTCOME_UNKNOWN");
+  assert.equal(result.automaticRetry, false);
+});
