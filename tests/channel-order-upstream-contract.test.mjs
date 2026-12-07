@@ -83,3 +83,39 @@ test("FloCafe mapping API returns typed mappings with in_sync drift detection", 
   assert.ok(menuSync.includes("external_id: row.external_id"));
   assert.ok(menuSync.includes("in_sync: entityHash(row.entity_type, row.entity_id) === row.last_synced_hash"));
 });
+
+
+test("pinned FloCafe read routes expose mappings, POS products, add-ons and optional dining tables",()=>{
+  const route=upstream("main/routes/integration-api.ts");
+  const read=upstream("main/services/integrations/read.ts");
+  const mappingRoute=route.slice(route.indexOf("path: '/mappings'"),route.indexOf("path: '/orders'"));
+  const productsRoute=route.slice(route.indexOf("path: '/products'"),route.indexOf("path: '/addon-groups'"));
+  const addonRoute=route.slice(route.indexOf("path: '/addon-groups'"),route.indexOf("path: '/inventory'"));
+  const tablesRoute=route.slice(route.indexOf("path: '/tables'"),route.indexOf("path: '/orders'"));
+
+  assert.ok(mappingRoute.includes("scope: 'menu:read'"));
+  assert.ok(mappingRoute.includes("listMappings(key.externalSystem)"));
+  assert.ok(productsRoute.includes("scope: 'menu:read'"));
+  assert.ok(productsRoute.includes("query: pageQuery"));
+  assert.ok(productsRoute.includes("listProducts(parsePage(req.query), key.scopes)"));
+  assert.ok(addonRoute.includes("scope: 'menu:read'"));
+  assert.ok(addonRoute.includes("listAddonGroups(parsePage(req.query))"));
+  assert.ok(tablesRoute.includes("scope: 'tables:read'"));
+  assert.ok(tablesRoute.includes("listTables(parsePage(req.query))"));
+  assert.ok(read.includes("export function listProducts"));
+  assert.ok(read.includes("export function listAddonGroups"));
+  assert.ok(read.includes("export function listTables"));
+});
+
+test("channel order estimated subtotal uses POS product/variant/add-on price, not Woo price or online_price",()=>{
+  const service=upstream("main/services/channel-orders.ts");
+  const start=service.indexOf("function estimate(items: ChannelOrderItem[])");
+  const end=service.indexOf("function parseSubmission",start);
+  const estimate=service.slice(start,end);
+  assert.ok(estimate.includes("SELECT price FROM products WHERE id = ?"));
+  assert.ok(estimate.includes("SELECT price FROM product_variants WHERE id = ?"));
+  assert.ok(estimate.includes("SELECT price FROM addons WHERE id = ?"));
+  assert.ok(estimate.includes("variant.get(item.variant_id)"));
+  assert.ok(estimate.includes("product.get(item.product_id)"));
+  assert.ok(!estimate.includes("online_price"));
+});
