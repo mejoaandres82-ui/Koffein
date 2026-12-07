@@ -31,22 +31,48 @@
 
   root.addEventListener("kcx:catalog_loaded", function (event) {
     var count = numberOrNull(event.detail && event.detail.productCount);
-    send("catalog_loaded", count === null ? {} : { product_count: count });
+    var storeCount = numberOrNull(event.detail && event.detail.storeProductCount);
+    send("catalog_loaded", {
+      product_count: count,
+      store_product_count: storeCount
+    });
     observeProductCards();
   });
 
   root.addEventListener("kcx:product_opened", function (event) {
     var productId = numberOrNull(event.detail && event.detail.productId);
-    send("product_detail_view", productId === null ? {} : { product_id: productId });
+    var slug = String(event.detail && event.detail.productSlug || "").slice(0, 80);
+    send("product_detail_view", Object.assign(
+      productId === null ? {} : { product_id: productId },
+      slug ? { product_slug: slug } : {}
+    ));
   });
 
   root.addEventListener("kcx:add_to_cart", function (event) {
     var productId = numberOrNull(event.detail && event.detail.productId);
-    send("add_to_cart", productId === null ? {} : { product_id: productId });
+    var slug = String(event.detail && event.detail.productSlug || "").slice(0, 80);
+    send("add_to_cart", Object.assign(
+      productId === null ? {} : { product_id: productId },
+      slug ? { product_slug: slug } : {}
+    ));
   });
 
   root.addEventListener("kcx:cart_opened", function () {
     send("cart_opened", {});
+  });
+
+  root.addEventListener("kcx:model_3d_opened", function (event) {
+    var slug = String(event.detail && event.detail.productSlug || "").slice(0, 80);
+    send("menu_3d_opened", slug ? { product_slug: slug } : {});
+  });
+
+  root.addEventListener("kcx:serviceware_model_opened", function (event) {
+    var slug = String(event.detail && event.detail.productSlug || "").slice(0, 80);
+    var utensil = String(event.detail && event.detail.servicewareId || "").slice(0, 80);
+    send("serviceware_3d_opened", Object.assign(
+      slug ? { product_slug: slug } : {},
+      utensil ? { serviceware_id: utensil } : {}
+    ));
   });
 
   root.addEventListener("click", function (event) {
@@ -79,16 +105,16 @@
         entries.forEach(function (entry) {
           if (!entry.isIntersecting || entry.intersectionRatio < 0.5) return;
           var card = entry.target;
-          var id = numberOrNull(card.getAttribute("data-kcx-product-id"));
-          if (id === null || seenProducts.has(id)) return;
-          seenProducts.add(id);
-          send("product_impression", { product_id: id });
+          var slug = String(card.getAttribute("data-kcx-product-slug") || "").slice(0, 80);
+          if (!slug || seenProducts.has(slug)) return;
+          seenProducts.add(slug);
+          send("product_impression", { product_slug: slug });
           impressionObserver.unobserve(card);
         });
       }, { threshold: [0.5] });
     }
 
-    root.querySelectorAll("[data-kcx-product-id]").forEach(function (card) {
+    root.querySelectorAll(".kcx-product-card[data-kcx-product-id]").forEach(function (card) {
       if (card.dataset.kcxImpressionObserved === "true") return;
       card.dataset.kcxImpressionObserved = "true";
       impressionObserver.observe(card);
