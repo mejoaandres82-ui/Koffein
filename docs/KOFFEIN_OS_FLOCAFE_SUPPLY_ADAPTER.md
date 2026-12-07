@@ -43,3 +43,20 @@ Before adding a write transport, the FloCafe server needs an owner-reviewed, ato
 6. Has concurrency, restart-after-commit-before-response, duplicate-delivery and rollback tests.
 
 Until this server-side contract exists, Procurement events stay in the Koffein outbox and the operator uses the read adapter for reconciliation. No automatic stock post or claim of remote mutation is allowed.
+
+
+## Atomic write extension — prepared but not installed
+
+The read adapter remains GET-only. A separate `integrations/flocafe/adapters/supply-write-adapter.mjs` now provides a guarded write path. It defaults to `DISABLED`, restricts hosts to localhost/private LAN, obtains a bearer token from a caller callback, and refuses to POST unless FloCafe's OpenAPI advertises:
+
+- `x-required-scope: supplies:write`
+- `x-idempotency-mode: transactional-ledger-v1`
+- `x-durable-ledger-reference: integration_supply_posting`
+
+The new outbox executor distinguishes verified success, known non-application (`BLOCKED`) and unknown commit outcome (`NEEDS_RECONCILIATION`). Unknown outcomes are never automatically retried. An operator may requeue a blocked event only with an accountable actor, timestamp and reason.
+
+### Proposed server-side fix
+
+The pinned FloCafe source uses synchronous SQLite transactions via `withTxn()`, and the supply movement service already accepts `referenceType`/`referenceId`. The current manual route does not pass those fields and the generic Integration API response cache is not atomic with the stock movement. The prepared upstream extension adds a durable ledger keyed by `(external_system, idempotency_key)`, stores the request fingerprint, movement ID and exact response, and adds a unique reference index to `supply_movements`. The claim, movement, audit and response are committed in one SQLite transaction.
+
+The source bundle and exact route instructions are in `integrations/flocafe/upstream-extension/`. They are not installed in the pinned FloCafe submodule or any running POS. The Koffein adapter stays disabled until the upstream extension is applied to a disposable staging build and the full response-loss, replay, concurrency, conflict, rollback and restore tests pass.
