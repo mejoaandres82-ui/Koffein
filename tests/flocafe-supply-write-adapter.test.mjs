@@ -9,7 +9,7 @@ const approval = {
   ownerApproved: true,
   stagingVerified: true,
   liveEnabled: false,
-  dataLabel: "STAGING_VERIFIED",
+  dataLabel: "VERIFIED",
   externalSystem: "koffein"
 };
 
@@ -48,7 +48,7 @@ function receipt() {
     unit: "g",
     totalCostMinor: 12500,
     currency: "MXN",
-    dataLabel: "STAGING_VERIFIED"
+    dataLabel: "VERIFIED"
   };
 }
 
@@ -63,7 +63,7 @@ function supplierReturn() {
     unit: "g",
     totalCostMinor: 6250,
     currency: "MXN",
-    dataLabel: "STAGING_VERIFIED"
+    dataLabel: "VERIFIED"
   };
 }
 
