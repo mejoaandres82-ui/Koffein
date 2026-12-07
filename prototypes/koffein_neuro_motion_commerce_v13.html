@@ -258,6 +258,11 @@ header a,header button{color:var(--ink)}
 .origin-cta{display:block;margin-top:15px;border:1px solid rgba(194,125,73,.58);border-radius:999px;padding:13px 16px;text-align:center;color:#F5EBDD;background:rgba(194,125,73,.10);font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;transition:background .2s ease,transform .2s ease}
 .origin-cta:hover,.origin-cta:focus-visible{background:#C27D49;color:#100D0A;outline:2px solid #E2B98D;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.origin-cta{transition:none}}
+
+.store-api-status{margin:10px 0 0;min-height:34px;font:10px/1.55 var(--mono);color:#D1C0AE;letter-spacing:.015em}
+.store-api-status[data-store-api-state="available"]{color:#C8CFA4}
+.store-api-status[data-store-api-state="out_of_stock"],.store-api-status[data-store-api-state="not_purchasable"]{color:#E1B98C}
+.store-api-status[data-store-api-state="connection_error"]{color:#D1C0AE}
 </style>
 
 <!-- Premium motion stack: pinned public releases; native fallback remains enabled. -->
@@ -474,7 +479,7 @@ document.getElementById('clearSelection').addEventListener('click',()=>{selectio
 document.getElementById('copySelection').addEventListener('click',async()=>{const text='Mi selección Koffein\n'+selection.map(x=>'- '+x.name+' · '+money(x.price)+' MXN (precio transcrito, por confirmar)').join('\n')+'\n(Selección orientativa; no es un pedido. Confirmar precios y existencia en barra.)';try{await navigator.clipboard.writeText(text);document.getElementById('selectionStatus').textContent='Lista copiada. Puedes mostrarla al equipo de Koffein.'}catch(e){document.getElementById('selectionStatus').textContent=text}track('selection_copy')});
 refreshSelection();
 const originGrid=document.getElementById('originGrid');
-originGrid.innerHTML=BEANS.map((b,i)=>`<article class="origin-card"><div class="origin-image bean-visual bean-${i+1}"><img class="bean-photo" src="${b.image}" alt="Bolsa de ${b.name}" loading="lazy" onerror="this.style.display='none'"><span>${String(i+1).padStart(2,'0')} / ${b.process.toUpperCase()}</span><div class="bean-visual-title"><small>${b.origin}</small><strong>${b.name}</strong><em>COFFEE / LOT STUDY</em></div></div><div class="origin-content"><div class="origin-meta"><span>${b.origin}</span><span>${b.process}</span></div><h3>${b.name}</h3><p>${b.origin_story.slice(0,235)}…</p><div class="origin-price">${b.range_display}</div><div class="stock-note">SKU ${b.sku} · Precio y stock dependen de la variante seleccionada. Consulta peso y molienda en la tienda oficial.</div><details class="origin-story"><summary>Leer la historia completa ↗</summary><p><b>Lo publicado por Koffein</b><br>${b.origin_story}</p><p><b>Qué significa el proceso</b><br>${b.process_story}</p><p><b>Cómo probarlo</b><br>${b.learn}</p><p><b>Datos que aún requieren confirmación</b><br>${b.caveats.map(x=>'• '+x).join('<br>')}</p><div class="source-mini">${b.research_links.map(x=>`<a target="_blank" rel="noopener" href="${x.url}">${x.label} ↗</a>`).join('')}</div></details><a class="origin-cta" data-bean="${b.id}" href="${b.url}" target="_blank" rel="noopener noreferrer" aria-label="Ver tamaños, molienda y comprar ${b.name} en la tienda oficial">Ver tamaños, molienda y comprar ↗</a></div></article>`).join('');
+originGrid.innerHTML=BEANS.map((b,i)=>`<article class="origin-card"><div class="origin-image bean-visual bean-${i+1}"><img class="bean-photo" src="${b.image}" alt="Bolsa de ${b.name}" loading="lazy" onerror="this.style.display='none'"><span>${String(i+1).padStart(2,'0')} / ${b.process.toUpperCase()}</span><div class="bean-visual-title"><small>${b.origin}</small><strong>${b.name}</strong><em>COFFEE / LOT STUDY</em></div></div><div class="origin-content"><div class="origin-meta"><span>${b.origin}</span><span>${b.process}</span></div><h3>${b.name}</h3><p>${b.origin_story.slice(0,235)}…</p><div class="origin-price">${b.range_display}</div><div class="stock-note">SKU ${b.sku} · Precio y stock dependen de la variante seleccionada. Consulta peso y molienda en la tienda oficial.</div><p class="store-api-status" data-store-api-status="${b.id}" role="status">Comprobando tienda oficial…</p><details class="origin-story"><summary>Leer la historia completa ↗</summary><p><b>Lo publicado por Koffein</b><br>${b.origin_story}</p><p><b>Qué significa el proceso</b><br>${b.process_story}</p><p><b>Cómo probarlo</b><br>${b.learn}</p><p><b>Datos que aún requieren confirmación</b><br>${b.caveats.map(x=>'• '+x).join('<br>')}</p><div class="source-mini">${b.research_links.map(x=>`<a target="_blank" rel="noopener" href="${x.url}">${x.label} ↗</a>`).join('')}</div></details><a class="origin-cta" data-bean="${b.id}" href="${b.url}" target="_blank" rel="noopener noreferrer" aria-label="Ver tamaños, molienda y comprar ${b.name} en la tienda oficial">Ver tamaños, molienda y comprar ↗</a></div></article>`).join('');
 document.querySelectorAll('[data-bean]').forEach(a=>a.addEventListener('click',()=>track('origin_shop_click',{product_id:a.dataset.bean,destination:a.href,store:'official_woocommerce_product_page'})));
 // Philosophy and process learning panels.
 const LAB={
@@ -848,5 +853,6 @@ renderMenu();document.getElementById('navToggle').addEventListener('click',()=>d
 })();
 </script>
 <script type="module" src="../assets/js/koffein-product-3d-viewer.v13.js"></script>
+<script type="module" src="../assets/js/koffein-woocommerce-storefront.v13.mjs"></script>
 
 </body></html>

@@ -1,0 +1,188 @@
+export const DEFAULT_STORE_API_BASE = "https://koffein.mx/wp-json/wc/store/v1";
+const MAPPING_URL = new URL("../../catalog/koffein-online-store-mapping.v13.json", import.meta.url);
+
+export function buildSkuQueryUrl(apiBase, skus) {
+  const base = new URL(String(apiBase).replace(/\\/+$/, "") + "/");
+  if (base.protocol !== "https:") {
+    throw new TypeError("La Store API debe usar HTTPS.");
+  }
+  const endpoint = new URL("products", base);
+  endpoint.searchParams.set("sku", [...new Set(skus.map(value => String(value).trim()).filter(Boolean))].join(","));
+  endpoint.searchParams.set("per_page", "100");
+  return endpoint.toString();
+}
+
+export function reconcileStoreProducts(mapping, products) {
+  const entries = Object.entries(mapping?.products || {});
+  if (!Array.isArray(products)) {
+    throw new TypeError("La respuesta de productos Store API no es una lista.");
+  }
+
+  return entries.map(([mappingId, expected]) => {
+    const matches = products.filter(product =>
+      product && typeof product.sku === "string" && product.sku.trim() === expected.sku
+    );
+
+    if (matches.length === 0) {
+      return { mappingId, sku: expected.sku, state: "sku_not_found" };
+    }
+    if (matches.length > 1) {
+      return { mappingId, sku: expected.sku, state: "duplicate_sku" };
+    }
+
+    const product = matches[0];
+    if (!Number.isSafeInteger(product.id) || product.id <= 0) {
+      return { mappingId, sku: expected.sku, state: "invalid_product_id" };
+    }
+
+    let expectedUrl;
+    let productUrl;
+    try {
+      expectedUrl = new URL(expected.url);
+      productUrl = new URL(product.permalink);
+    } catch {
+      return { mappingId, sku: expected.sku, state: "invalid_product_url" };
+    }
+
+    if (
+      product.slug !== expected.slug ||
+      expectedUrl.protocol !== "https:" ||
+      productUrl.protocol !== "https:" ||
+      productUrl.origin !== expectedUrl.origin
+    ) {
+      return { mappingId, sku: expected.sku, state: "identity_mismatch" };
+    }
+
+    let state = "availability_unknown";
+    if (product.is_in_stock === false) state = "out_of_stock";
+    else if (product.is_purchasable === false) state = "not_purchasable";
+    else if (product.is_in_stock === true && product.is_purchasable === true) state = "available";
+
+    return {
+      mappingId,
+      sku: expected.sku,
+      state,
+      live: {
+        id: product.id,
+        name: typeof product.name === "string" ? product.name : "",
+        slug: product.slug,
+        permalink: productUrl.toString(),
+        type: typeof product.type === "string" ? product.type : "unknown",
+        hasOptions: Boolean(product.has_options),
+        isInStock: typeof product.is_in_stock === "boolean" ? product.is_in_stock : null,
+        isPurchasable: typeof product.is_purchasable === "boolean" ? product.is_purchasable : null
+      }
+    };
+  });
+}
+
+export async function fetchStorefrontCatalog({
+  mapping,
+  apiBase = DEFAULT_STORE_API_BASE,
+  fetchImpl = globalThis.fetch,
+  timeoutMs = 12000
+} = {}) {
+  if (typeof fetchImpl !== "function") {
+    throw new TypeError("fetch no está disponible en este entorno.");
+  }
+
+  const expectedEntries = Object.values(mapping?.products || {});
+  if (expectedEntries.length === 0 || expectedEntries.some(item => !item.sku || !item.slug || !item.url)) {
+    throw new TypeError("El mapping de tienda no contiene SKU, slug y URL verificables.");
+  }
+
+  const url = buildSkuQueryUrl(apiBase, expectedEntries.map(item => item.sku));
+  const signal = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+    ? AbortSignal.timeout(timeoutMs)
+    : undefined;
+  const response = await fetchImpl(url, {
+    method: "GET",
+    mode: "cors",
+    credentials: "omit",
+    cache: "no-store",
+    headers: { Accept: "application/json" },
+    ...(signal ? { signal } : {})
+  });
+
+  if (!response || !response.ok) {
+    throw new Error("Store API respondió HTTP " + (response?.status ?? "desconocido") + ".");
+  }
+
+  const products = await response.json();
+  if (!Array.isArray(products)) {
+    throw new TypeError("Store API devolvió una respuesta con formato inesperado.");
+  }
+
+  return {
+    state: "connected",
+    checkedAt: new Date().toISOString(),
+    apiOrigin: new URL(apiBase).origin,
+    items: reconcileStoreProducts(mapping, products)
+  };
+}
+
+function statusMessage(item) {
+  switch (item.state) {
+    case "available":
+      return "Tienda conectada · disponible para compra en esta consulta. Peso, molienda y precio final se confirman en la ficha oficial.";
+    case "out_of_stock":
+      return "Tienda conectada · la tienda reporta sin existencias en esta consulta. Revisa la ficha oficial por si cambia.";
+    case "not_purchasable":
+      return "La tienda reconoce el producto, pero no lo ofrece para compra en este momento. Consulta la ficha oficial.";
+    case "sku_not_found":
+      return "No se encontró este SKU en la Store API. Conservamos el enlace oficial y no mostramos disponibilidad.";
+    case "duplicate_sku":
+      return "El SKU aparece duplicado en la Store API. No se asignó una identidad ni disponibilidad.";
+    case "identity_mismatch":
+    case "invalid_product_url":
+    case "invalid_product_id":
+      return "La identidad comercial no pasó la validación. No mostramos disponibilidad; usa la ficha oficial.";
+    default:
+      return "Tienda consultada · disponibilidad no confirmada por la API. Usa la ficha oficial.";
+  }
+}
+
+function paintResults(items, root = document) {
+  for (const item of items) {
+    const node = root.querySelector('[data-store-api-status="' + item.mappingId + '"]');
+    if (!node) continue;
+    node.textContent = statusMessage(item);
+    node.dataset.storeApiState = item.state;
+  }
+}
+
+function paintFailure(message, root = document) {
+  root.querySelectorAll("[data-store-api-status]").forEach(node => {
+    node.textContent = message;
+    node.dataset.storeApiState = "connection_error";
+  });
+}
+
+async function bootstrap() {
+  const response = await fetch(MAPPING_URL, { headers: { Accept: "application/json" }, cache: "no-store" });
+  if (!response.ok) throw new Error("No se pudo leer el mapping comercial V13.");
+  const mapping = await response.json();
+  const apiBase = window.KOFFEIN_STORE_API_BASE || DEFAULT_STORE_API_BASE;
+
+  try {
+    const report = await fetchStorefrontCatalog({ mapping, apiBase });
+    paintResults(report.items);
+    window.dispatchEvent(new CustomEvent("koffein:storefront-verified", {
+      detail: { state: report.state, items: report.items.map(({ mappingId, sku, state }) => ({ mappingId, sku, state })) }
+    }));
+    return report;
+  } catch (error) {
+    paintFailure("No se pudo verificar desde este origen (red, CORS o API). El enlace de compra oficial sigue disponible.");
+    console.warn("[Koffein Store API] Read-only verification unavailable; official product links remain active.", error);
+    return { state: "unverified", error: error instanceof Error ? error.message : "unknown" };
+  }
+}
+
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  window.KoffeinStorefrontV13 = { refresh: bootstrap };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { void bootstrap(); }, { once: true });
+  } else {
+    void bootstrap();
+  }
+}

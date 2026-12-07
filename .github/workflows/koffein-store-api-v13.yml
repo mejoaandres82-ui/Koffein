@@ -1,0 +1,40 @@
+name: Koffein WooCommerce Store API read-only probe
+
+on:
+  pull_request:
+    paths:
+      - "assets/js/koffein-woocommerce-storefront.v13.mjs"
+      - "catalog/koffein-online-store-mapping.v13.json"
+      - "prototypes/koffein_neuro_motion_commerce_v13.html"
+      - "scripts/test-koffein-woocommerce-storefront-v13.mjs"
+      - "scripts/verify-koffein-store-api-v13.mjs"
+      - ".github/workflows/koffein-store-api-v13.yml"
+  push:
+    branches:
+      - feat/neuro-motion-commerce-v13
+    paths:
+      - "assets/js/koffein-woocommerce-storefront.v13.mjs"
+      - "catalog/koffein-online-store-mapping.v13.json"
+      - "prototypes/koffein_neuro_motion_commerce_v13.html"
+      - "scripts/test-koffein-woocommerce-storefront-v13.mjs"
+      - "scripts/verify-koffein-store-api-v13.mjs"
+      - ".github/workflows/koffein-store-api-v13.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  storefront:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Unit tests — SKU identity and fail-closed behavior
+        run: node scripts/test-koffein-woocommerce-storefront-v13.mjs
+      - name: Live Store API probe (read-only)
+        run: node scripts/verify-koffein-store-api-v13.mjs
