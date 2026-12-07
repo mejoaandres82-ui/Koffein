@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "research_id": "KOFFEIN_EDITORIAL_3D",
+  "status": "not_computable_insufficient_sample",
+  "as_of": "2026-12-05",
+  "corpus_summary": {
+    "licensed_unique_images": 0,
+    "visually_analyzed": 0,
+    "human_reviewed": 0,
+    "holdout_reserved": 0,
+    "exploratory_probes_excluded": 6
+  },
+  "methodology": {
+    "estimators": [
+      "median",
+      "p10",
+      "p25",
+      "p75",
+      "p90",
+      "min",
+      "max",
+      "iqr"
+    ],
+    "per_archetype": true,
+    "minimum_sample_for_candidate_summary": 25,
+    "minimum_human_review_for_final_selection": 25,
+    "holdout_fraction": 0.2
+  },
+  "archetypes": [
+    {
+      "archetype_id": "espresso_beverage",
+      "n_total": 0,
+      "n_human_reviewed": 0,
+      "status": "insufficient_sample",
+      "metrics": {},
+      "selected_parameters": {}
+    },
+    {
+      "archetype_id": "espresso_long_beverage",
+      "n_total": 0,
+      "n_human_reviewed": 0,
+      "status": "insufficient_sample",
+      "metrics": {},
+      "selected_parameters": {}
+    },
+    {
+      "archetype_id": "espresso_milk_beverage",
+      "n_total": 0,
+      "n_human_reviewed": 0,
+      "status": "insufficient_sample",
+      "metrics": {},
+      "selected_parameters": {}
+    },
+    {
+      "archetype_id": "cold_beverage",
+      "n_total": 0,
+      "n_human_reviewed": 0,
+      "status": "insufficient_sample",
+      "metrics": {},
+      "selected_parameters": {}
+    },
+    {
+      "archetype_id": "carbonated_beverage",
+      "n_total": 0,
+      "n_human_reviewed": 0,
+      "status": "insufficient_sample",
+      "metrics": {},
+      "selected_parameters": {}
+    },
+    {
+      "archetype_id": "tea_or_infusion",
+      "n_total": 0,
+      "n_human_reviewed": 0,
+      "status": "insufficient_sample",
+      "metrics": {},
+      "selected_parameters": {}
+    },
+    {
+      "archetype_id": "cacao_or_chocolate_beverage",
+      "n_total": 0,
+      "n_human_reviewed": 0,
+      "status": "insufficient_sample",
+      "metrics": {},
+      "selected_parameters": {}
+    },
+    {
+      "archetype_id": "plated_food",
+      "n_total": 0,
+      "n_human_reviewed": 0,
+      "status": "insufficient_sample",
+      "metrics": {},
+      "selected_parameters": {}
+    },
+    {
+      "archetype_id": "bowl_or_plated_bowl",
+      "n_total": 0,
+      "n_human_reviewed": 0,
+      "status": "insufficient_sample",
+      "metrics": {},
+      "selected_parameters": {}
+    },
+    {
+      "archetype_id": "retail_coffee_package",
+      "n_total": 0,
+      "n_human_reviewed": 0,
+      "status": "insufficient_sample",
+      "metrics": {},
+      "selected_parameters": {}
+    }
+  ],
+  "supplemental_sets": [
+    {
+      "set_id": "composition",
+      "n_total": 0,
+      "status": "insufficient_sample",
+      "metrics": {}
+    },
+    {
+      "set_id": "lighting",
+      "n_total": 0,
+      "status": "insufficient_sample",
+      "metrics": {}
+    },
+    {
+      "set_id": "materials",
+      "n_total": 0,
+      "status": "insufficient_sample",
+      "metrics": {}
+    }
+  ],
+  "note": "No calcular estadística con seis referencias exploratorias no licenciadas. No hay parámetros finales ni scores de confianza."
+}

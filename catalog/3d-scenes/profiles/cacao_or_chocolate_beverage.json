@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "KOFFEIN_3D_PROFILE_CACAO_OR_CHOCOLATE_BEVERAGE",
+  "archetype_id": "cacao_or_chocolate_beverage",
+  "status": "provisional_not_render_validated",
+  "evidence_summary": {
+    "licensed_external_references": 0,
+    "visually_analyzed": 0,
+    "human_reviewed": 0,
+    "approved_koffein_photos": 0,
+    "measured_dimensions": 0,
+    "holdout": 0
+  },
+  "geometry": {
+    "method": "vessel_profile_plus_liquid_and_optional_surface_mesh",
+    "parts": [
+      "vessel",
+      "cacao_liquid",
+      "surface_optional"
+    ],
+    "dimensions_mm": null,
+    "bounding_box_mm": null,
+    "proportions_relative_until_metric_anchor": true,
+    "note": "Toppings, espuma y polvo requieren evidencia."
+  },
+  "camera": {
+    "hero": {
+      "elevation_test_degrees": [
+        12,
+        22,
+        32
+      ],
+      "focal_test_mm": [
+        55,
+        70,
+        85
+      ],
+      "occupancy_test_ratio": [
+        0.68,
+        0.74,
+        0.8
+      ],
+      "selected_value": null,
+      "azimuth": "derive from product reference; do not assume"
+    },
+    "priority_views": [
+      "hero_editorial",
+      "front_inspection",
+      "side_inspection",
+      "top_inspection",
+      "surface_macro"
+    ],
+    "distance_method": "bounding_box_fov_aspect_ratio_target_occupancy",
+    "selected_parameters": null
+  },
+  "materials": {
+    "material_roles": [
+      "vessel",
+      "liquid",
+      "conditional_components"
+    ],
+    "pbr_selected_values": null,
+    "calibration_required": true
+  },
+  "lighting": {
+    "rig_id": "opaque_liquid_texture",
+    "key_size_test_ratio_D": [
+      0.55,
+      0.8,
+      1.05
+    ],
+    "fill_key_ratio_test": [
+      0.12,
+      0.22,
+      0.32
+    ],
+    "rim_key_ratio_test": [
+      0.08,
+      0.18,
+      0.28
+    ],
+    "selected_parameters": null,
+    "power_w": "calibrate per scene"
+  },
+  "rendering": {
+    "hero_aspect_ratio": "4:5",
+    "inspection_aspect_ratio": "1:1",
+    "lookbook_aspect_ratio": "3:2",
+    "samples_selected": null,
+    "color_management": "AgX baseline; calibrate per scene",
+    "status": "not_render_validated"
+  },
+  "viewer": {
+    "camera_target": "auto auto auto",
+    "field_of_view": "auto",
+    "orbit_radius": "100%",
+    "auto_rotate": false,
+    "framing": "auto from model bounds"
+  },
+  "optimization": {
+    "triangle_budget": null,
+    "texture_budget_bytes": null,
+    "glb_budget_bytes": null,
+    "benchmark_status": "not_measured",
+    "required_comparisons": [
+      "source",
+      "meshopt",
+      "draco",
+      "webp",
+      "ktx2"
+    ]
+  },
+  "quality_rules": [
+    "all defining parts have source evidence",
+    "no unreferenced recipe/garnish/foam/ice/accessories",
+    "silhouette reviewed from front and three-quarter",
+    "scale status explicit",
+    "viewer and GLB validation passed"
+  ],
+  "uncertainty": {
+    "confidence": "unresolved",
+    "numeric_confidence_score": null,
+    "limitations": [
+      "no licensed reference sample",
+      "no approved Koffein product photo",
+      "no Blender render validation"
+    ]
+  }
+}

@@ -1,0 +1,771 @@
+#!/usr/bin/env python3
+"""Koffein JSON -> Blender scene builder.
+
+Portable validation:
+  python tools/blender/build_product_scene.py --spec catalog/3d-scenes/espresso_doble.scene.json --mode validate
+
+Blender preview:
+  blender -b --python tools/blender/build_product_scene.py -- --spec catalog/3d-scenes/espresso_doble.scene.json --mode preview --output-root . --render-lookbook
+
+Blender final:
+  blender -b --python tools/blender/build_product_scene.py -- --spec catalog/3d-scenes/espresso_doble.scene.json --mode final --output-root . --render-lookbook
+
+Preview geometry is a wireframe placeholder, never a representation of Koffein's real serving.
+Final mode requires approved reference photos, a measured vessel profile, fill information,
+and a confirmed vessel material.
+"""
+from __future__ import annotations
+
+import argparse
+from array import array
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+try:
+    import bpy  # type: ignore
+    from mathutils import Vector  # type: ignore
+except ImportError:
+    bpy = None
+    Vector = None
+
+BUILDER_VERSION = "1.0.0"
+SCENE_SYSTEM_PATH = "catalog/3d-scenes/koffein_3d_scene_system_v1.json"
+
+
+def blender_arguments(argv: Sequence[str]) -> List[str]:
+    if "--" in argv:
+        return list(argv[argv.index("--") + 1:])
+    return list(argv)
+
+
+def parse_args(argv: Sequence[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--spec", required=True, help="Product scene JSON path")
+    parser.add_argument("--mode", choices=("validate", "validate-final", "preview", "final"), default="validate")
+    parser.add_argument("--output-root", default=".", help="Repository root for generated artifacts")
+    parser.add_argument("--render-lookbook", action="store_true", help="Render hero, QA views and 3-zone lookbook")
+    parser.add_argument("--no-save-blend", action="store_true")
+    parser.add_argument("--no-export-glb", action="store_true")
+    return parser.parse_args(blender_arguments(argv))
+
+
+def load_json(path: Path) -> Dict[str, Any]:
+    if not path.is_file():
+        raise FileNotFoundError("JSON file not found: {}".format(path))
+    with path.open("r", encoding="utf-8") as stream:
+        data = json.load(stream)
+    if not isinstance(data, dict):
+        raise ValueError("JSON root must be an object")
+    return data
+
+
+def validate_spec(spec: Dict[str, Any], mode: str = "validate", root: Optional[Path] = None) -> List[str]:
+    errors: List[str] = []
+    required = (
+        "schema_version", "asset_id", "product_id", "product",
+        "reference_contract", "geometry", "materials", "scene",
+        "image_deliverables", "quality_assurance"
+    )
+    for key in required:
+        if key not in spec:
+            errors.append("Missing required top-level key: {}".format(key))
+    if errors:
+        return errors
+
+    if not isinstance(spec.get("product_id"), str) or not spec["product_id"].strip():
+        errors.append("product_id must be a non-empty string")
+    if spec.get("product", {}).get("id") != spec.get("product_id"):
+        errors.append("product.id must equal product_id")
+
+    parts = spec.get("geometry", {}).get("parts", {})
+    vessel = parts.get("vessel", {})
+    profile = vessel.get("profile_curve")
+    if profile is not None:
+        if not isinstance(profile, list) or len(profile) < 5:
+            errors.append("vessel.profile_curve must contain at least five [radius_mm, z_mm] points")
+        else:
+            for index, point in enumerate(profile):
+                valid = (
+                    isinstance(point, (list, tuple)) and len(point) == 2
+                    and all(isinstance(value, (int, float)) and not isinstance(value, bool) for value in point)
+                    and point[0] >= 0 and point[1] >= 0
+                )
+                if not valid:
+                    errors.append("Invalid vessel profile point {}: expected [radius_mm, z_mm] >= 0".format(index))
+                    break
+
+    liquid = parts.get("espresso_liquid", {})
+    fill = liquid.get("fill_height_ratio")
+    if fill is not None and (not isinstance(fill, (int, float)) or not 0.0 < float(fill) < 1.0):
+        errors.append("espresso_liquid.fill_height_ratio must be between 0 and 1")
+    if fill is not None and liquid.get("interior_floor_z_mm") is None:
+        errors.append("espresso_liquid.interior_floor_z_mm is required when fill_height_ratio is set")
+
+    deliverables = spec.get("image_deliverables", {})
+    hero = deliverables.get("editorial_hero", {})
+    lookbook = deliverables.get("three_zone_lookbook", {})
+    if not hero.get("file"):
+        errors.append("image_deliverables.editorial_hero.file is required")
+    if lookbook.get("exact_zone_count") != 3:
+        errors.append("three_zone_lookbook.exact_zone_count must equal 3")
+
+    if mode == "final":
+        archetype_id = spec.get("product_archetype")
+        if archetype_id != "espresso_beverage":
+            errors.append("Final mode blocked: no Blender builder adapter is implemented for product_archetype={!r}; only espresso_beverage is supported by this first builder".format(archetype_id))
+        if not profile:
+            errors.append("Final mode blocked: vessel profile_curve is unresolved")
+        if not vessel.get("dimensions_mm"):
+            errors.append("Final mode blocked: vessel dimensions_mm are unresolved")
+        if fill is None or liquid.get("interior_floor_z_mm") is None:
+            errors.append("Final mode blocked: confirmed liquid fill and interior_floor_z_mm are required")
+        refs = spec.get("reference_contract", {}).get("reference_images", [])
+        approved = [ref for ref in refs if isinstance(ref, dict) and ref.get("approval_status") == "approved" and ref.get("path")]
+        if not approved:
+            errors.append("Final mode blocked: at least one approved reference image is required")
+        elif root:
+            missing = [str(root / ref["path"]) for ref in approved if not (root / ref["path"]).is_file()]
+            if missing:
+                errors.append("Approved reference image file(s) not found: {}".format(", ".join(missing)))
+
+        vessel_material = spec.get("materials", {}).get("vessel", {})
+        if vessel_material.get("material_type") not in ("ceramic", "glass", "metal", "other_confirmed"):
+            errors.append("Final mode blocked: materials.vessel.material_type must be confirmed")
+        if not vessel_material.get("base_color_srgb") or vessel_material.get("roughness") is None:
+            errors.append("Final mode blocked: vessel base_color_srgb and roughness are required")
+        if vessel_material.get("material_type") == "glass":
+            if vessel_material.get("transmission") is None or vessel_material.get("ior") is None:
+                errors.append("Final mode blocked: confirmed glass transmission and IOR are required")
+        crema = parts.get("crema", {})
+        if crema.get("visibility") == "confirmed_visible_in_approved_photos" and crema.get("thickness_mm") is None:
+            errors.append("Final mode blocked: confirmed crema requires thickness_mm or an explicit surface-layer method")
+
+    return errors
+
+
+def require_blender() -> None:
+    if bpy is None:
+        raise RuntimeError("Blender API unavailable. Run with blender -b --python tools/blender/build_product_scene.py -- ...")
+
+
+def hex_to_linear_rgba(value: str, alpha: float = 1.0) -> Tuple[float, float, float, float]:
+    raw = value.strip().lstrip("#")
+    if len(raw) != 6:
+        raise ValueError("Expected six-digit RGB hex, got {!r}".format(value))
+    rgb = [int(raw[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return linear[0], linear[1], linear[2], alpha
+
+
+def assign_socket(node: Any, names: Sequence[str], value: Any) -> None:
+    for name in names:
+        socket = node.inputs.get(name)
+        if socket is not None:
+            socket.default_value = value
+            return
+
+
+def make_material(name: str, params: Dict[str, Any], fallback: str) -> Any:
+    material = bpy.data.materials.new(name=name)
+    material.diffuse_color = hex_to_linear_rgba(params.get("base_color_srgb") or fallback)
+    material.use_nodes = True
+    principled = material.node_tree.nodes.get("Principled BSDF")
+    if principled is None:
+        principled = material.node_tree.nodes.new("ShaderNodeBsdfPrincipled")
+
+    assign_socket(principled, ("Base Color",), hex_to_linear_rgba(params.get("base_color_srgb") or fallback))
+    assign_socket(principled, ("Metallic",), float(params.get("metallic", 0.0)))
+    assign_socket(principled, ("Roughness",), float(params.get("roughness", 0.35)))
+    if params.get("ior") is not None:
+        assign_socket(principled, ("IOR",), float(params["ior"]))
+    if params.get("transmission") is not None:
+        assign_socket(principled, ("Transmission Weight", "Transmission"), float(params["transmission"]))
+    if params.get("coat") is not None:
+        assign_socket(principled, ("Coat Weight", "Clearcoat"), float(params["coat"]))
+    if params.get("subsurface") is not None:
+        assign_socket(principled, ("Subsurface Weight", "Subsurface"), float(params["subsurface"]))
+    return material
+
+
+def ensure_collection(name: str) -> Any:
+    collection = bpy.data.collections.get(name)
+    if collection is None:
+        collection = bpy.data.collections.new(name)
+        bpy.context.scene.collection.children.link(collection)
+    return collection
+
+
+def move_object_to_collection(obj: Any, collection_name: str) -> None:
+    target = ensure_collection(collection_name)
+    for collection in list(obj.users_collection):
+        collection.objects.unlink(obj)
+    target.objects.link(obj)
+
+
+def clear_scene() -> None:
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete(use_global=False)
+    for collection in list(bpy.data.collections):
+        if collection.name != bpy.context.scene.collection.name:
+            bpy.data.collections.remove(collection)
+
+
+def recalculate_normals(mesh: Any) -> None:
+    try:
+        import bmesh  # type: ignore
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
+    except Exception:
+        mesh.update()
+
+
+def create_lathe_vessel(profile: Sequence[Sequence[float]], material: Any, segments: int = 128) -> Any:
+    """Revolve a closed radial cross-section [radius_mm, z_mm] about the Z axis."""
+    points = [(float(pair[0]) / 1000.0, float(pair[1]) / 1000.0) for pair in profile]
+    vertices: List[Tuple[float, float, float]] = []
+    faces: List[Tuple[int, ...]] = []
+    for radius, z_value in points:
+        for index in range(segments):
+            angle = math.tau * index / segments
+            vertices.append((radius * math.cos(angle), radius * math.sin(angle), z_value))
+    for ring in range(len(points)):
+        following = (ring + 1) % len(points)
+        for index in range(segments):
+            nxt = (index + 1) % segments
+            a = ring * segments + index
+            b = ring * segments + nxt
+            c = following * segments + nxt
+            d = following * segments + index
+            faces.append((a, b, c, d))
+    mesh = bpy.data.meshes.new("ESPRESSO_VESSEL__MESH")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.validate(verbose=True)
+    recalculate_normals(mesh)
+    obj = bpy.data.objects.new("ESPRESSO_VESSEL", mesh)
+    ensure_collection("VESSEL").objects.link(obj)
+    mesh.materials.append(material)
+    return obj
+
+
+def inner_radius_at_height(profile: Sequence[Sequence[float]], z_mm: float) -> float:
+    intersections: List[float] = []
+    points = list(profile)
+    for first, second in zip(points, points[1:] + [points[0]]):
+        r1, z1 = float(first[0]), float(first[1])
+        r2, z2 = float(second[0]), float(second[1])
+        if abs(z2 - z1) < 1e-9:
+            continue
+        if min(z1, z2) <= z_mm <= max(z1, z2):
+            ratio = (z_mm - z1) / (z2 - z1)
+            radius = r1 + ratio * (r2 - r1)
+            if radius > 0:
+                intersections.append(radius)
+    if not intersections:
+        raise ValueError("No vessel-wall intersection at z={} mm".format(z_mm))
+    return min(intersections)
+
+
+def create_liquid_mesh(profile: Sequence[Sequence[float]], floor_z_mm: float, fill_ratio: float,
+                       material: Any, segments: int = 128) -> Any:
+    """Create a static liquid volume constrained to a measured vessel inner profile."""
+    max_z = max(float(point[1]) for point in profile)
+    top_z = floor_z_mm + (max_z - floor_z_mm) * fill_ratio
+    if top_z <= floor_z_mm:
+        raise ValueError("Liquid fill must be above the interior floor")
+
+    rings = 32
+    ring_data: List[Tuple[float, float]] = []
+    for index in range(rings + 1):
+        z_mm = floor_z_mm + (top_z - floor_z_mm) * index / rings
+        radius_mm = inner_radius_at_height(profile, z_mm)
+        ring_data.append((radius_mm / 1000.0, z_mm / 1000.0))
+
+    vertices: List[Tuple[float, float, float]] = [(0.0, 0.0, floor_z_mm / 1000.0)]
+    for radius, z_value in ring_data:
+        for index in range(segments):
+            angle = math.tau * index / segments
+            vertices.append((radius * math.cos(angle), radius * math.sin(angle), z_value))
+    top_center = len(vertices)
+    vertices.append((0.0, 0.0, top_z / 1000.0))
+
+    faces: List[Tuple[int, ...]] = []
+    first_ring = 1
+    for index in range(segments):
+        nxt = (index + 1) % segments
+        faces.append((0, first_ring + nxt, first_ring + index))
+    for ring in range(rings):
+        lower = first_ring + ring * segments
+        upper = lower + segments
+        for index in range(segments):
+            nxt = (index + 1) % segments
+            faces.append((lower + index, lower + nxt, upper + nxt, upper + index))
+    last_ring = first_ring + rings * segments
+    for index in range(segments):
+        nxt = (index + 1) % segments
+        faces.append((top_center, last_ring + index, last_ring + nxt))
+
+    mesh = bpy.data.meshes.new("ESPRESSO_LIQUID__MESH")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.validate(verbose=True)
+    recalculate_normals(mesh)
+    obj = bpy.data.objects.new("ESPRESSO_LIQUID", mesh)
+    ensure_collection("LIQUID_AND_CREMA").objects.link(obj)
+    mesh.materials.append(material)
+    return obj
+
+
+def create_crema_disc(radius_m: float, top_z_m: float, thickness_m: float, material: Any, segments: int = 128) -> Any:
+    bpy.ops.mesh.primitive_cylinder_add(vertices=segments, radius=radius_m, depth=thickness_m,
+                                        location=(0.0, 0.0, top_z_m - thickness_m * 0.5))
+    obj = bpy.context.object
+    obj.name = "ESPRESSO_CREMA"
+    move_object_to_collection(obj, "LIQUID_AND_CREMA")
+    obj.data.materials.append(material)
+    bevel = obj.modifiers.new("Crema edge softness", "BEVEL")
+    bevel.width = min(thickness_m * 0.18, 0.00025)
+    bevel.segments = 2
+    obj.modifiers.new("Crema weighted normals", "WEIGHTED_NORMAL")
+    return obj
+
+
+def create_preview_proxy() -> List[Any]:
+    """A wireframe envelope for camera/layout checks; not a cup, vessel or scale claim."""
+    collection = ensure_collection("BLOCKOUT_ONLY")
+    half_x, half_y, height = 0.032, 0.032, 0.085  # arbitrary visualization envelope only
+    corners = [
+        (-half_x, -half_y, 0), (half_x, -half_y, 0), (half_x, half_y, 0), (-half_x, half_y, 0),
+        (-half_x, -half_y, height), (half_x, -half_y, height),
+        (half_x, half_y, height), (-half_x, half_y, height)
+    ]
+    edges = [(0,1),(1,2),(2,3),(3,0),(4,5),(5,6),(6,7),(7,4),(0,4),(1,5),(2,6),(3,7)]
+    curve = bpy.data.curves.new("UNRESOLVED_PRODUCT_ENVELOPE", type="CURVE")
+    curve.dimensions = "3D"
+    curve.bevel_depth = 0.0007
+    curve.bevel_resolution = 2
+    for start, end in edges:
+        spline = curve.splines.new("POLY")
+        spline.points.add(1)
+        spline.points[0].co = (*corners[start], 1)
+        spline.points[1].co = (*corners[end], 1)
+    obj = bpy.data.objects.new("BLOCKOUT_ONLY__NOT_A_PRODUCT", curve)
+    collection.objects.link(obj)
+    obj["status"] = "BLOCKOUT_ONLY_NOT_REAL_GEOMETRY"
+    obj["scale_is_physical"] = False
+    curve.materials.append(create_simple_material("MAT_BLOCKOUT_WARNING", "#D17A35", 0.4))
+    return [obj]
+
+
+def create_simple_material(name: str, color: str, roughness: float = 0.5) -> Any:
+    return make_material(name, {"base_color_srgb": color, "roughness": roughness, "metallic": 0.0}, color)
+
+
+def create_floor() -> Any:
+    bpy.ops.mesh.primitive_plane_add(size=2.0, location=(0.0, 0.0, -0.001))
+    floor = bpy.context.object
+    floor.name = "STUDIO_FLOOR"
+    move_object_to_collection(floor, "STAGE")
+    floor.data.materials.append(create_simple_material("MAT_DARK_STONE_STAGE", "#292321", 0.72))
+    return floor
+
+
+def look_at(obj: Any, target: Tuple[float, float, float]) -> None:
+    direction = Vector(target) - obj.location
+    obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+
+
+def create_camera(name: str, location: Tuple[float, float, float], target: Tuple[float, float, float],
+                  focal_length: float = 70.0, orthographic: bool = False, ortho_scale: float = 0.16) -> Any:
+    data = bpy.data.cameras.new(name + "__DATA")
+    camera = bpy.data.objects.new(name, data)
+    ensure_collection("LIGHTS_CAMERAS").objects.link(camera)
+    camera.location = location
+    data.lens = focal_length
+    if orthographic:
+        data.type = "ORTHO"
+        data.ortho_scale = ortho_scale
+    else:
+        data.type = "PERSP"
+    look_at(camera, target)
+    return camera
+
+
+def create_area_light(name: str, location: Tuple[float, float, float], target: Tuple[float, float, float],
+                      color: Tuple[float, float, float], power: float, size: float) -> Any:
+    data = bpy.data.lights.new(name + "__DATA", type="AREA")
+    data.energy = power
+    data.shape = "DISK"
+    data.size = size
+    data.color = color
+    obj = bpy.data.objects.new(name, data)
+    ensure_collection("LIGHTS_CAMERAS").objects.link(obj)
+    obj.location = location
+    look_at(obj, target)
+    return obj
+
+
+def configure_render(scene: Any, spec: Dict[str, Any], mode: str) -> str:
+    settings = spec.get("scene", {}).get("blender", {}).get("render_settings", {})
+    if mode == "preview":
+        # Use Eevee Next for fast layout/lookdev checks on modest GPUs.
+        try:
+            scene.render.engine = "BLENDER_EEVEE_NEXT"
+            try:
+                scene.eevee.taa_render_samples = 16
+            except Exception:
+                pass
+            engine_label = "BLENDER_EEVEE_NEXT"
+        except Exception:
+            # Compatibility fallback for older Blender builds.
+            scene.render.engine = "CYCLES"
+            scene.cycles.samples = 16
+            scene.cycles.use_denoising = True
+            engine_label = "CYCLES_PREVIEW_16_SAMPLES"
+    else:
+        scene.render.engine = "CYCLES"
+        scene.cycles.samples = int(settings.get("samples", 96))
+        scene.cycles.use_denoising = bool(settings.get("denoise", True))
+        engine_label = "CYCLES_FINAL"
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.resolution_percentage = 100
+    try:
+        scene.view_settings.view_transform = settings.get("color_management", {}).get("view_transform", "AgX")
+    except Exception:
+        pass
+    scene.render.film_transparent = False
+    scene.render.image_settings.color_depth = "8"
+    world = bpy.data.worlds.new("KOFFEIN_WORLD") if bpy.data.worlds.get("KOFFEIN_WORLD") is None else bpy.data.worlds["KOFFEIN_WORLD"]
+    scene.world = world
+    world.use_nodes = True
+    background = world.node_tree.nodes.get("Background")
+    if background:
+        background.inputs["Color"].default_value = hex_to_linear_rgba("#51443B")
+        background.inputs["Strength"].default_value = 0.22
+
+
+def setup_lighting(spec: Dict[str, Any], target: Tuple[float, float, float], distance: float) -> None:
+    rig = spec.get("scene", {}).get("lighting_rig", {})
+    key = rig.get("key", {})
+    fill = rig.get("fill", {})
+    rim = rig.get("rim", {})
+    create_area_light("LIGHT_KEY_AMBER", (-distance * 0.8, -distance * 0.6, distance * 0.9),
+                      target, (1.0, 0.70, 0.47), 420.0, max(distance * 0.85, 0.25))
+    create_area_light("LIGHT_FILL_SOFT", (distance * 0.8, -distance * 0.15, distance * 0.45),
+                      target, (0.78, 0.84, 1.0), 95.0, max(distance * 1.0, 0.3))
+    create_area_light("LIGHT_RIM_COPPER", (distance * 0.2, distance * 0.8, distance * 0.7),
+                      target, (1.0, 0.48, 0.24), 260.0, max(distance * 0.6, 0.2))
+
+
+def build_model(spec: Dict[str, Any], mode: str) -> Tuple[List[Any], float, float]:
+    parts = spec.get("geometry", {}).get("parts", {})
+    vessel = parts.get("vessel", {})
+    profile = vessel.get("profile_curve")
+    model_objects: List[Any] = []
+    if mode == "preview" and not profile:
+        model_objects.extend(create_preview_proxy())
+        return model_objects, 0.085, 0.064
+
+    if not profile:
+        raise ValueError("No vessel profile is available for final modeling")
+
+    vessel_params = spec["materials"].get("vessel", {})
+    vessel_mat = make_material("MAT_VESSEL", vessel_params, "#C8BCAF")
+    vessel_obj = create_lathe_vessel(profile, vessel_mat)
+    model_objects.append(vessel_obj)
+
+    espresso_mat = make_material("MAT_ESPRESSO_LIQUID",
+                                 spec["materials"].get("espresso_liquid", {}),
+                                 "#2B160F")
+    liquid = parts.get("espresso_liquid", {})
+    if liquid.get("fill_height_ratio") is not None and liquid.get("interior_floor_z_mm") is not None:
+        liquid_obj = create_liquid_mesh(profile, float(liquid["interior_floor_z_mm"]),
+                                        float(liquid["fill_height_ratio"]), espresso_mat)
+        model_objects.append(liquid_obj)
+
+    crema = parts.get("crema", {})
+    if crema.get("visibility") == "confirmed_visible_in_approved_photos":
+        crema_material = make_material("MAT_ESPRESSO_CREMA",
+                                       spec["materials"].get("crema", {}),
+                                       "#A85F32")
+        fill_ratio = float(liquid["fill_height_ratio"])
+        z_max = max(float(point[1]) for point in profile)
+        top_z = float(liquid["interior_floor_z_mm"]) + (z_max - float(liquid["interior_floor_z_mm"])) * fill_ratio
+        radius = inner_radius_at_height(profile, top_z) / 1000.0
+        thickness = float(crema["thickness_mm"]) / 1000.0
+        model_objects.append(create_crema_disc(radius, top_z, thickness, crema_material))
+
+    height = float(vessel.get("dimensions_mm", {}).get("height_mm", max(p[1] for p in profile))) / 1000.0
+    diameter = float(vessel.get("dimensions_mm", {}).get("max_diameter_mm", max(p[0] for p in profile) * 2)) / 1000.0
+    return model_objects, height, diameter
+
+
+def setup_cameras(height: float, diameter: float) -> Dict[str, Any]:
+    target = (0.0, 0.0, height * 0.50)
+    extent = max(height, diameter, 0.04)
+    distance = extent * 3.5
+    cameras = {}
+    cameras["hero_three_quarter"] = create_camera(
+        "CAM_HERO_THREE_QUARTER",
+        (distance * 0.82, -distance * 1.35, target[2] + distance * 0.48),
+        target, focal_length=70.0
+    )
+    cameras["front_inspection"] = create_camera(
+        "CAM_FRONT_INSPECTION", (0.0, -distance * 2.0, target[2]), target,
+        orthographic=True, ortho_scale=extent * 1.55
+    )
+    cameras["side_inspection"] = create_camera(
+        "CAM_SIDE_INSPECTION", (distance * 2.0, 0.0, target[2]), target,
+        orthographic=True, ortho_scale=extent * 1.55
+    )
+    top_data = bpy.data.cameras.new("CAM_TOP_INSPECTION__DATA")
+    top_data.type = "ORTHO"
+    top_data.ortho_scale = max(diameter * 1.55, extent * 1.15)
+    top = bpy.data.objects.new("CAM_TOP_INSPECTION", top_data)
+    ensure_collection("LIGHTS_CAMERAS").objects.link(top)
+    top.location = (0.0, 0.0, distance * 2.0)
+    top.rotation_euler = (0.0, 0.0, 0.0)
+    cameras["top_inspection"] = top
+    macro = create_camera(
+        "CAM_MACRO_SURFACE", (diameter * 0.75, -distance * 0.72, height * 1.45),
+        (0.0, 0.0, height * 0.82), focal_length=100.0
+    )
+    cameras["macro_surface"] = macro
+    return cameras
+
+
+def output_path(root: Path, product_id: str, folder: str, filename: str) -> Path:
+    path = root / "assets" / "products" / product_id / folder / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def render_camera(scene: Any, camera: Any, resolution: Tuple[int, int], path: Path) -> Path:
+    scene.camera = camera
+    scene.render.resolution_x = int(resolution[0])
+    scene.render.resolution_y = int(resolution[1])
+    scene.render.resolution_percentage = 100
+    scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    return path
+
+
+def image_pixels(image: Any) -> array:
+    width, height = int(image.size[0]), int(image.size[1])
+    data = array("f", [0.0]) * (width * height * 4)
+    image.pixels.foreach_get(data)
+    return data
+
+
+def compose_three_zone_lookbook(left_path: Path, top_right_path: Path, bottom_right_path: Path,
+                                output: Path, width: int = 2400, height: int = 1600, gutter: int = 10) -> None:
+    """Compose three rendered views into one image, using Blender's image buffers only."""
+    left_w = (width - gutter) // 2
+    right_w = width - left_w - gutter
+    right_h = (height - gutter) // 2
+    canvas = bpy.data.images.new("KOFFEIN_THREE_ZONE_LOOKBOOK", width=width, height=height, alpha=True, float_buffer=True)
+    bg = array("f", [0.025, 0.018, 0.015, 1.0]) * (width * height)
+    canvas.pixels.foreach_set(bg)
+
+    placements = [
+        (left_path, 0, 0, left_w, height),
+        (bottom_right_path, left_w + gutter, 0, right_w, right_h),
+        (top_right_path, left_w + gutter, right_h + gutter, right_w, height - right_h - gutter)
+    ]
+    loaded = []
+    try:
+        for file_path, x, y, dest_w, dest_h in placements:
+            image = bpy.data.images.load(str(file_path), check_existing=False)
+            loaded.append(image)
+            src_w, src_h = int(image.size[0]), int(image.size[1])
+            src = image_pixels(image)
+            # Builder renders exact target dimensions. Keep a guarded nearest-neighbour fallback.
+            if (src_w, src_h) == (dest_w, dest_h):
+                for row in range(dest_h):
+                    source_start = row * src_w * 4
+                    dest_start = ((y + row) * width + x) * 4
+                    bg[dest_start:dest_start + dest_w * 4] = src[source_start:source_start + dest_w * 4]
+            else:
+                for row in range(dest_h):
+                    source_row = min(src_h - 1, int(row * src_h / dest_h))
+                    for column in range(dest_w):
+                        source_column = min(src_w - 1, int(column * src_w / dest_w))
+                        source_offset = (source_row * src_w + source_column) * 4
+                        dest_offset = ((y + row) * width + x + column) * 4
+                        bg[dest_offset:dest_offset + 4] = src[source_offset:source_offset + 4]
+        canvas.pixels.foreach_set(bg)
+        canvas.filepath_raw = str(output)
+        canvas.file_format = "PNG"
+        canvas.save()
+    finally:
+        for image in loaded:
+            bpy.data.images.remove(image)
+        bpy.data.images.remove(canvas)
+
+
+def render_all_views(spec: Dict[str, Any], root: Path, cameras: Dict[str, Any]) -> Dict[str, str]:
+    product_id = spec["product_id"]
+    render_folder = root / "assets" / "products" / product_id / "renders"
+    render_folder.mkdir(parents=True, exist_ok=True)
+
+    hero_path = output_path(root, product_id, "renders", product_id + "__editorial-hero.png")
+    render_camera(bpy.context.scene, cameras["hero_three_quarter"], (2048, 2560), hero_path)
+
+    qa_paths = {}
+    for view, resolution in (
+        ("front_inspection", (1024, 1024)),
+        ("side_inspection", (1024, 1024)),
+        ("top_inspection", (1024, 1024)),
+        ("macro_surface", (1200, 800))
+    ):
+        file_path = output_path(root, product_id, "qa", product_id + "__" + view + ".png")
+        render_camera(bpy.context.scene, cameras[view], resolution, file_path)
+        qa_paths[view] = str(file_path)
+
+    lookbook_spec = spec["image_deliverables"]["three_zone_lookbook"]
+    width, height = 2400, 1600
+    gutter = int(lookbook_spec.get("gutters", {}).get("width_px_at_2400", 10))
+    left_w = (width - gutter) // 2
+    right_w = width - left_w - gutter
+    right_h = (height - gutter) // 2
+
+    left = output_path(root, product_id, "renders", product_id + "__panel-left.png")
+    top_right = output_path(root, product_id, "renders", product_id + "__panel-top-right.png")
+    bottom_right = output_path(root, product_id, "renders", product_id + "__panel-bottom-right.png")
+    render_camera(bpy.context.scene, cameras["hero_three_quarter"], (left_w, height), left)
+    render_camera(bpy.context.scene, cameras["top_inspection"], (right_w, height - right_h - gutter), top_right)
+    render_camera(bpy.context.scene, cameras["macro_surface"], (right_w, right_h), bottom_right)
+
+    lookbook_path = output_path(root, product_id, "renders", product_id + "__three-zone-lookbook.png")
+    compose_three_zone_lookbook(left, top_right, bottom_right, lookbook_path, width, height, gutter)
+    return {
+        "editorial_hero": str(hero_path),
+        "three_zone_lookbook": str(lookbook_path),
+        "qa_views": qa_paths,
+        "lookbook_panels": {"left": str(left), "top_right": str(top_right), "bottom_right": str(bottom_right)}
+    }
+
+
+def save_blend(root: Path, product_id: str, mode: str) -> Path:
+    folder = root / "assets" / "products" / product_id / "model"
+    folder.mkdir(parents=True, exist_ok=True)
+    suffix = "__BLOCKOUT" if mode == "preview" else ""
+    path = folder / (product_id + suffix + ".blend")
+    bpy.ops.wm.save_as_mainfile(filepath=str(path))
+    return path
+
+
+def export_glb(root: Path, product_id: str) -> Path:
+    folder = root / "assets" / "products" / product_id / "exports"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / (product_id + ".glb")
+    bpy.ops.object.select_all(action="DESELECT")
+    export_names = {"VESSEL", "LIQUID_AND_CREMA"}
+    for obj in bpy.context.scene.objects:
+        if obj.users_collection and any(collection.name in export_names for collection in obj.users_collection):
+            obj.select_set(True)
+    try:
+        bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", use_selection=True,
+                                  export_apply=True, export_materials="EXPORT")
+    except Exception as exc:
+        raise RuntimeError("GLB export failed. Confirm Blender's glTF 2.0 exporter is enabled: {}".format(exc))
+    return path
+
+
+def write_report(root: Path, spec: Dict[str, Any], mode: str,
+                 outputs: Dict[str, Any], warnings: List[str]) -> Path:
+    product_id = spec["product_id"]
+    folder = root / "assets" / "products" / product_id / "qa"
+    folder.mkdir(parents=True, exist_ok=True)
+    report = {
+        "builder_version": BUILDER_VERSION,
+        "product_id": product_id,
+        "mode": mode,
+        "build_result": "blockout_only" if mode == "preview" else "built_pending_human_qa",
+        "final_approval": False,
+        "source_spec": spec.get("asset_id"),
+        "generated_outputs": outputs,
+        "warnings": warnings,
+        "unresolved_fields": spec.get("unresolved_fields", []),
+        "human_review_required": True
+    }
+    path = folder / (product_id + "__build-report.json")
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def build(spec: Dict[str, Any], mode: str, root: Path, render_lookbook: bool,
+          save_project: bool, do_export: bool) -> Dict[str, Any]:
+    require_blender()
+    errors = validate_spec(spec, mode, root)
+    if errors:
+        raise ValueError("Scene specification rejected:\n- " + "\n- ".join(errors))
+
+    clear_scene()
+    scene = bpy.context.scene
+    configure_render(scene, spec)
+
+    model_objects, height, diameter = build_model(spec, mode)
+    create_floor()
+    cameras = setup_cameras(height, diameter)
+    setup_lighting(spec, (0.0, 0.0, height * 0.5), max(height, diameter) * 3.5)
+    scene.camera = cameras["hero_three_quarter"]
+
+    product_id = spec["product_id"]
+    outputs: Dict[str, Any] = {}
+    if save_project:
+        outputs["blend"] = str(save_blend(root, product_id, mode))
+    if render_lookbook:
+        outputs.update(render_all_views(spec, root, cameras))
+    if mode == "final" and do_export:
+        outputs["glb"] = str(export_glb(root, product_id))
+
+    warnings = []
+    if mode == "preview":
+        warnings.append("BLOCKOUT ONLY: wireframe envelope has arbitrary visualization scale and is not the real Koffein vessel.")
+    if mode == "final":
+        warnings.append("Final approval remains false until a reviewer compares all outputs with approved product photographs.")
+    report_path = write_report(root, spec, mode, outputs, warnings)
+    outputs["qa_report"] = str(report_path)
+    return outputs
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    args = parse_args(argv if argv is not None else sys.argv[1:])
+    spec_path = Path(args.spec).resolve()
+    root = Path(args.output_root).resolve()
+    spec = load_json(spec_path)
+
+    if args.mode in ("validate", "validate-final"):
+        validation_mode = "final" if args.mode == "validate-final" else "validate"
+        errors = validate_spec(spec, validation_mode, root)
+        if errors:
+            print("Koffein scene spec rejected:")
+            for error in errors:
+                print(" - " + error)
+            return 2
+        label = "final production contract valid" if validation_mode == "final" else "scene spec valid"
+        print("Koffein {}: {}".format(label, spec["product_id"]))
+        return 0
+
+    errors = validate_spec(spec, args.mode, root)
+    if errors:
+        print("Koffein scene spec rejected:")
+        for error in errors:
+            print(" - " + error)
+        return 2
+
+    outputs = build(spec, args.mode, root, args.render_lookbook,
+                    not args.no_save_blend, not args.no_export_glb)
+    print(json.dumps(outputs, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

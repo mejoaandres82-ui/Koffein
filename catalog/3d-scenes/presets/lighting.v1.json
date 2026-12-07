@@ -1,0 +1,91 @@
+{
+  "preset_version": "1.0.0",
+  "status": "normalized_test_brackets_not_final",
+  "normalization": {
+    "D": "maximum product bounding-box dimension",
+    "position_units": "multiples of D",
+    "emitter_size_units": "multiples of D",
+    "power": "calibrated per scene; never copy watts blindly"
+  },
+  "comparison_brackets": {
+    "key_emitter_size_ratio_D": [
+      0.55,
+      0.8,
+      1.05
+    ],
+    "fill_to_key_energy_ratio": [
+      0.12,
+      0.22,
+      0.32
+    ],
+    "rim_to_key_energy_ratio": [
+      0.08,
+      0.18,
+      0.28
+    ]
+  },
+  "rigs": {
+    "ceramic_opaque": {
+      "key": "large soft area from upper-left or side",
+      "fill": "low broad frontal card",
+      "rim": "optional restrained",
+      "control": "preserve glaze gradients; no glass transmission"
+    },
+    "glass_transmission_controlled_reflections": {
+      "key": "large vertical strip/softbox offset to create readable reflection",
+      "fill": "broad low-power card",
+      "rim": "rear-side strip as needed",
+      "control": "separate reflected highlight from transmission; keep liquid material independent"
+    },
+    "liquid_surface": {
+      "key": "broad oblique source to reveal surface",
+      "fill": "subtle",
+      "rim": "optional",
+      "control": "no invented crema/foam/bubbles/meniscus"
+    },
+    "textured_food_raking_soft_key": {
+      "key": "large directional side key at grazing angle",
+      "fill": "low to preserve texture",
+      "rim": "optional",
+      "control": "protect highlights and organic silhouette"
+    },
+    "bowl_top_surface_soft_directional": {
+      "key": "large overhead/side source",
+      "fill": "balanced",
+      "rim": "optional",
+      "control": "separate ingredients from bowl"
+    },
+    "paper_packaging_controlled_reflections": {
+      "key": "broad frontal/side area",
+      "fill": "gentle",
+      "rim": "narrow edge if needed",
+      "control": "preserve label readability"
+    },
+    "dark_roastery_editorial": {
+      "background": "charcoal/roasted stone only when justified",
+      "key": "warm directional soft area",
+      "fill": "low detail-preserving",
+      "rim": "restrained warm edge"
+    },
+    "warm_paper_editorial": {
+      "background": "paper cream or warm neutral",
+      "key": "soft window-like side light",
+      "fill": "natural low contrast",
+      "rim": "none by default"
+    },
+    "natural_window_editorial": {
+      "background": "neutral tactile environment",
+      "key": "large diffuse window-like source",
+      "fill": "ambient",
+      "rim": "not required"
+    }
+  },
+  "color_temperature_policy": "Kelvin is art-direction metadata, not a physical property extracted from an uncalibrated image. Calibrate exposure on the actual material.",
+  "final_selection_requires": [
+    "relative source position and size",
+    "power W and ratio",
+    "exposure and color management",
+    "evaluation across relevant material classes",
+    "render review"
+  ]
+}

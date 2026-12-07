@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Koffein Reference Analysis Packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "document_type",
+    "product_id",
+    "analysis_status",
+    "references",
+    "missing_views",
+    "global_unknowns",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "document_type": {
+      "const": "koffein_reference_analysis"
+    },
+    "product_id": {
+      "type": "string"
+    },
+    "analysis_status": {
+      "enum": [
+        "not_started",
+        "partial",
+        "analyzed_pending_review",
+        "human_reviewed",
+        "analysis_failed"
+      ]
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reference_id",
+          "role",
+          "evidence_class",
+          "analysis_status",
+          "observations",
+          "inferences",
+          "unknowns",
+          "scale_assessment",
+          "license_status",
+          "approval_status"
+        ],
+        "properties": {
+          "reference_id": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "source_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "view": {
+            "enum": [
+              "front",
+              "side",
+              "three_quarter",
+              "top",
+              "macro",
+              "context",
+              "unknown"
+            ]
+          },
+          "role": {
+            "enum": [
+              "koffein_product_identity",
+              "geometry_inspiration",
+              "material_inspiration",
+              "lighting_composition",
+              "technical_reference"
+            ]
+          },
+          "evidence_class": {
+            "enum": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ]
+          },
+          "analysis_status": {
+            "enum": [
+              "not_started",
+              "partial",
+              "analyzed_pending_review",
+              "human_reviewed",
+              "analysis_failed"
+            ]
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unknowns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scale_assessment": {
+            "type": "object",
+            "required": [
+              "status",
+              "method",
+              "absolute_scale_recoverable",
+              "limitations"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "unresolved",
+                  "relative_only",
+                  "provisional",
+                  "calibrated_estimate",
+                  "measured"
+                ]
+              },
+              "method": {
+                "enum": [
+                  "none",
+                  "direct_measurement",
+                  "known_reference_same_plane",
+                  "multi_view_only",
+                  "archetype_prior"
+                ]
+              },
+              "absolute_scale_recoverable": {
+                "type": "boolean"
+              },
+              "known_anchor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dimensions_mm": {
+                "type": "object"
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "license_status": {
+            "enum": [
+              "verified_commercially_usable",
+              "verified_restricted",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "local_path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Repository-relative path to an inspected image."
+          },
+          "approval_status": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          }
+        }
+      }
+    },
+    "missing_views": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "global_unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

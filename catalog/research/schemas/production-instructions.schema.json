@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Koffein Production Instructions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "document_type",
+    "product_id",
+    "status",
+    "target_archetype",
+    "builder",
+    "input_artifacts",
+    "preconditions",
+    "build_steps",
+    "expected_outputs",
+    "acceptance_checks",
+    "blocked_reasons",
+    "source_versions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "document_type": {
+      "const": "koffein_production_instructions"
+    },
+    "product_id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "blocked",
+        "ready_for_build"
+      ]
+    },
+    "target_archetype": {
+      "type": "string"
+    },
+    "builder": {
+      "type": "object",
+      "required": [
+        "tool",
+        "entrypoint",
+        "adapter_status"
+      ],
+      "properties": {
+        "tool": {
+          "type": "string"
+        },
+        "entrypoint": {
+          "type": "string"
+        },
+        "adapter_status": {
+          "enum": [
+            "implemented",
+            "partial",
+            "not_implemented",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "input_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "build_steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "step",
+          "action",
+          "success_criteria"
+        ],
+        "properties": {
+          "step": {
+            "type": "integer"
+          },
+          "action": {
+            "type": "string"
+          },
+          "success_criteria": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "expected_outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "required",
+          "description"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "acceptance_checks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "blocked_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_versions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  }
+}

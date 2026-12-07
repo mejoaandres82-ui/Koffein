@@ -1,0 +1,23 @@
+{
+  "_comment": "Map a filename alias to the exact product ID in catalog/koffein_content_model_v7.json. Add an alias only when the intended product is unambiguous.",
+  "matcha": "matcha_puro",
+  "matcha-puro": "matcha_puro",
+  "flatwhite": "flat_white",
+  "flat-white": "flat_white",
+  "coldbrew": "cold_brew",
+  "cold-brew": "cold_brew",
+  "coldbrew-tonic": "cold_brew_tonic",
+  "cold-brew-tonic": "cold_brew_tonic",
+  "coldbrew-mineral": "cold_brew_mineral",
+  "cold-brew-mineral": "cold_brew_mineral",
+  "americano": "americano",
+  "capuccino": "cappuccino",
+  "cappuccino": "cappuccino",
+  "mocha": "mocha",
+  "espresso": "espresso_doble",
+  "espresso-doble": "espresso_doble",
+  "affogato": "affogato",
+  "shakerato": "shakerato",
+  "cacao-cardamomo": "cacao_cardamomo",
+  "cacao-50": "cacao_50"
+}

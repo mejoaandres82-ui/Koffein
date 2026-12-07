@@ -1,0 +1,483 @@
+{
+  "system_id": "KOFFEIN_3D_PRODUCT_ARCHETYPES",
+  "version": "1.0.0",
+  "principle": "Cada familia física tiene un adapter de geometría propio; no se reutiliza una malla universal ni se recolorea para representar otros productos.",
+  "selection_policy": "El arquetipo es una hipótesis basada en los datos y fotos. Se confirma antes de construir geometría final.",
+  "archetypes": [
+    {
+      "id": "espresso_beverage",
+      "label": "Bebida de espresso corta",
+      "status": "implemented_first_adapter",
+      "applicable_examples": [
+        "espresso_doble"
+      ],
+      "geometry_parts": [
+        "vessel",
+        "primary_liquid",
+        "crema_optional"
+      ],
+      "model_method": "vessel_lathe_profile_plus_contained_liquid",
+      "required_evidence": [
+        "approved_front_or_three_quarter_photo",
+        "measured_vessel_profile_or_scaled_reference",
+        "confirmed_fill_level",
+        "vessel_material_identification"
+      ],
+      "optional_evidence": [
+        "approved_top_photo",
+        "surface_macro_photo"
+      ],
+      "materials": [
+        "vessel_material",
+        "espresso_liquid",
+        "crema_if_confirmed"
+      ],
+      "motion": "static_product_by_default; subtle heat shimmer only if visibly appropriate",
+      "special_constraints": [
+        "Do not assume demitasse",
+        "Do not translate transcribed ounces directly into vessel dimensions",
+        "Crema only if visible in actual Koffein serving"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "espresso_long_beverage",
+      "label": "Bebida larga de espresso",
+      "status": "design_pending",
+      "applicable_examples": [
+        "americano"
+      ],
+      "geometry_parts": [
+        "vessel",
+        "final_coffee_liquid",
+        "crema_optional_if_confirmed"
+      ],
+      "model_method": "measured_vessel_profile_plus_contained_final_beverage",
+      "required_evidence": [
+        "approved_product_photos",
+        "vessel_profile_and_dimensions",
+        "actual_fill_level",
+        "confirmed_whether_water_and_espresso_are_mixed_or_visibly_separate"
+      ],
+      "optional_evidence": [
+        "top_surface_reference",
+        "side_profile_reference"
+      ],
+      "materials": [
+        "vessel_material",
+        "final_coffee_liquid"
+      ],
+      "motion": "static_product_by_default",
+      "special_constraints": [
+        "Do not assume espresso/water ratio from menu transcription",
+        "Do not create separate visible layers unless the real serving visibly contains them",
+        "Do not confuse the transcribed serving size with a measured vessel dimension"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "espresso_milk_beverage",
+      "label": "Bebida de espresso con leche",
+      "status": "design_pending",
+      "applicable_examples": [
+        "cappuccino",
+        "flat_white",
+        "latte",
+        "mocha"
+      ],
+      "geometry_parts": [
+        "vessel",
+        "espresso_layer_or_base",
+        "milk_volume",
+        "microfoam_optional",
+        "cocoa_or_topping_only_if_confirmed"
+      ],
+      "model_method": "vessel_profile_plus_separate_layered_liquid_and_surface_meshes",
+      "required_evidence": [
+        "approved_product_photos",
+        "vessel_profile_and_dimensions",
+        "confirmed_fill_level",
+        "actual_milk_surface_and_art"
+      ],
+      "optional_evidence": [
+        "milk_texture_detail",
+        "approved_preparation_reference"
+      ],
+      "materials": [
+        "vessel_material",
+        "espresso",
+        "milk",
+        "microfoam_if_present",
+        "topping_if_confirmed"
+      ],
+      "motion": "static_product_by_default; optional separate pour scene only with documented process",
+      "special_constraints": [
+        "Do not assume latte art",
+        "Do not invent milk-to-espresso ratio",
+        "Do not equate cappuccino, flat white and latte geometry"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "cold_beverage",
+      "label": "Bebida fría o café frío",
+      "status": "design_pending",
+      "applicable_examples": [
+        "cold_brew",
+        "cold_brew_mineral",
+        "cold_brew_tonic"
+      ],
+      "geometry_parts": [
+        "vessel",
+        "liquid",
+        "ice_if_present",
+        "garnish_if_confirmed",
+        "condensation_optional_if_physically_supported"
+      ],
+      "model_method": "vessel_profile_plus_contained_liquid_and_separate_ice_meshes",
+      "required_evidence": [
+        "approved_product_photos",
+        "vessel_profile",
+        "actual_liquid_level",
+        "ice_presence_and_size_if_any"
+      ],
+      "optional_evidence": [
+        "side_light_reference",
+        "condensation_macro"
+      ],
+      "materials": [
+        "glass_or_cup_if_confirmed",
+        "coffee_liquid",
+        "ice",
+        "water_or_tonic_if_separate"
+      ],
+      "motion": "static by default; ice movement or liquid pour only in a separate validated process scene",
+      "special_constraints": [
+        "No invented ice",
+        "No invented slices or garnish",
+        "Transparent vessel must not make liquid transparent"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "liquid_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "carbonated_beverage",
+      "label": "Bebida carbonatada / tónica",
+      "status": "design_pending",
+      "applicable_examples": [
+        "espresso_tonic"
+      ],
+      "geometry_parts": [
+        "vessel",
+        "liquid_layers_if_visible",
+        "bubble_particles_if_supported",
+        "ice_if_confirmed"
+      ],
+      "model_method": "vessel_plus_separate_liquid_regions_and_optional_instanced_bubbles",
+      "required_evidence": [
+        "approved_product_photos",
+        "vessel_and_fill_measurements",
+        "confirmed_layering_and_ice"
+      ],
+      "optional_evidence": [
+        "macro_bubble_reference",
+        "pour_scene_reference"
+      ],
+      "materials": [
+        "vessel_material",
+        "coffee_liquid",
+        "tonic_or_soda_liquid",
+        "ice_optional"
+      ],
+      "motion": "optional restrained bubble movement, only if the real beverage is carbonated",
+      "special_constraints": [
+        "Do not fabricate layer separation or bubble density",
+        "No garnishes without source evidence"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "bubble_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "tea_or_infusion",
+      "label": "Té o infusión",
+      "status": "design_pending",
+      "applicable_examples": [
+        "earl_grey",
+        "mint",
+        "jasmine",
+        "tisanas"
+      ],
+      "geometry_parts": [
+        "vessel",
+        "infusion_liquid",
+        "tea_leaves_or_botanicals_only_if_visible"
+      ],
+      "model_method": "vessel_profile_plus_liquid_and_optional_botanical_meshes",
+      "required_evidence": [
+        "approved_product_photos",
+        "vessel_dimensions",
+        "actual_liquid_color_and_level"
+      ],
+      "optional_evidence": [
+        "visible_tea_leaves_or_bag_reference"
+      ],
+      "materials": [
+        "vessel_material",
+        "infusion_liquid",
+        "botanical_materials_if_present"
+      ],
+      "motion": "static by default; steam only if visible and relevant",
+      "special_constraints": [
+        "Do not invent tea bag, loose leaves, flower or garnish",
+        "Color derived from actual served drink"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_or_botanical_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "cacao_or_chocolate_beverage",
+      "label": "Bebida de cacao o chocolate",
+      "status": "design_pending",
+      "applicable_examples": [
+        "cacao_50",
+        "fermentado_con_cardamomo"
+      ],
+      "geometry_parts": [
+        "vessel",
+        "cacao_liquid",
+        "foam_or_topping_only_if_confirmed"
+      ],
+      "model_method": "vessel_profile_plus_liquid_and_optional_surface_mesh",
+      "required_evidence": [
+        "approved_product_photos",
+        "vessel_and_fill_measurements",
+        "actual_surface_finish"
+      ],
+      "optional_evidence": [
+        "powder_or_cacao_detail_if_really_served"
+      ],
+      "materials": [
+        "vessel_material",
+        "cacao_liquid",
+        "foam_optional"
+      ],
+      "motion": "static by default",
+      "special_constraints": [
+        "Do not invent spice, powder dusting, foam or garnish"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "surface_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "plated_food",
+      "label": "Alimento em plato",
+      "status": "design_pending",
+      "applicable_examples": [
+        "bagels",
+        "sandwiches",
+        "pastries"
+      ],
+      "geometry_parts": [
+        "plate_or_board_if_present",
+        "bread_or_main_component",
+        "filling_layers",
+        "sauces_and_garnish_only_if_confirmed"
+      ],
+      "model_method": "custom_separate_meshes_from_approved_views_and_dimensions",
+      "required_evidence": [
+        "approved_front_and_three_quarter_photos",
+        "top_photo",
+        "portion_scale_reference"
+      ],
+      "optional_evidence": [
+        "cross_section_photo",
+        "ingredient_layer_photo"
+      ],
+      "materials": [
+        "bread_or_pastry_materials",
+        "filling_materials",
+        "plate_material"
+      ],
+      "motion": "static product; no ingredient animation by default",
+      "special_constraints": [
+        "No invented fillings, side dishes, garnish or portion size",
+        "Keep components separately named"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "texture_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "bowl_or_plated_bowl",
+      "label": "Bowl o plato compuesto",
+      "status": "design_pending",
+      "applicable_examples": [
+        "bowls"
+      ],
+      "geometry_parts": [
+        "bowl_or_plate",
+        "base_components",
+        "separate_toppings",
+        "sauce_only_if_confirmed"
+      ],
+      "model_method": "container_mesh_plus_individually_named_food_meshes",
+      "required_evidence": [
+        "approved_top_photo",
+        "front_or_three_quarter_photo",
+        "portion_scale_reference"
+      ],
+      "optional_evidence": [
+        "component_closeups"
+      ],
+      "materials": [
+        "bowl_material",
+        "ingredient_specific_materials"
+      ],
+      "motion": "static product by default",
+      "special_constraints": [
+        "Ingredient zones and arrangement must match photo",
+        "Unknown ingredients remain absent"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "ingredient_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "retail_coffee_package",
+      "label": "Bolsa o empaque de café",
+      "status": "design_pending",
+      "applicable_examples": [
+        "Bourbune Ámbar",
+        "Dinastía Altamirano",
+        "El Mirador"
+      ],
+      "geometry_parts": [
+        "package_body",
+        "seams_and_fold_geometry",
+        "label_as_separate_texture_from_official_artwork"
+      ],
+      "model_method": "package_profile_from_front_side_back_photos",
+      "required_evidence": [
+        "official_front_package_photo",
+        "side_or_gusset_photo",
+        "back_photo_if_claims_are_shown",
+        "package_dimensions"
+      ],
+      "optional_evidence": [
+        "package_surface_macro"
+      ],
+      "materials": [
+        "paper_or_film_material",
+        "official_label_texture"
+      ],
+      "motion": "subtle rotation only",
+      "special_constraints": [
+        "Never generate or redraw official package typography",
+        "Use supplied packaging artwork as a separate texture",
+        "Do not invent weight or origin label"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_back",
+        "package_macro",
+        "three_zone_lookbook"
+      ]
+    },
+    {
+      "id": "other_unclassified",
+      "label": "Producto sin arquetipo clasificado",
+      "status": "manual_classification_required",
+      "applicable_examples": [],
+      "geometry_parts": [],
+      "model_method": "no_automatic_builder",
+      "required_evidence": [
+        "product_photos",
+        "manual_product_specific_research"
+      ],
+      "optional_evidence": [],
+      "materials": [],
+      "motion": "none",
+      "special_constraints": [
+        "Do not build until a human/agent classifies the physical product family"
+      ],
+      "views": [
+        "hero_editorial",
+        "inspection_front",
+        "inspection_side",
+        "inspection_top",
+        "detail_macro",
+        "three_zone_lookbook"
+      ]
+    }
+  ],
+  "shared_output_contract": [
+    "one_editorial_hero_render",
+    "one_single_image_three_zone_lookbook",
+    "editable_blend_source",
+    "optimized_glb",
+    "view_inspection_renders",
+    "qa_report"
+  ],
+  "future_extensions": [
+    "per_archetype_builder_modules",
+    "validated_scene_schema_per_archetype",
+    "product_specific_camera_and_material_adapters"
+  ]
+}

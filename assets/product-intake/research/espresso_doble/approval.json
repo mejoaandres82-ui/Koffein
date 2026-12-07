@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "koffein_human_approval",
+  "product_id": "espresso_doble",
+  "status": "pending",
+  "approved_by": null,
+  "approved_at": null,
+  "scope": "Sin aprobación. Plantilla para control humano del paquete de investigación y especificación 3D.",
+  "artifact_versions": {},
+  "notes": "No cambiar a approved sin revisión explícita y registro de las versiones exactas."
+}

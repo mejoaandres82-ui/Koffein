@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koffein · Product Photo Review</title>
+<style>
+:root{color-scheme:dark;--bg:#110e0b;--panel:#211811;--paper:#f1e4d3;--muted:#b9a999;--copper:#b87945;--line:#493629}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% 0,#382417 0,transparent 38%),var(--bg);color:var(--paper);font:15px/1.5 Inter,system-ui,sans-serif}
+header{padding:28px clamp(18px,5vw,70px) 20px;border-bottom:1px solid var(--line)}.kicker{font-size:11px;letter-spacing:.2em;color:#d8b78e;text-transform:uppercase}h1{font:clamp(32px,5vw,58px)/.98 Georgia,serif;font-weight:400;margin:12px 0}header p{max-width:720px;color:var(--muted);margin:0}
+main{padding:26px clamp(18px,5vw,70px) 70px}.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:20px}.toolbar input,.toolbar select{background:var(--panel);color:var(--paper);border:1px solid var(--line);border-radius:999px;padding:11px 15px;font:inherit}.stats{color:var(--muted);font-size:13px;margin-left:auto}
+.group{border-top:1px solid var(--line);padding:22px 0}.group-head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:14px}.group h2{font:26px Georgia,serif;font-weight:400;margin:0}.meta{font-size:12px;color:var(--muted)}.images{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.photo{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;background:#090807}.photo .info{padding:10px 12px}.angle{color:#d8b78e;text-transform:uppercase;font-size:10px;letter-spacing:.12em}.filename{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.empty{border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--muted);font-size:13px}.unmatched{background:#312016;border:1px solid #8c5930;border-radius:12px;padding:15px;margin-top:25px}.unmatched h2{margin:0 0 8px;font:22px Georgia,serif}.unmatched li{font-size:13px;color:#ddc8b5;margin:6px 0}.error{padding:18px;border:1px solid #8c5930;background:#312016;border-radius:12px}
+@media(max-width:520px){.stats{width:100%;margin-left:0}.images{grid-template-columns:repeat(2,minmax(0,1fr))}.photo img{aspect-ratio:3/4}}
+</style>
+</head>
+<body>
+<header><div class="kicker">Koffein · Casa Tostadora / Asset Intake</div><h1>Every drink, its own identity.</h1><p>Galería local para revisar fotografías subidas manualmente, comprobar su asignación y preparar modelos individuales. Esta herramienta no publica imágenes ni aprueba ingredientes o recetas.</p></header>
+<main>
+<div class="toolbar"><input id="search" type="search" placeholder="Buscar Matcha, Latte, Cold Brew…"><select id="filter"><option value="all">Todos los productos</option><option value="with">Con fotografías</option><option value="without">Sin fotografías</option></select><div class="stats" id="stats">Cargando índice…</div></div>
+<div id="groups"></div><section id="unmatched"></section>
+</main>
+<script type="module">
+const indexUrl="../../catalog/product-image-index.json";
+const groups=document.querySelector("#groups"),stats=document.querySelector("#stats"),search=document.querySelector("#search"),filter=document.querySelector("#filter"),unmatched=document.querySelector("#unmatched");
+let data=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const label=s=>({"front":"Frontal","three-quarter":"3/4","side":"Lateral","back":"Posterior","top":"Cenital","detail":"Detalle","pour":"Vertido","action":"Preparación","unspecified":"Ángulo sin indicar"}[s]||s);
+function render(){
+ if(!data)return;
+ const q=search.value.trim().toLocaleLowerCase("es"),mode=filter.value;
+ const items=(data.products||[]).filter(p=>(!q||(p.product_name+" "+p.product_id).toLocaleLowerCase("es").includes(q))&&(mode==="all"||(mode==="with"&&p.image_count>0)||(mode==="without"&&p.image_count===0)));
+ groups.innerHTML=items.map(p=>`<section class="group"><div class="group-head"><h2>${esc(p.product_name)}</h2><span class="meta">${esc(p.product_id)} · ${p.image_count} foto(s) · ${esc(p.model_status)}</span></div>${p.images.length?`<div class="images">${p.images.map(img=>`<article class="photo"><img loading="lazy" src="../../${esc(img.file)}" alt="${esc(p.product_name)} — ${esc(label(img.view))}"><div class="info"><div class="angle">${esc(label(img.view))} ${img.sequence? "· "+String(img.sequence).padStart(2,"0"):""}</div><div class="filename">${esc(img.file.split("/").pop())}</div><div class="filename">Revisión: ${esc(img.review_status)}</div></div></article>`).join("")}</div>`:`<div class="empty">Aún no hay fotografías. Sube archivos a assets/product-intake/incoming/ usando el ID o alias del producto en el nombre.</div>`}</section>`).join("");
+ stats.textContent=`${data.totals.products_with_images} productos con fotos · ${data.totals.indexed_images} imágenes reconocidas · ${data.totals.unmatched_images} sin asignar`;
+ unmatched.innerHTML=data.unmatched_images?.length?`<div class="unmatched"><h2>Imágenes sin asignar</h2><ul>${data.unmatched_images.map(x=>`<li><b>${esc(x.file)}</b> — ${esc(x.reason)}</li>`).join("")}</ul></div>`:"";
+}
+try{const response=await fetch(indexUrl,{cache:"no-store"});if(!response.ok)throw new Error("No se pudo leer catalog/product-image-index.json");data=await response.json();render();search.addEventListener("input",render);filter.addEventListener("change",render)}
+catch(e){groups.innerHTML=`<div class="error">${esc(e.message)}<br>Primero sube las imágenes y ejecuta <code>node tools/asset-intake/index-assets.mjs</code>. Abre esta página desde un servidor local HTTP; no uses file://.</div>`;stats.textContent="Índice no disponible"}
+</script>
+</body></html>

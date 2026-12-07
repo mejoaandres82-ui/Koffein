@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "koffein_production_instructions",
+  "product_id": "espresso_doble",
+  "status": "blocked",
+  "target_archetype": "espresso_beverage",
+  "builder": {
+    "tool": "Blender",
+    "entrypoint": "tools/blender/build_product_scene.py",
+    "adapter_status": "implemented"
+  },
+  "input_artifacts": [
+    "research-report.json",
+    "reference-analysis.json",
+    "geometry-spec.json",
+    "production-instructions.json",
+    "quality-report.json",
+    "approval.json",
+    "production-handoff.json",
+    "catalog/3d-scenes/espresso_doble.scene.json"
+  ],
+  "preconditions": [
+    "Fotografías reales revisadas y aprobadas.",
+    "Recipiente identificado y dimensiones críticas medidas o justificadas.",
+    "Geometría y propiedades materiales aprobadas.",
+    "Auditoría independiente aprobada.",
+    "Aprobación humana registrada."
+  ],
+  "build_steps": [
+    {
+      "step": 1,
+      "action": "Generar blockout nombrado usando solo parámetros autorizados.",
+      "success_criteria": "No usar incógnitas como medidas finales."
+    },
+    {
+      "step": 2,
+      "action": "Construir recipiente, líquido y capas condicionales como mallas separadas.",
+      "success_criteria": "Topología válida y detalles sustentados."
+    },
+    {
+      "step": 3,
+      "action": "Aplicar materiales y cámaras aprobados.",
+      "success_criteria": "Sin alterar identidad real del servicio."
+    },
+    {
+      "step": 4,
+      "action": "Renderizar hero y vistas técnicas desde la misma escena.",
+      "success_criteria": "Todas las vistas comparten versión del modelo."
+    },
+    {
+      "step": 5,
+      "action": "Exportar y validar GLB.",
+      "success_criteria": "Cero errores glTF Validator y revisión visual."
+    }
+  ],
+  "expected_outputs": [
+    {
+      "path": "assets/products/espresso_doble/model/espresso_doble.blend",
+      "required": true,
+      "description": "Escena Blender editable."
+    },
+    {
+      "path": "assets/products/espresso_doble/exports/espresso_doble.glb",
+      "required": true,
+      "description": "Modelo web validado."
+    },
+    {
+      "path": "assets/products/espresso_doble/renders/",
+      "required": true,
+      "description": "Hero, vistas técnicas y lookbook."
+    },
+    {
+      "path": "assets/products/espresso_doble/qa/espresso_doble__build-report.json",
+      "required": true,
+      "description": "Reporte de validación del build."
+    }
+  ],
+  "acceptance_checks": [
+    "Geometría coincide con evidencia aprobada.",
+    "Unidades y escala documentadas.",
+    "GLB sin errores de validación.",
+    "Renders producidos desde misma escena.",
+    "Sin piezas o ingredientes no documentados."
+  ],
+  "blocked_reasons": [
+    "Fotografías propias aprobadas y dimensiones físicas pendientes.",
+    "Investigación, auditoría y aprobación humana aún no completadas."
+  ],
+  "source_versions": {
+    "catalogue": "catalog/koffein_content_model_v7.json",
+    "scene_spec": "catalog/3d-scenes/espresso_doble.scene.json",
+    "builder": "tools/blender/build_product_scene.py"
+  }
+}

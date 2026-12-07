@@ -1,0 +1,61 @@
+{
+  "preset_version": "1.0.0",
+  "status": "quality_gate_contract",
+  "research_gates": {
+    "target_total_unique_references": 375,
+    "accepted_range": [
+      350,
+      550
+    ],
+    "minimum_visually_inspected_total": 300,
+    "minimum_per_active_archetype": 25,
+    "target_per_active_archetype": 30,
+    "max_per_active_archetype": 40,
+    "minimum_holdout_fraction": 0.2,
+    "minimum_human_reviewed_for_final_family_selection": 25
+  },
+  "evidence_checks": [
+    "every counted image opened and visually inspected",
+    "source URL, author, provider, license, version and attribution recorded",
+    "exact/visual duplicates removed or flagged",
+    "reference role and archetype explicit",
+    "holdout split stable and stratified",
+    "external refs not used as Koffein identity"
+  ],
+  "geometry_checks": [
+    "profile scale measured or explicitly relative",
+    "bounding box and named parts recorded",
+    "topology, normals and intersections validated",
+    "liquid contained within vessel",
+    "no unreferenced props, layers, garnish, foam or accessories"
+  ],
+  "render_checks": [
+    "4:5 hero and 1:1 inspection views exist",
+    "same approved geometry used for all views",
+    "silhouette/materials/highlights/shadows reviewed",
+    "time/resolution/samples/denoiser/Blender version recorded",
+    "holdout not used for tuning"
+  ],
+  "export_checks": [
+    "GLB opens in target viewer",
+    "Khronos Validator reports zero errors",
+    "compression report records before/after bytes and triangle counts",
+    "no unsupported extension",
+    "mobile/desktop interaction tested"
+  ],
+  "approval_checks": [
+    "independent QA exists",
+    "human identity approval exists",
+    "vision model cannot self-approve",
+    "failed gates block publication"
+  ],
+  "score_weights": {
+    "geometric_fidelity": 0.25,
+    "silhouette_legibility": 0.2,
+    "material_quality": 0.15,
+    "editorial_composition": 0.15,
+    "interaction_presentation": 0.1,
+    "web_performance": 0.1,
+    "evidence_traceability": 0.05
+  }
+}
