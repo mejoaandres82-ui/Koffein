@@ -162,3 +162,8 @@ A feature is complete only when its tests pass and its invariant is documented. 
 ## Koffein storefront → FloCafe channel orders
 
 The bridge uses FloCafe `POST /api/integrations/v1/channel-orders`, with API-key-bound source identity, required `Idempotency-Key`, POS-side price calculation and cashier review. The 62-item map begins UNMAPPED and must be explicitly owner-approved and verified against FloCafe's current `GET /mappings` before staging use. The pure payload builder has no network transport. It excludes payment, price, tax and stock data and rejects paid WooCommerce orders because this FloCafe route defaults to `pay_later`. See [channel bridge decision and runbook](KOFFEIN_OS_CHANNEL_ORDER_BRIDGE.md).
+
+
+## Additional channel-order safety decisions
+
+The payload builder accepts the actual FloCafe `GET /mappings` `{data:[...]}` response, and validates all mapping rows before matching. It enforces FloCafe's 100-character `gateway_order_id` ceiling. Delivery is blocked because the current upstream channel-order DTO does not include an address; a future delivery integration must add a separately reviewed address/dispatch contract. Staging mapping approval now includes a documented price-parity evidence reference. That is not real-time validation: a future server relay must compare live WooCommerce Store API and POS product/variant prices before every submission and block drift.
