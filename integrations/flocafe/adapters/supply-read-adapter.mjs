@@ -264,7 +264,7 @@ export function createFloCafeSupplyReadAdapter({
     if (!matches) {
       throw new FloCafeSupplyAdapterError(
         "REMOTE_MOVEMENT_CONFLICT",
-        "FloCafe contains a movement with the same external reference but different type, unit or quantity",
+        "FloCafe contains a movement with the same idempotency marker but different type, unit or quantity",
         { movementId: movement.id }
       );
     }
@@ -279,7 +279,7 @@ export function createFloCafeSupplyReadAdapter({
     capabilities: Object.freeze({
       readSupplies: true,
       readMovements: true,
-      inspectIdempotencyReference: true,
+      inspectIdempotencyReasonMarker: true,
       writeMovements: false
     }),
     listSupplies,
