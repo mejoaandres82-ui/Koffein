@@ -79,7 +79,8 @@
         "dataLabel",
         "supplierNameSnapshot",
         "receipts",
-        "audit"
+        "audit",
+        "returns"
       ],
       "properties": {
         "purchaseOrderId": {
@@ -135,7 +136,8 @@
               "receivedQuantityMilli",
               "unitCostMinor",
               "currency",
-              "minimumOrderQuantityMilli"
+              "minimumOrderQuantityMilli",
+              "returnedQuantityMilli"
             ],
             "properties": {
               "lineId": {
@@ -188,6 +190,10 @@
                 ]
               },
               "minimumOrderQuantityMilli": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returnedQuantityMilli": {
                 "type": "integer",
                 "minimum": 0
               }
@@ -365,6 +371,127 @@
                     "currency": {
                       "type": "string",
                       "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "returns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "returnId",
+              "purchaseOrderId",
+              "supplierId",
+              "returnedAt",
+              "returnedBy",
+              "supplierDocumentReference",
+              "lines",
+              "creditTotalMinor",
+              "currency",
+              "fingerprint",
+              "dataLabel"
+            ],
+            "properties": {
+              "returnId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "purchaseOrderId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "supplierId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "returnedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "returnedBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "supplierDocumentReference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "creditTotalMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "fingerprint": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dataLabel": {
+                "type": "string",
+                "enum": [
+                  "SIMULATION",
+                  "UNCONFIRMED",
+                  "VERIFIED"
+                ]
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "lineId",
+                    "supplyId",
+                    "purchaseQuantityMilli",
+                    "purchaseUnit",
+                    "baseQuantityMilli",
+                    "baseUnit",
+                    "creditMinor",
+                    "currency",
+                    "reason"
+                  ],
+                  "properties": {
+                    "lineId": {
+                      "type": "string"
+                    },
+                    "supplyId": {
+                      "type": "string"
+                    },
+                    "purchaseQuantityMilli": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "purchaseUnit": {
+                      "type": "string"
+                    },
+                    "baseQuantityMilli": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "baseUnit": {
+                      "type": "string"
+                    },
+                    "creditMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   }
                 }
@@ -592,7 +719,6 @@
       "required": [
         "eventId",
         "idempotencyKey",
-        "receiptId",
         "purchaseOrderId",
         "supplierId",
         "supplyId",
@@ -603,7 +729,9 @@
         "status",
         "attempts",
         "createdAt",
-        "dataLabel"
+        "dataLabel",
+        "movementType",
+        "inventoryDirection"
       ],
       "properties": {
         "eventId": {
@@ -615,8 +743,7 @@
           "minLength": 1
         },
         "receiptId": {
-          "type": "string",
-          "minLength": 1
+          "type": "string"
         },
         "purchaseOrderId": {
           "type": "string",
@@ -706,6 +833,23 @@
         "reconciledAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "returnId": {
+          "type": "string"
+        },
+        "movementType": {
+          "type": "string",
+          "enum": [
+            "PURCHASE_RECEIPT",
+            "SUPPLIER_RETURN"
+          ]
+        },
+        "inventoryDirection": {
+          "type": "string",
+          "enum": [
+            "INCREASE",
+            "DECREASE"
+          ]
         }
       }
     }
