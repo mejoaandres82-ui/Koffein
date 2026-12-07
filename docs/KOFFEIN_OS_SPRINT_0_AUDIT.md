@@ -316,14 +316,19 @@ All relevant workflows completed successfully against the earlier branch code he
 - `INTEGRATION-API-ROUTE.md` documents the least-privilege `supplies:write` scope mapped to `supplies.manage`, OpenAPI capability metadata, atomic route and required upstream acceptance tests.
 - The extension has **not** been applied to the pinned FloCafe submodule or a running POS. Koffein's adapter therefore stays `DISABLED` until a maintained FloCafe staging build advertises the capability handshake and passes real replay, concurrency, timeout, rollback and restore tests.
 
-### Complete CI evidence — code head `15ef5cbdf3a946c46a2f13e349aea118a82efbf8`
+### Complete CI evidence — code head `8325741cdd1b74fa807939560897bfe52a98c08e`
 
-- Procurement Domain [run 47923253968](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923253968): **76/76 PASS, 0 failures**. Includes domain, end-to-end, AJV schema, read/write adapter, reconciliation, posting executor, upstream-extension contract and demo UI.
-- Channel Order Bridge [run 47923254003](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923254003): **44/44 PASS, 0 failures**.
-- Core Contracts [run 47923254043](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923254043): SUCCESS.
-- FloCafe Integration [run 47923254072](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923254072): SUCCESS; the test verifies the pinned upstream and Koffein adapter contract, not a real POS extension install.
-- Premium Experience [run 47922934223](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47922934223): SUCCESS.
-- Windows setup parser [run 47923254072](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923254072): SUCCESS. It parses the PowerShell setup; it does not launch FloCafe on the workstation.
+All relevant workflows completed successfully against this code head:
+
+- Procurement Domain [run 47923738419](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923738419): **77/77 PASS, 0 failures**. Includes the exact approved FloCafe supply mapping, base-unit mismatch rejection, adapter contract, outbox transitions, AJV lifecycle, reconciliation and demo UI.
+- Channel Order Bridge [run 47923746448](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923746448): **44/44 PASS, 0 failures**.
+- Core Contracts [run 47923746594](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923746594): SUCCESS.
+- FloCafe Integration [run 47923746575](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923746575): SUCCESS.
+- Premium Experience [run 47923746486](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923746486): SUCCESS.
+- Windows demo setup PowerShell parser [run 47923746575](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47923746575): SUCCESS. It parses the setup script; it does not launch FloCafe on the workstation.
+
+Subsequent commits on the PR branch only update documentation/PR description; no application code changed after this green CI head.
+
 
 ### Git safety state
 
