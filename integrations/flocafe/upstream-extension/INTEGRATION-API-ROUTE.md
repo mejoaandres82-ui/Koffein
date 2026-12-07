@@ -45,10 +45,11 @@ Use a synchronous writer type for the special transactional route:
 ```ts
 type AtomicReply = { status: number; body: unknown; replayed: boolean };
 type AtomicWriter = (context: WriteContext, req: ApiRequest) => AtomicReply;
-type Route = ApiRoute &
+type Route = ApiRoute & (
   | { method: 'get'; read: Reader }
   | { write: Writer; created?: boolean; atomic?: false }
-  | { write: AtomicWriter; created?: boolean; atomic: true };
+  | { write: AtomicWriter; created?: boolean; atomic: true }
+);
 ```
 
 Register this route in `INTEGRATION_ROUTES`:
