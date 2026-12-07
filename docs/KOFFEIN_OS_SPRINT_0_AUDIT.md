@@ -202,3 +202,11 @@ The Windows job parsed the PowerShell setup script; it did not execute a full wo
 - PR #21 targets that exact `main` SHA; head is `0a7710daf8fa194ce1dd526dddccaa7ef02de116`.
 - PR #21 remains a draft and mergeable; it has not been merged.
 - No Koffein 0.3.4 plugin, storefront, production database or external account has been modified.
+
+
+### Post-release procurement schema gate (latest check)
+
+- Procurement workflow [run 47899558704](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47899558704) passed after adding explicit supplier-return/outbox root schema declarations and running AJV 8 + ajv-formats against the real generated supplier, PO, receipt, reorder, receipt-event and supplier-return-event shapes.
+- Procurement suite: **29/29 PASS, 0 failures**, including end-to-end returns/credit-note and inventory-decrease replay.
+- The following commit, `738a42f7c046b883c4c82dfbfbbe80955f50b120`, has the same Git tree as the tested head (metadata-only commit; compare result reports no changed files).
+- PR #21 remains draft/unmerged. Base `main` remains `ccfa1b87d4da32326cfcd060c8e972352c76934f`; current PR head is `738a42f7c046b883c4c82dfbfbbe80955f50b120`.
