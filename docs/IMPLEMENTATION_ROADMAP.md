@@ -14,7 +14,7 @@
 - Añadir estados de error/stock/precio actualizados.
 
 ## P2 — Incremento comercial
-- Curar pairing rules con aprobación de Koffein.
+- Motor de pairing integrado y probado; curar reglas reales solo tras aprobación de Koffein y coincidencia WooCommerce exacta.
 - Integrar tarjetas de complementos con stock/precio vivo y atribución.
 - Confirmar Coffee Lab y conectar fichas educativas al catálogo.
 - Probar Koffein Match con preferencias de clientes; medir selección/adición sin afirmar aumento de conversión antes de tiempo.
