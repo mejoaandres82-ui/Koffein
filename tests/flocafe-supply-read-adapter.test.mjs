@@ -73,6 +73,7 @@ test("movement reconciliation pages safely and matches the exact Koffein reason 
         return response(200,{movements:[{
           id:700,supply_id:"demo-coffee",reference_type:null,
           reference_id:null,
+          reason:floCafeProcurementReasonMarker("koffein:procurement:receipt-1:line-1"),
           movement_type:"receive",quantity_delta:500,unit:"g",stock_after:750
         }],nextCursor:null});
       }
@@ -88,6 +89,8 @@ test("movement reconciliation pages safely and matches the exact Koffein reason 
   assert.equal(movement.id,700);
   assert.equal(calls.length,2);
   assert.ok(calls.every(c=>c.options.method==="GET"));
+  assert.equal(new URL(calls[0].url).searchParams.get("search"),
+    floCafeProcurementReasonMarker("koffein:procurement:receipt-1:line-1"));
 });
 
 test("stock posting inspection distinguishes found, absent snapshot and conflicting movement", async() => {
@@ -100,11 +103,13 @@ test("stock posting inspection distinguishes found, absent snapshot and conflict
       if(mode==="conflict") return response(200,{movements:[{
         id:501,supply_id:"demo-coffee",reference_type:null,
         reference_id:null,
+        reason:floCafeProcurementReasonMarker("koffein:procurement:receipt-1:line-1"),
         movement_type:"adjustment",quantity_delta:-500,unit:"g",stock_after:250
       }],nextCursor:null});
       return response(200,{movements:[{
         id:501,supply_id:"demo-coffee",reference_type:null,
         reference_id:null,
+        reason:floCafeProcurementReasonMarker("koffein:procurement:receipt-1:line-1"),
         movement_type:"receive",quantity_delta:500,unit:"g",stock_after:750
       }],nextCursor:null});
     }
