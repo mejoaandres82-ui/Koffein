@@ -132,6 +132,9 @@ export function createSupplierItem(input, supplier) {
   const minimumOrderQuantityMilli = positiveSafeInteger(
     input.minimumOrderQuantityMilli ?? packSizeMilli, "minimumOrderQuantityMilli"
   );
+  // Validate that the declared pack and MOQ can be represented in the stock base unit.
+  convertQuantityMilli(packSizeMilli, conversionNumerator, conversionDenominator);
+  convertQuantityMilli(minimumOrderQuantityMilli, conversionNumerator, conversionDenominator);
   const quotedUnitCostMinor = nonNegativeSafeInteger(input.quotedUnitCostMinor, "quotedUnitCostMinor");
   const priceEffectiveAt = assertTimestamp(input.priceEffectiveAt, "priceEffectiveAt");
   return {
@@ -265,16 +268,23 @@ export function createPurchaseOrder(input, supplier) {
     if (seen.has(lineId)) fail("DUPLICATE_LINE", "Purchase order line IDs must be unique", { lineId });
     seen.add(lineId);
     const orderedQuantityMilli = positiveSafeInteger(raw.orderedQuantityMilli, "orderedQuantityMilli");
+    const packSizeMilli = positiveSafeInteger(raw.packSizeMilli ?? 1, "packSizeMilli");
     const minimumOrderQuantityMilli = nonNegativeSafeInteger(
       raw.minimumOrderQuantityMilli ?? 0, "minimumOrderQuantityMilli"
     );
     if (minimumOrderQuantityMilli > orderedQuantityMilli) {
       fail("BELOW_MINIMUM_ORDER", "Ordered quantity is below supplier minimum", { lineId });
     }
+    if (orderedQuantityMilli % packSizeMilli !== 0) {
+      fail("PACK_SIZE_MISMATCH", "Ordered quantity must be a whole number of supplier packs", {
+        lineId, packSizeMilli, orderedQuantityMilli
+      });
+    }
     const conversionNumerator = positiveSafeInteger(raw.conversionNumerator ?? 1, "conversionNumerator");
     const conversionDenominator = positiveSafeInteger(raw.conversionDenominator ?? 1, "conversionDenominator");
     // Validate conversion precision before approval or receiving.
     convertQuantityMilli(orderedQuantityMilli, conversionNumerator, conversionDenominator);
+    convertQuantityMilli(packSizeMilli, conversionNumerator, conversionDenominator);
     const unitCostMinor = nonNegativeSafeInteger(raw.unitCostMinor, "unitCostMinor");
     return {
       lineId,
@@ -288,6 +298,7 @@ export function createPurchaseOrder(input, supplier) {
       orderedQuantityMilli,
       receivedQuantityMilli: 0,
       unitCostMinor,
+      packSizeMilli,
       minimumOrderQuantityMilli,
       currency
     };
