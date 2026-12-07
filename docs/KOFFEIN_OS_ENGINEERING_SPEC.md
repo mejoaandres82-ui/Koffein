@@ -106,7 +106,9 @@ FloCafe has supplies and recipe-driven stock movements but no supplier purchase-
 ### DEMO
 - FloCafe Demo database is the only operational simulator.
 - V15 is a reference transcription, not today's verified menu.
-- 46 single-price transcribed rows may be enabled only inside Demo with persistent DEMO/SIMULATION/UNCONFIRMED labels.
+- Prepare its CSV only in a separate disposable local test store; FloCafe blocks import once Demo mode is active.
+- Use Settings → Demo mode → Start → Copy of this store to seed the isolated Demo database from that disposable test store.
+- 46 single-price transcribed rows may be enabled in the disposable preparation store and then copied into Demo with persistent DEMO/SIMULATION/UNCONFIRMED labels.
 - 16 pending/conflict/range rows import disabled at zero price pending human review.
 - Costs, recipes, stock, supplier and expense values are not inferred from product descriptions.
 - Payment provider remains simulator. Never copy customer/staff PII, keys, real supplier data or real transactions.
