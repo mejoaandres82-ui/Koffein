@@ -92,7 +92,7 @@ test("remote analytics remain gated by explicit consent", () => {
 });
 
 test("the report records CI evidence and explicitly blocks production until staging acceptance", () => {
-  assert.match(releaseReport, /45\/45/);
+  assert.match(releaseReport, /56\/56/);
   assert.match(releaseReport, /40\/40/);
   assert.match(releaseReport, /10\/10/);
   assert.match(releaseReport, /No se ha instalado la versión 0\.3\.4 en staging/);
