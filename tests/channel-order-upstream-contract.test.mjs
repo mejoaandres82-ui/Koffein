@@ -1,0 +1,85 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const ROOT = new URL("../upstream/flocafe/", import.meta.url);
+function upstream(path) {
+  return readFileSync(new URL(path, ROOT), "utf8");
+}
+
+test("pinned FloCafe exposes the expected channel-order route and exact payload fields", () => {
+  const route = upstream("main/routes/integration-api.ts");
+  const shared = upstream("shared/channel-orders.ts");
+  const start = route.indexOf("path: '/channel-orders'");
+  assert.ok(start >= 0, "channel-order route exists");
+  const routeBlock = route.slice(start, start + 2200);
+  for (const field of ["scope: 'orders:write'", "gateway_order_id", "order_type", "table_id", "customer:", "items:", "product_id", "variant_id", "special_instructions", "addons:"]) {
+    assert.ok(routeBlock.includes(field), "route exposes " + field);
+  }
+  assert.ok(routeBlock.includes("submitChannelOrder(context, req.body)"));
+  for (const field of ["'dine_in'", "'takeaway'", "'delivery'"]) {
+    assert.ok(routeBlock.includes(field) || shared.includes(field));
+  }
+  assert.ok(shared.includes("gatewayOrderId: 100"));
+  assert.ok(shared.includes("items: 50"));
+  assert.ok(shared.includes("quantity: 99"));
+  assert.ok(shared.includes("addonsPerItem: 20"));
+});
+
+test("all external write routes require Idempotency-Key and persist replay fingerprints", () => {
+  const route = upstream("main/routes/integration-api.ts");
+  assert.ok(route.includes("requireIdempotencyKey(req.get('Idempotency-Key'))"));
+  assert.ok(route.includes("runIdempotent("));
+  assert.ok(route.includes("requestFingerprint(req.method, req.path, req.body)"));
+  assert.ok(route.includes("inTurn(key.externalSystem"));
+});
+
+test("FloCafe binds source from the API key and rejects pay-now/manual payment", () => {
+  const orders = upstream("main/services/integrations/orders.ts");
+  assert.ok(orders.includes("api:${context.key.externalSystem}"));
+  assert.ok(orders.includes("raw.source !== undefined && raw.source !== boundSource"));
+  assert.ok(orders.includes("raw.payment_intent === 'pay_now' || raw.manual_method_id !== undefined"));
+  assert.ok(orders.includes("raw.source = boundSource"));
+});
+
+test("FloCafe integration API is disabled in built-in Demo mode", () => {
+  const route = upstream("main/routes/integration-api.ts");
+  assert.ok(route.includes("if (isDemoMode())"));
+  assert.ok(route.includes("'demo_mode'"));
+});
+
+test("FloCafe channel inbox deduplicates source plus gateway_order_id and prices from POS", () => {
+  const service = upstream("main/services/channel-orders.ts");
+  assert.ok(service.includes("SELECT * FROM channel_orders WHERE source = ? AND gateway_order_id = ?"));
+  assert.ok(service.includes(".get(submission.source, submission.gateway_order_id)"));
+  assert.ok(service.includes("estimate(submission.items)"));
+  assert.ok(service.includes("getTenantCurrency()"));
+  assert.ok(service.includes("submission.payment_intent === 'pay_now' ? 'pay_now_pending' : 'pay_later'"));
+  assert.ok(service.includes("status = 'pending_review'"));
+});
+
+test("FloCafe API key scopes are least-privilege and bound to an accountable staff user", () => {
+  const integrations = upstream("shared/integrations.ts");
+  const keys = upstream("main/services/integrations/keys.ts");
+  assert.ok(integrations.includes("'orders:write': 'orders.create'"));
+  assert.ok(integrations.includes("'menu:read': 'catalog.view'"));
+  assert.ok(integrations.includes("'tables:read': 'tables.view'"));
+  assert.ok(integrations.includes("'payments:record': 'payments.take'"));
+  assert.ok(integrations.includes("SENSITIVE_SCOPES"));
+  assert.ok(keys.includes("external_system: unknown"));
+  assert.ok(keys.includes("normalizeScopes(value, actorId)"));
+  assert.ok(keys.includes("hasPermission(actorId, permission)"));
+  assert.ok(keys.includes("EXTERNAL_SYSTEM_PATTERN"));
+});
+
+test("FloCafe mapping API returns typed mappings with in_sync drift detection", () => {
+  const route = upstream("main/routes/integration-api.ts");
+  const menuSync = upstream("main/services/integrations/menu-sync.ts");
+  assert.ok(route.includes("path: '/mappings'"));
+  assert.ok(route.includes("scope: 'menu:read'"));
+  assert.ok(menuSync.includes("export function listMappings(system: string)"));
+  assert.ok(menuSync.includes("entity_type: row.entity_type"));
+  assert.ok(menuSync.includes("entity_id: row.entity_id"));
+  assert.ok(menuSync.includes("external_id: row.external_id"));
+  assert.ok(menuSync.includes("in_sync: entityHash(row.entity_type, row.entity_id) === row.last_synced_hash"));
+});
