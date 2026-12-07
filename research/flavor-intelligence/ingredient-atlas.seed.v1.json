@@ -1,0 +1,426 @@
+{
+  "dataset_id": "KOFFEIN_INGREDIENT_ATLAS_SEED_V1",
+  "version": "1.0.0",
+  "created_date": "2026-12-07",
+  "status": "research_seed_not_complete",
+  "scope_note": "This is a starter set, not the requested 300-ingredient atlas. Compound lists are literature-reported for particular samples or ingredient classes; do not assume they describe Koffein's batches. Missing data is explicit.",
+  "evidence_sources": [
+    {
+      "id": "S01",
+      "title": "Identification of Key Aroma-Active Compounds in Commercial Coffee Using GC-O/AEDA and OAV Analysis",
+      "year": 2025,
+      "doi": "10.3390/foods14183192",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12469716/"
+    },
+    {
+      "id": "S02",
+      "title": "Dynamic profile of metabolites and volatile compounds in post-harvest cocoa beans until chocolate production",
+      "year": 2026,
+      "doi": "10.1007/s00217-026-05088-7",
+      "url": "https://link.springer.com/article/10.1007/s00217-026-05088-7"
+    },
+    {
+      "id": "S03",
+      "title": "Novel Insights into Milk Coffee Products: Component Interactions, Innovative Processing, and Healthier Product Features",
+      "year": 2025,
+      "doi": "10.3390/foods14234043",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12691986/"
+    },
+    {
+      "id": "S04",
+      "title": "Taste mixture interactions: suppression, additivity, and the predominance of sweetness",
+      "year": 2010,
+      "doi": "10.1016/j.physbeh.2010.08.013",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20800076/"
+    },
+    {
+      "id": "S06",
+      "title": "Comparison of natural and roasted Turkish tombul hazelnut volatiles and flavor",
+      "year": 2003,
+      "doi": "10.1021/jf0300846",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/12903971/"
+    },
+    {
+      "id": "S07",
+      "title": "The aroma volatile repertoire in strawberry fruit: a review",
+      "year": 2018,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29603275/"
+    },
+    {
+      "id": "S08",
+      "title": "Chemical and Biological Evaluation of Essential Oils from Cardamom Species",
+      "year": 2018,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6278479/"
+    },
+    {
+      "id": "S05",
+      "title": "Pairing coffee with basic tastes and real foods changes perceived sensory characteristics and consumer liking",
+      "year": 2022,
+      "doi": "10.1016/j.ijgfs.2022.100591",
+      "url": "https://www.sciencedirect.com/science/article/pii/S1878450X22001263"
+    }
+  ],
+  "ingredients": [
+    {
+      "id": "ING-COFFEE-ROASTED",
+      "name": "Café tostado / bebida de café",
+      "category": "coffee",
+      "state": "roasted_beans_and_brew_are_distinct_matrices",
+      "sensory_descriptors": "Varían con especie, variedad, origen, proceso, tueste, almacenamiento y extracción.",
+      "volatile_families": [
+        {
+          "family": "furans",
+          "examples": [
+            "furfuryl alcohol",
+            "furfuryl acetate",
+            "furfural"
+          ],
+          "evidence_source_ids": [
+            "S01"
+          ],
+          "scope": "Reported across studied commercial coffees; no Koffein-specific concentration."
+        },
+        {
+          "family": "pyrazines",
+          "examples": [
+            "2-methylpyrazine",
+            "2,5-dimethylpyrazine",
+            "2,6-dimethylpyrazine"
+          ],
+          "evidence_source_ids": [
+            "S01"
+          ],
+          "scope": "Associated in the study with cocoa, nut and roasted attributes."
+        },
+        {
+          "family": "ketones",
+          "examples": [
+            "2,3-pentanedione"
+          ],
+          "evidence_source_ids": [
+            "S01"
+          ],
+          "scope": "Associated with buttery/creamy aroma in the studied samples."
+        },
+        {
+          "family": "phenols",
+          "examples": [
+            "guaiacol",
+            "4-vinyl-2-methoxyphenol"
+          ],
+          "evidence_source_ids": [
+            "S01"
+          ],
+          "scope": "Aroma-active compounds in the studied samples; specific contribution varies."
+        }
+      ],
+      "nonvolatile_classes": [
+        "organic_acids",
+        "chlorogenic_acids",
+        "caffeine",
+        "sugars_and_precursors"
+      ],
+      "oav_status": "Not imported as universal constants; thresholds are matrix-dependent and values in study are sample-specific.",
+      "allergens": "Coffee itself is not one of the major regulated allergens, but check cross-contact and any additions.",
+      "evidence_level": "peer_reviewed_experimental_for_study_samples",
+      "koffein_specific_measurement": "not_available"
+    },
+    {
+      "id": "ING-COCOA",
+      "name": "Cacao / cocoa / chocolate base",
+      "category": "cocoa",
+      "state": "fermented_dried_roasted_cocoa_and_finished_chocolate_must_be_distinguished",
+      "sensory_descriptors": "Can range from acidic/fruity/floral to roasted/nutty/malty/bitter depending on genetics and processing.",
+      "volatile_families": [
+        {
+          "family": "pyrazines",
+          "examples": [
+            "methylpyrazines",
+            "tetramethylpyrazine"
+          ],
+          "evidence_source_ids": [
+            "S02"
+          ],
+          "scope": "Roasted/nutty/cocoa-like descriptors; profile is variety/process-specific."
+        },
+        {
+          "family": "aldehydes",
+          "examples": [
+            "Strecker aldehydes"
+          ],
+          "evidence_source_ids": [
+            "S02"
+          ],
+          "scope": "Formed during thermal processing, including Maillard/Strecker pathways."
+        },
+        {
+          "family": "esters_alcohols_acids_ketones_terpenes",
+          "examples": [],
+          "evidence_source_ids": [
+            "S02"
+          ],
+          "scope": "Families reported through post-harvest and industrial stages; exact members depend on material."
+        }
+      ],
+      "nonvolatile_classes": [
+        "cocoa_butter_lipids",
+        "polyphenols",
+        "methylxanthines",
+        "organic_acids",
+        "sugars_in_finished_product"
+      ],
+      "oav_status": "No universal cocoa OAV assigned.",
+      "allergens": "Check milk, soy lecithin, nuts and shared-equipment cross-contact according to actual chocolate specification.",
+      "evidence_level": "peer_reviewed_review",
+      "koffein_specific_measurement": "not_available"
+    },
+    {
+      "id": "ING-HAZELNUT-ROASTED",
+      "name": "Avellana tostada",
+      "category": "tree_nut",
+      "state": "raw_and_roasted_differ_in_volatile_profile",
+      "sensory_descriptors": "Roasted, coffee/chocolate-like, sweet, aftertaste; study-specific.",
+      "volatile_families": [
+        {
+          "family": "pyrazines_pyrroles_furans_ketones_aldehydes",
+          "examples": [],
+          "evidence_source_ids": [
+            "S06"
+          ],
+          "scope": "Detected in roasted hazelnut and associated with roasted aroma."
+        }
+      ],
+      "oav_status": "No Koffein-relevant OAV stored.",
+      "allergens": "Tree nut; requires explicit allergen and cross-contact handling.",
+      "evidence_level": "peer_reviewed_experimental",
+      "koffein_specific_measurement": "not_available"
+    },
+    {
+      "id": "ING-MILK",
+      "name": "Leche de vaca",
+      "category": "dairy",
+      "state": "matrix_composition_varies_by_fat_protein_heat_treatment",
+      "sensory_descriptors": "Creaminess, body and perceived sweetness vary with composition, temperature and foaming.",
+      "interaction_classes": [
+        {
+          "partners": [
+            "coffee_chlorogenic_acids",
+            "coffee_polyphenols"
+          ],
+          "mechanisms": [
+            "hydrogen_bonding",
+            "hydrophobic_interactions",
+            "van_der_waals"
+          ],
+          "evidence_source_ids": [
+            "S03"
+          ],
+          "scope": "Review discusses interactions with caseins and beta-lactoglobulin; effects on beverage aroma and texture need recipe-specific testing."
+        }
+      ],
+      "volatile_release": "Protein and fat interfaces can change volatile retention/release; direction is compound- and process-dependent.",
+      "allergens": "Milk.",
+      "evidence_level": "peer_reviewed_review",
+      "koffein_specific_measurement": "brand_fat_protein_specification_not_available"
+    },
+    {
+      "id": "ING-SUCROSE",
+      "name": "Sacarosa",
+      "category": "sweetener",
+      "state": "pure_compound",
+      "taste_attributes": [
+        "sweet"
+      ],
+      "interaction_classes": [
+        {
+          "partners": [
+            "salty",
+            "sour",
+            "bitter"
+          ],
+          "mechanism": "mixture_suppression",
+          "evidence_source_ids": [
+            "S04"
+          ],
+          "scope": "Sucrose was the strongest suppressor and least suppressed taste in the tested aqueous taste-mixture system; confirm in real beverages."
+        }
+      ],
+      "aroma_compounds": [],
+      "allergens": "No major allergen as pure sucrose; verify carrier/syrup formulation and cross-contact.",
+      "evidence_level": "human_psychophysics_model_mixtures",
+      "koffein_specific_measurement": "not_available"
+    },
+    {
+      "id": "ING-STRAWBERRY",
+      "name": "Fresa",
+      "category": "fruit",
+      "state": "fresh_fruit_aroma_changes_with_cultivar_ripeness_and_postharvest",
+      "sensory_descriptors": "Fruit-specific volatile mixtures; cultivar and ripeness matter.",
+      "volatile_families": [
+        {
+          "family": "furanones",
+          "examples": [
+            "2,5-dimethyl-4-hydroxy-3(2H)-furanone",
+            "4-methoxy-2,5-dimethyl-3(2H)-furanone"
+          ],
+          "evidence_source_ids": [
+            "S07"
+          ],
+          "scope": "Reported as characteristic strawberry volatile compounds."
+        },
+        {
+          "family": "esters",
+          "examples": [
+            "ethyl butanoate",
+            "ethyl hexanoate",
+            "methyl butanoate",
+            "methyl hexanoate"
+          ],
+          "evidence_source_ids": [
+            "S07"
+          ],
+          "scope": "Reported in strawberry aroma literature."
+        },
+        {
+          "family": "terpenoids",
+          "examples": [
+            "linalool",
+            "nerolidol"
+          ],
+          "evidence_source_ids": [
+            "S07"
+          ],
+          "scope": "Reported as contributors to strawberry aroma repertoire."
+        }
+      ],
+      "allergens": "Check actual preparation and cross-contact.",
+      "evidence_level": "peer_reviewed_review",
+      "koffein_specific_measurement": "not_available"
+    },
+    {
+      "id": "ING-CARDAMOM-GREEN",
+      "name": "Cardamomo verde",
+      "category": "spice",
+      "state": "essential_oil_composition_is_not_equivalent_to_ground_spice_or_infusion",
+      "volatile_families": [
+        {
+          "family": "oxygenated_monoterpenes",
+          "examples": [
+            "1,8-cineole"
+          ],
+          "evidence_source_ids": [
+            "S08"
+          ],
+          "scope": "Reported as a major constituent in green cardamom essential oil in the study."
+        },
+        {
+          "family": "monoterpene_esters",
+          "examples": [
+            "alpha-terpinyl acetate"
+          ],
+          "evidence_source_ids": [
+            "S08"
+          ],
+          "scope": "Reported as a major constituent of the essential oil; percentage depends on species/sample."
+        }
+      ],
+      "safety_note": "Do not use concentrated essential oil as a beverage dose. Use only approved culinary spice and validate dose in the actual recipe.",
+      "evidence_level": "peer_reviewed_essential_oil_analysis",
+      "koffein_specific_measurement": "not_available"
+    },
+    {
+      "id": "ING-CITRUS-PEEL",
+      "name": "Cáscara cítrica (naranja/mandarina/limón)",
+      "category": "fruit_citrus",
+      "state": "separate_zest_oil_from_juice_acid",
+      "volatile_families": [],
+      "nonvolatile_classes": [
+        "organic_acids_in_juice"
+      ],
+      "evidence_level": "ingredient_registered_chemistry_not_yet_researched_in_cycle_1",
+      "data_gaps": [
+        "species_and_cultivar",
+        "peel_vs_juice",
+        "volatile_profile",
+        "acid_profile",
+        "supplier_spec"
+      ]
+    },
+    {
+      "id": "ING-VANILLA",
+      "name": "Vainilla",
+      "category": "spice",
+      "state": "bean_extract_paste_and_flavoring_are_distinct_materials",
+      "volatile_families": [],
+      "evidence_level": "ingredient_registered_chemistry_not_yet_researched_in_cycle_1",
+      "data_gaps": [
+        "vanillin_and_other_volatiles_by_product_form",
+        "supplier_spec",
+        "concentration",
+        "carrier_and_added_sugar"
+      ]
+    },
+    {
+      "id": "ING-PILONCILLO",
+      "name": "Piloncillo",
+      "category": "sweetener",
+      "state": "unrefined_cane_sugar_product_composition_depends_on_processing",
+      "volatile_families": [],
+      "evidence_level": "ingredient_registered_chemistry_not_yet_researched_in_cycle_1",
+      "data_gaps": [
+        "moisture",
+        "sucrose_glucose_fructose_profile",
+        "mineral_content",
+        "supplier_and_batch"
+      ]
+    },
+    {
+      "id": "ING-APPLE",
+      "name": "Manzana",
+      "category": "fruit",
+      "state": "variety_ripeness_and_cooking_change_acid_sugar_texture",
+      "volatile_families": [],
+      "evidence_level": "menu_relevance_only_chemistry_not_yet_researched_in_cycle_1",
+      "data_gaps": [
+        "variety",
+        "fresh_vs_baked",
+        "sugar_and_acid_profile",
+        "aroma_volatiles"
+      ]
+    },
+    {
+      "id": "ING-ALMOND",
+      "name": "Almendra",
+      "category": "tree_nut",
+      "state": "raw_roasted_and_processed_forms_are_distinct",
+      "volatile_families": [],
+      "evidence_level": "menu_relevance_only_chemistry_not_yet_researched_in_cycle_1",
+      "allergens": "Tree nut; check cross-contact.",
+      "data_gaps": [
+        "raw_vs_roasted",
+        "roast_profile",
+        "supplier",
+        "portion"
+      ]
+    },
+    {
+      "id": "ING-LEMON-JUICE",
+      "name": "Jugo de limón",
+      "category": "fruit_citrus",
+      "state": "juice_and_zest_are_different_sensory_and_chemical_inputs",
+      "volatile_families": [],
+      "nonvolatile_classes": [
+        "citric_acid",
+        "other_organic_acids"
+      ],
+      "evidence_level": "menu_relevance_only_chemistry_not_yet_researched_in_cycle_1",
+      "data_gaps": [
+        "species",
+        "pH",
+        "titratable_acidity",
+        "soluble_solids",
+        "dose"
+      ]
+    }
+  ]
+}
