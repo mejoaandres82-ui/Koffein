@@ -9,6 +9,7 @@ on:
       - "catalog/3d-scenes/demo-product-profiles.v1.json"
       - "catalog/3d-scenes/generated-demo/demo-scene-registry.v1.json"
       - "tools/scene-spec/create-demo-product-scenes.mjs"
+      - "scripts/test-koffein-demo-art-direction-v13.mjs"
       - "tools/blender/build_product_scene.py"
       - "tools/blender/build_demo_product_batch.py"
       - "tools/blender/validate_demo_scenes.py"
@@ -73,18 +74,20 @@ jobs:
       - name: Generate 30 individual product scene specs
         run: node tools/scene-spec/create-demo-product-scenes.mjs --write
 
-      - name: Validate every DEMO scene contract
+      - name: Validate every DEMO scene contract and product art direction
         run: |
           python -m py_compile tools/blender/build_product_scene.py tools/blender/build_demo_product_batch.py tools/blender/validate_demo_scenes.py
           python tools/blender/validate_demo_scenes.py
           python -m unittest discover -s tools/blender/tests -v
           node scripts/test-koffein-demo-commerce-v13.mjs
+          node scripts/test-koffein-demo-art-direction-v13.mjs
 
       - name: Build 30 individual synthetic 3D product assets
         run: |
-          blender -b --python tools/blender/build_demo_product_batch.py -- --output-root .
+          blender -b --python tools/blender/build_demo_product_batch.py -- --output-root . --render-hero
           test "$(find assets/products -path '*/exports/*__DEMO.glb' -type f | wc -l)" -eq 30
           test "$(find assets/products -path '*/qa/*__DEMO__build-report.json' -type f | wc -l)" -eq 30
+          test "$(find assets/products -path '*/renders/*__DEMO__editorial-hero.png' -type f | wc -l)" -eq 30
 
       - name: Validate each GLB with Khronos validator
         shell: bash
@@ -104,6 +107,7 @@ jobs:
           path: |
             catalog/3d-scenes/generated-demo/*.scene.json
             assets/products/demo_*/exports/*__DEMO.glb
+            assets/products/demo_*/renders/*__DEMO__editorial-hero.png
             assets/products/demo_*/qa/*__DEMO__build-report.json
             assets/products/_demo-factory/demo-build-summary.v1.json
           if-no-files-found: error
@@ -116,6 +120,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add catalog/3d-scenes/generated-demo/*.scene.json
           git add assets/products/demo_*/exports/*__DEMO.glb
+          git add assets/products/demo_*/renders/*__DEMO__editorial-hero.png
           git add assets/products/demo_*/qa/*__DEMO__build-report.json
           git add assets/products/_demo-factory/demo-build-summary.v1.json
           if git diff --cached --quiet; then
