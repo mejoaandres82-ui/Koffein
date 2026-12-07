@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Koffein Coffee Experience
  * Description: Coffee discovery and WooCommerce storefront experience for Koffein.
- * Version: 0.3.1
+ * Version: 0.3.2
  * Author: Koffein Digital Experience
  * Text Domain: koffein-coffee-experience
  */
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 
 if (!class_exists('Koffein_Coffee_Experience')) {
     final class Koffein_Coffee_Experience {
-        const VERSION = '0.3.1';
+        const VERSION = '0.3.2';
         const HANDLE = 'koffein-coffee-experience';
         const MOTION_HANDLE = 'koffein-experience-motion';
         const ANALYTICS_HANDLE = 'koffein-experience-analytics';
@@ -26,6 +26,8 @@ if (!class_exists('Koffein_Coffee_Experience')) {
         const RECOMMENDATION_STYLE_HANDLE = 'kcx-recommendations-style';
         const PAIRING_HANDLE = 'kcx-pairing-engine';
         const PAIRING_STYLE_HANDLE = 'kcx-pairings-style';
+        const COFFEE_LAB_HANDLE = 'kcx-coffee-lab';
+        const COFFEE_LAB_STYLE_HANDLE = 'kcx-coffee-lab-style';
 
         public static function init() {
             add_action('wp_enqueue_scripts', array(__CLASS__, 'register_assets'));
@@ -61,6 +63,21 @@ if (!class_exists('Koffein_Coffee_Experience')) {
             wp_register_style(
                 self::PAIRING_STYLE_HANDLE,
                 $base_url . 'assets/kcx-pairings.css',
+                array(self::HANDLE),
+                self::VERSION
+            );
+
+            wp_register_script(
+                self::COFFEE_LAB_HANDLE,
+                $base_url . 'assets/kcx-coffee-lab.js',
+                array(self::HANDLE),
+                self::VERSION,
+                true
+            );
+
+            wp_register_style(
+                self::COFFEE_LAB_STYLE_HANDLE,
+                $base_url . 'assets/kcx-coffee-lab.css',
                 array(self::HANDLE),
                 self::VERSION
             );
@@ -152,6 +169,7 @@ if (!class_exists('Koffein_Coffee_Experience')) {
                 array(
                     'show_finder' => 'yes',
                     'show_roastery' => 'yes',
+                    'show_coffee_lab' => 'yes',
                 ),
                 $atts,
                 'koffein_experience'
@@ -164,9 +182,11 @@ if (!class_exists('Koffein_Coffee_Experience')) {
             wp_enqueue_style(self::MENU_3D_STYLE_HANDLE);
             wp_enqueue_style(self::RECOMMENDATION_STYLE_HANDLE);
             wp_enqueue_style(self::PAIRING_STYLE_HANDLE);
+            wp_enqueue_style(self::COFFEE_LAB_STYLE_HANDLE);
             wp_enqueue_script(self::HANDLE);
             wp_enqueue_script(self::RECOMMENDATION_HANDLE);
             wp_enqueue_script(self::PAIRING_HANDLE);
+            wp_enqueue_script(self::COFFEE_LAB_HANDLE);
             wp_enqueue_script(self::MOTION_HANDLE);
             wp_enqueue_script(self::ANALYTICS_HANDLE);
             wp_enqueue_script(self::SHARED_VIEWER_HANDLE);
@@ -186,6 +206,7 @@ if (!class_exists('Koffein_Coffee_Experience')) {
                 'menuConceptManifestUrl' => esc_url_raw($base_url . 'assets/kcx-menu-concept-assets.v1.json'),
                 'menuConceptAssetBaseUrl' => esc_url_raw($base_url . 'assets/menu-concepts/'),
                 'pairingRulesUrl' => esc_url_raw($base_url . 'assets/kcx-pairing-rules.v1.json'),
+                'coffeeLabManifestUrl' => esc_url_raw($base_url . 'assets/kcx-coffee-lab.v7.json'),
                 'servicewareManifestUrl' => esc_url_raw($base_url . 'assets/kcx-serviceware-assets.v1.json'),
                 'servicewareAssetBaseUrl' => esc_url_raw($base_url . 'assets/serviceware/'),
                 'servicewareMapUrl' => esc_url_raw($base_url . 'assets/kcx-menu-serviceware-map.v1.json'),
@@ -194,6 +215,7 @@ if (!class_exists('Koffein_Coffee_Experience')) {
                 'currency' => get_woocommerce_currency(),
                 'showFinder' => strtolower((string) $atts['show_finder']) !== 'no',
                 'showRoastery' => strtolower((string) $atts['show_roastery']) !== 'no',
+                'showCoffeeLab' => strtolower((string) $atts['show_coffee_lab']) !== 'no',
             );
 
             wp_localize_script(self::HANDLE, 'KOFFEIN_EXPERIENCE', $config);
