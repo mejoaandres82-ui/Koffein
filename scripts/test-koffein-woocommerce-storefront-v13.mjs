@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import {
   DEFAULT_STORE_API_BASE,
   buildSkuQueryUrl,
-  reconcileStoreProducts,
-  fetchStorefrontCatalog
+  buildVariationQueryUrl,
+  summarizeStoreVariations,
+  fetchStorefrontCatalog,
+  fetchProductVariations
 } from "../assets/js/koffein-woocommerce-storefront.v13.mjs";
 
 const mapping = {
@@ -112,4 +114,59 @@ await assert.rejects(
   /formato inesperado/
 );
 
-console.log("PASS: WooCommerce Store API SKU matching, identity, availability and safe read-only request tests.");
+
+const variationUrl = new URL(buildVariationQueryUrl(DEFAULT_STORE_API_BASE, 4101));
+assert.equal(variationUrl.pathname, "/wp-json/wc/store/v1/products");
+assert.equal(variationUrl.searchParams.get("type"), "variation");
+assert.equal(variationUrl.searchParams.get("parent"), "4101");
+assert.equal(variationUrl.searchParams.get("per_page"), "100");
+assert.throws(() => buildVariationQueryUrl(DEFAULT_STORE_API_BASE, 0), /entero positivo/);
+assert.throws(() => buildVariationQueryUrl("http://koffein.mx/wp-json/wc/store/v1", 4101), /HTTPS/);
+
+const normalizedVariations = summarizeStoreVariations(4101, [
+  {
+    id: 5101,
+    sku: "KFF-PUE-NAT-BAM-250-WHOLE",
+    variation: "Peso: 250 g, Molido: En grano",
+    attributes: [{ name: "Peso", value: "250 g" }, { name: "Molido", value: "En grano" }],
+    is_in_stock: true,
+    is_purchasable: true
+  }
+]);
+assert.equal(normalizedVariations.state, "variations_found");
+assert.equal(normalizedVariations.variations[0].id, 5101);
+assert.equal(normalizedVariations.variations[0].attributes.length, 2);
+assert.equal(summarizeStoreVariations(4101, []).state, "no_variations_returned");
+
+let variationRequest = null;
+const variationReport = await fetchProductVariations({
+  parentId: 4101,
+  fetchImpl: async (requestUrl, init) => {
+    variationRequest = { url: requestUrl, init };
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [{
+        id: 5101,
+        sku: "KFF-PUE-NAT-BAM-250-WHOLE",
+        variation: "Peso: 250 g, Molido: En grano",
+        attributes: [{ name: "Peso", value: "250 g" }],
+        is_in_stock: true,
+        is_purchasable: true
+      }]
+    };
+  }
+});
+assert.equal(variationReport.count, 1);
+assert.equal(variationReport.parentId, 4101);
+assert.equal(variationRequest.init.credentials, "omit");
+assert.equal(new URL(variationRequest.url).searchParams.get("parent"), "4101");
+await assert.rejects(
+  fetchProductVariations({
+    parentId: 4101,
+    fetchImpl: async () => ({ ok: false, status: 403 })
+  }),
+  /HTTP 403/
+);
+
+console.log("PASS: WooCommerce Store API product/variation SKU, identity, parent, availability and credential-free GET tests.");

@@ -76,6 +76,75 @@ export function reconcileStoreProducts(mapping, products) {
   });
 }
 
+export function buildVariationQueryUrl(apiBase, parentId) {
+  if (!Number.isSafeInteger(parentId) || parentId <= 0) {
+    throw new TypeError("El parent ID debe ser un entero positivo.");
+  }
+  let normalizedBase = String(apiBase);
+  while (normalizedBase.endsWith("/")) normalizedBase = normalizedBase.slice(0, -1);
+  const base = new URL(normalizedBase + "/");
+  if (base.protocol !== "https:") {
+    throw new TypeError("La Store API debe usar HTTPS.");
+  }
+  const endpoint = new URL("products", base);
+  endpoint.searchParams.set("type", "variation");
+  endpoint.searchParams.set("parent", String(parentId));
+  endpoint.searchParams.set("per_page", "100");
+  return endpoint.toString();
+}
+
+export function summarizeStoreVariations(parentId, variations) {
+  if (!Number.isSafeInteger(parentId) || parentId <= 0) {
+    throw new TypeError("El parent ID debe ser un entero positivo.");
+  }
+  if (!Array.isArray(variations)) {
+    throw new TypeError("La respuesta de variaciones Store API no es una lista.");
+  }
+  return {
+    parentId,
+    state: variations.length ? "variations_found" : "no_variations_returned",
+    count: variations.length,
+    variations: variations.filter(item => item && Number.isSafeInteger(item.id) && item.id > 0).map(item => ({
+      id: item.id,
+      sku: typeof item.sku === "string" ? item.sku : "",
+      label: typeof item.variation === "string" ? item.variation : (typeof item.name === "string" ? item.name : ""),
+      attributes: Array.isArray(item.attributes) ? item.attributes.map(attribute => ({
+        name: typeof attribute?.name === "string" ? attribute.name : "",
+        value: typeof attribute?.value === "string" ? attribute.value : ""
+      })).filter(attribute => attribute.name || attribute.value) : [],
+      isInStock: typeof item.is_in_stock === "boolean" ? item.is_in_stock : null,
+      isPurchasable: typeof item.is_purchasable === "boolean" ? item.is_purchasable : null
+    }))
+  };
+}
+
+export async function fetchProductVariations({
+  apiBase = DEFAULT_STORE_API_BASE,
+  parentId,
+  fetchImpl = globalThis.fetch,
+  timeoutMs = 12000
+} = {}) {
+  if (typeof fetchImpl !== "function") {
+    throw new TypeError("fetch no está disponible en este entorno.");
+  }
+  const url = buildVariationQueryUrl(apiBase, parentId);
+  const signal = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+    ? AbortSignal.timeout(timeoutMs)
+    : undefined;
+  const response = await fetchImpl(url, {
+    method: "GET",
+    mode: "cors",
+    credentials: "omit",
+    cache: "no-store",
+    headers: { Accept: "application/json" },
+    ...(signal ? { signal } : {})
+  });
+  if (!response || !response.ok) {
+    throw new Error("Store API respondió HTTP " + (response?.status ?? "desconocido") + " al consultar variaciones.");
+  }
+  return summarizeStoreVariations(parentId, await response.json());
+}
+
 export async function fetchStorefrontCatalog({
   mapping,
   apiBase = DEFAULT_STORE_API_BASE,
