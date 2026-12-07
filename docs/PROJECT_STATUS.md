@@ -51,3 +51,14 @@
 - Los demás arquetipos tienen especificaciones y perfiles; el builder final de Blender solo implementa `espresso_beverage`.
 - No hay despliegue a producción, checkout headless ni compra confirmada desde V13. Los tres cafés de grano enlazan a las fichas oficiales de la tienda.
 - Próximos gates: fotos propias reales de Koffein desde varios ángulos, medidas del recipiente, confirmación de servicio/receta, QA independiente, aprobación humana y build Blender validado.
+
+
+## Actualización — pausa de fotografías y taza japonesa paramétrica (7 de diciembre de 2026)
+
+- Recepción, escaneo e indexación de fotos de producto temporalmente desactivados en `assets/product-intake/intake-policy.v1.json`.
+- Los archivos existentes no se borran ni se mueven; el indexador no escanea ni modifica el índice cuando el intake está apagado.
+- Perfil reutilizable `japanese_small_handleless_cup_v1`: 70 mm de diámetro máximo, 56 mm de altura, Ø interior superior 62.4 mm, base 46 mm y pared nominal de 4 mm.
+- Dirección: silueta baja/ancha, sin asa ni plato, cerámica negro carbón mate.
+- Las dimensiones se basan en comparables japoneses publicados y se mantienen provisionales; no representan el recipiente real de Koffein.
+- Un modo Blender `concept` producirá activos `__CONCEPT` separados del GLB final y del registro público V13.
+- La aprobación humana, el QA independiente y la compuerta de producción final permanecen activos.

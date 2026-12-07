@@ -59,3 +59,12 @@ A zero-result manifest is valid evidence that the selected providers did not ret
 The short-query run used `espresso cup` and `demitasse cup` and returned **31 metadata matches** across Openverse and Wikimedia Commons with no provider errors. The results include a mixture of CC0/public-domain, attribution, share-alike and no-derivatives licenses.
 
 The 31 results are E2 inspiration only. They have not been visually reviewed, they are not photos of the Koffein serving, and no third-party image has been added to the product asset folder. The [V13 Reference Review gallery](tools/reference-research/review-references.html) lets a human inspect thumbnails and source/license metadata. The espresso research packet remains draft and the final-model gate remains blocked.
+
+
+## Photo intake pause and Japanese small-cup design profile (7 December 2026)
+
+Photo intake is temporarily disabled by `assets/product-intake/intake-policy.v1.json`. The asset indexer exits before scanning `incoming/`; historical files are left untouched and not indexed. The review page no longer exposes directions to submit photographs.
+
+The Espresso doble concept uses `catalog/3d-scenes/profiles/japanese_small_handleless_cup.v1.json`: 70 mm maximum outer diameter, 56 mm height, 62.4 mm inner rim diameter, 46 mm base diameter, and an approximately 4 mm nominal wall. These are provisional design dimensions informed by public Japanese cup comparables, not physical measurements of Koffein's current service vessel.
+
+The Blender builder will use a separate `concept` mode. It creates `__CONCEPT.blend` and `__CONCEPT.glb` outputs with concept renders. The concept GLB is validated independently and is never synchronized into the public V13 model manifest. The existing final gate still requires actual product identity review, independent QA and human approval.
