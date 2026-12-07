@@ -88,6 +88,8 @@ if (!class_exists('Koffein_Coffee_Experience')) {
                 'koffein_experience'
             );
 
+            $base_url = plugin_dir_url(__FILE__);
+
             wp_enqueue_style(self::HANDLE);
             wp_enqueue_style(self::MOTION_HANDLE);
             wp_enqueue_script(self::HANDLE);
