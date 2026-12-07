@@ -219,3 +219,15 @@ The Windows job parsed the PowerShell setup script; it did not execute a full wo
 - The connector is GET-only and exposes `writeMovements: false`. It verifies existing ledger rows; it does not create inventory movements.
 - A missing marker in the current ledger is not evidence that a remote write never committed and never authorizes automatic retry.
 - Safe automatic writes remain blocked until FloCafe provides an owner-approved, atomic idempotency operation in the same SQLite transaction as the supply movement.
+
+
+## Channel order bridge engineering slice
+
+- Inspected FloCafe channel-order route, request contracts, idempotency service and external API key scope model.
+- Added `catalog/koffein-flocafe-channel-map.v1.json` with all 62 V15 menu IDs and Woo slugs. All rows remain UNMAPPED; no Woo or POS IDs are inferred.
+- Added `contracts/koffein-os/v1/channel-order-mapping.schema.json` and Ajv tests.
+- Added `integrations/flocafe/channel-orders/channel-order-payload.mjs`, a pure no-network builder for the FloCafe cashier-review channel.
+- Added strict runtime validation for registry cardinality, duplicate IDs, mapping approval metadata, variant/add-on mappings and fail-closed UNMAPPED rows.
+- Added negative tests for paid WooCommerce orders, payment transactions, unmapped products, stale POS mappings, unselected variations, unknown add-ons, invalid quantities, fulfillment/table mismatch and PII without explicit consent.
+- No API key, network write, payment, live submission or direct browser-to-POS request has been added.
+- Crucial blocker: FloCafe `/channel-orders` is `pay_later`; it must not receive a WooCommerce checkout already paid externally. A separate payment reconciliation contract is needed before paid web orders may enter POS.
