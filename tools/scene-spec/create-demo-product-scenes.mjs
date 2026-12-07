@@ -20,6 +20,15 @@ const ARCHETYPE_PALETTES = {
 };
 
 // Every entry is an art-direction decision, not a claim about Koffein's real recipe or service.
+const VESSEL_FINISHES = {
+  satin_charcoal: { base_color_srgb: "#191817", roughness: 0.34, coat_weight: 0.12, coat_roughness: 0.42 },
+  warm_ivory_glaze: { base_color_srgb: "#E8DCCB", roughness: 0.25, coat_weight: 0.34, coat_roughness: 0.24 },
+  soft_rose_ceramic: { base_color_srgb: "#DCC2BF", roughness: 0.32, coat_weight: 0.22, coat_roughness: 0.31 },
+  soft_sage_ceramic: { base_color_srgb: "#AAB7A0", roughness: 0.38, coat_weight: 0.18, coat_roughness: 0.36 },
+  wabi_sabi_sand: { base_color_srgb: "#CFC3AD", roughness: 0.48, coat_weight: 0.12, coat_roughness: 0.5 },
+  satin_ceramic: { base_color_srgb: "#D8CCBB", roughness: 0.4, coat_weight: 0.18, coat_roughness: 0.36 }
+};
+
 const PRODUCT_ART_DIRECTION = {
   espresso_doble: { top_style: "crema", garnish_style: "coffee_beans", liquid_color: "#32180F", accent_color: "#B97742", secondary_color: "#D8B27A", cup_finish: "satin_charcoal" },
   americano: { top_style: "thin_crema", garnish_style: "coffee_beans", liquid_color: "#5A3828", accent_color: "#C38A58", secondary_color: "#E0C6A1", cup_finish: "satin_charcoal" },
@@ -118,15 +127,17 @@ export function makeDemoScene(item, profile, baseScene) {
       simulation_only: true
     }
   };
+  const finish = VESSEL_FINISHES[art.cup_finish] || {};
+  const isGlass = profile.material.type === "glass";
   const material = {
     material_type: profile.material.type,
-    base_color_srgb: profile.material.base_color_srgb,
-    roughness: profile.material.roughness,
+    base_color_srgb: isGlass ? profile.material.base_color_srgb : (finish.base_color_srgb || profile.material.base_color_srgb),
+    roughness: isGlass ? profile.material.roughness : (finish.roughness ?? profile.material.roughness),
     metallic: profile.material.metallic || 0,
     transmission: profile.material.transmission || 0,
     ior: profile.material.ior,
-    coat_weight: profile.material.type === "ceramic" ? 0.22 : 0.08,
-    coat_roughness: profile.material.type === "ceramic" ? 0.28 : 0.12,
+    coat_weight: isGlass ? 0.16 : (finish.coat_weight ?? 0.22),
+    coat_roughness: isGlass ? 0.1 : (finish.coat_roughness ?? 0.3),
     surface_texture: profile.material.surface_texture,
     evidence_status: "synthetic_demo_material_not_actual_koffein_material",
     simulation_only: true
