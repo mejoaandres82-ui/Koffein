@@ -137,6 +137,3 @@ export async function postPendingStockPosting(event, {
     automaticRetry: false
   });
 }
-
-  */
-}
