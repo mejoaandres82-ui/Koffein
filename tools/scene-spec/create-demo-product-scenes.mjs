@@ -179,7 +179,7 @@ export async function buildDemoSpecs({ write = false } = {}) {
   const profiles = new Map(profilesFile.profiles.map(profile => [profile.id, profile]));
   const specs = [];
   for (const item of catalog.items) {
-    const profileId = item.sample_geometry?.vessel_profile_id;
+    const profileId = item.sample_geometry?.vessel_profile_id || (item.type === "coffee_retail_sample" ? "coffee_bag_pouch_demo" : undefined);
     const profile = profiles.get(profileId);
     if (!profile) throw new Error("Missing profile " + profileId + " for " + item.id);
     const scene = makeDemoScene(item, profile, baseScene);
