@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.2 — 2026-12-07
+
+- Add optional Coffee Lab section using the canonical V7 educational content model.
+- Publish 27 preparation cards, three origin-coffee cards and three sourced technical explainers (Coffee Value Assessment, Agtron, water mineralization).
+- Remove transcribed prices, ingredient arrays and unresolved menu records from the educational payload.
+- Preserve SIMULACIÓN / POR CONFIRMAR status for unverified recipe parameters and lote caveats; withhold the conflicting Dinastía Altamirano sensory profile.
+- Add Coffee Lab search, category/origin/technical filters, source links and accessible detail dialog.
+- Keep education separate from checkout and order creation.
+- Track Coffee Lab open/load events through the existing analytics consent gate.
+- Add a deterministic sync tool and contract tests for provenance, optional learning and data boundaries.
+
 ## 0.3.1 — 2026-12-07
 
 - Integrate Koffein Match with deterministic, explainable recommendations from explicit V15 menu taxonomy.
