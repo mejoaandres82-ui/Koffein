@@ -91,10 +91,19 @@ Para el commit de código `ec234be0781fdd875bd6bdd8b16d14378018eb9b`, GitHub Act
 - El workflow de reconstrucción visual de taza [47768080510](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47768080510) se observó en estado `pending` sin job asignado durante esta auditoría. No se reporta como completado. La generación visual previa en otro commit sí había producido el artefacto de concepto con Khronos sin errores/advertencias, pero no sustituye esta nueva ejecución pendiente.
 
 ### Límites y tareas pendientes
-- Store API permanece en modo GET/solo lectura. La selección local no es carrito, pedido ni reserva. No se ejecutaron mutaciones de carrito, POST de checkout, pagos ni órdenes reales.
-- El siguiente gate comercial requiere origen HTTPS de staging autorizado, prueba de CORS desde navegador, verificación del Cart-Token y revisión de métodos/gateway de pago en esa instalación.
+- El conector de catálogo permanece en modo GET/solo lectura. Se añadió un cliente de carrito Cart-Token aislado con GET/POST/PUT/DELETE y pruebas unitarias simuladas; aún no está conectado a la UI ni se ha probado contra rutas de carrito reales. La selección local continúa sin ser carrito, pedido ni reserva.
+- No se ejecutaron mutaciones reales de carrito, POST/PUT de checkout, pagos ni órdenes. El siguiente gate comercial requiere origen HTTPS de staging autorizado, CORS de preflight y exposición del encabezado Cart-Token, además de revisión de métodos/gateway de pago.
 - El builder final continúa limitado a `espresso_beverage`; los demás arquetipos son perfiles/specs, no adaptadores Blender de producción.
 - El GLB japonés sigue marcado como concepto; identidad física, material real, volumen servido y receta de Koffein permanecen sin verificar. No se publica en el manifiesto del viewer.
 - Playwright no está instalado; no se han medido LCP/INP/CLS en un dominio desplegado. Los workflows actuales no equivalen a E2E de navegador ni a una auditoría WCAG 2.2 AA completa.
 - `package.json` utiliza rangos semver y no había lockfile raíz en la rama inspeccionada. La cadena Node y la versión de Blender aún necesitan fijación para reproducibilidad de release.
 - Las licencias/permisos de medios y contenido de marca deben revisarse antes de un despliegue comercial público; el registro de investigación marca la licencia/atribución de cada referencia como gate independiente.
+
+
+### Actualización de comercio — cliente aislado Cart-Token
+- Nuevo módulo: `assets/js/koffein-woocommerce-cart.v13.mjs`.
+- Pruebas deterministas con mocks: `scripts/test-koffein-woocommerce-cart.v13.mjs`, añadidas a `koffein-store-api-v13.yml` y al script `npm run storefront:cart:test`.
+- Mantiene el token anónimo únicamente en `sessionStorage` y aislado por origen; solicita con `credentials: omit`; no conserva direcciones ni datos de pago.
+- Las mutaciones admitidas son add/update/remove y cada una refresca el carrito completo para recuperar los totales del servidor.
+- No se agregó ningún endpoint de checkout ni de pagos. El cliente no se inicializa desde el prototipo público y no se afirma que esté integrado comercialmente.
+- Primer intento CI del test simulado: falló por orden incorrecto de validación de argumentos/token. La corrección se subió en `860ebfe6df025586a3ef45399406ea4b6ff95691`; la nueva corrida quedó iniciada y pendiente de resultado al actualizar este estado.
