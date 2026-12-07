@@ -2705,15 +2705,15 @@
       "name": "Matcha puro",
       "product_type": "menu_sample",
       "archetype": "matcha_beverage",
-      "geometry_profile_id": "cup_ceramic_medium_demo",
+      "geometry_profile_id": "matcha_bowl_demo",
       "geometry": {
         "geometry_type": "lathed_vessel",
         "dimensions": {
-          "height_mm": 84,
-          "max_diameter_mm": 86,
-          "inner_diameter_mm": 78,
-          "wall_thickness_mm": 3.5,
-          "base_diameter_mm": 52
+          "height_mm": 73,
+          "max_diameter_mm": 120,
+          "inner_diameter_mm": 110,
+          "wall_thickness_mm": 5,
+          "base_diameter_mm": 68
         },
         "profile_curve": [
           [
@@ -2721,72 +2721,68 @@
             0
           ],
           [
-            24,
+            31,
             0
           ],
           [
-            26,
-            2
-          ],
-          [
-            27,
-            6
-          ],
-          [
-            29,
-            18
-          ],
-          [
-            33,
-            36
-          ],
-          [
-            37,
-            56
-          ],
-          [
-            41,
-            76
-          ],
-          [
-            43,
-            82
-          ],
-          [
-            43,
-            84
-          ],
-          [
-            39.5,
-            84
+            34,
+            3
           ],
           [
             39,
-            80
+            10
           ],
           [
-            37,
-            62
+            46,
+            23
           ],
           [
-            33,
-            42
+            53,
+            40
+          ],
+          [
+            58,
+            58
+          ],
+          [
+            60,
+            68
+          ],
+          [
+            59,
+            73
+          ],
+          [
+            55,
+            73
+          ],
+          [
+            54,
+            68
+          ],
+          [
+            52,
+            57
+          ],
+          [
+            47,
+            41
+          ],
+          [
+            40,
+            25
+          ],
+          [
+            34,
+            12
           ],
           [
             29,
-            24
-          ],
-          [
-            25,
-            9
-          ],
-          [
-            22,
-            5
+            7
           ],
           [
             0,
-            5
+            7
           ]
         ],
         "scale_status": "synthetic_design_parameters_not_measured"
@@ -2841,15 +2837,15 @@
       ],
       "material": {
         "type": "ceramic",
-        "base_color_srgb": "#E8DCCB",
-        "roughness": 0.42,
+        "base_color_srgb": "#D8D0BF",
+        "roughness": 0.58,
         "metallic": 0,
         "transmission": 0,
         "surface_texture": {
-          "noise_scale": 150,
+          "noise_scale": 130,
           "detail": 2,
-          "bump_strength": 0.035,
-          "bump_distance_m": 0.00008
+          "bump_strength": 0.05,
+          "bump_distance_m": 0.0001
         }
       },
       "material_status": "synthetic_demo_material_not_actual_koffein_material",
