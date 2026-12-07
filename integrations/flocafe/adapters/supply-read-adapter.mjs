@@ -260,7 +260,10 @@ export function createFloCafeSupplyReadAdapter({
       movement.reason === expectedReason &&
       movement.movement_type === expectedMovementType &&
       normalizeUnit(movement.unit) === normalizeUnit(event.unit) &&
-      Math.abs(movement.quantity_delta - expectedDelta) <= QUANTITY_TOLERANCE;
+      Math.abs(movement.quantity_delta - expectedDelta) <= QUANTITY_TOLERANCE &&
+      ((movement.reference_type === null && movement.reference_id === null) ||
+        (movement.reference_type === "integration_supply_posting" &&
+          movement.reference_id === "koffein:" + event.idempotencyKey));
 
     if (!matches) {
       throw new FloCafeSupplyAdapterError(
@@ -272,6 +275,9 @@ export function createFloCafeSupplyReadAdapter({
     return {
       status: "FOUND_MATCHING_MOVEMENT",
       safeToRetry: false,
+      referenceMode: movement.reference_type === "integration_supply_posting"
+        ? "DURABLE_LEDGER_REFERENCE"
+        : "LEGACY_REASON_MARKER",
       movement
     };
   }
