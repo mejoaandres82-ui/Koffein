@@ -72,15 +72,25 @@
         var normalised = id.trim();
         var index = ids.indexOf(normalised);
         var saved = index < 0;
-        if (saved && ids.length < MAX_FAVORITES) {
+        if (saved && ids.length >= MAX_FAVORITES) {
+          return {
+            saved: false,
+            valid: true,
+            limitReached: true,
+            persistent: persistent,
+            ids: ids.slice()
+          };
+        }
+        if (saved) {
           ids.push(normalised);
-        } else if (!saved) {
+        } else {
           ids.splice(index, 1);
         }
         var stored = persist();
         return {
-          saved: saved && ids.indexOf(normalised) >= 0,
+          saved: saved,
           valid: true,
+          limitReached: false,
           persistent: stored,
           ids: ids.slice()
         };
