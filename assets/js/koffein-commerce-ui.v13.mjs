@@ -1,470 +1,489 @@
-import { DEFAULT_CART_API_BASE, WooCommerceCartClient } from "./koffein-woocommerce-cart.v13.mjs";
+/**
+ * Koffein V13 — local demo commerce.
+ *
+ * Every option, menu price, recipe quantity, fulfilment fee and demo order is
+ * synthetic. This module deliberately makes no WooCommerce cart/checkout calls,
+ * sends no personal data and never processes a payment.
+ */
+const CATALOG_URL = new URL("../../catalog/demo-commerce-catalog.v1.json", import.meta.url);
+const CART_KEY = "koffein_demo_cart_v1";
+const currency = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+let catalog = null;
+let cart = [];
+let checkoutMode = false;
+let completedDemoOrder = null;
 
-const API_BASE = window.KOFFEIN_STORE_API_BASE || DEFAULT_CART_API_BASE;
-const CART_COUNT_ID = "commerceCartCount";
-const CART_STATUS_ID = "commerceCartStatus";
-let client = null;
-let currentCart = null;
-let pending = false;
-let verifiedProducts = new Map();
-let verifiedVariants = new Map();
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-function byId(id) {
-  return document.getElementById(id);
+function safeStorageRead() {
+  try {
+    const raw = localStorage.getItem(CART_KEY);
+    const value = raw ? JSON.parse(raw) : [];
+    return Array.isArray(value) ? value.filter(row =>
+      row && typeof row.productId === "string" &&
+      typeof row.variantId === "string" &&
+      Number.isSafeInteger(row.quantity) && row.quantity > 0
+    ) : [];
+  } catch {
+    return [];
+  }
 }
 
-function setStatus(message, kind = "info") {
-  const node = byId(CART_STATUS_ID);
+function persistCart() {
+  try {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    return true;
+  } catch {
+    announce("El navegador no permitió guardar el carrito de muestra. La sesión seguirá en memoria.", "warning");
+    return false;
+  }
+}
+
+function findProduct(id) {
+  return catalog?.items?.find(item => item.id === id) || null;
+}
+
+function findVariant(product, variantId) {
+  return product?.variants?.find(variant => variant.id === variantId) || null;
+}
+
+function announce(message, kind = "info") {
+  const node = $("#commerceCartStatus");
   if (!node) return;
   node.textContent = message;
   node.dataset.state = kind;
 }
 
-function getClient() {
-  if (!client) {
-    client = new WooCommerceCartClient({ apiBase: API_BASE });
-  }
-  return client;
-}
-
-function minorUnitFormat(value, currencyCode = "MXN", minorUnit = 2) {
-  const amount = Number(value);
-  const unit = Number.isInteger(Number(minorUnit)) ? Number(minorUnit) : 2;
-  if (!Number.isFinite(amount) || unit < 0 || unit > 6) return "—";
-  try {
-    return new Intl.NumberFormat("es-MX", {
-      style: "currency",
-      currency: /^[A-Z]{3}$/.test(currencyCode) ? currencyCode : "MXN"
-    }).format(amount / (10 ** unit));
-  } catch {
-    return amount / (10 ** unit) + " " + currencyCode;
-  }
-}
-
-function createElement(tag, className, text) {
+function make(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
 }
 
-function openDrawer() {
-  const modal = byId("commerceCartModal");
+function itemDetails(row) {
+  const product = findProduct(row.productId);
+  const variant = findVariant(product, row.variantId);
+  if (!product || !variant) return null;
+  return { product, variant };
+}
+
+function totalQuantity() {
+  return cart.reduce((sum, row) => sum + row.quantity, 0);
+}
+
+function cartSubtotal() {
+  return cart.reduce((sum, row) => {
+    const details = itemDetails(row);
+    return sum + (details ? details.variant.price_mxn * row.quantity : 0);
+  }, 0);
+}
+
+function updateDock() {
+  const count = $("#commerceCartCount");
+  const dock = $("#commerceCartDock");
+  if (count) {
+    count.textContent = String(totalQuantity());
+    count.setAttribute("aria-label", totalQuantity() + " unidades en carrito de muestra");
+  }
+  if (dock) dock.hidden = cart.length === 0;
+  $$("[data-demo-cart-count]").forEach(node => node.textContent = String(totalQuantity()));
+}
+
+function openCart() {
+  const modal = $("#commerceCartModal");
   if (!modal) return;
   modal.classList.add("open");
   document.body.style.overflow = "hidden";
-  byId("commerceCartClose")?.focus({ preventScroll: true });
+  $("#commerceCartClose")?.focus({ preventScroll: true });
 }
 
-function closeDrawer() {
-  const modal = byId("commerceCartModal");
-  if (!modal) return;
-  modal.classList.remove("open");
+function closeCart() {
+  $("#commerceCartModal")?.classList.remove("open");
   document.body.style.overflow = "";
-  byId("commerceCartOpen")?.focus({ preventScroll: true });
+  $("#commerceCartOpen")?.focus({ preventScroll: true });
 }
 
-function updateCartCount(cart) {
-  const countNode = byId(CART_COUNT_ID);
-  if (!countNode) return;
-  const count = Array.isArray(cart?.items)
-    ? cart.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
-    : 0;
-  countNode.textContent = String(count);
-  countNode.setAttribute("aria-label", count + " productos en el carrito");
-  const dock = byId("commerceCartDock");
-  if (dock) dock.hidden = count === 0;
-}
-
-function quantityControl(item) {
-  const wrapper = createElement("div", "commerce-quantity");
-  const quantity = Number(item.quantity) || 1;
-  const limits = item.quantity_limits || {};
-  const minimum = Number(limits.minimum) || 1;
-  const maximum = Number.isFinite(Number(limits.maximum)) ? Number(limits.maximum) : 9999;
-  const step = Math.max(1, Number(limits.multiple_of) || 1);
-  const editable = limits.editable !== false;
-  const decrease = createElement("button", "commerce-quantity-button", "−");
-  decrease.type = "button";
-  decrease.disabled = !editable || pending || quantity <= minimum;
-  decrease.setAttribute("aria-label", "Reducir cantidad de " + (item.name || "producto"));
-  decrease.dataset.quantityAction = "decrease";
-  decrease.dataset.cartKey = item.key;
-  const value = createElement("span", "commerce-quantity-value", String(quantity));
+function quantityButtons(row, disabled) {
+  const controls = make("div", "commerce-quantity");
+  const minus = make("button", "commerce-quantity-button", "−");
+  minus.type = "button";
+  minus.disabled = disabled || row.quantity <= 1;
+  minus.dataset.demoQuantity = "decrease";
+  minus.dataset.demoKey = row.key;
+  minus.setAttribute("aria-label", "Reducir cantidad de muestra");
+  const value = make("span", "commerce-quantity-value", String(row.quantity));
   value.setAttribute("aria-live", "polite");
-  const increase = createElement("button", "commerce-quantity-button", "+");
-  increase.type = "button";
-  increase.disabled = !editable || pending || quantity + step > maximum;
-  increase.setAttribute("aria-label", "Aumentar cantidad de " + (item.name || "producto"));
-  increase.dataset.quantityAction = "increase";
-  increase.dataset.cartKey = item.key;
-  wrapper.append(decrease, value, increase);
-  return wrapper;
+  const plus = make("button", "commerce-quantity-button", "+");
+  plus.type = "button";
+  plus.disabled = disabled || row.quantity >= 20;
+  plus.dataset.demoQuantity = "increase";
+  plus.dataset.demoKey = row.key;
+  plus.setAttribute("aria-label", "Aumentar cantidad de muestra");
+  controls.append(minus, value, plus);
+  return controls;
 }
 
-function variationDescription(item) {
-  if (!Array.isArray(item.variation) || item.variation.length === 0) return "";
-  return item.variation
-    .map(attribute => [attribute.attribute, attribute.value].filter(Boolean).join(": "))
-    .filter(Boolean)
-    .join(" · ");
-}
-
-function renderCart(cart) {
-  currentCart = cart;
-  updateCartCount(cart);
-  const list = byId("commerceCartItems");
-  const empty = byId("commerceCartEmpty");
-  const totals = byId("commerceCartTotals");
+function renderCart() {
+  const list = $("#commerceCartItems");
+  const empty = $("#commerceCartEmpty");
+  const totals = $("#commerceCartTotals");
   if (!list || !empty || !totals) return;
 
   list.replaceChildren();
-  const items = Array.isArray(cart?.items) ? cart.items : [];
-  empty.hidden = items.length > 0;
-  if (items.length === 0) {
+  const validRows = cart.filter(row => itemDetails(row));
+  empty.hidden = validRows.length > 0;
+  if (!validRows.length) {
     totals.replaceChildren();
     totals.hidden = true;
+    updateDock();
     return;
   }
 
   totals.hidden = false;
-  for (const item of items) {
-    const row = createElement("article", "commerce-cart-item");
-    const imageUrl = item.images?.[0]?.thumbnail || item.images?.[0]?.src || "";
-    if (imageUrl) {
-      const image = document.createElement("img");
-      image.src = imageUrl;
-      image.alt = "";
-      image.loading = "lazy";
-      image.width = 68;
-      image.height = 68;
-      row.append(image);
-    } else {
-      row.append(createElement("div", "commerce-cart-placeholder", "K"));
-    }
-
-    const content = createElement("div", "commerce-cart-item-content");
-    const title = createElement("h3", "commerce-cart-item-title", item.name || "Producto");
-    content.append(title);
-    const variation = variationDescription(item);
-    if (variation) content.append(createElement("p", "commerce-cart-item-variation", variation));
-
-    const prices = item.prices || {};
-    const currency = prices.currency_code || cart.totals?.currency_code || "MXN";
-    const minor = prices.currency_minor_unit ?? cart.totals?.currency_minor_unit ?? 2;
-    const unitPrice = createElement("p", "commerce-cart-item-price",
-      minorUnitFormat(prices.price, currency, minor) + " / unidad");
-    content.append(unitPrice, quantityControl(item));
-
-    const remove = createElement("button", "commerce-cart-remove", "Eliminar");
-    remove.type = "button";
-    remove.dataset.cartRemove = item.key;
-    remove.disabled = pending;
-    remove.setAttribute("aria-label", "Eliminar " + (item.name || "producto") + " del carrito");
-    content.append(remove);
-    row.append(content);
-    list.append(row);
-  }
-
-  totals.replaceChildren();
-  const totalsValue = cart.totals || {};
-  const total = createElement("div", "commerce-cart-total");
-  total.append(
-    createElement("span", "", "Total calculado por WooCommerce"),
-    createElement("strong", "", minorUnitFormat(
-      totalsValue.total_price,
-      totalsValue.currency_code || "MXN",
-      totalsValue.currency_minor_unit ?? 2
-    ))
-  );
-  totals.append(total);
-  const shipping = totalsValue.total_shipping;
-  if (shipping !== undefined && shipping !== null && Number(shipping) > 0) {
-    totals.append(createElement("p", "commerce-cart-note", "El envío mostrado por la tienda se incluye en el total."));
-  } else {
-    totals.append(createElement("p", "commerce-cart-note", "Envío, impuestos y cargos finales se confirman según los datos de entrega y la tienda."));
-  }
-}
-
-async function refreshCart({ open = false } = {}) {
-  if (pending) return currentCart;
-  pending = true;
-  setStatus("Consultando carrito seguro de WooCommerce…");
-  try {
-    const result = await getClient().getCart();
-    renderCart(result.cart);
-    if (open) openDrawer();
-    setStatus("Carrito sincronizado con WooCommerce.", "success");
-    return result.cart;
-  } catch (error) {
-    setStatus(error instanceof Error ? error.message : "No se pudo consultar el carrito.", "error");
-    throw error;
-  } finally {
-    pending = false;
-  }
-}
-
-function updateCartControls() {
-  document.querySelectorAll("[data-bean-add]").forEach(button => {
-    const select = document.querySelector('[data-bean-variant="' + button.dataset.beanAdd + '"]');
-    button.disabled = pending || !select || select.disabled || !select.value;
-  });
-  if (currentCart) renderCart(currentCart);
-}
-
-function paintVerifiedCatalog(detail) {
-  if (!detail || detail.state !== "connected") {
-    setStatus("La tienda no pudo verificarse desde este origen. Los enlaces oficiales siguen disponibles.", "warning");
-    return;
-  }
-
-  verifiedProducts = new Map((detail.items || []).map(item => [item.mappingId, item]));
-  verifiedVariants = new Map((detail.variations || []).map(item => [item.mappingId, item]));
-
-  for (const [mappingId, report] of verifiedVariants.entries()) {
-    const select = document.querySelector('[data-bean-variant="' + mappingId + '"]');
-    const status = document.querySelector('[data-bean-commerce-status="' + mappingId + '"]');
-    const add = document.querySelector('[data-bean-add="' + mappingId + '"]');
-    if (!select || !status || !add) continue;
-
-    select.replaceChildren();
-    const placeholder = createElement("option", "", "Selecciona presentación");
-    placeholder.value = "";
-    select.append(placeholder);
-
-    const item = verifiedProducts.get(mappingId);
-    const variants = Array.isArray(report.variations) ? report.variations : [];
-    const eligible = item?.state === "available" &&
-      item.live?.type === "variable" &&
-      item.live?.isInStock === true &&
-      item.live?.isPurchasable === true &&
-      report.parentId === item.live.id &&
-      report.sku === item.sku &&
-      report.state === "variations_found";
-
-    if (!eligible) {
-      select.disabled = true;
-      status.textContent = "No se pudo verificar la identidad o disponibilidad de las presentaciones. Usa la tienda oficial.";
-      add.disabled = true;
-      continue;
-    }
-
-    const validVariants = variants.filter(variant =>
-      Number.isSafeInteger(variant.id) &&
-      variant.id > 0 &&
-      typeof variant.sku === "string" &&
-      variant.sku.startsWith(item.sku + "-")
+  for (const row of validRows) {
+    const { product, variant } = itemDetails(row);
+    const article = make("article", "commerce-cart-item");
+    article.append(make("div", "commerce-cart-placeholder", "K"));
+    const content = make("div", "commerce-cart-item-content");
+    content.append(
+      make("h3", "commerce-cart-item-title", product.name),
+      make("p", "commerce-cart-item-variation", variant.label + " · " + variant.display_size),
+      make("p", "commerce-cart-item-price", currency.format(variant.price_mxn) + " · precio de muestra"),
+      quantityButtons(row, false)
     );
-
-    for (const variant of validVariants) {
-      const option = createElement("option", "",
-        variant.label + (
-          variant.isInStock === true && variant.isPurchasable === true
-            ? " · disponible"
-            : " · no disponible"
-        )
-      );
-      option.value = String(variant.id);
-      option.disabled = variant.isInStock !== true || variant.isPurchasable !== true;
-      select.append(option);
-    }
-
-    select.disabled = validVariants.filter(v => v.isInStock === true && v.isPurchasable === true).length === 0;
-    status.textContent = select.disabled
-      ? "No hay presentaciones disponibles en la última consulta."
-      : "Presentaciones verificadas en la tienda. El precio final se calcula al añadir al carrito.";
-    add.disabled = true;
+    const remove = make("button", "commerce-cart-remove", "Eliminar muestra");
+    remove.type = "button";
+    remove.dataset.demoRemove = row.key;
+    remove.setAttribute("aria-label", "Eliminar " + product.name + " del carrito de muestra");
+    content.append(remove);
+    article.append(content);
+    list.append(article);
   }
-  setStatus("Catálogo y presentaciones verificadas por SKU.", "success");
+
+  const subtotal = cartSubtotal();
+  totals.replaceChildren();
+  const line = make("div", "commerce-cart-total");
+  line.append(
+    make("span", "", "Subtotal sintético"),
+    make("strong", "", currency.format(subtotal))
+  );
+  totals.append(line);
+  totals.append(make("p", "commerce-cart-note",
+    "Precios inventados para la demostración. Impuestos, envío y cargos reales no están configurados."
+  ));
+  updateDock();
 }
 
-async function addVerifiedVariation(mappingId) {
-  if (pending) return;
-  const product = verifiedProducts.get(mappingId);
-  const report = verifiedVariants.get(mappingId);
-  const select = document.querySelector('[data-bean-variant="' + mappingId + '"]');
-  const addButton = document.querySelector('[data-bean-add="' + mappingId + '"]');
-  const status = document.querySelector('[data-bean-commerce-status="' + mappingId + '"]');
-  const selectedId = Number(select?.value);
-  const variant = report?.variations?.find(item => item.id === selectedId);
-
-  if (
-    product?.state !== "available" ||
-    !product.live?.id ||
-    report?.parentId !== product.live.id ||
-    report?.sku !== product.sku ||
-    !variant ||
-    variant.isInStock !== true ||
-    variant.isPurchasable !== true
-  ) {
-    if (status) status.textContent = "La presentación dejó de estar verificada. Actualiza la tienda o continúa en la ficha oficial.";
+function addSample(productId, variantId, source = "catalog") {
+  const product = findProduct(productId);
+  const variant = findVariant(product, variantId);
+  if (!product || !variant || !variant.simulation_only || variant.woo_product_id || variant.woo_variation_id) {
+    announce("Esta opción no pertenece al catálogo de muestra. No se agregó nada.", "error");
     return;
   }
-
-  pending = true;
-  updateCartControls();
-  if (addButton) addButton.textContent = "Agregando…";
-  if (status) status.textContent = "Confirmando existencia y precio con WooCommerce…";
-  setStatus("Creando o recuperando tu carrito anónimo…");
-
-  try {
-    const cartClient = getClient();
-    await cartClient.getCart(); // obtains the anonymous Cart-Token in this browser session
-    const result = await cartClient.addItem({ id: variant.id, quantity: 1 });
-    renderCart(result.cart);
-    openDrawer();
-    setStatus("Producto añadido. Precio y total proceden de WooCommerce.", "success");
-    if (status) status.textContent = "Añadido al carrito. Revisa cantidad, impuestos y total antes de continuar.";
-    window.dispatchEvent(new CustomEvent("koffein:commerce-event", {
-      detail: {
-        event: "add_to_cart",
-        product_id: mappingId,
-        sku: product.sku,
-        variation_id: variant.id,
-        variation_sku: variant.sku
-      }
-    }));
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "No se pudo agregar el producto.";
-    setStatus(message, "error");
-    if (status) status.textContent = message;
-  } finally {
-    pending = false;
-    if (addButton) addButton.textContent = "Agregar al carrito";
-    updateCartControls();
-  }
+  const existing = cart.find(row => row.productId === productId && row.variantId === variantId);
+  if (existing) existing.quantity = Math.min(existing.quantity + 1, 20);
+  else cart.push({
+    key: "demo-" + productId + "-" + variantId,
+    productId,
+    variantId,
+    quantity: 1,
+    createdAt: new Date().toISOString(),
+    simulationOnly: true
+  });
+  persistCart();
+  renderCart();
+  announce(product.name + " añadido al carrito de muestra. No se envió a Koffein.", "success");
+  window.dispatchEvent(new CustomEvent("koffein:demo-commerce-event", {
+    detail: { event: "demo_add_to_cart", product_id: productId, variant_id: variantId, source, simulation_only: true }
+  }));
+  openCart();
 }
 
-async function changeQuantity(key, delta) {
-  const item = currentCart?.items?.find(row => row.key === key);
-  if (!item || pending) return;
-  const limits = item.quantity_limits || {};
-  const step = Math.max(1, Number(limits.multiple_of) || 1);
-  const minimum = Math.max(1, Number(limits.minimum) || 1);
-  const maximum = Number.isFinite(Number(limits.maximum)) ? Number(limits.maximum) : 9999;
-  const nextQuantity = Number(item.quantity) + (delta * step);
-  if (nextQuantity < minimum || nextQuantity > maximum) return;
-  pending = true;
-  updateCartControls();
-  setStatus("Actualizando cantidad en WooCommerce…");
-  try {
-    const result = await getClient().updateItem({ key, quantity: nextQuantity });
-    renderCart(result.cart);
-    setStatus("Cantidad actualizada por WooCommerce.", "success");
-  } catch (error) {
-    setStatus(error instanceof Error ? error.message : "No se pudo actualizar la cantidad.", "error");
-  } finally {
-    pending = false;
-    updateCartControls();
+function renderDemoSelector(mappingId) {
+  const product = findProduct(mappingId);
+  const select = $('[data-bean-variant="' + mappingId + '"]');
+  const button = $('[data-bean-add="' + mappingId + '"]');
+  const status = $('[data-bean-commerce-status="' + mappingId + '"]');
+  if (!product || !select || !button || !status) return;
+  select.replaceChildren();
+  const placeholder = make("option", "", "Selecciona una presentación de muestra");
+  placeholder.value = "";
+  select.append(placeholder);
+  for (const variant of product.variants) {
+    const option = make("option", "",
+      variant.label + " · " + currency.format(variant.price_mxn) + " (precio de muestra)"
+    );
+    option.value = variant.id;
+    select.append(option);
   }
+  select.disabled = false;
+  button.disabled = true;
+  button.textContent = "Añadir muestra";
+  status.textContent = "Variantes y precios sintéticos. No son ofertas ni IDs de WooCommerce.";
 }
 
-async function removeCartItem(key) {
-  if (pending) return;
-  pending = true;
-  updateCartControls();
-  setStatus("Eliminando producto en WooCommerce…");
-  try {
-    const result = await getClient().removeItem({ key });
-    renderCart(result.cart);
-    setStatus("Carrito actualizado por WooCommerce.", "success");
-  } catch (error) {
-    setStatus(error instanceof Error ? error.message : "No se pudo eliminar el producto.", "error");
-  } finally {
-    pending = false;
-    updateCartControls();
-  }
+function injectMenuButtons() {
+  $$("#productsGrid .product-card").forEach(card => {
+    const id = $('[data-quick-add]', card)?.dataset.quickAdd;
+    const product = findProduct(id);
+    const actions = $(".product-card-actions", card);
+    if (!product || !actions || $("[data-demo-add]", actions)) return;
+    const button = make("button", "quick-add demo-add", "Añadir muestra");
+    button.type = "button";
+    button.dataset.demoAdd = product.id;
+    button.setAttribute("aria-label", "Añadir " + product.name + " al carrito de muestra");
+    actions.append(button);
+  });
 }
 
-function bindUi() {
-  byId("commerceCartOpen")?.addEventListener("click", async () => {
-    openDrawer();
-    try {
-      await refreshCart();
-    } catch {
-      // Status is displayed in the drawer; no local cart is substituted.
+function injectModalButton() {
+  const actions = $("#modalAddSelection")?.parentElement;
+  if (!actions || $("#demoModalAdd")) return;
+  const button = make("button", "btn demo-modal-add", "Añadir muestra al carrito");
+  button.type = "button";
+  button.id = "demoModalAdd";
+  button.addEventListener("click", () => {
+    const productId = $("#productModal")?.dataset.productId;
+    const product = findProduct(productId);
+    if (!product?.variants?.length) {
+      announce("No se encontró el producto en el catálogo de muestra.", "error");
+      return;
     }
+    addSample(product.id, product.variants[0].id, "product_detail");
   });
-  byId("commerceCartClose")?.addEventListener("click", closeDrawer);
-  byId("commerceCartContinue")?.addEventListener("click", closeDrawer);
-  byId("commerceCartModal")?.addEventListener("click", event => {
-    if (event.target?.id === "commerceCartModal") closeDrawer();
+  actions.prepend(button);
+}
+
+function renderCheckout() {
+  const host = $("#commerceCheckoutPanel");
+  if (!host) return;
+  host.hidden = false;
+  host.replaceChildren();
+  const heading = make("h3", "commerce-cart-item-title", "Cierre de compra · Simulación");
+  const note = make("p", "commerce-cart-note",
+    "Este paso utiliza un método de entrega y una tarifa ficticios. No pide dirección, no contacta repartidores y no cobra."
+  );
+  const label = make("label", "", "Método de entrega de muestra");
+  label.htmlFor = "demoFulfilment";
+  const select = document.createElement("select");
+  select.id = "demoFulfilment";
+  select.className = "commerce-demo-select";
+  for (const entry of [
+    { value: "pickup", label: "Recoger en barra · $0 muestra" },
+    { value: "delivery", label: "Entrega simulada · $35 muestra" }
+  ]) {
+    const option = make("option", "", entry.label);
+    option.value = entry.value;
+    select.append(option);
+  }
+  const preview = make("p", "commerce-cart-note", "Total de muestra: " + currency.format(cartSubtotal()));
+  const confirm = make("button", "primary", "Confirmar pedido de muestra");
+  confirm.type = "button";
+  confirm.id = "demoConfirmOrder";
+  const cancel = make("button", "", "Volver al carrito");
+  cancel.type = "button";
+  cancel.addEventListener("click", () => {
+    host.hidden = true;
+    checkoutMode = false;
   });
-  byId("commerceCartCheckout")?.addEventListener("click", () => {
-    setStatus("El checkout permanece cerrado hasta validar el origen de staging y la pasarela de pago de Koffein.", "warning");
+  select.addEventListener("change", () => {
+    const shipping = select.value === "delivery" ? 35 : 0;
+    preview.textContent = "Total sintético: " + currency.format(cartSubtotal() + shipping) +
+      " (incluye " + currency.format(shipping) + " de entrega simulada)";
+  });
+  confirm.addEventListener("click", () => completeDemoOrder(select.value));
+  host.append(heading, note, label, select, preview, confirm, cancel);
+}
+
+function completeDemoOrder(fulfilment) {
+  if (!cart.length) {
+    announce("Agrega al menos un producto de muestra antes de simular el pedido.", "warning");
+    return;
+  }
+  const shipping = fulfilment === "delivery" ? 35 : 0;
+  const reference = "DEMO-" + new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
+  completedDemoOrder = {
+    reference,
+    createdAt: new Date().toISOString(),
+    items: cart.map(row => {
+      const details = itemDetails(row);
+      return {
+        product: details.product.name,
+        variant: details.variant.label,
+        quantity: row.quantity,
+        unitPriceMxn: details.variant.price_mxn
+      };
+    }),
+    subtotalMxn: cartSubtotal(),
+    simulatedDeliveryMxn: shipping,
+    totalMxn: cartSubtotal() + shipping,
+    fulfilment,
+    status: "SIMULATED_NOT_SUBMITTED",
+    payment: "NO_PAYMENT"
+  };
+  const host = $("#commerceCheckoutPanel");
+  host.replaceChildren();
+  host.append(
+    make("p", "eyebrow", "MUESTRA · NO ES UNA ORDEN REAL"),
+    make("h3", "commerce-heading", "Pedido simulado creado."),
+    make("p", "commerce-cart-total", "Referencia: " + reference),
+    make("p", "commerce-cart-note", "No se envió nada a Koffein, WooCommerce, una cocina ni una pasarela. No hubo cobro ni reserva."),
+    make("p", "commerce-cart-total", "Total ficticio: " + currency.format(completedDemoOrder.totalMxn))
+  );
+  const newDemo = make("button", "primary", "Empezar otra demostración");
+  newDemo.type = "button";
+  newDemo.addEventListener("click", () => {
+    cart = [];
+    completedDemoOrder = null;
+    checkoutMode = false;
+    persistCart();
+    host.hidden = true;
+    renderCart();
+    announce("Carrito de muestra reiniciado.", "success");
+  });
+  host.append(newDemo);
+  announce("Pedido de muestra generado localmente. No es una compra real.", "success");
+  window.dispatchEvent(new CustomEvent("koffein:demo-commerce-event", {
+    detail: { event: "demo_order_completed", reference, total_mxn: completedDemoOrder.totalMxn, simulation_only: true }
+  }));
+}
+
+function bindEvents() {
+  $("#commerceCartOpen")?.addEventListener("click", () => {
+    openCart();
+    renderCart();
+  });
+  $("#commerceCartClose")?.addEventListener("click", closeCart);
+  $("#commerceCartContinue")?.addEventListener("click", closeCart);
+  $("#commerceCartModal")?.addEventListener("click", event => {
+    if (event.target?.id === "commerceCartModal") closeCart();
+  });
+  $("#commerceCartCheckout")?.addEventListener("click", () => {
+    if (!cart.length) {
+      announce("El carrito de muestra está vacío.", "warning");
+      return;
+    }
+    checkoutMode = true;
+    renderCheckout();
   });
 
   document.addEventListener("click", event => {
-    const add = event.target.closest?.("[data-bean-add]");
-    if (add) {
-      void addVerifiedVariation(add.dataset.beanAdd);
+    const menuAdd = event.target.closest?.("[data-demo-add]");
+    if (menuAdd) {
+      const product = findProduct(menuAdd.dataset.demoAdd);
+      if (product?.variants?.[0]) addSample(product.id, product.variants[0].id, "menu_card");
       return;
     }
-    const quantity = event.target.closest?.("[data-quantity-action]");
+    const beanAdd = event.target.closest?.("[data-bean-add]");
+    if (beanAdd) {
+      const select = $('[data-bean-variant="' + beanAdd.dataset.beanAdd + '"]');
+      if (select?.value) addSample(beanAdd.dataset.beanAdd, select.value, "retail_origin_card");
+      else announce("Selecciona una presentación de muestra.", "warning");
+      return;
+    }
+    const quantity = event.target.closest?.("[data-demo-quantity]");
     if (quantity) {
-      void changeQuantity(quantity.dataset.cartKey, quantity.dataset.quantityAction === "increase" ? 1 : -1);
+      const row = cart.find(item => item.key === quantity.dataset.demoKey);
+      if (!row) return;
+      row.quantity = Math.max(1, Math.min(20, row.quantity + (quantity.dataset.demoQuantity === "increase" ? 1 : -1)));
+      persistCart();
+      renderCart();
       return;
     }
-    const remove = event.target.closest?.("[data-cart-remove]");
-    if (remove) void removeCartItem(remove.dataset.cartRemove);
+    const remove = event.target.closest?.("[data-demo-remove]");
+    if (remove) {
+      cart = cart.filter(row => row.key !== remove.dataset.demoRemove);
+      persistCart();
+      renderCart();
+      announce("Producto eliminado del carrito de muestra.", "success");
+    }
   });
 
   document.addEventListener("change", event => {
     const select = event.target.closest?.("[data-bean-variant]");
     if (!select) return;
-    const add = document.querySelector('[data-bean-add="' + select.dataset.beanVariant + '"]');
-    if (add) add.disabled = !select.value || select.disabled || pending;
+    const button = $('[data-bean-add="' + select.dataset.beanVariant + '"]');
+    if (button) button.disabled = !select.value;
   });
-
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && byId("commerceCartModal")?.classList.contains("open")) closeDrawer();
+    if (event.key === "Escape" && $("#commerceCartModal")?.classList.contains("open")) closeCart();
   });
+  $("#commerceCartCheckout")?.removeAttribute("disabled");
+  $("#commerceCartCheckout")?.removeAttribute("aria-disabled");
+  $("#commerceCartCheckout")?.addEventListener("click", () => { $("#commerceCheckoutPanel")?.scrollIntoView?.({ block: "nearest" }); });
+}
 
-  window.addEventListener("koffein:storefront-verified", event => paintVerifiedCatalog(event.detail));
-  window.addEventListener("koffein:storefront-unverified", () => {
-    setStatus("Tienda no verificada desde este origen. No se habilita el carrito.", "warning");
-  });
-
-  const snapshot = window.KoffeinStorefrontV13?.getSnapshot?.();
-  if (snapshot?.state === "connected") {
-    paintVerifiedCatalog({
-      state: snapshot.state,
-      items: (snapshot.items || []).map(item => ({
-        mappingId: item.mappingId,
-        sku: item.sku,
-        state: item.state,
-        live: item.live
-      })),
-      variations: (snapshot.variations || []).map(report => ({
-        mappingId: report.mappingId,
-        sku: report.sku,
-        parentId: report.parentId,
-        state: report.state,
-        count: report.count,
-        variations: (report.variations || []).map(variant => ({
-          id: variant.id,
-          sku: variant.sku,
-          label: variant.label || variant.variation || "",
-          attributes: variant.attributes || [],
-          isInStock: variant.isInStock,
-          isPurchasable: variant.isPurchasable
-        }))
-      }))
-    });
-  } else if (snapshot?.state === "unverified") {
-    setStatus("No fue posible comprobar la tienda. El carrito no se habilita.", "warning");
+async function init() {
+  try {
+    const response = await fetch(CATALOG_URL, { cache: "no-store", headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("No se pudo cargar el catálogo demo.");
+    catalog = await response.json();
+    if (catalog.mode !== "DEMO_ONLY" || catalog.commerce_policy?.live_cart_mutations !== false) {
+      throw new Error("El catálogo no pasó la compuerta DEMO_ONLY.");
+    }
+  } catch (error) {
+    announce(error instanceof Error ? error.message : "No se pudo inicializar la tienda demo.", "error");
+    return;
   }
+
+  cart = safeStorageRead();
+  for (const row of cart) {
+    const details = itemDetails(row);
+    if (!details || row.simulationOnly !== true) {
+      cart = cart.filter(candidate => candidate !== row);
+    }
+  }
+  persistCart();
+  bindEvents();
+  injectMenuButtons();
+  injectModalButton();
+  for (const bean of catalog.items.filter(item => item.type === "coffee_retail_sample")) {
+    renderDemoSelector(bean.id);
+  }
+
+  const grid = $("#productsGrid");
+  if (grid && "MutationObserver" in window) {
+    const observer = new MutationObserver(injectMenuButtons);
+    observer.observe(grid, { childList: true, subtree: true });
+  }
+  const originGrid = $("#originGrid");
+  if (originGrid && "MutationObserver" in window) {
+    const observer = new MutationObserver(() => {
+      for (const bean of catalog.items.filter(item => item.type === "coffee_retail_sample")) renderDemoSelector(bean.id);
+    });
+    observer.observe(originGrid, { childList: true, subtree: true });
+  }
+
+  renderCart();
+  updateDock();
+  announce("Modo DEMO activo: precios, variantes y pedidos son datos de muestra.", "warning");
+  window.KoffeinDemoCommerceV13 = {
+    getCatalog: () => catalog,
+    getCart: () => cart.slice(),
+    getDemoOrder: () => completedDemoOrder,
+    clear: () => {
+      cart = [];
+      completedDemoOrder = null;
+      persistCart();
+      renderCart();
+    }
+  };
+  window.dispatchEvent(new CustomEvent("koffein:demo-commerce-ready", {
+    detail: {
+      catalogCount: catalog.items.length,
+      mode: catalog.mode,
+      checkout: "local_simulation_only"
+    }
+  }));
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined") {
-  window.KoffeinCommerceV13 = {
-    refreshCart: () => refreshCart({ open: true }),
-    addVerifiedVariation,
-    getCart: () => currentCart
-  };
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bindUi, { once: true });
+    document.addEventListener("DOMContentLoaded", init, { once: true });
   } else {
-    bindUi();
+    void init();
   }
 }
