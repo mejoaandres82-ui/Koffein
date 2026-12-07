@@ -285,7 +285,7 @@ All relevant workflows completed successfully against the earlier branch code he
 ### Current Git safety state
 
 - Current `main` SHA remains `ccfa1b87d4da32326cfcd060c8e972352c76934f`.
-- PR #21 remains **open / draft / unmerged**, based on that exact `main` SHA. The latest application-code head validated by CI is `15ef5cbdf3a946c46a2f13e349aea118a82efbf8`; the current PR branch head `997076a71938ea1d67b2727718eef68c7adb9961` contains documentation/PR-description follow-ups only.
+- PR #21 remains **open / draft / unmerged**, based on that exact `main` SHA. The latest application-code head validated by CI is `15ef5cbdf3a946c46a2f13e349aea118a82efbf8`. A GitHub comparison confirms the five later commits only modify the Procurement README and the two OS audit/adapter documents; no application code changed after the green CI run.
 - The branch is ahead of the base and has no behind commits; no PR merge, live POS write, live payment, supplier order or production deployment was performed.
 - Koffein 0.3.4 storefront/plugin and production configuration remain untouched.
 
