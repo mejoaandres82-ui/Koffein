@@ -25,11 +25,11 @@ assert.doesNotMatch(readme,/Upload real product photographs/i);
 
 const status=fs.readFileSync(path.join(root,"docs/ASSET_INTAKE_STATUS.md"),"utf8");
 assert.match(status,/PAUSED BY PROJECT POLICY/);
-assert.doesNotMatch(status,/^\\d+\\. Upload images into/m);
+assert.equal(status.includes("1. Upload images into"),false);
 
 const pipeline=fs.readFileSync(path.join(root,"docs/PRODUCT_IMAGE_INTAKE_AND_3D_PIPELINE.md"),"utf8");
-assert.match(pipeline,/Photo intake pause — authoritative policy/i);
-assert.match(pipeline,/Deferred capture protocol \\(not active\\)/i);
-assert.doesNotMatch(pipeline,/node tools\\/asset-intake\\/index-assets\\.mjs/);
+assert.ok(pipeline.toLowerCase().includes("photo intake pause — authoritative policy".toLowerCase()));
+assert.ok(pipeline.includes("Deferred capture protocol (not active)"));
+assert.equal(pipeline.includes("node tools/asset-intake/index-assets.mjs"),false);
 
 console.log("PASS: photo intake is fail-closed, scan-free and upload instructions are disabled.");
