@@ -204,6 +204,7 @@ export function createFloCafeSupplyReadAdapter({
     do {
       const page = await listSupplyMovements({
         supplyId: expectedSupplyId,
+        ...(expectedReason.length <= 128 ? { search: expectedReason } : {}),
         beforeId,
         perPage: DEFAULT_PAGE_SIZE,
         signal
