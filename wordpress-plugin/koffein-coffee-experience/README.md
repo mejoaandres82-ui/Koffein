@@ -43,9 +43,9 @@ The public viewer reads `assets/kcx-product-models.v1.json`. The manifest curren
 
 A generated or placeholder GLB must not be represented as the actual product.
 
-The GitHub-native approval registry lives at `catalog/kcx-product-asset-approvals.v1.json`. After a human has reviewed a product-specific model, add its source path, WooCommerce slug, reviewer, date and approval reference, then set `approved: true`. The GitHub Actions workflow validates that source on PR and copies the approved GLB into this plugin's model directory after the approved change is pushed to the integration branch. It writes the SHA-256-bound public registry automatically. No manual file download or upload is required.
+The GitHub-native approval registry lives at `catalog/kcx-product-asset-approvals.v1.json`. The 62 GLB candidates from the 3D Foundry branch are inventoried separately in `catalog/kcx-3d-candidate-assets.v1.json`; they are not storefront assets and have no assumed WooCommerce slug. After a human has reviewed a product-specific model, add its source path, optional immutable `source_ref` commit SHA, exact WooCommerce slug, reviewer, date and approval reference, then set `approved: true`. The GitHub Actions workflow validates that source on PR and copies the approved GLB into this plugin's model directory after the approved change is pushed to the integration branch. It writes the SHA-256-bound public registry automatically. No manual file download or upload is required.
 
-Only source paths under `models/`, `assets/models/` or `photo2geometry/` are accepted. Unapproved models remain excluded; duplicate product slugs, untrusted paths, malformed GLBs or missing review metadata fail validation.
+Only source paths under `models/`, `assets/models/` or `photo2geometry/` are accepted. A `source_ref` may pin an immutable 40-character Git commit SHA or a remote branch; commit SHA is preferred. The workflow fetches full Git history and reads cross-branch model files directly with Git, so no manual asset download is needed. Unapproved models remain excluded; duplicate product slugs, untrusted paths, malformed GLBs or missing review metadata fail validation.
 
 For local technical testing only, the alternative CLI publisher is available:
 
