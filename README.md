@@ -14,11 +14,19 @@ Create a premium, editorial, cinematic and interactive experience inspired by th
 - Cultural and technical education as an optional layer — customers can learn, but never need to complete an educational flow to order.
 - Photography-led 2.5D interactions for the full catalogue, with real Three.js objects for a small number of hero products.
 
-## Current implementation status
+## Current implementation status — V13
 
-This repository was empty when connected on 2026-12-05. The first commit establishes its documentation and prototype archive.
+The active implementation is developed on `feat/neuro-motion-commerce-v13`. Pull request [#9](https://github.com/mejoaandres82-ui/Koffein/pull/9) targets `main` and remains open as a draft; it has not been merged or deployed.
 
-**Important:** the V12 implementation plan is a plan, not evidence that Figma, WooCommerce, production hosting or checkout have already been integrated. The latest prototype source currently available in the project archive is V10. The later V11 segmented-menu specification and V12 plan are documented, but the V11 HTML/catalog artifact was not present in the available file library when this repository was initialized.
+- The V13 experience is a native HTML/CSS/JavaScript prototype with GSAP/ScrollTrigger, optional Lenis scrolling, progressive enhancement and a lazy Three.js GLB viewer.
+- The storefront connector currently performs **read-only** WooCommerce Store API queries for the three mapped retail coffee SKUs and public variations. The official store product pages remain the purchase destination.
+- The local product shortlist is not a cart, order or reservation. Headless cart mutation, checkout and payment are **not implemented or enabled** in V13.
+- A GitHub-first product research/factory pipeline, JSON scene specifications, Blender builder, Khronos GLB validator, approval gate and concept-asset workflow exist. Final Blender geometry currently supports the `espresso_beverage` adapter only.
+- Prices and menu attributes transcribed from source material remain provisional until verified against the current shop catalogue.
+- Photo intake is deliberately paused. Do not upload, scan, index or reactivate incoming product photos. Historical files remain untouched.
+- The Japanese small handleless cup and espresso GLB are design concepts with provisional dimensions/material/look-development; neither establishes Koffein's real serving vessel or recipe and neither is public-approved.
+
+The latest implementation and verification state is recorded in [Project Status](docs/PROJECT_STATUS.md) and [PR #9](https://github.com/mejoaandres82-ui/Koffein/pull/9).
 
 ## Repository map
 
@@ -35,24 +43,19 @@ This repository was empty when connected on 2026-12-05. The first commit establi
 2. [Visual design system](docs/BRAND_AND_DESIGN_SYSTEM.md)
 3. [Menu information architecture](docs/MENU_INFORMATION_ARCHITECTURE.md)
 4. [Transcribed menu and data caveats](docs/MENU_TRANSCRIPTION.md)
-5. [Consumer Coffee Laboratory](docs/CONSUMER_COFFEE_LAB.md)
+5. [Consumer Coffee Laboratory](docs/CONSUMER_COFFEE_LAB_V7.md)
 6. [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md)
 7. [WooCommerce integration](docs/WOOCOMMERCE_INTEGRATION.md)
 8. [V12 implementation roadmap](docs/IMPLEMENTATION_ROADMAP_V12.md)
 9. [GitHub references and licensing](docs/REPOSITORIES_AND_LICENSES.md)
 
-## Manual product-photo intake and 3D production
+## Product-photo intake — paused by policy
 
-- Upload real product photographs to [`assets/product-intake/incoming/`](assets/product-intake/incoming/).
-- Follow the filename convention in [Product Image Intake](assets/product-intake/README.md): `matcha__01-front.jpg`, `latte__02-three-quarter.jpg`, etc.
-- Run `node tools/asset-intake/index-assets.mjs` to map files to product IDs and generate `catalog/product-image-index.json`.
-- Open [`tools/asset-intake/review.html`](tools/asset-intake/review.html) from a local HTTP server to inspect photos grouped by product and angle.
-- Each of the 27 current beverage/catalogue entries has a separate record in [`catalog/product_3d_asset_registry.json`](catalog/product_3d_asset_registry.json); models remain pending until references arrive.
-- Read the [Product Image Intake & 3D Pipeline](docs/PRODUCT_IMAGE_INTAKE_AND_3D_PIPELINE.md) and [curated 3D repository research](docs/3D_REPOSITORY_RESEARCH.md).
-- Every product gets its own Blender source/model, GLB export, material and motion brief. The browser uses one shared Three.js viewer; it does not reuse a generic drink mesh.
-- Photos and generated models remain pending review until confirmed against the actual Koffein serving.
+Photo intake is intentionally disabled in this project. The current policy is [`assets/product-intake/intake-policy.v1.json`](assets/product-intake/intake-policy.v1.json): uploads are not accepted, incoming files are not scanned, the image indexer must not process new files, and historical assets must remain untouched.
 
-Current working branch: `feat/3d-product-lab-2026-12-05`. The intake folders and tools are being prepared there for review before merge into `main`.
+Do not follow the historical manual-upload instructions or run an intake workflow to process photographs while this policy remains disabled. Re-enabling photo intake requires an explicit repository policy change and review.
+
+Development continues through procedural geometry, documented parametric profiles, materials, lighting and Blender rendering. The shared Three.js viewer only receives models that pass the evidence, QA and approval gates. The current working branch is `feat/neuro-motion-commerce-v13`; PR #9 is the integration review.
 
 ## JSON-driven 3D scene system
 
@@ -136,7 +139,7 @@ The active V13 implementation is being developed in `feat/neuro-motion-commerce-
 - [Online store mapping](catalog/koffein-online-store-mapping.v13.json)
 - [Online store connection status](docs/ONLINE_STORE_CONNECTION_STATUS_V13.md)
 
-V13 remains a frontend prototype: the shortlist is not a cart, WooCommerce checkout is not connected in this branch, and the product GLB viewer remains dormant until an approved model is added.
+V13 remains a feature-branch prototype, not a production release. The shortlist is a local selection only; the Store API integration is read-only, and headless cart mutation, checkout and payment are not connected. The GLB viewer is available as a progressive-enhancement module but only approved model-manifest entries may load; the current espresso Japanese-cup GLB is a non-public concept.
 
 ## Historical prototypes
 
