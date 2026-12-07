@@ -545,6 +545,7 @@
     state.error = "";
     renderProducts();
 
+    state.storeError = "";
     try {
       var menuPromise = fetch(config.menuManifestUrl || "", {
         credentials: "same-origin",
