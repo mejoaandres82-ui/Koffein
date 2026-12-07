@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
+import { validateChannelOrderRegistry } from "../integrations/flocafe/channel-orders/channel-order-payload.mjs";
 
 const registry = JSON.parse(readFileSync(
   new URL("../catalog/koffein-flocafe-channel-map.v1.json", import.meta.url),"utf8"
@@ -52,8 +53,10 @@ test("an owner-approved staging copy may map explicit IDs but cannot enable live
 test("schema rejects invented, incomplete or live-enabled mappings; runtime enforces field uniqueness",()=>{
   const duplicate=structuredClone(registry);
   duplicate.products[1].koffeinMenuId=duplicate.products[0].koffeinMenuId;
-  assert.equal(validate(duplicate),true,"JSON Schema cannot express uniqueness of a selected property; the runtime registry validator enforces it.");
+  assert.equal(validate(duplicate),true,"JSON Schema cannot express uniqueness of a selected property.");
   assert.equal(new Set(duplicate.products.map(p=>p.koffeinMenuId)).size,61);
+  assert.throws(()=>validateChannelOrderRegistry(duplicate),
+    error=>error.code==="DUPLICATE_MAPPING");
 
   const live=structuredClone(registry);
   live.approval.liveEnabled=true;
