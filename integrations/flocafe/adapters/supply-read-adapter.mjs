@@ -46,6 +46,10 @@ export function normalizeLocalFloCafeBaseUrl(value) {
   return url.origin;
 }
 
+function normalizeUnit(value) {
+  return String(value ?? "").trim().toLowerCase();
+}
+
 function safePositiveInteger(value, field) {
   const number = Number(value);
   if (!Number.isSafeInteger(number) || number <= 0) {
@@ -95,7 +99,11 @@ export function createFloCafeSupplyReadAdapter({
   }
 
   async function request(path, { signal } = {}) {
-    if (!path.startsWith(BASE_PATH + "/") && path !== BASE_PATH) {
+    const target = new URL(path, origin);
+    const allowedPath = target.pathname === BASE_PATH ||
+      target.pathname === BASE_PATH + "/movements" ||
+      /^\\/api\\/supplies\\/[^/]+$/.test(target.pathname);
+    if (target.origin !== origin || !allowedPath) {
       throw new FloCafeSupplyAdapterError("UNSAFE_PATH", "Only FloCafe supply read paths are permitted");
     }
     const token = await getAccessToken();
@@ -238,7 +246,7 @@ export function createFloCafeSupplyReadAdapter({
     const matches =
       expectedMovementType !== null &&
       movement.movement_type === expectedMovementType &&
-      movement.unit === event.unit &&
+      normalizeUnit(movement.unit) === normalizeUnit(event.unit) &&
       Math.abs(movement.quantity_delta - expectedDelta) <= QUANTITY_TOLERANCE;
 
     if (!matches) {
