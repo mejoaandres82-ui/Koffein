@@ -47,10 +47,10 @@ def main() -> None:
         raise SystemExit("Blender Cycles manifest does not include every serviceware SKU.")
 
     models_dir = output / "models"
-    posters_dir = output / "posters"
+    renders_dir = output / "renders"
     sources_dir = output / "sources"
     models_dir.mkdir(parents=True, exist_ok=True)
-    posters_dir.mkdir(parents=True, exist_ok=True)
+    renders_dir.mkdir(parents=True, exist_ok=True)
     sources_dir.mkdir(parents=True, exist_ok=True)
 
     assets: dict[str, dict] = {}
@@ -67,7 +67,7 @@ def main() -> None:
             if handle.read(4) != b"glTF":
                 raise SystemExit(f"Invalid GLB signature for {product_id}.")
 
-        webp_path = posters_dir / (product_id + ".webp")
+        webp_path = renders_dir / (product_id + ".webp")
         with Image.open(preview_path) as image:
             image.convert("RGB").save(webp_path, "WEBP", quality=args.quality, method=6)
         model_target = models_dir / (product_id + ".glb")
@@ -83,12 +83,12 @@ def main() -> None:
             "material": spec["material"],
             "dimensions_mm": spec["dimensions_mm"],
             "model": "models/" + model_target.name,
-            "poster": "posters/" + webp_path.name,
+            "render": "renders/" + webp_path.name,
             "blender_source": "sources/" + blend_target.name,
             "model_sha256": sha256(model_target),
             "poster_sha256": sha256(webp_path),
             "source_glb_bytes": glb_path.stat().st_size,
-            "poster_bytes": webp_path.stat().st_size,
+            "render_bytes": webp_path.stat().st_size,
             "status": report.get("status", "prototype_generated"),
             "quality_stage": report.get("quality_stage", "prototype"),
             "quality_stage_label": "PROTO · VALIDACIÓN PENDIENTE",
@@ -139,7 +139,7 @@ def main() -> None:
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     checksum_path = output / "SHA256SUMS.txt"
-    files = sorted([*models_dir.glob("*.glb"), *posters_dir.glob("*.webp"), *sources_dir.glob("*.blend"), manifest_path])
+    files = sorted([*models_dir.glob("*.glb"), *renders_dir.glob("*.webp"), *sources_dir.glob("*.blend"), manifest_path])
     checksum_path.write_text("".join(f"{sha256(path)}  {path.relative_to(output).as_posix()}\n" for path in files), encoding="utf-8")
 
     print(json.dumps({
