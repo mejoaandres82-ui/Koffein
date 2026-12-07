@@ -470,6 +470,7 @@
       '<button type="button" data-action="add" data-product-id="' + Number(live.id) +
       '" data-pairing-rule-id="' + escapeHtml(pairing.ruleId) +
       '" data-pairing-product-slug="' + escapeHtml(product.menuId || product.id || "") +
+      '" data-pairing-primary-slug="' + escapeHtml(pairing.primaryProductId || "") +
       '">Añadir +</button>' +
       '</article>';
   }
@@ -767,7 +768,7 @@
         event("pairing_add_to_cart_confirmed", {
           ruleId: String(button.getAttribute("data-pairing-rule-id") || ""),
           productSlug: String(button.getAttribute("data-pairing-product-slug") || ""),
-          primaryProductSlug: activePairingProductSlug
+          primaryProductSlug: String(button.getAttribute("data-pairing-primary-slug") || "")
         });
       }
     } catch (error) {
