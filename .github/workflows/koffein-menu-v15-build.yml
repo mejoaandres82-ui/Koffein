@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/koffein-menu-digital-v15-3d-serviceware
+      - feat/koffein-premium-experience-engine-2026-12-07
     paths:
       - "catalog/koffein-digital-menu.v15.json"
       - "catalog/kcx-menu-concept-source.v1.json"
@@ -77,6 +78,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check wordpress-plugin/koffein-coffee-experience/assets/koffein-experience.js
+          node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-recommendation-engine.js
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-neuro-analytics.js
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-shared-model-viewer.js
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-menu-concepts.js
@@ -184,21 +186,21 @@ jobs:
         run: |
           mkdir -p dist
           cd wordpress-plugin
-          zip -qr ../dist/koffein-coffee-experience-v0.3.0.zip koffein-coffee-experience
-          unzip -t ../dist/koffein-coffee-experience-v0.3.0.zip
+          zip -qr ../dist/koffein-coffee-experience-v0.3.1.zip koffein-coffee-experience
+          unzip -t ../dist/koffein-coffee-experience-v0.3.1.zip
 
       - name: Build pull request preview ZIP
         if: github.event_name == 'pull_request'
         run: |
           mkdir -p dist
           cd wordpress-plugin
-          zip -qr ../dist/koffein-coffee-experience-v0.3.0-preview.zip koffein-coffee-experience
+          zip -qr ../dist/koffein-coffee-experience-v0.3.1-preview.zip koffein-coffee-experience
 
       - name: Upload WordPress plugin artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.event_name == 'pull_request' && 'koffein-v15-plugin-preview' || 'koffein-coffee-experience-v0.3.0' }}
-          path: ${{ github.event_name == 'pull_request' && 'dist/koffein-coffee-experience-v0.3.0-preview.zip' || 'dist/koffein-coffee-experience-v0.3.0.zip' }}
+          name: ${{ github.event_name == 'pull_request' && 'koffein-v15-plugin-v0.3.1-preview' || 'koffein-coffee-experience-v0.3.1' }}
+          path: ${{ github.event_name == 'pull_request' && 'dist/koffein-coffee-experience-v0.3.1-preview.zip' || 'dist/koffein-coffee-experience-v0.3.1.zip' }}
           if-no-files-found: error
           retention-days: 30
 
