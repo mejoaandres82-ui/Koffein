@@ -43,27 +43,99 @@
     "superellipse_exponent": 2.8,
     "radial_segments": 256,
     "body_profile_mm": [
-      [41.5, 38.5, 1.0],
-      [42.5, 39.5, 2.5],
-      [43.0, 40.0, 4.5],
-      [43.5, 40.5, 7.0],
-      [44.0, 41.0, 14.0],
-      [45.0, 42.0, 34.0],
-      [46.5, 43.5, 56.0],
-      [48.0, 45.0, 64.0],
-      [47.7, 44.7, 66.5],
-      [46.8, 43.8, 68.0],
-      [44.5, 41.5, 68.0],
-      [44.0, 41.0, 66.8],
-      [43.7, 40.7, 64.0],
-      [43.0, 40.0, 56.0],
-      [41.5, 38.5, 34.0],
-      [39.5, 36.5, 14.0],
-      [37.5, 34.5, 9.0],
-      [36.0, 33.0, 8.0]
+      [
+        41.5,
+        38.5,
+        1
+      ],
+      [
+        42.5,
+        39.5,
+        2.5
+      ],
+      [
+        43,
+        40,
+        4.5
+      ],
+      [
+        43.5,
+        40.5,
+        7
+      ],
+      [
+        44,
+        41,
+        14
+      ],
+      [
+        45,
+        42,
+        34
+      ],
+      [
+        46.5,
+        43.5,
+        56
+      ],
+      [
+        48,
+        45,
+        64
+      ],
+      [
+        47.7,
+        44.7,
+        66.5
+      ],
+      [
+        46.8,
+        43.8,
+        68
+      ],
+      [
+        44.5,
+        41.5,
+        68
+      ],
+      [
+        44,
+        41,
+        66.8
+      ],
+      [
+        43.7,
+        40.7,
+        64
+      ],
+      [
+        43,
+        40,
+        56
+      ],
+      [
+        41.5,
+        38.5,
+        34
+      ],
+      [
+        39.5,
+        36.5,
+        14
+      ],
+      [
+        37.5,
+        34.5,
+        9
+      ],
+      [
+        36,
+        33,
+        8
+      ]
     ],
-    "wall_thickness_nominal_mm": 4.0,
-    "base_thickness_nominal_mm": 8.0,
+    "wall_thickness_nominal_mm": 4,
+    "base_thickness_nominal_mm": 8,
     "profile_sampling": "superellipse rings generated from metric profile control points",
     "silhouette": "broad low body, subtly tapered base, eased rim, continuous hollow cavity",
     "handle": {
@@ -72,10 +144,78 @@
       "bevel_resolution": 8,
       "samples_per_bezier_segment": 16,
       "bezier_segments_mm": [
-        [[43, 56], [56, 56], [66, 57], [72, 51]],
-        [[72, 51], [80, 47], [84, 42], [84, 35]],
-        [[84, 35], [84, 28], [79, 21], [71, 17]],
-        [[71, 17], [63, 13], [54, 13], [43, 13]]
+        [
+          [
+            43,
+            56
+          ],
+          [
+            56,
+            56
+          ],
+          [
+            66,
+            57
+          ],
+          [
+            72,
+            51
+          ]
+        ],
+        [
+          [
+            72,
+            51
+          ],
+          [
+            80,
+            47
+          ],
+          [
+            84,
+            42
+          ],
+          [
+            84,
+            35
+          ]
+        ],
+        [
+          [
+            84,
+            35
+          ],
+          [
+            84,
+            28
+          ],
+          [
+            79,
+            21
+          ],
+          [
+            71,
+            17
+          ]
+        ],
+        [
+          [
+            71,
+            17
+          ],
+          [
+            63,
+            13
+          ],
+          [
+            54,
+            13
+          ],
+          [
+            43,
+            13
+          ]
+        ]
       ],
       "anchor_embedding_mm": 4,
       "attachment": "exact boolean union; intersecting unconnected parts are not accepted",
@@ -83,7 +223,8 @@
     },
     "uv_policy": "Smart UV unwrap for baked Base Color and tangent Normal maps; generated procedural source graph retained in Blender file",
     "manifold_required": true,
-    "origin": "world center at vessel axis; base z=0"
+    "origin": "world center at vessel axis; base z=0",
+    "union_voxel_size_mm": 0.35
   },
   "material": {
     "name": "Obsidian graphite glazed ceramic",
@@ -92,16 +233,16 @@
     "base_color_shadow_hex": "#08090B",
     "base_color_highlight_hex": "#171B1F",
     "fleck_color_hex": "#20262B",
-    "fleck_mix": 0.10,
+    "fleck_mix": 0.1,
     "broad_noise_scale": 46,
     "fleck_noise_scale": 420,
-    "metallic": 0.0,
-    "transmission": 0.0,
+    "metallic": 0,
+    "transmission": 0,
     "roughness": 0.28,
     "ior": 1.48,
     "coat_weight": 0.42,
     "coat_roughness": 0.18,
-    "coat_ior": 1.50,
+    "coat_ior": 1.5,
     "finish_character": "deep near-black satin-gloss ceramic; thin broad highlights; low-contrast graphite flecks only",
     "texture_provenance": "procedural art direction; not a scan, calibrated glaze measurement or manufacturer formula",
     "surface_defects": {
@@ -134,35 +275,67 @@
     "softboxes": [
       {
         "name": "LIGHT | cool vertical key strip",
-        "location_m": [-0.12, -0.10, 0.12],
+        "location_m": [
+          -0.12,
+          -0.1,
+          0.12
+        ],
         "power_w": 52,
         "size_x_m": 0.045,
         "size_y_m": 0.19,
-        "color_rgb": [0.78, 0.86, 1.0]
+        "color_rgb": [
+          0.78,
+          0.86,
+          1
+        ]
       },
       {
         "name": "LIGHT | warm right rim strip",
-        "location_m": [0.13, 0.035, 0.105],
+        "location_m": [
+          0.13,
+          0.035,
+          0.105
+        ],
         "power_w": 68,
         "size_x_m": 0.045,
         "size_y_m": 0.17,
-        "color_rgb": [1.0, 0.80, 0.63]
+        "color_rgb": [
+          1,
+          0.8,
+          0.63
+        ]
       },
       {
         "name": "LIGHT | overhead softbox",
-        "location_m": [0.0, 0.035, 0.18],
+        "location_m": [
+          0,
+          0.035,
+          0.18
+        ],
         "power_w": 34,
         "size_x_m": 0.12,
         "size_y_m": 0.045,
-        "color_rgb": [0.91, 0.94, 1.0]
+        "color_rgb": [
+          0.91,
+          0.94,
+          1
+        ]
       },
       {
         "name": "LIGHT | low frontal fill",
-        "location_m": [-0.04, -0.17, 0.035],
+        "location_m": [
+          -0.04,
+          -0.17,
+          0.035
+        ],
         "power_w": 13,
         "size_x_m": 0.11,
         "size_y_m": 0.075,
-        "color_rgb": [0.78, 0.84, 0.92]
+        "color_rgb": [
+          0.78,
+          0.84,
+          0.92
+        ]
       }
     ]
   },
@@ -173,43 +346,91 @@
     "views": [
       {
         "id": "hero",
-        "location_m": [0.19, -0.28, 0.145],
-        "target_m": [0.012, 0.0, 0.034],
+        "location_m": [
+          0.19,
+          -0.28,
+          0.145
+        ],
+        "target_m": [
+          0.012,
+          0,
+          0.034
+        ],
         "ortho_scale_m": 0.225,
         "resolution_px": 1600
       },
       {
         "id": "front",
-        "location_m": [0.0, -0.34, 0.075],
-        "target_m": [0.0, 0.0, 0.034],
+        "location_m": [
+          0,
+          -0.34,
+          0.075
+        ],
+        "target_m": [
+          0,
+          0,
+          0.034
+        ],
         "ortho_scale_m": 0.205,
         "resolution_px": 1100
       },
       {
         "id": "side",
-        "location_m": [0.0, 0.34, 0.075],
-        "target_m": [0.0, 0.0, 0.034],
+        "location_m": [
+          0,
+          0.34,
+          0.075
+        ],
+        "target_m": [
+          0,
+          0,
+          0.034
+        ],
         "ortho_scale_m": 0.18,
         "resolution_px": 1100
       },
       {
         "id": "top",
-        "location_m": [0.0, -0.06, 0.32],
-        "target_m": [0.0, 0.0, 0.02],
+        "location_m": [
+          0,
+          -0.06,
+          0.32
+        ],
+        "target_m": [
+          0,
+          0,
+          0.02
+        ],
         "ortho_scale_m": 0.205,
         "resolution_px": 1100
       },
       {
         "id": "handle_macro",
-        "location_m": [0.105, -0.145, 0.073],
-        "target_m": [0.058, 0.0, 0.035],
+        "location_m": [
+          0.105,
+          -0.145,
+          0.073
+        ],
+        "target_m": [
+          0.058,
+          0,
+          0.035
+        ],
         "ortho_scale_m": 0.082,
         "resolution_px": 1250
       },
       {
         "id": "surface_macro",
-        "location_m": [0.0, -0.135, 0.075],
-        "target_m": [0.0, -0.041, 0.036],
+        "location_m": [
+          0,
+          -0.135,
+          0.075
+        ],
+        "target_m": [
+          0,
+          -0.041,
+          0.036
+        ],
         "ortho_scale_m": 0.058,
         "resolution_px": 1250
       }
@@ -219,7 +440,10 @@
     "engine": "CYCLES",
     "device": "CPU",
     "samples": 64,
-    "resolution_px": [1600, 1600],
+    "resolution_px": [
+      1600,
+      1600
+    ],
     "exposure": 0,
     "denoising": true,
     "view_transform": "AgX",

@@ -271,29 +271,28 @@ def create_ceramic_material(spec: dict) -> bpy.types.Material:
     return material
 
 
-def fuse_handle(body: bpy.types.Object, handle: bpy.types.Object) -> bpy.types.Object:
-    bpy.ops.object.select_all(action="DESELECT")
-    handle.select_set(True)
-    bpy.context.view_layer.objects.active = handle
-    bpy.ops.object.convert(target="MESH")
-    handle_mesh = bpy.context.object
+def fuse_handle(body: bpy.types.Object, handle: bpy.types.Object,
+                voxel_size_mm: float) -> bpy.types.Object:
+    """Join and voxel-remesh the two ceramic components into one watertight body.
 
+    The exact Boolean approach left non-manifold edges at the curved handle roots
+    in the first 3D build. PHOTO2GEOMETRY's existing mug archetype uses this
+    Blender-native voxel union for continuous ceramic transitions.
+    """
     bpy.ops.object.select_all(action="DESELECT")
     body.select_set(True)
+    handle.select_set(True)
     bpy.context.view_layer.objects.active = body
-    boolean = body.modifiers.new("JOIN | continuous ceramic handle roots", "BOOLEAN")
-    boolean.operation = "UNION"
-    boolean.solver = "EXACT"
-    boolean.object = handle_mesh
-    try:
-        result = bpy.ops.object.modifier_apply(modifier=boolean.name)
-        if "FINISHED" not in result:
-            raise RuntimeError(f"Boolean modifier did not finish: {result}")
-    except Exception as exc:
-        raise RuntimeError(
-            "Handle/body union failed. An overlapping separate handle is not accepted as final geometry."
-        ) from exc
-    bpy.data.objects.remove(handle_mesh, do_unlink=True)
+    bpy.ops.object.join()
+    body = bpy.context.object
+    body.name = "OBSIDIAN ARC | fused ceramic body and D-handle"
+
+    remesh = body.modifiers.new("UNION | watertight voxel ceramic fusion", "REMESH")
+    remesh.mode = "VOXEL"
+    remesh.voxel_size = float(voxel_size_mm) / 1000.0
+    remesh.use_smooth_shade = True
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.modifier_apply(modifier=remesh.name)
 
     bm = bmesh.new()
     bm.from_mesh(body.data)
@@ -303,14 +302,21 @@ def fuse_handle(body: bpy.types.Object, handle: bpy.types.Object) -> bpy.types.O
     bm.to_mesh(body.data)
     bm.free()
     body.data.update()
+
+    for polygon in body.data.polygons:
+        polygon.use_smooth = True
     if non_manifold or boundary:
         raise RuntimeError(
-            f"Final ceramic shell failed manifold QA: {non_manifold} non-manifold edges, {boundary} boundary edges."
+            f"Voxel-fused ceramic shell failed manifold QA: "
+            f"{non_manifold} non-manifold edges, {boundary} boundary edges "
+            f"(voxel_size_mm={voxel_size_mm})."
         )
+    body["handle_union_method"] = "Blender Voxel Remesh"
+    body["handle_union_voxel_size_mm"] = float(voxel_size_mm)
     body["manifold_edges_qa"] = "passed"
     body["non_manifold_edges"] = 0
+    body["boundary_edges"] = 0
     return body
-
 
 def create_studio(spec: dict, output_dir: Path) -> dict[str, bpy.types.Object]:
     lighting = spec["lighting"]
@@ -551,7 +557,7 @@ def main() -> None:
     material = create_ceramic_material(spec)
     body.data.materials.append(material)
     handle.data.materials.append(material)
-    body = fuse_handle(body, handle)
+    body = fuse_handle(body, handle, float(spec['geometry']['union_voxel_size_mm']))
 
     geometry_report = inspect_geometry(body)
     if not geometry_report["manifold"]:
