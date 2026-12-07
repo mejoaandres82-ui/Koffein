@@ -195,6 +195,7 @@ function addSample(productId, variantId, source = "catalog") {
   });
   persistCart();
   renderCart();
+  if (source === "product_detail") $("#productModal")?.classList.remove("open");
   announce(product.name + " añadido al carrito de muestra. No se envió a Koffein.", "success");
   window.dispatchEvent(new CustomEvent("koffein:demo-commerce-event", {
     detail: { event: "demo_add_to_cart", product_id: productId, variant_id: variantId, source, simulation_only: true }
