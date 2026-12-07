@@ -1,21 +1,43 @@
-# Procurement domain (Koffein extension)
+# Procurement domain and local demo console
 
-This module is first-party Koffein code. It is separate from the FloCafe upstream submodule and has no external network or database dependency.
+This is first-party Koffein code, separate from the pinned FloCafe upstream submodule.
 
-## Supported domain behaviour
+## Domain
 
+`procurement-domain.mjs` implements:
 - Supplier identity and active state.
-- Purchase-order line snapshots and currency consistency.
+- Purchase-order snapshot and currency checks.
 - Draft → approved → ordered → partially received → received/cancelled.
-- Partial receipt, over-receipt rejection and immutable receipt history.
-- Quantity conversion to the FloCafe supply base unit at 0.001 precision.
-- Cost calculations in integer minor units.
-- Receipt replay detection with SHA-256 fingerprint and a deterministic stock-posting key.
-- Stock posting outbox: pending → in-flight → posted, or needs-reconciliation on unknown network outcome.
-- A timed-out remote stock write is never resent blindly. An operator must inspect FloCafe's supply movements and explicitly mark found or confirmed absent before retry.
+- Partial receipt, over-receipt prevention and immutable receipt history.
+- Purchase-to-base-unit conversion at 0.001 precision.
+- Integer minor-unit cost calculations.
+- Receipt replay detection via canonical receipt payload comparison and deterministic stock posting keys.
+- Outbox: PENDING → IN_FLIGHT → POSTED, or NEEDS_RECONCILIATION after an unknown network result.
+- An unknown stock-posting result is never blindly retried: verify the remote FloCafe supply movement and explicitly resolve found/confirmed-absent first.
 
-## Integration boundary
+## Open the local demo console
 
-The module currently implements and tests the procurement domain and the outbox state machine. It does not yet contain the persistent store, UI, authenticated FloCafe HTTP transport, vendor invoice validation or fiscal accounting. Those are separate integration gates. Never claim a remote stock movement occurred until FloCafe confirms it.
+From the repository root:
+```bash
+python -m http.server 8787 --directory integrations/flocafe/procurement-demo
+```
+Open `http://localhost:8787`.
 
-Amounts use integer minor units; quantities use thousandths of the declared purchase/base unit. Every current fixture is synthetic and must be labelled SIMULATION.
+The console:
+- Stores synthetic supplier, PO, receipt and outbox state in this browser's localStorage.
+- Creates and approves purchase orders.
+- Marks an approved order as sent.
+- Records complete or partial receipts.
+- Generates stock-posting events.
+- Simulates success, timeout, and operator reconciliation.
+- Persists state locally; use browser storage reset to reset the demo.
+
+Every value is synthetic. The console **does not** call FloCafe, change its database, create real purchase orders, or post inventory. The "Simular publicación" action changes only the local demo state. Production transport is a later, separately gated adapter.
+
+## Precision and audit
+
+Money is integer minor units (centavos); quantities are thousandths of a unit. Each receipt stores a stable receipt ID and canonical payload. The same receipt ID with the same payload is a no-op; the same ID with different quantities is an idempotency conflict.
+
+## Not yet implemented
+
+This domain and console do not yet provide persistent server-side PO storage, multi-user concurrency, authenticated FloCafe transport, supplier invoice/PAC validation, statutory accounting, payroll, or real inventory posting. Those require dedicated adapters and live acceptance. Do not claim remote inventory changed until FloCafe confirms it.
