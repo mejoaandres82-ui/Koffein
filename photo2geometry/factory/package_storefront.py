@@ -137,6 +137,9 @@ def main() -> None:
     }
     manifest_path = output / "kcx-serviceware-assets.v1.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    map_output = PLUGIN_ASSETS / "kcx-menu-serviceware-map.v1.json"
+    map_output.parent.mkdir(parents=True, exist_ok=True)
+    map_output.write_text(json.dumps(mapping, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     checksum_path = output / "SHA256SUMS.txt"
     files = sorted([*models_dir.glob("*.glb"), *renders_dir.glob("*.webp"), *sources_dir.glob("*.blend"), manifest_path])
