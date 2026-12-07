@@ -96,3 +96,5 @@ The service now checks for a prior durable idempotency row before consulting mut
 For a new posting, the service fetches the actual supply row inside the transaction and requires the event unit to equal the current base_unit. It rejects mismatches with HTTP 422 (supply_unit_mismatch) before stock changes. FloCafe's normal supply service can convert units, but the Koffein bridge intentionally does not use that implicit conversion: Procurement quantity is already represented in its approved base unit. Currency mismatch and unsupported currency precision are also pre-write 422 refusals, so Koffein can mark them BLOCKED rather than treating them as uncertain 409 outcomes.
 
 The new supplies:write scope must also be added to SENSITIVE_SCOPES. It is mapped only to supplies.manage and is not preselected when a new API key is created.
+
+The installer also registers `supply.integration_movement_posted` in FloCafe's typed inventory audit-action registry (`shared/audit.ts`). This is required for `recordAudit()` to compile and for the action to remain part of the first-party audit taxonomy.
