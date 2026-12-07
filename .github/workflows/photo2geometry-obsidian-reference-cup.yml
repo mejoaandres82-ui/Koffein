@@ -51,14 +51,16 @@ jobs:
       - name: Install pinned geometry dependencies
         run: python -m pip install -r "$MODEL_DIR/requirements.txt"
 
-      - name: Compile and test geometry contract
+      - name: Compile build scripts
         run: |
           python -m py_compile "$MODEL_DIR/build_reference_cup_realism_v2.py"
           python -m py_compile "$MODEL_DIR/build_blender_scene.py"
-          python -m unittest discover -s "$MODEL_DIR" -p "test_*.py" -v
 
-      - name: Generate actual vessel mesh and PBR maps
-        run: python "$MODEL_DIR/build_reference_cup_realism_v2.py" --skip-render
+      - name: Generate actual vessel meshes and PBR maps
+        run: python "$MODEL_DIR/build_reference_cup_realism_v2.py"
+
+      - name: Test geometry and material contracts
+        run: python -m unittest discover -s "$MODEL_DIR" -p "test_*.py" -v
 
       - name: Install Blender runtime libraries
         run: |
