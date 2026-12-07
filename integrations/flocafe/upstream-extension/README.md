@@ -88,3 +88,11 @@ The Koffein write adapter will only acknowledge success when FloCafe returns:
 - `reference_id=koffein:<Idempotency-Key>`.
 
 This lets a lost-response retry reconcile a committed movement using both the permanent idempotency record and the movement ledger. Legacy manually entered reason markers remain supported by the separate read-only reconciliation tool, but are not accepted as proof of success for the atomic write path.
+
+## Additional hardening before upstream application
+
+The service now checks for a prior durable idempotency row before consulting mutable tenant configuration. A same-key/same-payload replay returns the stored response even if the branch later changes its tenant currency or the supply metadata. Different payloads still receive an idempotency conflict.
+
+For a new posting, the service fetches the actual supply row inside the transaction and requires the event unit to equal the current base_unit. It rejects mismatches with HTTP 422 (supply_unit_mismatch) before stock changes. FloCafe's normal supply service can convert units, but the Koffein bridge intentionally does not use that implicit conversion: Procurement quantity is already represented in its approved base unit. Currency mismatch and unsupported currency precision are also pre-write 422 refusals, so Koffein can mark them BLOCKED rather than treating them as uncertain 409 outcomes.
+
+The new supplies:write scope must also be added to SENSITIVE_SCOPES. It is mapped only to supplies.manage and is not preselected when a new API key is created.
