@@ -89,3 +89,13 @@ test("outbox exposes the exact FloCafe idempotency reason marker for manual reco
   assert.match(html, /razón exacta/i);
   assert.match(html, /no envía el movimiento/i);
 });
+
+
+test("the local demo can display a blocked outbox event and simulate an audited manual requeue", () => {
+  assert.match(app, /requeueBlockedStockPosting/);
+  assert.match(app, /data-outbox-action="requeue"/);
+  assert.match(app, /BLOCKED/);
+  assert.match(app, /Reapertura manual simulada/);
+  assert.match(app, /actorId:"demo-manager"/);
+  assert.match(app, /no se envía|nada se envía/i);
+});
