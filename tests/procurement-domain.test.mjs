@@ -227,16 +227,20 @@ test("reorder advisor rounds to pack size and MOQ without submitting an order", 
   }, supplier);
   const proposal = buildReorderProposal({
     supplierItem: item,
-    onHandQuantityMilli: 1500,
-    averageDailyConsumptionMilli: 1000,
+    onHandQuantityMilli: 1500000,
+    averageDailyConsumptionMilli: 1000000,
     leadTimeDays: 2,
     safetyDays: 1,
-    minimumStockMilli: 500,
+    minimumStockMilli: 500000,
     dataLabel: "SIMULATION"
   });
   assert.equal(proposal.status,"SUGGESTED");
-  assert.equal(proposal.targetQuantityMilli,3500);
+  assert.equal(proposal.targetQuantityMilli,3500000);
+  assert.equal(proposal.rawRequiredBaseQuantityMilli,2000000);
+  assert.equal(proposal.baseUnit,"ML");
+  assert.equal(proposal.requiredPurchaseQuantityMilliBeforePack,2000);
   assert.equal(proposal.recommendedOrderQuantityMilli,3000);
+  assert.equal(proposal.recommendedPurchaseUnit,"L");
   assert.equal(proposal.estimatedCostMinor,9600);
   assert.equal(proposal.requiresApproval,true);
   assert.equal(proposal.autoSubmit,false);
@@ -251,8 +255,8 @@ test("reorder advisor returns no-action when stock covers lead time and safety d
     priceEffectiveAt:at,dataLabel:"SIMULATION"
   },supplier);
   const proposal = buildReorderProposal({
-    supplierItem:item,onHandQuantityMilli:8000,averageDailyConsumptionMilli:500,
-    leadTimeDays:3,safetyDays:2,minimumStockMilli:1000
+    supplierItem:item,onHandQuantityMilli:8000000,averageDailyConsumptionMilli:500000,
+    leadTimeDays:3,safetyDays:2,minimumStockMilli:1000000
   });
   assert.equal(proposal.status,"NO_ACTION");
   assert.equal(proposal.recommendedOrderQuantityMilli,0);
