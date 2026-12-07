@@ -44,7 +44,7 @@ def blender_arguments(argv: Sequence[str]) -> List[str]:
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec", required=True, help="Product scene JSON path")
-    parser.add_argument("--mode", choices=("validate", "validate-concept", "validate-final", "preview", "concept", "final"), default="validate")
+    parser.add_argument("--mode", choices=("validate", "validate-concept", "validate-final", "preview", "concept", "demo", "final"), default="validate")
     parser.add_argument("--output-root", default=".", help="Repository root for generated artifacts")
     parser.add_argument("--render-lookbook", action="store_true", help="Render hero, QA views and 3-zone lookbook")
     parser.add_argument("--no-save-blend", action="store_true")
@@ -136,6 +136,38 @@ def validate_spec(spec: Dict[str, Any], mode: str = "validate", root: Optional[P
             errors.append("Concept mode requires a base color and roughness for ceramic look-development.")
         if spec.get("reference_contract", {}).get("reference_images"):
             errors.append("Concept mode must not attach external photographs as Koffein product identity.")
+
+    if mode == "demo":
+        archetype_id = spec.get("product_archetype")
+        supported_demo_archetypes = {
+            "espresso_beverage", "espresso_milk_beverage", "cold_beverage",
+            "tea_infusion", "matcha_beverage", "cacao_beverage",
+            "food_side", "coffee_bag"
+        }
+        if spec.get("demo_only") is not True or spec.get("simulation_only") is not True:
+            errors.append("Demo mode requires demo_only=true and simulation_only=true.")
+        if archetype_id not in supported_demo_archetypes:
+            errors.append("Demo mode does not support product_archetype={!r}.".format(archetype_id))
+        if spec.get("web_export", {}).get("public_viewer_registration") is not False:
+            errors.append("Demo assets must not be registered in the public viewer.")
+        if spec.get("reference_contract", {}).get("reference_images"):
+            errors.append("Demo mode must not attach photographs as product identity.")
+        packaging = vessel.get("geometry_type") == "soft_pouch_blockout"
+        if not packaging and (not profile or len(profile) < 5):
+            errors.append("Demo vessel archetype requires an individual synthetic profile_curve.")
+        if packaging and archetype_id != "coffee_bag":
+            errors.append("Soft-pouch geometry is only valid for coffee_bag demo scenes.")
+        dimensions = vessel.get("dimensions_mm") or {}
+        expected_dimensions = ("height_mm", "width_mm", "depth_mm") if packaging else ("height_mm", "max_diameter_mm")
+        for key in expected_dimensions:
+            value = dimensions.get(key)
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0:
+                errors.append("Demo scene requires positive synthetic dimension {}.".format(key))
+        evidence = spec.get("materials", {}).get("vessel", {}).get("evidence_status", "")
+        if not isinstance(evidence, str) or not evidence.startswith("synthetic_demo"):
+            errors.append("Demo material must carry synthetic_demo evidence status.")
+        if spec.get("quality_assurance", {}).get("simulation_only") is not True:
+            errors.append("Demo QA report must keep simulation_only=true.")
 
     if mode == "final":
         archetype_id = spec.get("product_archetype")
@@ -454,7 +486,7 @@ def create_area_light(name: str, location: Tuple[float, float, float], target: T
 
 def configure_render(scene: Any, spec: Dict[str, Any], mode: str) -> str:
     settings = spec.get("scene", {}).get("blender", {}).get("render_settings", {})
-    if mode in ("preview", "concept"):
+    if mode in ("preview", "concept", "demo"):
         # Use Eevee Next for fast layout/lookdev checks on modest GPUs.
         try:
             scene.render.engine = "BLENDER_EEVEE_NEXT"
@@ -505,7 +537,141 @@ def setup_lighting(spec: Dict[str, Any], target: Tuple[float, float, float], dis
                       target, (1.0, 0.48, 0.24), 260.0, max(distance * 0.6, 0.2))
 
 
+def create_demo_pouch(spec: Dict[str, Any]) -> Tuple[List[Any], float, float]:
+    """Build a synthetic resealable coffee pouch; not Koffein packaging identity."""
+    dims = spec.get("geometry", {}).get("parts", {}).get("vessel", {}).get("dimensions_mm", {})
+    height = float(dims.get("height_mm", 210)) / 1000.0
+    width = float(dims.get("width_mm", 135)) / 1000.0
+    depth = float(dims.get("depth_mm", 62)) / 1000.0
+    material = make_material("MAT_DEMO_PACKAGING", spec.get("materials", {}).get("vessel", {}), "#181614")
+    ensure_collection("PACKAGING")
+
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, height * 0.49))
+    pouch = bpy.context.object
+    pouch.name = "DEMO_COFFEE_BAG_POUCH"
+    pouch.dimensions = (width, depth, height * 0.90)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    move_object_to_collection(pouch, "PACKAGING")
+    pouch.data.materials.append(material)
+    bevel = pouch.modifiers.new("Soft flexible pouch edges", "BEVEL")
+    bevel.width = min(depth * 0.12, 0.006)
+    bevel.segments = 5
+    pouch.modifiers.new("Pouch weighted normals", "WEIGHTED_NORMAL")
+    pouch["simulation_only"] = True
+    pouch["product_identity"] = "synthetic_demo_packaging"
+
+    seam_height = float(dims.get("seal_height_mm", 17)) / 1000.0
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, height * 0.49 + height * 0.45 - seam_height * 0.5))
+    seam = bpy.context.object
+    seam.name = "DEMO_COFFEE_BAG_TOP_SEAL"
+    seam.dimensions = (width * 0.96, depth * 0.98, seam_height)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    move_object_to_collection(seam, "PACKAGING")
+    seam.data.materials.append(material)
+    seam["simulation_only"] = True
+    return [pouch, seam], height, max(width, depth)
+
+
+def build_demo_model(spec: Dict[str, Any]) -> Tuple[List[Any], float, float]:
+    """Build distinct procedural sample archetypes from synthetic scene data."""
+    archetype = spec.get("product_archetype")
+    parts = spec.get("geometry", {}).get("parts", {})
+    vessel = parts.get("vessel", {})
+    if archetype == "coffee_bag":
+        return create_demo_pouch(spec)
+
+    profile = vessel.get("profile_curve")
+    if not profile:
+        raise ValueError("Demo vessel is missing its individual parametric profile.")
+
+    model_objects: List[Any] = []
+    vessel_material = make_material("MAT_DEMO_VESSEL", spec.get("materials", {}).get("vessel", {}), "#C8BCAF")
+    obj = create_lathe_vessel(profile, vessel_material, int(vessel.get("radial_segments", 144)))
+    obj.name = "DEMO_" + ("PLATE" if archetype == "food_side" else ("MATCHA_BOWL" if archetype == "matcha_beverage" else "VESSEL"))
+    obj["simulation_only"] = True
+    obj["geometry_archetype"] = archetype
+    model_objects.append(obj)
+
+    liquid = parts.get("espresso_liquid", {})
+    if archetype != "food_side" and liquid.get("fill_height_ratio") is not None:
+        liquid_material = make_material("MAT_DEMO_LIQUID", spec.get("materials", {}).get("espresso_liquid", {}), "#2B160F")
+        floor_z = float(liquid.get("interior_floor_z_mm", 5))
+        fill_ratio = float(liquid["fill_height_ratio"])
+        base_liquid = create_liquid_mesh(profile, floor_z, fill_ratio, liquid_material)
+        base_liquid.name = "DEMO_PRIMARY_LIQUID"
+        base_liquid["simulation_only"] = True
+        model_objects.append(base_liquid)
+
+        if archetype == "espresso_milk_beverage":
+            max_z = max(float(point[1]) for point in profile)
+            lower_z = floor_z + (max_z - floor_z) * fill_ratio
+            target_ratio = min(0.90, fill_ratio + 0.22)
+            upper_z = floor_z + (max_z - floor_z) * target_ratio
+            if upper_z > lower_z + 1:
+                layer_ratio = (upper_z - lower_z) / (max_z - lower_z)
+                milk_material = make_material("MAT_DEMO_MILK_LAYER", spec.get("materials", {}).get("milk", {}), "#E8DCCB")
+                milk_layer = create_liquid_mesh(profile, lower_z, layer_ratio, milk_material)
+                milk_layer.name = "DEMO_MILK_LAYER"
+                milk_layer["simulation_only"] = True
+                model_objects.append(milk_layer)
+                radius = inner_radius_at_height(profile, upper_z) / 1000.0
+                foam = create_crema_disc(radius * 0.94, upper_z / 1000.0, 0.001, milk_material)
+                foam.name = "DEMO_MICROFOAM_SURFACE"
+                foam["simulation_only"] = True
+                model_objects.append(foam)
+
+        demo_components = parts.get("demo_components", {})
+        if archetype == "cold_beverage" and int(demo_components.get("ice_count", 0)) > 0:
+            ice_material = make_material("MAT_DEMO_ICE", spec.get("materials", {}).get("ice", {}), "#D5E7EA")
+            top_z = floor_z + (max(float(point[1]) for point in profile) - floor_z) * fill_ratio
+            for index in range(min(5, int(demo_components.get("ice_count", 3)))):
+                z_mm = floor_z + (top_z - floor_z) * (0.56 + index * 0.07)
+                radius_mm = max(3.5, inner_radius_at_height(profile, z_mm) * 0.16)
+                angle = index * (math.tau / 3.0)
+                bpy.ops.mesh.primitive_ico_sphere_add(
+                    subdivisions=1,
+                    radius=radius_mm / 1000.0,
+                    location=((radius_mm * 0.75 / 1000.0) * math.cos(angle),
+                              (radius_mm * 0.75 / 1000.0) * math.sin(angle),
+                              z_mm / 1000.0)
+                )
+                ice = bpy.context.object
+                ice.name = "DEMO_ICE_" + str(index + 1)
+                ice.scale = (1.0, 0.86, 1.18)
+                ice.data.materials.append(ice_material)
+                move_object_to_collection(ice, "LIQUID_AND_CREMA")
+                ice["simulation_only"] = True
+                model_objects.append(ice)
+
+    if archetype == "food_side":
+        food_material = make_material("MAT_DEMO_FOOD", {"base_color_srgb": "#B87845", "roughness": 0.72}, "#B87845")
+        plate_dims = vessel.get("dimensions_mm", {})
+        plate_height = float(plate_dims.get("height_mm", 12))
+        food_radius = float(plate_dims.get("max_diameter_mm", 180)) * 0.19 / 1000.0
+        bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=food_radius, depth=0.018,
+                                            location=(0.0, 0.0, (plate_height + 13) / 1000.0))
+        food = bpy.context.object
+        food.name = "DEMO_FOOD_SAMPLE_BLOCK"
+        move_object_to_collection(food, "FOOD")
+        food.data.materials.append(food_material)
+        bevel = food.modifiers.new("Soft sample food edge", "BEVEL")
+        bevel.width = 0.003
+        bevel.segments = 4
+        food.modifiers.new("Food weighted normals", "WEIGHTED_NORMAL")
+        food["simulation_only"] = True
+        model_objects.append(food)
+
+    dimensions = vessel.get("dimensions_mm", {})
+    height = float(dimensions.get("height_mm", max(float(point[1]) for point in profile))) / 1000.0
+    diameter = float(dimensions.get("max_diameter_mm", max(float(point[0]) for point in profile) * 2)) / 1000.0
+    return model_objects, height, diameter
+
+
 def build_model(spec: Dict[str, Any], mode: str) -> Tuple[List[Any], float, float]:
+    if mode == "demo":
+        return build_demo_model(spec)
+
+
     parts = spec.get("geometry", {}).get("parts", {})
     vessel = parts.get("vessel", {})
     profile = vessel.get("profile_curve")
@@ -697,7 +863,7 @@ def render_all_views(spec: Dict[str, Any], root: Path, cameras: Dict[str, Any], 
 def save_blend(root: Path, product_id: str, mode: str) -> Path:
     folder = root / "assets" / "products" / product_id / "model"
     folder.mkdir(parents=True, exist_ok=True)
-    suffix = "__BLOCKOUT" if mode == "preview" else ("__CONCEPT" if mode == "concept" else "")
+    suffix = "__BLOCKOUT" if mode == "preview" else ("__CONCEPT" if mode == "concept" else ("__DEMO" if mode == "demo" else ""))
     path = folder / (product_id + suffix + ".blend")
     bpy.ops.wm.save_as_mainfile(filepath=str(path))
     return path
@@ -706,9 +872,9 @@ def save_blend(root: Path, product_id: str, mode: str) -> Path:
 def export_glb(root: Path, product_id: str, mode: str = "final") -> Path:
     folder = root / "assets" / "products" / product_id / "exports"
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / (product_id + ("__CONCEPT" if mode == "concept" else "") + ".glb")
+    path = folder / (product_id + ("__CONCEPT" if mode == "concept" else ("__DEMO" if mode == "demo" else "")) + ".glb")
     bpy.ops.object.select_all(action="DESELECT")
-    export_names = {"VESSEL", "LIQUID_AND_CREMA"}
+    export_names = {"VESSEL", "LIQUID_AND_CREMA", "PACKAGING", "FOOD"}
     for obj in bpy.context.scene.objects:
         if obj.users_collection and any(collection.name in export_names for collection in obj.users_collection):
             obj.select_set(True)
@@ -862,7 +1028,9 @@ def write_report(root: Path, spec: Dict[str, Any], mode: str,
         "builder_version": BUILDER_VERSION,
         "product_id": product_id,
         "mode": mode,
-        "build_result": "blockout_only" if mode == "preview" else ("concept_preview_not_approved" if mode == "concept" else "built_pending_human_qa"),
+        "build_result": "blockout_only" if mode == "preview" else ("concept_preview_not_approved" if mode == "concept" else ("demo_built_not_approved" if mode == "demo" else "built_pending_human_qa")),
+        "demo_only": mode == "demo" or spec.get("demo_only", False),
+        "simulation_only": mode == "demo" or spec.get("simulation_only", False),
         "final_approval": False,
         "source_spec": spec.get("asset_id"),
         "generated_outputs": outputs,
@@ -871,7 +1039,7 @@ def write_report(root: Path, spec: Dict[str, Any], mode: str,
         "unresolved_fields": spec.get("unresolved_fields", []),
         "human_review_required": True
     }
-    path = folder / (product_id + ("__CONCEPT" if mode == "concept" else "") + "__build-report.json")
+    path = folder / (product_id + ("__CONCEPT" if mode == "concept" else ("__DEMO" if mode == "demo" else "")) + "__build-report.json")
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return path
 
@@ -899,8 +1067,9 @@ def build(spec: Dict[str, Any], mode: str, root: Path, render_lookbook: bool,
     if save_project:
         outputs["blend"] = str(save_blend(root, product_id, mode))
     if render_lookbook:
-        outputs.update(render_all_views(spec, root, cameras, "__CONCEPT" if mode == "concept" else ""))
-    if mode in ("concept", "final") and do_export:
+        suffix = "__CONCEPT" if mode == "concept" else ("__DEMO" if mode == "demo" else "")
+        outputs.update(render_all_views(spec, root, cameras, suffix))
+    if mode in ("concept", "final", "demo") and do_export:
         glb_path = export_glb(root, product_id, mode)
         outputs["glb"] = str(glb_path)
         geometry_metrics["glb_container"] = inspect_glb_container(glb_path)
@@ -918,6 +1087,8 @@ def build(spec: Dict[str, Any], mode: str, root: Path, render_lookbook: bool,
             "The concept GLB is deliberately suffixed __CONCEPT and is not eligible for public viewer registration.",
             "The look-development fill and matte-black ceramic finish are not confirmed service facts."
         ])
+    if mode == "demo":
+        warnings.extend(["DEMO ONLY: geometry, dimensions, fills, recipes and packaging are synthetic sample values.", "The __DEMO GLB is not eligible for public viewer registration or real product claims."])
     if mode == "final":
         warnings.append("Final approval remains false until a reviewer compares all outputs with approved product photographs.")
     report_path = write_report(root, spec, mode, outputs, warnings, geometry_metrics)
