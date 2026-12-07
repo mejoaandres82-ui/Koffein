@@ -273,7 +273,7 @@ The Windows job parsed the PowerShell setup script; it did not execute a full wo
 
 ### Previous complete CI gate — read-only reconciliation slice
 
-All relevant workflows completed successfully against the earlier branch code head `3d1f77ef3737125892e000ffcb97c1c5d94841`:
+All relevant workflows completed successfully against the earlier branch code head `3d1f77ef3737125892e000ffcb97c1c5d6a94841`:
 
 - Procurement Domain: [run 47914000039](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47914000039) — **48/48 PASS**.
 - Channel Order Bridge: [run 47913999878](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47913999878) — **44/44 PASS**.
