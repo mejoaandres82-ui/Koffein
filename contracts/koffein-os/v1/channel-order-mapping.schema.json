@@ -98,7 +98,9 @@
         "required",
         "ownerApproved",
         "stagingVerified",
-        "liveEnabled"
+        "liveEnabled",
+        "priceParityVerified",
+        "priceParityEvidence"
       ],
       "properties": {
         "required": {
@@ -112,6 +114,16 @@
         },
         "liveEnabled": {
           "const": false
+        },
+        "priceParityVerified": {
+          "type": "boolean"
+        },
+        "priceParityEvidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
         }
       }
     }
@@ -407,6 +419,12 @@
               },
               "stagingVerified": {
                 "const": false
+              },
+              "priceParityVerified": {
+                "const": false
+              },
+              "priceParityEvidence": {
+                "type": "null"
               }
             }
           }
@@ -439,6 +457,13 @@
               },
               "liveEnabled": {
                 "const": false
+              },
+              "priceParityVerified": {
+                "const": true
+              },
+              "priceParityEvidence": {
+                "type": "string",
+                "minLength": 1
               }
             }
           }
