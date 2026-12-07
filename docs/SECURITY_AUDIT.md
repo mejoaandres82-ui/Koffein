@@ -12,6 +12,8 @@
 - El visor de assets conceptuales y serviceware restringe URLs al mismo origen y a la ruta de activos prevista.
 - dataLayer remoto requiere KOFFEIN_ANALYTICS_CONSENT === true; el plugin no concede consentimiento.
 - La interfaz de búsqueda envía longitud de consulta, no el texto.
+- Favoritos locales solo almacenan slugs de producto validados en `localStorage` (máximo 100); no guardan identidad, contacto ni pedidos y no se sincronizan con servidor.
+- Si `localStorage` está bloqueado/corrupto, Favorites opera en memoria de la sesión; el UI no promete persistencia entre sesiones.
 - El HTML dinámico usa escapeHtml para valores de catálogo y botones con estados de interacción.
 
 ## Riesgos pendientes
