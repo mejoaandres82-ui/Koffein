@@ -168,6 +168,29 @@ def validate_spec(spec: Dict[str, Any], mode: str = "validate", root: Optional[P
             errors.append("Demo material must carry synthetic_demo evidence status.")
         if spec.get("quality_assurance", {}).get("simulation_only") is not True:
             errors.append("Demo QA report must keep simulation_only=true.")
+        components = parts.get("demo_components", {})
+        for key in ("top_style", "garnish_style", "accent_color", "secondary_color"):
+            if not isinstance(components.get(key), str) or not components[key].strip():
+                errors.append("Demo product-specific lookdev requires demo_components.{}.".format(key))
+        supported_top_styles = {
+            "crema", "thin_crema", "latte_rosetta", "latte_heart", "latte_leaf",
+            "cocoa_dust", "gelato_scoop", "citrus_wheel", "sparkling_bubbles",
+            "silk_foam", "botanical_petals", "jasmine_petals", "bergamot_twist",
+            "mint_leaves", "spice_blossom", "matcha_whisk", "ice_window",
+            "cardamom_pods", "packaging_label"
+        }
+        if components.get("top_style") not in supported_top_styles:
+            errors.append("Unsupported DEMO top_style={!r}.".format(components.get("top_style")))
+        for key in ("accent_color", "secondary_color", "foam_color", "label_color"):
+            color = components.get(key)
+            if color is not None and (not isinstance(color, str) or len(color) != 7 or not color.startswith("#")):
+                errors.append("Demo art-direction color {} must be a #RRGGBB value.".format(key))
+        for key in ("ice_count", "bubble_count"):
+            value = components.get(key, 0)
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
+                errors.append("Demo component {} must be non-negative.".format(key))
+        if spec.get("quality_assurance", {}).get("individual_hero_render_required") is not True:
+            errors.append("Demo scene must require an individual editorial hero render.")
 
     if mode == "final":
         archetype_id = spec.get("product_archetype")
@@ -880,14 +903,14 @@ def configure_render(scene: Any, spec: Dict[str, Any], mode: str) -> str:
         try:
             scene.render.engine = "BLENDER_EEVEE_NEXT"
             try:
-                scene.eevee.taa_render_samples = 16
+                scene.eevee.taa_render_samples = 48
             except Exception:
                 pass
             engine_label = "BLENDER_EEVEE_NEXT"
         except Exception:
             # Compatibility fallback for older Blender builds.
             scene.render.engine = "CYCLES"
-            scene.cycles.samples = 16
+            scene.cycles.samples = 32
             scene.cycles.use_denoising = True
             engine_label = "CYCLES_PREVIEW_16_SAMPLES"
     else:
@@ -1290,6 +1313,19 @@ def render_camera(scene: Any, camera: Any, resolution: Tuple[int, int], path: Pa
     return path
 
 
+def render_demo_hero(spec: Dict[str, Any], root: Path, camera: Any) -> Path:
+    """Render one portrait editorial hero per synthetic demo product."""
+    product_id = spec["product_id"]
+    deliverable = spec.get("image_deliverables", {}).get("editorial_hero", {})
+    relative_path = deliverable.get("file") or (
+        "assets/products/{}/renders/{}__DEMO__editorial-hero.png".format(product_id, product_id)
+    )
+    path = root / relative_path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    render_camera(bpy.context.scene, camera, (1200, 1500), path)
+    return path
+
+
 def image_pixels(image: Any) -> array:
     width, height = int(image.size[0]), int(image.size[1])
     data = array("f", [0.0]) * (width * height * 4)
@@ -1571,7 +1607,7 @@ def write_report(root: Path, spec: Dict[str, Any], mode: str,
 
 
 def build(spec: Dict[str, Any], mode: str, root: Path, render_lookbook: bool,
-          save_project: bool, do_export: bool) -> Dict[str, Any]:
+          save_project: bool, do_export: bool, render_hero: bool = False) -> Dict[str, Any]:
     require_blender()
     errors = validate_spec(spec, mode, root)
     if errors:
@@ -1595,6 +1631,10 @@ def build(spec: Dict[str, Any], mode: str, root: Path, render_lookbook: bool,
     if render_lookbook:
         suffix = "__CONCEPT" if mode == "concept" else ("__DEMO" if mode == "demo" else "")
         outputs.update(render_all_views(spec, root, cameras, suffix))
+    if render_hero:
+        if mode != "demo":
+            raise ValueError("The individual editorial hero render is available only in DEMO mode.")
+        outputs["editorial_hero"] = str(render_demo_hero(spec, root, cameras["hero_three_quarter"]))
     if mode in ("concept", "final", "demo") and do_export:
         glb_path = export_glb(root, product_id, mode)
         outputs["glb"] = str(glb_path)
