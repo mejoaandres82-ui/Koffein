@@ -7,6 +7,9 @@ on:
       - "upstream/flocafe"
       - "integrations/flocafe/**"
       - "tests/flocafe-menu-adapter.test.mjs"
+      - "tests/koffein-os-local-demo.test.mjs"
+      - "docs/KOFFEIN_OS_LOCAL_DEMO_GUIDE.md"
+      - "scripts/setup-koffein-os-demo.ps1"
       - "catalog/koffein-digital-menu.v15.json"
       - ".github/workflows/koffein-flocafe-engine.yml"
   push:
@@ -43,8 +46,8 @@ jobs:
           grep -q "MIT License" upstream/flocafe/LICENSE
       - name: Check adapter syntax
         run: node --check integrations/flocafe/tools/build-menu-import.mjs
-      - name: Run Koffein menu adapter contracts
-        run: node --test tests/flocafe-menu-adapter.test.mjs
+      - name: Run Koffein menu and Windows demo bootstrap contracts
+        run: node --test tests/flocafe-menu-adapter.test.mjs tests/koffein-os-local-demo.test.mjs
       - name: Generate isolated DEMO import bundle
         run: |
           node integrations/flocafe/tools/build-menu-import.mjs --out "$RUNNER_TEMP/koffein-demo-menu"
