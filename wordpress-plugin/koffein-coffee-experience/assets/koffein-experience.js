@@ -200,6 +200,16 @@
         '</section>'
       : "";
 
+    var coffeeLab = config.showCoffeeLab !== false
+      ? '<section class="kcx-coffee-lab" id="kcx-lab" data-kcx-lab aria-labelledby="kcx-lab-title">' +
+          '<div class="kcx-lab-intro"><div><div class="kcx-section-kicker">KOFFEIN / COFFEE LAB</div><h2 id="kcx-lab-title">Una taza tiene muchas historias.</h2></div><p>Explora preparación, ciencia, cultura y origen a tu ritmo. El aprendizaje es voluntario y no necesitas completar ninguna ficha para pedir.</p></div>' +
+          '<p class="kcx-lab-policy">CONTENIDO EDUCATIVO · Las recetas, proporciones y parámetros específicos de Koffein que no están documentados se muestran como simulación o por confirmar. Esta biblioteca no sustituye la ficha vigente del lote ni la información comercial.</p>' +
+          '<div class="kcx-lab-tools"><div class="kcx-lab-filters" data-kcx-lab-filters role="group" aria-label="Filtrar fichas del Coffee Lab"></div><label class="kcx-lab-search"><span aria-hidden="true">⌕</span><span class="kcx-sr-only">Buscar en Coffee Lab</span><input type="search" data-kcx-lab-search placeholder="Buscar una preparación u origen…" autocomplete="off" /></label></div>' +
+          '<div class="kcx-lab-status" data-kcx-lab-status role="status" aria-live="polite">Cargando contenido educativo…</div>' +
+          '<div class="kcx-lab-grid" data-kcx-lab-grid></div>' +
+        '</section>'
+      : "";
+
     root.innerHTML =
       '<div class="kcx-app">' +
         '<header class="kcx-header">' +
@@ -211,6 +221,7 @@
             '<a href="#kcx-catalogue">Explorar</a>' +
             (config.showFinder !== false ? '<a href="#kcx-finder">Encuentra tu café</a>' : '') +
             (config.showRoastery !== false ? '<a href="#kcx-roastery">La tostadora</a>' : '') +
+            (config.showCoffeeLab !== false ? '<a href="#kcx-lab">Coffee Lab</a>' : '') +
           '</nav>' +
           '<div class="kcx-header-actions">' +
             '<a class="kcx-shop-link" href="' + escapeHtml(config.shopUrl || "#") + '">Tienda ↗</a>' +
@@ -257,6 +268,7 @@
 
           finder +
           roastery +
+          coffeeLab +
 
           '<section class="kcx-visit" id="kcx-visit">' +
             '<div class="kcx-visit-copy"><div class="kcx-section-kicker">COME BY THE BAR</div><h2>El café continúa<br><em>en la casa.</em></h2><p>Te esperamos en nuestra barra y tostaduría en el Centro Histórico de Querétaro.</p><a class="kcx-button kcx-button-outline" href="' + escapeHtml(config.contactUrl || "#") + '">Cómo llegar <span aria-hidden="true">↗</span></a></div>' +
@@ -273,6 +285,10 @@
         '<div class="kcx-cart-head"><div><div class="kcx-section-kicker">YOUR SELECTION</div><h2 id="kcx-cart-title">Tu bolsa.</h2></div><button class="kcx-icon-button" type="button" data-action="close-cart" aria-label="Cerrar bolsa">×</button></div>' +
         '<div class="kcx-cart-content" data-kcx-cart-content><p>Preparando tu bolsa…</p></div>' +
         '<div class="kcx-cart-foot"><div class="kcx-cart-total"><span>Subtotal</span><strong data-kcx-cart-total>—</strong></div><a class="kcx-button kcx-button-primary kcx-checkout" data-action="checkout" href="' + escapeHtml(config.checkoutUrl || "#") + '">Continuar al checkout ↗</a><a class="kcx-cart-link" href="' + escapeHtml(config.cartUrl || "#") + '">Ver carrito completo</a></div>' +
+      '</dialog>' +
+      '<dialog class="kcx-lab-dialog" data-kcx-lab-dialog aria-labelledby="kcx-lab-dialog-title">' +
+        '<button class="kcx-lab-dialog-close" type="button" data-kcx-lab-close aria-label="Cerrar Coffee Lab">×</button>' +
+        '<div data-kcx-lab-detail></div>' +
       '</dialog>';
   }
 
