@@ -67,7 +67,7 @@ Canonical production files:
 - `photo2geometry/factory/render_batch_blender.py`
 - `tools/sync-kcx-serviceware-assets.mjs`
 
-The catalog contains **29 SKUs**: OBISIDIAN cups, tumblers, bowls, plates, saucers and ramekins; glassware; stainless-steel cutlery and spoons; bamboo matcha scoop and whisk; plus dedicated Chemex, AeroPress, V60 and French-press equipment models.
+The catalog contains **29 SKUs**: OBSIDIAN cups, tumblers, bowls, plates, saucers and ramekins; glassware; stainless-steel cutlery and spoons; bamboo matcha scoop and whisk; plus dedicated equipment assemblies: Chemex glass body and bamboo neck collar; AeroPress barrel, filter cap, internal plunger disk, rod and grip; V60 open conical dripper, lower support rim and individual inner ribs; French-press glass body, lid, plunger rod, filter disk, knob and handle.
 
 The shared geometry families create GLBs and factory reports. Blender imports those GLBs, saves editable `.blend` scenes and renders Cycles PNG previews. Persistent generated sources live at:
 
