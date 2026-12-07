@@ -5,8 +5,9 @@ This is first-party Koffein code, separate from the pinned FloCafe upstream subm
 ## Domain
 
 `procurement-domain.mjs` implements:
-- Supplier identity and active state.
-- Purchase-order snapshot and currency checks.
+- Supplier identity, active state and supplier-item catalogue (SKU, mapped supply, pack size, MOQ, purchase/base unit conversion, quoted cost, currency, effective date and quote reference).
+- Reorder proposals from base-unit on-hand, average daily consumption, minimum stock, supplier lead time and safety days; conversion back to purchase units, then rounding to pack size and MOQ. Every proposal is approval-required and cannot auto-submit.
+- Purchase-order snapshot and currency checks, including pack-size multiples.
 - Draft → approved → ordered → partially received → received/cancelled.
 - Partial receipt, over-receipt prevention and immutable receipt history.
 - Purchase-to-base-unit conversion at 0.001 precision.
@@ -28,6 +29,7 @@ The console:
 - Creates and approves purchase orders.
 - Marks an approved order as sent.
 - Records complete or partial receipts.
+- Manages supplier SKUs/pack sizes and suggests replenishment quantities without placing an order.
 - Generates stock-posting events.
 - Simulates success, timeout, and operator reconciliation.
 - Persists state locally; use browser storage reset to reset the demo.
