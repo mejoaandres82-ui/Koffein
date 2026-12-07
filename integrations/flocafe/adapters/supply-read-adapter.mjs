@@ -51,6 +51,15 @@ function normalizeUnit(value) {
   return String(value ?? "").trim().toLowerCase();
 }
 
+export function floCafeProcurementReasonMarker(idempotencyKey) {
+  const key = safeText(idempotencyKey, "idempotencyKey");
+  const marker = "KOFFEIN_OS_PROCUREMENT:" + key;
+  if (marker.length > 500) {
+    throw new FloCafeSupplyAdapterError("INVALID_ARGUMENT", "The procurement marker exceeds FloCafe's reason length limit");
+  }
+  return marker;
+}
+
 function safePositiveInteger(value, field) {
   const number = Number(value);
   if (!Number.isSafeInteger(number) || number <= 0) {
@@ -185,10 +194,9 @@ export function createFloCafeSupplyReadAdapter({
     };
   }
 
-  async function findMovementByReference({ supplyId, referenceType, referenceId, signal }) {
+  async function findMovementByIdempotencyKey({ supplyId, idempotencyKey, signal }) {
     const expectedSupplyId = safeText(supplyId, "supplyId");
-    const expectedReferenceType = safeText(referenceType, "referenceType");
-    const expectedReferenceId = safeText(referenceId, "referenceId");
+    const expectedReason = floCafeProcurementReasonMarker(idempotencyKey);
     const found = [];
     let beforeId;
     let pages = 0;
@@ -202,8 +210,7 @@ export function createFloCafeSupplyReadAdapter({
       });
       found.push(...page.movements.filter(item =>
         item.supply_id === expectedSupplyId &&
-        item.reference_type === expectedReferenceType &&
-        item.reference_id === expectedReferenceId
+        item.reason === expectedReason
       ));
       beforeId = page.nextCursor;
       pages += 1;
@@ -218,7 +225,7 @@ export function createFloCafeSupplyReadAdapter({
     if (found.length > 1) {
       throw new FloCafeSupplyAdapterError(
         "DUPLICATE_REMOTE_MOVEMENTS",
-        "FloCafe already contains more than one movement for this external reference",
+        "FloCafe already contains more than one movement with this Koffein idempotency marker",
         { count: found.length }
       );
     }
@@ -229,10 +236,10 @@ export function createFloCafeSupplyReadAdapter({
     if (!event || typeof event !== "object") {
       throw new FloCafeSupplyAdapterError("INVALID_ARGUMENT", "A stock posting event is required");
     }
-    const movement = await findMovementByReference({
+    const expectedReason = floCafeProcurementReasonMarker(event.idempotencyKey);
+    const movement = await findMovementByIdempotencyKey({
       supplyId: event.supplyId,
-      referenceType: "koffein_os_procurement",
-      referenceId: event.idempotencyKey,
+      idempotencyKey: event.idempotencyKey,
       signal
     });
     if (!movement) {
@@ -249,6 +256,7 @@ export function createFloCafeSupplyReadAdapter({
       (event.inventoryDirection === "DECREASE" ? -1 : event.inventoryDirection === "INCREASE" ? 1 : 0);
     const matches =
       expectedMovementType !== null &&
+      movement.reason === expectedReason &&
       movement.movement_type === expectedMovementType &&
       normalizeUnit(movement.unit) === normalizeUnit(event.unit) &&
       Math.abs(movement.quantity_delta - expectedDelta) <= QUANTITY_TOLERANCE;
@@ -277,7 +285,7 @@ export function createFloCafeSupplyReadAdapter({
     listSupplies,
     getSupply,
     listSupplyMovements,
-    findMovementByReference,
+    findMovementByIdempotencyKey,
     inspectStockPosting
   });
 }
