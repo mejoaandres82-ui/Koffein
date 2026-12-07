@@ -6,7 +6,8 @@
   "policy": {
     "mappings_are_proposed_not_verified": true,
     "do_not_infer_actual_serving_ware_without_koffein_reference_photos": true,
-    "generated_serviceware_is_prototype_until_visual_ergonomic_and_material_review": true
+    "generated_serviceware_is_prototype_until_visual_ergonomic_and_material_review": true,
+    "method_equipment_is_already_represented_by_its_own_menu_product_model": true
   },
   "assignments": [
     {
@@ -16,8 +17,9 @@
         "obsidian_saucer",
         "steel_espresso_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "americano",
@@ -26,8 +28,9 @@
         "obsidian_saucer",
         "steel_espresso_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "cappuccino",
@@ -36,8 +39,9 @@
         "obsidian_saucer",
         "steel_espresso_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "flat-white",
@@ -46,8 +50,9 @@
         "obsidian_saucer",
         "steel_espresso_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "latte",
@@ -56,8 +61,9 @@
         "obsidian_saucer",
         "steel_espresso_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "mocha",
@@ -66,63 +72,64 @@
         "obsidian_saucer",
         "steel_espresso_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "affogato",
       "serviceware_ids": [
-        "obsidian_espresso_cup",
-        "obsidian_saucer",
-        "steel_espresso_spoon"
+        "obsidian_ramekin",
+        "steel_dessert_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "chemex",
       "serviceware_ids": [
-        "chemex_carafe",
         "obsidian_low_cup"
       ],
+      "equipment_product_id": "chemex",
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "aeropress",
       "serviceware_ids": [
-        "aeropress_brewer",
         "obsidian_low_cup"
       ],
+      "equipment_product_id": "aeropress",
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "v60",
       "serviceware_ids": [
-        "v60_dripper",
         "obsidian_low_cup"
       ],
+      "equipment_product_id": "v60",
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "prensa-francesa",
       "serviceware_ids": [
-        "french_press",
         "obsidian_low_cup"
       ],
+      "equipment_product_id": "prensa-francesa",
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "cold-brew",
       "serviceware_ids": [
-        "clear_tumbler",
-        "steel_long_spoon"
+        "obsidian_low_cup"
       ],
+      "equipment_product_id": "cold-brew",
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "jazmin",
@@ -131,8 +138,9 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "good-feeling",
@@ -141,8 +149,9 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "golden-lavanda",
@@ -151,8 +160,9 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "abril-en-mexico",
@@ -161,8 +171,9 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "chai-herbal",
@@ -171,8 +182,9 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "maracuya",
@@ -181,8 +193,9 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "moras-selva",
@@ -191,8 +204,9 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "taro-caliente",
@@ -201,8 +215,9 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "p-spice",
@@ -211,8 +226,9 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "chai-caliente",
@@ -221,24 +237,27 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "agua-mineral",
       "serviceware_ids": [
         "clear_water_glass"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "soda",
       "serviceware_ids": [
         "clear_water_glass"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "frappe-chai",
@@ -246,8 +265,9 @@
         "clear_tumbler",
         "steel_long_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "frappe-taro",
@@ -255,8 +275,9 @@
         "clear_tumbler",
         "steel_long_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "frappe-pumpkin",
@@ -264,8 +285,9 @@
         "clear_tumbler",
         "steel_long_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "smoothie-mango",
@@ -273,8 +295,9 @@
         "clear_tumbler",
         "steel_long_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "smoothie-fresa",
@@ -282,8 +305,9 @@
         "clear_tumbler",
         "steel_long_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "smoothie-pendiente",
@@ -291,8 +315,9 @@
         "clear_tumbler",
         "steel_long_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "usucha",
@@ -301,8 +326,9 @@
         "bamboo_matcha_whisk",
         "bamboo_matcha_scoop"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "koicha",
@@ -311,8 +337,9 @@
         "bamboo_matcha_whisk",
         "bamboo_matcha_scoop"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "matcha-frappe",
@@ -321,8 +348,9 @@
         "bamboo_matcha_whisk",
         "bamboo_matcha_scoop"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "matcha-caliente",
@@ -331,8 +359,9 @@
         "bamboo_matcha_whisk",
         "bamboo_matcha_scoop"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "cacao-clasico",
@@ -341,8 +370,9 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "cacao-fermentado",
@@ -351,8 +381,9 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "cacao-cardamomo",
@@ -361,8 +392,9 @@
         "obsidian_saucer",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "bagel-serrano",
@@ -371,8 +403,9 @@
         "steel_dinner_fork",
         "steel_dinner_knife"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "bagel-vegetariano",
@@ -381,8 +414,9 @@
         "steel_dinner_fork",
         "steel_dinner_knife"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "bagel-pavo",
@@ -391,8 +425,9 @@
         "steel_dinner_fork",
         "steel_dinner_knife"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "bagel-roast-beef",
@@ -401,8 +436,9 @@
         "steel_dinner_fork",
         "steel_dinner_knife"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "bagel-salmon",
@@ -411,8 +447,9 @@
         "steel_dinner_fork",
         "steel_dinner_knife"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "bowl-mediterraneo",
@@ -421,8 +458,9 @@
         "steel_dinner_fork",
         "steel_dinner_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "bowl-cesar",
@@ -431,8 +469,9 @@
         "steel_dinner_fork",
         "steel_dinner_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "strudel",
@@ -441,8 +480,9 @@
         "steel_dessert_fork",
         "steel_dessert_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "cheesecake",
@@ -451,8 +491,9 @@
         "steel_dessert_fork",
         "steel_dessert_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "panque",
@@ -461,8 +502,9 @@
         "steel_dessert_fork",
         "steel_dessert_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "brownie",
@@ -471,8 +513,9 @@
         "steel_dessert_fork",
         "steel_dessert_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "galleta-una",
@@ -481,8 +524,9 @@
         "steel_dessert_fork",
         "steel_dessert_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "galletas-tres",
@@ -491,8 +535,9 @@
         "steel_dessert_fork",
         "steel_dessert_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "pie-limon",
@@ -501,44 +546,51 @@
         "steel_dessert_fork",
         "steel_dessert_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "bourbune-ambar",
       "serviceware_ids": [],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "dinastia-altamirano",
       "serviceware_ids": [],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "el-mirador",
       "serviceware_ids": [],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "granel-1kg",
       "serviceware_ids": [],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "granel-500g",
       "serviceware_ids": [],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "granel-250g",
       "serviceware_ids": [],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "helado",
@@ -546,8 +598,9 @@
         "obsidian_ramekin",
         "steel_dessert_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "carga-espresso",
@@ -555,16 +608,18 @@
         "obsidian_espresso_cup",
         "steel_espresso_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "leche-vegetal",
       "serviceware_ids": [
-        "obsidian_latte_cup"
+        "obsidian_ramekin"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "chiles-soya",
@@ -572,8 +627,9 @@
         "obsidian_ramekin",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
     {
       "product_id": "honey-mustard",
@@ -581,8 +637,9 @@
         "obsidian_ramekin",
         "steel_tasting_spoon"
       ],
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
-      "source_rule": "Map is a serviceware design proposal, not evidence of actual restaurant presentation."
+      "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     }
   ]
 }
