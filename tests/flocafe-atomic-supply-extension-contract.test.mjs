@@ -1,12 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const ROOT = new URL("../integrations/flocafe/upstream-extension/", import.meta.url);
 const migration = readFileSync(new URL("migration-v141.sql", ROOT), "utf8");
 const service = readFileSync(new URL("atomic-supply-postings.ts", ROOT), "utf8");
 const route = readFileSync(new URL("INTEGRATION-API-ROUTE.md", ROOT), "utf8");
 const adapter = readFileSync(new URL("../adapters/supply-write-adapter.mjs", ROOT), "utf8");
+const installerPath = fileURLToPath(new URL("apply-to-pinned-flocafe.mjs", ROOT));
+const installer = readFileSync(installerPath, "utf8");
 
 test("upstream migration stores durable external idempotency and unique ledger references", () => {
   assert.match(migration, /CREATE TABLE IF NOT EXISTS integration_supply_postings/);
@@ -72,4 +76,17 @@ test("new event validates current currency and exact supply base unit after the 
 test("supply write scope is least-privilege and sensitive by default", () => {
   assert.ok(route.includes("'supplies:write': 'supplies.manage'"));
   assert.ok(route.includes("SENSITIVE_SCOPES") && route.includes("'supplies:write'"));
+});
+
+test("pinned FloCafe installer is syntactically valid and fail-closed by default", () => {
+  const syntax = spawnSync(process.execPath, ["--check", installerPath], { encoding: "utf8" });
+  assert.equal(syntax.status, 0, syntax.stderr || syntax.stdout || "installer syntax check failed");
+  assert.match(installer, /EXPECTED_SUBMODULE_SHA = "5efbb9e8ce332e896fed9fc355f938ed1e8aaf62"/);
+  assert.match(installer, /const APPLY = process\.argv\.includes\("--apply"\)/);
+  assert.match(installer, /status = git\("status", "--porcelain"/);
+  assert.match(installer, /replaceExactlyOnce/);
+  assert.match(installer, /add_atomic_integration_supply_postings/);
+  assert.match(installer, /feat\/koffein-supply-postings-v141/);
+  assert.match(installer, /if \(!APPLY\)/);
+  assert.match(installer, /does not apply.*live|Migration: v141 \(registered; it is not executed/);
 });
