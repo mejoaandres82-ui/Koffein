@@ -12,6 +12,7 @@ test("the learning manifest includes 27 optional educational cards and three ori
   const result = buildCoffeeLabPayload(source);
   assert.equal(result.item_count, 27);
   assert.equal(result.retail_coffee_count, 3);
+  assert.equal(result.technical_concept_count, 3);
   assert.equal(result.policy.learning_is_optional, true);
   assert.equal(result.policy.no_checkout_or_order_actions, true);
 });
@@ -67,4 +68,22 @@ test("the source requires optional learning and source provenance for every card
   required.items[0].order_optional = false;
   required.items[0].optional_order = false;
   assert.throws(() => buildCoffeeLabPayload(required), /incompleta o sin fuentes/);
+});
+
+
+test("CVA, Agtron and water chemistry cards carry independent sources and no Koffein measurements", () => {
+  const result = buildCoffeeLabPayload(source);
+  const concepts = new Map(result.technical_concepts.map((item) => [item.id, item]));
+  assert.ok(concepts.has("coffee-value-assessment"));
+  assert.ok(concepts.has("agtron-roast-color"));
+  assert.ok(concepts.has("water-mineralization"));
+  for (const item of concepts.values()) {
+    assert.match(item.status, /SIN|SIN MEDICIÓN|SIN EVALUACIÓN|SIN LECTURAS|SIN MEDICIÓN DE AGUA/);
+    assert.ok(item.sources.length > 0);
+    assert.ok(item.sources.every((url) => url.startsWith("https://")));
+    assert.equal(item.learning_is_optional, true);
+  }
+  assert.match(concepts.get("agtron-roast-color").technical, /No existe lectura Agtron/);
+  assert.match(concepts.get("water-mineralization").technical, /No se han aportado análisis de agua/);
+  assert.match(concepts.get("coffee-value-assessment").technical, /No se presenta una puntuación CVA/);
 });
