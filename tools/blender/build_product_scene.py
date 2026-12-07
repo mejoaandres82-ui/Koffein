@@ -44,7 +44,7 @@ def blender_arguments(argv: Sequence[str]) -> List[str]:
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec", required=True, help="Product scene JSON path")
-    parser.add_argument("--mode", choices=("validate", "validate-concept", "validate-final", "preview", "concept", "demo", "final"), default="validate")
+    parser.add_argument("--mode", choices=("validate", "validate-concept", "validate-final", "validate-demo", "preview", "concept", "demo", "final"), default="validate")
     parser.add_argument("--output-root", default=".", help="Repository root for generated artifacts")
     parser.add_argument("--render-lookbook", action="store_true", help="Render hero, QA views and 3-zone lookbook")
     parser.add_argument("--no-save-blend", action="store_true")
@@ -1102,15 +1102,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     root = Path(args.output_root).resolve()
     spec = load_json(spec_path)
 
-    if args.mode in ("validate", "validate-concept", "validate-final"):
-        validation_mode = "final" if args.mode == "validate-final" else ("concept" if args.mode == "validate-concept" else "validate")
+    if args.mode in ("validate", "validate-concept", "validate-final", "validate-demo"):
+        validation_mode = "final" if args.mode == "validate-final" else ("concept" if args.mode == "validate-concept" else ("demo" if args.mode == "validate-demo" else "validate"))
         errors = validate_spec(spec, validation_mode, root)
         if errors:
             print("Koffein scene spec rejected:")
             for error in errors:
                 print(" - " + error)
             return 2
-        label = "final production contract valid" if validation_mode == "final" else ("parametric cup concept contract valid" if validation_mode == "concept" else "scene spec valid")
+        label = "final production contract valid" if validation_mode == "final" else ("parametric cup concept contract valid" if validation_mode == "concept" else ("demo scene contract valid" if validation_mode == "demo" else "scene spec valid"))
         print("Koffein {}: {}".format(label, spec["product_id"]))
         return 0
 
