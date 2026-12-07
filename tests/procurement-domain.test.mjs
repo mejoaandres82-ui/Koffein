@@ -4,6 +4,8 @@ import {
   ProcurementError,
   createSupplier,
   createPurchaseOrder,
+  createSupplierItem,
+  buildReorderProposal,
   approvePurchaseOrder,
   markPurchaseOrderOrdered,
   cancelPurchaseOrder,
@@ -177,4 +179,99 @@ test("cancellation after a goods receipt is prohibited; receipts remain auditabl
   assert.throws(() => cancelPurchaseOrder(result.purchaseOrder, {
     actorId: "demo-manager", at, reason: "No longer needed"
   }), error => error.code === "INVALID_STATE" || error.code === "RECEIPTS_EXIST");
+});
+
+
+test("supplier item snapshots SKU, pack, unit conversion and quoted cost", () => {
+  const item = createSupplierItem({
+    supplierItemId: "demo-supplier-item-coffee",
+    supplyId: "demo-supply-coffee",
+    supplierSku: "BEAN-001",
+    itemLabel: "Café de ejemplo",
+    purchaseUnit: "KG",
+    baseUnit: "G",
+    conversionNumerator: 1000,
+    conversionDenominator: 1,
+    packSizeMilli: 1000,
+    minimumOrderQuantityMilli: 2000,
+    quotedUnitCostMinor: 18000,
+    currency: "MXN",
+    priceEffectiveAt: at,
+    quoteReference: "QUOTE-DEMO-001",
+    dataLabel: "SIMULATION"
+  }, supplier);
+  assert.equal(item.supplierId,supplier.supplierId);
+  assert.equal(item.packSizeMilli,1000);
+  assert.equal(item.minimumOrderQuantityMilli,2000);
+  assert.equal(item.quotedUnitCostMinor,18000);
+  assert.equal(item.dataLabel,"SIMULATION");
+});
+
+test("reorder advisor rounds to pack size and MOQ without submitting an order", () => {
+  const item = createSupplierItem({
+    supplierItemId: "demo-supplier-item-milk",
+    supplyId: "demo-supply-milk",
+    supplierSku: "MILK-001",
+    itemLabel: "Leche de ejemplo",
+    purchaseUnit: "L",
+    baseUnit: "ML",
+    conversionNumerator: 1000,
+    conversionDenominator: 1,
+    packSizeMilli: 1000,
+    minimumOrderQuantityMilli: 3000,
+    quotedUnitCostMinor: 3200,
+    currency: "MXN",
+    priceEffectiveAt: at,
+    dataLabel: "SIMULATION"
+  }, supplier);
+  const proposal = buildReorderProposal({
+    supplierItem: item,
+    onHandQuantityMilli: 1500,
+    averageDailyConsumptionMilli: 1000,
+    leadTimeDays: 2,
+    safetyDays: 1,
+    minimumStockMilli: 500,
+    dataLabel: "SIMULATION"
+  });
+  assert.equal(proposal.status,"SUGGESTED");
+  assert.equal(proposal.targetQuantityMilli,3500);
+  assert.equal(proposal.recommendedOrderQuantityMilli,3000);
+  assert.equal(proposal.estimatedCostMinor,9600);
+  assert.equal(proposal.requiresApproval,true);
+  assert.equal(proposal.autoSubmit,false);
+});
+
+test("reorder advisor returns no-action when stock covers lead time and safety demand", () => {
+  const item = createSupplierItem({
+    supplierItemId:"demo-supplier-item-tea",supplyId:"demo-tea",supplierSku:"TEA-001",
+    itemLabel:"Té de ejemplo",purchaseUnit:"KG",baseUnit:"G",
+    conversionNumerator:1000,conversionDenominator:1,packSizeMilli:1000,
+    minimumOrderQuantityMilli:1000,quotedUnitCostMinor:10000,currency:"MXN",
+    priceEffectiveAt:at,dataLabel:"SIMULATION"
+  },supplier);
+  const proposal = buildReorderProposal({
+    supplierItem:item,onHandQuantityMilli:8000,averageDailyConsumptionMilli:500,
+    leadTimeDays:3,safetyDays:2,minimumStockMilli:1000
+  });
+  assert.equal(proposal.status,"NO_ACTION");
+  assert.equal(proposal.recommendedOrderQuantityMilli,0);
+  assert.equal(proposal.autoSubmit,false);
+});
+
+test("reorder advisor rejects invalid stock and negative planning horizons", () => {
+  const item = createSupplierItem({
+    supplierItemId:"demo-supplier-item-oats",supplyId:"demo-oats",supplierSku:"OATS-001",
+    itemLabel:"Avena de ejemplo",purchaseUnit:"KG",baseUnit:"G",
+    conversionNumerator:1000,conversionDenominator:1,packSizeMilli:1000,
+    minimumOrderQuantityMilli:1000,quotedUnitCostMinor:7000,currency:"MXN",
+    priceEffectiveAt:at,dataLabel:"SIMULATION"
+  },supplier);
+  assert.throws(()=>buildReorderProposal({
+    supplierItem:item,onHandQuantityMilli:-1,averageDailyConsumptionMilli:100,
+    leadTimeDays:2
+  }),error=>error.code==="INVALID_AMOUNT");
+  assert.throws(()=>buildReorderProposal({
+    supplierItem:item,onHandQuantityMilli:100,averageDailyConsumptionMilli:100,
+    leadTimeDays:-1
+  }),error=>error.code==="INVALID_LEAD_TIME");
 });
