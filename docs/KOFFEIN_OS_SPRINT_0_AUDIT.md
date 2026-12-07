@@ -210,3 +210,12 @@ The Windows job parsed the PowerShell setup script; it did not execute a full wo
 - Procurement suite: **29/29 PASS, 0 failures**, including end-to-end returns/credit-note and inventory-decrease replay.
 - The following commit, `738a42f7c046b883c4c82dfbfbbe80955f50b120`, has the same Git tree as the tested head (metadata-only commit; compare result reports no changed files).
 - PR #21 remains draft/unmerged. Base `main` remains `ccfa1b87d4da32326cfcd060c8e972352c76934f`; current PR head is `738a42f7c046b883c4c82dfbfbbe80955f50b120`.
+
+
+### Raw supply-ledger integration correction
+
+- FloCafe's `POST /api/supplies/:id/movements` route accepts a `reason` field but does not forward `reference_type`/`reference_id` to the supply service.
+- The Koffein adapter therefore reconciles by the exact marker `KOFFEIN_OS_PROCUREMENT:<idempotencyKey>` in the movement `reason` field. The Procurement DEMO outbox displays the marker for manual use.
+- The connector is GET-only and exposes `writeMovements: false`. It verifies existing ledger rows; it does not create inventory movements.
+- A missing marker in the current ledger is not evidence that a remote write never committed and never authorizes automatic retry.
+- Safe automatic writes remain blocked until FloCafe provides an owner-approved, atomic idempotency operation in the same SQLite transaction as the supply movement.
