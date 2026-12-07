@@ -308,3 +308,42 @@ test("a server 5xx after POST is classified as an unknown movement outcome", asy
   );
   assert.equal(writes, 1);
 });
+
+
+test("SIMULATION and UNCONFIRMED outbox events are blocked before the first network request", async () => {
+  for (const dataLabel of ["SIMULATION", "UNCONFIRMED"]) {
+    let calls = 0;
+    const adapter = createFloCafeSupplyWriteAdapter({
+      baseUrl: "http://127.0.0.1:3001",
+      getAccessToken: async () => "staging-key",
+      mode: "STAGING",
+      approval,
+      fetchImpl: async () => { calls += 1; return response(200, capability()); }
+    });
+    await assert.rejects(
+      () => adapter.postStockMovement({ ...receipt(), dataLabel }),
+      error => error.code === "STAGING_EVENT_REQUIRED"
+    );
+    assert.equal(calls, 0);
+  }
+});
+
+test("HTTP 409 after POST is treated as unknown, not as a safe rejection", async () => {
+  let writes = 0;
+  const adapter = createFloCafeSupplyWriteAdapter({
+    baseUrl: "http://127.0.0.1:3001",
+    getAccessToken: async () => "staging-key",
+    mode: "STAGING",
+    approval,
+    fetchImpl: async url => {
+      if (url.endsWith("/openapi.json")) return response(200, capability());
+      writes += 1;
+      return response(409, { error: { code: "idempotency_conflict", message: "Key conflict" } });
+    }
+  });
+  await assert.rejects(
+    () => adapter.postStockMovement(receipt()),
+    error => error.code === "SERVER_OUTCOME_UNKNOWN" && error.details.outcome === "UNKNOWN"
+  );
+  assert.equal(writes, 1);
+});
