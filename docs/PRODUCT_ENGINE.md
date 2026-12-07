@@ -40,6 +40,10 @@ Los conceptos y prototipos cargan bajo demanda y muestran su estado. No se regis
 
 El pipeline ahora copia el catálogo canónico V15 al directorio del plugin como parte de sync-kcx-menu-concepts. La primera corrida completa había fallado después de generar los activos porque esa copia no se realizaba; se añadió un test de regresión. La ejecución 47780276364 debe finalizar para confirmar generación y persistencia de esta rama.
 
+## Smart Pairing (contrato comercial aparte de los assets)
+
+Las relaciones de pairing viven en `assets/kcx-pairing-rules.v1.json`, no en los manifiestos 3D. La lista está inicialmente vacía y requiere una aprobación de Koffein por regla. No se infieren recetas ni complementos por proximidad textual. El motor solo usa relaciones explícitas y estado vivo de WooCommerce para compra/precio; nunca actualiza precio ni crea bundles/descuentos.
+
 ## Próximas mejoras
 
 - Unificar la aprobación para modelos de comida, bebida y utensilios.
