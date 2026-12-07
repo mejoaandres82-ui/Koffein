@@ -354,30 +354,29 @@ Subsequent commits on the PR branch only update documentation/PR description; no
 - The installer prepares changes to `shared/integrations.ts`, `shared/audit.ts`, `main/services/integrations/openapi.ts`, `main/routes/integration-api.ts`, `main/db.ts`, and the new `main/services/integrations/supply-postings.ts`. It registers migration v141 but does not execute the migration, commit or push.
 - Updated `.github/workflows/koffein-procurement.yml` to checkout submodules and execute that dry run against the actual pinned FloCafe checkout. The workflow also watches `integrations/flocafe/upstream-extension/**`.
 
-### Verification — code head `fa050cd6b52b236049b0896b3d98bd741398e52e`
+### Verification — code head `9324dd072086f4f5f45c2988f44f0bee26a922b9`
 
-- Procurement Domain [run 47929680339](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929680339): **80/80 PASS, 0 failures**.
-- Channel Order Bridge [run 47929680565](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929680565): **44/44 PASS, 0 failures**.
-- Core Contracts [run 47929680563](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929680563): **8/8 PASS, 0 failures**.
-- FloCafe Integration [run 47929680367](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929680367): **12/12 PASS, 0 failures**; Windows PowerShell setup parser succeeded.
-- Premium Experience [run 47929680375](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929680375): **56/56 PASS, 0 failures**.
-- FloCafe isolated install/build/SQLite suite [PR run 47929663597](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929663597) and [push run 47929680381](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929680381): both succeeded. Each run checked the immutable upstream SHA, applied the extension in a disposable submodule checkout, validated the generated diff, installed dependencies/Electron runtime, built FloCafe with `npm run build`, then ran the atomic posting acceptance suite with the Electron SQLite runner.
+- Procurement Domain [run 47930432527](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47930432527): **80/80 PASS, 0 failures**.
+- Channel Order Bridge [run 47930432508](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47930432508): **44/44 PASS, 0 failures**.
+- Core Contracts [run 47930432450](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47930432450): **8/8 PASS, 0 failures**.
+- FloCafe Integration [run 47930432561](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47930432561): **12/12 PASS, 0 failures**; Windows PowerShell setup parser succeeded.
+- Premium Experience [run 47930432452](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47930432452): **56/56 PASS, 0 failures**.
+- FloCafe isolated install/build/SQLite suite [PR run 47930432473](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47930432473) and [push run 47930421349](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47930421349): both succeeded. They applied the extension to a disposable checkout, validated the diff, installed dependencies/Electron, compiled FloCafe and ran the SQLite + HTTP acceptance suite.
 
 ### SQLite and HTTP acceptance coverage
 
 The isolated test `tests/integration-supply-posting.test.ts` passed against a temporary real SQLite database:
 
-- A receipt increases stock exactly once and persists the durable reference and response.
-- Same-key/same-payload replay returns the exact original response after API-key rotation and after test mutation of tenant currency and supply base-unit metadata.
-- Same key with a different payload returns 409 and does not create a second movement.
-- Unit mismatch and currency mismatch return 422 and roll back their durable claims.
-- Supplier return is a negative adjustment; the credit amount is audit evidence only.
-- An injected SQLite trigger makes the audit insert fail after the stock movement is attempted; the transaction rolls back stock, movement and idempotency claim together.
-- Actual Express HTTP route checks: a key without `supplies:write` receives 403; OpenAPI exposes `x-required-scope`, `x-idempotency-mode` and `x-durable-ledger-reference`; two concurrent same-key POSTs return one original response plus one replay and leave exactly one stock movement; changed payload returns 409.
+- Receipt creates one positive movement and a durable response; same-key/same-payload replay returns the exact saved response even after API-key rotation and test changes to current currency/supply metadata.
+- Reusing a key with a different payload returns 409 and never creates a second movement.
+- Unknown/deleted supply returns 404 `supply_not_found`; unit and currency mismatches return 422. All rejected operations leave no durable claim or stock delta.
+- Supplier return is a negative adjustment; its credit amount is captured as audit evidence and is not added as positive inventory cost.
+- An injected SQLite trigger fails the audit INSERT after the stock movement is attempted. The transaction rolls back the movement, stock change and idempotency claim as one unit.
+- Actual Express HTTP route checks: a key without `supplies:write` receives 403; OpenAPI advertises `x-required-scope`, `x-idempotency-mode` and `x-durable-ledger-reference`; two concurrent same-process HTTP POSTs with one key leave one stock movement and return one original response plus one replay; changed payload returns 409; unknown supply returns 404.
 
-The successful test output was: `Koffein atomic supply posting acceptance passed (SQLite replay, conflict, rollback, unit, currency, returns, audit failure, HTTP scope, OpenAPI and concurrent duplicate requests).`
+Successful output: `Koffein atomic supply posting acceptance passed (SQLite replay, conflict, rollback, missing supply, unit, currency, returns, audit failure, HTTP scope, OpenAPI and concurrent duplicate requests).`
 
-These are same-process concurrent HTTP requests and a disposable local database; they do not replace a separate multi-process/host concurrency test, a migration-upgrade/restore test on a copy of an existing v140 database, or staging acceptance on the user's actual FloCafe installation.
+This proves the transaction/service and mounted HTTP route against the pinned FloCafe source in an isolated database. Same-process concurrent HTTP requests are covered; a separate multi-process/host concurrency test and an upgrade/restore test using a copy of an already-running v140 database remain outstanding before staging.
 
 ### Remaining external installation gate
 
