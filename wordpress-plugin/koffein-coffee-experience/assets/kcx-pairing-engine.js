@@ -53,6 +53,7 @@
     var policy = rules.policy || {};
     var primaryId = productId(primary);
     if (!primaryId || policy.require_live_store_product !== true) return [];
+    if (!liveCommerce(primary)) return [];
     var maximum = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 2) : 2;
     var byId = new Map(products.map(function (product) { return [productId(product), product]; }));
     var seen = new Set();
