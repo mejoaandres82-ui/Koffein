@@ -1,4 +1,5 @@
 name: Koffein Commerce Experience V14
+# Pinned upstream GLB commits are read with git show; no local asset download is required.
 
 on:
   push:
