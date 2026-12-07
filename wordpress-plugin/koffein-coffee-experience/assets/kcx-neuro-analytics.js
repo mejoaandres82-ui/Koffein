@@ -129,6 +129,16 @@
     });
   });
 
+  root.addEventListener("kcx:favorite_changed", function (event) {
+    var detail = event.detail || {};
+    var slug = String(detail.productSlug || "").slice(0, 80);
+    if (!slug) return;
+    send(detail.saved === true ? "favorite_saved" : "favorite_removed", {
+      product_slug: slug,
+      persistent: detail.persistent === true
+    });
+  });
+
   root.addEventListener("kcx:model_3d_opened", function (event) {
     var slug = String(event.detail && event.detail.productSlug || "").slice(0, 80);
     send("menu_3d_opened", slug ? { product_slug: slug } : {});
