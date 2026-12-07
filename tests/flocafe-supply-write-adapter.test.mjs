@@ -225,7 +225,7 @@ test("a response that does not match supply movement identity is refused", async
   });
   await assert.rejects(
     () => adapter.postStockMovement(receipt()),
-    error => error.code === "REMOTE_MOVEMENT_MISMATCH"
+    error => error.code === "REMOTE_RESPONSE_UNKNOWN" && error.details.outcome === "UNKNOWN"
   );
 });
 
