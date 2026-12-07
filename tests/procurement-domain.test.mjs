@@ -301,3 +301,77 @@ test("procurement schema covers supplier-item and reorder-proposal contracts", (
   assert.equal(schema.$defs.ReorderProposal.properties.requiresApproval.const, true);
   assert.equal(schema.$defs.ReorderProposal.properties.autoSubmit.const, false);
 });
+
+
+test("supplier, PO, receipt and outbox domain objects match their closed JSON Schema contracts", () => {
+  const schema = JSON.parse(readFileSync(
+    new URL("../contracts/koffein-os/v1/procurement.schema.json", import.meta.url),
+    "utf8"
+  ));
+  function resolveRef(ref) {
+    return ref.slice(2).split("/").reduce((value,key)=>value[key],schema);
+  }
+  function assertShape(definition,value,label) {
+    const resolved=definition.$ref?resolveRef(definition.$ref):definition;
+    if(resolved.type!=="object" || !value || typeof value!=="object" || Array.isArray(value)) return;
+    for(const key of resolved.required||[]) {
+      assert.ok(Object.hasOwn(value,key),label+" missing "+key);
+    }
+    if(resolved.additionalProperties===false) {
+      for(const key of Object.keys(value)) {
+        assert.ok(Object.hasOwn(resolved.properties||{},key),label+" has unexpected "+key);
+      }
+    }
+    for(const [key,child] of Object.entries(resolved.properties||{})) {
+      if(!Object.hasOwn(value,key)) continue;
+      const childSchema=child.$ref?resolveRef(child.$ref):child;
+      if(childSchema.type==="object") assertShape(child,value[key],label+"."+key);
+      if(childSchema.type==="array" && Array.isArray(value[key])) {
+        for(let i=0;i<value[key].length;i++) assertShape(childSchema.items,value[key][i],label+"."+key+"["+i+"]");
+      }
+    }
+  }
+
+  const supplier=createSupplier({
+    supplierId:"schema-supplier",name:"Proveedor schema demo",currency:"MXN",
+    leadTimeDays:2,paymentTerms:"SIMULACIÓN",dataLabel:"SIMULATION"
+  });
+  const item=createSupplierItem({
+    supplierItemId:"schema-item",supplyId:"schema-supply",supplierSku:"SKU-1",
+    itemLabel:"Insumo demo",purchaseUnit:"KG",baseUnit:"G",
+    conversionNumerator:1000,conversionDenominator:1,
+    packSizeMilli:1000,minimumOrderQuantityMilli:2000,
+    quotedUnitCostMinor:12000,currency:"MXN",priceEffectiveAt:at,
+    quoteReference:"QUOTE-DEMO",dataLabel:"SIMULATION"
+  },supplier);
+  const proposal=buildReorderProposal({
+    supplierItem:item,onHandQuantityMilli:0,averageDailyConsumptionMilli:100000,
+    leadTimeDays:2,safetyDays:1,minimumStockMilli:0,dataLabel:"SIMULATION"
+  });
+  const po=createPurchaseOrder({
+    purchaseOrderId:"schema-po",supplierId:supplier.supplierId,currency:"MXN",
+    createdAt:at,createdBy:"demo-manager",dataLabel:"SIMULATION",
+    lines:[{
+      lineId:"schema-line",supplyId:item.supplyId,itemLabel:item.itemLabel,supplierSku:item.supplierSku,
+      purchaseUnit:item.purchaseUnit,baseUnit:item.baseUnit,
+      conversionNumerator:item.conversionNumerator,conversionDenominator:item.conversionDenominator,
+      packSizeMilli:item.packSizeMilli,orderedQuantityMilli:2000,
+      unitCostMinor:item.quotedUnitCostMinor,minimumOrderQuantityMilli:item.minimumOrderQuantityMilli
+    }]
+  },supplier);
+  const ordered=markPurchaseOrderOrdered(
+    approvePurchaseOrder(po,{actorId:"demo-owner",at}),
+    {actorId:"demo-owner",at}
+  );
+  const received=receivePurchaseOrder(ordered,{
+    receiptId:"schema-receipt",receivedAt:at,
+    lines:[{lineId:"schema-line",quantityMilli:1000}]
+  },{actorId:"demo-storekeeper"});
+  const event=received.stockPostingEvents[0];
+
+  assertShape(schema.properties.supplier,supplier,"supplier");
+  assertShape(schema.properties.purchaseOrder,received.purchaseOrder,"purchaseOrder");
+  assertShape(schema.$defs.SupplierItem,item,"supplierItem");
+  assertShape(schema.$defs.ReorderProposal,proposal,"reorderProposal");
+  assertShape(schema.$defs.StockPostingEvent,event,"stockPostingEvent");
+});
