@@ -294,7 +294,8 @@ async function bootstrap() {
     }));
     return { ...report, variations: variationReports };
   } catch (error) {
-    paintFailure("No se pudo verificar desde este origen (red, CORS o API). El enlace de compra oficial sigue disponible.");\n    document.querySelectorAll("[data-store-api-variants]").forEach(node => { node.textContent = "Presentaciones no verificadas. Elige peso y molienda en la tienda oficial."; node.dataset.storeApiVariantsState = "connection_error"; });
+    paintFailure("No se pudo verificar desde este origen (red, CORS o API). El enlace de compra oficial sigue disponible.");
+    document.querySelectorAll("[data-store-api-variants]").forEach(node => { node.textContent = "Presentaciones no verificadas. Elige peso y molienda en la tienda oficial."; node.dataset.storeApiVariantsState = "connection_error"; });
     console.warn("[Koffein Store API] Read-only verification unavailable; official product links remain active.", error);
     return { state: "unverified", error: error instanceof Error ? error.message : "unknown" };
   }
