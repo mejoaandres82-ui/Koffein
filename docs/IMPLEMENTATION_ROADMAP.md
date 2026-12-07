@@ -1,45 +1,45 @@
-# Koffein — roadmap de implementación
+# Koffein — roadmap de preservación y reutilización
 
-## P0 — Integridad y base
-- Verificado: build V15 47783512658 persiste 62 conceptos, 29 utensilios, manifiestos y catálogo; inspeccionar visualmente los activos y aprobarlos con Koffein.
-- Completar validación del menú, conflictos, ingredientes, precios y alérgenos con Koffein.
-- Ejecutar pruebas visuales, responsive, keyboard y reduced motion.
-- Validar modelo de activos y lista de dependencias/CSP.
+## Fase actual — preservar con presupuesto cero
 
-## P1 — Conversión
-- Probar instalación del plugin 0.3.3 en staging HTTPS.
-- Verificar Store API, match de slugs, variantes, carrito, cantidades, remove, cupones, checkout y orden de prueba.
-- Completar ficha de producto con campos confirmados y fotos auténticas/aprobadas.
-- Desarrollar configurador solo con variantes reales de WooCommerce.
-- Añadir estados de error/stock/precio actualizados.
+- Mantener el repositorio y la rama de integración en GitHub.
+- Conservar los prototipos, los motores, el catálogo y los manifiestos.
+- Mantener los tests disponibles y los workflows de validación.
+- Mantener etiquetas DEMO, SIMULACIÓN, CONCEPTO, PROTOTIPO y POR CONFIRMAR cuando correspondan.
+- Registrar procedencia, licencia, checksum y estado de aprobación para los activos.
+- Documentar qué partes están acopladas a WordPress/WooCommerce.
+- No instalar ni vender el plugin WordPress.
+- No contratar backend, hosting, bases de datos, analítica o servicios externos.
+- No implementar multi-tenant, CRM, cuentas, pagos, loyalty o inventario ficticios.
 
-## P2 — Incremento comercial
-- Motor de pairing integrado y probado; curar reglas reales solo tras aprobación de Koffein y coincidencia WooCommerce exacta.
-- Integrar tarjetas de complementos con stock/precio vivo y atribución.
-- Coffee Lab ya está integrado como capa educativa opcional; completar revisión editorial, fuentes, móvil/teclado y staging.
-- Probar Koffein Match con preferencias de clientes; medir selección/adición sin afirmar aumento de conversión antes de tiempo.
+## Fase de demostración — solo cuando sea útil y sin coste adicional
 
-## P3 — Retención
-- Favoritos locales están disponibles como lista privada de este dispositivo; no equivalen a cuenta ni membresía.
-- Medir uso de favoritos solo cuando el CMP autorice la analítica; validar efecto en visita/recompra con pedidos reales antes de atribuir impacto.
-- Definir con Koffein si se requiere sincronización, cuenta o favoritos multi-dispositivo y qué datos requiere.
-- Definir si Koffein quiere cuenta/favoritos y qué datos necesita.
-- Diseñar Koffein Regulars como ledger backend auditable.
-- No crear puntos ficticios ni persistencia local que simule saldos reales.
-- Integrar consentimiento de marketing separado de analítica.
+- Mantener una ruta demostrativa estática/local que pueda abrirse sin cuentas ni servicios de pago, siempre que el repositorio permita hacerlo de forma fiel.
+- Etiquetar cualquier catálogo o dato simulado.
+- Probar experiencia, responsive, accesibilidad y rendimiento con las herramientas ya disponibles.
+- No presentar una demo estática como comercio real ni como operación conectada.
 
-## P4 — Inteligencia y experimentación
-- Construir colector persistente con minimización de datos.
-- Panel de embudo, producto y categoría.
-- Diseñar experimentos con hipótesis, asignación persistente y tamaño muestral.
-- No utilizar resultados concluyentes con muestras pequeñas.
+## Fase de integración — cuando NODALTRA tenga una base real
 
-## P5 — Producto NODALTRA
-- Separar tenant config de identidad Koffein.
-- Extraer catálogo, reglas de comercio, recomendación, assets y eventos a contratos Core.
-- Añadir aislamiento multi-tenant/sucursal y RBAC solo cuando el modelo operativo real lo requiera.
-- Conectar luego operaciones/abastecimiento a NODALTRA Restaurant OS.
+Antes de portar código, revisar la arquitectura existente de NODALTRA y sus contratos. No construir una arquitectura paralela.
 
-## Criterios de prioridad
+- Definir tenant/sucursal y permisos según el modelo real de NODALTRA.
+- Integrar el catálogo a la fuente autoritativa de NODALTRA.
+- Sustituir la dependencia Store API por contratos de precio, disponibilidad, carrito y pedidos.
+- Extraer Match y Pairing como políticas puras con entradas/salidas de dominio.
+- Adaptar el registro de assets 3D a almacenamiento y aprobación por tenant.
+- Separar el contenido de Koffein como configuración/datos de ese tenant.
+- Conectar eventos a la analítica de NODALTRA solo con consentimiento y minimización.
+- Ejecutar pruebas de regresión de la experiencia y de la operación.
 
-Primero cierre y seguridad del camino de compra. Después upsell medible y retención. La productización multi-tenant no debe ralentizar el primer despliegue Koffein.
+## Fase de escala — después de validar Koffein
+
+- Incorporar un segundo negocio sin copiar código ni datos de Koffein.
+- Verificar aislamiento de tenants/sucursales y roles.
+- Añadir persistencia, CRM o loyalty únicamente cuando haya un caso de uso real.
+- Medir pedidos y comportamiento con datos reales antes de afirmar incremento de ventas.
+- Construir onboarding repetible para restaurantes, cafeterías y proveedores.
+
+## Criterio de prioridad
+
+La prioridad presente es preservar el valor ya producido sin crear costes ni deuda prematura. La prioridad futura será integrarlo en NODALTRA, no vender WordPress ni desarrollar un segundo SaaS.
