@@ -7,21 +7,21 @@
   "use strict";
 
   var FAMILY_CATEGORIES = {
-    coffee: ["espresso", "métodos"],
-    tea: ["té", "tisanas"],
+    coffee: ["espresso", "metodos"],
+    tea: ["te", "tisanas"],
     matcha: ["matcha"],
     cacao: ["cacao"],
-    refreshing: ["frappé", "smoothies"],
+    refreshing: ["frappe", "smoothies"],
     food: []
   };
 
   var FAMILY_SEGMENTS = {
-    coffee: ["café en grano"],
+    coffee: ["cafe en grano"],
     food: ["alimentos"]
   };
 
   var TEMPERATURE_CATEGORIES = {
-    cold: ["frappé", "smoothies"],
+    cold: ["frappe", "smoothies"],
     hot: ["bebidas calientes"]
   };
 
