@@ -14,6 +14,10 @@ Create a premium, editorial, cinematic and interactive experience inspired by th
 - Cultural and technical education as an optional layer — customers can learn, but never need to complete an educational flow to order.
 - Photography-led 2.5D interactions for the full catalogue, with real Three.js objects for a small number of hero products.
 
+## Strategic direction — preserve now, integrate into NODALTRA later
+
+Koffein is a reference experience and product-engineering asset for a future NODALTRA Restaurant OS vertical. It is **not being developed for sale as a WordPress plugin**. The WordPress/WooCommerce code is an experimental adapter used by one prototype iteration; it is not the target architecture. With the current zero-budget constraint, the priority is to preserve the source, tests, catalogues, manifests and generated assets in GitHub—not to build a second SaaS, backend or paid infrastructure. See [NODALTRA reuse strategy](docs/NODALTRA_REUSE_STRATEGY.md).
+
 ## Current implementation status
 
 This repository was empty when connected on 2026-12-05. The first commit establishes its documentation and prototype archive.
@@ -69,7 +73,7 @@ See the implementation roadmap before changing application structure.
 
 ## Koffein Premium Experience Engine — integration branch
 
-The V15 feature branch has a follow-on integration candidate in `feat/koffein-premium-experience-engine-2026-12-07`. It contains the WordPress plugin candidate 0.3.3, Koffein Match, approval-gated Smart Pairing, optional Coffee Lab and device-local Favorites.
+The V15 feature branch has a follow-on prototype snapshot in `feat/koffein-premium-experience-engine-2026-12-07`. It preserves Koffein Match, approval-gated Smart Pairing, optional Coffee Lab, device-local Favorites and an experimental WordPress/WooCommerce adapter 0.3.3. The adapter is not the product to sell or the future NODALTRA architecture.
 
 - [Coffee Lab architecture and evidence policy](docs/COFFEE_LAB.md)
 - [Customer retention and local Favorites boundary](docs/CUSTOMER_RETENTION.md)
@@ -86,9 +90,9 @@ Coffee Lab carries 27 learning cards, three origin coffees and three technical e
 The `archive/prototypes/` folder preserves V5, V7, V8, V9 and V10 HTML files in chronological order. They are historical references and should not be treated as production releases. The V12 roadmap describes the intended next implementation.
 
 
-## Koffein Coffee Experience V13
+## Historical WordPress adapter experiments (V13–V15)
 
-A WordPress plugin integration candidate is available in `wordpress-plugin/koffein-coffee-experience/` on branch `feat/koffein-commerce-experience-v13`. It adds a shortcode-driven coffee discovery and WooCommerce commerce layer without replacing the existing shop or checkout.
+The `wordpress-plugin/koffein-coffee-experience/` folder preserves an experimental adapter used to exercise discovery and commerce patterns with WordPress/WooCommerce. It is kept as a reproducible technical reference only. It is not a commercial deliverable, not a required deployment, and not the architecture NODALTRA should adopt.
 
 - [V13 architecture and rollout](docs/KOFFEIN_COMMERCE_SYSTEM_V13.md)
 - [Plugin installation and requirements](wordpress-plugin/koffein-coffee-experience/README.md)
@@ -97,7 +101,7 @@ A WordPress plugin integration candidate is available in `wordpress-plugin/koffe
 
 This is not deployed to `koffein.mx`; install and test on HTTPS staging first.
 
-## Koffein Commerce Experience V14 — integrated candidate
+## Historical adapter iteration V14 — reference only
 
 The integration branch connects the existing WooCommerce commerce path with the V13 editorial/motion experience and a gated 3D product asset provider.
 
@@ -109,10 +113,10 @@ The integration branch connects the existing WooCommerce commerce path with the 
 - 3D models stay out of the public experience until a product-specific GLB is reviewed and registered with its checksum and approval record.
 - Product Foundry and PHOTO2GEOMETRY remain reusable upstream asset producers; generated drafts are not automatically exposed to customers.
 
-**Release boundary:** the integration is in a GitHub feature branch. It has not been installed on Koffein production or tested against its live WordPress staging/payment configuration. A real staging order and owner review are required before launch.
+**Boundary:** this adapter was never deployed to Koffein production. It is not scheduled for commercial launch. Preserve the assets and learnings for possible future NODALTRA integration.
 
 
-## Koffein Digital Menu V15 — 3D catalogue and serviceware
+## Historical prototype V15 — 3D catalogue and serviceware
 
 V15 extends the V14 commerce candidate with the original 62-product transcription, one procedural-concept 3D entry for each product, and a 29-SKU PHOTO2GEOMETRY serviceware factory.
 
@@ -124,4 +128,4 @@ V15 extends the V14 commerce candidate with the original 62-product transcriptio
 - Dynamic subcategory filters and WooCommerce-authoritative live prices and purchase eligibility.
 - One canonical GitHub Actions workflow generates, renders, synchronizes and packages the complete V15 experience.
 
-**Quality boundary:** menu 3D assets are concepts, and serviceware models are prototypes, not verified photographs or measured replicas of Koffein's actual products and tableware. Koffein's visual, recipe, ergonomic and material review plus HTTPS staging QA are required. V15 is not deployed to production.
+**Quality boundary:** menu 3D assets are concepts, and serviceware models are prototypes, not verified photographs or measured replicas of Koffein's actual products and tableware. They remain unapproved. V15 is preserved as a reference prototype, not a commercial WordPress release.
