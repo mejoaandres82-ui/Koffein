@@ -72,7 +72,7 @@ def flatware_parts(kind:str,d:dict[str,Any])->list[tuple[str,trimesh.Trimesh]]:
   handle=trimesh.creation.cylinder(radius=max(width*.14,2.2),height=handle_len,sections=24)
   handle.apply_transform(trimesh.transformations.rotation_matrix(math.pi/2,[0,1,0]))
   handle.apply_translation([handle_len/2-head_len/2,0,0])
-  parts.append(("handle",handle))
+  parts.append(("bamboo_handle",handle))
   collar=trimesh.creation.cylinder(radius=max(width*.19,2.8),height=max(thick*2.6,3.2),sections=24)
   collar.apply_transform(trimesh.transformations.rotation_matrix(math.pi/2,[0,1,0]))
   collar.apply_translation([-head_len*.12,0,0])
