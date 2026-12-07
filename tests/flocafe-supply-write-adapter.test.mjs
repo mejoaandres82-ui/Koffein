@@ -9,7 +9,7 @@ const approval = {
   ownerApproved: true,
   stagingVerified: true,
   liveEnabled: false,
-  dataLabel: "VERIFIED",
+  dataLabel: "STAGING_VERIFIED",
   externalSystem: "koffein"
 };
 
