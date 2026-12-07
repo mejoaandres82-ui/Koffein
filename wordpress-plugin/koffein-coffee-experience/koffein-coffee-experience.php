@@ -20,6 +20,8 @@ if (!class_exists('Koffein_Coffee_Experience')) {
         const MODEL_HANDLE = 'koffein-experience-3d';
         const MENU_CONCEPT_HANDLE = 'koffein-menu-concepts';
         const SERVICEWARE_HANDLE = 'koffein-serviceware';
+        const SHARED_VIEWER_HANDLE = 'kcx-shared-model-viewer';
+        const MENU_3D_STYLE_HANDLE = 'kcx-menu-3d-style';
 
         public static function init() {
             add_action('wp_enqueue_scripts', array(__CLASS__, 'register_assets'));
@@ -76,9 +78,17 @@ if (!class_exists('Koffein_Coffee_Experience')) {
             );
 
             wp_register_script(
+                self::SHARED_VIEWER_HANDLE,
+                $base_url . 'assets/kcx-shared-model-viewer.js',
+                array(),
+                self::VERSION,
+                true
+            );
+
+            wp_register_script(
                 self::MENU_CONCEPT_HANDLE,
                 $base_url . 'assets/kcx-menu-concepts.js',
-                array(self::HANDLE),
+                array(self::HANDLE, self::SHARED_VIEWER_HANDLE),
                 self::VERSION,
                 true
             );
@@ -86,9 +96,16 @@ if (!class_exists('Koffein_Coffee_Experience')) {
             wp_register_script(
                 self::SERVICEWARE_HANDLE,
                 $base_url . 'assets/kcx-serviceware.js',
-                array(self::HANDLE),
+                array(self::HANDLE, self::SHARED_VIEWER_HANDLE),
                 self::VERSION,
                 true
+            );
+
+            wp_register_style(
+                self::MENU_3D_STYLE_HANDLE,
+                $base_url . 'assets/kcx-menu-3d.css',
+                array(self::HANDLE, self::MOTION_HANDLE),
+                self::VERSION
             );
         }
 
@@ -110,10 +127,11 @@ if (!class_exists('Koffein_Coffee_Experience')) {
 
             wp_enqueue_style(self::HANDLE);
             wp_enqueue_style(self::MOTION_HANDLE);
+            wp_enqueue_style(self::MENU_3D_STYLE_HANDLE);
             wp_enqueue_script(self::HANDLE);
             wp_enqueue_script(self::MOTION_HANDLE);
             wp_enqueue_script(self::ANALYTICS_HANDLE);
-            wp_enqueue_script(self::MODEL_HANDLE);
+            wp_enqueue_script(self::SHARED_VIEWER_HANDLE);
             wp_enqueue_script(self::MENU_CONCEPT_HANDLE);
             wp_enqueue_script(self::SERVICEWARE_HANDLE);
 
@@ -131,6 +149,7 @@ if (!class_exists('Koffein_Coffee_Experience')) {
                 'menuConceptAssetBaseUrl' => esc_url_raw($base_url . 'assets/menu-concepts/'),
                 'servicewareManifestUrl' => esc_url_raw($base_url . 'assets/kcx-serviceware-assets.v1.json'),
                 'servicewareAssetBaseUrl' => esc_url_raw($base_url . 'assets/serviceware/'),
+                'servicewareMapUrl' => esc_url_raw($base_url . 'assets/kcx-menu-serviceware-map.v1.json'),
                 'viewerLibraryUrl' => esc_url_raw('https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js'),
                 'nonce' => wp_create_nonce('wc_store_api'),
                 'currency' => get_woocommerce_currency(),
