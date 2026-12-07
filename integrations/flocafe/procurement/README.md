@@ -34,6 +34,10 @@ The console:
 
 Every value is synthetic. The console **does not** call FloCafe, change its database, create real purchase orders, or post inventory. The "Simular publicación" action changes only the local demo state. Production transport is a later, separately gated adapter.
 
+### FloCafe built-in Demo safety
+
+FloCafe's CSV import, database restore, online integrations and other external-write routes are intentionally blocked once built-in Demo mode is active. To seed a Koffein catalogue, use a separate disposable preparation database with no real data or credentials, import the generated CSV there using preview/confirm, then enter **Settings → Demo mode → Start → Copy of this store**. FloCafe will create a separate demo database containing the permitted catalogue/configuration tables. Never bypass the Demo guard or use a real store as the preparation database.
+
 ## Precision and audit
 
 Money is integer minor units (centavos); quantities are thousandths of a unit. Each receipt stores a stable receipt ID and canonical payload. The same receipt ID with the same payload is a no-op; the same ID with different quantities is an idempotency conflict.
