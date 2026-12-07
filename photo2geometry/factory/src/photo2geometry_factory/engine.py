@@ -67,31 +67,20 @@ def vessel_profile(spec:dict[str,Any])->list[tuple[float,float]]:
 def flatware_parts(kind:str,d:dict[str,Any])->list[tuple[str,trimesh.Trimesh]]:
  length=float(d.get("length",185)); width=float(d.get("handle_width",12)); thick=float(d.get("thickness",2.5))
  handle_len=length*.63; head_len=length-handle_len; parts=[]
- if kind in {"spoon","fork","knife"}:
-  handle=trimesh.creation.box(extents=[handle_len,width,thick]); handle.apply_translation([handle_len/2-head_len/2,0,0]); parts.append(("handle",handle))
- if kind=="spoon":
-  bowl=trimesh.creation.icosphere(subdivisions=4,radius=1.0); bowl.apply_scale([head_len*.52,width*1.38,thick*1.45]); bowl.apply_translation([-head_len*.30,0,0]); parts.append(("spoon_bowl_blockout",bowl))
- elif kind=="fork":
-  head=trimesh.creation.box(extents=[head_len*.58,width*1.75,thick*.75]); head.apply_translation([-head_len*.30,0,0]); parts.append(("fork_head",head))
-  tw=max(1.3,width*.16); gap=(width*1.75-4*tw)/3
-  for i in range(4):
-   y=-width*.875+tw/2+i*(tw+gap); tine=trimesh.creation.box(extents=[head_len*.42,tw,thick*.55]); tine.apply_translation([-head_len*.84,y,0]); parts.append((f"tine_{i+1}",tine))
- elif kind=="knife":
-  blade=trimesh.creation.box(extents=[head_len,width*1.12,thick*.65]); blade.apply_translation([-head_len/2,0,0]); parts.append(("blade_blockout",blade))
- elif kind=="whisk":
-  # Parametric matcha chasen blockout: central handle, collar and individually named bamboo tines.
-  handle_mesh=trimesh.creation.cylinder(radius=max(width*.14,2.2),height=handle_len,sections=24)
-  handle_mesh.apply_transform(trimesh.transformations.rotation_matrix(math.pi/2,[0,1,0]))
-  handle_mesh.apply_translation([handle_len/2-head_len/2,0,0])
-  parts.append(("bamboo_handle",handle_mesh))
+ if kind=="whisk":
+  # Parametric chasen prototype: one handle, collar and evenly distributed curved bamboo tines.
+  handle=trimesh.creation.cylinder(radius=max(width*.14,2.2),height=handle_len,sections=24)
+  handle.apply_transform(trimesh.transformations.rotation_matrix(math.pi/2,[0,1,0]))
+  handle.apply_translation([handle_len/2-head_len/2,0,0])
+  parts.append(("handle",handle))
   collar=trimesh.creation.cylinder(radius=max(width*.19,2.8),height=max(thick*2.6,3.2),sections=24)
   collar.apply_transform(trimesh.transformations.rotation_matrix(math.pi/2,[0,1,0]))
   collar.apply_translation([-head_len*.12,0,0])
-  parts.append(("bamboo_collar",collar))
+  parts.append(("collar",collar))
   count=max(8,min(32,int(d.get("tine_count",16))))
+  spread=width*.38
   for i in range(count):
    angle=2*math.pi*i/count
-   spread=width*.38
    direction=np.asarray([-1.0,math.cos(angle)*.30,math.sin(angle)*.30],dtype=float)
    direction=direction/np.linalg.norm(direction)
    tine_length=head_len*.78
@@ -108,6 +97,20 @@ def flatware_parts(kind:str,d:dict[str,Any])->list[tuple[str,trimesh.Trimesh]]:
    end=start+direction*tine_length
    tine.apply_translation((start+end)*.5)
    parts.append((f"bamboo_tine_{i+1:02d}",tine))
+  return parts
+
+ handle=trimesh.creation.box(extents=[handle_len,width,thick])
+ handle.apply_translation([handle_len/2-head_len/2,0,0])
+ parts.append(("handle",handle))
+ if kind=="spoon":
+  bowl=trimesh.creation.icosphere(subdivisions=4,radius=1.0); bowl.apply_scale([head_len*.52,width*1.38,thick*1.45]); bowl.apply_translation([-head_len*.30,0,0]); parts.append(("spoon_bowl_blockout",bowl))
+ elif kind=="fork":
+  head=trimesh.creation.box(extents=[head_len*.58,width*1.75,thick*.75]); head.apply_translation([-head_len*.30,0,0]); parts.append(("fork_head",head))
+  tw=max(1.3,width*.16); gap=(width*1.75-4*tw)/3
+  for i in range(4):
+   y=-width*.875+tw/2+i*(tw+gap); tine=trimesh.creation.box(extents=[head_len*.42,tw,thick*.55]); tine.apply_translation([-head_len*.84,y,0]); parts.append((f"tine_{i+1}",tine))
+ elif kind=="knife":
+  blade=trimesh.creation.box(extents=[head_len,width*1.12,thick*.65]); blade.apply_translation([-head_len/2,0,0]); parts.append(("blade_blockout",blade))
  else: raise ValueError(f"Unsupported flatware kind: {kind}")
  return parts
 
