@@ -231,3 +231,12 @@ The Windows job parsed the PowerShell setup script; it did not execute a full wo
 - Added negative tests for paid WooCommerce orders, payment transactions, unmapped products, stale POS mappings, unselected variations, unknown add-ons, invalid quantities, fulfillment/table mismatch and PII without explicit consent.
 - No API key, network write, payment, live submission or direct browser-to-POS request has been added.
 - Crucial blocker: FloCafe `/channel-orders` is `pay_later`; it must not receive a WooCommerce checkout already paid externally. A separate payment reconciliation contract is needed before paid web orders may enter POS.
+
+
+### Channel bridge hardening
+
+- Upstream compatibility tests now read the pinned FloCafe submodule and guard the channel route schema, idempotency middleware, source binding, pay-later restriction, Demo gate, dedupe query, POS-derived estimate and mapping drift detection.
+- The payload builder now accepts FloCafe's actual `GET /mappings` `{data:[...]}` response and validates row structure plus `in_sync`.
+- FloCafe limits `gateway_order_id` to 100 chars; the builder rejects requests that exceed the limit after adding the Koffein prefix.
+- Delivery is blocked: the current channel order DTO has no delivery address. Dine-in requires an owner-verified table mapping.
+- Staging approval requires a documented WooCommerce/POS price-parity evidence reference. This dry-run flag is human-approved, not a live comparison; a future server relay must perform fresh price checks on every submission.
