@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 import { validateManifest } from "../tools/validate-kcx-commerce-assets.mjs";
 import { buildApprovedRecord } from "../tools/publish-approved-kcx-model.mjs";
 
@@ -188,6 +189,42 @@ test("la sincronización impide publicar dos modelos aprobados para el mismo slu
       outputDir: path.join(temporaryRoot, "out"),
       write: false
     }), /más de un modelo/i);
+  } finally {
+    rmSync(temporaryRoot, { recursive: true, force: true });
+  }
+});
+
+test("la sincronización puede leer un GLB desde un commit upstream fijado por SHA", () => {
+  const temporaryRoot = mkdtempSync(path.join(os.tmpdir(), "kcx-upstream-"));
+  mkdirSync(path.join(temporaryRoot, "models"), { recursive: true });
+
+  try {
+    execFileSync("git", ["init", "--quiet"], { cwd: temporaryRoot });
+    execFileSync("git", ["config", "user.name", "Koffein asset test"], { cwd: temporaryRoot });
+    execFileSync("git", ["config", "user.email", "assets-test@example.invalid"], { cwd: temporaryRoot });
+
+    const bytes = Buffer.concat([Buffer.from("glTF"), Buffer.alloc(24, 5)]);
+    writeFileSync(path.join(temporaryRoot, "models/taza-demo.glb"), bytes);
+    execFileSync("git", ["add", "models/taza-demo.glb"], { cwd: temporaryRoot });
+    execFileSync("git", ["commit", "-m", "fixture model"], { cwd: temporaryRoot });
+    const sourceCommit = execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: temporaryRoot,
+      encoding: "utf8"
+    }).trim();
+
+    const registry = makeApprovalRegistry([
+      approvedAsset({ source_ref: sourceCommit })
+    ]);
+    const outputDir = path.join(temporaryRoot, "published-models");
+    const result = syncApprovedModels(registry, {
+      root: temporaryRoot,
+      outputDir,
+      manifestPath: path.join(temporaryRoot, "public-models.json")
+    });
+
+    assert.equal(result.approved[0].sourceRef, sourceCommit);
+    assert.equal(result.manifest.models["taza-demo"].source_ref, sourceCommit);
+    assert.ok(existsSync(path.join(outputDir, result.approved[0].filename)));
   } finally {
     rmSync(temporaryRoot, { recursive: true, force: true });
   }
