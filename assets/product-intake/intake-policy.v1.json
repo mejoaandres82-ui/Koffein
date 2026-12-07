@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-07",
+  "photo_intake": {
+    "enabled": false,
+    "accepts_uploads": false,
+    "scans_incoming": false,
+    "status": "temporarily_disabled",
+    "reason": "Photo intake is paused by project direction. The current 3D cup uses a documented parametric design profile instead.",
+    "reactivation_requires": "A deliberate repository change to this policy and its intake review workflow."
+  },
+  "existing_files": {
+    "action": "leave_untouched",
+    "indexing": "disabled",
+    "publication": "not_authorized"
+  },
+  "active_geometry_strategy": {
+    "mode": "parametric_design_reference",
+    "profile": "catalog/3d-scenes/profiles/japanese_small_handleless_cup.v1.json",
+    "scope": "design_prototype_only",
+    "exact_koffein_vessel_identity_claim": false
+  }
+}

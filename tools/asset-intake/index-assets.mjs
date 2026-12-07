@@ -19,6 +19,7 @@ const CATALOG_PATH = path.join(ROOT, "catalog/koffein_content_model_v7.json");
 const ALIASES_PATH = path.join(ROOT, "assets/product-intake/aliases.json");
 const INBOX_PATH = path.join(ROOT, "assets/product-intake/incoming");
 const OUTPUT_PATH = path.join(ROOT, "catalog/product-image-index.json");
+const POLICY_PATH = path.join(ROOT, "assets/product-intake/intake-policy.v1.json");
 const CHECK_ONLY = process.argv.includes("--check");
 const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
 const VIEW_ALIASES = new Map([
@@ -111,6 +112,20 @@ function matchFilename(filename, resolver) {
 }
 
 async function main() {
+  const policy = JSON.parse(await fs.readFile(POLICY_PATH, "utf8"));
+  if (policy.photo_intake?.enabled !== true || policy.photo_intake?.accepts_uploads !== true) {
+    console.log(JSON.stringify({
+      status: "disabled",
+      mode: "photo-intake-disabled",
+      policy: path.relative(ROOT, POLICY_PATH),
+      reason: policy.photo_intake?.reason || "Photo intake is disabled by project policy.",
+      scanned: false,
+      files_indexed: 0,
+      existing_files: "left_untouched",
+      generated_index: "not_modified"
+    }, null, 2));
+    return;
+  }
   const catalogue = JSON.parse(await fs.readFile(CATALOG_PATH, "utf8"));
   const aliasData = JSON.parse(await fs.readFile(ALIASES_PATH, "utf8"));
   const products = Array.isArray(catalogue.items) ? catalogue.items : [];
