@@ -133,3 +133,37 @@ test("built-in FloCafe demo guard is surfaced explicitly and never bypassed", as
   });
   await assert.rejects(()=>adapter.listSupplies(),e=>e.code==="DEMO_MODE_GUARD");
 });
+
+
+test("unreferenced manual FloCafe ledger rows are valid and never match a Procurement reference", async() => {
+  const adapter=createFloCafeSupplyReadAdapter({
+    baseUrl:"http://127.0.0.1:3001",
+    getAccessToken:async()=>"staff-token",
+    fetchImpl:async()=>response(200,{
+      movements:[{
+        id:800,
+        supply_id:"demo-coffee",
+        reference_type:null,
+        reference_id:null,
+        movement_type:"adjustment",
+        quantity_delta:50,
+        unit:"G",
+        stock_after:800,
+        reason:"Conteo manual"
+      }],
+      nextCursor:null
+    })
+  });
+
+  const page=await adapter.listSupplyMovements({supplyId:"demo-coffee"});
+  assert.equal(page.movements.length,1);
+  assert.equal(page.movements[0].reference_type,null);
+  assert.equal(page.movements[0].reference_id,null);
+
+  const match=await adapter.findMovementByReference({
+    supplyId:"demo-coffee",
+    referenceType:"koffein_os_procurement",
+    referenceId:"koffein:procurement:receipt-absent:line-1"
+  });
+  assert.equal(match,null);
+});
