@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Starter PBR look-development presets for Blender. These are artistic defaults, not laboratory measurements or calibrated material captures.",
+  "calibration_status": "uncalibrated_lookdev",
+  "material_parameters_are": "renderer_starting_values_only",
+  "materials": {
+    "espresso_liquid": {
+      "base_color_srgb": "#2B120A",
+      "metallic": 0,
+      "roughness": 0.16,
+      "ior": 1.333,
+      "transmission": 0,
+      "coat": 0.08,
+      "source_status": "artistic_lookdev"
+    },
+    "crema": {
+      "base_color_srgb": "#B66D38",
+      "metallic": 0,
+      "roughness": 0.3,
+      "ior": 1.38,
+      "transmission": 0,
+      "coat": 0.04,
+      "source_status": "artistic_lookdev"
+    },
+    "steamed_milk": {
+      "base_color_srgb": "#E8DECE",
+      "metallic": 0,
+      "roughness": 0.34,
+      "ior": 1.38,
+      "transmission": 0,
+      "coat": 0,
+      "source_status": "artistic_lookdev"
+    },
+    "microfoam": {
+      "base_color_srgb": "#F3EBDD",
+      "metallic": 0,
+      "roughness": 0.48,
+      "ior": 1.38,
+      "transmission": 0,
+      "coat": 0,
+      "source_status": "artistic_lookdev"
+    },
+    "water": {
+      "base_color_srgb": "#DCE8EC",
+      "metallic": 0,
+      "roughness": 0.035,
+      "ior": 1.333,
+      "transmission": 0.96,
+      "coat": 0,
+      "source_status": "dielectric_render_starting_value_not_measured"
+    },
+    "ice": {
+      "base_color_srgb": "#C9E3EC",
+      "metallic": 0,
+      "roughness": 0.08,
+      "ior": 1.31,
+      "transmission": 0.78,
+      "coat": 0.1,
+      "source_status": "dielectric_render_starting_value_not_measured"
+    },
+    "cacao": {
+      "base_color_srgb": "#3A1A10",
+      "metallic": 0,
+      "roughness": 0.25,
+      "ior": 1.38,
+      "transmission": 0,
+      "coat": 0.06,
+      "source_status": "artistic_lookdev"
+    },
+    "chocolate": {
+      "base_color_srgb": "#32150D",
+      "metallic": 0,
+      "roughness": 0.23,
+      "ior": 1.38,
+      "transmission": 0,
+      "coat": 0.12,
+      "source_status": "artistic_lookdev"
+    },
+    "fruit_pulp": {
+      "base_color_srgb": "#A94A35",
+      "metallic": 0,
+      "roughness": 0.42,
+      "ior": 1.38,
+      "transmission": 0,
+      "coat": 0,
+      "source_status": "artistic_lookdev"
+    },
+    "pastry_crust": {
+      "base_color_srgb": "#B87836",
+      "metallic": 0,
+      "roughness": 0.62,
+      "ior": 1.38,
+      "transmission": 0,
+      "coat": 0,
+      "source_status": "artistic_lookdev"
+    }
+  },
+  "rules": [
+    "Keep Blender shader parameters separate from physical measurement records.",
+    "Never describe these values as measured Koffein ingredients or lab results.",
+    "Use the image and texture color-space metadata correctly; color textures use sRGB and data textures use Non-Color.",
+    "Recalibrate material appearance against owner-approved product photographs and controlled lighting before product acceptance."
+  ]
+}
