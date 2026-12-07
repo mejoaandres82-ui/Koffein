@@ -27,6 +27,7 @@ on:
       - "tests/kcx-recommendation-engine.test.mjs"
       - "tests/kcx-pairing-engine.test.mjs"
       - "tests/kcx-coffee-lab.test.mjs"
+      - "tests/kcx-favorites.test.mjs"
       - "tools/sync-kcx-coffee-lab.mjs"
       - ".github/workflows/koffein-menu-v15-build.yml"
 
@@ -87,6 +88,7 @@ jobs:
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-menu-concepts.js
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-serviceware.js
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-coffee-lab.js
+          node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-favorites.js
           node --check tools/sync-kcx-coffee-lab.mjs
           node --check tools/sync-kcx-menu-concepts.mjs
           node --check tools/sync-kcx-serviceware-assets.mjs
@@ -95,7 +97,8 @@ jobs:
         run: php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
 
       - name: Validate menu, serviceware mapping and pinned Foundry source
-        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs
+        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs tests/kcx-favorites.test.mjs"
+      - "tests/kcx-favorites.test.mjs
 
       - name: Validate Coffee Lab learning manifest
         run: node tools/sync-kcx-coffee-lab.mjs --check
@@ -194,21 +197,21 @@ jobs:
         run: |
           mkdir -p dist
           cd wordpress-plugin
-          zip -qr ../dist/koffein-coffee-experience-v0.3.2.zip koffein-coffee-experience
-          unzip -t ../dist/koffein-coffee-experience-v0.3.2.zip
+          zip -qr ../dist/koffein-coffee-experience-v0.3.3.zip koffein-coffee-experience
+          unzip -t ../dist/koffein-coffee-experience-v0.3.3.zip
 
       - name: Build pull request preview ZIP
         if: github.event_name == 'pull_request'
         run: |
           mkdir -p dist
           cd wordpress-plugin
-          zip -qr ../dist/koffein-coffee-experience-v0.3.2-preview.zip koffein-coffee-experience
+          zip -qr ../dist/koffein-coffee-experience-v0.3.3-preview.zip koffein-coffee-experience
 
       - name: Upload WordPress plugin artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.event_name == 'pull_request' && 'koffein-v15-plugin-v0.3.2-preview' || 'koffein-coffee-experience-v0.3.2' }}
-          path: ${{ github.event_name == 'pull_request' && 'dist/koffein-coffee-experience-v0.3.2-preview.zip' || 'dist/koffein-coffee-experience-v0.3.2.zip' }}
+          name: ${{ github.event_name == 'pull_request' && 'koffein-v15-plugin-v0.3.3-preview' || 'koffein-coffee-experience-v0.3.3' }}
+          path: ${{ github.event_name == 'pull_request' && 'dist/koffein-coffee-experience-v0.3.3-preview.zip' || 'dist/koffein-coffee-experience-v0.3.3.zip' }}
           if-no-files-found: error
           retention-days: 30
 
