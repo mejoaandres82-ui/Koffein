@@ -80,6 +80,21 @@ function stableReceiptFingerprint(receipt) {
   // Exact canonical JSON is used for replay comparison; this is not a security signature.
   return JSON.stringify(canonical);
 }
+function stableReturnFingerprint(returnInput) {
+  const canonical = {
+    returnId: returnInput.returnId,
+    returnedAt: returnInput.returnedAt,
+    supplierDocumentReference: returnInput.supplierDocumentReference || null,
+    lines: [...returnInput.lines]
+      .map(line => ({
+        lineId: line.lineId,
+        quantityMilli: line.quantityMilli,
+        reason: line.reason
+      }))
+      .sort((a, b) => a.lineId.localeCompare(b.lineId))
+  };
+  return JSON.stringify(canonical);
+}
 function assertStatus(order, allowed) {
   if (!allowed.includes(order.status)) {
     fail("INVALID_STATE", "Purchase order is not in a state that allows this operation", {
@@ -307,6 +322,7 @@ export function createPurchaseOrder(input, supplier) {
       conversionDenominator,
       orderedQuantityMilli,
       receivedQuantityMilli: 0,
+      returnedQuantityMilli: 0,
       unitCostMinor,
       packSizeMilli,
       minimumOrderQuantityMilli,
@@ -331,6 +347,7 @@ export function createPurchaseOrder(input, supplier) {
     lines,
     subtotalMinor,
     receipts: [],
+    returns: [],
     audit: [{
       action: "PURCHASE_ORDER_CREATED",
       actorId: input.createdBy,
@@ -443,6 +460,8 @@ export function receivePurchaseOrder(order, receiptInput, { actorId }) {
     stockPostingEvents.push({
       eventId: "stock-posting:" + receiptId + ":" + lineId,
       idempotencyKey,
+      movementType: "PURCHASE_RECEIPT",
+      inventoryDirection: "INCREASE",
       receiptId,
       purchaseOrderId: next.purchaseOrderId,
       supplierId: next.supplierId,
@@ -482,6 +501,128 @@ export function receivePurchaseOrder(order, receiptInput, { actorId }) {
   return {
     purchaseOrder: next,
     receipt,
+    stockPostingEvents,
+    duplicate: false
+  };
+}
+
+export function recordSupplierReturn(order, returnInput, { actorId }) {
+  const actor = assertActor(actorId);
+  const returnId = requiredText(returnInput.returnId, "returnId");
+  const returnedAt = assertTimestamp(returnInput.returnedAt, "returnedAt");
+  if (!Array.isArray(returnInput.lines) || returnInput.lines.length === 0) {
+    fail("EMPTY_RETURN", "A supplier return must include at least one line");
+  }
+  const fingerprint = stableReturnFingerprint(returnInput);
+  const prior = (order.returns || []).find(item => item.returnId === returnId);
+  if (prior) {
+    if (prior.fingerprint !== fingerprint) {
+      fail("IDEMPOTENCY_CONFLICT", "Return ID was already used with different quantities or reasons", { returnId });
+    }
+    return {
+      purchaseOrder: deepCopy(order),
+      supplierReturn: deepCopy(prior),
+      stockPostingEvents: [],
+      duplicate: true
+    };
+  }
+  assertStatus(order, ["PARTIALLY_RECEIVED", "RECEIVED"]);
+
+  const next = deepCopy(order);
+  const requestedLines = new Map();
+  for (const item of returnInput.lines) {
+    const lineId = requiredText(item.lineId, "lineId");
+    if (requestedLines.has(lineId)) {
+      fail("DUPLICATE_RETURN_LINE", "Supplier return line IDs must be unique", { lineId });
+    }
+    requestedLines.set(lineId, {
+      quantityMilli: positiveSafeInteger(item.quantityMilli, "quantityMilli"),
+      reason: requiredText(item.reason, "reason")
+    });
+  }
+
+  const returnLines = [];
+  const stockPostingEvents = [];
+  let creditTotalMinor = 0;
+  for (const [lineId, item] of requestedLines) {
+    const line = next.lines.find(candidate => candidate.lineId === lineId);
+    if (!line) fail("UNKNOWN_PURCHASE_LINE", "Return references a line outside this purchase order", { lineId });
+    const availableToReturn = line.receivedQuantityMilli - (line.returnedQuantityMilli || 0);
+    if (item.quantityMilli > availableToReturn) {
+      fail("OVER_RETURN", "Returned quantity exceeds the quantity previously received and not yet returned", {
+        lineId,
+        availableToReturnMilli: availableToReturn,
+        requestedQuantityMilli: item.quantityMilli
+      });
+    }
+    const baseQuantityMilli = convertQuantityMilli(
+      item.quantityMilli, line.conversionNumerator, line.conversionDenominator
+    );
+    const creditMinor = lineTotalMinor(line.unitCostMinor, item.quantityMilli);
+    creditTotalMinor += creditMinor;
+    if (!Number.isSafeInteger(creditTotalMinor)) {
+      fail("AMOUNT_OVERFLOW", "Supplier credit total exceeds safe integer precision");
+    }
+    line.returnedQuantityMilli = (line.returnedQuantityMilli || 0) + item.quantityMilli;
+    returnLines.push({
+      lineId,
+      supplyId: line.supplyId,
+      purchaseQuantityMilli: item.quantityMilli,
+      purchaseUnit: line.purchaseUnit,
+      baseQuantityMilli,
+      baseUnit: line.baseUnit,
+      creditMinor,
+      currency: line.currency,
+      reason: item.reason
+    });
+    const idempotencyKey = "koffein:procurement:return:" + returnId + ":" + lineId;
+    stockPostingEvents.push({
+      eventId: "stock-return:" + returnId + ":" + lineId,
+      idempotencyKey,
+      movementType: "SUPPLIER_RETURN",
+      inventoryDirection: "DECREASE",
+      returnId,
+      purchaseOrderId: next.purchaseOrderId,
+      supplierId: next.supplierId,
+      supplyId: line.supplyId,
+      quantityMilli: baseQuantityMilli,
+      unit: line.baseUnit,
+      totalCostMinor: creditMinor,
+      currency: line.currency,
+      status: "PENDING",
+      attempts: 0,
+      createdAt: returnedAt,
+      dataLabel: next.dataLabel
+    });
+  }
+
+  const supplierReturn = {
+    returnId,
+    purchaseOrderId: next.purchaseOrderId,
+    supplierId: next.supplierId,
+    returnedAt,
+    returnedBy: actor,
+    supplierDocumentReference: returnInput.supplierDocumentReference
+      ? requiredText(returnInput.supplierDocumentReference, "supplierDocumentReference")
+      : null,
+    lines: returnLines,
+    creditTotalMinor,
+    currency: next.currency,
+    fingerprint,
+    dataLabel: next.dataLabel
+  };
+  next.returns = [...(next.returns || []), supplierReturn];
+  next.audit.push({
+    action: "SUPPLIER_RETURN_RECORDED",
+    actorId: actor,
+    at: returnedAt,
+    returnId,
+    dataLabel: next.dataLabel
+  });
+
+  return {
+    purchaseOrder: next,
+    supplierReturn,
     stockPostingEvents,
     duplicate: false
   };
