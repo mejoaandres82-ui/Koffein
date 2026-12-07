@@ -10,6 +10,7 @@
     products: [],
     cart: null,
     cartToken: "",
+    nonce: config.nonce || "",
     segment: "all",
     search: "",
     taste: "any",
@@ -82,7 +83,7 @@
     var requestOptions = options || {};
     var headers = new Headers(requestOptions.headers || {});
     headers.set("Accept", "application/json");
-    if (config.nonce) headers.set("Nonce", config.nonce);
+    if (state.nonce) headers.set("Nonce", state.nonce);
     if (state.cartToken) headers.set("Cart-Token", state.cartToken);
     if (requestOptions.body && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
@@ -97,7 +98,9 @@
     });
 
     var token = response.headers.get("Cart-Token");
+    var refreshedNonce = response.headers.get("Nonce");
     if (token) state.cartToken = token;
+    if (refreshedNonce) state.nonce = refreshedNonce;
 
     var data = {};
     try {
