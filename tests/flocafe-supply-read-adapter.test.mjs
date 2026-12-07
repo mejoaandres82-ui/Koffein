@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   FloCafeSupplyAdapterError,
   normalizeLocalFloCafeBaseUrl,
-  createFloCafeSupplyReadAdapter
+  createFloCafeSupplyReadAdapter,
+  floCafeProcurementReasonMarker
 } from "../integrations/flocafe/adapters/supply-read-adapter.mjs";
 
 function response(status, payload) {
@@ -70,8 +71,9 @@ test("movement reconciliation pages safely and matches the exact external refere
       const query=new URL(url).searchParams;
       if(query.get("before_id")==="900") {
         return response(200,{movements:[{
-          id:700,supply_id:"demo-coffee",reference_type:"koffein_os_procurement",
-          reference_id:"koffein:procurement:receipt-1:line-1",
+          id:700,supply_id:"demo-coffee",reference_type:null,
+          reference_id:null,
+          reason:floCafeProcurementReasonMarker("koffein:procurement:receipt-1:line-1"),
           movement_type:"receive",quantity_delta:500,unit:"g",stock_after:750,reason:"receipt"
         }],nextCursor:null});
       }
@@ -81,9 +83,8 @@ test("movement reconciliation pages safely and matches the exact external refere
       }],nextCursor:900});
     }
   });
-  const movement=await adapter.findMovementByReference({
-    supplyId:"demo-coffee",referenceType:"koffein_os_procurement",
-    referenceId:"koffein:procurement:receipt-1:line-1"
+  const movement=await adapter.findMovementByIdempotencyKey({
+    supplyId:"demo-coffee",idempotencyKey:"koffein:procurement:receipt-1:line-1"
   });
   assert.equal(movement.id,700);
   assert.equal(calls.length,2);
@@ -98,13 +99,15 @@ test("stock posting inspection distinguishes found, absent snapshot and conflict
     fetchImpl:async()=> {
       if(mode==="absent") return response(200,{movements:[],nextCursor:null});
       if(mode==="conflict") return response(200,{movements:[{
-        id:501,supply_id:"demo-coffee",reference_type:"koffein_os_procurement",
-        reference_id:"koffein:procurement:receipt-1:line-1",
+        id:501,supply_id:"demo-coffee",reference_type:null,
+        reference_id:null,
+        reason:floCafeProcurementReasonMarker("koffein:procurement:receipt-1:line-1"),
         movement_type:"adjustment",quantity_delta:-500,unit:"g",stock_after:250,reason:"wrong movement"
       }],nextCursor:null});
       return response(200,{movements:[{
-        id:501,supply_id:"demo-coffee",reference_type:"koffein_os_procurement",
-        reference_id:"koffein:procurement:receipt-1:line-1",
+        id:501,supply_id:"demo-coffee",reference_type:null,
+        reference_id:null,
+        reason:floCafeProcurementReasonMarker("koffein:procurement:receipt-1:line-1"),
         movement_type:"receive",quantity_delta:500,unit:"g",stock_after:750,reason:"Koffein receipt"
       }],nextCursor:null});
     }
@@ -160,10 +163,47 @@ test("unreferenced manual FloCafe ledger rows are valid and never match a Procur
   assert.equal(page.movements[0].reference_type,null);
   assert.equal(page.movements[0].reference_id,null);
 
-  const match=await adapter.findMovementByReference({
+  const match=await adapter.findMovementByIdempotencyKey({
     supplyId:"demo-coffee",
-    referenceType:"koffein_os_procurement",
-    referenceId:"koffein:procurement:receipt-absent:line-1"
+    idempotencyKey:"koffein:procurement:receipt-absent:line-1"
+  });
+  assert.equal(match,null);
+});
+
+
+test("the Koffein idempotency marker fits FloCafe's reason field and is stable", () => {
+  assert.equal(
+    floCafeProcurementReasonMarker("koffein:procurement:receipt-1:line-1"),
+    "KOFFEIN_OS_PROCUREMENT:koffein:procurement:receipt-1:line-1"
+  );
+  assert.throws(
+    () => floCafeProcurementReasonMarker("x".repeat(500)),
+    error => error.code === "INVALID_ARGUMENT"
+  );
+});
+
+test("a marker with a different supply ID is never considered a matching remote movement", async() => {
+  const adapter=createFloCafeSupplyReadAdapter({
+    baseUrl:"http://127.0.0.1:3001",
+    getAccessToken:async()=>"staff-token",
+    fetchImpl:async()=>response(200,{
+      movements:[{
+        id:901,
+        supply_id:"another-supply",
+        reference_type:null,
+        reference_id:null,
+        movement_type:"receive",
+        quantity_delta:500,
+        unit:"g",
+        stock_after:750,
+        reason:floCafeProcurementReasonMarker("koffein:procurement:receipt-1:line-1")
+      }],
+      nextCursor:null
+    })
+  });
+  const match=await adapter.findMovementByIdempotencyKey({
+    supplyId:"demo-coffee",
+    idempotencyKey:"koffein:procurement:receipt-1:line-1"
   });
   assert.equal(match,null);
 });
