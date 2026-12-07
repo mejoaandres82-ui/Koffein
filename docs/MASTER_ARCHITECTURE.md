@@ -1,77 +1,89 @@
-# Koffein Premium Experience Engine — arquitectura maestra
+# Koffein Premium Experience Engine — arquitectura de referencia
 
 **Snapshot:** 2026-12-07  
-**Rama de integración:** feat/koffein-premium-experience-engine-2026-12-07  
-**Plugin:** Koffein Coffee Experience 0.3.3  
-**Estado:** candidata de integración; no desplegada.
+**Rama:** feat/koffein-premium-experience-engine-2026-12-07  
+**Versión del adaptador experimental:** 0.3.3  
+**Estado del activo:** prototipo preservado; no comercializado ni desplegado.  
+**Objetivo futuro:** reutilización como vertical de experiencia dentro de NODALTRA Restaurant OS.
 
-## Misión del producto
+## Misión
 
-La experiencia Koffein conecta descubrimiento, presentación de producto, comercio WooCommerce y contenido cultural en una sola interfaz. El catálogo original, los activos de marca y las decisiones comerciales permanecen bajo control de Koffein. NODALTRA reutilizará patrones y motores técnicos, no el contenido ni la identidad del establecimiento.
+Koffein es un caso de referencia para investigar y conservar una experiencia premium de catálogo, descubrimiento, contenido educativo, visualización 3D y comercio para cafeterías/restaurantes.
 
-## Arquitectura operativa actual
+No se está creando para vender un plugin WordPress. WordPress/WooCommerce es solo el host y adaptador de una iteración técnica. No es la arquitectura de destino ni una dependencia que NODALTRA deba adoptar.
 
-1. **Capa de experiencia:** plugin WordPress con shortcode [koffein_experience], HTML semántico, CSS aislado bajo .kcx-root y JavaScript clásico con módulos globales pequeños.
-2. **Catálogo editorial:** catalog/koffein-digital-menu.v15.json; 62 productos transcritos, procedencia y estados pending/conflict conservados.
-3. **Comercio:** WooCommerce Store API. La tienda decide precio vigente, variantes, disponibilidad, carrito y checkout.
-4. **Activos:** manifiestos JSON para conceptos de producto, utensilios y modelos aprobados. Los activos conceptuales/prototipos no se publican como réplicas verificadas.
-5. **Descubrimiento:** Koffein Match usa categorías explícitas del menú y devuelve razones deterministas. No presupone un modelo IA ni inventa notas sensoriales.
-6. **Medición:** eventos locales de experiencia; el envío a dataLayer depende de consentimiento explícito.
-7. **Coffee Lab:** UI educativa conectada a un manifiesto separado con 27 fichas de preparación, 3 cafés de origen y 3 conceptos técnicos; no crea pedidos ni autoridad comercial.
-8. **Automatización:** GitHub Actions valida, construye geometría, sincroniza manifiestos y empaqueta el plugin.
+El objetivo es preservar los aprendizajes, motores, activos y contratos para retomarlos cuando NODALTRA tenga una base funcional.
 
-## Fuentes de verdad
+## Situación actual: prototipo, no plataforma
 
-| Dominio | Autoridad |
+La implementación presente incluye una capa WordPress, JavaScript/CSS, catálogos JSON, manifiestos 3D y reglas de experiencia. El adaptador conecta parte del flujo con WooCommerce Store API.
+
+Esto demuestra que ciertos recorridos y contratos pueden ejecutarse en ese entorno. No demuestra que exista un backend propio, un producto SaaS, un sistema multi-tenant, una operación de restaurante conectada ni un despliegue de producción.
+
+## Componentes presentes
+
+1. **Experiencia:** interfaz HTML/CSS/JavaScript con navegación, búsqueda, filtros, fichas, favoritos locales y capas opcionales.
+2. **Catálogo editorial:** transcripción V15 de 62 productos con procedencia y estados pendientes/conflictivos conservados.
+3. **Adaptador de comercio experimental:** WooCommerce Store API para precio/stock/variantes/carrito/checkout en esta implementación. No define el futuro comercio Core.
+4. **Activos visuales:** manifiestos para conceptos de menú y prototipos de vajilla/equipo.
+5. **Discovery:** Koffein Match utiliza categorías explícitas y razones deterministas.
+6. **Pairing:** motor basado en reglas aprobadas; el registro vacío evita recomendaciones no autorizadas.
+7. **Contenido:** Coffee Lab modular con 27 fichas de preparación, 3 cafés de origen y 3 conceptos técnicos.
+8. **Medición:** eventos de experiencia y envío a dataLayer sujeto a consentimiento; no existe colector persistente.
+9. **Automatización:** GitHub Actions para pruebas, generación, sincronización y empaquetado.
+
+## Autoridad de datos en el prototipo
+
+| Dominio | Autoridad actual del prototipo |
 |---|---|
-| Nombres, categorías y transcripción original | Menú fuente V15 y su registro de procedencia |
-| Precio vigente, stock y comprabilidad | WooCommerce Store API |
-| Variantes y su precio | Producto/variación de WooCommerce |
-| Carrito y estado de compra | WooCommerce Store API |
-| Pago y pedido confirmado | WooCommerce + proveedor configurado en el sitio |
-| Aprobación de GLB público | catalog/kcx-product-asset-approvals.v1.json |
-| Identidad y logotipo | Koffein; el plugin solo referencia activos existentes |
-| Métricas | Eventos de experiencia con consentimiento aplicable |
+| Nombres/categorías transcritos | Catálogo V15 y registro de procedencia |
+| Precio, stock y variantes en el adaptador | WooCommerce Store API |
+| Carrito/checkout en el adaptador | WooCommerce |
+| Aprobación de GLB | Manifiesto de aprobaciones de activos |
+| Marca y contenido Koffein | Responsable de Koffein |
+| Aprobación visual/ergonómica/material | Revisión humana pendiente |
 
-Un poster, GLB, texto editorial o resultado de recomendación no puede reemplazar la fuente comercial.
+Esta tabla describe el prototipo, no el diseño de NODALTRA.
 
-## Límites de entorno
+## Reglas de conservación de activos
 
-- **Producción:** no se ha verificado el despliegue en koffein.mx.
-- **Staging:** requiere URL HTTPS, acceso WordPress administrador y WooCommerce activo.
-- **Demo:** cualquier dato artificial debe etiquetarse DEMO/SIMULACIÓN; no se conecta a inventario, kitchen ni pagos.
-- **Pendiente de validar:** recetas, notas sensoriales, alérgenos, variantes reales, disponibilidad y aprobaciones de activos.
+- Los 62 modelos de menú son conceptos generados, no réplicas verificadas.
+- Los 29 modelos de serviceware son prototipos, no vajilla medida o aprobada.
+- Cada asset debe conservar procedencia, licencia, checksum, estado de aprobación y vínculo al SKU de referencia.
+- La generación exitosa no equivale a aprobación comercial.
+- Los datos de ejemplo deben identificarse como DEMO/SIMULACIÓN/POR CONFIRMAR.
 
-## Mapa de módulos
+## Separación futura para NODALTRA
 
-| Módulo | Estado |
-|---|---|
-| Premium Digital Experience | Implementación candidata en plugin V15 |
-| Product Engine | Pipeline de conceptos y prototipos; aprobación visual pendiente |
-| Product Experience | Ficha, precio, estado y CTA WooCommerce disponibles |
-| Koffein Match | Implementado con reglas explícitas y 11 pruebas propias |
-| Smart Pairing / Upsell | Motor approval-gated integrado y probado; registro vacío hasta aprobación comercial |
-| Product Configurator | Handoff a variaciones WooCommerce; configurador integrado pendiente |
-| Coffee Lab | UI educativa integrada en plugin 0.3.3; payload aislado y opcional |
-| Customer Experience | Menú, carrito y favoritos locales (máx. 100 slugs/dispositivo); historial/recompra backend pendientes |
-| Membership / Loyalty | Pendiente; favoritos locales no son puntos ni membresía |
-| Checkout | Handoff al checkout nativo; prueba de transacción staging pendiente |
-| Commerce Intelligence | Eventos locales/consentidos; almacenamiento y dashboard pendientes |
-| Experimentation | Hipótesis documentables; asignación A/B y análisis pendientes |
-| Multi-tenant | No implementado en Koffein; extracción a NODALTRA posterior |
+Cuando exista una base de NODALTRA, los módulos reutilizables deberán desacoplarse de WordPress mediante contratos/puertos para:
 
-## Contratos de integración
+- Contexto de tenant y sucursal.
+- Catálogo, categorías y variantes.
+- Oferta, precio, disponibilidad y elegibilidad.
+- Carrito, pedido y estado de compra.
+- Reglas aprobadas de recomendación y pairing.
+- Registro de activos visuales y aprobación.
+- Contenido educativo/editorial.
+- Eventos de experiencia y consentimiento.
 
-- WordPress registra assets y controla el ciclo de carga.
-- El JavaScript de Match recibe objetos de menú; nunca cambia precio, stock o pedido.
-- Los CTA se muestran según el objeto vivo de WooCommerce.
-- El publicador 3D solo acepta registros explícitamente aprobados con procedencia y checksum.
-- El futuro adaptador NODALTRA debe implementar interfaces de catálogo y comercio sin copiar marca, contenidos ni datos de clientes de Koffein.
+Los IDs y detalles WordPress/WooCommerce deben permanecer en el adaptador actual. Los motores genéricos no deben depender de ellos. Esta separación es una dirección de diseño para la futura extracción, no una capacidad multi-tenant ya terminada.
 
-## Decisiones arquitectónicas
+## Restricciones actuales
 
-Se conserva PHP/WordPress + JavaScript/CSS nativos. No se introduce React, Three.js ni un backend adicional sin una necesidad demostrada. El visor model-viewer se carga como mejora progresiva y los modelos se abren por acción explícita. La experiencia debe seguir permitiendo consultar la carta y comprar aunque falle WebGL.
+Con presupuesto cero:
+- No construir backend nuevo ni infraestructura SaaS.
+- No contratar hosting, base de datos, analytics o servicios externos pagados.
+- No implementar CRM, lealtad real, cuentas o sincronización multi-dispositivo.
+- No desplegar ni vender el plugin.
+- No integrar datos de pedidos/inventario/cocina que no estén conectados.
+- No duplicar la arquitectura de NODALTRA antes de que exista.
 
 ## Próxima frontera
 
-Instalar y validar el paquete V15 0.3.3 en staging HTTPS, aprobar los activos 3D y datos con Koffein, verificar la compra de principio a fin y después aprobar reglas reales de pairing, añadir analítica persistente y retención.
+**Ahora:** preservar código, pruebas, manifiestos, licencias y evidencia; mantener los límites del prototipo claros.
+
+**Después:** cuando NODALTRA tenga contratos estables para tenant/sucursal, catálogo, comercio y pedidos, revisar este repositorio y portar las capacidades que realmente encajen.
+
+**Escala:** probar con Koffein como primer tenant de referencia y luego con un segundo negocio aislado, sin copiar marca ni datos entre tenants.
+
+Ver también: [Estrategia de reutilización NODALTRA](NODALTRA_REUSE_STRATEGY.md).
