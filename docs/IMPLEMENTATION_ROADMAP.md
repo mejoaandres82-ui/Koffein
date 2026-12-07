@@ -7,7 +7,7 @@
 - Validar modelo de activos y lista de dependencias/CSP.
 
 ## P1 — Conversión
-- Probar instalación del plugin 0.3.2 en staging HTTPS.
+- Probar instalación del plugin 0.3.3 en staging HTTPS.
 - Verificar Store API, match de slugs, variantes, carrito, cantidades, remove, cupones, checkout y orden de prueba.
 - Completar ficha de producto con campos confirmados y fotos auténticas/aprobadas.
 - Desarrollar configurador solo con variantes reales de WooCommerce.
@@ -20,7 +20,8 @@
 - Probar Koffein Match con preferencias de clientes; medir selección/adición sin afirmar aumento de conversión antes de tiempo.
 
 ## P3 — Retención
-- Favoritos locales ya están disponibles como lista privada de este dispositivo; no equivalen a cuenta ni membresía.
+- Favoritos locales están disponibles como lista privada de este dispositivo; no equivalen a cuenta ni membresía.
+- Medir uso de favoritos solo cuando el CMP autorice la analítica; validar efecto en visita/recompra con pedidos reales antes de atribuir impacto.
 - Definir con Koffein si se requiere sincronización, cuenta o favoritos multi-dispositivo y qué datos requiere.
 - Definir si Koffein quiere cuenta/favoritos y qué datos necesita.
 - Diseñar Koffein Regulars como ledger backend auditable.
