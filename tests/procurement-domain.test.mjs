@@ -137,6 +137,14 @@ test("two partial receipts transition the purchase order to fully received", () 
   }, { actorId: "demo-storekeeper" });
   assert.equal(second.purchaseOrder.status, "RECEIVED");
   assert.equal(second.purchaseOrder.lines[0].receivedQuantityMilli, 2000);
+  const replay = receivePurchaseOrder(second.purchaseOrder, {
+    receiptId: "demo-receipt-b",
+    receivedAt: "2026-12-08T12:00:00-06:00",
+    lines: [{ lineId: "line-coffee", quantityMilli: 1000 }]
+  }, { actorId: "demo-storekeeper" });
+  assert.equal(replay.duplicate, true);
+  assert.equal(replay.stockPostingEvents.length, 0);
+  assert.equal(replay.purchaseOrder.lines[0].receivedQuantityMilli, 2000);
 });
 
 test("stock outbox never blindly retries an unknown network outcome", () => {
