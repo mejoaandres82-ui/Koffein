@@ -285,3 +285,21 @@ test("gateway order identifiers respect FloCafe's 100-character limit",()=>{
     order:longOrder,registry:approvedRegistry(),posMappings:mappings()
   }),error=>error.code==="GATEWAY_ORDER_ID_TOO_LONG");
 });
+
+
+test("builder accepts the exact FloCafe GET /mappings data envelope",()=>{
+  const request=buildFloCafeChannelOrderRequest({
+    order:unpaidOrder(),
+    registry:approvedRegistry(),
+    posMappings:{data:mappings()}
+  });
+  assert.equal(request.body.items[0].product_id,"pos-product-cappuccino");
+});
+
+test("builder rejects malformed or incomplete POS mapping rows",()=>{
+  assert.throws(()=>buildFloCafeChannelOrderRequest({
+    order:unpaidOrder(),
+    registry:approvedRegistry(),
+    posMappings:{data:[{entity_type:"product",entity_id:"p1",external_id:"woo-product:1001"}]}
+  }),error=>error.code==="INVALID_POS_MAPPING");
+});
