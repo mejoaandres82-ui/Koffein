@@ -5,7 +5,7 @@
     "only_approved_product_models": true,
     "viewer_is_user_initiated": true,
     "generated_or_placeholder_meshes_must_not_be_presented_as_exact_products": true,
-    "source_of_truth": "A product-specific GLB that passed human visual review and is explicitly published to this registry"
+    "source_of_truth": "Approved GLB assets declared in catalog/kcx-product-asset-approvals.v1.json"
   },
   "models": {}
 }
