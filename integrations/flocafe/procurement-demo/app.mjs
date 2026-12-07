@@ -3,7 +3,7 @@ import {
   createSupplier, createSupplierItem, buildReorderProposal, createPurchaseOrder,
   approvePurchaseOrder, markPurchaseOrderOrdered, receivePurchaseOrder,
   recordSupplierReturn, claimStockPosting, markStockPostingSucceeded,
-  markStockPostingUnknown, resolveUnknownStockPosting
+  markStockPostingUnknown, resolveUnknownStockPosting, requeueBlockedStockPosting
 } from "../procurement/procurement-domain.mjs";
 
 const STORE_KEY = "koffein-os.procurement.demo.v2";
@@ -93,7 +93,7 @@ function supplierName(id) { return state.suppliers.find(x=>x.supplierId===id)?.n
 function poLabel(po) { return po.purchaseOrderId.toUpperCase(); }
 function statusBadge(status) {
   const cls = ["RECEIVED","POSTED"].includes(status)?"success":
-    ["NEEDS_RECONCILIATION","FAILED_FINAL","CANCELLED"].includes(status)?"danger":"pending";
+    ["NEEDS_RECONCILIATION","BLOCKED","FAILED_FINAL","CANCELLED"].includes(status)?"danger":"pending";
   return '<span class="badge '+cls+'">'+esc(status.replaceAll("_"," "))+'</span>';
 }
 function table(headers, rows) {
@@ -263,6 +263,8 @@ function renderOutbox() {
       ? '<button class="table-action" data-outbox-action="post" data-event="'+esc(e.eventId)+'">Simular publicación</button><button class="table-action" data-outbox-action="timeout" data-event="'+esc(e.eventId)+'">Simular timeout</button>'
       : e.status==="NEEDS_RECONCILIATION"
       ? '<button class="table-action" data-outbox-action="found" data-event="'+esc(e.eventId)+'">Encontrado en FloCafe</button><button class="table-action" data-outbox-action="absent" data-event="'+esc(e.eventId)+'">Confirmar ausente</button>'
+      : e.status==="BLOCKED"
+      ? '<small>'+esc(e.blockedCode||"BLOCKED")+' · '+esc(e.blockedReason||"")+'</small><button class="table-action" data-outbox-action="requeue" data-event="'+esc(e.eventId)+'">Simular reapertura autorizada</button>'
       : '<small>'+esc(e.remoteMovementId||e.reconciledAs||"")+'</small>'
   ]);
   document.querySelector("#outbox-list").innerHTML=table(["EVENTO","INSUMO","MOVIMIENTO","CANTIDAD BASE","COSTO","RAZÓN EXACTA PARA FLOCAFE","ESTADO","ACCIÓN"],rows);
@@ -352,6 +354,12 @@ document.addEventListener("click",event=>{
       item=resolveUnknownStockPosting(item,{actorId:"demo-manager",at,remoteMovementId:"DEMO-FLO-RECONCILED-"+String(state.sequence++).padStart(4,"0")});
     } else if(outbox.dataset.outboxAction==="absent") {
       item=resolveUnknownStockPosting(item,{actorId:"demo-manager",at,confirmedAbsent:true});
+    } else if(outbox.dataset.outboxAction==="requeue") {
+      item=requeueBlockedStockPosting(item,{
+        actorId:"demo-manager",
+        at,
+        reason:"Reapertura manual simulada tras corregir la causa del bloqueo."
+      });
     }
     state.outbox[index]=item; persist(); render(); toast("Evento de inventario actualizado en simulación.");
   }
