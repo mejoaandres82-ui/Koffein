@@ -271,9 +271,9 @@ The Windows job parsed the PowerShell setup script; it did not execute a full wo
 - Corrected tests that previously supplied valid table data as an invalid case, or expected a delivery/table error after delivery had already been blocked for lack of an address contract.
 - Corrected upstream route-block extraction so tests inspect the intended FloCafe route rather than an earlier route with a similar path.
 
-### Latest complete CI gate
+### Previous complete CI gate — read-only reconciliation slice
 
-All relevant workflows completed successfully against branch head `3d1f77ef3737125892e000ffcb97c1c5d6a94841`:
+All relevant workflows completed successfully against the earlier branch code head `3d1f77ef3737125892e000ffcb97c1c5d94841`:
 
 - Procurement Domain: [run 47914000039](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47914000039) — **48/48 PASS**.
 - Channel Order Bridge: [run 47913999878](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47913999878) — **44/44 PASS**.
@@ -285,7 +285,7 @@ All relevant workflows completed successfully against branch head `3d1f77ef37371
 ### Current Git safety state
 
 - Current `main` SHA remains `ccfa1b87d4da32326cfcd060c8e972352c76934f`.
-- PR #21 remains **open / draft / unmerged**, based on that exact `main` SHA. The last application-code head validated by CI is `3d1f77ef3737125892e000ffcb97c1c5d6a94841`; all subsequent branch commits in this validation pass only update the audit documentation.
+- PR #21 remains **open / draft / unmerged**, based on that exact `main` SHA. The latest application-code head validated by CI is `15ef5cbdf3a946c46a2f13e349aea118a82efbf8`; the current PR branch head `997076a71938ea1d67b2727718eef68c7adb9961` contains documentation/PR-description follow-ups only.
 - The branch is ahead of the base and has no behind commits; no PR merge, live POS write, live payment, supplier order or production deployment was performed.
 - Koffein 0.3.4 storefront/plugin and production configuration remain untouched.
 
