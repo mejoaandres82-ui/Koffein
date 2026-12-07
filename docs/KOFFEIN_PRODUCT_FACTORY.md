@@ -44,3 +44,10 @@ The repository has a Blender builder, but its production adapter currently suppo
 - No API key or secret is required for the initial discovery step.
 - One catalogue change processes only changed products.
 - API failures are recorded; they do not become fabricated evidence.
+
+
+## Query strategy (V13)
+
+The factory now uses two focused English-language query variants per product family rather than one generic menu phrase. Queries run sequentially against Openverse and Wikimedia Commons, with provenance and provider errors retained per query. For the Espresso doble pilot the queries target demitasse/espresso serving vessels and ceramic espresso cups.
+
+A zero-result manifest is valid evidence that the selected providers did not return matching metadata for those queries; it is not a reason to substitute unlicensed imagery or fabricate a product model. External references remain E2 geometry inspiration only.

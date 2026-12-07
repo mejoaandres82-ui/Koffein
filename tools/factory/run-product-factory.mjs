@@ -84,22 +84,83 @@ function selectProducts(args, catalog) {
   return catalog.items;
 }
 
-function safeQuery(item) {
-  return [item.name, item.category, "coffee shop menu product serving reference"].filter(Boolean).join(" ");
+export function buildReferenceQueries(item) {
+  const id = String(item.id || "").toLowerCase();
+  const category = String(item.category || "").toLowerCase();
+  const plans = {
+    espresso_doble: [
+      "espresso demitasse cup ceramic coffee service",
+      "double espresso shot crema in small ceramic cup side view"
+    ],
+    cold_brew: [
+      "cold brew coffee glass beverage product photography",
+      "iced black coffee glass condensation side view"
+    ],
+    cold_brew_tonic: [
+      "coffee tonic layered espresso tonic glass beverage",
+      "espresso tonic sparkling coffee drink glass product photography"
+    ],
+    matcha_puro: [
+      "matcha usucha tea bowl whisk matcha preparation",
+      "matcha green tea ceramic bowl overhead product photography"
+    ],
+    chai_casa: [
+      "chai latte ceramic cup spiced milk tea",
+      "masala chai tea cup steam product photography"
+    ]
+  };
+  if (plans[id]) return plans[id];
+  const family = {
+    barra: ["specialty coffee drink served in ceramic cup", "coffee espresso milk beverage cup side view"],
+    frio: ["cold coffee beverage glass condensation", "iced specialty coffee drink glass product photography"],
+    infusiones: ["specialty tea infusion cup ceramic teapot", "matcha tea beverage bowl overhead photography"],
+    cacao: ["hot chocolate cocoa ceramic cup close up", "chocolate beverage cup steam product photography"],
+    sodas: ["sparkling mineral water drink glass condensation", "tonic soda beverage glass product photography"],
+    extras: ["coffee espresso extra shot small cup", "coffee shop beverage add on product photography"]
+  };
+  return family[category] || [
+    String(item.name || "specialty coffee product") + " coffee beverage product photography",
+    "specialty coffee cafe serving vessel product reference"
+  ];
 }
 
 function searchReferences(item, outputPath) {
-  const query = safeQuery(item);
-  const result = runNode(SEARCH, [
-    "--query", query, "--provider", "both", "--limit", "8",
-    "--role", "geometry_inspiration", "--out", outputPath
-  ]);
-  // Exit code 2 means no matches; the searcher still writes a useful error manifest.
-  if (result.status !== 0 && result.status !== 2) {
-    throw new Error("Falló la búsqueda para " + item.id + ": " + (result.stderr || result.stdout));
+  const queries = buildReferenceQueries(item);
+  const results = [];
+  const errors = [];
+
+  // Run providers and query variants sequentially to respect public API limits.
+  for (let index = 0; index < queries.length; index += 1) {
+    const query = queries[index];
+    const temporaryPath = outputPath + ".query-" + String(index + 1).padStart(2, "0") + ".tmp.json";
+    const result = runNode(SEARCH, [
+      "--query", query, "--provider", "both", "--limit", "8",
+      "--role", "geometry_inspiration", "--out", temporaryPath
+    ]);
+    if (result.status !== 0 && result.status !== 2) {
+      throw new Error("Falló la búsqueda para " + item.id + " (" + query + "): " + (result.stderr || result.stdout));
+    }
+    if (!fs.existsSync(temporaryPath)) throw new Error("No se generó el manifiesto de referencias para " + item.id);
+    const partial = readJson(temporaryPath);
+    fs.rmSync(temporaryPath, { force: true });
+    results.push(...(partial.results || []));
+    errors.push(...(partial.errors || []).map(error => ({ ...error, query })));
   }
-  if (!fs.existsSync(outputPath)) throw new Error("No se generó el manifiesto de referencias para " + item.id);
-  return readJson(outputPath);
+
+  const unique = [...new Map(results.map(reference => [reference.id, reference])).values()];
+  const manifest = {
+    manifest_version: "1.0.0",
+    query: queries.join(" | "),
+    queries,
+    retrieved_at: new Date().toISOString(),
+    policy: "Metadata only. Verify license and attribution before commercial reuse. External references do not establish Koffein product identity.",
+    errors,
+    result_count: unique.length,
+    results: unique
+  };
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  fs.writeFileSync(outputPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
+  return manifest;
 }
 
 function attachResearch(scenePath, product, manifests) {
@@ -125,7 +186,7 @@ function attachResearch(scenePath, product, manifests) {
   scene.research_record.vision_analysis_status = "not_run_no_free_remote_vision_runtime_configured";
   scene.research_record.external_references_are_not_product_identity = true;
   scene.research_record.scale_status = "unresolved_until_metric_anchor_or_direct_measurement";
-  scene.research_record.research_queries = manifests.map((manifest) => manifest.query);
+  scene.research_record.research_queries = manifests.flatMap((manifest) => manifest.queries || [manifest.query]).filter(Boolean);
   for (const view of scene.view_research || []) {
     view.evidence_refs = references.map((ref) => ref.id);
     view.status = "provisional";
@@ -158,7 +219,7 @@ async function main() {
     const manifestPath = path.join(folder, "reference-manifest.json");
     const scenePath = path.join(ROOT, "catalog/3d-scenes", product.id + ".scene.json");
     if (args.planOnly) {
-      results.push({ product_id: product.id, name: product.name, query: safeQuery(product), planned_outputs: [path.relative(ROOT, manifestPath), path.relative(ROOT, scenePath)] });
+      results.push({ product_id: product.id, name: product.name, queries: buildReferenceQueries(product), planned_outputs: [path.relative(ROOT, manifestPath), path.relative(ROOT, scenePath)] });
       continue;
     }
     const manifest = searchReferences(product, manifestPath);
@@ -175,7 +236,7 @@ async function main() {
       ...attached,
       research_package: "assets/product-intake/research/" + product.id,
       research_package_validation: "passed_structural_only",
-      query: manifest.query,
+      queries: manifest.queries || [manifest.query],
       providers_with_errors: (manifest.errors || []).map((entry) => entry.provider),
       image_downloads: 0,
       vision_analysis: "pending_runtime_configuration"
