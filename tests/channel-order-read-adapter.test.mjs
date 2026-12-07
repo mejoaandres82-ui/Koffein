@@ -247,3 +247,31 @@ test("price parity rejects unrepresentable precision and invalid Woo Store API m
   assert.equal(missing.status,"UNVERIFIED");
   assert.equal(missing.reason,"WOO_PRICE_MINOR_UNAVAILABLE");
 });
+
+
+test("snapshot rejects add-on money metadata that differs from POS product money metadata",async()=>{
+  const adapter=createFloCafeChannelReadAdapter({
+    baseUrl:base,getAccessToken:async()=>"key",
+    fetchImpl:async(url)=>{
+      const path=new URL(url).pathname;
+      if(path.endsWith("/mappings")) return ok({data:[]});
+      if(path.endsWith("/products")) return ok({data:[],next_cursor:null,currency:"MXN",fraction_digits:2});
+      if(path.endsWith("/addon-groups")) return ok({data:[],next_cursor:null,currency:"USD",fraction_digits:2});
+      return bad(404,{error:{code:"not_found",message:"not found"}});
+    }
+  });
+  await assert.rejects(()=>adapter.captureSnapshot(),error=>error.code==="CURRENCY_CHANGED_DURING_SNAPSHOT");
+});
+
+test("numeric FloCafe table numbers are accepted while table IDs remain strings",async()=>{
+  const adapter=createFloCafeChannelReadAdapter({
+    baseUrl:base,getAccessToken:async()=>"key",
+    fetchImpl:async()=>ok({
+      data:[{id:"table-8",number:8,capacity:4,floor:"Main",section:"Patio",status:"available",available:true}],
+      next_cursor:null
+    })
+  });
+  const result=await adapter.listTables();
+  assert.equal(result.data[0].id,"table-8");
+  assert.equal(result.data[0].number,8);
+});
