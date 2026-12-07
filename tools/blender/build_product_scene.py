@@ -720,8 +720,141 @@ def export_glb(root: Path, product_id: str, mode: str = "final") -> Path:
     return path
 
 
+
+
+def collect_geometry_metrics(model_objects: Sequence[Any]) -> Dict[str, Any]:
+    """Collect Blender mesh metrics without claiming checks we do not perform."""
+    mesh_objects = [
+        obj for obj in model_objects
+        if getattr(obj, "type", "MESH") == "MESH"
+        and getattr(obj, "data", None) is not None
+        and hasattr(obj.data, "polygons")
+    ]
+    vertex_count = 0
+    polygon_count = 0
+    triangle_count = 0
+    material_slot_count = 0
+    uv_layer_count = 0
+    degenerate_face_count = 0
+    normals_checked = 0
+    normals_valid = True
+    estimated_draw_calls = 0
+    bounds_by_object: List[Dict[str, Any]] = []
+
+    for obj in mesh_objects:
+        mesh = obj.data
+        vertices = getattr(mesh, "vertices", [])
+        polygons = list(getattr(mesh, "polygons", []))
+        materials = getattr(mesh, "materials", [])
+        uv_layers = getattr(mesh, "uv_layers", [])
+        vertex_count += len(vertices)
+        polygon_count += len(polygons)
+        material_slot_count += len(materials)
+        uv_layer_count += len(uv_layers)
+        triangle_count += sum(max(len(getattr(poly, "vertices", [])) - 2, 0) for poly in polygons)
+        used_materials = {
+            int(getattr(poly, "material_index", 0))
+            for poly in polygons
+        }
+        if polygons:
+            estimated_draw_calls += max(1, len(used_materials))
+
+        for polygon in polygons:
+            area = getattr(polygon, "area", None)
+            if area is not None and (not math.isfinite(float(area)) or float(area) <= 1e-12):
+                degenerate_face_count += 1
+            normal = getattr(polygon, "normal", None)
+            if normal is not None:
+                normals_checked += 1
+                try:
+                    components = [float(component) for component in normal]
+                    valid = (
+                        len(components) == 3
+                        and all(math.isfinite(component) for component in components)
+                        and sum(component * component for component in components) > 1e-12
+                    )
+                except (TypeError, ValueError):
+                    valid = False
+                normals_valid = normals_valid and valid
+
+        dimensions = getattr(obj, "dimensions", None)
+        if dimensions is not None:
+            try:
+                bounds_by_object.append({
+                    "object": str(getattr(obj, "name", "unnamed_mesh")),
+                    "dimensions_m": [round(float(value), 6) for value in dimensions]
+                })
+            except (TypeError, ValueError):
+                bounds_by_object.append({
+                    "object": str(getattr(obj, "name", "unnamed_mesh")),
+                    "dimensions_m": None
+                })
+
+    non_manifold_edge_count: Optional[int] = None
+    non_manifold_status = "not_available_without_blender"
+    if bpy is not None and mesh_objects:
+        try:
+            import bmesh  # type: ignore
+            count = 0
+            for obj in mesh_objects:
+                bm = bmesh.new()
+                try:
+                    bm.from_mesh(obj.data)
+                    count += sum(1 for edge in bm.edges if not edge.is_manifold)
+                finally:
+                    bm.free()
+            non_manifold_edge_count = count
+            non_manifold_status = "measured"
+        except Exception:
+            non_manifold_status = "measurement_failed"
+
+    return {
+        "status": "measured" if mesh_objects else "no_mesh_objects",
+        "mesh_object_count": len(mesh_objects),
+        "vertex_count": vertex_count,
+        "polygon_count": polygon_count,
+        "triangle_count_estimate": triangle_count,
+        "material_slot_count": material_slot_count,
+        "estimated_draw_calls": estimated_draw_calls,
+        "uv_layer_count": uv_layer_count,
+        "uv_requirement": "procedural_materials_do_not_require_uvs" if uv_layer_count == 0 else "uv_layers_present",
+        "degenerate_face_count": degenerate_face_count,
+        "normal_vectors_checked": normals_checked,
+        "normal_vectors_finite_and_nonzero": normals_valid if normals_checked else None,
+        "non_manifold_edge_count": non_manifold_edge_count,
+        "non_manifold_measurement": non_manifold_status,
+        "bounds_by_object": bounds_by_object,
+        "self_intersections": "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test"
+    }
+
+
+def inspect_glb_container(path: Path) -> Dict[str, Any]:
+    """Check the GLB v2 container header and declared byte length."""
+    if not path.is_file():
+        return {"status": "missing", "file_size_bytes": 0}
+    size = path.stat().st_size
+    if size < 12:
+        return {"status": "invalid_header", "file_size_bytes": size}
+    with path.open("rb") as stream:
+        header = stream.read(12)
+    magic = header[:4]
+    version = int.from_bytes(header[4:8], "little")
+    declared_length = int.from_bytes(header[8:12], "little")
+    valid = magic == b"glTF" and version == 2 and declared_length == size
+    return {
+        "status": "valid_container_header" if valid else "invalid_container_header",
+        "magic": magic.decode("ascii", errors="replace"),
+        "version": version,
+        "declared_length_bytes": declared_length,
+        "file_size_bytes": size,
+        "length_matches_file": declared_length == size
+    }
+
+
+
 def write_report(root: Path, spec: Dict[str, Any], mode: str,
-                 outputs: Dict[str, Any], warnings: List[str]) -> Path:
+                 outputs: Dict[str, Any], warnings: List[str],
+                 geometry_metrics: Optional[Dict[str, Any]] = None) -> Path:
     product_id = spec["product_id"]
     folder = root / "assets" / "products" / product_id / "qa"
     folder.mkdir(parents=True, exist_ok=True)
@@ -734,6 +867,7 @@ def write_report(root: Path, spec: Dict[str, Any], mode: str,
         "source_spec": spec.get("asset_id"),
         "generated_outputs": outputs,
         "warnings": warnings,
+        "geometry_metrics": geometry_metrics or {"status": "not_collected"},
         "unresolved_fields": spec.get("unresolved_fields", []),
         "human_review_required": True
     }
@@ -754,6 +888,7 @@ def build(spec: Dict[str, Any], mode: str, root: Path, render_lookbook: bool,
     configure_render(scene, spec, mode)
 
     model_objects, height, diameter = build_model(spec, mode)
+    geometry_metrics = collect_geometry_metrics(model_objects)
     create_floor()
     cameras = setup_cameras(height, diameter)
     setup_lighting(spec, (0.0, 0.0, height * 0.5), max(height, diameter) * 3.5)
@@ -766,7 +901,13 @@ def build(spec: Dict[str, Any], mode: str, root: Path, render_lookbook: bool,
     if render_lookbook:
         outputs.update(render_all_views(spec, root, cameras, "__CONCEPT" if mode == "concept" else ""))
     if mode in ("concept", "final") and do_export:
-        outputs["glb"] = str(export_glb(root, product_id, mode))
+        glb_path = export_glb(root, product_id, mode)
+        outputs["glb"] = str(glb_path)
+        geometry_metrics["glb_container"] = inspect_glb_container(glb_path)
+        if geometry_metrics["glb_container"]["status"] != "valid_container_header":
+            raise RuntimeError("Exported GLB has an invalid container header or declared byte length.")
+    else:
+        geometry_metrics["glb_container"] = {"status": "not_exported"}
 
     warnings = []
     if mode == "preview":
@@ -779,7 +920,7 @@ def build(spec: Dict[str, Any], mode: str, root: Path, render_lookbook: bool,
         ])
     if mode == "final":
         warnings.append("Final approval remains false until a reviewer compares all outputs with approved product photographs.")
-    report_path = write_report(root, spec, mode, outputs, warnings)
+    report_path = write_report(root, spec, mode, outputs, warnings, geometry_metrics)
     outputs["qa_report"] = str(report_path)
     return outputs
 
