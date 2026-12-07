@@ -22,7 +22,7 @@ def set_input(node,names,value):
 def load_image(path,space):
     if not path.is_file(): raise FileNotFoundError(path)
     im=bpy.data.images.load(str(path),check_existing=False)
-    im.colorspace_settings.name=space; im.filepath="//"+path.name; im.pack()
+    im.colorspace_settings.name=space; im.pack()  # keep the valid absolute source path while packing
     return im
 
 def fix_uv_seam(mesh):
