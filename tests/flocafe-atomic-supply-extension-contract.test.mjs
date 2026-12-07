@@ -88,5 +88,7 @@ test("pinned FloCafe installer is syntactically valid and fail-closed by default
   assert.match(installer, /add_atomic_integration_supply_postings/);
   assert.match(installer, /feat\/koffein-supply-postings-v141/);
   assert.match(installer, /if \(!APPLY\)/);
+  assert.match(installer, /\n\]\.join\("\\n"\);/);
+  assert.doesNotMatch(installer, /^"\]\.join/m, "migration registry patch must have valid array syntax");
   assert.match(installer, /does not apply.*live|Migration: v141 \(registered; it is not executed/);
 });
