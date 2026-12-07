@@ -132,8 +132,11 @@ function ensureStagingApproval(registry) {
     fail("EXTERNAL_SYSTEM_MISMATCH", "FloCafe API key must be bound to external_system=koffein");
   }
   if (registry.approval?.ownerApproved !== true || registry.approval?.stagingVerified !== true ||
+      registry.approval?.priceParityVerified !== true ||
+      typeof registry.approval?.priceParityEvidence !== "string" ||
+      !registry.approval.priceParityEvidence.trim() ||
       registry.dataLabel !== "STAGING_VERIFIED") {
-    fail("MAPPING_APPROVAL_REQUIRED", "Owner approval and staging mapping verification are required");
+    fail("MAPPING_APPROVAL_REQUIRED", "Owner approval, mapping verification and documented WooCommerce/POS price parity are required");
   }
   validateChannelOrderRegistry(registry);
   if (registry.approval?.liveEnabled === true) {
@@ -255,6 +258,9 @@ export function buildFloCafeChannelOrderRequest({ order, registry, posMappings }
   if (!["dine_in", "takeaway", "delivery"].includes(orderType)) {
     fail("INVALID_ORDER_TYPE", "Fulfillment type must be selected explicitly");
   }
+  if (orderType === "delivery") {
+    fail("DELIVERY_ADDRESS_NOT_SUPPORTED", "FloCafe channel orders do not accept a delivery address; delivery remains blocked until an approved address-handling contract exists");
+  }
   const posTableId = fulfillment.posTableId == null ? null : requiredText(String(fulfillment.posTableId), "POS table ID", 100);
   if (orderType === "dine_in" && !posTableId) {
     fail("POS_TABLE_REQUIRED", "Dine-in channel orders require a real active FloCafe table ID");
@@ -297,8 +303,12 @@ export function buildFloCafeChannelOrderRequest({ order, registry, posMappings }
     };
   });
 
+  const gatewayOrderId = "koffein-woo-" + externalOrderId;
+  if (gatewayOrderId.length > 100) {
+    fail("GATEWAY_ORDER_ID_TOO_LONG", "FloCafe gateway_order_id is limited to 100 characters");
+  }
   const payload = {
-    gateway_order_id: "koffein-woo-" + externalOrderId,
+    gateway_order_id: gatewayOrderId,
     order_type: orderType,
     ...(posTableId ? { table_id: posTableId } : {}),
     items,
