@@ -75,8 +75,8 @@ function parseJson(text) {
 function assertMovementShape(movement) {
   if (!movement || typeof movement !== "object" ||
       typeof movement.supply_id !== "string" ||
-      typeof movement.reference_type !== "string" ||
-      typeof movement.reference_id !== "string" ||
+      !(movement.reference_type === null || typeof movement.reference_type === "string") ||
+      !(movement.reference_id === null || typeof movement.reference_id === "string") ||
       typeof movement.movement_type !== "string" ||
       typeof movement.quantity_delta !== "number" ||
       typeof movement.unit !== "string" ||
