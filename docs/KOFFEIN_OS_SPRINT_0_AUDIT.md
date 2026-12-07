@@ -354,18 +354,31 @@ Subsequent commits on the PR branch only update documentation/PR description; no
 - The installer prepares changes to `shared/integrations.ts`, `shared/audit.ts`, `main/services/integrations/openapi.ts`, `main/routes/integration-api.ts`, `main/db.ts`, and the new `main/services/integrations/supply-postings.ts`. It registers migration v141 but does not execute the migration, commit or push.
 - Updated `.github/workflows/koffein-procurement.yml` to checkout submodules and execute that dry run against the actual pinned FloCafe checkout. The workflow also watches `integrations/flocafe/upstream-extension/**`.
 
-### Verification — code head `87a12ce141f8e7efb67eb6654bf52e5f0b0d7f8d`
+### Verification — code head `fa050cd6b52b236049b0896b3d98bd741398e52e`
 
-- Procurement Domain [run 47927909119](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927909119): **80/80 PASS, 0 failures**. Includes installer syntax, base-unit guard, idempotency/replay contract, adapter and outbox/JSON Schema tests.
-- The Procurement workflow dry run passed against the actual pinned FloCafe submodule and printed `Dry run only. No files were changed.`
-- Channel Order Bridge [run 47927909163](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927909163): **44/44 PASS, 0 failures**.
-- Core Contracts [run 47927909055](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927909055): **8/8 PASS, 0 failures**.
-- FloCafe Integration [run 47927909120](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927909120): **12/12 PASS, 0 failures**; Windows demo setup parser succeeded.
-- Premium Experience [run 47927909670](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927909670): **56/56 PASS, 0 failures**.
-- New isolated installation/build workflow [run 47927903159](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927903159): successfully applied the installer to a disposable FloCafe checkout, verified the generated diff, installed the pinned dependencies and completed `npm run build` (TypeScript compile + runtime asset copy). A subsequent run on the same PR head also passed: [run 47927909212](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47927909212).
+- Procurement Domain [run 47929680339](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929680339): **80/80 PASS, 0 failures**.
+- Channel Order Bridge [run 47929680565](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929680565): **44/44 PASS, 0 failures**.
+- Core Contracts [run 47929680563](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929680563): **8/8 PASS, 0 failures**.
+- FloCafe Integration [run 47929680367](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929680367): **12/12 PASS, 0 failures**; Windows PowerShell setup parser succeeded.
+- Premium Experience [run 47929680375](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929680375): **56/56 PASS, 0 failures**.
+- FloCafe isolated install/build/SQLite suite [PR run 47929663597](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929663597) and [push run 47929680381](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47929680381): both succeeded. Each run checked the immutable upstream SHA, applied the extension in a disposable submodule checkout, validated the generated diff, installed dependencies/Electron runtime, built FloCafe with `npm run build`, then ran the atomic posting acceptance suite with the Electron SQLite runner.
 
-The isolated build uses a throwaway CI checkout and a non-routable placeholder remote. It does not push to a fork, install into a developer workstation, or connect to a live POS.
- 
+### SQLite and HTTP acceptance coverage
+
+The isolated test `tests/integration-supply-posting.test.ts` passed against a temporary real SQLite database:
+
+- A receipt increases stock exactly once and persists the durable reference and response.
+- Same-key/same-payload replay returns the exact original response after API-key rotation and after test mutation of tenant currency and supply base-unit metadata.
+- Same key with a different payload returns 409 and does not create a second movement.
+- Unit mismatch and currency mismatch return 422 and roll back their durable claims.
+- Supplier return is a negative adjustment; the credit amount is audit evidence only.
+- An injected SQLite trigger makes the audit insert fail after the stock movement is attempted; the transaction rolls back stock, movement and idempotency claim together.
+- Actual Express HTTP route checks: a key without `supplies:write` receives 403; OpenAPI exposes `x-required-scope`, `x-idempotency-mode` and `x-durable-ledger-reference`; two concurrent same-key POSTs return one original response plus one replay and leave exactly one stock movement; changed payload returns 409.
+
+The successful test output was: `Koffein atomic supply posting acceptance passed (SQLite replay, conflict, rollback, unit, currency, returns, audit failure, HTTP scope, OpenAPI and concurrent duplicate requests).`
+
+These are same-process concurrent HTTP requests and a disposable local database; they do not replace a separate multi-process/host concurrency test, a migration-upgrade/restore test on a copy of an existing v140 database, or staging acceptance on the user's actual FloCafe installation.
+
 ### Remaining external installation gate
 
 The source extension is still **not installed in a FloCafe fork or running POS**. The linked GitHub connection has read-only permission on `FreeOpenSourcePOS/FloCafe` and no fork-creation operation; no writable FloCafe fork exists in the connected account search. The next required actions are to create a user-owned FloCafe fork, set the submodule's `origin` to that fork, run the guarded installer with `--apply`, build and test the fork, then commit/push that extension and update Koffein's `.gitmodules` URL and submodule gitlink. Only after the fork passes real replay, concurrency, rollback, timeout, backup/restore and staging write tests may Koffein's adapter be configured for staging.
