@@ -97,9 +97,9 @@ The `wordpress-plugin/koffein-coffee-experience/` folder preserves an experiment
 - [V13 architecture and rollout](docs/KOFFEIN_COMMERCE_SYSTEM_V13.md)
 - [Plugin installation and requirements](wordpress-plugin/koffein-coffee-experience/README.md)
 - Shortcode: `[koffein_experience]`
-- A GitHub Actions workflow validates PHP/JavaScript syntax and packages an installable ZIP artifact.
+- GitHub Actions can reproduce and inspect the adapter ZIP; packaging does not make it a commercial release or a required deployment.
 
-This is not deployed to `koffein.mx`; install and test on HTTPS staging first.
+This adapter was not deployed to `koffein.mx`. The historical installation notes are retained for reproducibility; no WordPress launch is planned.
 
 ## Historical adapter iteration V14 — reference only
 
@@ -121,7 +121,7 @@ The integration branch connects the existing WooCommerce commerce path with the 
 V15 extends the V14 commerce candidate with the original 62-product transcription, one procedural-concept 3D entry for each product, and a 29-SKU PHOTO2GEOMETRY serviceware factory.
 
 - [V15 architecture, production pipeline and release gates](docs/KOFFEIN_MENU_DIGITAL_V15.md)
-- V15 base plugin: `0.3.0`; follow-on integration candidate `0.3.2` is documented in the Premium Experience Engine section above. Shortcode remains `[koffein_experience]`.
+- Historical adapter versions: V15 base `0.3.0`, later prototype snapshot `0.3.3`. The shortcode belongs only to this WordPress adapter, not to NODALTRA.
 - 62 menu entries: Bebidas (37), Alimentos (14), Café en grano (6), Extras (5).
 - 62 generated product concept GLBs/posters, all pending Koffein visual review.
 - 29 proposed serviceware and manual-brew equipment prototypes mapped across 62 menu products.
