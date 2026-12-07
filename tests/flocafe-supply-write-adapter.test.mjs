@@ -273,3 +273,38 @@ test("paths and credentials remain constrained to local FloCafe and API bearer k
   assert.equal(callOptions.redirect, "error");
   assert.equal(callOptions.headers.Authorization, "Bearer secret-token");
 });
+
+
+test("capability lookup failures are not misclassified as unknown movement outcomes", async () => {
+  const adapter = createFloCafeSupplyWriteAdapter({
+    baseUrl: "http://127.0.0.1:3001",
+    getAccessToken: async () => "staging-key",
+    mode: "STAGING",
+    approval,
+    fetchImpl: async () => { throw new Error("synthetic GET timeout"); }
+  });
+  await assert.rejects(
+    () => adapter.postStockMovement(receipt()),
+    error => error.code === "TRANSPORT_UNAVAILABLE"
+  );
+});
+
+test("a server 5xx after POST is classified as an unknown movement outcome", async () => {
+  let writes = 0;
+  const adapter = createFloCafeSupplyWriteAdapter({
+    baseUrl: "http://127.0.0.1:3001",
+    getAccessToken: async () => "staging-key",
+    mode: "STAGING",
+    approval,
+    fetchImpl: async (url) => {
+      if (url.endsWith("/openapi.json")) return response(200, capability());
+      writes += 1;
+      return response(500, { error: { code: "internal_error", message: "Synthetic server failure" } });
+    }
+  });
+  await assert.rejects(
+    () => adapter.postStockMovement(receipt()),
+    error => error.code === "SERVER_OUTCOME_UNKNOWN"
+  );
+  assert.equal(writes, 1);
+});
