@@ -54,8 +54,7 @@
       ".kcx-finder-copy",
       ".kcx-roastery-copy",
       ".kcx-visit-copy",
-      ".kcx-visit-card",
-      ".kcx-product-card"
+      ".kcx-visit-card"
     ].join(",");
 
     function observeReveal(node) {
