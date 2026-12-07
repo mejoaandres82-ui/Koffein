@@ -93,28 +93,59 @@ El visor usa `assets/kcx-product-models.v1.json` y se muestra solo si:
 
 El modelo se carga solo después de pulsar “Explorar modelo 3D”. No hay descarga de todos los GLB en la carga inicial. Actualmente el manifiesto está vacío: **no hay ningún modelo 3D aprobado para publicación en esta rama**.
 
-### Publicar un modelo tras su revisión visual
+### Publicación GitHub-native (sin descargar GLB)
 
-Desde la raíz del repositorio, tras revisar que el GLB reproduce el producto real:
+El registro de aprobación que se edita y versiona es:
 
-```bash
-node tools/publish-approved-kcx-model.mjs \
-  --source /ruta/al/modelo.glb \
-  --product-slug espresso-doble \
-  --alt "Taza y bebida espresso doble, modelo 3D" \
-  --source-pipeline photo2geometry \
-  --approved-by "Responsable de revisión" \
-  --approved-at "2026-12-06T12:00:00.000Z" \
-  --approval-reference "QA-2026-001" \
-  --approved
+`catalog/kcx-product-asset-approvals.v1.json`
+
+Cada activo tiene un `source_path` relativo al repositorio. Se admiten rutas bajo `models/`, `assets/models/` o `photo2geometry/`; así puede tomar modelos de la 3D Foundry o de PHOTO2GEOMETRY cuando esos productores formen parte de la misma rama de integración.
+
+Ejemplo de registro:
+
+```json
+{
+  "schema_version": "1.0.0",
+  "policy": {
+    "human_review_required": true,
+    "only_approved_assets_publish": true,
+    "allowed_source_roots": ["models/", "assets/models/", "photo2geometry/"]
+  },
+  "assets": [
+    {
+      "product_slug": "espresso-doble",
+      "source_path": "photo2geometry/factory/library/generated/espresso-doble/espresso-doble.glb",
+      "alt": "Modelo tridimensional aprobado de espresso doble servido en su taza Koffein",
+      "source_pipeline": "photo2geometry/factory",
+      "approved": true,
+      "approved_by": "Responsable de revisión visual",
+      "approved_at": "2026-12-06T12:00:00.000Z",
+      "approval_reference": "QA-2026-001"
+    }
+  ]
+}
 ```
 
-La bandera `--approved` es obligatoria y representa una decisión humana. El script verifica la cabecera GLB, calcula SHA-256, copia el archivo con nombre inmutable y actualiza el manifiesto. Rechaza rutas no válidas y productos con un modelo ya aprobado. El proceso no declara que un modelo sea fiel por el simple hecho de que Blender lo haya generado.
+Al añadir o editar ese registro en la rama de integración:
+
+1. En un PR, GitHub Actions valida el origen, la cabecera GLB, el slug, el texto alternativo y la evidencia de revisión sin escribir en el escaparate.
+2. Al entrar el cambio en la rama de integración, el workflow copia solo los activos con `approved: true`.
+3. Calcula SHA-256, crea un nombre de archivo inmutable, verifica la copia y actualiza `assets/kcx-product-models.v1.json`.
+4. GitHub guarda los modelos publicados y el manifiesto junto al código del plugin; el ZIP se vuelve a empaquetar.
+
+Los registros con `approved: false` se ignoran. Dos modelos aprobados con el mismo slug, rutas inseguras, archivos no GLB o activos sin procedencia hacen fallar el workflow. No se publica un modelo por el mero hecho de haber sido generado. **La revisión humana y la decisión de marcarlo como aprobado siguen siendo obligatorias.**
+
+El registro inicial está vacío, por lo que no se activa todavía ningún visor 3D público. Los pipelines upstream deben tener su salida GLB dentro de una ruta permitida y disponible en la misma rama antes de poder referenciarla.
+
+### Publicación local alternativa
+
+Para revisión técnica puntual también existe `tools/publish-approved-kcx-model.mjs`, que recibe un GLB local y requiere explícitamente `--approved`. La operación GitHub-native del registro anterior es la ruta recomendada para mantener los activos y su integración dentro del repositorio.
 
 Validación:
 
 ```bash
 node tools/validate-kcx-commerce-assets.mjs
+node tools/sync-kcx-approved-assets.mjs --check
 node --test tests/kcx-commerce-assets.test.mjs
 ```
 
