@@ -12,7 +12,7 @@ CATALOG=ROOT/"catalog"/"utensils.v1.json"
 class FactoryTests(unittest.TestCase):
  def test_catalog_material_presets(self):
   catalog=json.loads(CATALOG.read_text(encoding="utf-8"))
-  self.assertGreaterEqual(len(catalog["products"]),10)
+  self.assertGreaterEqual(len(catalog["products"]),25)
   for spec in catalog["products"]: self.assertIn(spec["material"],MATERIALS)
  def test_rotational_products_are_closed_single_meshes(self):
   catalog=json.loads(CATALOG.read_text(encoding="utf-8"))
@@ -27,7 +27,7 @@ class FactoryTests(unittest.TestCase):
  def test_batch_exports_all_skus_in_glb_meters(self):
   with tempfile.TemporaryDirectory() as tmp:
    reports=build_catalog(CATALOG,Path(tmp))
-   self.assertEqual(len(reports),11)
+   self.assertEqual(len(reports),25)
    for report in reports:
     with self.subTest(product=report["product_id"]):
      path=Path(tmp)/report["product_id"]/report["glb"]
@@ -39,6 +39,16 @@ class FactoryTests(unittest.TestCase):
    self.assertTrue((Path(tmp)/"factory_manifest.json").is_file())
  def test_flatware_family_contains_spoon_fork_knife(self):
   catalog=json.loads(CATALOG.read_text(encoding="utf-8"))
-  self.assertEqual({s["shape"] for s in catalog["products"] if s["family"]=="flatware"},{"spoon","fork","knife"})
+  self.assertEqual({s["shape"] for s in catalog["products"] if s["family"]=="flatware"},{"spoon","fork","knife","whisk"})
+ def test_glass_and_bamboo_materials_are_available(self):
+  self.assertIn("borosilicate_glass",MATERIALS)
+  self.assertIn("bamboo",MATERIALS)
+ def test_matcha_whisk_generates_named_tines(self):
+  catalog=json.loads(CATALOG.read_text(encoding="utf-8"))
+  spec=next(s for s in catalog["products"] if s["shape"]=="whisk")
+  from photo2geometry_factory.engine import flatware_parts
+  parts=flatware_parts("whisk",spec["dimensions_mm"])
+  self.assertGreaterEqual(len(parts),18)
+  self.assertEqual(parts[0][0],"handle")
 
 if __name__=="__main__": unittest.main()
