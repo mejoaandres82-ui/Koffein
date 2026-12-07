@@ -1,0 +1,190 @@
+import { createHash } from "node:crypto";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync
+} from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { validateManifest } from "./validate-kcx-commerce-assets.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const APPROVALS_PATH = path.join(ROOT, "catalog/kcx-product-asset-approvals.v1.json");
+const OUTPUT_DIR = path.join(ROOT, "wordpress-plugin/koffein-coffee-experience/assets/models");
+const OUTPUT_MANIFEST = path.join(ROOT, "wordpress-plugin/koffein-coffee-experience/assets/kcx-product-models.v1.json");
+
+function requiredString(value, label) {
+  if (typeof value !== "string" || !value.trim()) {
+    throw new Error(`${label} es obligatorio.`);
+  }
+  return value.trim();
+}
+
+function safeSourcePath(root, sourcePath, allowedRoots) {
+  const normalized = requiredString(sourcePath, "source_path").replace(/\\/g, "/");
+  if (normalized.startsWith("/") || /^[a-zA-Z]:/.test(normalized)) {
+    throw new Error("source_path debe ser relativo al repositorio.");
+  }
+  const segments = normalized.split("/");
+  if (segments.includes("..") || segments.includes(".") || normalized.includes("\0")) {
+    throw new Error("source_path no puede contener segmentos de traversal.");
+  }
+  if (!normalized.toLowerCase().endsWith(".glb")) {
+    throw new Error("source_path debe señalar un archivo .glb.");
+  }
+  if (!allowedRoots.some((prefix) => normalized.startsWith(prefix))) {
+    throw new Error("source_path debe estar dentro de un directorio de producción autorizado.");
+  }
+
+  const absolute = path.resolve(root, normalized);
+  const relative = path.relative(root, absolute);
+  if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
+    throw new Error("source_path se sale de la raíz del repositorio.");
+  }
+  return absolute;
+}
+
+function isInside(candidate, parent) {
+  const relative = path.relative(parent, candidate);
+  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+}
+
+export function syncApprovedModels(approvals, options = {}) {
+  const root = path.resolve(options.root || ROOT);
+  const outputDir = path.resolve(options.outputDir || OUTPUT_DIR);
+  const write = options.write !== false;
+  const errors = [];
+
+  if (!approvals || typeof approvals !== "object" || Array.isArray(approvals)) {
+    throw new Error("El registro de aprobaciones debe ser un objeto JSON.");
+  }
+  if (approvals.schema_version !== "1.0.0") {
+    throw new Error("schema_version debe ser 1.0.0.");
+  }
+  if (approvals.policy?.human_review_required !== true ||
+      approvals.policy?.only_approved_assets_publish !== true) {
+    throw new Error("La política exige revisión humana y publicación exclusiva de activos aprobados.");
+  }
+  const allowedRoots = approvals.policy.allowed_source_roots;
+  if (!Array.isArray(allowedRoots) || !allowedRoots.length ||
+      allowedRoots.some((prefix) => typeof prefix !== "string" ||
+        !/^[a-z0-9_/-]+\/$/i.test(prefix) || prefix.split("/").includes(".."))) {
+    throw new Error("allowed_source_roots debe contener prefijos relativos seguros.");
+  }
+  if (!Array.isArray(approvals.assets)) {
+    throw new Error("assets debe ser un arreglo.");
+  }
+
+  const models = {};
+  const copied = [];
+  const seenSlugs = new Set();
+
+  for (const [index, asset] of approvals.assets.entries()) {
+    if (!asset || typeof asset !== "object" || Array.isArray(asset)) {
+      throw new Error(`assets[${index}] debe ser un objeto.`);
+    }
+    if (asset.approved !== true) continue;
+
+    const slug = requiredString(asset.product_slug, `assets[${index}].product_slug`);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      throw new Error(`Slug de producto no válido: ${slug}`);
+    }
+    if (seenSlugs.has(slug)) {
+      throw new Error(`Hay más de un modelo aprobado para el producto ${slug}.`);
+    }
+    seenSlugs.add(slug);
+
+    const source = safeSourcePath(root, asset.source_path, allowedRoots);
+    if (!existsSync(source)) {
+      throw new Error(`No existe el GLB fuente de ${slug}: ${asset.source_path}`);
+    }
+    const resolvedSource = path.resolve(source);
+    if (!isInside(resolvedSource, root)) {
+      throw new Error(`El GLB fuente de ${slug} se sale del repositorio.`);
+    }
+
+    const bytes = readFileSync(source);
+    if (bytes.length < 12 || bytes.subarray(0, 4).toString("ascii") !== "glTF") {
+      throw new Error(`El archivo fuente de ${slug} no tiene cabecera GLB válida.`);
+    }
+
+    const approvedAt = requiredString(asset.approved_at, `assets[${index}].approved_at`);
+    if (Number.isNaN(Date.parse(approvedAt))) {
+      throw new Error(`approved_at de ${slug} debe ser una fecha ISO válida.`);
+    }
+
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    const filename = `${slug}-${sha256.slice(0, 12)}.glb`;
+    const record = {
+      src: filename,
+      status: "approved",
+      approved: true,
+      approval_required: false,
+      alt: requiredString(asset.alt, `assets[${index}].alt`),
+      sha256,
+      source_pipeline: requiredString(asset.source_pipeline, `assets[${index}].source_pipeline`),
+      approval_reference: requiredString(asset.approval_reference, `assets[${index}].approval_reference`),
+      approved_by: requiredString(asset.approved_by, `assets[${index}].approved_by`),
+      approved_at: new Date(approvedAt).toISOString()
+    };
+
+    models[slug] = record;
+    copied.push({ slug, source: asset.source_path, filename, sha256, bytes: bytes.length });
+  }
+
+  const manifest = {
+    schema_version: "1.0.0",
+    project: "Koffein",
+    policy: {
+      only_approved_product_models: true,
+      viewer_is_user_initiated: true,
+      generated_or_placeholder_meshes_must_not_be_presented_as_exact_products: true,
+      source_of_truth: "Approved GLB assets declared in catalog/kcx-product-asset-approvals.v1.json"
+    },
+    models
+  };
+
+  const validationErrors = validateManifest(manifest, { modelDir: outputDir, verifyFiles: write });
+  errors.push(...validationErrors);
+  if (errors.length) throw new Error(errors.join("\n"));
+
+  if (write) {
+    mkdirSync(outputDir, { recursive: true });
+    for (const asset of copied) {
+      const source = safeSourcePath(root, asset.source, allowedRoots);
+      const destination = path.join(outputDir, asset.filename);
+      const bytes = readFileSync(source);
+      const currentHash = createHash("sha256").update(bytes).digest("hex");
+      if (currentHash !== asset.sha256) {
+        throw new Error(`El origen de ${asset.slug} cambió durante la sincronización.`);
+      }
+      copyFileSync(source, destination);
+    }
+    writeFileSync(OUTPUT_MANIFEST, JSON.stringify(manifest, null, 2) + "\n", "utf8");
+  }
+
+  return { manifest, copied, errors };
+}
+
+function main() {
+  const approvals = JSON.parse(readFileSync(APPROVALS_PATH, "utf8"));
+  const checkOnly = process.argv.includes("--check");
+  const result = syncApprovedModels(approvals, { write: !checkOnly });
+  console.log(`Activos 3D aprobados: ${result.copied.length}`);
+  result.copied.forEach((asset) => {
+    console.log(`- ${asset.slug}: ${asset.source} -> ${asset.filename} [${asset.sha256}]`);
+  });
+  if (checkOnly) console.log("Validación sin escritura: PASS");
+  else console.log("Registro público 3D actualizado.");
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    main();
+  } catch (error) {
+    console.error("Sincronización de modelos aprobados falló:", error.message);
+    process.exitCode = 1;
+  }
+}
