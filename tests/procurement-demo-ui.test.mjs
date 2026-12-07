@@ -44,3 +44,24 @@ test("the Koffein procurement demo uses MXN consistently in its form labels and 
   assert.match(html, /option value="MXN"/);
   assert.doesNotMatch(html, /option value="USD"/);
 });
+
+
+test("supplier catalog and reorder planner are wired to the domain engine", () => {
+  assert.match(html, /id="supplier-item-form"/);
+  assert.match(html, /id="supplier-item-list"/);
+  assert.match(html, /id="reorder-form"/);
+  assert.match(html, /NO AUTO-ORDER/);
+  assert.match(html, /unidad base/i);
+  assert.match(app, /createSupplierItem/);
+  assert.match(app, /buildReorderProposal/);
+  assert.match(app, /data-reorder-action/);
+  assert.match(app, /requiresApproval/);
+  assert.match(app, /autoSubmit/);
+});
+
+test("reorder recommendations convert base-unit demand to supplier purchase units", () => {
+  assert.match(app, /Unidad de planeación|Stock y consumo en/);
+  assert.match(app, /recommendedOrderQuantityMilli/);
+  assert.match(app, /supplierItemId/);
+  assert.match(app, /No se envió al proveedor/);
+});
