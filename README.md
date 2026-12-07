@@ -20,14 +20,14 @@ The active implementation is developed on `feat/neuro-motion-commerce-v13`. Pull
 
 - The V13 experience is a native HTML/CSS/JavaScript prototype with GSAP/ScrollTrigger, optional Lenis scrolling, progressive enhancement and a lazy Three.js GLB viewer.
 - The catalog connector performs **read-only** WooCommerce Store API queries for the three mapped retail coffee SKUs and public variations. The official store product pages remain the purchase destination.
-- A separate Cart-Token headless cart client now implements server-side cart reads/add/update/remove and mocked unit tests. It is **not wired into the V13 UI** and is awaiting a real browser-origin/CORS test. The local product shortlist remains a selection aid, not a cart, order or reservation.
+- A **separate local DEMO commerce flow** now covers sample variants, a local sample cart, simulated fulfilment and a fake order reference; it never calls WooCommerce cart/checkout endpoints or processes payments. A separate Cart-Token headless cart client implements server-side cart reads/add/update/remove with mocked tests, but remains **not wired into the V13 UI** and awaits real browser-origin/CORS testing.
 - Checkout and payment submission remain **not implemented or enabled**; no live cart mutation or order/payment request has been executed.
 - A GitHub-first product research/factory pipeline, JSON scene specifications, Blender builder, Khronos GLB validator, approval gate and concept-asset workflow exist. Final Blender geometry currently supports the `espresso_beverage` adapter only.
-- Prices and menu attributes transcribed from source material remain provisional until verified against the current shop catalogue.
+- The synthetic V13 catalogue contains 30 DEMO records and 30 individual Blender-generated GLBs across seven product archetypes. Sample prices, variants, recipe parameters, serving sizes, dimensions and materials are visibly marked synthetic. The DEMO viewer is isolated from the approved public model manifest; Khronos structural validation does not imply visual or product-identity approval.
 - Photo intake is deliberately paused. Do not upload, scan, index or reactivate incoming product photos. Historical files remain untouched.
 - The Japanese small handleless cup and espresso GLB are design concepts with provisional dimensions/material/look-development; neither establishes Koffein's real serving vessel or recipe and neither is public-approved.
 
-The latest implementation and verification state is recorded in [Project Status](docs/PROJECT_STATUS.md) and [PR #9](https://github.com/mejoaandres82-ui/Koffein/pull/9).
+The synthetic sample environment and its limits are documented in [DEMO Environment V13](docs/DEMO_ENVIRONMENT_V13.md). The latest implementation and verification state is recorded in [Project Status](docs/PROJECT_STATUS.md) and [PR #9](https://github.com/mejoaandres82-ui/Koffein/pull/9).
 
 ## Repository map
 
