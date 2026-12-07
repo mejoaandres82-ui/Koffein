@@ -21,7 +21,18 @@ let selectedOrderId = state.orders[0]?.purchaseOrderId || null;
 function loadState() {
   try {
     const saved = localStorage.getItem(STORE_KEY);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return {
+        suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : [],
+        supplierItems: Array.isArray(parsed.supplierItems) ? parsed.supplierItems : [],
+        reorderProposals: Array.isArray(parsed.reorderProposals) ? parsed.reorderProposals : [],
+        orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+        outbox: Array.isArray(parsed.outbox) ? parsed.outbox : [],
+        receipts: Array.isArray(parsed.receipts) ? parsed.receipts : [],
+        sequence: Number.isSafeInteger(parsed.sequence) && parsed.sequence > 0 ? parsed.sequence : 1
+      };
+    }
   } catch { /* use fresh demo seed when storage is unavailable */ }
   const suppliers = [
     createSupplier({supplierId:"demo-supplier-roastery",name:"Tostador de demostración",currency:"MXN",leadTimeDays:2,paymentTerms:"SIMULACIÓN · 7 días",dataLabel:"SIMULATION"}),
@@ -234,6 +245,7 @@ function render() {
   renderMetrics(); renderSupplierOptions(); renderSuppliers(); renderSupplierItems(); renderReorderItemOptions();
   renderOrderRows("#order-list"); renderOrderRows("#recent-orders",true);
   renderOrderOptions(); renderReceipts(); renderOutbox(); renderOrderDetail();
+  renderReorderResult(state.reorderProposals?.[0] || null);
 }
 function setView(name) {
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
@@ -314,8 +326,14 @@ document.querySelector("#supplier-form").addEventListener("submit",event=>{
     toast("Proveedor sintético agregado.");
   } catch(error) { toast(error.message||"No se pudo agregar el proveedor."); }
 });
-document.querySelector("#po-supplier").addEventListener("change",renderPOItemOptions);
-document.querySelector("#po-supply").addEventListener("change",updateSupplyHint);
+document.querySelector("#po-supplier").addEventListener("change",()=>{
+  document.querySelector("#po-form [name=unitCost]").dataset.manual="";
+  renderPOItemOptions();
+});
+document.querySelector("#po-supply").addEventListener("change",()=>{
+  document.querySelector("#po-form [name=unitCost]").dataset.manual="";
+  updateSupplyHint();
+});
 document.querySelector("#supplier-item-supply").addEventListener("change",()=>{
   const supply=supplies[document.querySelector("#supplier-item-supply").value];
   const form=document.querySelector("#supplier-item-form");
