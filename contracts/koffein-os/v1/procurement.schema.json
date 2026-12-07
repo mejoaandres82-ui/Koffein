@@ -21,7 +21,8 @@
         "name",
         "currency",
         "active",
-        "leadTimeDays"
+        "leadTimeDays",
+        "dataLabel"
       ],
       "properties": {
         "supplierId": {
@@ -52,6 +53,14 @@
             "string",
             "null"
           ]
+        },
+        "dataLabel": {
+          "type": "string",
+          "enum": [
+            "SIMULATION",
+            "UNCONFIRMED",
+            "VERIFIED"
+          ]
         }
       }
     },
@@ -67,7 +76,10 @@
         "createdBy",
         "lines",
         "subtotalMinor",
-        "dataLabel"
+        "dataLabel",
+        "supplierNameSnapshot",
+        "receipts",
+        "audit"
       ],
       "properties": {
         "purchaseOrderId": {
@@ -167,6 +179,184 @@
               "packSizeMilli": {
                 "type": "integer",
                 "minimum": 1
+              }
+            }
+          }
+        },
+        "supplierNameSnapshot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approvedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "orderedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "orderedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "externalReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cancelledBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cancelledAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cancelReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audit": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "actorId",
+              "at",
+              "dataLabel"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "actorId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "dataLabel": {
+                "type": "string",
+                "enum": [
+                  "SIMULATION",
+                  "UNCONFIRMED",
+                  "VERIFIED"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "receiptId": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "receipts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "receiptId",
+              "purchaseOrderId",
+              "supplierId",
+              "receivedAt",
+              "receivedBy",
+              "lines",
+              "fingerprint",
+              "dataLabel"
+            ],
+            "properties": {
+              "receiptId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "purchaseOrderId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "supplierId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "receivedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "receivedBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fingerprint": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dataLabel": {
+                "type": "string",
+                "enum": [
+                  "SIMULATION",
+                  "UNCONFIRMED",
+                  "VERIFIED"
+                ]
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "lineId",
+                    "supplyId",
+                    "purchaseQuantityMilli",
+                    "purchaseUnit",
+                    "baseQuantityMilli",
+                    "baseUnit",
+                    "totalCostMinor",
+                    "currency"
+                  ],
+                  "properties": {
+                    "lineId": {
+                      "type": "string"
+                    },
+                    "supplyId": {
+                      "type": "string"
+                    },
+                    "purchaseQuantityMilli": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "purchaseUnit": {
+                      "type": "string"
+                    },
+                    "baseQuantityMilli": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "baseUnit": {
+                      "type": "string"
+                    },
+                    "totalCostMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
               }
             }
           }
