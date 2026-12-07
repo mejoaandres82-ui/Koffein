@@ -696,10 +696,10 @@ def add_demo_top_details(spec: Dict[str, Any], top_z_mm: float,
                 x = 16.0 * math.sin(t) ** 3 / 17.0 * scale
                 y = (13.0 * math.cos(t) - 5.0 * math.cos(2.0 * t) - 2.0 * math.cos(3.0 * t) - math.cos(4.0 * t)) / 17.0 * scale
                 points.append((x, y, z))
-            objects.append(create_demo_curve("DEMO_LATTE_ART_HEART", points, accent, 0.00035))
+            objects.append(create_demo_curve("DEMO_LATTE_ART_HEART", points, foam, 0.00035))
         else:
             points = [(0.0, -scale * 0.72 + i * scale * 1.44 / 24.0, z) for i in range(25)]
-            objects.append(create_demo_curve("DEMO_LATTE_ART_SPINE", points, accent, 0.00031))
+            objects.append(create_demo_curve("DEMO_LATTE_ART_SPINE", points, foam, 0.00031))
             for index in range(7):
                 y = -scale * 0.56 + index * scale * 0.18
                 width = scale * (0.22 + index * 0.025)
@@ -708,7 +708,7 @@ def add_demo_top_details(spec: Dict[str, Any], top_z_mm: float,
                     "DEMO_LATTE_ART_LEAF_" + str(index + 1),
                     [(0.0, y, z), (side * width * 0.42, y + scale * 0.055, z + 0.00003),
                      (side * width, y + scale * 0.12, z)],
-                    accent, 0.00027
+                    foam, 0.00027
                 ))
         return objects
 
