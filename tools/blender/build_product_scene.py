@@ -1130,7 +1130,7 @@ def build_demo_model(spec: Dict[str, Any]) -> Tuple[List[Any], float, float]:
                 foam["simulation_only"] = True
                 model_objects.append(foam)
 
-        elif components.get("top_style") in ("cocoa_dust", "silk_foam", "matcha_whisk"):
+        elif components.get("top_style") == "matcha_whisk":
             foam_material = make_material("MAT_DEMO_FINISH_FOAM", spec.get("materials", {}).get("foam", {}), "#F1E7D8")
             foam = create_crema_disc(inner_radius_mm / 1000.0 * 0.92, top_z_mm / 1000.0, 0.00085, foam_material)
             foam.name = "DEMO_FINISH_FOAM_SURFACE"
