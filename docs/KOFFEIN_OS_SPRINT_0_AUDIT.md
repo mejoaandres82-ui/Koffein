@@ -1,0 +1,91 @@
+# Koffein OS — Sprint 0 audit and foundation
+
+**Date:** 2026-12-07  
+**Repository:** `mejoaandres82-ui/Koffein`  
+**Base:** `main` @ `e5da531b9aea332125440811b3b6b43106968bd3`  
+**Working branch:** `feat/koffein-os-foundation-2026-12-07`  
+**Mode:** DEMO only; no café operational access.
+
+## Executive decision
+
+Build the Koffein OS demonstration as a separate, additive domain foundation. Preserve the existing Koffein 0.3.4 premium commerce candidate and its WordPress/WooCommerce adapter. Do not retrofit POS, kitchen, inventory, finance or CRM into the WordPress plugin. Do not claim those systems are already implemented.
+
+This branch adds transport-neutral contracts and test fixtures only. It does not alter `main`, the release branch, the existing plugin, menu catalog, Blender assets or existing workflows.
+
+## Repository evidence
+
+- Public repository; default branch `main`; write permission available to the connected GitHub identity.
+- Repository metadata reports 262,687 KB.
+- Recursive Git tree at the audited `main` commit contains 479 entries (not truncated).
+- `main` commit: `e5da531b9aea332125440811b3b6b43106968bd3`.
+- Release PR #19 merged to `main`: `release/koffein-commercial-pilot-2026-12-07` → `main`; merge commit `e5da531b9aea332125440811b3b6b43106968bd3`; 326 commits and 371 changed files in the PR.
+- PR #1 V12 remains open/draft; head `feat/v12-segmented-menu-foundation` @ `2880b84f3a4f992703a010e39533b1826e2ce18d`.
+- PR #2 V13 3D Foundry remains open/draft; head `feat/v13-3d-model-foundry` @ `2a59648f76e11c6962633a8369e354b410ebd8e2`; its base is the V12 branch.
+- V12 comparison against `main`: 21 commits ahead and 334 behind; status diverged. Do not merge it into current main without a deliberate historical recovery.
+- V13 Foundry is six commits ahead of V12. The release already contains its own V15 candidate-asset pipeline and manifests; review any V13-only asset or workflow individually rather than merging the old PR.
+- Branch list also contains V13 Commerce, V14 integration, V15, Premium Experience, market polish, PHOTO2GEOMETRY, and several experimental asset branches. These are not all release-ready.
+
+## Existing validated/reusable assets
+
+| Capability | Existing source | Reuse decision |
+|---|---|---|
+| Brand and customer experience | `wordpress-plugin/koffein-coffee-experience/assets/koffein-experience.js`, CSS and PHP shortcode adapter | Reuse visual patterns; do not make WordPress the OS core |
+| Menu/catalogue | `catalog/koffein-digital-menu.v15.json` | Reuse as a labelled reference transcription; not authoritative current prices/stock |
+| WooCommerce commerce | `wordpress-plugin/koffein-coffee-experience/` | Keep as a replaceable external commerce adapter; Store API remains authority in that prototype |
+| Product concepts | `catalog/kcx-menu-concept-source.v1.json`, plugin concept manifests and GLBs/posters | Reuse as unapproved visual concepts only |
+| Serviceware factory | `photo2geometry/factory/`, `catalog/kcx-menu-serviceware-map.v1.json` | Reuse pipeline and mapping; 29 SKUs remain prototypes |
+| Asset approvals | `catalog/kcx-product-asset-approvals.v1.json`, `tools/validate-kcx-commerce-assets.mjs`, publisher/sync tools | Reuse fail-closed approval and provenance pattern |
+| Recommendations | `kcx-recommendation-engine.js`, `kcx-pairing-engine.js` and tests | Reuse deterministic logic; approved Pairing registry remains empty |
+| Coffee Lab | `kcx-coffee-lab.js`, manifest and tests | Reuse educational UI/content pattern; not a recipe or measurement authority |
+| Favorites | `kcx-favorites.js` | Local browser-only feature; not CRM or loyalty |
+| Analytics | `kcx-neuro-analytics.js` | Reuse event naming and consent gate; no persistent analytics collector |
+| QA | `tests/kcx-*.test.mjs` and `.github/workflows/*.yml` | Extend with isolated contract tests |
+
+## Existing CI evidence
+
+Release PR #19 reports these successful GitHub Actions runs:
+
+- Premium Experience: run 47882965905, 45/45 tests.
+- V15 Menu + 3D Serviceware: run 47882966007, 40/40 tests.
+- Commerce Experience V14: run 47882966052, 10/10 tests.
+
+The release validation report also records later CI runs 47885475476 and 47885475401 as successful. These are historical checks of the release candidate, not tests of Koffein OS. They do not establish staging, a sandbox purchase, real inventory, kitchen operation, or customer acceptance.
+
+## Current gaps (verified from repository documentation and tree)
+
+Not implemented as Koffein OS domain services: first-party POS, cash sessions, kitchen ticket orchestration, recipe-driven stock ledger, purchasing, waste accounting, finance ledger, persistent customer CRM/loyalty, tenant/branch authorization, and an OS event bus. Existing WooCommerce cart/checkout is not a first-party POS or kitchen workflow. Existing local Favorites are not CRM. Existing browser analytics are not a business intelligence warehouse.
+
+## Core contract boundaries
+
+1. **Tenant/branch context:** every operational record is scoped to tenant and branch; branch must belong to tenant.
+2. **Catalog product:** identity and editorial content only; never embed authoritative live price or stock.
+3. **Commerce offer:** price, currency, availability and purchasability come from an explicit authority/adapter and timestamp.
+4. **Order:** snapshots line prices at order placement; stores state transitions; never infer payment from order state.
+5. **Payment:** separate lifecycle from order; DEMO/SANDBOX/LIVE explicit; never store card data or secrets.
+6. **Recipe:** versioned ingredient quantities and yield; each recipe must be validated before operational consumption.
+7. **Inventory movement:** append-only movements; unique idempotency key; consumption references an order; corrections use reversal/adjustment rather than silent mutation.
+8. **Kitchen ticket:** derived from accepted order; station/status/timestamps; no delivery/fulfilled status before actual completion.
+9. **Event envelope:** event ID, tenant/branch, timestamp, source, correlation and idempotency keys; payload excludes unnecessary personal data.
+10. **Data labels:** SIMULATION, UNCONFIRMED and VERIFIED must remain explicit in APIs and UI.
+
+## Demo-only execution policy
+
+- Fixtures are synthetic and explicitly labelled SIMULATION.
+- Payment provider is `SIMULATOR`; no payment processor is called.
+- No real customer PII, credentials, card data or café operational data.
+- No live stock/price claim. `DEMO_ADAPTER` is never confused with WooCommerce or NODALTRA authority.
+- No writes to the real Koffein website or WordPress instance.
+- No backend, database or paid infrastructure introduced in Sprint 0.
+
+## Next implementation sequence
+
+1. Validate and version these schemas in CI.
+2. Build pure domain helpers for money arithmetic, order state transitions, recipe scaling and inventory idempotency.
+3. Implement a local demo repository/adapter with deterministic fixtures and reset.
+4. Implement one vertical slice: menu → demo order → kitchen ticket → inventory movement → finance projection.
+5. Add POS/cash sessions, purchasing/waste, CRM and manager intelligence only after the first slice is tested.
+6. Revisit NODALTRA contracts before extracting shared packages; do not create a parallel SaaS architecture here.
+
+## Change record
+
+This Sprint 0 branch is additive. Existing main, release 0.3.4, V12/V13 historical branches, plugin files, product assets and production settings are preserved.
