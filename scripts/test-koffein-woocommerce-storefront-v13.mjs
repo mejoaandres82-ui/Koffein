@@ -4,6 +4,7 @@ import {
   buildSkuQueryUrl,
   buildVariationQueryUrl,
   summarizeStoreVariations,
+  formatVariationLabel,
   reconcileStoreProducts,
   fetchStorefrontCatalog,
   fetchProductVariations
@@ -137,6 +138,9 @@ const normalizedVariations = summarizeStoreVariations(4101, [
 assert.equal(normalizedVariations.state, "variations_found");
 assert.equal(normalizedVariations.variations[0].id, 5101);
 assert.equal(normalizedVariations.variations[0].attributes.length, 2);
+assert.equal(formatVariationLabel(normalizedVariations.variations[0]), "250 g");
+assert.equal(formatVariationLabel({ label: "", attributes: [{ name: "Molienda", value: "En grano" }] }), "En grano");
+
 assert.equal(summarizeStoreVariations(4101, []).state, "no_variations_returned");
 
 let variationRequest = null;

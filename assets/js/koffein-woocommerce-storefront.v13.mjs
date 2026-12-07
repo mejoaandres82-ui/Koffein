@@ -119,6 +119,14 @@ export function summarizeStoreVariations(parentId, variations) {
   };
 }
 
+export function formatVariationLabel(variant) {
+  let label = typeof variant?.label === "string" ? variant.label : "";
+  if (!label && Array.isArray(variant?.attributes)) {
+    label = variant.attributes.map(attribute => [attribute?.name, attribute?.value].filter(Boolean).join(": ")).filter(Boolean).join(" · ");
+  }
+  return (label || "Presentación").replace(/^Peso:\s*/i, "").trim() || "Presentación";
+}
+
 export async function fetchProductVariations({
   apiBase = DEFAULT_STORE_API_BASE,
   parentId,
@@ -231,11 +239,7 @@ function paintVariationResults(reports, root = document) {
       continue;
     }
     const labels = report.variations.map(variant => {
-      let label = variant.label;
-      if (!label && variant.attributes.length) {
-        label = variant.attributes.map(attribute => [attribute.name, attribute.value].filter(Boolean).join(": ")).filter(Boolean).join(" · ");
-      }
-      label = (label || "Presentación").replace(/^Peso:\\s*/i, "").trim();
+      const label = formatVariationLabel(variant);
       if (variant.isInStock === false) return label + " · agotado";
       if (variant.isPurchasable === false) return label + " · no disponible";
       if (variant.isInStock === true && variant.isPurchasable === true) return label;
