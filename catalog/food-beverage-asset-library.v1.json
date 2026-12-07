@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "project": "Koffein",
+  "purpose": "Reusable food, ingredient and beverage-component source inventory. Candidate assets are not storefront-approved products.",
+  "menu_evidence_source": "docs/MENU_TRANSCRIPTION.md",
+  "v13_catalog_source": "catalog/koffein_content_model_v7.json",
+  "source_registry": "catalog/food-beverage-source-registry.v1.json",
+  "policies": {
+    "no_ai_image_generation": true,
+    "no_static_image_as_3d_asset": true,
+    "no_auto_storefront_publication": true,
+    "human_visual_approval_required": true,
+    "exact_product_identity_requires_owner_reference": true,
+    "serving_vessel_geometry_must_be_measured": true,
+    "preserve_obsidian_vessel_asset": true,
+    "third_party_license_and_sha256_required": true
+  },
+  "asset_families": [
+    {
+      "id": "espresso_liquid",
+      "status": "procedural_component_builder",
+      "requires": "measured_vessel_interior_and_confirmed_fill_data"
+    },
+    {
+      "id": "espresso_crema",
+      "status": "procedural_component_builder",
+      "requires": "confirmed_crema_visibility_and_profile"
+    },
+    {
+      "id": "milk_microfoam",
+      "status": "procedural_component_builder",
+      "requires": "confirmed_milk_recipe_and_surface_reference"
+    },
+    {
+      "id": "ice",
+      "status": "cc0_candidate_and_procedural_component_builder",
+      "requires": "confirmed_cold_drink_presentation"
+    },
+    {
+      "id": "water_and_clear_liquids",
+      "status": "procedural_component_builder",
+      "requires": "confirmed_glass_and_fill_profile"
+    },
+    {
+      "id": "food_and_bakery",
+      "status": "cc0_candidate_source_plus_product_review",
+      "requires": "exact_menu_product_reference"
+    },
+    {
+      "id": "fruit_and_ingredients",
+      "status": "cc0_candidate_source_plus_product_review",
+      "requires": "confirmed_ingredient_or_reference_only_label"
+    },
+    {
+      "id": "pbr_materials",
+      "status": "lookdev_presets_not_lab_measurements",
+      "requires": "visual_calibration"
+    }
+  ],
+  "external_candidates": [
+    {
+      "id": "mint-avocado-half",
+      "slug": "avocado-half",
+      "role": "ingredient_component",
+      "candidate_for": [
+        "bagel_pavo",
+        "bagel_roast_beef"
+      ],
+      "menu_evidence": "Avocado appears in the transcribed ingredients for Pavo and Roast Beef.",
+      "status": "awaiting_visual_review",
+      "storefront_approved": false
+    },
+    {
+      "id": "mint-cheesecake-slice",
+      "slug": "cheesecake-slice",
+      "role": "product_form_candidate",
+      "candidate_for": [
+        "cheesecake"
+      ],
+      "menu_evidence": "Cheesecake is listed in the supplied menu transcription.",
+      "status": "awaiting_visual_review",
+      "storefront_approved": false
+    },
+    {
+      "id": "mint-chocolate-brownie",
+      "slug": "chocolate-brownie",
+      "role": "product_form_candidate",
+      "candidate_for": [
+        "brownie"
+      ],
+      "menu_evidence": "Brownie is listed in the second dessert transcription.",
+      "status": "awaiting_visual_review",
+      "storefront_approved": false
+    },
+    {
+      "id": "mint-chocolate-chip-cookie",
+      "slug": "chocolate-chip-cookie",
+      "role": "reference_only",
+      "candidate_for": [],
+      "menu_evidence": "Menu only states Galletas; flavour is unknown.",
+      "status": "not_mapped_flavour_unconfirmed",
+      "storefront_approved": false
+    },
+    {
+      "id": "mint-ice-cube",
+      "slug": "ice-cube",
+      "role": "reusable_beverage_component_candidate",
+      "candidate_for": [],
+      "menu_evidence": "Potential common component; no exact product/recipe mapping is asserted.",
+      "status": "awaiting_preparation_confirmation",
+      "storefront_approved": false
+    },
+    {
+      "id": "mint-yellow-lemon",
+      "slug": "yellow-lemon",
+      "role": "ingredient_reference_only",
+      "candidate_for": [],
+      "menu_evidence": "Pie de limón is listed; ingredient list is not transcribed.",
+      "status": "reference_only_recipe_unconfirmed",
+      "storefront_approved": false
+    }
+  ],
+  "internal_concept_library": {
+    "repository_branch": "feat/v13-3d-model-foundry",
+    "catalog_count": 62,
+    "manifest": "models/manifest.json",
+    "model_type": "procedural-concept",
+    "approval_status": "pending-koffein-review",
+    "storefront_approved_count": 0,
+    "policy": "Do not promote these models automatically; inspect each against Koffein's actual products."
+  },
+  "publication_rule": "Only product-specific, human-approved GLB assets that pass the existing evidence, measured-vessel, Khronos validation and V13 handoff gates may be registered in assets/models/koffein-product-models.v13.json."
+}
