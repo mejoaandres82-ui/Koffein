@@ -39,18 +39,65 @@ jobs:
       - name: Install Blender and GLB validation tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
           blender --version
           BLENDER_PYTHON="$(blender -b --python-expr 'import sys; print("BLENDER_PYTHON=" + sys.executable)' 2>&1 | sed -n 's/^BLENDER_PYTHON=//p' | tail -n 1)"
           if [ -z "$BLENDER_PYTHON" ] || [ ! -x "$BLENDER_PYTHON" ]; then
-            echo "Could not locate Blender's own Python interpreter."
+            echo "Could not locate Blender's Python interpreter."
             exit 1
           fi
-          echo "Installing NumPy into Blender Python: $BLENDER_PYTHON"
-          "$BLENDER_PYTHON" -m ensurepip --upgrade
-          "$BLENDER_PYTHON" -m pip install --disable-pip-version-check --target "$RUNNER_TEMP/blender-python-site" "numpy>=2,<3"
-          echo "PYTHONPATH=$RUNNER_TEMP/blender-python-site" >> "$GITHUB_ENV"
-          export PYTHONPATH="$RUNNER_TEMP/blender-python-site:$PYTHONPATH"
+          NUMPY_INIT="$(dpkg -L python3-numpy | grep -E '/numpy/__init__\.py
+      - name: Validate the concept contract
+        run: |
+          python tools/blender/build_product_scene.py --spec catalog/3d-scenes/espresso_doble.scene.json --mode validate-concept
+          python -m unittest discover -s tools/blender/tests -v
+      - name: Build the separate concept scene, renders and GLB
+        run: |
+          blender -b --python tools/blender/build_product_scene.py -- --spec catalog/3d-scenes/espresso_doble.scene.json --mode concept --output-root . --render-lookbook
+          test -s assets/products/espresso_doble/model/espresso_doble__CONCEPT.blend
+          test -s assets/products/espresso_doble/exports/espresso_doble__CONCEPT.glb
+          test -s assets/products/espresso_doble/renders/espresso_doble__CONCEPT__editorial-hero.png
+          test -s assets/products/espresso_doble/renders/espresso_doble__CONCEPT__three-zone-lookbook.png
+      - name: Validate the concept GLB with Khronos validator
+        run: node tools/glb/validate-glb.mjs assets/products/espresso_doble/exports/espresso_doble__CONCEPT.glb
+      - name: Upload concept artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: koffein-espresso-japanese-cup-concept
+          path: |
+            assets/products/espresso_doble/model/espresso_doble__CONCEPT.blend
+            assets/products/espresso_doble/exports/espresso_doble__CONCEPT.glb
+            assets/products/espresso_doble/exports/espresso_doble__CONCEPT.glb.report.json
+            assets/products/espresso_doble/renders/*__CONCEPT*.png
+            assets/products/espresso_doble/qa/*__CONCEPT*.png
+            assets/products/espresso_doble/qa/espresso_doble__CONCEPT__build-report.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit generated concept assets to the feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/products/espresso_doble/model/espresso_doble__CONCEPT.blend
+          git add assets/products/espresso_doble/exports/espresso_doble__CONCEPT.glb
+          git add assets/products/espresso_doble/exports/espresso_doble__CONCEPT.glb.report.json
+          git add assets/products/espresso_doble/renders/*__CONCEPT*.png
+          git add assets/products/espresso_doble/qa/*__CONCEPT*.png
+          if git diff --cached --quiet; then
+            echo "No concept outputs changed."
+            exit 0
+          fi
+          git commit -m "build(3d): generate Japanese small cup concept assets"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+ | head -n 1)"
+          if [ -z "$NUMPY_INIT" ]; then
+            echo "The Ubuntu python3-numpy package did not expose numpy/__init__.py."
+            exit 1
+          fi
+          NUMPY_SITE="$(dirname "$(dirname "$NUMPY_INIT")")"
+          echo "Blender Python: $BLENDER_PYTHON"
+          echo "NumPy site-packages: $NUMPY_SITE"
+          echo "PYTHONPATH=$NUMPY_SITE" >> "$GITHUB_ENV"
+          export PYTHONPATH="$NUMPY_SITE:${PYTHONPATH:-}"
           "$BLENDER_PYTHON" -c "import numpy; print('Blender NumPy:', numpy.__version__)"
           blender -b --python-expr "import numpy; print('Exporter NumPy available:', numpy.__version__)"
           npm install --ignore-scripts --no-audit --no-fund
