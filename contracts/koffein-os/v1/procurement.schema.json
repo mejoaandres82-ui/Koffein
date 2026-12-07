@@ -134,7 +134,8 @@
               "orderedQuantityMilli",
               "receivedQuantityMilli",
               "unitCostMinor",
-              "currency"
+              "currency",
+              "minimumOrderQuantityMilli"
             ],
             "properties": {
               "lineId": {
@@ -185,6 +186,10 @@
                   "string",
                   "null"
                 ]
+              },
+              "minimumOrderQuantityMilli": {
+                "type": "integer",
+                "minimum": 0
               }
             }
           }
