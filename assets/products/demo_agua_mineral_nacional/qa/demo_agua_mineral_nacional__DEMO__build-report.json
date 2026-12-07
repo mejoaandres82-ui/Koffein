@@ -1,5 +1,5 @@
 {
-  "builder_version": "1.1.0",
+  "builder_version": "1.2.0",
   "product_id": "demo_agua_mineral_nacional",
   "mode": "demo",
   "build_result": "demo_built_not_approved",
@@ -76,8 +76,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 367044,
-      "file_size_bytes": 367044,
+      "declared_length_bytes": 367376,
+      "file_size_bytes": 367376,
       "length_matches_file": true
     }
   },

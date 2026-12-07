@@ -1,5 +1,5 @@
 {
-  "builder_version": "1.1.0",
+  "builder_version": "1.2.0",
   "product_id": "demo_mocha",
   "mode": "demo",
   "build_result": "demo_built_not_approved",
@@ -68,8 +68,8 @@
       "status": "valid_container_header",
       "magic": "glTF",
       "version": 2,
-      "declared_length_bytes": 767364,
-      "file_size_bytes": 767364,
+      "declared_length_bytes": 767664,
+      "file_size_bytes": 767664,
       "length_matches_file": true
     }
   },
