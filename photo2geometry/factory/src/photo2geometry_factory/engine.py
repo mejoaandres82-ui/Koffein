@@ -67,7 +67,8 @@ def vessel_profile(spec:dict[str,Any])->list[tuple[float,float]]:
 def flatware_parts(kind:str,d:dict[str,Any])->list[tuple[str,trimesh.Trimesh]]:
  length=float(d.get("length",185)); width=float(d.get("handle_width",12)); thick=float(d.get("thickness",2.5))
  handle_len=length*.63; head_len=length-handle_len; parts=[]
- handle=trimesh.creation.box(extents=[handle_len,width,thick]); handle.apply_translation([handle_len/2-head_len/2,0,0]); parts.append(("handle",handle))
+ if kind in {"spoon","fork","knife"}:
+  handle=trimesh.creation.box(extents=[handle_len,width,thick]); handle.apply_translation([handle_len/2-head_len/2,0,0]); parts.append(("handle",handle))
  if kind=="spoon":
   bowl=trimesh.creation.icosphere(subdivisions=4,radius=1.0); bowl.apply_scale([head_len*.52,width*1.38,thick*1.45]); bowl.apply_translation([-head_len*.30,0,0]); parts.append(("spoon_bowl_blockout",bowl))
  elif kind=="fork":
