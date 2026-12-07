@@ -14,6 +14,7 @@
 | Analítica | Local/consentida | dataLayer externo solo tras CMP; no colector/dashboard |
 | Coffee Lab | UI 0.3.2; 27 fichas + 3 orígenes + 3 conceptos técnicos | Payload aislado y sync probado; aprendizaje opcional; revisión editorial y staging pendientes |
 | Pairing | Motor probado en CI; registro de reglas vacío | Solo mostrará relaciones aprobadas y productos vivos WooCommerce; no genera descuentos |
+| Favoritos | Implementado localmente en plugin 0.3.3; 7 tests de módulo | Slugs validados en localStorage, máximo 100; sin cuenta/sincronización/ledger; CI nuevo pendiente |
 | Membership/Loyalty | Pendiente | Backend/ledger, reglas, consentimiento |
 | CRM | No conectado | Proveedor/credenciales no suministrados |
 | Inventario y cocina | No conectado | Pertenecen a sistemas operativos reales, no al prototipo de menú |
