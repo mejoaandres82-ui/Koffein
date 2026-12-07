@@ -18,8 +18,8 @@ test("builds focused English reference queries for the espresso vessel archetype
   const { buildReferenceQueries } = await import("./run-product-factory.mjs");
   const item = { id: "espresso_doble", name: "Espresso doble", category: "barra" };
   assert.deepEqual(buildReferenceQueries(item), [
-    "espresso demitasse cup ceramic coffee service",
-    "double espresso shot crema in small ceramic cup side view"
+    "espresso cup",
+    "demitasse cup"
   ]);
 });
 

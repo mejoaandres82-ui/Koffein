@@ -89,8 +89,8 @@ export function buildReferenceQueries(item) {
   const category = String(item.category || "").toLowerCase();
   const plans = {
     espresso_doble: [
-      "espresso demitasse cup ceramic coffee service",
-      "double espresso shot crema in small ceramic cup side view"
+      "espresso cup",
+      "demitasse cup"
     ],
     cold_brew: [
       "cold brew coffee glass beverage product photography",
@@ -111,7 +111,7 @@ export function buildReferenceQueries(item) {
   };
   if (plans[id]) return plans[id];
   const family = {
-    barra: ["specialty coffee drink served in ceramic cup", "coffee espresso milk beverage cup side view"],
+    barra: ["espresso coffee cup", "barista coffee cup"],
     frio: ["cold coffee beverage glass condensation", "iced specialty coffee drink glass product photography"],
     infusiones: ["specialty tea infusion cup ceramic teapot", "matcha tea beverage bowl overhead photography"],
     cacao: ["hot chocolate cocoa ceramic cup close up", "chocolate beverage cup steam product photography"],
