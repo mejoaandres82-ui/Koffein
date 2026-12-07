@@ -11,6 +11,7 @@ on:
       - "catalog/replica-source-map.v1.json"
       - "catalog/realism-layer-stack.v1.json"
       - "tools/asset-intelligence/**"
+      - "tools/blender/build_replica_review_previews.py"
       - "tools/blender/food_beverage_components.py"
       - "tools/blender/test_food_beverage_components.py"
       - "tools/blender/replica_realism_stack.py"
@@ -30,7 +31,7 @@ concurrency:
 jobs:
   acquire-and-validate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout feature branch
         uses: actions/checkout@v4
@@ -56,7 +57,7 @@ jobs:
         run: python -m unittest discover -s tools/asset-intelligence -p "test_polyhaven_acquire.py"
 
       - name: Test acquisition guards and product requirement coverage
-        run: node --test tools/asset-intelligence/test-acquire-mint-cc0.mjs tools/asset-intelligence/test-build-requirements-matrix.mjs tools/asset-intelligence/test-replica-source-map.mjs
+        run: node --test tools/asset-intelligence/test-acquire-mint-cc0.mjs tools/asset-intelligence/test-build-requirements-matrix.mjs tools/asset-intelligence/test-replica-source-map.mjs tools/asset-intelligence/test-run-food-beverage-pipeline.mjs
 
       - name: Acquire curated pinned CC0 Mint replica bases
         run: node tools/asset-intelligence/acquire-mint-cc0.mjs
@@ -79,6 +80,9 @@ jobs:
       - name: Generate MikkTSpace tangent derivatives and validate portability
         run: node tools/asset-intelligence/build-mikktspace-derivatives.mjs
 
+      - name: Prepare unified product and source pipeline manifest
+        run: node tools/asset-intelligence/run-food-beverage-pipeline.mjs --mode prepare
+
       - name: Install Blender and run beverage geometry tests
         run: |
           sudo apt-get update
@@ -86,12 +90,14 @@ jobs:
           blender --version
           blender --background --factory-startup --python tools/blender/test_replica_realism_stack.py
           blender --background --factory-startup --python tools/blender/test_food_beverage_components.py
+          blender --background --factory-startup --python tools/blender/build_replica_review_previews.py -- --manifest catalog/food-beverage-pipeline-manifest.v1.json --output-root assets/3d-library/review-previews
+          node tools/asset-intelligence/run-food-beverage-pipeline.mjs --mode finalize
 
       - name: Commit acquired assets and validation evidence to this feature branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/3d-library/external/mint-cc0 assets/3d-library/external/polyhaven catalog/food-beverage-requirements.v1.json catalog/replica-source-map.v1.json catalog/realism-layer-stack.v1.json
+          git add assets/3d-library/external/mint-cc0 assets/3d-library/external/polyhaven assets/3d-library/review-previews catalog/food-beverage-requirements.v1.json catalog/food-beverage-pipeline-manifest.v1.json catalog/replica-source-map.v1.json catalog/realism-layer-stack.v1.json
           if git diff --cached --quiet; then
             echo "No external asset changes."
             exit 0
