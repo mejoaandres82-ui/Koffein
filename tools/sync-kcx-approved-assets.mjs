@@ -202,7 +202,6 @@ export function syncApprovedModels(approvals, options = {}) {
 
   return { manifest, approved, errors: [] };
 }
-\n
 function main() {
   const approvals = JSON.parse(readFileSync(APPROVALS_PATH, "utf8"));
   const checkOnly = process.argv.includes("--check");
