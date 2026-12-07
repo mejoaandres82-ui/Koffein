@@ -6,16 +6,26 @@ on:
       - feat/koffein-commerce-experience-v14-integration
     paths:
       - "wordpress-plugin/koffein-coffee-experience/**"
+      - "catalog/kcx-product-asset-approvals.v1.json"
+      - "models/**/*.glb"
+      - "assets/models/**/*.glb"
+      - "photo2geometry/**/*.glb"
       - "tools/validate-kcx-commerce-assets.mjs"
       - "tools/publish-approved-kcx-model.mjs"
+      - "tools/sync-kcx-approved-assets.mjs"
       - "tests/kcx-commerce-assets.test.mjs"
       - "docs/KOFFEIN_COMMERCE_INTEGRATION_V14.md"
       - ".github/workflows/koffein-commerce-plugin.yml"
   pull_request:
     paths:
       - "wordpress-plugin/koffein-coffee-experience/**"
+      - "catalog/kcx-product-asset-approvals.v1.json"
+      - "models/**/*.glb"
+      - "assets/models/**/*.glb"
+      - "photo2geometry/**/*.glb"
       - "tools/validate-kcx-commerce-assets.mjs"
       - "tools/publish-approved-kcx-model.mjs"
+      - "tools/sync-kcx-approved-assets.mjs"
       - "tests/kcx-commerce-assets.test.mjs"
       - "docs/KOFFEIN_COMMERCE_INTEGRATION_V14.md"
       - ".github/workflows/koffein-commerce-plugin.yml"
@@ -25,6 +35,7 @@ permissions:
 
 jobs:
   validate:
+    if: github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip ci]')
     name: Validate commerce integration
     runs-on: ubuntu-latest
     steps:
@@ -50,6 +61,7 @@ jobs:
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-product-3d.js
           node --check tools/validate-kcx-commerce-assets.mjs
           node --check tools/publish-approved-kcx-model.mjs
+          node --check tools/sync-kcx-approved-assets.mjs
 
       - name: Check PHP syntax
         run: php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
@@ -57,7 +69,10 @@ jobs:
       - name: Validate approved 3D asset registry
         run: node tools/validate-kcx-commerce-assets.mjs
 
-      - name: Test approved 3D asset publisher contract
+      - name: Validate repository approval records (read-only)
+        run: node tools/sync-kcx-approved-assets.mjs --check
+
+      - name: Test approved 3D asset publisher and sync contract
         run: node --test tests/kcx-commerce-assets.test.mjs
 
       - name: Ensure no private WooCommerce API keys are committed
@@ -67,13 +82,58 @@ jobs:
             exit 1
           fi
 
-  package:
-    name: Build installable WordPress plugin ZIP
-    runs-on: ubuntu-latest
+  sync-approved-assets:
+    if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[skip ci]')
+    name: Publish approved GLBs from GitHub repository
     needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Copy only human-approved GLBs into the storefront
+        run: node tools/sync-kcx-approved-assets.mjs
+
+      - name: Commit the public manifest and approved model files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wordpress-plugin/koffein-coffee-experience/assets/kcx-product-models.v1.json wordpress-plugin/koffein-coffee-experience/assets/models
+          if git diff --cached --quiet; then
+            echo "Approved 3D storefront assets are already up to date."
+            exit 0
+          fi
+          git commit -m "chore(3d): sync human-approved product models [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+  package:
+    if: >-
+      always() &&
+      (github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip ci]')) &&
+      needs.validate.result == 'success' &&
+      (needs.sync-approved-assets.result == 'success' || needs.sync-approved-assets.result == 'skipped')
+    name: Build installable WordPress plugin ZIP
+    needs:
+      - validate
+      - sync-approved-assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Package plugin
         run: |
