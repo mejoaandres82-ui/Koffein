@@ -402,7 +402,8 @@
         "wall": 2.2,
         "floor": 4.5,
         "foot_diameter": 62,
-        "body_bulge": 1
+        "body_bulge": 1,
+        "waist_diameter": 56
       },
       "quality": {
         "radial_segments": 256
@@ -420,7 +421,8 @@
         "wall": 3,
         "floor": 3.5,
         "foot_diameter": 56,
-        "body_bulge": 0
+        "body_bulge": 0,
+        "plunger_rod_length": 62
       },
       "quality": {
         "radial_segments": 192
@@ -438,7 +440,8 @@
         "wall": 4,
         "floor": 5,
         "foot_diameter": 46,
-        "body_bulge": 0
+        "body_bulge": 0,
+        "rib_count": 12
       },
       "quality": {
         "radial_segments": 256
@@ -456,7 +459,8 @@
         "wall": 2.2,
         "floor": 4.5,
         "foot_diameter": 70,
-        "body_bulge": 0
+        "body_bulge": 0,
+        "plunger_rod_length": 70
       },
       "quality": {
         "radial_segments": 256
