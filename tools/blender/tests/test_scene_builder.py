@@ -117,5 +117,61 @@ class SceneSpecValidationTests(unittest.TestCase):
         self.assertTrue(any("exact_zone_count must equal 3" in item for item in errors))
 
 
+class GeometryMetricsTests(unittest.TestCase):
+    class Polygon:
+        def __init__(self, vertices, material_index=0, area=0.5, normal=(0.0, 0.0, 1.0)):
+            self.vertices = vertices
+            self.material_index = material_index
+            self.area = area
+            self.normal = normal
+
+    class Mesh:
+        def __init__(self):
+            self.vertices = [object() for _ in range(5)]
+            self.polygons = [
+                GeometryMetricsTests.Polygon((0, 1, 2), material_index=0),
+                GeometryMetricsTests.Polygon((0, 1, 2, 3), material_index=1, area=0.0)
+            ]
+            self.materials = [object(), object()]
+            self.uv_layers = []
+
+    class Object:
+        def __init__(self):
+            self.name = "test_mesh"
+            self.type = "MESH"
+            self.data = GeometryMetricsTests.Mesh()
+            self.dimensions = (0.07, 0.07, 0.056)
+
+    def test_mesh_metrics_are_reported_without_claiming_intersection_qa(self):
+        metrics = BUILDER.collect_geometry_metrics([self.Object()])
+        self.assertEqual(metrics["mesh_object_count"], 1)
+        self.assertEqual(metrics["vertex_count"], 5)
+        self.assertEqual(metrics["polygon_count"], 2)
+        self.assertEqual(metrics["triangle_count_estimate"], 3)
+        self.assertEqual(metrics["material_slot_count"], 2)
+        self.assertEqual(metrics["estimated_draw_calls"], 2)
+        self.assertEqual(metrics["degenerate_face_count"], 1)
+        self.assertTrue(metrics["normal_vectors_finite_and_nonzero"])
+        self.assertEqual(metrics["self_intersections"], "not_evaluated_requires_dedicated_collision_or_mesh_intersection_test")
+
+    def test_glb_container_header_and_declared_length_are_checked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "valid.glb"
+            path.write_bytes(b"glTF" + (2).to_bytes(4, "little") + (12).to_bytes(4, "little"))
+            valid = BUILDER.inspect_glb_container(path)
+            self.assertEqual(valid["status"], "valid_container_header")
+            self.assertTrue(valid["length_matches_file"])
+            path.write_bytes(b"glTF" + (2).to_bytes(4, "little") + (13).to_bytes(4, "little"))
+            invalid = BUILDER.inspect_glb_container(path)
+            self.assertEqual(invalid["status"], "invalid_container_header")
+            self.assertFalse(invalid["length_matches_file"])
+
+    def test_missing_glb_is_not_reported_as_valid(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = BUILDER.inspect_glb_container(pathlib.Path(directory) / "missing.glb")
+            self.assertEqual(result["status"], "missing")
+
+
+
 if __name__ == "__main__":
     unittest.main()
