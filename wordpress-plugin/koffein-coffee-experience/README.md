@@ -1,6 +1,6 @@
 # Koffein Coffee Experience — WordPress plugin
 
-Version: 0.1.0
+Version: 0.1.1
 
 A first integration layer for the Koffein website. It adds a shortcode-driven coffee discovery and commerce experience while preserving the existing WooCommerce shop, cart and checkout.
 
