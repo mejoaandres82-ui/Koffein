@@ -205,9 +205,9 @@ function addSample(productId, variantId, source = "catalog") {
 
 function renderDemoSelector(mappingId) {
   const product = findProduct(mappingId);
-  const select = $('[data-bean-variant="' + mappingId + '"]');
-  const button = $('[data-bean-add="' + mappingId + '"]');
-  const status = $('[data-bean-commerce-status="' + mappingId + '"]');
+  const select = $('[data-demo-bean-variant="' + mappingId + '"]');
+  const button = $('[data-demo-bean-add="' + mappingId + '"]');
+  const status = $('[data-demo-bean-commerce-status="' + mappingId + '"]');
   if (!product || !select || !button || !status) return;
   select.replaceChildren();
   const placeholder = make("option", "", "Selecciona una presentación de muestra");
@@ -224,6 +224,16 @@ function renderDemoSelector(mappingId) {
   button.disabled = true;
   button.textContent = "Añadir muestra";
   status.textContent = "Variantes y precios sintéticos. No son ofertas ni IDs de WooCommerce.";
+  const card = select.closest(".origin-card");
+  const priceNode = card?.querySelector(".origin-price");
+  const samplePrices = product.variants.map(variant => variant.price_mxn);
+  if (priceNode && samplePrices.length) {
+    const minimum = Math.min(...samplePrices);
+    const maximum = Math.max(...samplePrices);
+    priceNode.textContent = minimum === maximum
+      ? currency.format(minimum) + " MXN · muestra"
+      : currency.format(minimum) + "–" + currency.format(maximum) + " MXN · rango sintético de muestra";
+  }
 }
 
 function injectMenuButtons() {
@@ -402,10 +412,10 @@ function bindEvents() {
       if (product?.variants?.[0]) addSample(product.id, product.variants[0].id, "menu_card");
       return;
     }
-    const beanAdd = event.target.closest?.("[data-bean-add]");
+    const beanAdd = event.target.closest?.("[data-demo-bean-add]");
     if (beanAdd) {
-      const select = $('[data-bean-variant="' + beanAdd.dataset.beanAdd + '"]');
-      if (select?.value) addSample(beanAdd.dataset.beanAdd, select.value, "retail_origin_card");
+      const select = $('[data-demo-bean-variant="' + beanAdd.dataset.demoBeanAdd + '"]');
+      if (select?.value) addSample(beanAdd.dataset.demoBeanAdd, select.value, "retail_origin_card");
       else announce("Selecciona una presentación de muestra.", "warning");
       return;
     }
@@ -428,9 +438,9 @@ function bindEvents() {
   });
 
   document.addEventListener("change", event => {
-    const select = event.target.closest?.("[data-bean-variant]");
+    const select = event.target.closest?.("[data-demo-bean-variant]");
     if (!select) return;
-    const button = $('[data-bean-add="' + select.dataset.beanVariant + '"]');
+    const button = $('[data-demo-bean-add="' + select.dataset.demoBeanVariant + '"]');
     if (button) button.disabled = !select.value;
   });
   document.addEventListener("keydown", event => {
