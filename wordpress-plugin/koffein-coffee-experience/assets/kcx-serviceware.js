@@ -105,6 +105,7 @@
   function pauseAll() {
     activeViewers.forEach(function (viewer) {
       if (viewer && typeof viewer.pause === "function") viewer.pause();
+      if (viewer && viewer.isConnected) viewer.remove();
     });
     activeViewers = [];
   }
