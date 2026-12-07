@@ -14,6 +14,7 @@ Ejecución GitHub Actions 47784443108 — Koffein Premium Experience Engine Vali
 - Catalogue and approved-model boundary checks: PASS.
 - ZIP packaging and ZIP integrity: PASS.
 - Total: 39 tests, 39 pass, 0 fail.
+- Nota de alcance: después de esa ejecución se añadió un octavo test de Favorites para validar los 62 IDs canónicos del menú. No se incluye en el total 39/39 y requiere una nueva ejecución CI antes de reportarlo como PASS.
 - Incluye 8 contratos de menú/sincronización, 11 pruebas de Koffein Match, 6 de Smart Pairing, 7 de Coffee Lab y 7 de Favoritos.
 - JavaScript/PHP lint y `node tools/sync-kcx-coffee-lab.mjs --check`: PASS.
 - Artefacto: koffein-coffee-experience-v0.3.3 (74,162 bytes), integridad ZIP comprobada; upload Artifact 16043412198.
