@@ -10,18 +10,7 @@ import {
   requeueBlockedStockPosting
 } from "../integrations/flocafe/procurement/procurement-domain.mjs";
 import { postPendingStockPosting } from "../integrations/flocafe/procurement/procurement-posting-executor.mjs";
-import Ajv2020 from "ajv/dist/2020.js";
-import addFormats from "ajv-formats";
-import { readFileSync } from "node:fs";
-
 const at = "2026-12-07T12:00:00-06:00";
-const schema = JSON.parse(readFileSync(
-  new URL("../contracts/koffein-os/v1/procurement.schema.json", import.meta.url),
-  "utf8"
-));
-const ajv = new Ajv2020({ allErrors: true, strict: false });
-addFormats(ajv);
-const validate = ajv.compile(schema);
 
 function pendingEvent() {
   const supplier = createSupplier({
@@ -77,8 +66,6 @@ test("verified staging event becomes POSTED after the adapter confirms a remote 
   assert.equal(result.nextEvent.status, "POSTED");
   assert.equal(result.nextEvent.remoteMovementId, "812");
   assert.equal(result.automaticRetry, false);
-  assert.equal(validate({ dataLabel: "VERIFIED", supplier: {}, purchaseOrder: {}, stockPostingEvent: result.nextEvent }), false,
-    "full Procurement aggregate is required for aggregate schema; lifecycle shape is tested in the Ajv contract suite");
 });
 
 test("preflight capability or approval rejection becomes BLOCKED, not NEEDS_RECONCILIATION", async () => {
@@ -110,8 +97,6 @@ test("preflight capability or approval rejection becomes BLOCKED, not NEEDS_RECO
     blockedCode: result.nextEvent.blockedCode,
     blockedReason: result.nextEvent.blockedReason
   };
-  assert.equal(validate({ dataLabel: "VERIFIED", supplier: {}, purchaseOrder: {}, stockPostingEvent: wrapped }), false,
-    "lifecycle event is part of a larger aggregate schema");
 });
 
 test("an explicit 4xx non-application remains BLOCKED and never auto-retries", async () => {
