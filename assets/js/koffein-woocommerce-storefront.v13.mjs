@@ -258,6 +258,13 @@ function paintFailure(message, root = document) {
   });
 }
 
+let latestSnapshot = {
+  state: "not_checked",
+  checkedAt: null,
+  items: [],
+  variations: []
+};
+
 async function bootstrap() {
   const response = await fetch(MAPPING_URL, { headers: { Accept: "application/json" }, cache: "no-store" });
   if (!response.ok) throw new Error("No se pudo leer el mapping comercial V13.");
@@ -285,24 +292,70 @@ async function bootstrap() {
         }
       }));
     paintVariationResults(variationReports);
+    latestSnapshot = {
+      ...report,
+      variations: variationReports,
+      receivedAt: new Date().toISOString()
+    };
     window.dispatchEvent(new CustomEvent("koffein:storefront-verified", {
       detail: {
         state: report.state,
-        items: report.items.map(({ mappingId, sku, state }) => ({ mappingId, sku, state })),
-        variations: variationReports.map(({ mappingId, state, count }) => ({ mappingId, state, count }))
+        checkedAt: report.checkedAt,
+        items: report.items.map(item => ({
+          mappingId: item.mappingId,
+          sku: item.sku,
+          state: item.state,
+          live: item.live ? {
+            id: item.live.id,
+            slug: item.live.slug,
+            type: item.live.type,
+            permalink: item.live.permalink,
+            hasOptions: item.live.hasOptions,
+            isInStock: item.live.isInStock,
+            isPurchasable: item.live.isPurchasable
+          } : null
+        })),
+        variations: variationReports.map(report => ({
+          mappingId: report.mappingId,
+          sku: report.sku,
+          parentId: report.parentId,
+          state: report.state,
+          count: report.count,
+          variations: report.variations.map(variant => ({
+            id: variant.id,
+            sku: variant.sku,
+            label: formatVariationLabel(variant),
+            attributes: variant.attributes,
+            isInStock: variant.isInStock,
+            isPurchasable: variant.isPurchasable
+          }))
+        }))
       }
     }));
-    return { ...report, variations: variationReports };
+    return latestSnapshot;
   } catch (error) {
     paintFailure("No se pudo verificar desde este origen (red, CORS o API). El enlace de compra oficial sigue disponible.");
     document.querySelectorAll("[data-store-api-variants]").forEach(node => { node.textContent = "Presentaciones no verificadas. Elige peso y molienda en la tienda oficial."; node.dataset.storeApiVariantsState = "connection_error"; });
     console.warn("[Koffein Store API] Read-only verification unavailable; official product links remain active.", error);
-    return { state: "unverified", error: error instanceof Error ? error.message : "unknown" };
+    latestSnapshot = {
+      state: "unverified",
+      checkedAt: new Date().toISOString(),
+      error: error instanceof Error ? error.message : "unknown",
+      items: [],
+      variations: []
+    };
+    window.dispatchEvent(new CustomEvent("koffein:storefront-unverified", {
+      detail: { state: latestSnapshot.state, message: "No fue posible verificar la tienda desde este origen." }
+    }));
+    return latestSnapshot;
   }
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined") {
-  window.KoffeinStorefrontV13 = { refresh: bootstrap };
+  window.KoffeinStorefrontV13 = {
+    refresh: bootstrap,
+    getSnapshot: () => latestSnapshot
+  };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => { void bootstrap(); }, { once: true });
   } else {
