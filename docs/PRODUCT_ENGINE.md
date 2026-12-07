@@ -38,7 +38,7 @@ Los conceptos y prototipos cargan bajo demanda y muestran su estado. No se regis
 
 ## Estado de sincronización
 
-El pipeline ahora copia el catálogo canónico V15 al directorio del plugin como parte de sync-kcx-menu-concepts. La primera corrida completa había fallado después de generar los activos porque esa copia no se realizaba; se añadió un test de regresión. La ejecución 47780276364 debe finalizar para confirmar generación y persistencia de esta rama.
+El pipeline ahora copia el catálogo canónico V15 al directorio del plugin como parte de sync-kcx-menu-concepts. La primera corrida completa había fallado después de generar los activos porque esa copia no se realizaba; se añadió un test de regresión. La ejecución 47783512658 completó correctamente el build integral V15 y persistió los 62 GLB/posters de menú, los 29 GLB/renders Cycles de serviceware, sus manifiestos y la copia del catálogo V15. El commit de salida es 015e9ba930f1c83902488eeeb8eee09dd47994d. Todos los modelos siguen etiquetados como concepto/prototipo sin aprobación comercial.
 
 ## Smart Pairing (contrato comercial aparte de los assets)
 
