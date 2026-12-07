@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MENU_PATH = path.join(ROOT, "catalog/koffein-digital-menu.v15.json");
 const SOURCE_PATH = path.join(ROOT, "catalog/kcx-menu-concept-source.v1.json");
+const PLUGIN_MENU_PATH = path.join(ROOT, "wordpress-plugin/koffein-coffee-experience/assets/koffein-digital-menu.v15.json");
 const PLUGIN_ASSETS = path.join(ROOT, "wordpress-plugin/koffein-coffee-experience/assets/menu-concepts");
 const OUTPUT_MANIFEST = path.join(ROOT, "wordpress-plugin/koffein-coffee-experience/assets/kcx-menu-concept-assets.v1.json");
 
@@ -33,6 +34,7 @@ export function syncConceptMenuAssets(options = {}) {
   const write = options.write !== false;
   const outputDir = path.resolve(options.outputDir || PLUGIN_ASSETS);
   const manifestPath = path.resolve(options.manifestPath || OUTPUT_MANIFEST);
+  const pluginMenuPath = path.resolve(options.pluginMenuPath || PLUGIN_MENU_PATH);
 
   const commit = source.source_commit;
   if (!/^[a-f0-9]{40}$/.test(commit || "")) throw new Error("source_commit debe ser un SHA inmutable de 40 caracteres.");
