@@ -5,6 +5,8 @@ on:
     paths:
       - "integrations/flocafe/procurement/**"
       - "integrations/flocafe/adapters/**"
+      - "tests/procurement-json-schema.test.mjs"
+      - "tests/flocafe-supply-read-adapter.test.mjs"
       - "contracts/koffein-os/v1/procurement.schema.json"
       - "tests/procurement-domain.test.mjs"
       - "tests/procurement-e2e.test.mjs"
