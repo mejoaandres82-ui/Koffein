@@ -6,6 +6,38 @@
   if (!root || root.dataset.kcxReady === "true") return;
   root.dataset.kcxReady = "true";
 
+  var favoritesStore = null;
+  try {
+    favoritesStore = window.KCXFavorites
+      ? window.KCXFavorites.create(window.localStorage)
+      : null;
+  } catch (storageError) {
+    favoritesStore = window.KCXFavorites ? window.KCXFavorites.create(null) : null;
+  }
+
+  function isFavorite(productId) {
+    return Boolean(favoritesStore && favoritesStore.has(String(productId || "")));
+  }
+
+  function favoriteButtonMarkup(productId) {
+    var id = String(productId || "");
+    var saved = isFavorite(id);
+    return '<button class="kcx-favorite-toggle" type="button" data-action="favorite-toggle" data-product-id="' +
+      escapeHtml(id) + '" aria-pressed="' + String(saved) + '" aria-label="' +
+      (saved ? 'Quitar de favoritos' : 'Guardar en favoritos') + '">' +
+      (saved ? 'Guardado ♥' : 'Guardar ♡') + '</button>';
+  }
+
+  function refreshFavoriteButtons() {
+    root.querySelectorAll('[data-action="favorite-toggle"]').forEach(function (button) {
+      var id = String(button.getAttribute("data-product-id") || "");
+      var saved = isFavorite(id);
+      button.setAttribute("aria-pressed", String(saved));
+      button.setAttribute("aria-label", saved ? "Quitar de favoritos" : "Guardar en favoritos");
+      button.textContent = saved ? "Guardado ♥" : "Guardar ♡";
+    });
+  }
+
   var state = {
     products: [],
     menu: null,
@@ -31,6 +63,7 @@
 
   var segmentLabels = {
     all: "Todo",
+    favorites: "Favoritos",
     drinks: "Bebidas",
     food: "Alimentos",
     beans: "Café en grano",
@@ -253,6 +286,7 @@
             '<div class="kcx-catalogue-tools">' +
               '<div class="kcx-segments" role="tablist" aria-label="Categorías del catálogo">' +
                 '<button type="button" role="tab" data-segment="all" aria-selected="true">Todo</button>' +
+                '<button type="button" role="tab" data-segment="favorites" aria-selected="false">Favoritos</button>' +
                 '<button type="button" role="tab" data-segment="drinks" aria-selected="false">Bebidas</button>' +
                 '<button type="button" role="tab" data-segment="food" aria-selected="false">Alimentos</button>' +
                 '<button type="button" role="tab" data-segment="beans" aria-selected="false">Café en grano</button>' +
@@ -339,7 +373,11 @@
 
   function getProductsForSegment() {
     var list = state.products.slice();
-    if (state.segment !== "all") {
+    if (state.segment === "favorites") {
+      list = list.filter(function (product) {
+        return isFavorite(product.menuId || product.id);
+      });
+    } else if (state.segment !== "all") {
       list = list.filter(function (product) {
         return categoryFor(product) === state.segment;
       });
@@ -411,7 +449,10 @@
       '</button>' +
       '<div class="kcx-product-info"><div class="kcx-product-title-row"><h3>' + name + '</h3><strong>' + escapeHtml(productPrice(product)) + '</strong></div>' +
       (description ? '<p>' + description + '</p>' : '<p>Conoce este producto de la selección Koffein.</p>') +
-      '<div class="kcx-product-bottom"><span class="kcx-product-status">' + status + '</span><button class="kcx-product-more" type="button" data-action="view-product" data-product-id="' + escapeHtml(productId) + '" aria-label="Más información de ' + name + '">Detalles ↗</button></div>' +
+      '<div class="kcx-product-bottom"><span class="kcx-product-status">' + status + '</span><div class="kcx-product-card-actions">' +
+        favoriteButtonMarkup(productId) +
+        '<button class="kcx-product-more" type="button" data-action="view-product" data-product-id="' + escapeHtml(productId) + '" aria-label="Más información de ' + name + '">Detalles ↗</button>' +
+      '</div></div>' +
       '<small class="kcx-price-caption">' + escapeHtml(productPriceCaption(product)) + '</small>' +
       '</div></article>';
   }
@@ -434,10 +475,15 @@
     }
 
     var products = getProductsForSegment();
-    status.textContent = state.products.length + " productos del menú · " +
-      state.storeProductCount + " vinculados a WooCommerce";
+    status.textContent = state.segment === "favorites"
+      ? products.length + " favoritos guardados en este dispositivo"
+      : state.products.length + " productos del menú · " +
+        state.storeProductCount + " vinculados a WooCommerce";
     if (!products.length) {
-      grid.innerHTML = '<div class="kcx-empty"><span class="kcx-empty-mark">K</span><p>No encontramos productos en esta sección.</p></div>';
+      var emptyMessage = state.segment === "favorites"
+        ? "Aún no guardas favoritos en este dispositivo. Usa «Guardar» en cualquier producto para crear tu lista."
+        : "No encontramos productos en esta sección.";
+      grid.innerHTML = '<div class="kcx-empty"><span class="kcx-empty-mark">K</span><p>' + escapeHtml(emptyMessage) + '</p></div>';
       return;
     }
 
@@ -570,7 +616,7 @@
           (description ? '<p class="kcx-detail-summary">' + escapeHtml(description) + '</p>' : '') +
           ingredientMarkup + noteMarkup + conflictMarkup + conceptNotice +
           '<p class="kcx-detail-source">' + escapeHtml(sourceCaption) + '</p>' +
-          '<div class="kcx-detail-actions">' + action + (live ? '<a class="kcx-text-link" href="' + escapeHtml(live.permalink || config.shopUrl || "#") + '">Ver ficha en tienda ↗</a>' : '') + '</div>' +
+          '<div class="kcx-detail-actions">' + favoriteButtonMarkup(String(product.menuId || product.id || "")) + action + (live ? '<a class="kcx-text-link" href="' + escapeHtml(live.permalink || config.shopUrl || "#") + '">Ver ficha en tienda ↗</a>' : '') + '</div>' +
         '</div>' +
       '</div>';
 
@@ -1004,6 +1050,33 @@
 
     var action = target.getAttribute("data-action");
     if (!action) return;
+
+    if (action === "favorite-toggle") {
+      if (!favoritesStore) {
+        showToast("Favoritos no están disponibles en este navegador.", "error");
+        return;
+      }
+      var favoriteId = String(target.getAttribute("data-product-id") || "");
+      var favoriteResult = favoritesStore.toggle(favoriteId);
+      if (!favoriteResult.valid) return;
+      event("favorite_changed", {
+        productSlug: favoriteId,
+        saved: favoriteResult.saved,
+        persistent: favoriteResult.persistent
+      });
+      if (!favoriteResult.persistent) {
+        showToast(favoriteResult.saved
+          ? "Guardado durante esta sesión; el almacenamiento local no está disponible."
+          : "Favorito eliminado de esta sesión.", "success");
+      } else {
+        showToast(favoriteResult.saved
+          ? "Guardado en favoritos de este dispositivo."
+          : "Eliminado de tus favoritos.", "success");
+      }
+      if (state.segment === "favorites") renderProducts();
+      else refreshFavoriteButtons();
+      return;
+    }
 
     if (action === "open-cart") {
       openCart();
