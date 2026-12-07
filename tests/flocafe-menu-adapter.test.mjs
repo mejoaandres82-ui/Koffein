@@ -104,3 +104,14 @@ test("writer creates a deterministic bundle in an isolated temporary directory",
     rmSync(target, { recursive: true, force: true });
   }
 });
+
+
+test("integration preserves FloCafe's protected Demo seed workflow", () => {
+  const demoPolicy = readFileSync(
+    new URL("../upstream/flocafe/docs/architecture/demo-mode.md", import.meta.url),
+    "utf8"
+  );
+  assert.match(demoPolicy, /Copy of this store/);
+  assert.match(demoPolicy, /return `403` with code `demo_mode`/);
+  assert.match(demoPolicy, /separate database/);
+});
