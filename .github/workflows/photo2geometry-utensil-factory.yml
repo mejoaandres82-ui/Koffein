@@ -1,0 +1,121 @@
+name: PHOTO2GEOMETRY — Automatic Utensil Factory
+
+on:
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: Cycles samples per product
+        type: number
+        required: true
+        default: 48
+      resolution:
+        description: Square render resolution
+        type: number
+        required: true
+        default: 1200
+  pull_request:
+    paths:
+      - "photo2geometry/factory/src/**"
+      - "photo2geometry/factory/catalog/**"
+      - "photo2geometry/factory/schemas/**"
+      - "photo2geometry/factory/tests/**"
+      - "photo2geometry/factory/build.py"
+      - "photo2geometry/factory/render_batch_blender.py"
+      - "photo2geometry/factory/requirements.txt"
+      - ".github/workflows/photo2geometry-utensil-factory.yml"
+  push:
+    branches:
+      - "feat/automatic-utensil-factory-2026-12-07"
+    paths:
+      - "photo2geometry/factory/src/**"
+      - "photo2geometry/factory/catalog/**"
+      - "photo2geometry/factory/schemas/**"
+      - "photo2geometry/factory/tests/**"
+      - "photo2geometry/factory/build.py"
+      - "photo2geometry/factory/render_batch_blender.py"
+      - "photo2geometry/factory/requirements.txt"
+      - ".github/workflows/photo2geometry-utensil-factory.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-render-catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      FACTORY_DIR: photo2geometry/factory
+      P2G_SAMPLES: ${{ inputs.samples || 48 }}
+      P2G_RESOLUTION: ${{ inputs.resolution || 1200 }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: photo2geometry/factory/requirements.txt
+      - name: Install pinned dependencies
+        run: python -m pip install -r "$FACTORY_DIR/requirements.txt"
+      - name: Compile and test the factory
+        env:
+          PYTHONPATH: photo2geometry/factory/src
+        run: |
+          python -m py_compile "$FACTORY_DIR/src/photo2geometry_factory/engine.py"
+          python -m py_compile "$FACTORY_DIR/build.py"
+          python -m unittest discover -s "$FACTORY_DIR/tests" -v
+      - name: Batch-generate catalog
+        run: python "$FACTORY_DIR/build.py" --catalog catalog/utensils.v1.json --output library/generated
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 libx11-6 libxext6 libxxf86vm1
+      - name: Download and verify Blender 5.2.4
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://download.blender.org/release/Blender5.2"
+          archive="blender-5.2.4-linux-x64.tar.xz"
+          curl --fail --location --retry 3 --retry-delay 2 "$base/$archive" --output "$RUNNER_TEMP/$archive"
+          curl --fail --location --retry 3 "$base/blender-5.2.4.sha256" --output "$RUNNER_TEMP/blender-5.2.4.sha256"
+          grep "$archive" "$RUNNER_TEMP/blender-5.2.4.sha256" > "$RUNNER_TEMP/blender-linux.sha256"
+          cd "$RUNNER_TEMP"
+          sha256sum --check blender-linux.sha256
+          tar -xf "$archive"
+          echo "$RUNNER_TEMP/blender-5.2.4-linux-x64" >> "$GITHUB_PATH"
+      - name: Record Blender version
+        run: blender --background --factory-startup --version
+      - name: Create editable Blender scenes and Cycles previews
+        run: |
+          blender --background --factory-startup --threads 2 --python-exit-code 17 \
+            --python "$FACTORY_DIR/render_batch_blender.py" -- \
+            --input "$FACTORY_DIR/library/generated" --samples "$P2G_SAMPLES" --resolution "$P2G_RESOLUTION"
+      - name: Create batch checksums
+        run: |
+          cd "$FACTORY_DIR/library/generated"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+      - name: Persist generated models and Blender scenes in GitHub
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FACTORY_DIR/library/generated"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(factory): persist generated utensil library"
+            git push
+          else
+            echo "Generated product library is already up to date."
+          fi
+      - name: Upload complete utensil catalog
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: photo2geometry-utensil-catalog-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: photo2geometry/factory/library/generated/**
