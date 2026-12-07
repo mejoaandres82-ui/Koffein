@@ -115,3 +115,13 @@ test("integration preserves FloCafe's protected Demo seed workflow", () => {
   assert.ok(demoPolicy.includes("403") && demoPolicy.includes("demo_mode"));
   assert.ok(demoPolicy.includes("own database and folder"));
 });
+
+
+test("Koffein CSV headers match the pinned FloCafe upstream import templates", () => {
+  const upstreamCsv = readFileSync(
+    new URL("../upstream/flocafe/main/routes/menu-csv.ts", import.meta.url),
+    "utf8"
+  );
+  assert.ok(upstreamCsv.includes("'name,parent,description,color,icon,sort_order'"));
+  assert.ok(upstreamCsv.includes("'id,sku,name,category,category_parent,price,description,cost,tax_category,tax_behavior,cashback_percent,tags,is_active'"));
+});
