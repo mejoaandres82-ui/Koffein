@@ -22,7 +22,7 @@ test("the console labels every fixture and its simulated remote actions", () => 
   assert.match(app, /SIMULATION/);
   assert.match(app, /Simular publicación/);
   assert.match(app, /Simular timeout/);
-  assert.match(app, /No se ejecutan llamadas de red/);
+  assert.match(html, /No se ejecutan llamadas de red/);
 });
 
 test("the console uses the tested procurement domain and local-only persistence", () => {
