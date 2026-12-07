@@ -3,14 +3,15 @@
   "document_type": "koffein_product_research_report",
   "product_id": "espresso_doble",
   "product_name": "Espresso doble",
-  "report_version": "0.1.0",
-  "created_at": "2026-12-05",
+  "report_version": "0.2.0",
+  "created_at": "2026-12-07",
   "status": "draft",
   "prompt_version": "1.0.0",
   "research_methodology": [
-    "Registro inicial desde el catálogo canónico; no se declara investigación externa ni verificación en barra.",
-    "Los datos transcritos se separan de hechos actualmente verificados.",
-    "Las dimensiones desconocidas permanecen null."
+    "A parametric cup archetype was selected from published Japanese small-cup dimension comparables.",
+    "External commercial listings are E2 dimension references only; no external product photo is used to claim Koffein product identity.",
+    "Selected dimensions and capacity are provisional design estimates for a reversible concept, not measured Koffein equipment or a confirmed serving recipe.",
+    "Photo intake is temporarily disabled by repository policy."
   ],
   "source_register": [
     {
@@ -24,7 +25,85 @@
       "date_accessed": "2026-12-05",
       "evidence_class": "E1",
       "verification_status": "verified",
-      "use_limit": "Confirma únicamente lo que la transcripción del catálogo registra; no confirma vigencia de precio, receta, servicio ni dimensiones."
+      "use_limit": "Confirma únicamente la transcripción del catálogo; no confirma receta, servicio ni taza."
+    },
+    {
+      "source_id": "japan-documented-miyama-washokki",
+      "source_type": "published_product_specification",
+      "title": "Miyama / Washokki minimalist Japanese porcelain cup",
+      "source_url": "https://shop.japan-documented.com/products/japanese-washokki-porcelain-teacup-yunomi",
+      "source_path": null,
+      "creator": "Miyama / Japan Documented",
+      "license": "Commercial listing; dimensions only, no image reuse",
+      "date_accessed": "2026-12-07",
+      "evidence_class": "E2",
+      "verification_status": "published_specification_consulted",
+      "use_limit": "Ø64 × H68 mm, 100 ml; size comparator only, not Koffein product identity."
+    },
+    {
+      "source_id": "asemi-iga-yaki-small",
+      "source_type": "published_artisan_product_specification",
+      "title": "Asemi Co. / Small Iga-yaki cup",
+      "source_url": "https://www.asemi.co/artisans",
+      "source_path": null,
+      "creator": "Asemi Co. / Mashino-kiln",
+      "license": "Commercial listing; dimensions only, no image reuse",
+      "date_accessed": "2026-12-07",
+      "evidence_class": "E2",
+      "verification_status": "published_specification_consulted",
+      "use_limit": "Small size approx. 70 × 65 mm, 100 ml; size comparator only."
+    },
+    {
+      "source_id": "tezumi-black-hantsutsu-yunomi",
+      "source_type": "published_artisan_product_specification",
+      "title": "Tezumi / Matte Black Hantsutsu-gata Yunomi",
+      "source_url": "https://www.tezumi.com/products/japanese-teacup-kengo-sugawara-black-hantsutsu-gata-yunomi-150ml",
+      "source_path": null,
+      "creator": "Kengo Sugawara / Yōki Kiln",
+      "license": "Commercial listing; dimensions only, no image reuse",
+      "date_accessed": "2026-12-07",
+      "evidence_class": "E2",
+      "verification_status": "published_specification_consulted",
+      "use_limit": "Width 78 mm × height 61 mm, 100 ml; matte-black short cylindrical comparator only."
+    },
+    {
+      "source_id": "1616-arita-espresso-cup",
+      "source_type": "published_product_specification",
+      "title": "1616/Arita TY Series espresso cup",
+      "source_url": "https://kurasubkk.com/products/1616-arita-ty-series-gray",
+      "source_path": null,
+      "creator": "1616/Arita / Teruhiro Yanagihara",
+      "license": "Commercial listing; dimensions only, no image reuse",
+      "date_accessed": "2026-12-07",
+      "evidence_class": "E2",
+      "verification_status": "published_specification_consulted",
+      "use_limit": "Ø60 × H52 mm, 60 ml; compact modern Japanese espresso comparator only."
+    },
+    {
+      "source_id": "profile-volume-derived-estimate",
+      "source_type": "derived_geometry_calculation",
+      "title": "Capacity estimate from Japanese small cup parametric profile v1",
+      "source_url": null,
+      "source_path": "catalog/3d-scenes/profiles/japanese_small_handleless_cup.v1.json#/capacity_estimate",
+      "creator": "Koffein parametric design profile",
+      "license": null,
+      "date_accessed": "2026-12-07",
+      "evidence_class": "E3",
+      "verification_status": "reproducible_design_calculation",
+      "use_limit": "Geometric capacity and display fill for look-development only, not a recipe or physical measurement."
+    },
+    {
+      "source_id": "user-design-direction-matte-black",
+      "source_type": "user_design_direction",
+      "title": "Japanese-inspired, small, low-wide, deep matte-black cup direction",
+      "source_url": null,
+      "source_path": null,
+      "creator": "Project design brief",
+      "license": null,
+      "date_accessed": "2026-12-07",
+      "evidence_class": "E1",
+      "verification_status": "user_requested_design_direction",
+      "use_limit": "Visual design direction only; not evidence of Koffein vessel material or colour."
     }
   ],
   "confirmed_facts": [],
@@ -78,31 +157,96 @@
       "status": "transcribed_not_live_verified"
     }
   ],
-  "external_evidence": [],
-  "estimates": [],
+  "external_evidence": [
+    {
+      "source_id": "japan-documented-miyama-washokki",
+      "claim": "Published Japanese porcelain cup dimensions/capacity",
+      "value": "Ø64 × H68 mm; 100 ml",
+      "use_limit": "Dimension comparator only."
+    },
+    {
+      "source_id": "asemi-iga-yaki-small",
+      "claim": "Published small-cup dimensions/capacity",
+      "value": "Approx. 70 × 65 mm; 100 ml",
+      "use_limit": "Dimension comparator only."
+    },
+    {
+      "source_id": "tezumi-black-hantsutsu-yunomi",
+      "claim": "Published matte-black short cup dimensions",
+      "value": "78 × 61 mm; 100 ml",
+      "use_limit": "Silhouette/finish comparator only."
+    },
+    {
+      "source_id": "1616-arita-espresso-cup",
+      "claim": "Published modern Japanese espresso cup dimensions/capacity",
+      "value": "Ø60 × H52 mm; 60 ml",
+      "use_limit": "Compact espresso comparator only."
+    }
+  ],
+  "estimates": [
+    {
+      "estimate_id": "japanese-small-cup-envelope-v1",
+      "claim": "Selected parametric design envelope",
+      "value": {
+        "height_mm": 56,
+        "outer_diameter_mm": 70,
+        "inner_diameter_mm": 62.4,
+        "wall_thickness_mm": 4,
+        "base_diameter_mm": 46
+      },
+      "basis": "Four published Japanese small-cup/espresso-cup specifications (E2) plus a deliberately low-wide design target.",
+      "uncertainty": "Approx. ±3–5 mm across the chosen design envelope; not a measurement of Koffein equipment.",
+      "allowed_use": "blockout_only"
+    },
+    {
+      "estimate_id": "japanese-small-cup-capacity-v1",
+      "claim": "Approximate capacity of the chosen interior radial profile",
+      "value": {
+        "brim_ml": 108,
+        "display_fill_height_ratio": 0.62,
+        "display_fill_ml": 55.5
+      },
+      "basis": "Numerical integration of the interior radius-versus-height profile in japanese_small_handleless_cup.v1.json.",
+      "uncertainty": "Approximately ±12 ml; geometry-only estimate before ceramic shrinkage, wall/floor changes or physical validation.",
+      "allowed_use": "not_for_final"
+    },
+    {
+      "estimate_id": "matte-black-ceramic-lookdev",
+      "claim": "Opaque deep matte charcoal-black ceramic finish",
+      "value": {
+        "material": "ceramic",
+        "base_color_srgb": "#171615",
+        "roughness": 0.78
+      },
+      "basis": "User-requested visual design direction.",
+      "uncertainty": "Look-development choice only; no Koffein material or glaze identified.",
+      "allowed_use": "editorial_only"
+    }
+  ],
   "unknowns": [
-    "Identidad y material del recipiente real.",
-    "Dimensiones físicas del recipiente y espesor de pared.",
-    "Volumen real servido y altura de llenado.",
-    "Receta vigente: dosis, rendimiento, tiempo y temperatura.",
-    "Apariencia de superficie y presencia de crema en el servicio real.",
-    "Accesorios o acompañantes.",
-    "Fotografías propias desde vistas frontal, lateral, tres cuartos y superior.",
-    "Ancla métrica o medición directa."
+    "Identidad y geometría del recipiente realmente utilizado por Koffein.",
+    "Material, esmalte, color y acabado del recipiente real de servicio.",
+    "Volumen, dosis, rendimiento y receta vigentes de la preparación.",
+    "Nivel real de llenado y presencia/espesor de crema.",
+    "Accesorios que acompañan el servicio real."
   ],
   "contradictions": [],
   "decisions": [
     {
-      "decision": "No iniciar geometría final ni atribuir una taza genérica al producto.",
-      "basis": "No existe fotografía aprobada ni medición del recipiente real en el expediente inicial.",
+      "decision": "Pause product photo intake and use a reusable Japanese small handleless cup parametric profile for the design prototype.",
+      "basis": "Explicit project direction plus four published E2 Japanese cup dimension comparables; no product identity claim is made.",
+      "reversible": true
+    },
+    {
+      "decision": "Keep the concept preview separate from final production and public product viewer registration.",
+      "basis": "The current serving vessel and recipe are not verified; final approval requires a separate review gate.",
       "reversible": true
     }
   ],
   "recommendations": [
-    "Solicitar fotos del mismo servicio desde varias vistas.",
-    "Medir recipiente con regla o calibre y registrar método/unidades.",
-    "Confirmar con barra qué representa 2 oz.",
-    "Consultar fuentes técnicas solo cuando sean necesarias para reconstrucción."
+    "Iterate the parametric low-wide cup profile and matte ceramic look-development without requesting or processing photographs.",
+    "Review the concept renders and adjust the profile parametrically in millimetres.",
+    "Keep final Koffein product identity, recipe, fill level and public viewer registration unapproved."
   ],
-  "next_stage": "Completar evidencia primaria y ejecutar análisis visual; mantener draft hasta auditoría."
+  "next_stage": "Generate the concept .blend, concept GLB and preview renders from the parametric profile; preserve the final human approval gate."
 }

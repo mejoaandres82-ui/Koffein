@@ -15,12 +15,14 @@
   "checks": {},
   "findings": [],
   "limitations": [
-    "No se ha ejecutado auditoría independiente; este archivo es una plantilla, no un certificado."
+    "No independent QA has been executed; this remains a template until the concept Blender build is reviewed.",
+    "No photographed Koffein serving identity or measured physical vessel exists in the concept packet.",
+    "Selected cup geometry is a provisional design archetype based on published dimension comparables."
   ],
   "release_blockers": [
-    "Investigación pendiente.",
-    "Fotos propias y escala métrica pendientes.",
-    "Geometría no aprobada.",
-    "Aprobación humana pendiente."
+    "Concept render review pending.",
+    "Actual Koffein service vessel identity and recipe remain unknown.",
+    "Final human approval pending.",
+    "Concept GLB must not be registered in the public product viewer."
   ]
 }

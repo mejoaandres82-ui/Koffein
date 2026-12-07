@@ -3,17 +3,17 @@
   "document_type": "koffein_product_3d_scene_spec",
   "asset_id": "KOF-3D-ESPRESSO_DOBLE",
   "product_id": "espresso_doble",
-  "status": "awaiting_individual_reference_photos",
-  "production_stage": "reference_discovery_completed_scene_draft_pending_vision",
+  "status": "blockout_only",
+  "production_stage": "parametric_design_profile_ready_for_concept_build",
   "system_intent": {
-    "summary": "Especificación autónoma para construir un único modelo 3D fiel del Espresso doble de Koffein y generar sus dos composiciones visuales desde el mismo activo.",
-    "generation_strategy": "JSON_TO_BLENDER_TO_GLB_TO_THREE_JS",
+    "summary": "Prototipo 3D conceptual de Espresso doble en una taza pequeña, baja y ancha de inspiración japonesa. El perfil paramétrico no pretende reproducir ni confirmar el recipiente de servicio real de Koffein.",
+    "generation_strategy": "PARAMETRIC_REFERENCE_PROFILE_TO_BLENDER_TO_CONCEPT_GLB",
     "image_generation_required": false,
     "outputs_per_product": [
       "Una imagen editorial individual del producto",
       "Un lookbook en una sola imagen con tres zonas fotográficas"
     ],
-    "principle": "La fidelidad al servicio real de Koffein tiene prioridad sobre el impacto visual."
+    "principle": "La fidelidad del prototipo se limita a la especificación paramétrica de diseño publicada; no se hacen afirmaciones sobre el recipiente real de Koffein."
   },
   "sources_of_truth": {
     "brand_ruleset": {
@@ -35,15 +35,15 @@
     },
     "real_product_photographs": {
       "path": "assets/product-intake/incoming/",
-      "role": "Autoridad visual para recipiente, perfil, nivel, superficie y presentación",
-      "current_state": "No se han registrado fotografías aprobadas para este producto"
+      "role": "Not used in the current concept stage; exact Koffein vessel identity remains unresolved.",
+      "current_state": "Photo intake temporarily disabled. No photographs are required for the parametric design prototype."
     },
     "precedence": [
-      "Fotografías reales aprobadas del Espresso doble servido por Koffein",
-      "Datos confirmados por Koffein y catálogo V7",
-      "Ruleset visual de Koffein",
-      "Esta especificación técnica",
-      "Referencias externas de modelado y render"
+      "Reusable Japanese small handleless cup parametric design profile (dimensions only)",
+      "Current user-directed visual design brief",
+      "Published Japanese ceramic cup dimensions as E2 comparables",
+      "Koffein catalogue facts for beverage naming only",
+      "External rendering references for composition and lighting only"
     ],
     "product_archetypes": "catalog/3d-scenes/product-archetypes.v1.json"
   },
@@ -89,71 +89,171 @@
     }
   },
   "reference_contract": {
-    "minimum_for_first_blockout": [
-      "Una fotografía frontal o tres cuartos de la bebida real"
-    ],
-    "recommended_for_model_approval": [
-      "Una fotografía frontal a la altura del recipiente",
-      "Una fotografía tres cuartos de la misma porción",
-      "Una fotografía lateral de la misma porción",
-      "Una fotografía cenital de la misma porción",
-      "Un detalle de la superficie / crema si existe y se ve en el servicio real"
-    ],
-    "consistency": "Todas las fotos deben mostrar el mismo servicio, recipiente, nivel y presentación.",
+    "minimum_for_first_blockout": [],
+    "recommended_for_model_approval": [],
+    "consistency": "No photo set is used. The current concept has one fixed parametric vessel profile shared across all renders.",
     "reference_images": [],
     "reference_roles": {
-      "product_identity": "Controla únicamente el producto real, recipiente, silueta, proporciones, nivel de líquido, superficie y detalles visibles.",
-      "composition": "Controla únicamente encuadre, jerarquía, recorte y ubicación en el lienzo.",
-      "lighting_material": "Controla únicamente dirección, dureza, temperatura y carácter de la luz, y apariencia de las superficies.",
-      "rule": "Una referencia de iluminación o composición nunca puede alterar la identidad física del producto."
+      "composition": "Controls framing, hierarchy and placement only.",
+      "lighting_material": "Controls look-development only; matte-black ceramic is a design choice, not a confirmed Koffein vessel property.",
+      "dimensions": "Published Japanese small-cup specifications inform a reusable design envelope only; they do not identify the actual Koffein serving vessel.",
+      "rule": "No external product image may be represented as the real Koffein vessel."
     }
   },
   "geometry": {
-    "status": "pending_reference_photographs",
+    "status": "blockout_only",
     "coordinate_system": {
       "up_axis": "Z",
       "units": "metric",
-      "real_world_scale": "unresolved_until_measurement_or_scale_reference"
+      "real_world_scale": "provisional_design_dimensions_not_measured"
     },
-    "modeling_strategy": "Create an individual product scene. Derive the vessel profile from approved source photographs. Keep vessel, espresso liquid and any confirmed surface layer as separate named meshes.",
+    "modeling_strategy": "Build a reversible concept from the reusable Japanese small handleless cup profile. Use a closed radial lathe profile and separate contained espresso-lookdev liquid. No photogrammetry or photo-derived identity is used.",
     "parts": {
       "vessel": {
         "object_name": "ESPRESSO_VESSEL",
-        "geometry_type": "derive_from_reference",
-        "profile_curve": null,
-        "dimensions_mm": null,
-        "wall_thickness_mm": null,
-        "base_geometry": null,
-        "rim_geometry": null,
-        "material_id": null,
-        "status": "unknown_do_not_assume_cup_or_glass"
+        "geometry_type": "parametric_reference_profile",
+        "design_profile_id": "japanese_small_handleless_cup_v1",
+        "profile_curve": [
+          [
+            0,
+            0
+          ],
+          [
+            21.5,
+            0
+          ],
+          [
+            22.7,
+            1.2
+          ],
+          [
+            23,
+            4.5
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            26,
+            17
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            28.5,
+            29
+          ],
+          [
+            29.8,
+            35
+          ],
+          [
+            31,
+            42
+          ],
+          [
+            32.8,
+            48
+          ],
+          [
+            34.5,
+            54
+          ],
+          [
+            35,
+            56
+          ],
+          [
+            31.2,
+            56
+          ],
+          [
+            30.9,
+            53
+          ],
+          [
+            29.7,
+            48
+          ],
+          [
+            28.5,
+            42
+          ],
+          [
+            27,
+            35
+          ],
+          [
+            25.7,
+            29
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            22.5,
+            17
+          ],
+          [
+            20.5,
+            9
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "dimensions_mm": {
+          "height_mm": 56,
+          "max_diameter_mm": 70,
+          "inner_diameter_mm": 62.4,
+          "wall_thickness_mm": 4,
+          "base_diameter_mm": 46
+        },
+        "wall_thickness_mm": 4,
+        "base_geometry": "flat_stable_foot_with_soft_transition",
+        "rim_geometry": "subtle_rounded_open_rim",
+        "material_id": "MAT_VESSEL",
+        "status": "provisional_design_profile_not_actual_koffein_vessel"
       },
       "espresso_liquid": {
         "object_name": "ESPRESSO_LIQUID",
         "geometry_type": "contained_liquid_surface",
         "boundary_source": "inner_vessel_geometry",
-        "fill_height_ratio": null,
-        "liquid_surface_profile": "derive_from_reference",
-        "meniscus": "subtle_physical_contact_with_vessel_wall_only_if_supported_by_reference",
-        "status": "blockout_possible_after_vessel_reference",
-        "interior_floor_z_mm": null
+        "fill_height_ratio": 0.62,
+        "interior_floor_z_mm": 5,
+        "fill_volume_estimate_ml": 55.5,
+        "fill_estimate_status": "derived_from_design_profile_for_lookdev_only_not_recipe_or_service_fact",
+        "liquid_surface_profile": "flat_level_surface_with_subtle_wall_contact",
+        "meniscus": "subtle_physical_contact_with_vessel_wall_only",
+        "status": "design_lookdev_only_not_actual_koffein_fill_level"
       },
       "crema": {
         "object_name": "ESPRESSO_CREMA",
         "separate_mesh": true,
-        "visibility": "enable_only_if_visible_in_approved_product_photographs",
+        "visibility": "unknown",
+        "enabled_by_default": false,
         "thickness_mm": null,
-        "surface_pattern": "derive_from_reference_not_synthesized",
-        "status": "conditional_pending_reference"
+        "surface_pattern": "not_generated_without_identity_reference",
+        "status": "disabled_for_concept_no_identity_evidence"
       },
       "steam": {
         "object_name": "OPTIONAL_HEAT_ATMOSPHERE",
         "enabled_by_default": false,
-        "rule": "No exaggerated steam. Enable only as a subtle optional render effect if the real serving is visibly hot and the effect does not obscure the product."
+        "status": "disabled"
       },
       "saucer_or_accessories": {
         "objects": [],
-        "rule": "Create only if present in approved real product photographs."
+        "status": "none_in_current_design_profile",
+        "rule": "No saucer, spoon or accessory in the current concept."
       }
     },
     "topology_requirements": {
@@ -176,7 +276,7 @@
     "model_method": "vessel_lathe_profile_plus_contained_liquid"
   },
   "materials": {
-    "status": "art_direction_defined_physical_tuning_pending_reference",
+    "status": "provisional_lookdev_from_user_design_direction",
     "espresso_liquid": {
       "material_id": "MAT_ESPRESSO_LIQUID",
       "shader": "Principled BSDF",
@@ -199,20 +299,25 @@
       "values_status": "initial_lookdev_estimates_only_enable_only_if_visible_in_approved_reference"
     },
     "vessel": {
-      "material_type": null,
-      "base_color_srgb": null,
-      "roughness": null,
+      "material_type": "ceramic",
+      "finish": "deep_matte_charcoal_black",
+      "base_color_srgb": "#171615",
+      "roughness": 0.78,
       "metallic": 0,
-      "transmission": null,
-      "ior": null,
-      "evidence_status": "awaiting_photographic_identification"
+      "transmission": 0,
+      "surface_texture": {
+        "noise_scale": 180,
+        "detail": 2,
+        "bump_strength": 0.08,
+        "bump_distance_m": 0.00012
+      },
+      "evidence_status": "user_directed_lookdev_estimate_not_confirmed_koffein_material"
     },
     "material_rules": [
-      "No hacer transparente el líquido porque el recipiente sea transparente.",
-      "Si el recipiente es cerámica, no asignar transmisión de vidrio.",
-      "Si el recipiente es vidrio, modelar espesor físico y refracción de borde.",
-      "Conservar microimperfecciones naturales; evitar brillo plástico.",
-      "No inventar esmalte, color o acabado del recipiente."
+      "Treat the vessel as opaque ceramic, not transparent glass.",
+      "Use subtle microtexture and deep matte charcoal-black finish; avoid plastic sheen.",
+      "Keep the liquid as a separate contained mesh.",
+      "Do not enable crema, steam, saucer, spoon or garnish without future evidence."
     ]
   },
   "visual_direction": {
@@ -457,46 +562,31 @@
   "quality_assurance": {
     "approval_status": "not_started",
     "required_checks": [
-      "Vessel shape matches approved Koffein photographs",
-      "Rim, wall thickness and base are not guessed",
-      "Liquid level matches the actual serving",
-      "Crema exists only if visible in approved references",
-      "No unconfirmed saucer, spoon, garnish or accessory",
-      "Materials look physically plausible and do not appear plastic",
-      "Hero render shows the entire serving",
-      "Lookbook contains exactly three distinct views of the same model",
-      "Dark and warm-paper looks both remain compatible with Koffein identity",
-      "GLB opens correctly in a browser and on a mobile device",
-      "Cada vista renderizada tiene un registro de investigación y una función definida",
-      "Las cámaras de hero, inspección y lookbook comparten el mismo modelo y configuración de escala",
-      "El lookbook es una composición única de tres renders del mismo activo",
-      "Product archetype matches the physical serving and has been reviewed",
-      "The Blender builder adapter matches the selected product archetype"
+      "Validate the parametric dimensions and radial profile.",
+      "Confirm the cup is handleless, low-profile and visually stable.",
+      "Check wall thickness, rim continuity and liquid containment.",
+      "Preserve the matte ceramic surface without plastic-looking highlights.",
+      "Render hero, frontal, side and top concept views from the same model.",
+      "Label every output as a design concept, not as the exact Koffein service vessel.",
+      "Do not register the concept GLB in the public product viewer."
     ],
     "rejection_conditions": [
-      "Generic demitasse or generic cup substituted for actual vessel",
-      "Invented recipe or serving size encoded into geometry",
-      "Fake crema or exaggerated steam",
-      "Unsupported prop or altered presentation",
-      "Lookbook zones show inconsistent vessels or liquid levels",
-      "Logo, label or generated text inserted into the model or render"
+      "Presenting the parametric cup as a measured Koffein vessel.",
+      "Changing selected dimensions without updating the reusable profile.",
+      "Adding crema, steam, saucer, spoon, garnish or other unsupported components.",
+      "Allowing the concept GLB to enter the approved public viewer manifest.",
+      "Any non-manifold or self-intersecting vessel geometry."
     ],
     "reviewer_notes": null,
     "approved_by": null,
     "approved_at": null
   },
   "unresolved_fields": [
-    "Tipo y geometría exacta del recipiente",
-    "Dimensiones reales del recipiente",
-    "Espesor de pared y geometría de la base",
-    "Nivel real de llenado",
-    "Presencia, espesor, cobertura y patrón de crema",
-    "Dosis seca y rendimiento en gramos",
-    "Receta de extracción confirmada por barra",
-    "Si el servicio incluye plato u otro accesorio",
-    "Análisis visual automatizado pendiente de un runtime de visión configurado",
-    "Identidad de la presentación real de Koffein pendiente de fotografía aprobada",
-    "Dimensiones absolutas pendientes de medición o ancla métrica"
+    "Exact physical serving vessel used by Koffein.",
+    "Actual ceramic material, glaze and finish of the Koffein vessel.",
+    "Confirmed service volume and extraction recipe.",
+    "Whether crema is visible and its coverage in the real service.",
+    "Whether the real serving includes any accessories."
   ],
   "build_sequence": [
     "Upload and approve real Espresso doble reference photographs.",
@@ -549,37 +639,7 @@
         "rim": "subtle copper edge separation"
       },
       "evidence_refs": [
-        "openverse:3b58308c-6217-4a8e-9173-5f925edba9a5",
-        "openverse:412a4bd9-647a-4aa5-99ec-6e29e5cb0bc2",
-        "openverse:f510bc0e-fc01-4f81-a05f-b6c59ccc47fe",
-        "openverse:ce80a7dd-56cd-4a70-bf06-18b672fa3afe",
-        "openverse:0c9592fa-48a1-4cd4-9039-03e31ff20b19",
-        "openverse:b8b5b114-b9e3-4846-89f6-4cd309aac931",
-        "openverse:df3bd551-f7d5-4ef2-a4b7-844861bca9aa",
-        "openverse:fb710d59-7294-42de-8377-c1d3a31a5542",
-        "wikimedia:99381801",
-        "wikimedia:118353677",
-        "wikimedia:120779446",
-        "wikimedia:142806678",
-        "wikimedia:146484134",
-        "wikimedia:148260688",
-        "wikimedia:151468251",
-        "wikimedia:158077529",
-        "openverse:2d3a5e07-ede7-4074-a119-bb6ee26aa855",
-        "openverse:33bf143d-c8a0-48d8-8c7a-fdadd133a73a",
-        "openverse:691bde24-32d8-4dbd-81d5-cc89053bb8aa",
-        "openverse:0df2e5fc-9f36-46c6-bfdf-7c289e24b94b",
-        "openverse:f4cdde95-5999-40d2-8ad0-fe5c23d143cd",
-        "openverse:aba27d16-b7c1-4cf7-826f-d823be77fffc",
-        "openverse:d7a8647f-90b9-4317-95ad-a04bf9be7774",
-        "openverse:be7219ac-88a3-40fa-8b4c-9cc8d16217c8",
-        "wikimedia:58674194",
-        "wikimedia:58674200",
-        "wikimedia:58745138",
-        "wikimedia:58745139",
-        "wikimedia:58745144",
-        "wikimedia:58745150",
-        "wikimedia:64370033"
+        "japanese_small_handleless_cup_v1"
       ],
       "product_fidelity_constraints": [
         "No asumir taza demitasse",
@@ -604,37 +664,7 @@
         "fill": "balanced"
       },
       "evidence_refs": [
-        "openverse:3b58308c-6217-4a8e-9173-5f925edba9a5",
-        "openverse:412a4bd9-647a-4aa5-99ec-6e29e5cb0bc2",
-        "openverse:f510bc0e-fc01-4f81-a05f-b6c59ccc47fe",
-        "openverse:ce80a7dd-56cd-4a70-bf06-18b672fa3afe",
-        "openverse:0c9592fa-48a1-4cd4-9039-03e31ff20b19",
-        "openverse:b8b5b114-b9e3-4846-89f6-4cd309aac931",
-        "openverse:df3bd551-f7d5-4ef2-a4b7-844861bca9aa",
-        "openverse:fb710d59-7294-42de-8377-c1d3a31a5542",
-        "wikimedia:99381801",
-        "wikimedia:118353677",
-        "wikimedia:120779446",
-        "wikimedia:142806678",
-        "wikimedia:146484134",
-        "wikimedia:148260688",
-        "wikimedia:151468251",
-        "wikimedia:158077529",
-        "openverse:2d3a5e07-ede7-4074-a119-bb6ee26aa855",
-        "openverse:33bf143d-c8a0-48d8-8c7a-fdadd133a73a",
-        "openverse:691bde24-32d8-4dbd-81d5-cc89053bb8aa",
-        "openverse:0df2e5fc-9f36-46c6-bfdf-7c289e24b94b",
-        "openverse:f4cdde95-5999-40d2-8ad0-fe5c23d143cd",
-        "openverse:aba27d16-b7c1-4cf7-826f-d823be77fffc",
-        "openverse:d7a8647f-90b9-4317-95ad-a04bf9be7774",
-        "openverse:be7219ac-88a3-40fa-8b4c-9cc8d16217c8",
-        "wikimedia:58674194",
-        "wikimedia:58674200",
-        "wikimedia:58745138",
-        "wikimedia:58745139",
-        "wikimedia:58745144",
-        "wikimedia:58745150",
-        "wikimedia:64370033"
+        "japanese_small_handleless_cup_v1"
       ],
       "product_fidelity_constraints": [
         "La silueta debe derivarse de la fotografía aprobada y/o mediciones",
@@ -658,37 +688,7 @@
         "fill": "balanced"
       },
       "evidence_refs": [
-        "openverse:3b58308c-6217-4a8e-9173-5f925edba9a5",
-        "openverse:412a4bd9-647a-4aa5-99ec-6e29e5cb0bc2",
-        "openverse:f510bc0e-fc01-4f81-a05f-b6c59ccc47fe",
-        "openverse:ce80a7dd-56cd-4a70-bf06-18b672fa3afe",
-        "openverse:0c9592fa-48a1-4cd4-9039-03e31ff20b19",
-        "openverse:b8b5b114-b9e3-4846-89f6-4cd309aac931",
-        "openverse:df3bd551-f7d5-4ef2-a4b7-844861bca9aa",
-        "openverse:fb710d59-7294-42de-8377-c1d3a31a5542",
-        "wikimedia:99381801",
-        "wikimedia:118353677",
-        "wikimedia:120779446",
-        "wikimedia:142806678",
-        "wikimedia:146484134",
-        "wikimedia:148260688",
-        "wikimedia:151468251",
-        "wikimedia:158077529",
-        "openverse:2d3a5e07-ede7-4074-a119-bb6ee26aa855",
-        "openverse:33bf143d-c8a0-48d8-8c7a-fdadd133a73a",
-        "openverse:691bde24-32d8-4dbd-81d5-cc89053bb8aa",
-        "openverse:0df2e5fc-9f36-46c6-bfdf-7c289e24b94b",
-        "openverse:f4cdde95-5999-40d2-8ad0-fe5c23d143cd",
-        "openverse:aba27d16-b7c1-4cf7-826f-d823be77fffc",
-        "openverse:d7a8647f-90b9-4317-95ad-a04bf9be7774",
-        "openverse:be7219ac-88a3-40fa-8b4c-9cc8d16217c8",
-        "wikimedia:58674194",
-        "wikimedia:58674200",
-        "wikimedia:58745138",
-        "wikimedia:58745139",
-        "wikimedia:58745144",
-        "wikimedia:58745150",
-        "wikimedia:64370033"
+        "japanese_small_handleless_cup_v1"
       ],
       "product_fidelity_constraints": [
         "Perfil exterior e interior medido",
@@ -713,37 +713,7 @@
         "fill": "low fill"
       },
       "evidence_refs": [
-        "openverse:3b58308c-6217-4a8e-9173-5f925edba9a5",
-        "openverse:412a4bd9-647a-4aa5-99ec-6e29e5cb0bc2",
-        "openverse:f510bc0e-fc01-4f81-a05f-b6c59ccc47fe",
-        "openverse:ce80a7dd-56cd-4a70-bf06-18b672fa3afe",
-        "openverse:0c9592fa-48a1-4cd4-9039-03e31ff20b19",
-        "openverse:b8b5b114-b9e3-4846-89f6-4cd309aac931",
-        "openverse:df3bd551-f7d5-4ef2-a4b7-844861bca9aa",
-        "openverse:fb710d59-7294-42de-8377-c1d3a31a5542",
-        "wikimedia:99381801",
-        "wikimedia:118353677",
-        "wikimedia:120779446",
-        "wikimedia:142806678",
-        "wikimedia:146484134",
-        "wikimedia:148260688",
-        "wikimedia:151468251",
-        "wikimedia:158077529",
-        "openverse:2d3a5e07-ede7-4074-a119-bb6ee26aa855",
-        "openverse:33bf143d-c8a0-48d8-8c7a-fdadd133a73a",
-        "openverse:691bde24-32d8-4dbd-81d5-cc89053bb8aa",
-        "openverse:0df2e5fc-9f36-46c6-bfdf-7c289e24b94b",
-        "openverse:f4cdde95-5999-40d2-8ad0-fe5c23d143cd",
-        "openverse:aba27d16-b7c1-4cf7-826f-d823be77fffc",
-        "openverse:d7a8647f-90b9-4317-95ad-a04bf9be7774",
-        "openverse:be7219ac-88a3-40fa-8b4c-9cc8d16217c8",
-        "wikimedia:58674194",
-        "wikimedia:58674200",
-        "wikimedia:58745138",
-        "wikimedia:58745139",
-        "wikimedia:58745144",
-        "wikimedia:58745150",
-        "wikimedia:64370033"
+        "japanese_small_handleless_cup_v1"
       ],
       "product_fidelity_constraints": [
         "No añadir latte art",
@@ -767,37 +737,7 @@
         "fill": "minimal"
       },
       "evidence_refs": [
-        "openverse:3b58308c-6217-4a8e-9173-5f925edba9a5",
-        "openverse:412a4bd9-647a-4aa5-99ec-6e29e5cb0bc2",
-        "openverse:f510bc0e-fc01-4f81-a05f-b6c59ccc47fe",
-        "openverse:ce80a7dd-56cd-4a70-bf06-18b672fa3afe",
-        "openverse:0c9592fa-48a1-4cd4-9039-03e31ff20b19",
-        "openverse:b8b5b114-b9e3-4846-89f6-4cd309aac931",
-        "openverse:df3bd551-f7d5-4ef2-a4b7-844861bca9aa",
-        "openverse:fb710d59-7294-42de-8377-c1d3a31a5542",
-        "wikimedia:99381801",
-        "wikimedia:118353677",
-        "wikimedia:120779446",
-        "wikimedia:142806678",
-        "wikimedia:146484134",
-        "wikimedia:148260688",
-        "wikimedia:151468251",
-        "wikimedia:158077529",
-        "openverse:2d3a5e07-ede7-4074-a119-bb6ee26aa855",
-        "openverse:33bf143d-c8a0-48d8-8c7a-fdadd133a73a",
-        "openverse:691bde24-32d8-4dbd-81d5-cc89053bb8aa",
-        "openverse:0df2e5fc-9f36-46c6-bfdf-7c289e24b94b",
-        "openverse:f4cdde95-5999-40d2-8ad0-fe5c23d143cd",
-        "openverse:aba27d16-b7c1-4cf7-826f-d823be77fffc",
-        "openverse:d7a8647f-90b9-4317-95ad-a04bf9be7774",
-        "openverse:be7219ac-88a3-40fa-8b4c-9cc8d16217c8",
-        "wikimedia:58674194",
-        "wikimedia:58674200",
-        "wikimedia:58745138",
-        "wikimedia:58745139",
-        "wikimedia:58745144",
-        "wikimedia:58745150",
-        "wikimedia:64370033"
+        "japanese_small_handleless_cup_v1"
       ],
       "product_fidelity_constraints": [
         "Crema condicional; si no está aprobada, usar solo superficie del líquido",
@@ -822,37 +762,7 @@
         "preset": "same_scene_same_lighting_same_color_management"
       },
       "evidence_refs": [
-        "openverse:3b58308c-6217-4a8e-9173-5f925edba9a5",
-        "openverse:412a4bd9-647a-4aa5-99ec-6e29e5cb0bc2",
-        "openverse:f510bc0e-fc01-4f81-a05f-b6c59ccc47fe",
-        "openverse:ce80a7dd-56cd-4a70-bf06-18b672fa3afe",
-        "openverse:0c9592fa-48a1-4cd4-9039-03e31ff20b19",
-        "openverse:b8b5b114-b9e3-4846-89f6-4cd309aac931",
-        "openverse:df3bd551-f7d5-4ef2-a4b7-844861bca9aa",
-        "openverse:fb710d59-7294-42de-8377-c1d3a31a5542",
-        "wikimedia:99381801",
-        "wikimedia:118353677",
-        "wikimedia:120779446",
-        "wikimedia:142806678",
-        "wikimedia:146484134",
-        "wikimedia:148260688",
-        "wikimedia:151468251",
-        "wikimedia:158077529",
-        "openverse:2d3a5e07-ede7-4074-a119-bb6ee26aa855",
-        "openverse:33bf143d-c8a0-48d8-8c7a-fdadd133a73a",
-        "openverse:691bde24-32d8-4dbd-81d5-cc89053bb8aa",
-        "openverse:0df2e5fc-9f36-46c6-bfdf-7c289e24b94b",
-        "openverse:f4cdde95-5999-40d2-8ad0-fe5c23d143cd",
-        "openverse:aba27d16-b7c1-4cf7-826f-d823be77fffc",
-        "openverse:d7a8647f-90b9-4317-95ad-a04bf9be7774",
-        "openverse:be7219ac-88a3-40fa-8b4c-9cc8d16217c8",
-        "wikimedia:58674194",
-        "wikimedia:58674200",
-        "wikimedia:58745138",
-        "wikimedia:58745139",
-        "wikimedia:58745144",
-        "wikimedia:58745150",
-        "wikimedia:64370033"
+        "japanese_small_handleless_cup_v1"
       ],
       "product_fidelity_constraints": [
         "Exactamente tres zonas",
@@ -1342,5 +1252,11 @@
       "demitasse cup"
     ]
   },
-  "factory_status": "reference_discovery_completed_scene_draft_pending_vision"
+  "factory_status": {
+    "photo_intake": "temporarily_disabled",
+    "geometry_source": "japanese_small_handleless_cup_v1",
+    "generation_mode": "concept_only",
+    "public_viewer_registration": "blocked_until_separate_human_approval",
+    "actual_koffein_vessel_identity": "unknown"
+  }
 }

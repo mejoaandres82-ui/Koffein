@@ -109,7 +109,7 @@
           "minimum": 0
         }
       },
-      "description": "Physical dimensions in millimeters. Null means unmeasured."
+      "description": "Dimensions in millimetres. Values may be null, measured, or provisional estimates; consult scale_status and dimension_evidence_ids. Provisional values are not physical measurements of a Koffein vessel."
     },
     "dimension_evidence_ids": {
       "type": "array",
@@ -206,7 +206,7 @@
     "vessel_profile_curve_mm": {
       "type": "array",
       "minItems": 5,
-      "description": "Closed radial profile for the Blender lathe adapter, as [radius_mm,z_mm] pairs derived from approved E1 evidence.",
+      "description": "Closed radial profile [radius_mm,z_mm] for a parametric design concept. E2 comparables may inform a provisional blockout; do not treat them as exact Koffein vessel evidence.",
       "items": {
         "type": "array",
         "prefixItems": [

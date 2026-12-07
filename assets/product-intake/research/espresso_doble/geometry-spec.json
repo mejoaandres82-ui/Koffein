@@ -2,70 +2,199 @@
   "schema_version": "1.0.0",
   "document_type": "koffein_geometry_spec",
   "product_id": "espresso_doble",
-  "status": "draft_blocked",
+  "status": "blockout_only",
   "coordinate_system": {
     "up_axis": "Z",
     "units": "metric"
   },
-  "scale_status": "unresolved",
+  "scale_status": "provisional",
   "dimensions_mm": {
-    "height_mm": null,
-    "outer_diameter_mm": null,
-    "inner_diameter_mm": null,
-    "wall_thickness_mm": null,
-    "base_diameter_mm": null
+    "height_mm": 56,
+    "outer_diameter_mm": 70,
+    "inner_diameter_mm": 62.4,
+    "wall_thickness_mm": 4,
+    "base_diameter_mm": 46
   },
-  "dimension_evidence_ids": [],
+  "dimension_evidence_ids": [
+    "japan-documented-miyama-washokki",
+    "asemi-iga-yaki-small",
+    "tezumi-black-hantsutsu-yunomi",
+    "1616-arita-espresso-cup"
+  ],
   "object_components": [
     {
       "object_name": "VESSEL",
-      "purpose": "Recipiente real del servicio",
-      "geometry_source": "Pendiente de fotografía aprobada y medición",
-      "status": "unknown"
+      "purpose": "Reusable Japanese-inspired small handleless ceramic design vessel",
+      "geometry_source": "Parametric lathe profile; dimensions selected from published E2 comparables",
+      "status": "e3_blockout_only"
     },
     {
       "object_name": "ESPRESSO_LIQUID",
-      "purpose": "Líquido servido",
-      "geometry_source": "Pendiente de geometría interior y nivel real",
-      "status": "unknown"
+      "purpose": "Separate contained espresso look-development liquid",
+      "geometry_source": "62% display-fill ratio computed from the provisional interior profile",
+      "status": "e3_blockout_only"
     },
     {
       "object_name": "SURFACE_LAYER",
-      "purpose": "Capa superficial, solo si existe y es visible",
-      "geometry_source": "Activar únicamente con evidencia real",
+      "purpose": "Crema or other top layer",
+      "geometry_source": "Not generated; no identity evidence",
       "status": "conditional"
     }
   ],
-  "modeling_strategy": "No construir geometría final. Cuando existan fotos y medidas, derivar perfil del recipiente y superficie del líquido contenida, con mallas separadas. Blockout solo si se etiqueta provisional.",
+  "modeling_strategy": "Build a reversible concept from japanese_small_handleless_cup_v1. Use separate vessel and liquid meshes. No photogrammetry or photo-derived identity. Do not represent dimensions as measured Koffein equipment.",
   "material_plan": [
     {
       "material_id": "VESSEL_MATERIAL",
-      "basis": "No identificado en el servicio real.",
-      "status": "unknown"
+      "basis": "User-directed deep matte charcoal-black ceramic look-development",
+      "status": "lookdev_estimate"
     },
     {
       "material_id": "ESPRESSO_LOOKDEV",
-      "basis": "Dirección visual provisional, ajustar con fotos reales.",
+      "basis": "Separate dark coffee liquid material for concept rendering",
       "status": "lookdev_estimate"
     }
   ],
   "camera_plan": [
-    "Hero 4:5 tres cuartos",
-    "Frontal técnico",
-    "Lateral técnico",
-    "Cenital técnico",
-    "Macro condicional"
+    "Hero 4:5 three-quarter",
+    "Front technical",
+    "Side technical",
+    "Top technical",
+    "Macro surface only as a neutral material close-up"
   ],
   "evidence_links": [
-    "catalogue-v7"
+    "japan-documented-miyama-washokki",
+    "asemi-iga-yaki-small",
+    "tezumi-black-hantsutsu-yunomi",
+    "1616-arita-espresso-cup",
+    "user-design-direction-matte-black",
+    "profile-volume-derived-estimate"
   ],
   "unknowns": [
-    "Recipiente y dimensiones desconocidos",
-    "Altura de llenado desconocida",
-    "Material desconocido"
+    "Identidad y geometría del recipiente realmente utilizado por Koffein.",
+    "Material, esmalte, color y acabado del recipiente real de servicio.",
+    "Volumen, dosis, rendimiento y receta vigentes de la preparación.",
+    "Nivel real de llenado y presencia/espesor de crema.",
+    "Accesorios que acompañan el servicio real."
   ],
   "limitations": [
-    "No inferir dimensiones a partir de 2 oz transcritas.",
-    "No agregar plato, cuchara, vapor, crema ni guarnición sin referencia."
-  ]
+    "All dimensions are provisional design estimates, not measurements of the Koffein service vessel.",
+    "No exact Koffein cup identity or material is claimed.",
+    "The 62% fill is a visual look-development parameter, not a recipe or confirmed service volume.",
+    "No crema, steam, saucer, spoon or garnish is added."
+  ],
+  "vessel_profile_curve_mm": [
+    [
+      0,
+      0
+    ],
+    [
+      21.5,
+      0
+    ],
+    [
+      22.7,
+      1.2
+    ],
+    [
+      23,
+      4.5
+    ],
+    [
+      24,
+      9
+    ],
+    [
+      26,
+      17
+    ],
+    [
+      27,
+      22
+    ],
+    [
+      28.5,
+      29
+    ],
+    [
+      29.8,
+      35
+    ],
+    [
+      31,
+      42
+    ],
+    [
+      32.8,
+      48
+    ],
+    [
+      34.5,
+      54
+    ],
+    [
+      35,
+      56
+    ],
+    [
+      31.2,
+      56
+    ],
+    [
+      30.9,
+      53
+    ],
+    [
+      29.7,
+      48
+    ],
+    [
+      28.5,
+      42
+    ],
+    [
+      27,
+      35
+    ],
+    [
+      25.7,
+      29
+    ],
+    [
+      24,
+      22
+    ],
+    [
+      22.5,
+      17
+    ],
+    [
+      20.5,
+      9
+    ],
+    [
+      19,
+      5
+    ],
+    [
+      0,
+      5
+    ]
+  ],
+  "liquid_fill": {
+    "fill_height_ratio": 0.62,
+    "interior_floor_z_mm": 5,
+    "evidence_ids": [
+      "profile-volume-derived-estimate"
+    ]
+  },
+  "vessel_material": {
+    "material_type": "ceramic",
+    "base_color_srgb": "#171615",
+    "roughness": 0.78,
+    "metallic": 0,
+    "transmission": 0,
+    "evidence_ids": [
+      "user-design-direction-matte-black"
+    ]
+  }
 }
