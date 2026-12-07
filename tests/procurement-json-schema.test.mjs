@@ -15,7 +15,9 @@ import {
   claimStockPosting,
   markStockPostingSucceeded,
   markStockPostingUnknown,
-  resolveUnknownStockPosting
+  resolveUnknownStockPosting,
+  markStockPostingBlocked,
+  requeueBlockedStockPosting
 } from "../integrations/flocafe/procurement/procurement-domain.mjs";
 
 const schema = JSON.parse(readFileSync(
@@ -208,4 +210,36 @@ test("Ajv rejects impossible movement directions and incomplete outbox states", 
   const wrongMovementIdentity = structuredClone(payload);
   wrongMovementIdentity.stockPostingEvent.movementType = "SUPPLIER_RETURN";
   assert.equal(validate(wrongMovementIdentity), false);
+});
+
+
+test("Ajv validates blocked and manually requeued outbox lifecycle states", () => {
+  const payload = validDomainPayload();
+  const pending = payload.stockPostingEvent;
+  const claimed = claimStockPosting(pending, {
+    workerId: "demo-schema-worker",
+    at
+  });
+  const blocked = markStockPostingBlocked(claimed, {
+    at,
+    code: "ATOMIC_CAPABILITY_REQUIRED",
+    reason: "Synthetic staging server does not advertise the atomic contract"
+  });
+  assert.equal(blocked.status, "BLOCKED");
+  assert.equal(validate({ ...payload, stockPostingEvent: blocked }), true,
+    JSON.stringify(validate.errors, null, 2));
+
+  const requeued = requeueBlockedStockPosting(blocked, {
+    actorId: "demo-manager",
+    at,
+    reason: "Atomic extension installed and staging capability verified"
+  });
+  assert.equal(requeued.status, "PENDING");
+  assert.equal(requeued.idempotencyKey, pending.idempotencyKey);
+  assert.equal(validate({ ...payload, stockPostingEvent: requeued }), true,
+    JSON.stringify(validate.errors, null, 2));
+
+  const invalidBlocked = structuredClone(payload);
+  invalidBlocked.stockPostingEvent.status = "BLOCKED";
+  assert.equal(validate(invalidBlocked), false);
 });
