@@ -1,0 +1,32 @@
+{
+  "standard_id":"KOFFEIN_3D_RECONSTRUCTION_STANDARD","version":"1.0.0","status":"implementation_standard","language":"es-MX",
+  "units":{"length":"mm","angle":"degrees","mass":"g","volume":"ml","coordinate_system":"right_handed_z_up"},
+  "evidence_classes":{
+    "E1_product_truth":{"description":"Datos verificados del producto Koffein o mediciones directas.","allowed_for_final_identity":true},
+    "E2_reference_observation":{"description":"Rasgos visibles en referencias externas.","allowed_for_final_identity":false},
+    "E3_archetype_prior":{"description":"Rango provisional de un arquetipo; nunca medición del producto.","allowed_for_final_identity":false},
+    "E4_art_direction":{"description":"Composición, cámara, luz y estilo; no define identidad física.","allowed_for_final_identity":false}
+  },
+  "non_negotiable_rules":[
+    "Una imagen monocular sin referencia métrica no determina escala física absoluta.",
+    "Nunca convertir profundidad relativa en milímetros sin calibración independiente.",
+    "No inferir receta, recipiente real, accesorios, garnish ni presentación Koffein desde referencias de terceros.",
+    "Toda dimensión incluye valor, unidad, evidencia, método, intervalo y estado.",
+    "Los parámetros desconocidos permanecen null.",
+    "Las referencias externas informan arquetipo, proporciones y materiales candidatos, pero no prueban cómo sirve Koffein el producto.",
+    "El análisis visual propone; la revisión humana aprueba identidad.",
+    "El modo final de Blender exige los campos requeridos por el adaptador del arquetipo."
+  ],
+  "scale_methods":[
+    {"id":"direct_measurement","rank":1,"description":"Medición física directa o ficha técnica verificable.","status":"measured"},
+    {"id":"known_reference_same_plane","rank":2,"description":"Transferir escala desde un objeto conocido en el mismo plano, con perspectiva corregida.","formula":"mm_per_pixel = known_reference_mm / reference_pixel_span; target_mm = target_pixel_span * mm_per_pixel","status":"calibrated_estimate"},
+    {"id":"multi_view_consistency","rank":3,"description":"Combinar vistas para consistencia de proporciones; no crea escala métrica sin ancla.","status":"relative_geometry"},
+    {"id":"archetype_prior","rank":4,"description":"Intervalo inicial de arquetipo documentado; solo blockout.","status":"provisional_prior"}
+  ],
+  "confidence_policy":{"numeric_confidence_is_not_probability":true,"required_fields":["level","basis","evidence_ids","assumptions","limitations"],"levels":["verified","high","medium","low","unresolved"],"rule":"No asignar porcentajes salvo método calibrado y conjunto de validación."},
+  "reference_search":{"primary_sources":["Openverse API","Wikimedia Commons API"],"search_policy":"Buscar por arquetipo, forma, material y vista; no por identidad comercial Koffein.","store":["title","creator","source_url","thumbnail_url","license","license_url","attribution","provider","retrieved_at","query","assigned_role"],"roles":["geometry_inspiration","material_inspiration","lighting_composition","technical_reference"],"restrictions":["No descargar ni redistribuir imágenes automáticamente.","Conservar URL de origen, autor, licencia y atribución.","Verificar licencia y términos antes de cualquier uso comercial.","No usar referencias externas como prueba de identidad Koffein."]},
+  "vision_analysis":{"default_runtime":"Ollama local HTTP API","candidate_model":"moondream","model_is_advisory":true,"required_output":"reference-analysis.schema.json","allowed_tasks":["object_category","visible_parts","silhouette","relative_proportions","visible_material_cues","view_type","occlusions","unknowns"],"forbidden_claims":["absolute_physical_dimensions_from_one_uncalibrated_image","actual_koffein_recipe","actual_koffein_serving_identity"]},
+  "scene_generation":{"source_of_truth":"product-specific scene JSON","parametric_geometry":true,"preserve_unknowns_as_null":true,"separate_geometry_from_art_direction":true,"preview_can_use_proxies":true,"final_requires_human_approval":true},
+  "quality_gates":["reference_manifest_has_provenance","reference_license_is_recorded","visual_analysis_is_schema_valid","scale_method_is_explicit","all_dimensions_have_evidence_and_status","unknown_physical_facts_remain_null","archetype_adapter_exists","human_identity_review_passed","GLB_passes_Khronos_validator"],
+  "glb_validation":{"tool":"Khronos glTF-Validator","failure_policy":"No publicar GLB si el validador reporta errores.","reference":"https://github.com/KhronosGroup/glTF-Validator"}
+}

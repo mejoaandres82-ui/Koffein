@@ -1,0 +1,7 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {normalizeImageUrl,mergeReferences,selectBucket} from "../build-editorial-corpus.mjs";
+test("canonical URL strips fragments and trackers",()=>{assert.equal(normalizeImageUrl("https://cdn.example/a.jpg?width=800&utm_source=x#view"),"https://cdn.example/a.jpg?width=800");});
+test("duplicate image URLs merge provider and archetype tags",()=>{const rows=mergeReferences([{id:"a",provider:"openverse",image_url:"https://example.com/img.jpg#x",archetype_id:"espresso_beverage"},{id:"b",provider:"wikimedia_commons",image_url:"https://example.com/img.jpg",editorial_set_id:"lighting"}]);assert.equal(rows.length,1);assert.deepEqual(rows[0].providers.sort(),["openverse","wikimedia_commons"]);assert.deepEqual(rows[0].archetype_ids,["espresso_beverage"]);assert.deepEqual(rows[0].editorial_set_ids,["lighting"]);assert.equal(rows[0].inspection_status,"metadata_only");});
+test("bucket selection honors target count",()=>{const rows=Array.from({length:7},(_,i)=>({reference_id:String(i),archetype_ids:["espresso_beverage"],width:100+i,height:100}));assert.equal(selectBucket(rows,r=>r.archetype_ids.includes("espresso_beverage"),3).length,3);});
+test("missing image URLs stay distinct by source ID",()=>{assert.equal(mergeReferences([{id:"a",source_url:"https://example.com/p"},{id:"b",source_url:"https://example.com/p"}]).length,2);});

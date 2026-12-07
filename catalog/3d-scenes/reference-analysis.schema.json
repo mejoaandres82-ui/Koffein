@@ -1,0 +1,20 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://github.com/mejoaandres82-ui/Koffein/blob/main/catalog/3d-scenes/reference-analysis.schema.json",
+  "title":"Koffein External Reference Visual Analysis","type":"object","additionalProperties":false,
+  "required":["schema_version","reference_id","analysis_status","object_class","view","visible_geometry","relative_proportions","material_cues","scale_assessment","occlusions","unknowns","model_disclaimer"],
+  "properties":{
+    "schema_version":{"const":"1.0.0"},"reference_id":{"type":"string","minLength":1},
+    "analysis_status":{"enum":["analyzed_pending_review","analysis_failed","human_reviewed"]},
+    "object_class":{"type":["string","null"]},"view":{"enum":["front","side","three_quarter","top","macro","unknown"]},
+    "visible_geometry":{"type":"array","items":{"type":"string"}},
+    "relative_proportions":{"type":"object","additionalProperties":false,"required":["height_to_width","shape_description"],"properties":{"height_to_width":{"type":["number","null"],"minimum":0},"shape_description":{"type":"string"}}},
+    "material_cues":{"type":"array","items":{"type":"string"}},"surface_cues":{"type":"array","items":{"type":"string"}},
+    "scale_assessment":{"type":"object","additionalProperties":false,"required":["absolute_scale_recoverable","method","known_reference","dimensions_mm","status","limitations"],"properties":{
+      "absolute_scale_recoverable":{"type":"boolean"},"method":{"enum":["none","direct_measurement","known_reference_same_plane","multi_view_only","archetype_prior"]},
+      "known_reference":{"type":["string","null"]},"dimensions_mm":{"type":"object","additionalProperties":{"type":["number","null"]}},
+      "status":{"enum":["unresolved","relative_only","provisional","calibrated_estimate","measured"]},"limitations":{"type":"array","items":{"type":"string"}}
+    }},
+    "occlusions":{"type":"array","items":{"type":"string"}},"unknowns":{"type":"array","items":{"type":"string"}},
+    "model_disclaimer":{"const":"Visual observations only. This external reference does not establish the actual Koffein product, recipe, vessel, or physical dimensions."}
+  }
+}

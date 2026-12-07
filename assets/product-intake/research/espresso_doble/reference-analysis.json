@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "koffein_reference_analysis",
+  "product_id": "espresso_doble",
+  "analysis_status": "not_started",
+  "references": [],
+  "missing_views": [
+    "Fotografía frontal del servicio real",
+    "Fotografía lateral del mismo servicio",
+    "Fotografía tres cuartos del mismo servicio",
+    "Fotografía superior del mismo servicio",
+    "Macro de superficie, si aplica"
+  ],
+  "global_unknowns": [
+    "No se recibieron imágenes visibles para análisis en este expediente inicial.",
+    "Sin ancla métrica no se puede determinar escala absoluta."
+  ],
+  "limitations": [
+    "URLs en reference-manifest.json no significan que la imagen se haya abierto o analizado.",
+    "Imágenes externas solo sirven como inspiración E2/E3/E4, no como identidad Koffein."
+  ]
+}

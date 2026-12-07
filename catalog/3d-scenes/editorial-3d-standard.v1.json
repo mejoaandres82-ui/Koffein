@@ -1,0 +1,88 @@
+{
+  "standard_id": "KOFFEIN_EDITORIAL_3D_STANDARD",
+  "version": "1.0.0",
+  "status": "research_baseline_not_final_production_qualified",
+  "language": "es-MX",
+  "references": {
+    "research_plan": "research/editorial-3d/00-research-plan.md",
+    "image_corpus": "research/editorial-3d/01-image-corpus.json",
+    "visual_analysis": "research/editorial-3d/02-visual-analysis.json",
+    "statistical_results": "research/editorial-3d/03-statistical-results.json",
+    "experiments": "research/editorial-3d/04-parameter-experiments.json",
+    "recommendations": "research/editorial-3d/05-final-recommendations.md"
+  },
+  "units": {
+    "length": "mm",
+    "angles": "degrees",
+    "ratio": "0..1",
+    "axes": "x-width,y-depth,z-height",
+    "origin": "bottom_center"
+  },
+  "evidence_types": [
+    "measured",
+    "visually_observed",
+    "reference_estimated",
+    "archetype_prior",
+    "art_direction",
+    "unknown"
+  ],
+  "separation_of_concerns": {
+    "product_identity": "approved Koffein photographs and confirmed catalog/bar facts",
+    "geometry": "product-specific profile and dimensions",
+    "photography": "camera/framing/lighting/composition",
+    "materials": "PBR class and calibrated values",
+    "web_viewer": "interactive framing and controls",
+    "optimization": "mesh/texture/file/runtime budgets"
+  },
+  "active_archetypes": [
+    "espresso_beverage",
+    "espresso_long_beverage",
+    "espresso_milk_beverage",
+    "cold_beverage",
+    "carbonated_beverage",
+    "tea_or_infusion",
+    "cacao_or_chocolate_beverage",
+    "plated_food",
+    "bowl_or_plated_bowl",
+    "retail_coffee_package",
+    "other_unclassified"
+  ],
+  "parameter_contract": {
+    "parameter_id": "stable dotted path",
+    "archetype_id": "one physical archetype",
+    "selected_value": null,
+    "recommended_range": null,
+    "unit": "required when numeric",
+    "selection_method": "reference_statistics_and_render_validation",
+    "evidence_count": 0,
+    "evidence_refs": [],
+    "confidence": {
+      "level": "unresolved",
+      "basis": "no qualifying sample yet",
+      "assumptions": [],
+      "limitations": []
+    },
+    "status": "provisional_not_render_validated",
+    "reasoning": "required before a value is selected"
+  },
+  "global_rules": [
+    "No universal mesh for all menu items.",
+    "No physical dimensions without direct measurement or metric anchor.",
+    "No exact focal inference without EXIF or reliable evidence.",
+    "No numeric PBR value treated as measured from uncalibrated photography.",
+    "Camera distance derived from model bounds, FOV, aspect and occupancy.",
+    "Lighting position/emitter size normalized to D; watts calibrated per scene.",
+    "Preview geometry is never published as approved product model.",
+    "Unknown physical facts remain null."
+  ],
+  "production_readiness": {
+    "research_corpus_complete": false,
+    "statistical_profiles_approved": false,
+    "archetype_adapters_implemented": [
+      "espresso_beverage"
+    ],
+    "renders_validated": [],
+    "glb_benchmarks": [],
+    "human_approval_required": true
+  }
+}
