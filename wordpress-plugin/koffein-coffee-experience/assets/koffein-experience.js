@@ -413,17 +413,21 @@
     renderProducts();
 
     try {
-      var results = await Promise.all([
-        apiRequest("products?per_page=100&orderby=menu_order&order=asc"),
-        apiRequest("cart")
-      ]);
-      state.products = Array.isArray(results[0]) ? results[0] : [];
-      state.cart = results[1] || null;
+      var products = await apiRequest("products?per_page=100&orderby=menu_order&order=asc");
+      state.products = Array.isArray(products) ? products : [];
       state.loading = false;
       state.error = "";
       renderProducts();
-      renderCart();
       event("catalog_loaded", { productCount: state.products.length });
+
+      // A cart-session failure must not hide a catalogue that loaded successfully.
+      try {
+        state.cart = await apiRequest("cart");
+      } catch (cartError) {
+        state.cart = null;
+        showToast("El catálogo está disponible; no pudimos abrir la bolsa. Puedes continuar en la tienda.", "error");
+      }
+      renderCart();
     } catch (error) {
       state.loading = false;
       state.error = error && error.message ? error.message : "Comprueba la conexión con WooCommerce.";
