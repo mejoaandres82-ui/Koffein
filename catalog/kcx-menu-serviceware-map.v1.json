@@ -132,7 +132,7 @@
         "clear_tumbler",
         "steel_long_spoon"
       ],
-      "equipment_product_id": "cold-brew",
+      "equipment_product_id": null,
       "assignment_status": "design_proposal_pending_koffein_serving_reference",
       "source_rule": "Propuesta de dirección de arte; no evidencia de la vajilla real servida por Koffein."
     },
