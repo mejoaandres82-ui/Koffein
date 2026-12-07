@@ -26,6 +26,9 @@
     busyProduct: null
   };
 
+  var pairingRulesPromise = null;
+  var activePairingProductSlug = "";
+
   var segmentLabels = {
     all: "Todo",
     drinks: "Bebidas",
@@ -432,11 +435,78 @@
     }
   }
 
+  function loadPairingRules() {
+    if (!pairingRulesPromise) {
+      if (!config.pairingRulesUrl) {
+        pairingRulesPromise = Promise.resolve({ policy: {}, approved_pairings: [] });
+      } else {
+        pairingRulesPromise = fetch(config.pairingRulesUrl, {
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "Accept": "application/json" }
+        }).then(function (response) {
+          if (!response.ok) throw new Error("No se pudo leer el registro de maridajes.");
+          return response.json();
+        }).catch(function (error) {
+          console.warn("[Koffein pairing] Registro no disponible.", error);
+          return { policy: {}, approved_pairings: [] };
+        });
+      }
+    }
+    return pairingRulesPromise;
+  }
+
+  function pairingCardMarkup(pairing) {
+    var product = pairing.product;
+    var live = product.storeProduct;
+    var image = live && Array.isArray(live.images) && live.images.length && live.images[0].src
+      ? '<img class="kcx-pairing-image" src="' + escapeHtml(live.images[0].src) + '" alt="' + escapeHtml(product.name || "Producto") + '" loading="lazy" decoding="async" />'
+      : '<span class="kcx-pairing-image kcx-serviceware-fallback" aria-hidden="true">K</span>';
+    return '<article class="kcx-pairing-item">' +
+      image +
+      '<div class="kcx-pairing-copy"><strong>' + escapeHtml(product.name || "Producto Koffein") + '</strong>' +
+      '<p>' + escapeHtml(pairing.reason) + '</p>' +
+      '<small class="kcx-price-caption">' + escapeHtml(productPrice(product)) + ' · PRECIO VIGENTE WOOCOMMERCE</small></div>' +
+      '<button type="button" data-action="add" data-product-id="' + Number(live.id) +
+      '" data-pairing-rule-id="' + escapeHtml(pairing.ruleId) +
+      '" data-pairing-product-slug="' + escapeHtml(product.menuId || product.id || "") +
+      '">Añadir +</button>' +
+      '</article>';
+  }
+
+  function mountApprovedPairings(primaryProduct, primarySlug) {
+    var engine = window.KCXPairingEngine;
+    if (!engine || typeof engine.findPairings !== "function") return;
+    loadPairingRules().then(function (rules) {
+      if (activePairingProductSlug !== primarySlug) return;
+      var matches = engine.findPairings(primaryProduct, state.products, rules, 2);
+      if (!matches.length) return;
+
+      var copy = root.querySelector("[data-kcx-product-detail] .kcx-detail-copy");
+      if (!copy || copy.querySelector(".kcx-approved-pairings")) return;
+      var section = document.createElement("section");
+      section.className = "kcx-approved-pairings";
+      section.setAttribute("aria-label", "Maridajes aprobados por Koffein");
+      section.innerHTML =
+        '<div class="kcx-approved-pairings-heading"><strong>Completa la experiencia.</strong><span>SELECCIÓN APROBADA</span></div>' +
+        '<div class="kcx-pairing-list">' + matches.map(pairingCardMarkup).join("") + '</div>';
+      var actions = copy.querySelector(".kcx-detail-actions");
+      if (actions) copy.insertBefore(section, actions);
+      else copy.appendChild(section);
+
+      event("pairings_rendered", {
+        primaryProductSlug: primarySlug,
+        pairingCount: matches.length
+      });
+    });
+  }
+
   function openProductDialog(productId) {
     var product = menuProductById(productId);
     var dialog = root.querySelector("[data-kcx-product-dialog]");
     var target = root.querySelector("[data-kcx-product-detail]");
     if (!product || !dialog || !target) return;
+    activePairingProductSlug = String(product.menuId || product.id || "");
 
     var image = imageFor(product);
     var description = plainText(product.description || "");
@@ -498,11 +568,13 @@
       productName: String(product.name || ""),
       productSegment: String(product.menuSegmentId || "")
     });
+    mountApprovedPairings(product, activePairingProductSlug);
   }
 
   function closeProductDialog() {
     var dialog = root.querySelector("[data-kcx-product-dialog]");
     if (!dialog) return;
+    activePairingProductSlug = "";
     if (typeof dialog.close === "function" && dialog.open) dialog.close();
     else dialog.removeAttribute("open");
     event("product_closed");
@@ -691,6 +763,13 @@
       renderCart();
       showToast("Añadido a tu bolsa.", "success");
       event("add_to_cart", { productId: wooProductId, productSlug: product.menuId });
+      if (button && button.hasAttribute("data-pairing-rule-id")) {
+        event("pairing_add_to_cart_confirmed", {
+          ruleId: String(button.getAttribute("data-pairing-rule-id") || ""),
+          productSlug: String(button.getAttribute("data-pairing-product-slug") || ""),
+          primaryProductSlug: activePairingProductSlug
+        });
+      }
     } catch (error) {
       showToast(error && error.message ? error.message : "No se pudo añadir el producto.", "error");
       event("add_to_cart_error", { productId: wooProductId, productSlug: product.menuId });
@@ -889,6 +968,14 @@
       return;
     }
 
+    if (target.hasAttribute("data-pairing-rule-id")) {
+      event("pairing_selected", {
+        ruleId: String(target.getAttribute("data-pairing-rule-id") || ""),
+        productSlug: String(target.getAttribute("data-pairing-product-slug") || ""),
+        primaryProductSlug: activePairingProductSlug
+      });
+    }
+
     if (target.hasAttribute("data-recommendation-rank")) {
       event("recommendation_selected", {
         productSlug: String(target.getAttribute("data-recommendation-product") || ""),
@@ -957,6 +1044,9 @@
 
     var productDialog = root.querySelector("[data-kcx-product-dialog]");
     if (productDialog) {
+      productDialog.addEventListener("close", function () {
+        activePairingProductSlug = "";
+      });
       productDialog.addEventListener("click", function (eventObject) {
         if (eventObject.target === productDialog) closeProductDialog();
       });
