@@ -49,6 +49,9 @@ on:
       - "tools/scene-spec/create-demo-product-scenes.mjs"
       - "scripts/test-koffein-demo-commerce-v13.mjs"
       - "scripts/test-koffein-demo-art-direction-v13.mjs"
+      - "scripts/test-koffein-demo-art-gallery-v13.mjs"
+      - "prototypes/koffein_neuro_motion_commerce_v13.html"
+      - "assets/js/koffein-demo-product-viewer.v13.js"
       - "tools/blender/validate_demo_scenes.py"
       - ".github/workflows/asset-intake-check.yml"
 
@@ -119,3 +122,5 @@ jobs:
         run: |
           python -m unittest discover -s tools/blender/tests -v
           python -m unittest discover -s tools/reference-research/tests -v
+          node scripts/test-koffein-demo-art-direction-v13.mjs
+          node scripts/test-koffein-demo-art-gallery-v13.mjs
