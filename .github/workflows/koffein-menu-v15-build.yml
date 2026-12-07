@@ -97,8 +97,7 @@ jobs:
         run: php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
 
       - name: Validate menu, serviceware mapping and pinned Foundry source
-        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs tests/kcx-favorites.test.mjs"
-      - "tests/kcx-favorites.test.mjs
+        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs tests/kcx-favorites.test.mjs
 
       - name: Validate Coffee Lab learning manifest
         run: node tools/sync-kcx-coffee-lab.mjs --check
