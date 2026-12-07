@@ -16,6 +16,8 @@ on:
       - "integrations/flocafe/procurement/**"
       - "contracts/koffein-os/v1/procurement.schema.json"
       - "tests/procurement-domain.test.mjs"
+      - "integrations/flocafe/procurement-demo/**"
+      - "tests/procurement-demo-ui.test.mjs"
       - ".github/workflows/koffein-procurement.yml"
   workflow_dispatch:
 
