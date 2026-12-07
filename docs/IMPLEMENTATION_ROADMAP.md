@@ -1,0 +1,42 @@
+# Koffein — roadmap de implementación
+
+## P0 — Integridad y base
+- Confirmar que el build V15 persiste 62 conceptos, 29 utensilios, manifiestos y catálogo de menú.
+- Completar validación del menú, conflictos, ingredientes, precios y alérgenos con Koffein.
+- Ejecutar pruebas visuales, responsive, keyboard y reduced motion.
+- Validar modelo de activos y lista de dependencias/CSP.
+
+## P1 — Conversión
+- Probar instalación del plugin 0.3.1 en staging HTTPS.
+- Verificar Store API, match de slugs, variantes, carrito, cantidades, remove, cupones, checkout y orden de prueba.
+- Completar ficha de producto con campos confirmados y fotos auténticas/aprobadas.
+- Desarrollar configurador solo con variantes reales de WooCommerce.
+- Añadir estados de error/stock/precio actualizados.
+
+## P2 — Incremento comercial
+- Curar pairing rules con aprobación de Koffein.
+- Integrar tarjetas de complementos con stock/precio vivo y atribución.
+- Confirmar Coffee Lab y conectar fichas educativas al catálogo.
+- Probar Koffein Match con preferencias de clientes; medir selección/adición sin afirmar aumento de conversión antes de tiempo.
+
+## P3 — Retención
+- Definir si Koffein quiere cuenta/favoritos y qué datos necesita.
+- Diseñar Koffein Regulars como ledger backend auditable.
+- No crear puntos ficticios ni persistencia local que simule saldos reales.
+- Integrar consentimiento de marketing separado de analítica.
+
+## P4 — Inteligencia y experimentación
+- Construir colector persistente con minimización de datos.
+- Panel de embudo, producto y categoría.
+- Diseñar experimentos con hipótesis, asignación persistente y tamaño muestral.
+- No utilizar resultados concluyentes con muestras pequeñas.
+
+## P5 — Producto NODALTRA
+- Separar tenant config de identidad Koffein.
+- Extraer catálogo, reglas de comercio, recomendación, assets y eventos a contratos Core.
+- Añadir aislamiento multi-tenant/sucursal y RBAC solo cuando el modelo operativo real lo requiera.
+- Conectar luego operaciones/abastecimiento a NODALTRA Restaurant OS.
+
+## Criterios de prioridad
+
+Primero cierre y seguridad del camino de compra. Después upsell medible y retención. La productización multi-tenant no debe ralentizar el primer despliegue Koffein.
