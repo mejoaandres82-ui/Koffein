@@ -19,6 +19,7 @@ on:
       - feat/koffein-os-foundation-2026-12-07
     paths:
       - "integrations/flocafe/channel-orders/**"
+      - "docs/KOFFEIN_OS_CHANNEL_READ_ADAPTER.md"
       - "integrations/flocafe/adapters/**"
       - "tests/channel-order-read-adapter.test.mjs"
       - "catalog/koffein-flocafe-channel-map.v1.json"
