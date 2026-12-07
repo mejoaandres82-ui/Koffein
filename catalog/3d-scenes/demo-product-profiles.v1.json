@@ -1,0 +1,505 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "KOFFEIN_DEMO_GEOMETRY_PROFILES",
+  "mode": "DEMO_ONLY",
+  "units": "millimetres",
+  "disclaimer": "All dimensions and profile curves in this registry are synthetic design parameters generated for the Koffein demo. They are not measurements of Koffein vessels, food portions or serving recipes.",
+  "profiles": [
+    {
+      "id": "japanese_cup_small_demo",
+      "family": "cup",
+      "geometry_type": "lathed_vessel",
+      "dimensions_mm": {
+        "height_mm": 56,
+        "max_diameter_mm": 70,
+        "inner_diameter_mm": 62.4,
+        "wall_thickness_mm": 4,
+        "base_diameter_mm": 46
+      },
+      "profile_curve": [
+        [
+          0,
+          0
+        ],
+        [
+          21.5,
+          0
+        ],
+        [
+          22.7,
+          1.2
+        ],
+        [
+          23,
+          4.5
+        ],
+        [
+          24,
+          9
+        ],
+        [
+          26,
+          17
+        ],
+        [
+          27,
+          22
+        ],
+        [
+          28.5,
+          29
+        ],
+        [
+          29.8,
+          35
+        ],
+        [
+          31,
+          42
+        ],
+        [
+          32.8,
+          48
+        ],
+        [
+          34.5,
+          54
+        ],
+        [
+          35,
+          56
+        ],
+        [
+          31.2,
+          56
+        ],
+        [
+          30.9,
+          53
+        ],
+        [
+          29.7,
+          48
+        ],
+        [
+          28.5,
+          42
+        ],
+        [
+          27,
+          35
+        ],
+        [
+          25.7,
+          29
+        ],
+        [
+          24,
+          22
+        ],
+        [
+          22.5,
+          17
+        ],
+        [
+          20.5,
+          9
+        ],
+        [
+          19,
+          5
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#171615",
+        "roughness": 0.78,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 180,
+          "detail": 2,
+          "bump_strength": 0.08,
+          "bump_distance_m": 0.00012
+        }
+      },
+      "status": "synthetic_design_profile_not_actual_koffein_vessel"
+    },
+    {
+      "id": "cup_ceramic_medium_demo",
+      "family": "cup",
+      "geometry_type": "lathed_vessel",
+      "dimensions_mm": {
+        "height_mm": 84,
+        "max_diameter_mm": 86,
+        "inner_diameter_mm": 78,
+        "wall_thickness_mm": 3.5,
+        "base_diameter_mm": 52
+      },
+      "profile_curve": [
+        [
+          0,
+          0
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          26,
+          2
+        ],
+        [
+          27,
+          6
+        ],
+        [
+          29,
+          18
+        ],
+        [
+          33,
+          36
+        ],
+        [
+          37,
+          56
+        ],
+        [
+          41,
+          76
+        ],
+        [
+          43,
+          82
+        ],
+        [
+          43,
+          84
+        ],
+        [
+          39.5,
+          84
+        ],
+        [
+          39,
+          80
+        ],
+        [
+          37,
+          62
+        ],
+        [
+          33,
+          42
+        ],
+        [
+          29,
+          24
+        ],
+        [
+          25,
+          9
+        ],
+        [
+          22,
+          5
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#E8DCCB",
+        "roughness": 0.42,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 150,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00008
+        }
+      },
+      "status": "synthetic_design_profile_not_actual_koffein_vessel"
+    },
+    {
+      "id": "glass_tall_demo",
+      "family": "glass",
+      "geometry_type": "lathed_vessel",
+      "dimensions_mm": {
+        "height_mm": 145,
+        "max_diameter_mm": 72,
+        "inner_diameter_mm": 66,
+        "wall_thickness_mm": 3,
+        "base_diameter_mm": 54
+      },
+      "profile_curve": [
+        [
+          0,
+          0
+        ],
+        [
+          27,
+          0
+        ],
+        [
+          29,
+          1.5
+        ],
+        [
+          30,
+          5
+        ],
+        [
+          31,
+          130
+        ],
+        [
+          35,
+          140
+        ],
+        [
+          36,
+          145
+        ],
+        [
+          33,
+          145
+        ],
+        [
+          32,
+          140
+        ],
+        [
+          28,
+          130
+        ],
+        [
+          27,
+          7
+        ],
+        [
+          25,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "material": {
+        "type": "glass",
+        "base_color_srgb": "#E5F0EF",
+        "roughness": 0.08,
+        "metallic": 0,
+        "transmission": 0.92,
+        "ior": 1.46
+      },
+      "status": "synthetic_design_profile_not_actual_koffein_vessel"
+    },
+    {
+      "id": "matcha_bowl_demo",
+      "family": "bowl",
+      "geometry_type": "lathed_vessel",
+      "dimensions_mm": {
+        "height_mm": 73,
+        "max_diameter_mm": 120,
+        "inner_diameter_mm": 110,
+        "wall_thickness_mm": 5,
+        "base_diameter_mm": 68
+      },
+      "profile_curve": [
+        [
+          0,
+          0
+        ],
+        [
+          31,
+          0
+        ],
+        [
+          34,
+          3
+        ],
+        [
+          39,
+          10
+        ],
+        [
+          46,
+          23
+        ],
+        [
+          53,
+          40
+        ],
+        [
+          58,
+          58
+        ],
+        [
+          60,
+          68
+        ],
+        [
+          59,
+          73
+        ],
+        [
+          55,
+          73
+        ],
+        [
+          54,
+          68
+        ],
+        [
+          52,
+          57
+        ],
+        [
+          47,
+          41
+        ],
+        [
+          40,
+          25
+        ],
+        [
+          34,
+          12
+        ],
+        [
+          29,
+          7
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#D8D0BF",
+        "roughness": 0.58,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 130,
+          "detail": 2,
+          "bump_strength": 0.05,
+          "bump_distance_m": 0.0001
+        }
+      },
+      "status": "synthetic_design_profile_not_actual_koffein_vessel"
+    },
+    {
+      "id": "plate_small_demo",
+      "family": "plate",
+      "geometry_type": "lathed_vessel",
+      "dimensions_mm": {
+        "height_mm": 12,
+        "max_diameter_mm": 180,
+        "inner_diameter_mm": 150,
+        "wall_thickness_mm": 4,
+        "base_diameter_mm": 112
+      },
+      "profile_curve": [
+        [
+          0,
+          0
+        ],
+        [
+          53,
+          0
+        ],
+        [
+          56,
+          1
+        ],
+        [
+          57,
+          4
+        ],
+        [
+          75,
+          7
+        ],
+        [
+          88,
+          10
+        ],
+        [
+          90,
+          12
+        ],
+        [
+          86,
+          12
+        ],
+        [
+          82,
+          10
+        ],
+        [
+          70,
+          8
+        ],
+        [
+          57,
+          6
+        ],
+        [
+          52,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "material": {
+        "type": "ceramic",
+        "base_color_srgb": "#D8C6B1",
+        "roughness": 0.52,
+        "metallic": 0,
+        "transmission": 0,
+        "surface_texture": {
+          "noise_scale": 110,
+          "detail": 2,
+          "bump_strength": 0.035,
+          "bump_distance_m": 0.00009
+        }
+      },
+      "status": "synthetic_design_profile_not_actual_koffein_vessel"
+    },
+    {
+      "id": "coffee_bag_pouch_demo",
+      "family": "packaging",
+      "geometry_type": "soft_pouch_blockout",
+      "dimensions_mm": {
+        "height_mm": 210,
+        "width_mm": 135,
+        "depth_mm": 62,
+        "seal_height_mm": 17,
+        "gusset_depth_mm": 24
+      },
+      "profile_curve": [],
+      "material": {
+        "type": "matte_packaging",
+        "base_color_srgb": "#181614",
+        "roughness": 0.74,
+        "metallic": 0,
+        "transmission": 0
+      },
+      "status": "synthetic_packaging_design_not_actual_koffein_packaging"
+    }
+  ]
+}
