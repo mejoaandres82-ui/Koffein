@@ -32,7 +32,9 @@
         "ramekin",
         "spoon",
         "fork",
-        "knife"
+        "knife",
+        "tray",
+        "whisk"
       ]
     },
     "material": {
@@ -40,7 +42,9 @@
         "black_ceramic",
         "white_ceramic",
         "stainless_steel",
-        "brushed_black_steel"
+        "brushed_black_steel",
+        "borosilicate_glass",
+        "bamboo"
       ]
     },
     "dimensions_mm": {
