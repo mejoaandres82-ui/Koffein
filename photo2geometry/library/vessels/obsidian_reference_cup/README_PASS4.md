@@ -19,14 +19,12 @@ All dimensions are inherited reference estimates inferred from a photograph, not
 
 ## Build
 
-From this directory:
-
-\`\`\`bash
+```bash
 python -m pip install -r requirements.txt
 python build_reference_cup_pass4.py --output-dir . --texture-size 4096
 blender --background --python-exit-code 17 --python build_blender_scene_pass4.py -- --input-dir . --output-dir build/studio_pass4 --samples 128 --resolution 1600
 python -m unittest discover -s . -p "test_pass4_*.py" -v
 python validate_pass4_outputs.py
-\`\`\`
+```
 
 The dedicated GitHub Actions workflow downloads and checksum-verifies Blender 5.2.4, generates the geometry and 4K maps, builds the editable scene, exports both GLBs, renders the six views, runs tests and independent validation, and uploads the final deliverables as a time-limited Actions artifact. No generated geometry or render overwrites the Pass 3 source files.
