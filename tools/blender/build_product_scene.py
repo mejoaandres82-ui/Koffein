@@ -31,7 +31,7 @@ except ImportError:
     bpy = None
     Vector = None
 
-BUILDER_VERSION = "1.1.0"
+BUILDER_VERSION = "1.2.0"
 SCENE_SYSTEM_PATH = "catalog/3d-scenes/koffein_3d_scene_system_v1.json"
 
 
@@ -226,24 +226,33 @@ def assign_socket(node: Any, names: Sequence[str], value: Any) -> None:
 
 
 def make_material(name: str, params: Dict[str, Any], fallback: str) -> Any:
+    """Create a Principled PBR material with procedural microtexture for Blender renders."""
     material = bpy.data.materials.new(name=name)
-    material.diffuse_color = hex_to_linear_rgba(params.get("base_color_srgb") or fallback)
+    color = hex_to_linear_rgba(params.get("base_color_srgb") or fallback)
+    material.diffuse_color = color
     material.use_nodes = True
     principled = material.node_tree.nodes.get("Principled BSDF")
     if principled is None:
         principled = material.node_tree.nodes.new("ShaderNodeBsdfPrincipled")
 
-    assign_socket(principled, ("Base Color",), hex_to_linear_rgba(params.get("base_color_srgb") or fallback))
+    assign_socket(principled, ("Base Color",), color)
     assign_socket(principled, ("Metallic",), float(params.get("metallic", 0.0)))
     assign_socket(principled, ("Roughness",), float(params.get("roughness", 0.35)))
     if params.get("ior") is not None:
         assign_socket(principled, ("IOR",), float(params["ior"]))
     if params.get("transmission") is not None:
         assign_socket(principled, ("Transmission Weight", "Transmission"), float(params["transmission"]))
-    if params.get("coat") is not None:
-        assign_socket(principled, ("Coat Weight", "Clearcoat"), float(params["coat"]))
+    coat_weight = params.get("coat_weight", params.get("coat"))
+    if coat_weight is not None:
+        assign_socket(principled, ("Coat Weight", "Clearcoat"), float(coat_weight))
+    if params.get("coat_roughness") is not None:
+        assign_socket(principled, ("Coat Roughness", "Clearcoat Roughness"), float(params["coat_roughness"]))
     if params.get("subsurface") is not None:
         assign_socket(principled, ("Subsurface Weight", "Subsurface"), float(params["subsurface"]))
+    if params.get("sheen_weight") is not None:
+        assign_socket(principled, ("Sheen Weight", "Sheen"), float(params["sheen_weight"]))
+    if params.get("alpha") is not None:
+        assign_socket(principled, ("Alpha",), float(params["alpha"]))
 
     texture = params.get("surface_texture")
     if isinstance(texture, dict):
@@ -253,9 +262,10 @@ def make_material(name: str, params: Dict[str, Any], fallback: str) -> Any:
         noise = nodes.new("ShaderNodeTexNoise")
         noise.inputs["Scale"].default_value = float(texture.get("noise_scale", 180.0))
         noise.inputs["Detail"].default_value = float(texture.get("detail", 2.0))
+        noise.inputs["Roughness"].default_value = float(texture.get("noise_roughness", 0.62))
         bump = nodes.new("ShaderNodeBump")
-        bump.inputs["Strength"].default_value = float(texture.get("bump_strength", 0.08))
-        bump.inputs["Distance"].default_value = float(texture.get("bump_distance_m", 0.00012))
+        bump.inputs["Strength"].default_value = float(texture.get("bump_strength", 0.035))
+        bump.inputs["Distance"].default_value = float(texture.get("bump_distance_m", 0.00008))
         links.new(tex_coord.outputs["Generated"], noise.inputs["Vector"])
         links.new(noise.outputs["Fac"], bump.inputs["Height"])
         links.new(bump.outputs["Normal"], principled.inputs["Normal"])
