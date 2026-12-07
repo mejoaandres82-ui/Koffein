@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "integrations/flocafe/channel-orders/**"
+      - "tests/channel-order-read-adapter.test.mjs"
       - "catalog/koffein-flocafe-channel-map.v1.json"
       - "contracts/koffein-os/v1/channel-order-mapping.schema.json"
       - "tests/channel-order-bridge.test.mjs"
@@ -43,6 +44,8 @@ jobs:
       - name: Install temporary JSON Schema validation tools
         run: npm install --no-save --no-package-lock --ignore-scripts ajv@8.17.1 ajv-formats@3.0.1
       - name: Check JavaScript syntax
-        run: node --check integrations/flocafe/channel-orders/channel-order-payload.mjs
-      - name: Validate registry, payload and pinned FloCafe upstream contracts
-        run: node --test tests/channel-order-bridge.test.mjs tests/channel-order-mapping-schema.test.mjs tests/channel-order-upstream-contract.test.mjs
+        run: |
+          node --check integrations/flocafe/channel-orders/channel-order-payload.mjs
+          node --check integrations/flocafe/channel-orders/channel-read-adapter.mjs
+      - name: Validate channel mapping, payload, read adapter and pinned FloCafe upstream contracts
+        run: node --test tests/channel-order-bridge.test.mjs tests/channel-order-mapping-schema.test.mjs tests/channel-order-upstream-contract.test.mjs tests/channel-order-read-adapter.test.mjs
