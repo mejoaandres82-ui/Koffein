@@ -457,6 +457,9 @@ export function receivePurchaseOrder(order, receiptInput, { actorId }) {
       currency: line.currency
     });
     const idempotencyKey = "koffein:procurement:" + receiptId + ":" + lineId;
+    if (idempotencyKey.length > 128) {
+      fail("IDEMPOTENCY_KEY_TOO_LONG", "Stock posting idempotency key exceeds FloCafe's 128-character limit", { receiptId, lineId });
+    }
     stockPostingEvents.push({
       eventId: "stock-posting:" + receiptId + ":" + lineId,
       idempotencyKey,
@@ -576,6 +579,9 @@ export function recordSupplierReturn(order, returnInput, { actorId }) {
       reason: item.reason
     });
     const idempotencyKey = "koffein:procurement:return:" + returnId + ":" + lineId;
+    if (idempotencyKey.length > 128) {
+      fail("IDEMPOTENCY_KEY_TOO_LONG", "Supplier return idempotency key exceeds FloCafe's 128-character limit", { returnId, lineId });
+    }
     stockPostingEvents.push({
       eventId: "stock-return:" + returnId + ":" + lineId,
       idempotencyKey,
