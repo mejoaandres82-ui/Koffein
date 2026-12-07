@@ -10,7 +10,16 @@ const approval = {
   stagingVerified: true,
   liveEnabled: false,
   dataLabel: "STAGING_VERIFIED",
-  externalSystem: "koffein"
+  externalSystem: "koffein",
+  supplyMappings: {
+    "sup_demo_coffee": {
+      status: "APPROVED",
+      supplyId: "sup_demo_coffee",
+      approvedBy: "demo-owner",
+      approvedAt: "2026-12-07T12:00:00-06:00",
+      evidence: "Synthetic FloCafe GET /api/supplies/sup_demo_coffee snapshot"
+    }
+  }
 };
 
 function response(status, payload, headers = {}) {
@@ -354,4 +363,53 @@ test("HTTP 409 after POST is treated as unknown, not as a safe rejection", async
     error => error.code === "SERVER_OUTCOME_UNKNOWN" && error.details.outcome === "UNKNOWN"
   );
   assert.equal(writes, 1);
+});
+
+
+test("an unapproved or mismatched FloCafe supply ID is refused before any network request", async () => {
+  let calls = 0;
+  const adapter = createFloCafeSupplyWriteAdapter({
+    baseUrl: "http://127.0.0.1:3001",
+    getAccessToken: async () => "staging-key",
+    mode: "STAGING",
+    approval,
+    fetchImpl: async () => { calls += 1; return response(200, capability()); }
+  });
+  await assert.rejects(
+    () => adapter.postStockMovement({ ...receipt(), supplyId: "sup_not_approved" }),
+    error => error.code === "SUPPLY_MAPPING_REQUIRED"
+  );
+  await assert.rejects(
+    () => adapter.postStockMovement(receipt()),
+    error => error.code !== "SUPPLY_MAPPING_REQUIRED" ? false : true
+  );
+  assert.equal(calls, 0);
+});
+
+test("an incomplete supply mapping approval is rejected before OpenAPI discovery", async () => {
+  let calls = 0;
+  const invalidApproval = {
+    ...approval,
+    supplyMappings: {
+      "sup_demo_coffee": {
+        status: "APPROVED",
+        supplyId: "sup_demo_coffee",
+        approvedBy: "",
+        approvedAt: "not-a-date",
+        evidence: ""
+      }
+    }
+  };
+  const adapter = createFloCafeSupplyWriteAdapter({
+    baseUrl: "http://127.0.0.1:3001",
+    getAccessToken: async () => "staging-key",
+    mode: "STAGING",
+    approval: invalidApproval,
+    fetchImpl: async () => { calls += 1; return response(200, capability()); }
+  });
+  await assert.rejects(
+    () => adapter.postStockMovement(receipt()),
+    error => error.code === "SUPPLY_MAPPING_REQUIRED"
+  );
+  assert.equal(calls, 0);
 });
