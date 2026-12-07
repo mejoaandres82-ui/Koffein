@@ -13,9 +13,9 @@ La integración de software y el empaquetado automatizado pasan los contratos di
 
 | Flujo | Run | Resultado | Evidencia |
 |---|---:|---|---|
-| Premium Experience Engine | 47885475476 | PASS | Sintaxis JS/PHP, 56/56 pruebas, límites del catálogo y ZIP íntegro 0.3.4 |
-| V15 Menu + 3D Serviceware | 47885475401 | PASS | 40/40 pruebas, sintaxis, contratos de catálogo, Coffee Lab, paquete de vista previa y paquete de fuentes 3D |
-| Commerce Experience V14 | 47885475220 | PASS | 10/10 pruebas, revisión de assets aprobados, registro de aprobaciones y ausencia de claves privadas en frontend |
+| Premium Experience Engine | 47886100297 | PASS | Sintaxis JS/PHP, 56/56 pruebas, límites del catálogo y ZIP íntegro 0.3.4 |
+| V15 Menu + 3D Serviceware | 47886100224 | PASS | 40/40 pruebas, sintaxis, contratos de catálogo, Coffee Lab, paquete de vista previa y paquete de fuentes 3D |
+| Commerce Experience V14 | 47886100273 | PASS | 10/10 pruebas, revisión de assets aprobados, registro de aprobaciones y ausencia de claves privadas en frontend |
 | Build integral previo V15 | 47783512658 | SUCCESS | Generación Blender/Cycles, sincronización de 62 conceptos, 29 modelos de serviceware, 29 renders y persistencia completados |
 
 En la corrida PR del build V15 algunos pasos de regeneración fueron omitidos por las condiciones del workflow; la corrida integral 47783512658 sí ejecutó y completó la generación/sincronización.
@@ -23,10 +23,12 @@ En la corrida PR del build V15 algunos pasos de regeneración fueron omitidos po
 ## 3. Artefacto técnico
 
 - Plugin: koffein-coffee-experience-v0.3.4.zip
-- Tamaño reportado por GitHub Actions: 38,272,450 bytes.
-- SHA-256: 28cd04cf43424b34cfac0fe311ef2a8813ca6a23ed4a010210851339e649b438
-- Artefacto: https://github.com/mejoaandres82-ui/Koffein/actions/runs/47882965905/artifacts/16087659184
+- Tamaño reportado por GitHub Actions: 38,272,452 bytes (GitHub artifact wrapper).
+- SHA-256: 16b184b231d245795bd16034f4eef1d6a8853d1ce21d9266037176c248bc80f7
+- Artefacto: https://github.com/mejoaandres82-ui/Koffein/actions/runs/47886100297/artifacts/16089561708
 - El ZIP pasó unzip -t sin errores en el workflow.
+- ZIP instalable extraído del artefacto: `Koffein-Coffee-Experience-0.3.4.zip`, 40,350,513 bytes; SHA-256 `dd9c4c109c950680d68341b0f08db2fae9b05084a2f84c1dac7028f29ba6095c`; prueba `unzip -t`: PASS.
+- Paquete de fuentes 3D del run V15: Artifact ID `16090196945`, 46,806,289 bytes.
 
 El artefacto corresponde al código y assets del candidato 0.3.4; no implica que haya sido instalado o probado en el WordPress real de Koffein.
 
