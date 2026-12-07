@@ -143,3 +143,11 @@ Currency mismatch and unsupported currency precision are also definite pre-write
 ### Sensitive-scope default
 
 The new supplies:write scope must be part of SENSITIVE_SCOPES, so API-key creation never preselects it. Existing keys receive no new permission automatically.
+
+## Audit action registry
+
+Add the dedicated action id to the inventory section of shared/audit.ts:
+
+`'supply.integration_movement_posted': action('inventory', 'notable'),`
+
+The action id is part of the typed AuditActionId union. Do not call recordAudit with an unregistered string; the TypeScript build will reject it.
