@@ -146,7 +146,7 @@ function updateReorderContext() {
   const item=state.supplierItems.find(x=>x.supplierItemId===document.querySelector("#reorder-item").value);
   const supplier=state.suppliers.find(x=>x.supplierId===item?.supplierId);
   document.querySelector("#reorder-context").textContent=item && supplier
-    ? 'Unidad de planeación: '+item.purchaseUnit+' · plazo de entrega: '+supplier.leadTimeDays+' días · empaque: '+(item.packSizeMilli/1000)+' · MOQ: '+(item.minimumOrderQuantityMilli/1000)
+    ? 'Stock y consumo en '+item.baseUnit+' · compra en '+item.purchaseUnit+' · plazo de entrega: '+supplier.leadTimeDays+' días · empaque: '+(item.packSizeMilli/1000)+' '+item.purchaseUnit+' · MOQ: '+(item.minimumOrderQuantityMilli/1000)+' '+item.purchaseUnit
     : "El plazo de entrega proviene de la ficha del proveedor.";
 }
 function renderReorderResult(proposalRecord) {
@@ -415,6 +415,7 @@ document.querySelector("#po-form").addEventListener("submit",event=>{
         baseUnit:item.baseUnit,
         conversionNumerator:item.conversionNumerator,
         conversionDenominator:item.conversionDenominator,
+        packSizeMilli:item.packSizeMilli,
         orderedQuantityMilli:quantityMilli,
         unitCostMinor,
         minimumOrderQuantityMilli:item.minimumOrderQuantityMilli
