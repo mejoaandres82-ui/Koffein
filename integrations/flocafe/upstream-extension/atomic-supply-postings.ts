@@ -9,7 +9,7 @@ import { getCurrencyMinorUnitFactor } from '../../countries';
 import { getDatabase, now, withTxn } from '../../db';
 import { getTenantCurrency } from '../../routes/bills';
 import { recordAudit } from '../audit-log';
-import { recordSupplyMovement } from '../supplies';
+import { getSupply, recordSupplyMovement } from '../supplies';
 import { IntegrationError } from './errors';
 import { objectInput, textInput } from './input';
 import { requestFingerprint } from './idempotency';
@@ -84,21 +84,8 @@ export function postSupplyMovement(
   if (!/^[A-Z]{3}$/.test(currency)) {
     throw new IntegrationError(400, 'invalid_request', 'currency must be a three-letter code');
   }
-  const tenantCurrency = getTenantCurrency();
-  if (currency !== tenantCurrency) {
-    throw new IntegrationError(409, 'currency_mismatch', 'Movement currency differs from the POS tenant currency', {
-      expected_currency: tenantCurrency,
-      supplied_currency: currency,
-    });
-  }
-  const factor = getCurrencyMinorUnitFactor(currency);
-  if (!Number.isSafeInteger(factor) || factor < 1) {
-    throw new IntegrationError(409, 'currency_precision_unknown', 'The POS currency minor-unit factor is unavailable');
-  }
-
   let totalCostMinor: number | null = null;
   let creditTotalMinor: number | null = null;
-  let totalCost: number | undefined;
   if (movementType === 'receive') {
     if (quantity <= 0) {
       throw new IntegrationError(400, 'invalid_request', 'receive quantity must be positive');
@@ -107,7 +94,6 @@ export function postSupplyMovement(
     if (input.credit_total_minor !== undefined) {
       throw new IntegrationError(400, 'unknown_field', 'credit_total_minor is not valid for receive movements');
     }
-    totalCost = totalCostMinor / factor;
   } else if (movementType === 'adjustment') {
     if (quantity >= 0) {
       throw new IntegrationError(400, 'invalid_request', 'integration adjustments must be negative supplier returns');
@@ -160,6 +146,35 @@ export function postSupplyMovement(
         body: JSON.parse(prior.response_json),
         replayed: true,
       };
+    }
+
+    // Replays must return the original committed result even if a tenant's
+    // currency settings or the supply's base unit changed after that commit.
+    // Validate mutable business context only for a newly claimed event.
+    const tenantCurrency = getTenantCurrency();
+    if (currency !== tenantCurrency) {
+      throw new IntegrationError(422, 'currency_mismatch', 'Movement currency differs from the POS tenant currency', {
+        expected_currency: tenantCurrency,
+        supplied_currency: currency,
+      });
+    }
+
+    const supply = getSupply(db, supplyId);
+    const supplyBaseUnit = String(supply.base_unit ?? '').trim().toLowerCase();
+    if (unit !== supplyBaseUnit) {
+      throw new IntegrationError(422, 'supply_unit_mismatch', 'Movement unit must equal the supply base unit; implicit conversion is not accepted for external procurement postings', {
+        expected_unit: supply.base_unit,
+        supplied_unit: unit,
+      });
+    }
+
+    let totalCost: number | undefined;
+    if (totalCostMinor !== null) {
+      const factor = getCurrencyMinorUnitFactor(currency);
+      if (!Number.isSafeInteger(factor) || factor < 1) {
+        throw new IntegrationError(422, 'currency_precision_unknown', 'The POS currency minor-unit factor is unavailable');
+      }
+      totalCost = totalCostMinor / factor;
     }
 
     const movement = recordSupplyMovement(db, {
