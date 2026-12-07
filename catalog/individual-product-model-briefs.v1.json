@@ -1,0 +1,1097 @@
+{
+  "schema_version": "1.0.0",
+  "structured_products": {
+    "espresso_doble": {
+      "id": "espresso_doble",
+      "archetype": "espresso_beverage",
+      "thesis": "Corto y concentrado: la identidad visual reside en la silueta exacta de su recipiente, el cuerpo de espresso y, solo cuando aparece en la referencia, la crema.",
+      "parts": [
+        "VESSEL: carcasa y perfil interno medidos; borde, base y pared independientes.",
+        "COFFEE_BODY: un volumen cerrado de espresso dentro del perfil interno medido.",
+        "CREMA: superficie de espuma gaseosa fina, independiente y condicional."
+      ],
+      "materials": [
+        "Líquido de espresso oscuro, emulsión con reflejo contenido.",
+        "Crema marrón rojiza de microceldas irregulares, solo si existe.",
+        "Material del recipiente aún desconocido."
+      ],
+      "detail": [
+        "Microceldas no uniformes, nada de disco marrón plano.",
+        "Menisco real en contacto con pared.",
+        "Microtextura del recipiente solo después de identificar cerámica/vidrio/metal."
+      ],
+      "photos": [
+        "Frontal tres cuartos",
+        "perfil lateral",
+        "boca y superficie cenital",
+        "macro de crema si existe",
+        "recipiente vacío exterior/interior"
+      ],
+      "refs": [
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "ESPRESSO_CREMA_STABILITY_2019",
+        "COFFEE_FOAM_REVIEW_2021",
+        "BLENDER_PRINCIPLED_5_2",
+        "KHRONOS_GLTF_PBR"
+      ],
+      "blockers": [
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "ESPRESSO_CREMA_STABILITY_2019",
+        "COFFEE_FOAM_REVIEW_2021",
+        "BLENDER_PRINCIPLED_5_2",
+        "KHRONOS_GLTF_PBR"
+      ]
+    },
+    "americano": {
+      "id": "americano",
+      "archetype": "espresso_long_beverage",
+      "thesis": "Bebida larga de espresso y agua. Modelar una sola mezcla final salvo que una referencia aprobada muestre dos regiones separadas.",
+      "parts": [
+        "VESSEL: recipiente individual medido.",
+        "FINAL_COFFEE: un volumen de café-agua con color y nivel medidos.",
+        "SURFACE: crema/burbujas solo si son visibles."
+      ],
+      "materials": [
+        "Cuerpo café-agua calibrado con muestra.",
+        "Recipiente según material real."
+      ],
+      "detail": [
+        "Mezcla homogénea por defecto.",
+        "Menisco sutil; no sedimento por suposición."
+      ],
+      "photos": [
+        "tres cuartos",
+        "nivel lateral",
+        "superficie superior",
+        "recipiente vacío",
+        "confirmación del barista sobre mezcla/capas"
+      ],
+      "refs": [
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "ESPRESSO_CREMA_STABILITY_2019",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "ESPRESSO_CREMA_STABILITY_2019",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "cappuccino": {
+      "id": "cappuccino",
+      "archetype": "espresso_milk_beverage",
+      "thesis": "Bebida espresso-leche independiente. Microespuma fina y arte solo si aparecen en el servicio real de Koffein.",
+      "parts": [
+        "VESSEL: recipiente medido.",
+        "DRINK_BODY: mezcla o regiones separadas solo si se ve frontera real.",
+        "MICROFOAM: malla de espuma fina condicional.",
+        "LATTE_ART: patrón exacto observado solamente."
+      ],
+      "materials": [
+        "Leche cálida marfil con dispersión suave.",
+        "Microespuma de pequeñas celdas conectadas, no burbujas de jabón.",
+        "Café subyacente solo donde se vea."
+      ],
+      "detail": [
+        "Tamaño de burbuja y espesor de espuma según referencia.",
+        "Sin arte inventado ni capa seca gruesa."
+      ],
+      "photos": [
+        "tres cuartos",
+        "vista cenital",
+        "nivel lateral",
+        "macro de espuma",
+        "recipiente vacío",
+        "tipo de leche/receta confirmada"
+      ],
+      "refs": [
+        "MILK_MICROFOAM_2022",
+        "MILK_FOAM_TEMPERATURE_2014",
+        "COFFEE_FOAM_REVIEW_2021"
+      ],
+      "blockers": [
+        "MILK_MICROFOAM_2022",
+        "MILK_FOAM_TEMPERATURE_2014",
+        "COFFEE_FOAM_REVIEW_2021"
+      ]
+    },
+    "flat_white": {
+      "id": "flat_white",
+      "archetype": "espresso_milk_beverage",
+      "thesis": "Bebida espresso-leche independiente con microespuma fina y baja solo cuando la foto lo confirme; no es cappuccino recoloreado.",
+      "parts": [
+        "VESSEL: recipiente único medido.",
+        "BEVERAGE_BODY: cuerpo propio de espresso y leche.",
+        "MICROFOAM: superficie fina condicional.",
+        "ART: patrón real únicamente."
+      ],
+      "materials": [
+        "Microespuma fina si existe.",
+        "Cuerpo leche-café calibrado a muestra.",
+        "Material de recipiente identificado."
+      ],
+      "detail": [
+        "Burbujas pequeñas, sin tapa gruesa.",
+        "Sin frontera artificial."
+      ],
+      "photos": [
+        "tres cuartos",
+        "superficie cenital",
+        "nivel lateral",
+        "macro leche",
+        "recipiente vacío",
+        "fórmula barista"
+      ],
+      "refs": [
+        "MILK_MICROFOAM_2022",
+        "MILK_FOAM_TEMPERATURE_2014",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "MILK_MICROFOAM_2022",
+        "MILK_FOAM_TEMPERATURE_2014",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "latte": {
+      "id": "latte",
+      "archetype": "espresso_milk_beverage",
+      "thesis": "Modelo espresso-leche de perfil lácteo, recipiente, cuerpo y superficie propios. No hereda geometría de cappuccino o flat white.",
+      "parts": [
+        "VESSEL: recipiente medido.",
+        "DRINK_BODY: cuerpo mezclado de espresso/leche.",
+        "MICROFOAM: capa si existe.",
+        "LATTE_ART: patrón real solo si aparece."
+      ],
+      "materials": [
+        "Leche con dispersión suave.",
+        "Espresso integrado, sin frontera rígida por defecto.",
+        "Microespuma fina condicional."
+      ],
+      "detail": [
+        "Mezcla óptica suave.",
+        "Sin toppings decorativos no documentados."
+      ],
+      "photos": [
+        "tres cuartos",
+        "cenital/art",
+        "nivel lateral",
+        "macro leche",
+        "recipiente vacío",
+        "tipo de leche/receta"
+      ],
+      "refs": [
+        "MILK_MICROFOAM_2022",
+        "MILK_FOAM_TEMPERATURE_2014",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "MILK_MICROFOAM_2022",
+        "MILK_FOAM_TEMPERATURE_2014",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "mocha": {
+      "id": "mocha",
+      "archetype": "espresso_milk_beverage",
+      "thesis": "Café, leche y cacao; la forma del cacao (disuelto, suspensión, salsa) depende de la preparación real.",
+      "parts": [
+        "VESSEL: recipiente único medido.",
+        "MOCHA_BODY: cuerpo final de bebida.",
+        "COCOA_PARTICLES: partículas/salsa solo si visibles.",
+        "FOAM_TOPPING: componentes superficiales condicionales."
+      ],
+      "materials": [
+        "Cacao/café marrón con opacidad controlada.",
+        "Leche según aspecto real.",
+        "Cacao altera textura y reología."
+      ],
+      "detail": [
+        "No brillo de jarabe antes de conocer el cacao.",
+        "Nada de crema batida, virutas o polvo sin evidencia."
+      ],
+      "photos": [
+        "tres cuartos",
+        "cenital",
+        "nivel lateral",
+        "macro superficie",
+        "recipiente vacío",
+        "forma del cacao confirmada"
+      ],
+      "refs": [
+        "CHOCOLATE_MICROSTRUCTURE_2025",
+        "MILK_MICROFOAM_2022",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "CHOCOLATE_MICROSTRUCTURE_2025",
+        "MILK_MICROFOAM_2022",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "affogato": {
+      "id": "affogato",
+      "archetype": "affogato_dessert_beverage",
+      "thesis": "Espresso en contacto con masa de helado; el realismo depende del contacto y derretimiento localizado, no de inventar el sabor.",
+      "parts": [
+        "VESSEL: recipiente de servicio único.",
+        "ICE_CREAM: forma de bola/quenelle que coincida con foto.",
+        "ESPRESSO: vertido o volumen acumulado donde aparece.",
+        "MELT_ZONE: derretimiento local en la interfaz."
+      ],
+      "materials": [
+        "Helado con microtextura y dispersión subsuperficial sutil.",
+        "Espresso oscuro.",
+        "Recipiente desconocido."
+      ],
+      "detail": [
+        "Bordes de scoop imperfectos solo si se ven.",
+        "Derretimiento localizado.",
+        "Sin galleta, cuchara o topping no fotografiado."
+      ],
+      "photos": [
+        "tres cuartos",
+        "disposición cenital",
+        "nivel lateral",
+        "macro contacto",
+        "perfil recipiente",
+        "sabor/número de bolas"
+      ],
+      "refs": [
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "espresso_tonic": {
+      "id": "espresso_tonic",
+      "archetype": "carbonated_beverage",
+      "thesis": "Espresso con tónica; interfaz, burbujas e hielo deben replicar el servicio y no un cliché de capas dramáticas.",
+      "parts": [
+        "VESSEL: vaso medido.",
+        "DRINK_BODY: mezcla o regiones separadas según foto.",
+        "BUBBLES: burbujas CO2 en superficies/nucleación si se confirma.",
+        "ICE: hielo solo si aparece."
+      ],
+      "materials": [
+        "Tónica casi transparente con tinte de muestra.",
+        "Espresso oscuro.",
+        "Vidrio con espesor físico y transmisión comprobada."
+      ],
+      "detail": [
+        "Burbujas irregulares que ascienden/crecen/rompen.",
+        "Sin capa rígida por defecto.",
+        "Sin cítricos ni garnish por defecto."
+      ],
+      "photos": [
+        "inmediatamente después de servir",
+        "tras tiempo de servicio",
+        "cenital",
+        "macro burbuja/interfaz",
+        "perfil vaso",
+        "marca/ratio/hielo"
+      ],
+      "refs": [
+        "CARBONATED_BUBBLES_REVIEW_2005",
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION"
+      ],
+      "blockers": [
+        "CARBONATED_BUBBLES_REVIEW_2005",
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION"
+      ]
+    },
+    "espresso_mineral": {
+      "id": "espresso_mineral",
+      "archetype": "mineral_water_beverage",
+      "thesis": "Espresso y agua mineral, distinto de tónica. Carbonatación y separación son evidencia independiente.",
+      "parts": [
+        "VESSEL: vaso medido.",
+        "COFFEE_WATER: mezcla o regiones separadas según referencia.",
+        "BUBBLES: solo si agua mineral es gasificada y visible.",
+        "ICE: solo si observado."
+      ],
+      "materials": [
+        "Café-agua según muestra.",
+        "Agua casi transparente dieléctrica.",
+        "Recipiente aún sin identificar."
+      ],
+      "detail": [
+        "Sin tinte de tónica.",
+        "Sin burbujas, limón o capas automáticas."
+      ],
+      "photos": [
+        "tres cuartos",
+        "perfil lateral",
+        "cenital",
+        "macro burbuja si aplica",
+        "confirmar agua e hielo"
+      ],
+      "refs": [
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "CARBONATED_BUBBLES_REVIEW_2005",
+        "KHRONOS_TRANSMISSION"
+      ],
+      "blockers": [
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "CARBONATED_BUBBLES_REVIEW_2005",
+        "KHRONOS_TRANSMISSION"
+      ]
+    },
+    "shakerato": {
+      "id": "shakerato",
+      "archetype": "shaken_espresso_beverage",
+      "thesis": "Espresso agitado con mascabado; la superficie puede retener burbujas transitorias y el hielo puede colarse antes de servir.",
+      "parts": [
+        "VESSEL: recipiente final único.",
+        "SHAKEN_COFFEE: cuerpo de café.",
+        "SHAKE_FOAM: microburbujas transitorias si visibles.",
+        "ICE: solo si queda en servicio."
+      ],
+      "materials": [
+        "Café oscuro.",
+        "Espuma: burbujas pequeñas irregulares, no espuma láctea.",
+        "Hielo dieléctrico si permanece."
+      ],
+      "detail": [
+        "Azúcar disuelta salvo cristales visibles.",
+        "No copa de cóctel ni borde azucarado por suposición."
+      ],
+      "photos": [
+        "inmediatamente tras agitar",
+        "tras espera de servicio",
+        "cenital",
+        "nivel lateral",
+        "confirmar colado/hielo"
+      ],
+      "refs": [
+        "COFFEE_FOAM_REVIEW_2021",
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "KHRONOS_GLTF_PBR"
+      ],
+      "blockers": [
+        "COFFEE_FOAM_REVIEW_2021",
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "KHRONOS_GLTF_PBR"
+      ]
+    },
+    "good_feeling": {
+      "id": "good_feeling",
+      "archetype": "tea_or_infusion",
+      "thesis": "Blend de té verde con rosa, frutos, vainilla, piña y papaya cristalizada en registro. Infusión es protagonista; no implica garnish flotante.",
+      "parts": [
+        "VESSEL: taza/recipiente real.",
+        "INFUSION: volumen único de color medido.",
+        "BOTANICALS: frutas/flores solo si visibles.",
+        "INFUSER: solo si se deja al servir."
+      ],
+      "materials": [
+        "Infusión translúcida verde medida de muestra.",
+        "Botánicos por separado solo cuando visibles."
+      ],
+      "detail": [
+        "No pintura verde opaca.",
+        "No frutas o pétalos flotantes por defecto."
+      ],
+      "photos": [
+        "tres cuartos servido",
+        "color lateral",
+        "cenital",
+        "blend seco",
+        "aparato de preparación"
+      ],
+      "refs": [
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2",
+        "KHRONOS_TRANSMISSION"
+      ],
+      "blockers": [
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2",
+        "KHRONOS_TRANSMISSION"
+      ]
+    },
+    "jazmin": {
+      "id": "jazmin",
+      "archetype": "tea_or_infusion",
+      "thesis": "Té verde y concentrado de jazmín; el aroma no prueba flores flotantes.",
+      "parts": [
+        "VESSEL: recipiente real.",
+        "GREEN_TEA: volumen de infusión.",
+        "JASMINE: sabor integrado salvo separación visible."
+      ],
+      "materials": [
+        "Té verde translúcido de color medido.",
+        "Concentrado integrado; no capa de aceite inventada."
+      ],
+      "detail": [
+        "Menisco limpio; no flores por defecto."
+      ],
+      "photos": [
+        "tres cuartos",
+        "perfil color",
+        "cenital",
+        "recipiente vacío",
+        "concentrado/marca"
+      ],
+      "refs": [
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "abril_mexico": {
+      "id": "abril_mexico",
+      "archetype": "tea_or_infusion",
+      "thesis": "Té negro con hoja de zarza, rosa, caléndula y aciano. La infusión y los botánicos visibles son componentes distintos.",
+      "parts": [
+        "VESSEL: recipiente real.",
+        "BLACK_TEA: cuerpo de infusión de tono medido.",
+        "BOTANICALS: pétalos/hoja solo si visibles."
+      ],
+      "materials": [
+        "Té negro color real de muestra.",
+        "Petal fino solo si aparece en servicio."
+      ],
+      "detail": [
+        "No capa de flores flotantes.",
+        "No inventar proporciones botánicas."
+      ],
+      "photos": [
+        "tres cuartos",
+        "color lateral",
+        "cenital",
+        "macro pétalos si visibles",
+        "blend seco"
+      ],
+      "refs": [
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "earl_grey": {
+      "id": "earl_grey",
+      "archetype": "tea_or_infusion",
+      "thesis": "Té negro con bergamota; bergamota no implica rodaja de cítrico o cáscara.",
+      "parts": [
+        "VESSEL: recipiente real.",
+        "BLACK_TEA: líquido.",
+        "BERGAMOT: sabor integrado; geometría solo si visible."
+      ],
+      "materials": [
+        "Infusión negra con color de muestra.",
+        "Recipiente pendiente de referencia."
+      ],
+      "detail": [
+        "Sin rueda de limón/cáscara por defecto."
+      ],
+      "photos": [
+        "tres cuartos",
+        "color lateral",
+        "cenital",
+        "recipiente vacío"
+      ],
+      "refs": [
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "mint": {
+      "id": "mint",
+      "archetype": "tea_or_infusion",
+      "thesis": "Té verde con menta; forma de menta (blend/concentrado/hojas) por confirmar.",
+      "parts": [
+        "VESSEL: recipiente único.",
+        "INFUSION: cuerpo de té verde.",
+        "MINT_LEAVES: hojas separadas solo si se ven."
+      ],
+      "materials": [
+        "Té verde translucido de muestra.",
+        "Hoja fina con nervaduras cuando corresponda."
+      ],
+      "detail": [
+        "No verde brillante por nombre.",
+        "Sin bouquet de menta."
+      ],
+      "photos": [
+        "tres cuartos",
+        "color lateral",
+        "cenital",
+        "macro hoja si aparece",
+        "perfil vaso"
+      ],
+      "refs": [
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "chai_casa": {
+      "id": "chai_casa",
+      "archetype": "tea_or_infusion",
+      "thesis": "Chai de la casa: mezcla de especias y base líquida desconocidas. Mantener materiales bloqueados hasta confirmación.",
+      "parts": [
+        "VESSEL: recipiente real.",
+        "BASE_LIQUID: leche/agua/mezcla desconocida.",
+        "CHAI_BODY: infusión final de muestra.",
+        "SPICES: especias enteras solo si visibles."
+      ],
+      "materials": [
+        "Color/opacidad no fijados hasta conocer base.",
+        "Especias geométricas solo si presentes."
+      ],
+      "detail": [
+        "Sin espuma, canela en polvo o anís estrellado por defecto."
+      ],
+      "photos": [
+        "tres cuartos",
+        "nivel lateral",
+        "cenital",
+        "recipiente",
+        "base y mezcla confirmadas"
+      ],
+      "refs": [
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "matcha_puro": {
+      "id": "matcha_puro",
+      "archetype": "matcha_beverage",
+      "thesis": "Matcha con elección de leche o agua. Variantes independientes porque cambia fase continua, opacidad, dispersión y espuma.",
+      "parts": [
+        "VESSEL_WATER: recipiente variante agua.",
+        "MATCHA_WATER: suspensión fina en agua.",
+        "VESSEL_MILK: recipiente variante leche si cambia.",
+        "MATCHA_MILK: suspensión en leche.",
+        "FOAM: espuma fina solo si se ve."
+      ],
+      "materials": [
+        "Matcha agua: suspensión fina sin grumos grandes.",
+        "Matcha leche: opacidad/dispersión distinta.",
+        "Espuma: microceldas si confirmadas."
+      ],
+      "detail": [
+        "No verde neón opaco.",
+        "No asumir bowl, chasen o capucha gruesa."
+      ],
+      "photos": [
+        "variante agua front/side/top",
+        "variante leche front/side/top",
+        "grado polvo",
+        "macro superficie",
+        "recipientes"
+      ],
+      "refs": [
+        "MATCHA_FOAM_2024",
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2",
+        "KHRONOS_GLTF_PBR"
+      ],
+      "blockers": [
+        "MATCHA_FOAM_2024",
+        "TEA_INFUSION_COLOR_2025",
+        "BLENDER_PRINCIPLED_5_2",
+        "KHRONOS_GLTF_PBR"
+      ]
+    },
+    "cacao_50": {
+      "id": "cacao_50",
+      "archetype": "cacao_or_chocolate_beverage",
+      "thesis": "Cacao natural y piloncillo; 50% es nombre de carta, no fracción medida para shader. Base líquida desconocida.",
+      "parts": [
+        "VESSEL: recipiente propio.",
+        "CACAO_BODY: suspensión de cacao.",
+        "PARTICLES: sólidos visibles solo si existen.",
+        "SURFACE: espuma/polvo solo si foto."
+      ],
+      "materials": [
+        "Suspensión cacao diferente del café.",
+        "Piloncillo integrado por defecto."
+      ],
+      "detail": [
+        "Menisco y viscosidad de muestra.",
+        "Sin crema batida/polvo por defecto."
+      ],
+      "photos": [
+        "tres cuartos",
+        "cenital",
+        "nivel lateral",
+        "macro",
+        "confirmar base y forma cacao"
+      ],
+      "refs": [
+        "CHOCOLATE_MICROSTRUCTURE_2025",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "CHOCOLATE_MICROSTRUCTURE_2025",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "cacao_cardamomo": {
+      "id": "cacao_cardamomo",
+      "archetype": "cacao_or_chocolate_beverage",
+      "thesis": "Cacao, piloncillo y cardamomo. Aclarar si Fermentado describe proceso de grano o bebida; no es topping visual.",
+      "parts": [
+        "VESSEL: recipiente propio.",
+        "CACAO_BODY: suspensión de cacao.",
+        "CARDAMOM: vaina/semilla/polvo solo si visible.",
+        "SURFACE: terminado real."
+      ],
+      "materials": [
+        "Suspensión de cacao calibrada.",
+        "Cardamomo con vaina papirácea y semillas si se usa entero."
+      ],
+      "detail": [
+        "No burbujas de fermentación en bebida.",
+        "Sin vaina garnish sin referencia."
+      ],
+      "photos": [
+        "tres cuartos",
+        "cenital",
+        "nivel",
+        "macro cardamomo",
+        "definición de Fermentado"
+      ],
+      "refs": [
+        "CHOCOLATE_MICROSTRUCTURE_2025",
+        "CACAO_FERMENTATION_2024",
+        "CARDAMOM_MORPHOLOGY_2023",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "CHOCOLATE_MICROSTRUCTURE_2025",
+        "CACAO_FERMENTATION_2024",
+        "CARDAMOM_MORPHOLOGY_2023",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "cold_brew": {
+      "id": "cold_brew",
+      "archetype": "cold_beverage",
+      "thesis": "Café extraído en frío con agua/hielo; distinto de café caliente servido con hielo.",
+      "parts": [
+        "VESSEL: recipiente propio.",
+        "COLD_BREW: cuerpo café extraído en frío.",
+        "ICE: hielo separado si existe.",
+        "CONDENSATION: gotas solo si foto lo justifica."
+      ],
+      "materials": [
+        "Líquido Cold Brew de muestra.",
+        "Hielo dieléctrico medido.",
+        "Recipiente identificado."
+      ],
+      "detail": [
+        "Hielo bien contenido.",
+        "No burbujas grandes o escarcha decorativa."
+      ],
+      "photos": [
+        "tres cuartos",
+        "cenital con hielo",
+        "perfil lateral",
+        "macro hielo/condensación",
+        "medidas recipiente",
+        "volumen confirmado"
+      ],
+      "refs": [
+        "COLD_BREW_PILOT_2021",
+        "COLD_BREW_STABILITY_2024",
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION"
+      ],
+      "blockers": [
+        "COLD_BREW_PILOT_2021",
+        "COLD_BREW_STABILITY_2024",
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION"
+      ]
+    },
+    "cold_brew_tonic": {
+      "id": "cold_brew_tonic",
+      "archetype": "carbonated_beverage",
+      "thesis": "Cold Brew con tónica, distinto de mineral; la interfaz y el CO2 dependen del servicio real.",
+      "parts": [
+        "VESSEL: recipiente propio.",
+        "COFFEE: región Cold Brew o mezcla.",
+        "TONIC: región separada solo si se ve.",
+        "BUBBLES: CO2 condicional.",
+        "ICE: solo si foto."
+      ],
+      "materials": [
+        "Café oscuro y tónica clara, roles separados.",
+        "Vidrio transmission requiere prueba web."
+      ],
+      "detail": [
+        "Interfaz continua, no losa rígida.",
+        "Burbujas no uniformes."
+      ],
+      "photos": [
+        "al servir",
+        "tras espera",
+        "perfil interfaz/burbujas",
+        "cenital",
+        "ratio/marca/hielo"
+      ],
+      "refs": [
+        "COLD_BREW_PILOT_2021",
+        "CARBONATED_BUBBLES_REVIEW_2005",
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION"
+      ],
+      "blockers": [
+        "COLD_BREW_PILOT_2021",
+        "CARBONATED_BUBBLES_REVIEW_2005",
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION"
+      ]
+    },
+    "cold_brew_mineral": {
+      "id": "cold_brew_mineral",
+      "archetype": "mineral_water_beverage",
+      "thesis": "Cold Brew con agua mineral, independiente de tónica. Carbonatación y capas necesitan confirmación propia.",
+      "parts": [
+        "VESSEL: recipiente único.",
+        "COFFEE: región Cold Brew.",
+        "WATER: región mezcla/separada según foto.",
+        "BUBBLES: solo si agua gasificada.",
+        "ICE: solo foto."
+      ],
+      "materials": [
+        "Café oscuro y agua clara.",
+        "Burbujas condicionales."
+      ],
+      "detail": [
+        "Sin tinte tónica.",
+        "Sin limón ni hielo inventados."
+      ],
+      "photos": [
+        "tres cuartos",
+        "perfil",
+        "cenital",
+        "confirmar agua gasificada",
+        "vaso/hielo"
+      ],
+      "refs": [
+        "COLD_BREW_PILOT_2021",
+        "CARBONATED_BUBBLES_REVIEW_2005",
+        "KHRONOS_TRANSMISSION"
+      ],
+      "blockers": [
+        "COLD_BREW_PILOT_2021",
+        "CARBONATED_BUBBLES_REVIEW_2005",
+        "KHRONOS_TRANSMISSION"
+      ]
+    },
+    "agua_mineral_nacional": {
+      "id": "agua_mineral_nacional",
+      "archetype": "mineral_water_product",
+      "thesis": "Agua mineral nacional sin marca, envase, tamaño o gasificación identificados; SKU exacto pendiente.",
+      "parts": [
+        "CONTAINER: botella/lata/vaso exacto.",
+        "WATER: volumen de agua casi clara.",
+        "BUBBLES: solo SKU gasificado visible."
+      ],
+      "materials": [
+        "Agua dieléctrica neutral, no cian.",
+        "Material/etiqueta desconocidos."
+      ],
+      "detail": [
+        "Menisco/reflejos sutiles; costuras solo de foto."
+      ],
+      "photos": [
+        "SKU front/back",
+        "tapa/base",
+        "dimensiones",
+        "servicio abierto",
+        "gasificada/natural"
+      ],
+      "refs": [
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "agua_mineral_importada": {
+      "id": "agua_mineral_importada",
+      "archetype": "mineral_water_product",
+      "thesis": "Agua mineral importada sin marca, país, empaque ni servicio identificados.",
+      "parts": [
+        "CONTAINER: botella/lata/vaso SKU exacto.",
+        "WATER: agua clara.",
+        "BUBBLES: solo si gasificada.",
+        "LABEL: arte oficial."
+      ],
+      "materials": [
+        "Agua dieléctrica y material de envase real.",
+        "Etiqueta autorizada solamente."
+      ],
+      "detail": [
+        "Medir tapa, costuras y relieve; no botella premium genérica."
+      ],
+      "photos": [
+        "SKU exacto",
+        "front/back",
+        "tapa/base",
+        "país",
+        "dimensiones",
+        "servicio abierto"
+      ],
+      "refs": [
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION",
+        "BLENDER_PRINCIPLED_5_2"
+      ]
+    },
+    "agua_tonica": {
+      "id": "agua_tonica",
+      "archetype": "carbonated_beverage",
+      "thesis": "Tónica sola sin SKU/envase identificado. Modelar CO2 solo si el SKU y el servicio lo confirman.",
+      "parts": [
+        "CONTAINER: paquete/vaso real.",
+        "TONIC: líquido carbonatado de muestra.",
+        "BUBBLES: CO2 según referencia.",
+        "LABEL: gráfica exacta autorizada."
+      ],
+      "materials": [
+        "Tónica clara con tinte real.",
+        "No asumir brillo fluorescente."
+      ],
+      "detail": [
+        "Burbujas con nucleación no uniforme.",
+        "Sin cítrico, romero, popote o hielo por defecto."
+      ],
+      "photos": [
+        "SKU front/back",
+        "vaso servido",
+        "macro burbuja",
+        "dimensiones",
+        "marca/volumen"
+      ],
+      "refs": [
+        "CARBONATED_BUBBLES_REVIEW_2005",
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION"
+      ],
+      "blockers": [
+        "CARBONATED_BUBBLES_REVIEW_2005",
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION"
+      ]
+    },
+    "coca": {
+      "id": "coca",
+      "archetype": "branded_carbonated_beverage",
+      "thesis": "Regular y Light son variantes independientes con envases/estados separados según SKU; no recolorear una malla genérica.",
+      "parts": [
+        "REGULAR_CONTAINER: envase exacto.",
+        "REGULAR_COLA: líquido oscuro.",
+        "LIGHT_CONTAINER: envase independiente si difiere.",
+        "LIGHT_COLA: líquido calibrado Light.",
+        "BUBBLES: CO2 visible."
+      ],
+      "materials": [
+        "Cola marrón caramelo calibrada de muestra.",
+        "Arte oficial solo autorizado."
+      ],
+      "detail": [
+        "Sin recolor arbitrario entre variantes.",
+        "Sin espuma/condensación/hielo inventados."
+      ],
+      "photos": [
+        "regular SKU front/back",
+        "light SKU front/back",
+        "servicio vertido",
+        "arte oficial",
+        "medidas"
+      ],
+      "refs": [
+        "CARBONATED_BUBBLES_REVIEW_2005",
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION"
+      ],
+      "blockers": [
+        "CARBONATED_BUBBLES_REVIEW_2005",
+        "KHRONOS_GLTF_PBR",
+        "KHRONOS_TRANSMISSION"
+      ]
+    },
+    "extra_espresso": {
+      "id": "extra_espresso",
+      "archetype": "espresso_addon",
+      "thesis": "Carga de espresso como modificador, no necesariamente bebida independiente. Modelar dosis separada sin taza inventada.",
+      "parts": [
+        "ESPRESSO_DOSE: volumen componente independiente.",
+        "CREMA: superficie condicional.",
+        "PARENT_INTERFACE: interfaz con bebida padre si se agrega ahí."
+      ],
+      "materials": [
+        "Líquido espresso calibrado pero asset add-on independiente."
+      ],
+      "detail": [
+        "Sin demitasse por defecto.",
+        "Dosis integrada al producto padre si así se sirve."
+      ],
+      "photos": [
+        "cómo mide barista",
+        "servido por separado o añadido",
+        "dosis real",
+        "recipiente si existe",
+        "crema"
+      ],
+      "refs": [
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "ESPRESSO_CREMA_STABILITY_2019",
+        "COFFEE_FOAM_REVIEW_2021"
+      ],
+      "blockers": [
+        "COFFEE_EXTRACTION_REVIEW_2020",
+        "ESPRESSO_CREMA_STABILITY_2019",
+        "COFFEE_FOAM_REVIEW_2021"
+      ]
+    }
+  },
+  "retail_packages": {
+    "KOF-RETAIL-001": {
+      "slug": "retail_bourbune_ambar",
+      "name": "Bourbune Ámbar",
+      "thesis": "Paquete y lote de granos independiente para café natural de Puebla; conservar grafía Bourbune hasta confirmar variedad.",
+      "parts": [
+        "PACKAGE: bolsa y fuelles desde fotos oficiales y medidas.",
+        "LABEL: arte oficial exacto como textura UV separada.",
+        "BEANS: lote de granos con surco, poros y variación según macro real."
+      ],
+      "facts": [
+        "Puebla, natural; catálogo menciona Fermín Luis Vázquez, 1,300 m.",
+        "Notas transcritas: fresa, zarzamora, limón, mandarina, chocolate con leche."
+      ],
+      "unknowns": [
+        "La fuente dice Bourbune; no cambiar a Bourbon sin confirmación.",
+        "Finca/municipio, material bolsa, válvula, zipper, artwork y dimensiones desconocidos."
+      ],
+      "photos": [
+        "front/back bolsa",
+        "fuelle lateral",
+        "sello/válvula",
+        "costura base",
+        "medidas por peso",
+        "macro grano"
+      ],
+      "refs": [
+        "KOFFEIN_PRODUCT_CATALOG_V7",
+        "KOFFEIN_BOURBUNE_PAGE",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "La fuente dice Bourbune; no cambiar a Bourbon sin confirmación.",
+        "Finca/municipio, material bolsa, válvula, zipper, artwork y dimensiones desconocidos."
+      ]
+    },
+    "KOF-RETAIL-002": {
+      "slug": "retail_dinastia_altamirano",
+      "name": "Dinastía Altamirano",
+      "thesis": "Bolsa/etiqueta/lote de granos independiente para café lavado de Veracruz, no reutilizar malla final ni etiqueta de otro café.",
+      "parts": [
+        "PACKAGE: bolsa SKU propia.",
+        "LABEL: arte oficial aparte.",
+        "BEANS: batch independiente con microdetalle real."
+      ],
+      "facts": [
+        "Catálogo Koffein: Veracruz, lavado; Finca El Estribo, 1,300 m; Típica, Bourbon, Caturra, Geisha.",
+        "Notas transcritas: cítrico, frutos rojos, dulce de leche, chocolate, nueces."
+      ],
+      "unknowns": [
+        "AMECAFÉ tiene datos discrepantes de productor/finca/altitud/variedades; no combinar sin confirmar lote.",
+        "Medidas bolsa, cierres y artwork desconocidos."
+      ],
+      "photos": [
+        "front/back",
+        "fuelle/costuras",
+        "sello/válvula",
+        "cada peso",
+        "macro granos",
+        "confirmación lote"
+      ],
+      "refs": [
+        "KOFFEIN_PRODUCT_CATALOG_V7",
+        "KOFFEIN_DINASTIA_PAGE",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "AMECAFÉ tiene datos discrepantes de productor/finca/altitud/variedades; no combinar sin confirmar lote.",
+        "Medidas bolsa, cierres y artwork desconocidos."
+      ]
+    },
+    "KOF-RETAIL-003": {
+      "slug": "retail_el_mirador",
+      "name": "El Mirador",
+      "thesis": "Modelo de bolsa y granos independiente para café lavado de Zapotitlán de Méndez, Puebla.",
+      "parts": [
+        "PACKAGE: shell y fuelle únicos.",
+        "LABEL: arte oficial exacto.",
+        "BEANS: lote propio desde muestra real."
+      ],
+      "facts": [
+        "Catálogo: Zapotitlán de Méndez, Puebla; lavado; perfil balanceado/versátil y métodos espresso, filtro, cold brew."
+      ],
+      "unknowns": [
+        "Productor, finca, variedad, altitud, cosecha y notas oficiales ausentes.",
+        "Reseña individual no es nota oficial.",
+        "Envase/arte/medidas desconocidos."
+      ],
+      "photos": [
+        "front/back",
+        "fuelle/costuras",
+        "cierre/válvula",
+        "cada peso",
+        "macro y grupo de granos"
+      ],
+      "refs": [
+        "KOFFEIN_PRODUCT_CATALOG_V7",
+        "KOFFEIN_EL_MIRADOR_PAGE",
+        "BLENDER_PRINCIPLED_5_2"
+      ],
+      "blockers": [
+        "Productor, finca, variedad, altitud, cosecha y notas oficiales ausentes.",
+        "Reseña individual no es nota oficial.",
+        "Envase/arte/medidas desconocidos."
+      ]
+    }
+  }
+}
