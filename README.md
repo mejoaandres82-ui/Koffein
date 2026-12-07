@@ -120,3 +120,7 @@ The pinned FloCafe engine is under `upstream/flocafe`. The procurement console i
 ## Channel-order bridge (staging contract only)
 
 The Koffein→FloCafe channel-order payload builder and its 62-product unmapped registry are documented in [Koffein OS Channel Order Bridge](docs/KOFFEIN_OS_CHANNEL_ORDER_BRIDGE.md). It is dry-run only, excludes price/payment/stock, and rejects paid WooCommerce orders. No live channel submission is enabled.
+
+
+## Channel read adapter (read-only)
+The latest bridge work adds a GET-only staging reader for FloCafe mappings, products/variants, add-on groups and tables, plus exact WooCommerce/POS price parity comparison. See [Channel Read Adapter specification](docs/KOFFEIN_OS_CHANNEL_READ_ADAPTER.md). It exposes no network writes and does not read arbitrary WooCommerce customer orders.
