@@ -22,7 +22,8 @@
     "editorial3d:analyze": "python tools/reference-research/analyze-editorial-corpus.py",
     "editorial3d:stats": "python tools/reference-research/aggregate-editorial-statistics.py",
     "editorial3d:test": "node --test tools/reference-research/tests/test_editorial_corpus.mjs",
-    "editorial3d:discover:dry-run": "node tools/reference-research/build-editorial-corpus.mjs --execute --dry-run"
+    "editorial3d:discover:dry-run": "node tools/reference-research/build-editorial-corpus.mjs --execute --dry-run",
+    "storefront:cart:test": "node scripts/test-koffein-woocommerce-cart.v13.mjs"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.2.0",
