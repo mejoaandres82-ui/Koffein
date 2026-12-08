@@ -1,16 +1,17 @@
 # Koffein — estado consolidado de integraciones y activos
 
-**Snapshot:** 2026-12-07  
-**Release candidate:** 0.3.5  
-**Rama de consolidación:** release/koffein-commercial-pilot-2026-12-07  
-**Estado:** candidato técnico para piloto supervisado; no producción.
+**Snapshot:** 2026-12-08  
+**Release candidate integrado:** 0.3.5  
+**Koffein main:** \`0c9ab6ea7284f1b2e82f715c15b3ed848474b83f\`  
+**FloCafe main:** \`f83600d3244093be98ec535ae7446c4582687e92\`  
+**Estado:** paquete técnico integrable y listo para instalación supervisada; no desplegado en el WordPress del cliente.
 
 | Área | Estado | Límite vigente |
 |---|---|---|
-| GitHub / CI | Integrado | El CI prueba contratos; no sustituye QA en el sitio real |
-| WordPress adapter | 0.3.5 | Menú WooCommerce + FloCafe Supply Bridge manual; staging real aún no validado |
-| WooCommerce Store API | Implementada en el adaptador | Sin prueba de pedido/pago en la tienda de Koffein |
-| Menú | 62 registros / cuatro segmentos | Carta transcrita, no conciliada en su totalidad |
+| GitHub / CI | PR #25 y PR #2 fusionadas | CI de PR aprobado; la ejecución push posterior al merge de FloCafe debe finalizar |
+| WordPress adapter | 0.3.5 en \`main\` | Paquete ZIP íntegro; falta instalación en el WordPress real |
+| WooCommerce Store API | Implementada en el adaptador | Sin pedido/pago sandbox en la tienda del cliente |
+| Menú | 62 registros / cuatro segmentos | Carta transcrita; falta conciliación final con Koffein |
 | 3D de menú | 62 GLB + 62 posters | Conceptos sin aprobación comercial/visual |
 | Serviceware | 29 GLB + 29 renders | Prototipos, no utensilios físicos aprobados |
 | Mapa menú-serviceware | 62 asignaciones | Propuesta de dirección de arte, no vajilla real confirmada |
@@ -20,31 +21,34 @@
 | Favorites | Locales por dispositivo | Sin cuenta, loyalty ni sincronización |
 | Analytics | Eventos locales / dataLayer con consentimiento | Sin colector persistente ni dashboard |
 | Flavor Intelligence | Seed I+D incluida | 13 ingredientes y 8 hipótesis; no es runtime ni cata validada |
-| Food/Beverage Replica Asset OS | Rama PR #14 separada | CI falla en derivado MikkTSpace de avocado-half; excluida del release |
-| FloCafe Supply Bridge | Implementado en el plugin, deshabilitado por defecto | Outbox local, idempotencia estable y POST server-to-server; falta staging HTTPS y conciliación física |
-| Inventario OS / recetas / compras / AP / cocina / delivery | No implementados como sistema operativo | El bridge no equivale a un módulo completo de inventario o procurement |
+| Food/Beverage Replica Asset OS | Rama PR #14 separada | Fuera del release comercial actual |
+| FloCafe Supply Bridge | Plugin 0.3.5 + endpoint v141 fusionados | Manual, staff-only, deshabilitado por defecto; falta staging HTTPS y conciliación física |
+| Inventario OS / recetas / compras / AP / cocina / delivery | No implementados por este bridge | El bridge no equivale a un módulo completo de inventario o procurement |
 | NODALTRA Core | No conectado | Se extraerán módulos solo cuando existan contratos Core estables |
 
-## Evidencia de validación automatizada
+## Evidencia de validación
 
-- Premium Experience Engine 47886100297: 56/56 PASS; sintaxis JS/PHP; ZIP 0.3.4 íntegro.
-- V15 Menu + 3D Serviceware 47886100224: 40/40 PASS; validación de menú, Coffee Lab, serviceware y paquete de vista previa.
-- Commerce V14 47886100273: 10/10 PASS; revisión de asset approvals y búsqueda de claves privadas.
-- Build integral V15 47783512658: generación Blender/Cycles, sincronización de 62 conceptos, 29 utensilios y 29 renders, manifiestos y persistencia completados.
+- FloCafe PR CI [47986272806](https://github.com/mejoaandres82-ui/FloCafe/actions/runs/47986272806): required-checks gate, lint/build, auditoría npm, core tests, Playwright, Electron y tooling Windows aprobados.
+- Koffein Commerce [47986020026](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47986020026): contrato del bridge, sintaxis, seguridad de credenciales y paquete instalable aprobados.
+- Koffein Premium [47986020146](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47986020146): validación y paquete aprobados.
+- Koffein V15 [47986020057](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47986020057): contratos de menú, Coffee Lab, geometría y paquete de preview/fuentes aprobados.
+- ZIP 0.3.5 extraído y verificado: 40,360,460 bytes; SHA-256 \`90f2a862ff21eccc091281c03de236a456420c10201fad8678fc76dbb3b399d3\`; 91 GLB incluidos.
 
-El ZIP 0.3.4 reportado por CI fue de 38,272,452 bytes (GitHub artifact wrapper). SHA-256:
-16b184b231d245795bd16034f4eef1d6a8853d1ce21d9266037176c248bc80f7.
+## Requisitos reales para activar el bridge
 
-## Qué falta antes de producción
+1. Instalar Koffein 0.3.5 en WordPress/WooCommerce HTTPS.
+2. Ejecutar FloCafe con esquema v141 en la estación del restaurante y habilitar la Integration API.
+3. Crear una API key dedicada con scope \`supplies:write\`.
+4. Proveer una URL HTTPS estable y restringida que alcance FloCafe desde el servidor WordPress.
+5. Registrar un insumo de prueba y conciliar recepción, replay, conflicto 409, devolución y retry.
+6. Habilitar escrituras solo tras respaldo, conciliación y autorización del negocio.
 
-1. WordPress/WooCommerce staging HTTPS.
-2. Conciliación de producto/SKU/variaciones/precios/stock para los 62 registros.
-3. Revisión de ingredientes, alérgenos, fotos, modelos, vajilla y copy por Koffein.
-4. Pruebas de carrito, checkout, pago sandbox y confirmación de pedido.
-5. CMP, aviso de privacidad, CSP, CDN/caché y política de cookies verificados.
-6. Pruebas móviles reales, accesibilidad, rendimiento y rollback.
-7. Aceptación escrita y autorización de publicación.
+## Qué no debe prometerse
 
-Consulte docs/FINAL_RELEASE_VALIDATION.md y docs/CLIENT_ACCEPTANCE_CHECKLIST.md.
+- Sincronización automática de stock WooCommerce con materias primas.
+- Proveedores, órdenes de compra, recetas, cuentas por pagar o procurement.
+- Que un 2xx sustituye la conciliación física.
+- Que los 62 productos, precios, alérgenos, modelos o vajilla estén aprobados por el negocio.
+- Producción o SaaS multi-tenant por el mero hecho de que GitHub Actions esté verde.
 
-ZIP instalable extraído: `Koffein-Coffee-Experience-0.3.4.zip`, 40,350,513 bytes, SHA-256 `dd9c4c109c950680d68341b0f08db2fae9b05084a2f84c1dac7028f29ba6095c`.
+Consulte \`docs/FINAL_RELEASE_VALIDATION.md\`, \`docs/FLOCAFE_SUPPLY_BRIDGE.md\` y \`docs/CLIENT_ACCEPTANCE_CHECKLIST.md\`.
