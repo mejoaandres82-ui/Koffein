@@ -25,17 +25,24 @@ The static output is written to `apps/koffein-storefront/dist`.
 
 ## Cloudflare Pages
 
-Create a Pages project from the public GitHub repository `mejoaandres82-ui/Koffein`.
+The Pages project `koffein-digital-menu` has already been created in the connected Cloudflare account. Its public hostname is `https://koffein-digital-menu.pages.dev`. It is currently a **Direct Upload project** and has no deployment yet.
 
-Use:
+The first deployment artifact is produced by GitHub Actions (`koffein-cloudflare-pages-preview`) and contains the complete static output with `index.html` at its root. Upload the ZIP in the Cloudflare dashboard:
 
-- Production branch: `main` after the pilot PR is merged.
+1. Open Workers & Pages and select `koffein-digital-menu`.
+2. Select **Create a new deployment** and choose the production environment.
+3. Upload the validated Pages ZIP, then select **Save and Deploy**.
+
+For a local build, use:
+
 - Root directory: `/` (repository root).
 - Build command: `npm --prefix apps/koffein-storefront run build`.
 - Build output directory: `apps/koffein-storefront/dist`.
 - Build system: Node.js 22.
 
-Cloudflare will provide a `*.pages.dev` hostname; a separately owned custom domain is not required for the first preview. Static asset requests do not invoke a Worker. Cloudflare Pages Free lists up to 500 builds/month, 20,000 files/site and 25 MiB/file. The build script enforces the file-count and per-file limits.
+Cloudflare Pages Free allows up to 500 builds/month, 20,000 files/site and 25 MiB per file; direct dashboard drag-and-drop allows up to 1,000 files and 25 MiB per file. The current validated package has 210 files and the build checks each file against the 25 MiB limit.
+
+The Cloudflare GitHub integration currently returns error `8000011` (missing/stale GitHub App installation link). This is separate from the Pages project and does not stop a manual Direct Upload. A Direct Upload project cannot later be changed to Git integration; to get automatic deployments, create a separate Git-integrated Pages project after installing and authorizing Cloudflare Workers & Pages on GitHub.
 
 Do not connect the WordPress.com free site to this app as its runtime or API. It remains a separate blog/content site.
 
