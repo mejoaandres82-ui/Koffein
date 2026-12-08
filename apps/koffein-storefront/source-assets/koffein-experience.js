@@ -65,9 +65,9 @@
     all: "Todo",
     favorites: "Favoritos",
     drinks: "Bebidas",
-    food: "Alimentos",
+    food: "Cocina",
     beans: "Café en grano",
-    extras: "Extras"
+    extras: "Complementos"
   };
 
   function escapeHtml(value) {
@@ -236,15 +236,7 @@
         '</section>'
       : "";
 
-    var coffeeLab = config.showCoffeeLab !== false
-      ? '<section class="kcx-coffee-lab" id="kcx-lab" data-kcx-lab aria-labelledby="kcx-lab-title">' +
-          '<div class="kcx-lab-intro"><div><div class="kcx-section-kicker">KOFFEIN / COFFEE LAB</div><h2 id="kcx-lab-title">Una taza tiene muchas historias.</h2></div><p>Explora preparación, ciencia, cultura y origen a tu ritmo. El aprendizaje es voluntario y no necesitas completar ninguna ficha para pedir.</p></div>' +
-          '<p class="kcx-lab-policy">CONTENIDO EDUCATIVO · Las recetas, proporciones y parámetros específicos de Koffein que no están documentados se muestran como simulación o por confirmar. Esta biblioteca no sustituye la ficha vigente del lote ni la información comercial.</p>' +
-          '<div class="kcx-lab-tools"><div class="kcx-lab-filters" data-kcx-lab-filters role="group" aria-label="Filtrar fichas del Coffee Lab"></div><label class="kcx-lab-search"><span aria-hidden="true">⌕</span><span class="kcx-sr-only">Buscar en Coffee Lab</span><input type="search" data-kcx-lab-search placeholder="Buscar una preparación u origen…" autocomplete="off" /></label></div>' +
-          '<div class="kcx-lab-status" data-kcx-lab-status role="status" aria-live="polite">Cargando contenido educativo…</div>' +
-          '<div class="kcx-lab-grid" data-kcx-lab-grid></div>' +
-        '</section>'
-      : "";
+    var coffeeLab = "";
 
     root.innerHTML =
       '<div class="kcx-app">' +
@@ -257,7 +249,6 @@
             '<a href="#kcx-catalogue">Explorar</a>' +
             (config.showFinder !== false ? '<a href="#kcx-finder">Encuentra tu café</a>' : '') +
             (config.showRoastery !== false ? '<a href="#kcx-roastery">La tostadora</a>' : '') +
-            (config.showCoffeeLab !== false ? '<a href="#kcx-lab">Coffee Lab</a>' : '') +
           '</nav>' +
           '<div class="kcx-header-actions">' +
             (config.staticMenuOnly
@@ -309,7 +300,6 @@
 
           finder +
           roastery +
-          coffeeLab +
 
           '<section class="kcx-visit" id="kcx-visit">' +
             '<div class="kcx-visit-copy"><div class="kcx-section-kicker">COME BY THE BAR</div><h2>El café continúa<br><em>en la casa.</em></h2><p>Te esperamos en nuestra barra y tostaduría en el Centro Histórico de Querétaro.</p><a class="kcx-button kcx-button-outline" href="' + escapeHtml(config.contactUrl || "#") + '">Cómo llegar <span aria-hidden="true">↗</span></a></div>' +
@@ -329,10 +319,7 @@
           '<div class="kcx-cart-foot"><div class="kcx-cart-total"><span>Subtotal</span><strong data-kcx-cart-total>—</strong></div><a class="kcx-button kcx-button-primary kcx-checkout" data-action="checkout" href="' + escapeHtml(config.checkoutUrl || "#") + '">Continuar al checkout ↗</a><a class="kcx-cart-link" href="' + escapeHtml(config.cartUrl || "#") + '">Ver carrito completo</a></div>' +
         '</dialog>'
       ) +
-      '<dialog class="kcx-lab-dialog" data-kcx-lab-dialog aria-labelledby="kcx-lab-dialog-title">' +
-        '<button class="kcx-lab-dialog-close" type="button" data-kcx-lab-close aria-label="Cerrar Coffee Lab">×</button>' +
-        '<div data-kcx-lab-detail></div>' +
-      '</dialog>';
+      "";
   }
 
   function categoryFor(product) {
@@ -363,18 +350,34 @@
     return segmentLabels[category] || "Selección";
   }
 
+  function menuFamily(product) {
+    var category = String(product.menuCategory || "");
+    var id = String(product.menuId || product.id || "");
+    if (category === "Espresso") return "Café y espresso";
+    if (category === "Métodos") return "Métodos y café frío";
+    if (category === "Té" || category === "Tisanas") return "Tés e infusiones";
+    if (category === "Bebidas calientes" || category === "Matcha" || category === "Cacao") return "Bebidas especiales";
+    if (category === "Agua y soda" || category === "Frappé" || category === "Smoothies") return "Bebidas frías";
+    if (category === "Bagels") return "Bagels";
+    if (category === "Bowls") return "Bowls";
+    if (category === "Postres") return "Postres";
+    if (category === "Orígenes" || category === "A granel") return "Café de origen";
+    if (category === "Complementos") return "Complementos";
+    return id ? "Selección" : "Otros";
+  }
+
   function renderSubcategories() {
     var target = root.querySelector("[data-kcx-subcategories]");
     if (!target) return;
     var categories = [];
     state.products.forEach(function (product) {
-      if (categoryFor(product) !== state.segment) return;
-      var name = String(product.menuCategory || "Otros");
+      if (state.segment !== "all" && categoryFor(product) !== state.segment) return;
+      var name = menuFamily(product);
       if (categories.indexOf(name) < 0) categories.push(name);
     });
-    target.innerHTML = ['all'].concat(categories).map(function (name) {
+    target.innerHTML = ["all"].concat(categories).map(function (name) {
       var active = name === state.subcategory;
-      var label = name === "all" ? "Todas" : name;
+      var label = name === "all" ? "Ver todo" : name;
       return '<button type="button" class="kcx-subcategory-chip' + (active ? ' is-active' : '') + '" data-subcategory="' + escapeHtml(name) + '" aria-pressed="' + String(active) + '">' + escapeHtml(label) + '</button>';
     }).join("");
     target.hidden = categories.length < 2;
@@ -393,7 +396,7 @@
     }
     if (state.subcategory !== "all") {
       list = list.filter(function (product) {
-        return String(product.menuCategory || "Otros") === state.subcategory;
+        return menuFamily(product) === state.subcategory;
       });
     }
     if (state.search) {
@@ -416,7 +419,7 @@
     var live = product && product.storeProduct;
     var image = live && Array.isArray(live.images) && live.images.length ? live.images[0] : null;
     if (image && image.src) return image.src;
-    if (product && product.conceptPoster) return product.conceptPoster;
+    if (product && product.photoUrl) return product.photoUrl;
     return "";
   }
 
@@ -426,8 +429,8 @@
     var image = imageFor(product);
     var productId = String(product.menuId || product.id || "");
     var imageMarkup = image
-      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.storeProduct && product.storeProduct.images && product.storeProduct.images.length ? product.name : ("Imagen conceptual 3D de " + product.name + " · presentación por validar")) + '" loading="lazy" decoding="async" />'
-      : '<div class="kcx-product-placeholder" aria-hidden="true"><span>K</span></div>';
+      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.photoAlt || ("Fotografía referencial de " + product.name)) + '" loading="lazy" decoding="async" />'
+      : '<div class="kcx-product-placeholder" aria-hidden="true"><span>' + escapeHtml((product.name || "K").trim().charAt(0).toUpperCase()) + '</span></div>';
     var live = product.storeProduct;
     var available = Boolean(live && live.is_in_stock !== false);
     var purchasable = Boolean(live && live.is_purchasable !== false);
@@ -448,21 +451,18 @@
       ? (live.is_in_stock === false ? "AGOTADO" : (live.is_purchasable === false ? "CONSULTAR EN BARRA" : "DISPONIBLE"))
       : (product.menuStatus === "conflict" ? "PRECIO POR VALIDAR" :
          product.menuStatus === "pending" ? "DATO POR CONFIRMAR" : "CARTA TRANSCRITA");
-    var conceptTag = product.conceptPoster
-      ? '<span class="kcx-concept-chip">CONCEPTO 3D</span>'
-      : "";
+    var conceptTag = "";
 
     return '<article class="kcx-product-card" style="--card-index:' + index + '" data-kcx-product-id="' + escapeHtml(productId) + '" data-kcx-product-slug="' + escapeHtml(productId) + '">' +
       '<button class="kcx-product-image" type="button" data-action="view-product" data-product-id="' + escapeHtml(productId) + '" aria-label="Ver ' + name + '">' +
         imageMarkup + '<span class="kcx-product-category">' + escapeHtml(product.menuCategory || categoryName(categoryFor(product))) + '</span>' + conceptTag +
       '</button>' +
       '<div class="kcx-product-info"><div class="kcx-product-title-row"><h3>' + name + '</h3><strong>' + escapeHtml(productPrice(product)) + '</strong></div>' +
-      (description ? '<p>' + description + '</p>' : '<p>Conoce este producto de la selección Koffein.</p>') +
-      '<div class="kcx-product-bottom"><span class="kcx-product-status">' + status + '</span><div class="kcx-product-card-actions">' +
+      (description ? '<p>' + description + '</p>' : '<p>Una pieza de la selección Koffein.</p>') +
+      '<div class="kcx-product-bottom"><div class="kcx-product-card-actions">' +
         favoriteButtonMarkup(productId) +
-        '<button class="kcx-product-more" type="button" data-action="view-product" data-product-id="' + escapeHtml(productId) + '" aria-label="Más información de ' + name + '">Detalles ↗</button>' +
+        '<button class="kcx-product-more" type="button" data-action="view-product" data-product-id="' + escapeHtml(productId) + '" aria-label="Más información de ' + name + '">Descubrir ↗</button>' +
       '</div></div>' +
-      '<small class="kcx-price-caption">' + escapeHtml(productPriceCaption(product)) + '</small>' +
       '</div></article>';
   }
 
@@ -473,7 +473,7 @@
 
     if (state.loading) {
       status.textContent = "Preparando la carta Koffein…";
-      grid.innerHTML = '<div class="kcx-empty"><span class="kcx-loader" aria-hidden="true"></span><p>Cargando los 62 productos y sus recursos 3D.</p></div>';
+      grid.innerHTML = '<div class="kcx-empty"><span class="kcx-loader" aria-hidden="true"></span><p>Cargando la selección Koffein.</p></div>';
       return;
     }
 
@@ -487,7 +487,7 @@
     status.textContent = state.segment === "favorites"
       ? products.length + " favoritos guardados en este dispositivo"
       : config.staticMenuOnly
-        ? state.products.length + " productos de la carta · menú informativo"
+        ? state.products.length + " productos en la selección"
         : state.products.length + " productos del menú · " + state.storeProductCount + " vinculados a WooCommerce";
     if (!products.length) {
       var emptyMessage = state.segment === "favorites"
@@ -583,7 +583,7 @@
     activePairingProductSlug = String(product.menuId || product.id || "");
 
     var image = imageFor(product);
-    var description = plainText(product.description || "");
+    var description = plainText(product.editorialDescription || product.description || "");
     var live = product.storeProduct;
     var available = Boolean(live && live.is_in_stock !== false);
     var purchasable = Boolean(live && live.is_purchasable !== false);
@@ -609,9 +609,7 @@
     var conflictMarkup = Array.isArray(product.pricesMentioned) && product.pricesMentioned.length
       ? '<p class="kcx-detail-note">Precios encontrados en las cartas fuente: ' + product.pricesMentioned.map(function (price) { return "$" + Number(price).toFixed(0); }).join(" / ") + '. No se eligió uno de forma arbitraria.</p>'
       : "";
-    var conceptNotice = product.conceptPoster
-      ? '<p class="kcx-concept-disclaimer">La imagen y el modelo 3D son una visualización conceptual generada por el sistema de producción. No son fotografía verificada ni confirman receta, cristalería, porción o emplatado real de Koffein.</p>'
-      : "";
+    var conceptNotice = "";
     var sourceCaption = config.staticMenuOnly
       ? "Menú digital informativo · precio, ingredientes y disponibilidad deben confirmarse con Koffein."
       : (live
@@ -625,9 +623,9 @@
         '<div class="kcx-detail-copy"><div class="kcx-section-kicker">' + escapeHtml(product.menuCategory || categoryName(categoryFor(product))) + '</div>' +
           '<h2 id="kcx-product-title">' + escapeHtml(product.name || "Producto Koffein") + '</h2>' +
           '<strong class="kcx-detail-price">' + escapeHtml(productPrice(product)) + '</strong>' +
-          '<small class="kcx-price-caption">' + escapeHtml(productPriceCaption(product)) + '</small>' +
+
           (description ? '<p class="kcx-detail-summary">' + escapeHtml(description) + '</p>' : '') +
-          ingredientMarkup + noteMarkup + conflictMarkup + conceptNotice +
+          ingredientMarkup + noteMarkup + conflictMarkup +
           '<p class="kcx-detail-source">' + escapeHtml(sourceCaption) + '</p>' +
           '<div class="kcx-detail-actions">' + favoriteButtonMarkup(String(product.menuId || product.id || "")) + action + (live ? '<a class="kcx-text-link" href="' + escapeHtml(live.permalink || config.shopUrl || "#") + '">Ver ficha en tienda ↗</a>' : '') + '</div>' +
         '</div>' +
@@ -767,7 +765,8 @@
           priceRange: item.priceRange,
           pricesMentioned: Array.isArray(item.pricesMentioned) ? item.pricesMentioned : [],
           description: item.description || "",
-          short_description: item.description || "",
+          editorialDescription: item.editorialDescription || item.description || "",
+          short_description: item.editorialDescription || item.description || "",
           ingredients: Array.isArray(item.ingredients) ? item.ingredients : [],
           note: item.note || "",
           source: item.source || "",
@@ -778,9 +777,11 @@
           is_in_stock: storeProduct ? storeProduct.is_in_stock !== false : false,
           is_purchasable: storeProduct ? storeProduct.is_purchasable !== false : false,
           images: storeProduct && Array.isArray(storeProduct.images) ? storeProduct.images : [],
-          conceptPoster: config.menuConceptAssetBaseUrl
-            ? String(config.menuConceptAssetBaseUrl).replace(/\/+$/, "") + "/posters/" + encodeURIComponent(item.id) + ".jpg"
-            : "",
+          editorialDescription: item.editorialDescription || item.description || "",
+          photoUrl: item.photoUrl || "",
+          photoAlt: item.photoAlt || ("Fotografía referencial de " + item.name),
+          photoCredit: item.photoCredit || "",
+          photoSource: item.photoSource || "",
           orderable: Boolean(storeProduct && storeProduct.is_purchasable !== false && storeProduct.is_in_stock !== false),
           sourceUrl: item.url || ""
         };

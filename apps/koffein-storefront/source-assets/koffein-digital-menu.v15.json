@@ -76,11 +76,14 @@
       "orderable": false,
       "woocommerceSlug": "doble",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "doble",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Dos extracciones en una taza pequeña: una pausa breve, concentrada y directa al carácter del espresso.",
+      "photoUrl": "https://images.pexels.com/photos/30349793/pexels-photo-30349793/free-photo-of-close-up-of-double-espresso-pouring-in-cups.jpeg?auto=compress&dpr=1&h=750&w=1260",
+      "photoCredit": "Cihan Yüce",
+      "photoSource": "https://www.pexels.com/photo/close-up-of-double-espresso-pouring-in-cups-30349793/",
+      "photoAlt": "Fotografía referencial de Doble"
     },
     {
       "id": "americano",
@@ -100,11 +103,14 @@
       "orderable": false,
       "woocommerceSlug": "americano",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "americano",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Espresso alargado con agua caliente. Una taza limpia y pausada donde el café conserva el protagonismo sin la intensidad concentrada de un shot.",
+      "photoUrl": "https://brot.ae/cdn/shop/files/Americano_Final.jpg?v=1745577975",
+      "photoCredit": "brot.",
+      "photoSource": "https://brot.ae/products/americano-m",
+      "photoAlt": "Fotografía referencial de Americano"
     },
     {
       "id": "cappuccino",
@@ -124,11 +130,14 @@
       "orderable": false,
       "woocommerceSlug": "cappuccino",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "cappuccino",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Espresso y leche texturizada se encuentran bajo una capa cremosa. Una preparación clásica para disfrutar despacio, desde el primer aroma hasta la última espuma.",
+      "photoUrl": "https://static1.s123-cdn-static-a.com/uploads/5707076/800_6314a2905184d_filter_6314a2c42b10c.jpg",
+      "photoCredit": "Agape Lounge",
+      "photoSource": "https://www.agape-lounge.com/",
+      "photoAlt": "Fotografía referencial de Cappuccino"
     },
     {
       "id": "flat-white",
@@ -148,11 +157,14 @@
       "orderable": false,
       "woocommerceSlug": "flat-white",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "flat-white",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una base de espresso cubierta con leche finamente texturizada. Menos volumen, textura sedosa y una relación cercana entre café y leche.",
+      "photoUrl": "https://prowly-prod.s3.eu-west-1.amazonaws.com/uploads/5185/assets/787201/preview-4d8fb03d8f99f6327ffd29de84fd9220.jpg",
+      "photoCredit": "The White Bear Coffee",
+      "photoSource": "https://opublikowani.prowly.com/430643-lodz-z-druga-kawiarnia-the-white-bear-coffee",
+      "photoAlt": "Fotografía referencial de Flat White"
     },
     {
       "id": "latte",
@@ -172,11 +184,14 @@
       "orderable": false,
       "woocommerceSlug": "latte",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "latte",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Espresso suavizado con leche para una taza redonda y amable. Su superficie invita a detenerse un momento antes del primer sorbo.",
+      "photoUrl": "https://147559228.cdn6.editmysite.com/uploads/1/4/7/5/147559228/V4XTMCQUL3T6JMR3N7NFZAYY.jpeg",
+      "photoCredit": "Garden House Café",
+      "photoSource": "https://www.thegardenhouse.us/product/hot-latte/3",
+      "photoAlt": "Fotografía referencial de Latte"
     },
     {
       "id": "mocha",
@@ -196,11 +211,14 @@
       "orderable": false,
       "woocommerceSlug": "mocha",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "mocha",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "La profundidad del café se cruza con el perfil del chocolate en una bebida de carácter cálido y envolvente.",
+      "photoUrl": "https://131337317.cdn6.editmysite.com/uploads/1/3/1/3/131337317/TMC32VQWQAA7X7TKAZVE4NI6.jpeg",
+      "photoCredit": "Koupa Espresso Bar",
+      "photoSource": "https://www.koupaespressobar.com/product/mocha-latte/108",
+      "photoAlt": "Fotografía referencial de Mocha"
     },
     {
       "id": "affogato",
@@ -220,11 +238,14 @@
       "orderable": false,
       "woocommerceSlug": "affogato",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "affogato",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una combinación de contrastes: helado y espresso se encuentran en la misma copa, entre frío, crema y café recién extraído.",
+      "photoUrl": "https://baybistro.cafe/storage/138/01JWXQJSTNR4E5Z5N6D1EFWH9T.webp",
+      "photoCredit": "Bay Bistro",
+      "photoSource": "https://baybistro.cafe/menu/5",
+      "photoAlt": "Fotografía referencial de Affogato"
     },
     {
       "id": "chemex",
@@ -244,11 +265,14 @@
       "orderable": false,
       "woocommerceSlug": "chemex",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "chemex",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Filtrado por gravedad en Chemex. La preparación convierte el agua, el café y el tiempo en una taza clara que deja espacio para descubrir el origen.",
+      "photoUrl": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/f19531127816033.6149d165b9fff.jpg",
+      "photoCredit": "Kronotrop Coffee",
+      "photoSource": "https://www.behance.net/gallery/127816033/Kronotrop-Coffee-Bar-Roastery",
+      "photoAlt": "Fotografía referencial de Chemex"
     },
     {
       "id": "aeropress",
@@ -268,11 +292,14 @@
       "orderable": false,
       "woocommerceSlug": "aeropress",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "aeropress",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una preparación versátil de café por presión e inmersión. El ritual sucede en pocos pasos y termina en una taza intensa y limpia.",
+      "photoUrl": "https://m.media-amazon.com/images/I/41LGHDnm9QL._AC_US750_.jpg",
+      "photoCredit": "Ubuy product photography",
+      "photoSource": "https://www.global.ubuy.com/product/3FY5YW-original-coffee-press-all-in-one-french-press-pour-over-espresso-style-manual-brewer-2-min-brew-for-less-bitterness-more-flavor-small",
+      "photoAlt": "Fotografía referencial de Aeropress"
     },
     {
       "id": "v60",
@@ -292,11 +319,14 @@
       "orderable": false,
       "woocommerceSlug": "v60",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "v60",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Filtrado manual en V60: el vertido dirige el ritmo de extracción y deja que el café exprese su carácter taza a taza.",
+      "photoUrl": "https://down-br.img.susercontent.com/file/br-11134207-7r98o-m7rcc3hx09sk2d",
+      "photoCredit": "iCoffee V60",
+      "photoSource": "https://shopee.com.br/iCoffee-Cafeteira-Original-V60-Com-Suporte-De-Filtro-De-Vidro-i.975757056.22297447842",
+      "photoAlt": "Fotografía referencial de V60"
     },
     {
       "id": "prensa-francesa",
@@ -316,11 +346,14 @@
       "orderable": false,
       "woocommerceSlug": "prensa-francesa",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "prensa-francesa",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Café preparado por inmersión. Una taza con cuerpo y presencia, donde el tiempo de contacto forma parte del ritual.",
+      "photoUrl": "https://www.acouplecooks.com/wp-content/uploads/2021/08/French-Press-Coffee-008-735x919.jpg",
+      "photoCredit": "A Couple Cooks",
+      "photoSource": "https://www.acouplecooks.com/coffee-drinks/",
+      "photoAlt": "Fotografía referencial de Prensa francesa"
     },
     {
       "id": "cold-brew",
@@ -340,11 +373,14 @@
       "orderable": false,
       "woocommerceSlug": "cold-brew",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "cold-brew",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Café extraído en frío y pensado para servirse fresco. Su perfil suave acompaña una pausa larga y sin prisa.",
+      "photoUrl": "https://aromvel.com/cdn/shop/files/b18d28055f2dff156eda6441c2d69191.jpg?v=1778585438&width=1600",
+      "photoCredit": "Aromvel",
+      "photoSource": "https://aromvel.com/pages/coffee-basics-cold-brew",
+      "photoAlt": "Fotografía referencial de Cold Brew"
     },
     {
       "id": "jazmin",
@@ -364,11 +400,14 @@
       "orderable": false,
       "woocommerceSlug": "jazmin",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "jazmin",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Té verde con jazmín. Una infusión delicada donde el carácter vegetal del té se acompaña de un aroma floral.",
+      "photoUrl": "https://cdn.shopify.com/s/files/1/0573/2037/4390/files/camille_67988_freshly_brewed_jasmine_green_tea_in_a_glass_tea_503eb518-b452-4d9d-ad53-1f8a54882665_2_2000x.png?v=1744330437",
+      "photoCredit": "Red Rock Tea House",
+      "photoSource": "https://www.redrockteahouse.com/blogs/articles/how-to-prepare-jasmine-tea-the-perfect-brew-for-aroma-and-calm",
+      "photoAlt": "Fotografía referencial de Jazmín"
     },
     {
       "id": "good-feeling",
@@ -388,11 +427,14 @@
       "orderable": false,
       "woocommerceSlug": "good-feeling",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "good-feeling",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una mezcla de té verde de la carta Koffein. Una taza ligera para acompañar una conversación o una pausa tranquila.",
+      "photoUrl": "https://prtimes.jp/i/23331/239/resize/d23331-239-924340-0.jpg",
+      "photoCredit": "kawara CAFE & DINING",
+      "photoSource": "https://prtimes.jp/main/html/rd/p/000000239.000023331.html",
+      "photoAlt": "Fotografía referencial de Good Feeling"
     },
     {
       "id": "golden-lavanda",
@@ -412,11 +454,10 @@
       "orderable": false,
       "woocommerceSlug": "golden-lavanda",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "golden-lavanda",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una mezcla de té negro identificada en la carta como Golden Lavanda. Su nombre evoca una taza aromática y serena."
     },
     {
       "id": "abril-en-mexico",
@@ -436,11 +477,10 @@
       "orderable": false,
       "woocommerceSlug": "abril-en-mexico",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "abril-en-mexico",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una mezcla de té negro de la selección. Una invitación a descubrir una combinación cuyo perfil final se confirma en barra."
     },
     {
       "id": "chai-herbal",
@@ -460,11 +500,14 @@
       "orderable": false,
       "woocommerceSlug": "chai-herbal",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "chai-herbal",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una tisana de la carta con perfil especiado. Una alternativa sin café para quienes buscan una bebida cálida y aromática.",
+      "photoUrl": "https://www.soulcafeokc.com/assets/img/menu/chai_latte.png",
+      "photoCredit": "Soul Café",
+      "photoSource": "https://www.soulcafeokc.com/menu.html",
+      "photoAlt": "Fotografía referencial de Chai Herbal"
     },
     {
       "id": "maracuya",
@@ -484,11 +527,14 @@
       "orderable": false,
       "woocommerceSlug": "maracuya",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "maracuya",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una tisana de maracuyá con una expresión frutal y vibrante. Ideal para cambiar el ritmo con una pausa de notas tropicales.",
+      "photoUrl": "https://cdn.thefork.com/tf-lab/image/upload/w_640%2Cc_fill%2Cq_auto%2Cf_auto/restaurant/a3bbda29-dd0f-4181-b6d5-2ebca64dbe49/186dcb1f-5893-42ae-b7f6-4361339b5119.jpg",
+      "photoCredit": "TheFork",
+      "photoSource": "https://www.thefork.fr/restaurants/frontignan-c178194",
+      "photoAlt": "Fotografía referencial de Maracuyá"
     },
     {
       "id": "moras-selva",
@@ -508,11 +554,14 @@
       "orderable": false,
       "woocommerceSlug": "moras-selva",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "moras-selva",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una tisana de frutos del bosque: una experiencia de perfil frutal, color profundo y aroma envolvente.",
+      "photoUrl": "https://static-prod.dineplan.com/restaurant/restaurants/images/2893/clay-cafe-in-the-city-1684930768.jpg?d=1684937968",
+      "photoCredit": "Clay Café",
+      "photoSource": "https://www.dineplan.com/restaurants/clay-cafe-in-the-city",
+      "photoAlt": "Fotografía referencial de Moras de la Selva"
     },
     {
       "id": "taro-caliente",
@@ -532,11 +581,14 @@
       "orderable": false,
       "woocommerceSlug": "taro-caliente",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "taro-caliente",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Taro servido caliente. Una bebida reconfortante de tono suave y personalidad distinta a las preparaciones de café.",
+      "photoUrl": "https://i.pinimg.com/originals/95/95/75/9595752f6a294345dc18421d9e2666b2.jpg",
+      "photoCredit": "Maew Suchawadee",
+      "photoSource": "https://www.pinterest.com/pin/in-2025--128071183149188475/",
+      "photoAlt": "Fotografía referencial de Taro caliente"
     },
     {
       "id": "p-spice",
@@ -556,11 +608,14 @@
       "orderable": false,
       "woocommerceSlug": "p-spice",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "p-spice",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "P. Spice conserva el nombre tal como aparece en la carta. Una bebida especial para descubrir en barra; su composición se confirma con el equipo.",
+      "photoUrl": "https://www.prideofindia.co/cdn/shop/articles/spiced_hot_chocolate_5383c8c9-a15f-479a-8916-62112b29f136_1600x.jpg?v=1778787823",
+      "photoCredit": "Pride of India",
+      "photoSource": "https://www.prideofindia.co/blogs/blog/spiced-hot-chocolate-recipe-with-cardamom-cinnamon-peppercorns",
+      "photoAlt": "Fotografía referencial de P. Spice"
     },
     {
       "id": "chai-caliente",
@@ -580,11 +635,10 @@
       "orderable": false,
       "woocommerceSlug": "chai-caliente",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "chai-caliente",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Chai servido caliente, con una presencia especiada que acompaña los días tranquilos y las pausas largas."
     },
     {
       "id": "agua-mineral",
@@ -604,11 +658,10 @@
       "orderable": false,
       "woocommerceSlug": "agua-mineral",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "agua-mineral",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Agua mineral para acompañar cualquier preparación o refrescar el paladar entre una taza y otra."
     },
     {
       "id": "soda",
@@ -628,11 +681,10 @@
       "orderable": false,
       "woocommerceSlug": "soda",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "soda",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una soda sencilla y refrescante para acompañar la carta sin robarle protagonismo a los sabores."
     },
     {
       "id": "frappe-chai",
@@ -652,11 +704,10 @@
       "orderable": false,
       "woocommerceSlug": "frappe-chai",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "frappe-chai",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Chai en una versión fría y cremosa. La textura del frappé transforma el perfil especiado en una bebida para disfrutar lentamente."
     },
     {
       "id": "frappe-taro",
@@ -676,11 +727,14 @@
       "orderable": false,
       "woocommerceSlug": "frappe-taro",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "frappe-taro",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Taro en formato frappé: una bebida fría de textura espesa y tono violeta, pensada para una pausa diferente.",
+      "photoUrl": "https://www.gettyimages.com/",
+      "photoCredit": "Getty Images / Motionshooter",
+      "photoSource": "https://www.gettyimages.com/",
+      "photoAlt": "Fotografía referencial de Frappé Taro"
     },
     {
       "id": "frappe-pumpkin",
@@ -700,11 +754,10 @@
       "orderable": false,
       "woocommerceSlug": "frappe-pumpkin",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "frappe-pumpkin",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Pumpkin Spice en versión frappé. Una mezcla de café y notas cálidas presentada en formato frío."
     },
     {
       "id": "smoothie-mango",
@@ -724,11 +777,14 @@
       "orderable": false,
       "woocommerceSlug": "smoothie-mango",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "smoothie-mango",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Mango en una mezcla fría y frutal. Una opción de textura suave para quienes prefieren sabores tropicales.",
+      "photoUrl": "https://www.gettyimages.com/",
+      "photoCredit": "Getty Images",
+      "photoSource": "https://www.gettyimages.com/",
+      "photoAlt": "Fotografía referencial de Mango"
     },
     {
       "id": "smoothie-fresa",
@@ -748,11 +804,14 @@
       "orderable": false,
       "woocommerceSlug": "smoothie-fresa",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "smoothie-fresa",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Fresa en una bebida fresca y frutal, con un perfil familiar y directo.",
+      "photoUrl": "https://www.gettyimages.com/",
+      "photoCredit": "Getty Images",
+      "photoSource": "https://www.gettyimages.com/",
+      "photoAlt": "Fotografía referencial de Fresa"
     },
     {
       "id": "smoothie-pendiente",
@@ -772,11 +831,10 @@
       "orderable": false,
       "woocommerceSlug": "smoothie-pendiente",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "smoothie-pendiente",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "La carta registra un tercer smoothie, pero el sabor no se distingue con claridad. El nombre y la composición se confirman en barra."
     },
     {
       "id": "usucha",
@@ -796,11 +854,14 @@
       "orderable": false,
       "woocommerceSlug": "usucha",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "usucha",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Usucha es una preparación ligera de matcha batido con agua. Su textura aireada y su color verde invitan a apreciar el té sin distracciones.",
+      "photoUrl": "https://blog.lemarchejaponais.fr/images/matcha-usucha-koicha_1470.jpeg",
+      "photoCredit": "Le Marché Japonais",
+      "photoSource": "https://blog.lemarchejaponais.fr/the-japonais-et-boissons/the-matcha/preparer-matcha/",
+      "photoAlt": "Fotografía referencial de Usucha"
     },
     {
       "id": "koicha",
@@ -820,11 +881,10 @@
       "orderable": false,
       "woocommerceSlug": "koicha",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "koicha",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Koicha es una preparación más concentrada y densa de matcha. Una experiencia de té de carácter profundo, distinta al batido ligero."
     },
     {
       "id": "matcha-frappe",
@@ -844,11 +904,14 @@
       "orderable": false,
       "woocommerceSlug": "matcha-frappe",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "matcha-frappe",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Matcha en formato frappé: el perfil vegetal del té se presenta en una preparación fría y cremosa.",
+      "photoUrl": "https://prtimes.jp/i/23331/239/resize/d23331-239-924340-0.jpg",
+      "photoCredit": "kawara CAFE & DINING",
+      "photoSource": "https://prtimes.jp/main/html/rd/p/000000239.000023331.html",
+      "photoAlt": "Fotografía referencial de Matcha frappé"
     },
     {
       "id": "matcha-caliente",
@@ -868,11 +931,10 @@
       "orderable": false,
       "woocommerceSlug": "matcha-caliente",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "matcha-caliente",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Matcha servido caliente. Una preparación de té verde que pone en primer plano su color, aroma y textura."
     },
     {
       "id": "cacao-clasico",
@@ -892,11 +954,14 @@
       "orderable": false,
       "woocommerceSlug": "cacao-clasico",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "cacao-clasico",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Cacao en una preparación clásica y cálida. Una taza de sabor profundo para quienes buscan algo distinto al café.",
+      "photoUrl": "https://www.prideofindia.co/cdn/shop/articles/spiced_hot_chocolate_5383c8c9-a15f-479a-8916-62112b29f136_1600x.jpg?v=1778787823",
+      "photoCredit": "Pride of India",
+      "photoSource": "https://www.prideofindia.co/blogs/blog/spiced-hot-chocolate-recipe-with-cardamom-cinnamon-peppercorns",
+      "photoAlt": "Fotografía referencial de Clásico"
     },
     {
       "id": "cacao-fermentado",
@@ -916,11 +981,10 @@
       "orderable": false,
       "woocommerceSlug": "cacao-fermentado",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "cacao-fermentado",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una bebida de cacao identificada como fermentado en la carta. Su carácter específico se descubre mejor al conocer el lote y su preparación."
     },
     {
       "id": "cacao-cardamomo",
@@ -940,11 +1004,10 @@
       "orderable": false,
       "woocommerceSlug": "cacao-cardamomo",
       "menuSegmentId": "drinks",
-      "menu3dAssetId": "cacao-cardamomo",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Cacao y cardamomo forman una combinación de perfil cálido y especiado, pensada para beber sin prisa."
     },
     {
       "id": "bagel-serrano",
@@ -973,11 +1036,14 @@
       "orderable": false,
       "woocommerceSlug": "bagel-serrano",
       "menuSegmentId": "food",
-      "menu3dAssetId": "bagel-serrano",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Un bagel de la selección salada con queso crema como base. Su nombre marca el carácter de la receta; el montaje final se confirma con el equipo de Koffein.",
+      "photoUrl": "https://assets.tmecosys.com/image/upload/t_web_rdp_recipe_584x480_1_5x/img/recipe/ras/Assets/66a1c811e75085858f5a2adde8c43175/Derivates/5fe8e50f71e0d87a4309177d1abe610253bc5c07.jpg",
+      "photoCredit": "Cookidoo",
+      "photoSource": "https://cookidoo.co.uk/recipes/recipe/en-gb/r802591",
+      "photoAlt": "Fotografía referencial de Serrano"
     },
     {
       "id": "bagel-vegetariano",
@@ -1007,11 +1073,10 @@
       "orderable": false,
       "woocommerceSlug": "bagel-vegetariano",
       "menuSegmentId": "food",
-      "menu3dAssetId": "bagel-vegetariano",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una opción vegetal dentro de la selección de bagels, con queso crema como punto de partida. Frescura y textura en una pieza pensada para una pausa completa."
     },
     {
       "id": "bagel-pavo",
@@ -1041,11 +1106,14 @@
       "orderable": false,
       "woocommerceSlug": "bagel-pavo",
       "menuSegmentId": "food",
-      "menu3dAssetId": "bagel-pavo",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Bagel con pavo y queso crema como base. Una combinación de perfil salado y textura suave para acompañar el café o convertirse en un desayuno completo.",
+      "photoUrl": "https://images.pexels.com/photos/28962758/pexels-photo-28962758/free-photo-of-delicious-bagel-sandwich-at-leon-s-bagels-ny.jpeg?auto=compress&dpr=1&h=750&w=1260",
+      "photoCredit": "Vincent Rivaud",
+      "photoSource": "https://www.pexels.com/photo/delicious-bagel-sandwich-at-leon-s-bagels-ny-28962758/",
+      "photoAlt": "Fotografía referencial de Pavo"
     },
     {
       "id": "bagel-roast-beef",
@@ -1075,11 +1143,14 @@
       "orderable": false,
       "woocommerceSlug": "bagel-roast-beef",
       "menuSegmentId": "food",
-      "menu3dAssetId": "bagel-roast-beef",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Bagel con roast beef y queso crema como base. Una opción de sabor más profundo para quienes prefieren una preparación salada y sustanciosa.",
+      "photoUrl": "https://static.wixstatic.com/media/ea0a75_2f73b5ac41e84922aa66b3d51542d275~mv2.png",
+      "photoCredit": "Bagelito",
+      "photoSource": "https://www.bagelito.com/menus",
+      "photoAlt": "Fotografía referencial de Roast Beef"
     },
     {
       "id": "bagel-salmon",
@@ -1110,11 +1181,14 @@
       "orderable": false,
       "woocommerceSlug": "bagel-salmon",
       "menuSegmentId": "food",
-      "menu3dAssetId": "bagel-salmon",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Bagel con salmón y queso crema como base. Una combinación clásica de perfil delicado y salino para una pausa con más carácter.",
+      "photoUrl": "https://images.pexels.com/photos/9691647/pexels-photo-9691647.jpeg?auto=compress&dpr=1&h=750&w=1260",
+      "photoCredit": "April Miyako",
+      "photoSource": "https://www.pexels.com/photo/a-close-up-shot-of-a-bagel-sandwich-on-a-plate-9691647/",
+      "photoAlt": "Fotografía referencial de Salmón"
     },
     {
       "id": "bowl-mediterraneo",
@@ -1143,11 +1217,14 @@
       "orderable": false,
       "woocommerceSlug": "bowl-mediterraneo",
       "menuSegmentId": "food",
-      "menu3dAssetId": "bowl-mediterraneo",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Un bowl fresco con espinaca, fruta, queso de cabra, semillas y aderezo casero. Contrastes de textura y notas frescas en cada bocado.",
+      "photoUrl": "https://www.skipthedishes.com/_next/image?q=75&url=https%3A%2F%2Fmenu-images-static.skipthedishes.com%2Fimages%2Fresized%2Fitem-e52fa3eaca6d20d10956.jpeg&w=3840",
+      "photoCredit": "SkipTheDishes",
+      "photoSource": "https://www.skipthedishes.com/score-pizza-st-paul-st",
+      "photoAlt": "Fotografía referencial de Mediterráneo"
     },
     {
       "id": "bowl-cesar",
@@ -1174,11 +1251,14 @@
       "orderable": false,
       "woocommerceSlug": "bowl-cesar",
       "menuSegmentId": "food",
-      "menu3dAssetId": "bowl-cesar",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Un bowl con pollo asado y aderezo César. Una opción completa de inspiración clásica; el nombre comercial final está pendiente de confirmación.",
+      "photoUrl": "https://motherofmacroscafe.com/cdn/shop/files/caesarsalad_grande.png?v=1740430729",
+      "photoCredit": "Mother of Macros Café",
+      "photoSource": "https://motherofmacroscafe.com/products/chicken-caesar-salad",
+      "photoAlt": "Fotografía referencial de Bowl César · nombre por confirmar"
     },
     {
       "id": "strudel",
@@ -1201,11 +1281,10 @@
       "orderable": false,
       "woocommerceSlug": "strudel",
       "menuSegmentId": "food",
-      "menu3dAssetId": "strudel",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Strudel de manzana: capas de masa horneada y un centro frutal que acompaña naturalmente una taza de café."
     },
     {
       "id": "cheesecake",
@@ -1228,11 +1307,14 @@
       "orderable": false,
       "woocommerceSlug": "cheesecake",
       "menuSegmentId": "food",
-      "menu3dAssetId": "cheesecake",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Cheesecake de textura cremosa y base delicada. Un postre clásico para cerrar la experiencia con una nota suave.",
+      "photoUrl": "https://jiyaanand2608.github.io/Paws-Cups/images/menu_dessert.png",
+      "photoCredit": "Paws & Cups",
+      "photoSource": "https://jiyaanand2608.github.io/Paws-Cups/menu2.html",
+      "photoAlt": "Fotografía referencial de Cheesecake"
     },
     {
       "id": "panque",
@@ -1255,11 +1337,10 @@
       "orderable": false,
       "woocommerceSlug": "panque",
       "menuSegmentId": "food",
-      "menu3dAssetId": "panque",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Panqué de corte casero, pensado para acompañar una bebida caliente y convertir una pausa breve en un momento completo."
     },
     {
       "id": "brownie",
@@ -1279,11 +1360,14 @@
       "orderable": false,
       "woocommerceSlug": "brownie",
       "menuSegmentId": "food",
-      "menu3dAssetId": "brownie",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Brownie de chocolate con interior denso y superficie ligeramente crujiente. Un bocado intenso para acompañar espresso o café filtrado.",
+      "photoUrl": "https://www.sprinklesbakeandparty.co.za/cdn/shop/files/American_Brownie_Mix_1kg_1200x1200.png?v=1754409495",
+      "photoCredit": "Sprinkles Bake & Party",
+      "photoSource": "https://www.sprinklesbakeandparty.co.za/products/american-brownie-mix-bakels-1kg",
+      "photoAlt": "Fotografía referencial de Brownie"
     },
     {
       "id": "galleta-una",
@@ -1303,11 +1387,10 @@
       "orderable": false,
       "woocommerceSlug": "galleta-una",
       "menuSegmentId": "food",
-      "menu3dAssetId": "galleta-una",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una galleta individual para sumar algo dulce a tu bebida favorita, sin convertir la pausa en un postre grande."
     },
     {
       "id": "galletas-tres",
@@ -1327,11 +1410,10 @@
       "orderable": false,
       "woocommerceSlug": "galletas-tres",
       "menuSegmentId": "food",
-      "menu3dAssetId": "galletas-tres",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Tres galletas para compartir o guardar una para después. Una opción sencilla para acompañar café, té o cacao."
     },
     {
       "id": "pie-limon",
@@ -1351,11 +1433,14 @@
       "orderable": false,
       "woocommerceSlug": "pie-limon",
       "menuSegmentId": "food",
-      "menu3dAssetId": "pie-limon",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Pie de limón con contraste entre acidez cítrica, relleno suave y base horneada. Un final fresco para la carta dulce.",
+      "photoUrl": "https://www.ciudad.com.ar/resizer/v2/2XAET2ZXUBDWTPHFDI6RM4A64U.jpg?auth=bfab24604c7858cc23a91d338765cda61ec1a26398abdbb5c91d04dc3f1b2a27",
+      "photoCredit": "Ciudad Magazine",
+      "photoSource": "https://www.ciudad.com.ar/espectaculos/2026/02/13/lemon-pie-por-coco-carreno-5-consejos-para-no-fallar-y-que-salga-espectacular/",
+      "photoAlt": "Fotografía referencial de Pie de limón"
     },
     {
       "id": "bourbune-ambar",
@@ -1376,11 +1461,14 @@
       "story": "Puebla · 1,300 msnm · variedad Bourbune · proceso natural. Koffein describe notas de fresa, zarzamora y mandarina, con dulzor de chocolate con leche. La tienda permite elegir peso y molienda.",
       "woocommerceSlug": "cafe-bourbune-ambar-natural-puebla",
       "menuSegmentId": "beans",
-      "menu3dAssetId": "bourbune-ambar",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Café de Puebla, proceso natural. El origen y el proceso son el punto de partida; el perfil sensorial vigente debe consultarse según el lote disponible.",
+      "photoUrl": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/f19531127816033.6149d165b9fff.jpg",
+      "photoCredit": "Kronotrop Coffee",
+      "photoSource": "https://www.behance.net/gallery/127816033/Kronotrop-Coffee-Bar-Roastery",
+      "photoAlt": "Fotografía referencial de Bourbune Ámbar · Natural, Puebla"
     },
     {
       "id": "dinastia-altamirano",
@@ -1401,11 +1489,14 @@
       "story": "Veracruz · Finca El Estribo · 1,300 msnm · proceso lavado. Koffein presenta una mezcla de Típica, Bourbon, Caturra y Geisha, con notas de frutos rojos, dulce de leche, chocolate y nueces.",
       "woocommerceSlug": "cafe-dinastia-altamirano-lavado-veracruz",
       "menuSegmentId": "beans",
-      "menu3dAssetId": "dinastia-altamirano",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Café de Veracruz, proceso lavado. Una referencia de origen para explorar cómo el beneficio y el tueste transforman la taza.",
+      "photoUrl": "https://wideawakeph.com/cdn/shop/files/mexico.png?v=1758509905&width=800",
+      "photoCredit": "Wide Awake",
+      "photoSource": "https://wideawakeph.com/products/mexico-veracruz",
+      "photoAlt": "Fotografía referencial de Dinastía Altamirano · Lavado, Veracruz"
     },
     {
       "id": "el-mirador",
@@ -1426,11 +1517,10 @@
       "story": "Zapotitlán de Méndez, Puebla · proceso lavado. Koffein destaca un perfil balanceado y versátil, adecuado para espresso, métodos de filtrado o cold brew.",
       "woocommerceSlug": "cafe-el-mirador-lavado-puebla",
       "menuSegmentId": "beans",
-      "menu3dAssetId": "el-mirador",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Café de Puebla, proceso lavado. Una selección para descubrir el carácter del origen a través de una preparación bien elegida."
     },
     {
       "id": "granel-1kg",
@@ -1450,11 +1540,10 @@
       "orderable": false,
       "woocommerceSlug": "granel-1kg",
       "menuSegmentId": "beans",
-      "menu3dAssetId": "granel-1kg",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Café a granel en presentación de un kilogramo. Consulta en barra el origen y el lote disponible antes de elegir molienda."
     },
     {
       "id": "granel-500g",
@@ -1474,11 +1563,10 @@
       "orderable": false,
       "woocommerceSlug": "granel-500g",
       "menuSegmentId": "beans",
-      "menu3dAssetId": "granel-500g",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Café a granel en presentación de 500 gramos. Una cantidad pensada para mantener tu café de casa y ajustar la molienda a tu método."
     },
     {
       "id": "granel-250g",
@@ -1498,11 +1586,10 @@
       "orderable": false,
       "woocommerceSlug": "granel-250g",
       "menuSegmentId": "beans",
-      "menu3dAssetId": "granel-250g",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Café a granel en presentación de 250 gramos. Una forma práctica de probar un origen o llevar tu selección favorita."
     },
     {
       "id": "helado",
@@ -1522,11 +1609,10 @@
       "orderable": false,
       "woocommerceSlug": "helado",
       "menuSegmentId": "extras",
-      "menu3dAssetId": "helado",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una porción de helado para disfrutar sola o sumar a una preparación de la carta."
     },
     {
       "id": "carga-espresso",
@@ -1546,11 +1632,10 @@
       "orderable": false,
       "woocommerceSlug": "carga-espresso",
       "menuSegmentId": "extras",
-      "menu3dAssetId": "carga-espresso",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Una carga adicional de espresso para ajustar tu bebida a una taza con más presencia de café."
     },
     {
       "id": "leche-vegetal",
@@ -1570,11 +1655,10 @@
       "orderable": false,
       "woocommerceSlug": "leche-vegetal",
       "menuSegmentId": "extras",
-      "menu3dAssetId": "leche-vegetal",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Alternativa de leche vegetal disponible como complemento. Confirma en barra las opciones vigentes."
     },
     {
       "id": "chiles-soya",
@@ -1594,11 +1678,10 @@
       "orderable": false,
       "woocommerceSlug": "chiles-soya",
       "menuSegmentId": "extras",
-      "menu3dAssetId": "chiles-soya",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Complemento de chiles en soya para acompañar los alimentos salados de la carta."
     },
     {
       "id": "honey-mustard",
@@ -1618,11 +1701,10 @@
       "orderable": false,
       "woocommerceSlug": "honey-mustard",
       "menuSegmentId": "extras",
-      "menu3dAssetId": "honey-mustard",
-      "conceptAssetRequired": true,
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
-      "originalTranscriptionPreserved": true
+      "originalTranscriptionPreserved": true,
+      "editorialDescription": "Aderezo Honey Mustard para acompañar bagels y bowls. Una nota dulce y ligeramente ácida para completar el plato."
     }
   ]
 }

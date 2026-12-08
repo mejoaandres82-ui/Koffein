@@ -49,10 +49,10 @@ test("package exposes pinned Wrangler deploy and dry-run commands", async () => 
   assert.match(pkg.scripts.deploy, /wrangler@4\.171\.1 deploy/);
 });
 
-test("all 91 GLB concept assets are copied", async () => {
+test("no 3D model assets are shipped to production", async () => {
   const all = await filesRecursively(path.join(distDir, "assets"));
   const glbs = all.filter((file) => file.toLowerCase().endsWith(".glb"));
-  assert.equal(glbs.length, 91);
+  assert.equal(glbs.length, 0);
 });
 
 test("Workers Static Assets file-count and per-file size limits are respected", async () => {
