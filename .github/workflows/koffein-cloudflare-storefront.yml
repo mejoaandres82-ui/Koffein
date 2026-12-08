@@ -7,14 +7,14 @@ on:
       - feat/koffein-wrangler-static-assets
     paths:
       - "apps/koffein-storefront/**"
-      - "wordpress-plugin/koffein-coffee-experience/assets/**"
+      - "apps/koffein-storefront/source-assets/**"
       - ".github/workflows/koffein-cloudflare-storefront.yml"
   pull_request:
     branches:
       - main
     paths:
       - "apps/koffein-storefront/**"
-      - "wordpress-plugin/koffein-coffee-experience/assets/**"
+      - "apps/koffein-storefront/source-assets/**"
       - ".github/workflows/koffein-cloudflare-storefront.yml"
   workflow_dispatch:
 
