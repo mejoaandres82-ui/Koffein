@@ -24,12 +24,16 @@ test("static storefront output exists", async () => {
   assert.doesNotMatch(html, /MENÚ DIGITAL · VERSIÓN PILOTO/i);
 });
 
-test("canonical V15 menu contains 62 products with unique editorial photography where available", async () => {
+test("canonical V15 menu contains 62 editorial records and 54 visible products with unique photos", async () => {
   const manifest = JSON.parse(await readFile(path.join(distDir, "assets/koffein-digital-menu.v15.json"), "utf8"));
   assert.equal(manifest.products.length, 62);
   assert.ok(manifest.products.every((product) => typeof product.editorialDescription === "string" && product.editorialDescription.length > 20));
   const photos = manifest.products.filter((product) => product.photoUrl).map((product) => product.photoUrl);
   assert.equal(new Set(photos).size, photos.length);
+  const hiddenIds = new Set(["smoothie-pendiente", "granel-500g", "granel-250g", "helado", "carga-espresso", "leche-vegetal", "chiles-soya", "honey-mustard"]);
+  const visible = manifest.products.filter((product) => !hiddenIds.has(product.id));
+  assert.equal(visible.length, 54);
+  assert.ok(visible.every((product) => Boolean(product.photoUrl)));
 });
 
 test("standalone script disables WooCommerce requests and cart session", async () => {

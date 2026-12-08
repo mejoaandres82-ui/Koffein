@@ -455,7 +455,7 @@
 
     if (state.loading) {
       status.textContent = "Preparando la carta Koffein…";
-      grid.innerHTML = '<div class="kcx-empty"><span class="kcx-loader" aria-hidden="true"></span><p>Cargando los 62 productos y sus recursos 3D.</p></div>';
+      grid.innerHTML = '<div class="kcx-empty"><span class="kcx-loader" aria-hidden="true"></span><p>Cargando la selección Koffein.</p></div>';
       return;
     }
 
@@ -483,7 +483,7 @@
     if (heroPhoto && firstImage) {
       heroPhoto.style.backgroundImage = 'linear-gradient(180deg,rgba(17,14,11,.02),rgba(17,14,11,.38)),url("' + String(firstImage).replace(/"/g, "%22") + '")';
       heroPhoto.classList.add("has-product-image");
-      heroPhoto.setAttribute("aria-label", "Imagen conceptual de " + String(products[0].name || "un producto Koffein"));
+      heroPhoto.setAttribute("aria-label", "Fotografía referencial de " + String(products[0].name || "un producto Koffein"));
     }
   }
 
@@ -513,7 +513,7 @@
     var live = product.storeProduct;
     var image = live && Array.isArray(live.images) && live.images.length && live.images[0].src
       ? '<img class="kcx-pairing-image" src="' + escapeHtml(live.images[0].src) + '" alt="' + escapeHtml(product.name || "Producto") + '" loading="lazy" decoding="async" />'
-      : '<span class="kcx-pairing-image kcx-serviceware-fallback" aria-hidden="true">K</span>';
+      : '<span class="kcx-pairing-image kcx-pairing-placeholder" aria-hidden="true">K</span>';
     return '<article class="kcx-pairing-item">' +
       image +
       '<div class="kcx-pairing-copy"><strong>' + escapeHtml(product.name || "Producto Koffein") + '</strong>' +
