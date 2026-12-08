@@ -8,8 +8,8 @@ const sourcePlugin = path.join(repoRoot, "wordpress-plugin/koffein-coffee-experi
 const sourceAssets = path.join(sourcePlugin, "assets");
 const outputDir = path.join(appDir, "dist");
 const outputAssets = path.join(outputDir, "assets");
-const MAX_PAGES_FILE_BYTES = 25 * 1024 * 1024;
-const MAX_PAGES_FILES = 20_000;
+const MAX_WORKERS_ASSET_FILE_BYTES = 25 * 1024 * 1024;
+const MAX_WORKERS_ASSET_FILES = 20_000;
 
 function replaceExactly(source, original, replacement, label) {
   const count = source.split(original).length - 1;
@@ -108,19 +108,19 @@ async function main() {
   await cp(path.join(appDir, "robots.txt"), path.join(outputDir, "robots.txt"));
 
   const assets = await walkFiles(outputDir);
-  if (assets.length > MAX_PAGES_FILES) {
-    throw new Error(`Cloudflare Pages file limit exceeded: ${assets.length} > ${MAX_PAGES_FILES}.`);
+  if (assets.length > MAX_WORKERS_ASSET_FILES) {
+    throw new Error(`Cloudflare Workers Static Assets file limit exceeded: ${assets.length} > ${MAX_WORKERS_ASSET_FILES}.`);
   }
 
   const oversized = [];
   for (const file of assets) {
     const fileStat = await stat(file);
-    if (fileStat.size > MAX_PAGES_FILE_BYTES) {
+    if (fileStat.size > MAX_WORKERS_ASSET_FILE_BYTES) {
       oversized.push({ file: path.relative(outputDir, file), bytes: fileStat.size });
     }
   }
   if (oversized.length) {
-    throw new Error(`Cloudflare Pages individual asset limit exceeded: ${JSON.stringify(oversized)}`);
+    throw new Error(`Cloudflare Workers Static Assets individual asset limit exceeded: ${JSON.stringify(oversized)}`);
   }
 
   const menu = JSON.parse(await readFile(path.join(outputAssets, "koffein-digital-menu.v15.json"), "utf8"));

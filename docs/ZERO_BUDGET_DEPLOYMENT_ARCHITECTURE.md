@@ -1,12 +1,14 @@
 # Koffein zero-budget deployment architecture
 
-**Decision:** publish the V15 customer experience as a static Cloudflare Pages application, not as a WordPress plugin runtime.
+**Decision:** publish the V15 customer experience as Cloudflare Workers Static Assets using Wrangler. Do not use the dashboard's simple uploader for this multi-module app.
 
 ## Why this change is necessary
 
-The accessible site `koffeindotblog.wordpress.com` reports the WordPress.com Simple platform with limited plugin-management support. Its current free plan does not permit the required plugin installation. The V15 repo currently contains a PHP/WordPress adapter, not a standalone website entrypoint.
+The accessible site `koffeindotblog.wordpress.com` is on the WordPress.com free platform and cannot install the current PHP plugin. The V15 repo previously contained only a WordPress/WooCommerce adapter, not a standalone entrypoint.
 
-The new `apps/koffein-storefront` build reuses the existing HTML/CSS/JS experience and the asset library without requiring WordPress or PHP.
+The new `apps/koffein-storefront` build reuses the existing HTML/CSS/JS experience and asset library without WordPress, PHP, or WooCommerce.
+
+The dashboard uploader rejected the archive with: "This uploader does not yet support projects that require a build process. Multiple JavaScript files were found. Please use wrangler deploy instead for full feature support." This is expected for the multi-file app and is not evidence of a malformed build. Cloudflare recommends Workers Static Assets and `wrangler deploy` for new static sites.
 
 ## Zero-budget topology
 
@@ -14,12 +16,12 @@ The new `apps/koffein-storefront` build reuses the existing HTML/CSS/JS experien
 Customer browser
    |
    v
-Cloudflare Pages (*.pages.dev)
-   |-- static HTML/CSS/JS
+Cloudflare Workers Static Assets
+   |-- static HTML/CSS/JS modules
    |-- V15 catalog + concept posters
    |-- 62 menu GLBs + 29 serviceware GLBs
    |
-   +-- Future order API: Cloudflare Worker / Pages Function
+   +-- Future order API: Worker routes + D1 (only after design and validation)
    |
    +-- Future staff integration: Cloudflare Tunnel
                        |
@@ -28,46 +30,53 @@ Cloudflare Pages (*.pages.dev)
                 localhost:3001
 ```
 
+## Actual Cloudflare account state (2026-12-08)
+
+- The account's Workers.dev subdomain is enabled as `koffein`.
+- No Worker scripts were present before this deployment work.
+- No DNS zones are managed in this account.
+- An empty Pages Direct Upload project `koffein-digital-menu` was created earlier, but it has no deployments and is not used by the Workers Static Assets deployment.
+
+The Workers Static Assets script name is `koffein-digital-menu`. Its intended public hostname is `https://koffein-digital-menu.koffein.workers.dev`.
+
+## Build and deploy
+
+The config is `apps/koffein-storefront/wrangler.jsonc` and points at `./dist`. Wrangler CLI is pinned to 4.171.1 in the app's scripts.
+
+From PowerShell at the repository root:
+
+```powershell
+npx --yes wrangler@4.171.1 login
+npm --prefix apps/koffein-storefront run verify
+npm --prefix apps/koffein-storefront run deploy:dry-run
+npm --prefix apps/koffein-storefront run deploy
+```
+
+Authentication is an interactive Cloudflare browser login. Never put API credentials in source control or paste them into chat. Later updates use the same deploy script after pulling main.
+
+## Static asset constraints
+
+Cloudflare Workers Free currently allows up to 20,000 static files per Worker version and 25 MiB per individual asset. The build script and automated tests enforce both limits. The current storefront package has 210 files including 91 GLBs.
+
 ## Hosting decision and plan terms
 
-- **Cloudflare Pages Free:** production pilot host. Static asset requests are free and unlimited; current documented plan limits include 500 builds/month, 20,000 files/site, and 25 MiB per file.
-- **Cloudflare Workers Free:** future API option. Current documented quota includes 100,000 requests/day and 10 ms CPU per invocation. Database and request quotas must be checked before enabling order writes.
-- **Vercel Hobby:** not used for a client/commercial deployment. Vercel's terms restrict Hobby use to personal or non-commercial use. Vercel Pro is paid.
-- **WordPress.com Simple/free:** retained as a separate blog if desired; it is not the app host and cannot install the current plugin.
-
-## Deployment settings and actual state (2026-12-08)
-
-A Cloudflare Pages project named `koffein-digital-menu` has been created. Its URL is `https://koffein-digital-menu.pages.dev`, and its configured build fields are:
-
-| Setting | Value |
-|---|---|
-| Project | `koffein-digital-menu` |
-| Deployment mode | Direct Upload |
-| Build root | `/` |
-| Build command | `npm --prefix apps/koffein-storefront run build` |
-| Build output | `apps/koffein-storefront/dist` |
-| Node | 22 |
-
-**Deployment status:** the project exists but its first deployment has not yet been uploaded. A validated ZIP is available from the successful GitHub Actions artifact `koffein-cloudflare-pages-preview` (run `48142100668`, artifact `16205931622`). It contains 210 files with `index.html` at the archive root, 62 menu GLBs and 29 serviceware GLBs. The build's file-size guard passed.
-
-The Cloudflare GitHub source connection returned error `8000011`: Cloudflare reports that the account has no link to the repository owner's GitHub App installation or that the installation is stale. The API cannot complete Git authorization. The Direct Upload project avoids this blocker. Upload the artifact through Workers & Pages → `koffein-digital-menu` → Create a new deployment → Production → upload ZIP → Save and Deploy.
-
-Cloudflare states that a Direct Upload project cannot later be switched to Git integration. To add automatic deployments later, install/authorize the Cloudflare Workers & Pages GitHub App and create a separate Git-integrated Pages project. Do not delete the current Direct Upload project; it is the ready-made first deployment target.
-
-The connected Cloudflare account currently has no managed DNS zones, so a custom-domain binding is not available yet. The first site can use the Cloudflare-provided `pages.dev` hostname.
+- **Cloudflare Workers Static Assets Free:** primary pilot host. Static asset requests are free and unlimited; static assets have no additional storage charge.
+- **Cloudflare Pages Free:** an empty Direct Upload project exists but is not the deployment target for this flow.
+- **Vercel Hobby:** not used for a client/commercial deployment. Vercel's terms restrict Hobby to personal or non-commercial use; Vercel Pro is paid.
+- **WordPress.com Free:** retained as a separate blog if desired; it is not the app host and cannot install the plugin.
 
 ## Scope boundary of the first deployment
 
-Included: the 62-product V15 menu, current styling, recommendations, Coffee Lab, favourites, conceptual 3D menu models, serviceware prototypes, and responsive front-end.
+Included: the 62-product V15 menu, styling, recommendations, Coffee Lab, favorites, conceptual 3D menu models, serviceware prototypes and responsive frontend.
 
-Not included: verified live prices/availability, WooCommerce cart/checkout, card payments, persistent order storage, a restaurant order dashboard, automatic ingredient inventory synchronization, or a production FloCafe API connection.
+Not included: verified live prices/availability, WooCommerce cart/checkout, card payments, persistent order storage, restaurant order dashboard, automatic ingredient inventory synchronization, or production FloCafe API connection.
 
-Products stay non-orderable unless the business approves an actual ordering channel and provides validated item prices, modifiers, availability, and contact/payment configuration.
+Products stay non-orderable unless the business approves an actual ordering channel and provides validated prices, modifiers, availability and contact/payment configuration.
 
 ## Cloudflare Tunnel gate
 
-Quick Tunnels supply a temporary `trycloudflare.com` hostname with no account/domain requirement and are useful for an isolated connectivity test. They change hostnames, have no uptime guarantee, and are not production tunnels.
+Quick Tunnels supply a temporary `trycloudflare.com` hostname with no account/domain requirement and are useful for isolated connectivity tests. They change hostnames, have no uptime guarantee, and are not production tunnels.
 
-A stable Cloudflare Tunnel needs a domain zone managed by the Cloudflare account. The connected Cloudflare account currently has no zones; the WordPress.com subdomain is not a user-owned DNS zone and cannot be moved into Cloudflare DNS.
+A stable named Cloudflare Tunnel needs a domain zone managed by the account. The connected account currently has no zones; the WordPress.com subdomain is not an owned DNS zone and cannot be moved into Cloudflare DNS.
 
 Do not expose FloCafe port 3001 directly to the internet. Run `cloudflared` on the machine hosting FloCafe and route through an authenticated tunnel only after the domain and security policy are in place.

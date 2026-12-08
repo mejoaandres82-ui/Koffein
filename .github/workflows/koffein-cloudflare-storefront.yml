@@ -1,10 +1,10 @@
-name: Koffein — Cloudflare Static Storefront
+name: Koffein — Cloudflare Workers Static Assets
 
 on:
   push:
     branches:
       - main
-      - feat/cloudflare-zero-budget-storefront
+      - feat/koffein-wrangler-static-assets
     paths:
       - "apps/koffein-storefront/**"
       - "wordpress-plugin/koffein-coffee-experience/assets/**"
@@ -27,9 +27,9 @@ concurrency:
 
 jobs:
   build-and-test:
-    name: Build and test standalone menu
+    name: Build and validate Workers Static Assets
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,10 +45,14 @@ jobs:
       - name: Test package and assets
         run: npm --prefix apps/koffein-storefront test
 
-      - name: Upload Cloudflare Pages output
+      - name: Validate Wrangler deployment bundle (no publish)
+        working-directory: apps/koffein-storefront
+        run: npx --yes wrangler@4.171.1 deploy --dry-run
+
+      - name: Upload validated static output
         uses: actions/upload-artifact@v4
         with:
-          name: koffein-cloudflare-pages-preview
+          name: koffein-workers-static-assets-preview
           path: apps/koffein-storefront/dist/
           if-no-files-found: error
           retention-days: 7
