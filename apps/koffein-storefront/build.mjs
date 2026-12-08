@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,14 +9,6 @@ const outputDir = path.join(appDir, "dist");
 const outputAssets = path.join(outputDir, "assets");
 const MAX_WORKERS_ASSET_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_WORKERS_ASSET_FILES = 20_000;
-
-function replaceExactly(source, original, replacement, label) {
-  const count = source.split(original).length - 1;
-  if (count !== 1) {
-    throw new Error(`Expected exactly one ${label} patch anchor; found ${count}.`);
-  }
-  return source.replace(original, replacement);
-}
 
 async function walkFiles(directory, result = []) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -29,79 +21,25 @@ async function walkFiles(directory, result = []) {
 
 async function main() {
   await stat(sourceAssets);
+  const html = await readFile(path.join(appDir, "index.html"), "utf8");
+  const storefrontScript = await readFile(path.join(sourceAssets, "koffein-experience.js"), "utf8");
+
+  if (!/staticMenuOnly:\s*true/.test(html)) {
+    throw new Error("Production storefront must explicitly run with staticMenuOnly: true.");
+  }
+  if (!/var storePromise = config\.staticMenuOnly\s*\?\s*Promise\.resolve\(\[\]\)/.test(storefrontScript)) {
+    throw new Error("Static menu mode must bypass the WooCommerce products API.");
+  }
+  if (!/if \(config\.staticMenuOnly\) \{\s*state\.cart = null;\s*state\.cartLoaded = false;/.test(storefrontScript)) {
+    throw new Error("Static menu mode must not initialize a remote cart.");
+  }
+  if (!/if \(config\.staticMenuOnly\) \{\s*throw new Error\(/.test(storefrontScript)) {
+    throw new Error("Static menu mode must fail closed for any accidental commerce API call.");
+  }
+
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputAssets, { recursive: true });
   await cp(sourceAssets, outputAssets, { recursive: true });
-
-  let storefrontScript = await readFile(path.join(outputAssets, "koffein-experience.js"), "utf8");
-
-  const wooProductsBlock = `      var storePromise = apiRequest("products?per_page=100&orderby=menu_order&order=asc")
-        .then(function (products) { return Array.isArray(products) ? products : []; })
-        .catch(function (error) {
-          state.storeConnected = false;
-          state.storeError = error && error.message ? error.message : "WooCommerce no respondió.";
-          return [];
-        });`;
-
-  const staticProductsBlock = `      var storePromise = config.staticMenuOnly
-        ? Promise.resolve([])
-        : apiRequest("products?per_page=100&orderby=menu_order&order=asc")
-          .then(function (products) { return Array.isArray(products) ? products : []; })
-          .catch(function (error) {
-            state.storeConnected = false;
-            state.storeError = error && error.message ? error.message : "WooCommerce no respondió.";
-            return [];
-          });`;
-
-  storefrontScript = replaceExactly(
-    storefrontScript,
-    wooProductsBlock,
-    staticProductsBlock,
-    "static menu product-source"
-  );
-
-  storefrontScript = replaceExactly(
-    storefrontScript,
-    "      state.storeConnected = !state.storeError;",
-    "      state.storeConnected = !config.staticMenuOnly && !state.storeError;",
-    "static menu connection-state"
-  );
-
-  const wooCartBlock = `      // The full transcribed menu stays usable when Store API cart/session is unavailable.
-      try {
-        state.cart = await apiRequest("cart");
-        state.cartLoaded = true;
-      } catch (cartError) {
-        state.cart = null;
-        state.cartLoaded = false;
-        showToast("La carta está disponible; el carrito de WooCommerce no respondió.", "error");
-      }
-      renderCart();`;
-
-  const staticCartBlock = `      if (config.staticMenuOnly) {
-        state.cart = null;
-        state.cartLoaded = false;
-      } else {
-        // The full transcribed menu stays usable when Store API cart/session is unavailable.
-        try {
-          state.cart = await apiRequest("cart");
-          state.cartLoaded = true;
-        } catch (cartError) {
-          state.cart = null;
-          state.cartLoaded = false;
-          showToast("La carta está disponible; el carrito de WooCommerce no respondió.", "error");
-        }
-      }
-      renderCart();`;
-
-  storefrontScript = replaceExactly(
-    storefrontScript,
-    wooCartBlock,
-    staticCartBlock,
-    "static menu cart"
-  );
-
-  await writeFile(path.join(outputAssets, "koffein-experience.js"), storefrontScript, "utf8");
   await cp(path.join(appDir, "index.html"), path.join(outputDir, "index.html"));
   await cp(path.join(appDir, "_headers"), path.join(outputDir, "_headers"));
   await cp(path.join(appDir, "robots.txt"), path.join(outputDir, "robots.txt"));
@@ -129,7 +67,7 @@ async function main() {
 
   const glbCount = assets.filter((file) => file.toLowerCase().endsWith(".glb")).length;
   if (glbCount !== 91) {
-    throw new Error(`Expected 91 approved-concept GLB assets (62 menu + 29 serviceware); found ${glbCount}.`);
+    throw new Error(`Expected 91 conceptual GLB assets (62 menu + 29 serviceware); found ${glbCount}.`);
   }
 
   let totalBytes = 0;
