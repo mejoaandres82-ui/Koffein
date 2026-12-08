@@ -16,6 +16,9 @@ on:
       - "tools/publish-approved-kcx-model.mjs"
       - "tools/sync-kcx-approved-assets.mjs"
       - "tests/kcx-commerce-assets.test.mjs"
+      - "tests/kcx-flocafe-bridge.test.mjs"
+      - "docs/FLOCAFE_SUPPLY_BRIDGE.md"
+      - "docs/INTEGRATION_STATUS.md"
       - "docs/KOFFEIN_COMMERCE_INTEGRATION_V14.md"
       - ".github/workflows/koffein-commerce-plugin.yml"
   pull_request:
@@ -69,7 +72,9 @@ jobs:
           node --check tools/sync-kcx-approved-assets.mjs
 
       - name: Check PHP syntax
-        run: php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
+        run: |
+          php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
+          php -l wordpress-plugin/koffein-coffee-experience/includes/class-kcx-flocafe-bridge.php
 
       - name: Validate approved 3D asset registry
         run: node tools/validate-kcx-commerce-assets.mjs
@@ -79,6 +84,9 @@ jobs:
 
       - name: Test approved 3D asset publisher and sync contract
         run: node --test tests/kcx-commerce-assets.test.mjs
+
+      - name: Test FloCafe Supply Bridge safety contract
+        run: node --test tests/kcx-flocafe-bridge.test.mjs
 
       - name: Ensure no private WooCommerce API keys are committed
         run: |
@@ -147,12 +155,12 @@ jobs:
         run: |
           mkdir -p dist
           cd wordpress-plugin
-          zip -r ../dist/koffein-coffee-experience-v0.2.0.zip koffein-coffee-experience
+          zip -r ../dist/koffein-coffee-experience-v0.3.5.zip koffein-coffee-experience
 
       - name: Upload plugin artifact
         uses: actions/upload-artifact@v4
         with:
-          name: koffein-coffee-experience-v0.2.0
-          path: dist/koffein-coffee-experience-v0.2.0.zip
+          name: koffein-coffee-experience-v0.3.5
+          path: dist/koffein-coffee-experience-v0.3.5.zip
           if-no-files-found: error
           retention-days: 30

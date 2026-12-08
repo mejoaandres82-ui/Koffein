@@ -1,6 +1,6 @@
 # KOFFEIN — Casa Tostadora
 
-**Premium Digital Menu & Coffee Discovery · Release candidate 0.3.4**
+**Premium Digital Menu & Coffee Discovery · Release candidate 0.3.5**
 
 Koffein is a specialty coffee roastery and café in Centro, Santiago de Querétaro, Mexico. This repository preserves the brand's cinematic menu experience, product discovery, WooCommerce adapter, 3D concept library, serviceware prototypes, research and automation.
 
@@ -36,7 +36,7 @@ Este archivo es un artefacto del piloto. Instalar únicamente en staging HTTPS h
 
 ## Architecture: from premium menu to café operations
 
-The 0.3.4 release is the customer-facing menu/commerce candidate. It does **not** contain POS, cash management, table service, KDS, inventory, procurement, finance or a production backend.
+The 0.3.5 candidate is the customer-facing menu/commerce release plus a restricted staff-operated FloCafe Supply Bridge. It does **not** include a full POS, cash management, table service, KDS, recipe engine, procurement workflow, accounts payable, finance suite or a standalone production backend. The bridge only posts explicitly authorized receipts and supplier returns to an existing FloCafe API; it does not synchronize WooCommerce stock with raw-material stock.
 
 A separate target architecture now defines Koffein Café OS as a modular operational platform around the premium menu. It is a design specification, not implemented software. Build is phased and requires operational discovery, real data, staging validation and commercial scope approval.
 
@@ -100,4 +100,4 @@ The canonical V15 build is `.github/workflows/koffein-menu-v15-build.yml`; the P
 
 Koffein is a reference experience and paid implementation pilot for learning what a premium restaurant commerce experience requires. The WordPress/WooCommerce layer remains an adapter for the current case, not the architecture of NODALTRA Core.
 
-Koffein Café OS is documented as a future modular application, but it is not connected to NODALTRA or implemented in this repository yet. Reusable engines should be extracted into NODALTRA only after tenant, branch, catalog, pricing/availability, order and permission contracts are stable and tested. Keep Koffein's data and brand isolated.
+Koffein Café OS remains a future modular application and is not connected to NODALTRA. The FloCafe bridge is a bounded adapter, not implementation of the complete operational OS. Reusable engines should be extracted into NODALTRA only after tenant, branch, catalog, pricing/availability, order and permission contracts are stable and tested. Keep Koffein's data and brand isolated.

@@ -13,6 +13,7 @@ on:
       - "tests/kcx-favorites.test.mjs"
       - "tests/kcx-brand-commerce-polish.test.mjs"
       - "tests/kcx-commercial-release.test.mjs"
+      - "tests/kcx-flocafe-bridge.test.mjs"
       - "tools/sync-kcx-coffee-lab.mjs"
       - "catalog/koffein-digital-menu.v15.json"
       - "docs/**"
@@ -26,6 +27,7 @@ on:
       - "tests/kcx-favorites.test.mjs"
       - "tests/kcx-brand-commerce-polish.test.mjs"
       - "tests/kcx-commercial-release.test.mjs"
+      - "tests/kcx-flocafe-bridge.test.mjs"
       - "tools/sync-kcx-coffee-lab.mjs"
       - "catalog/koffein-digital-menu.v15.json"
       - "docs/**"
@@ -69,10 +71,12 @@ jobs:
           node --check wordpress-plugin/koffein-coffee-experience/assets/kcx-neuro-analytics.js
 
       - name: Check PHP syntax
-        run: php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
+        run: |
+          php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
+          php -l wordpress-plugin/koffein-coffee-experience/includes/class-kcx-flocafe-bridge.php
 
       - name: Run V15 menu and recommendation contracts
-        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs tests/kcx-favorites.test.mjs tests/kcx-brand-commerce-polish.test.mjs tests/kcx-commercial-release.test.mjs
+        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs tests/kcx-favorites.test.mjs tests/kcx-brand-commerce-polish.test.mjs tests/kcx-commercial-release.test.mjs tests/kcx-flocafe-bridge.test.mjs
 
       - name: Validate catalogue and approval boundaries
         run: |
@@ -85,13 +89,13 @@ jobs:
         run: |
           mkdir -p dist
           cd wordpress-plugin
-          zip -qr ../dist/koffein-coffee-experience-v0.3.4.zip koffein-coffee-experience
-          unzip -t ../dist/koffein-coffee-experience-v0.3.4.zip
+          zip -qr ../dist/koffein-coffee-experience-v0.3.5.zip koffein-coffee-experience
+          unzip -t ../dist/koffein-coffee-experience-v0.3.5.zip
 
       - name: Upload plugin artifact
         uses: actions/upload-artifact@v4
         with:
-          name: koffein-coffee-experience-v0.3.4
-          path: dist/koffein-coffee-experience-v0.3.4.zip
+          name: koffein-coffee-experience-v0.3.5
+          path: dist/koffein-coffee-experience-v0.3.5.zip
           if-no-files-found: error
           retention-days: 30

@@ -4,9 +4,9 @@ WordPress plugin for Koffein's digital menu, product discovery and WooCommerce s
 
 ## V15 integration candidate
 
-**Version:** 0.3.4  
+**Version:** 0.3.5  
 **Shortcode:** `[koffein_experience]`  
-**Branch:** `feat/koffein-market-conversion-polish-2026-12-07` (incremental refinement of the premium experience engine)
+**Branch:** `feat/flocafe-supply-bridge-v1-2026-12-08` (incremental supply bridge integration)
 
 V15 joins the 62-item owner-transcribed menu, 62 generated 3D concept assets, the 29-SKU PHOTO2GEOMETRY serviceware factory and the WooCommerce purchase path.
 
@@ -30,6 +30,15 @@ V15 joins the 62-item owner-transcribed menu, 62 generated 3D concept assets, th
 - Refined hero proposition and action labels around Mexican origin, Querétaro roasting and coffee discovery.
 - Added concise proof points for the electric roaster and solar-panel energy contribution.
 - Improved the copper primary-button contrast and aligned visible availability labels with WooCommerce stock and purchasability.
+- Added a staff-only FloCafe Supply Bridge: HTTPS server-to-server receipt/return posting, encrypted API-key storage, durable local outbox, stable source-reference idempotency and controlled retries; disabled by default.
+
+### FloCafe supply bridge
+
+The bridge is an optional staff-only tool under **WooCommerce → FloCafe Bridge**. It records a manually accepted supplier receipt or return against a stable FloCafe supply ID. It requires an HTTPS FloCafe base URL and a key scoped to supplies:write; the integration is disabled by default. The API key is encrypted using WordPress authentication salts and is never localized into browser JavaScript.
+
+Every posting requires a unique receipt/delivery-note reference. The plugin persists the exact request in a local outbox before sending; the derived idempotency key stays stable across duplicate submissions and network retries. Transport errors, HTTP 429 and 5xx responses can retry with the same payload/key. HTTP 409 and other 4xx outcomes require manual review and are not retried automatically.
+
+The bridge does not create purchase orders, supplier records, recipes, inventory counts, accounts payable or WooCommerce-to-ingredient stock synchronization. Do not enable it against production until a controlled HTTPS staging test reconciles stock before/after a receipt, replay, conflict and supplier return.
 
 ### Menu data and purchasing
 

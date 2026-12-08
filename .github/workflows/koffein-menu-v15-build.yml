@@ -28,6 +28,7 @@ on:
       - "tests/kcx-pairing-engine.test.mjs"
       - "tests/kcx-coffee-lab.test.mjs"
       - "tests/kcx-favorites.test.mjs"
+      - "tests/kcx-flocafe-bridge.test.mjs"
       - "tools/sync-kcx-coffee-lab.mjs"
       - ".github/workflows/koffein-menu-v15-build.yml"
 
@@ -94,10 +95,12 @@ jobs:
           node --check tools/sync-kcx-serviceware-assets.mjs
 
       - name: Check PHP syntax
-        run: php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
+        run: |
+          php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
+          php -l wordpress-plugin/koffein-coffee-experience/includes/class-kcx-flocafe-bridge.php
 
       - name: Validate menu, serviceware mapping and pinned Foundry source
-        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs tests/kcx-favorites.test.mjs
+        run: node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs tests/kcx-favorites.test.mjs tests/kcx-flocafe-bridge.test.mjs
 
       - name: Validate Coffee Lab learning manifest
         run: node tools/sync-kcx-coffee-lab.mjs --check
@@ -196,21 +199,21 @@ jobs:
         run: |
           mkdir -p dist
           cd wordpress-plugin
-          zip -qr ../dist/koffein-coffee-experience-v0.3.3.zip koffein-coffee-experience
-          unzip -t ../dist/koffein-coffee-experience-v0.3.3.zip
+          zip -qr ../dist/koffein-coffee-experience-v0.3.5.zip koffein-coffee-experience
+          unzip -t ../dist/koffein-coffee-experience-v0.3.5.zip
 
       - name: Build pull request preview ZIP
         if: github.event_name == 'pull_request'
         run: |
           mkdir -p dist
           cd wordpress-plugin
-          zip -qr ../dist/koffein-coffee-experience-v0.3.3-preview.zip koffein-coffee-experience
+          zip -qr ../dist/koffein-coffee-experience-v0.3.5-preview.zip koffein-coffee-experience
 
       - name: Upload WordPress plugin artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.event_name == 'pull_request' && 'koffein-v15-plugin-v0.3.3-preview' || 'koffein-coffee-experience-v0.3.3' }}
-          path: ${{ github.event_name == 'pull_request' && 'dist/koffein-coffee-experience-v0.3.3-preview.zip' || 'dist/koffein-coffee-experience-v0.3.3.zip' }}
+          name: ${{ github.event_name == 'pull_request' && 'koffein-v15-plugin-v0.3.5-preview' || 'koffein-coffee-experience-v0.3.5' }}
+          path: ${{ github.event_name == 'pull_request' && 'dist/koffein-coffee-experience-v0.3.5-preview.zip' || 'dist/koffein-coffee-experience-v0.3.5.zip' }}
           if-no-files-found: error
           retention-days: 30
 

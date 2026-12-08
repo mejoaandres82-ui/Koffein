@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Koffein Coffee Experience
  * Description: Coffee discovery and WooCommerce storefront experience for Koffein.
- * Version: 0.3.4
+ * Version: 0.3.5
  * Author: Koffein Digital Experience
  * Text Domain: koffein-coffee-experience
  */
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 
 if (!class_exists('Koffein_Coffee_Experience')) {
     final class Koffein_Coffee_Experience {
-        const VERSION = '0.3.4';
+        const VERSION = '0.3.5';
         const HANDLE = 'koffein-coffee-experience';
         const MOTION_HANDLE = 'koffein-experience-motion';
         const ANALYTICS_HANDLE = 'koffein-experience-analytics';
@@ -250,4 +250,7 @@ if (!class_exists('Koffein_Coffee_Experience')) {
     }
 
     Koffein_Coffee_Experience::init();
+
+    require_once plugin_dir_path(__FILE__) . 'includes/class-kcx-flocafe-bridge.php';
+    KCX_FloCafe_Bridge::init();
 }
