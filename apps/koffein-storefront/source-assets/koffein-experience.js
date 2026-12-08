@@ -253,6 +253,9 @@
             (config.staticMenuOnly
               ? '<a class="kcx-shop-link" href="' + escapeHtml(config.contactUrl || "#") + '">Visita la barra ↗</a>'
               : '<a class="kcx-shop-link" href="' + escapeHtml(config.shopUrl || "#") + '">Tienda ↗</a><button class="kcx-cart-trigger" type="button" data-action="open-cart" aria-label="Abrir carrito">Bolsa <span data-kcx-cart-count>0</span></button>') +
+            (config.restaurantDashboardUrl
+              ? '<a class="kcx-restaurant-entry" href="' + escapeHtml(config.restaurantDashboardUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Abrir el panel operativo de FloCafe en la red del restaurante">Operación ↗</a>'
+              : '') +
           '</div>' +
         '</header>' +
 

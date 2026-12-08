@@ -20,8 +20,12 @@ test("static storefront output exists", async () => {
   const html = await readFile(path.join(distDir, "index.html"), "utf8");
   assert.match(html, /data-kcx-root/);
   assert.match(html, /staticMenuOnly:\s*true/);
+  assert.match(html, /restaurantDashboardUrl:\s*"http:\/\/flo\.local:3001\/dashboard"/);
   assert.doesNotMatch(html, /kcx-(?:product-3d|menu-concepts|serviceware|shared-model-viewer|coffee-lab)/);
   assert.doesNotMatch(html, /MENÚ DIGITAL · VERSIÓN PILOTO/i);
+  const script = await readFile(path.join(distDir, "assets", "koffein-experience.js"), "utf8");
+  assert.match(script, /kcx-restaurant-entry/);
+  assert.match(script, /target="_blank" rel="noopener noreferrer"/);
   const heroPosterDir = path.join(distDir, "assets/menu-concepts/posters");
   assert.deepEqual((await readdir(heroPosterDir)).sort(), ["doble.jpg"]);
   await readFile(path.join(heroPosterDir, "doble.jpg"));
