@@ -91,12 +91,12 @@ test("remote analytics remain gated by explicit consent", () => {
   assert.match(analytics, /window\.dataLayer\.push/);
 });
 
-test("the report records CI evidence and explicitly blocks production until staging acceptance", () => {
-  assert.match(releaseReport, /56\/56/);
-  assert.match(releaseReport, /40\/40/);
-  assert.match(releaseReport, /10\/10/);
-  assert.match(releaseReport, /No se ha instalado la versión 0\.3\.4 en staging/);
-  assert.match(releaseReport, /NOT READY — producción/);
+test("the report records release evidence and explicitly blocks production until client acceptance", () => {
+  assert.match(releaseReport, /Koffein Commerce/);
+  assert.match(releaseReport, /Koffein Premium Experience/);
+  assert.match(releaseReport, /Koffein V15 Menu \+ 3D/);
+  assert.match(releaseReport, /No hay URL ni acceso administrativo a un WordPress\/WooCommerce de staging del cliente/);
+  assert.match(releaseReport, /PENDIENTE — CI integral final de main e instalación\/aceptación en el entorno real del cliente/);
   assert.match(rAndD, /MikkTSpace/);
 });
 
