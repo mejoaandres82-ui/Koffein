@@ -1,8 +1,8 @@
 # Koffein — validación del release 0.3.5
 
 **Corte de evidencia:** 2026-12-08  
-**Koffein main:** `0c9ab6ea7284f1b2e82f715c15b3ed848474b83f`  
-**FloCafe main (API de inventario):** `f83600d3244093be98ec535ae7446c4582687e92`  
+**Koffein main:** `f79a084db729036af867ca526b0f47b0b69b4402`  
+**FloCafe main (API de inventario):** `37e3247333a52f455de860d9f8169107428535f7`  
 **Resultado:** integración de código fusionada y paquete instalable construido; instalación real en el sitio del cliente pendiente.
 
 ## 1. Resultado ejecutivo
@@ -29,7 +29,7 @@ Esto cierra la entrega de código y del paquete. **No certifica una instalación
 
 En el run V15 de PR, los pasos de regeneración Blender/Cycles y sincronización de activos fueron omitidos por las condiciones del workflow para eventos de PR. No se presentan como una regeneración ejecutada en ese run. El ZIP instalable sí contiene los activos ya versionados.
 
-El CI de FloCafe para el commit squash de `main` se inició como run [48136159824](https://github.com/mejoaandres82-ui/FloCafe/actions/runs/48136159824); consultar su conclusión antes de tratar ese run posterior al merge como PASS. La aceptación del PR ya había pasado el required-checks gate.
+El CI integral más reciente de FloCafe, sobre el HEAD actual de main, es el run [48137637043](https://github.com/mejoaandres82-ui/FloCafe/actions/runs/48137637043). Al corte de esta revisión seguía ejecutando los shards de core y Playwright; no se cuenta como PASS hasta que GitHub publique su conclusión. Los runs de push anteriores se cancelaron al entrar commits de cierre posteriores y no se usan como evidencia.
 
 ## 4. Artefacto instalable 0.3.5
 
@@ -40,7 +40,18 @@ El CI de FloCafe para el commit squash de `main` se inició como run [4813615982
 - Contenido verificado: plugin principal, clase `class-kcx-flocafe-bridge.php`, assets y 91 modelos GLB (62 conceptos de menú + 29 modelos de serviceware).
 - Artefacto original de GitHub Actions: [koffein-coffee-experience-v0.3.5](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47986020026/artifacts/16133589791).
 
-## 5. Contrato funcional incluido
+## 5. Artefacto de instalación FloCafe Windows
+
+- Artefacto: [flocafe-v3.16.0-windows-x64-supply-api-v141](https://github.com/mejoaandres82-ui/FloCafe/actions/runs/48137129251/artifacts/16202517124)
+- Run de build: [48137129251 — PASS](https://github.com/mejoaandres82-ui/FloCafe/actions/runs/48137129251)
+- Commit fuente: `c79fcc51169ebf271483e8f52e272907b4e7efa3`; la comparación con el commit de integración `f83600d` confirma que el único archivo adicional fue el workflow de empaquetado, sin cambios al código de la aplicación.
+- Instalador: `flocafe-3.16.0-win-x64.exe`, 146,651,641 bytes.
+- SHA-256 del instalador: `1304ed7dd18b1d46b8016f2dc9d973c20ce3a12056317e87360a8ffab5bea412`.
+- ZIP del artefacto: 146,718,998 bytes; integridad ZIP PASS.
+- Los cuatro archivos del manifiesto SHA-256 verificaron correctamente.
+- Firma digital: no firmado; el build se generó sin certificado de publisher. No debe presentarse como instalador firmado para distribución pública.
+
+## 6. Contrato funcional incluido
 
 **FloCafe**
 - Migración v141 y ledger durable `integration_supply_postings`.
@@ -58,13 +69,13 @@ El CI de FloCafe para el commit squash de `main` se inició como run [4813615982
 - Reintentos solo para fallos de transporte, 429 y 5xx; 4xx/409 requieren revisión.
 - Deshabilitado por defecto. El operador registra manualmente una recepción o devolución aceptada.
 
-## 6. Frontera del producto
+## 7. Frontera del producto
 
 El bridge no es sincronización automática del stock WooCommerce, ERP, procurement ni cuentas por pagar. No crea proveedores, órdenes de compra, recetas, conversiones de unidades ni cuentas por pagar. Requiere que el insumo exista en FloCafe y que el operador use su ID y unidad base exactos.
 
 WooCommerce continúa siendo la fuente de verdad para precio, disponibilidad, variaciones, carrito y checkout del menú. El catálogo transcrito de 62 registros no se considera conciliado hasta la aprobación del negocio; los conflictos y conceptos 3D no validados conservan sus etiquetas.
 
-## 7. Bloqueos externos para producción
+## 8. Bloqueos externos para producción
 
 1. No hay URL ni acceso administrativo a un WordPress/WooCommerce de staging del cliente en esta ejecución; el plugin no está instalado en su sitio.
 2. No hay una instancia FloCafe del cliente conectada para ejecutar la migración v141, habilitar la API y generar una API key `supplies:write`.
@@ -74,9 +85,9 @@ WooCommerce continúa siendo la fuente de verdad para precio, disponibilidad, va
 
 No se habilitaron escrituras productivas ni se migró una base real durante esta entrega.
 
-## 8. Decisión de release
+## 9. Decisión de release
 
-**PASS — código fusionado, contratos CI aprobados y ZIP 0.3.5 íntegro.**  
-**PENDIENTE — instalación y aceptación en el entorno real del cliente.**
+**PASS — código fusionado, CI de PR aprobado, plugin 0.3.5 e instalador Windows NSIS construidos y verificados.**  
+**PENDIENTE — CI integral final de main e instalación/aceptación en el entorno real del cliente.**
 
 La versión se puede entregar como paquete instalable para una instalación supervisada. No debe anunciarse como instalación productiva ya desplegada ni como sincronización automática de inventario.
