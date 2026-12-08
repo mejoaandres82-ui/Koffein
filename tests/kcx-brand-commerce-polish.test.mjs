@@ -48,7 +48,7 @@ test("the copper primary action uses a legible espresso foreground", () => {
   assert.match(css, /\.kcx-hero-meta\s*\{[^}]*flex-wrap:\s*wrap/s);
 });
 
-test("plugin code, documentation and package workflow share version 0.3.4", () => {
+test("plugin code, documentation and package workflow share version 0.3.5", () => {
   assert.match(php, /Version: 0\.3\.4/);
   assert.match(php, /const VERSION = '0\.3\.4'/);
   assert.match(readme, /\*\*Version:\*\* 0\.3\.4/);
