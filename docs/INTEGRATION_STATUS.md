@@ -2,14 +2,14 @@
 
 **Snapshot:** 2026-12-08  
 **Release candidate integrado:** 0.3.5  
-**Koffein main:** \`0c9ab6ea7284f1b2e82f715c15b3ed848474b83f\`  
-**FloCafe main:** \`f83600d3244093be98ec535ae7446c4582687e92\`  
+**Koffein main:** `0c9ab6ea7284f1b2e82f715c15b3ed848474b83f`  
+**FloCafe main:** `f83600d3244093be98ec535ae7446c4582687e92`  
 **Estado:** paquete técnico integrable y listo para instalación supervisada; no desplegado en el WordPress del cliente.
 
 | Área | Estado | Límite vigente |
 |---|---|---|
 | GitHub / CI | PR #25 y PR #2 fusionadas | CI de PR aprobado; la ejecución push posterior al merge de FloCafe debe finalizar |
-| WordPress adapter | 0.3.5 en \`main\` | Paquete ZIP íntegro; falta instalación en el WordPress real |
+| WordPress adapter | 0.3.5 en `main` | Paquete ZIP íntegro; falta instalación en el WordPress real |
 | WooCommerce Store API | Implementada en el adaptador | Sin pedido/pago sandbox en la tienda del cliente |
 | Menú | 62 registros / cuatro segmentos | Carta transcrita; falta conciliación final con Koffein |
 | 3D de menú | 62 GLB + 62 posters | Conceptos sin aprobación comercial/visual |
@@ -32,13 +32,13 @@
 - Koffein Commerce [47986020026](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47986020026): contrato del bridge, sintaxis, seguridad de credenciales y paquete instalable aprobados.
 - Koffein Premium [47986020146](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47986020146): validación y paquete aprobados.
 - Koffein V15 [47986020057](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47986020057): contratos de menú, Coffee Lab, geometría y paquete de preview/fuentes aprobados.
-- ZIP 0.3.5 extraído y verificado: 40,360,460 bytes; SHA-256 \`90f2a862ff21eccc091281c03de236a456420c10201fad8678fc76dbb3b399d3\`; 91 GLB incluidos.
+- ZIP 0.3.5 extraído y verificado: 40,360,460 bytes; SHA-256 `90f2a862ff21eccc091281c03de236a456420c10201fad8678fc76dbb3b399d3`; 91 GLB incluidos.
 
 ## Requisitos reales para activar el bridge
 
 1. Instalar Koffein 0.3.5 en WordPress/WooCommerce HTTPS.
 2. Ejecutar FloCafe con esquema v141 en la estación del restaurante y habilitar la Integration API.
-3. Crear una API key dedicada con scope \`supplies:write\`.
+3. Crear una API key dedicada con scope `supplies:write`.
 4. Proveer una URL HTTPS estable y restringida que alcance FloCafe desde el servidor WordPress.
 5. Registrar un insumo de prueba y conciliar recepción, replay, conflicto 409, devolución y retry.
 6. Habilitar escrituras solo tras respaldo, conciliación y autorización del negocio.
@@ -51,4 +51,4 @@
 - Que los 62 productos, precios, alérgenos, modelos o vajilla estén aprobados por el negocio.
 - Producción o SaaS multi-tenant por el mero hecho de que GitHub Actions esté verde.
 
-Consulte \`docs/FINAL_RELEASE_VALIDATION.md\`, \`docs/FLOCAFE_SUPPLY_BRIDGE.md\` y \`docs/CLIENT_ACCEPTANCE_CHECKLIST.md\`.
+Consulte `docs/FINAL_RELEASE_VALIDATION.md`, `docs/FLOCAFE_SUPPLY_BRIDGE.md` y `docs/CLIENT_ACCEPTANCE_CHECKLIST.md`.
