@@ -2,8 +2,8 @@
 
 **Snapshot:** 2026-12-08  
 **Release candidate integrado:** 0.3.5  
-**Koffein main:** `f79a084db729036af867ca526b0f47b0b69b4402`  
-**FloCafe main:** `37e3247333a52f455de860d9f8169107428535f7`  
+**Koffein code integration commit:** `0c9ab6ea7284f1b2e82f715c15b3ed848474b83f`  
+**FloCafe code integration commit:** `f83600d3244093be98ec535ae7446c4582687e92`  
 **Estado:** paquete técnico integrable y listo para instalación supervisada; no desplegado en el WordPress del cliente.
 
 | Área | Estado | Límite vigente |
