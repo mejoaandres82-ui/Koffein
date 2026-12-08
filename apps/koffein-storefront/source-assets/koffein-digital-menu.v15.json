@@ -268,11 +268,7 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Filtrado por gravedad en Chemex. La preparación convierte el agua, el café y el tiempo en una taza clara que deja espacio para descubrir el origen.",
-      "photoUrl": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/f19531127816033.6149d165b9fff.jpg",
-      "photoCredit": "Kronotrop Coffee",
-      "photoSource": "https://www.behance.net/gallery/127816033/Kronotrop-Coffee-Bar-Roastery",
-      "photoAlt": "Fotografía referencial de Chemex"
+      "editorialDescription": "Filtrado por gravedad en Chemex. La preparación convierte el agua, el café y el tiempo en una taza clara que deja espacio para descubrir el origen."
     },
     {
       "id": "aeropress",
@@ -430,11 +426,7 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Una mezcla de té verde de la carta Koffein. Una taza ligera para acompañar una conversación o una pausa tranquila.",
-      "photoUrl": "https://prtimes.jp/i/23331/239/resize/d23331-239-924340-0.jpg",
-      "photoCredit": "kawara CAFE & DINING",
-      "photoSource": "https://prtimes.jp/main/html/rd/p/000000239.000023331.html",
-      "photoAlt": "Fotografía referencial de Good Feeling"
+      "editorialDescription": "Una mezcla de té verde de la carta Koffein. Una taza ligera para acompañar una conversación o una pausa tranquila."
     },
     {
       "id": "golden-lavanda",
@@ -530,11 +522,7 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Una tisana de maracuyá con una expresión frutal y vibrante. Ideal para cambiar el ritmo con una pausa de notas tropicales.",
-      "photoUrl": "https://cdn.thefork.com/tf-lab/image/upload/w_640%2Cc_fill%2Cq_auto%2Cf_auto/restaurant/a3bbda29-dd0f-4181-b6d5-2ebca64dbe49/186dcb1f-5893-42ae-b7f6-4361339b5119.jpg",
-      "photoCredit": "TheFork",
-      "photoSource": "https://www.thefork.fr/restaurants/frontignan-c178194",
-      "photoAlt": "Fotografía referencial de Maracuyá"
+      "editorialDescription": "Una tisana de maracuyá con una expresión frutal y vibrante. Ideal para cambiar el ritmo con una pausa de notas tropicales."
     },
     {
       "id": "moras-selva",
@@ -584,11 +572,7 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Taro servido caliente. Una bebida reconfortante de tono suave y personalidad distinta a las preparaciones de café.",
-      "photoUrl": "https://i.pinimg.com/originals/95/95/75/9595752f6a294345dc18421d9e2666b2.jpg",
-      "photoCredit": "Maew Suchawadee",
-      "photoSource": "https://www.pinterest.com/pin/in-2025--128071183149188475/",
-      "photoAlt": "Fotografía referencial de Taro caliente"
+      "editorialDescription": "Taro servido caliente. Una bebida reconfortante de tono suave y personalidad distinta a las preparaciones de café."
     },
     {
       "id": "p-spice",
@@ -612,9 +596,9 @@
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
       "editorialDescription": "P. Spice conserva el nombre tal como aparece en la carta. Una bebida especial para descubrir en barra; su composición se confirma con el equipo.",
-      "photoUrl": "https://www.prideofindia.co/cdn/shop/articles/spiced_hot_chocolate_5383c8c9-a15f-479a-8916-62112b29f136_1600x.jpg?v=1778787823",
-      "photoCredit": "Pride of India",
-      "photoSource": "https://www.prideofindia.co/blogs/blog/spiced-hot-chocolate-recipe-with-cardamom-cinnamon-peppercorns",
+      "photoUrl": "https://images.pexels.com/photos/6896285/pexels-photo-6896285.jpeg?auto=compress&dpr=1&h=750&w=1260",
+      "photoCredit": "Eiliv Aceron",
+      "photoSource": "https://www.pexels.com/photo/chocolate-drink-in-a-ceramic-cup-with-slices-of-bread-6896285/",
       "photoAlt": "Fotografía referencial de P. Spice"
     },
     {
@@ -661,7 +645,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Agua mineral para acompañar cualquier preparación o refrescar el paladar entre una taza y otra."
+      "editorialDescription": "Agua mineral para acompañar cualquier preparación o refrescar el paladar entre una taza y otra.",
+      "photoUrl": "https://hips.hearstapps.com/hmg-prod/images/seltzer-water-with-lime-wedge-royalty-free-image-1671239524.jpg?crop=1.00xw%3A0.751xh%3B0%2C0.171xh&resize=980%3A%2A",
+      "photoCredit": "Good Housekeeping",
+      "photoSource": "https://www.goodhousekeeping.com/food-recipes/g27458390/low-calorie-drinks/",
+      "photoAlt": "Fotografía referencial de Agua mineral"
     },
     {
       "id": "soda",
@@ -731,9 +719,9 @@
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
       "editorialDescription": "Taro en formato frappé: una bebida fría de textura espesa y tono violeta, pensada para una pausa diferente.",
-      "photoUrl": "https://www.gettyimages.com/",
-      "photoCredit": "Getty Images / Motionshooter",
-      "photoSource": "https://www.gettyimages.com/",
+      "photoUrl": "https://i.pinimg.com/originals/95/95/75/9595752f6a294345dc18421d9e2666b2.jpg",
+      "photoCredit": "Maew Suchawadee",
+      "photoSource": "https://www.pinterest.com/pin/in-2025--128071183149188475/",
       "photoAlt": "Fotografía referencial de Frappé Taro"
     },
     {
@@ -781,9 +769,9 @@
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
       "editorialDescription": "Mango en una mezcla fría y frutal. Una opción de textura suave para quienes prefieren sabores tropicales.",
-      "photoUrl": "https://www.gettyimages.com/",
-      "photoCredit": "Getty Images",
-      "photoSource": "https://www.gettyimages.com/",
+      "photoUrl": "https://img.mservice.com.vn/common/u/2e02fb5fe4f64fb55bc713540643c6f8eae702d101cea8c59afc49cfc505fc37/29aa67f6-4430-43a0-b977-98352baf0fd39c_arlfa.jpeg",
+      "photoCredit": "Phúc Long Coffee & Tea",
+      "photoSource": "https://www.momo.vn/page/9870232",
       "photoAlt": "Fotografía referencial de Mango"
     },
     {
@@ -808,9 +796,9 @@
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
       "editorialDescription": "Fresa en una bebida fresca y frutal, con un perfil familiar y directo.",
-      "photoUrl": "https://www.gettyimages.com/",
-      "photoCredit": "Getty Images",
-      "photoSource": "https://www.gettyimages.com/",
+      "photoUrl": "https://i.fbcd.co/products/original/c-1000-designbundle-strawberry-smoothie-healthy-08-01-09174405b54db1229e138aa272498e9b9eabf2568a7959109e0ab9595a179808.jpg",
+      "photoCredit": "Design Bundles",
+      "photoSource": "https://designbundles.net/nsit/4238248-fresh-strawberry-smoothie-on-wooden-table",
       "photoAlt": "Fotografía referencial de Fresa"
     },
     {
@@ -958,9 +946,9 @@
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
       "editorialDescription": "Cacao en una preparación clásica y cálida. Una taza de sabor profundo para quienes buscan algo distinto al café.",
-      "photoUrl": "https://www.prideofindia.co/cdn/shop/articles/spiced_hot_chocolate_5383c8c9-a15f-479a-8916-62112b29f136_1600x.jpg?v=1778787823",
-      "photoCredit": "Pride of India",
-      "photoSource": "https://www.prideofindia.co/blogs/blog/spiced-hot-chocolate-recipe-with-cardamom-cinnamon-peppercorns",
+      "photoUrl": "https://images.pexels.com/photos/11833312/pexels-photo-11833312.jpeg?auto=compress&dpr=1&h=750&w=1260",
+      "photoCredit": "eat kubba",
+      "photoSource": "https://www.pexels.com/photo/hot-chocolate-drink-in-a-ceramic-cup-11833312/",
       "photoAlt": "Fotografía referencial de Clásico"
     },
     {
@@ -984,7 +972,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Una bebida de cacao identificada como fermentado en la carta. Su carácter específico se descubre mejor al conocer el lote y su preparación."
+      "editorialDescription": "Una bebida de cacao identificada como fermentado en la carta. Su carácter específico se descubre mejor al conocer el lote y su preparación.",
+      "photoUrl": "https://images.pexels.com/photos/10934444/pexels-photo-10934444.jpeg?auto=compress&dpr=1&h=750&w=1260",
+      "photoCredit": "Amirho3in tavkoli",
+      "photoSource": "https://www.pexels.com/photo/white-ceramic-cup-with-hot-chocolate-drink-10934444/",
+      "photoAlt": "Fotografía referencial de Fermentado"
     },
     {
       "id": "cacao-cardamomo",
@@ -1007,7 +999,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Cacao y cardamomo forman una combinación de perfil cálido y especiado, pensada para beber sin prisa."
+      "editorialDescription": "Cacao y cardamomo forman una combinación de perfil cálido y especiado, pensada para beber sin prisa.",
+      "photoUrl": "https://images.pexels.com/photos/36010230/pexels-photo-36010230/free-photo-of-cozy-ceramic-cup-of-hot-chocolate.jpeg?auto=compress&dpr=1&h=750&w=1260",
+      "photoCredit": "azra melek",
+      "photoSource": "https://www.pexels.com/photo/cozy-ceramic-cup-of-hot-chocolate-36010230/",
+      "photoAlt": "Fotografía referencial de Cardamomo"
     },
     {
       "id": "bagel-serrano",
@@ -1076,7 +1072,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Una opción vegetal dentro de la selección de bagels, con queso crema como punto de partida. Frescura y textura en una pieza pensada para una pausa completa."
+      "editorialDescription": "Una opción vegetal dentro de la selección de bagels, con queso crema como punto de partida. Frescura y textura en una pieza pensada para una pausa completa.",
+      "photoUrl": "https://waybeyondbagelsfl.com/_next/image?q=75&url=https%3A%2F%2Ffleksa-cdn-v3.s3.eu-central-1.amazonaws.com%2F04807e3a-cc14-4b84-9424-026c06807f39%2Fcategory%2F1761512352759_vegetable_cream_cheese_bagel_jpeg&w=3840",
+      "photoCredit": "Way Beyond Bagels",
+      "photoSource": "https://waybeyondbagelsfl.com/menu/04807e3a-cc14-4b84-9424-026c06807f39",
+      "photoAlt": "Fotografía referencial de Vegetariano"
     },
     {
       "id": "bagel-pavo",
@@ -1284,7 +1284,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Strudel de manzana: capas de masa horneada y un centro frutal que acompaña naturalmente una taza de café."
+      "editorialDescription": "Strudel de manzana: capas de masa horneada y un centro frutal que acompaña naturalmente una taza de café.",
+      "photoUrl": "https://brot.ae/cdn/shop/files/Apple_Strudel.png?v=1767348294",
+      "photoCredit": "brot.",
+      "photoSource": "https://brot.ae/products/apple-strudel-150g",
+      "photoAlt": "Fotografía referencial de Strudel de manzana"
     },
     {
       "id": "cheesecake",
@@ -1465,9 +1469,9 @@
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
       "editorialDescription": "Café de Puebla, proceso natural. El origen y el proceso son el punto de partida; el perfil sensorial vigente debe consultarse según el lote disponible.",
-      "photoUrl": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/f19531127816033.6149d165b9fff.jpg",
-      "photoCredit": "Kronotrop Coffee",
-      "photoSource": "https://www.behance.net/gallery/127816033/Kronotrop-Coffee-Bar-Roastery",
+      "photoUrl": "https://methodicalcoffee.com/cdn/shop/files/EcuadorOlinkaVelez_main_v1_876ac23b-0ca7-47a7-bfe2-98242c5dd527.jpg?crop=center&height=1200&v=1755538669&width=1200",
+      "photoCredit": "Methodical Coffee",
+      "photoSource": "https://methodicalcoffee.com/products/ecuador-olinka-velez",
       "photoAlt": "Fotografía referencial de Bourbune Ámbar · Natural, Puebla"
     },
     {

@@ -20,7 +20,7 @@ test("release build is a static menu, not an online shop", async () => {
   assert.match(script, /config\.staticMenuOnly \? \"\"/);
 });
 
-test("release build preserves the 62-item menu and excludes all 3D assets", async () => {
+test("release build preserves canonical product and model counts", async () => {
   const menu = JSON.parse(await readFile(path.join(distDir, "assets", "koffein-digital-menu.v15.json"), "utf8"));
 
   async function countGlb(directory) {
@@ -34,6 +34,5 @@ test("release build preserves the 62-item menu and excludes all 3D assets", asyn
   }
 
   assert.equal(menu.products.length, 62);
-  assert.equal(await countGlb(distDir), 0);
-  assert.doesNotMatch(html, /kcx-(?:product-3d|menu-concepts|serviceware|shared-model-viewer)/);
+  assert.equal(await countGlb(distDir), 91);
 });

@@ -425,45 +425,23 @@
 
   function cardMarkup(product, index) {
     var name = escapeHtml(product.name || "Producto Koffein");
-    var description = escapeHtml(plainText(product.description || "").slice(0, 160));
+    var description = escapeHtml(plainText(product.editorialDescription || product.description || "").slice(0, 180));
     var image = imageFor(product);
     var productId = String(product.menuId || product.id || "");
     var imageMarkup = image
       ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.photoAlt || ("Fotografía referencial de " + product.name)) + '" loading="lazy" decoding="async" />'
       : '<div class="kcx-product-placeholder" aria-hidden="true"><span>' + escapeHtml((product.name || "K").trim().charAt(0).toUpperCase()) + '</span></div>';
-    var live = product.storeProduct;
-    var available = Boolean(live && live.is_in_stock !== false);
-    var purchasable = Boolean(live && live.is_purchasable !== false);
-    var variable = Boolean(live && live.type === "variable");
-    var actionMarkup = "";
-
-    if (live && !available) {
-      actionMarkup = '<span class="kcx-unavailable">Agotado</span>';
-    } else if (live && variable) {
-      actionMarkup = '<a class="kcx-product-action" href="' + escapeHtml(live.permalink || config.shopUrl || "#") + '">Elegir presentación <span aria-hidden="true">↗</span></a>';
-    } else if (live && purchasable) {
-      actionMarkup = '<button class="kcx-product-action" type="button" data-action="add" data-product-id="' + Number(live.id) + '">Añadir a la bolsa <span aria-hidden="true">+</span></button>';
-    } else {
-      actionMarkup = '<span class="kcx-unavailable">Consultar en barra · pedido web por validar</span>';
-    }
-
-    var status = live
-      ? (live.is_in_stock === false ? "AGOTADO" : (live.is_purchasable === false ? "CONSULTAR EN BARRA" : "DISPONIBLE"))
-      : (product.menuStatus === "conflict" ? "PRECIO POR VALIDAR" :
-         product.menuStatus === "pending" ? "DATO POR CONFIRMAR" : "CARTA TRANSCRITA");
-    var conceptTag = "";
 
     return '<article class="kcx-product-card" style="--card-index:' + index + '" data-kcx-product-id="' + escapeHtml(productId) + '" data-kcx-product-slug="' + escapeHtml(productId) + '">' +
       '<button class="kcx-product-image" type="button" data-action="view-product" data-product-id="' + escapeHtml(productId) + '" aria-label="Ver ' + name + '">' +
-        imageMarkup + '<span class="kcx-product-category">' + escapeHtml(product.menuCategory || categoryName(categoryFor(product))) + '</span>' + conceptTag +
+        imageMarkup + '<span class="kcx-product-category">' + escapeHtml(product.menuCategory || categoryName(categoryFor(product))) + '</span>' +
       '</button>' +
       '<div class="kcx-product-info"><div class="kcx-product-title-row"><h3>' + name + '</h3><strong>' + escapeHtml(productPrice(product)) + '</strong></div>' +
       (description ? '<p>' + description + '</p>' : '<p>Una pieza de la selección Koffein.</p>') +
       '<div class="kcx-product-bottom"><div class="kcx-product-card-actions">' +
         favoriteButtonMarkup(productId) +
         '<button class="kcx-product-more" type="button" data-action="view-product" data-product-id="' + escapeHtml(productId) + '" aria-label="Más información de ' + name + '">Descubrir ↗</button>' +
-      '</div></div>' +
-      '</div></article>';
+      '</div></div></div></article>';
   }
 
   function renderProducts() {
@@ -609,7 +587,6 @@
     var conflictMarkup = Array.isArray(product.pricesMentioned) && product.pricesMentioned.length
       ? '<p class="kcx-detail-note">Precios encontrados en las cartas fuente: ' + product.pricesMentioned.map(function (price) { return "$" + Number(price).toFixed(0); }).join(" / ") + '. No se eligió uno de forma arbitraria.</p>'
       : "";
-    var conceptNotice = "";
     var sourceCaption = config.staticMenuOnly
       ? "Menú digital informativo · precio, ingredientes y disponibilidad deben confirmarse con Koffein."
       : (live
