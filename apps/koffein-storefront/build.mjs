@@ -133,12 +133,15 @@ async function main() {
     throw new Error(`Expected 91 approved-concept GLB assets (62 menu + 29 serviceware); found ${glbCount}.`);
   }
 
+  let totalBytes = 0;
+  for (const file of assets) totalBytes += (await stat(file)).size;
+
   console.log(JSON.stringify({
     output: path.relative(repoRoot, outputDir),
     menuProducts: menu.products.length,
     glbAssets: glbCount,
     files: assets.length,
-    bytes: assets.reduce(async (sumPromise, file) => sumPromise + (await stat(file)).size, Promise.resolve(0)).then((value) => value)
+    bytes: totalBytes
   }, null, 2));
 }
 
