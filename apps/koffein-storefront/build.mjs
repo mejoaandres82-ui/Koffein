@@ -108,14 +108,14 @@ async function main() {
   await cp(path.join(appDir, "robots.txt"), path.join(outputDir, "robots.txt"));
 
   const assets = await walkFiles(outputDir);
-  if (assets.length > MAX_PAGES_FILES) {
-    throw new Error(`Cloudflare Workers Static Assets file limit exceeded: ${assets.length} > ${MAX_PAGES_FILES}.`);
+  if (assets.length > MAX_WORKERS_ASSET_FILES) {
+    throw new Error(`Cloudflare Workers Static Assets file limit exceeded: ${assets.length} > ${MAX_WORKERS_ASSET_FILES}.`);
   }
 
   const oversized = [];
   for (const file of assets) {
     const fileStat = await stat(file);
-    if (fileStat.size > MAX_PAGES_FILE_BYTES) {
+    if (fileStat.size > MAX_WORKERS_ASSET_FILE_BYTES) {
       oversized.push({ file: path.relative(outputDir, file), bytes: fileStat.size });
     }
   }
