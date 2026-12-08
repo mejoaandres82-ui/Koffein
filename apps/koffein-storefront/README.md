@@ -5,7 +5,7 @@ This is the deployable, standalone customer-facing Koffein menu. It runs without
 ## Current behaviour
 
 - Includes the V15 interface, 62 menu records, product-specific editorial descriptions, 55 unique reference photographs across the menu; 54 visible catalogue cards each use a unique photo, recommendations, and favorites.
-- Production excludes all GLB models, concept posters, Photo Geometry/serviceware renders and the isolated 32-card Coffee Lab library.
+- Production excludes all GLB models, every concept poster except the single original hero visual, Photo Geometry/serviceware renders and the isolated 32-card Coffee Lab library.
 - Builds from the maintained source files in `apps/koffein-storefront/source-assets/`; it no longer reads assets from the removed WordPress plugin tree.
 - Uses a static-menu adapter. It deliberately makes no WooCommerce Store API or cart calls.
 - Menu prices and availability are transcribed records and must be confirmed by Koffein before being represented as current/live.
