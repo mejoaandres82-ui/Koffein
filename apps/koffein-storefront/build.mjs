@@ -44,7 +44,7 @@ async function main() {
   // Remove procedural models, concept posters, serviceware renders and their loaders.
   for (const relative of [
     "models",
-    "menu-concepts",
+    "menu-concepts/models",
     "serviceware",
     "kcx-product-models.v1.json",
     "kcx-menu-concept-assets.v1.json",
@@ -60,6 +60,12 @@ async function main() {
     "kcx-coffee-lab.v7.json"
   ]) {
     await rm(path.join(outputAssets, relative), { recursive: true, force: true });
+  }
+  const conceptPosters = path.join(outputAssets, "menu-concepts", "posters");
+  if (await stat(conceptPosters).catch(() => null)) {
+    for (const name of await readdir(conceptPosters)) {
+      if (name !== "doble.jpg") await rm(path.join(conceptPosters, name), { recursive: true, force: true });
+    }
   }
   await cp(path.join(appDir, "index.html"), path.join(outputDir, "index.html"));
   await cp(path.join(appDir, "_headers"), path.join(outputDir, "_headers"));

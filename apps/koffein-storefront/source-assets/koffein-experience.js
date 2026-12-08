@@ -478,12 +478,12 @@
     }
 
     grid.innerHTML = products.map(cardMarkup).join("");
-    var firstImage = imageFor(products[0]);
     var heroPhoto = root.querySelector("[data-kcx-hero-photo]");
-    if (heroPhoto && firstImage) {
-      heroPhoto.style.backgroundImage = 'linear-gradient(180deg,rgba(17,14,11,.02),rgba(17,14,11,.38)),url("' + String(firstImage).replace(/"/g, "%22") + '")';
+    var heroImage = String(config.heroImageUrl || "");
+    if (heroPhoto && heroImage) {
+      heroPhoto.style.backgroundImage = 'linear-gradient(180deg,rgba(17,14,11,.02),rgba(17,14,11,.38)),url("' + heroImage.replace(/"/g, "%22") + '")';
       heroPhoto.classList.add("has-product-image");
-      heroPhoto.setAttribute("aria-label", "Fotografía referencial de " + String(products[0].name || "un producto Koffein"));
+      heroPhoto.setAttribute("aria-label", "Imagen principal de Koffein");
     }
   }
 

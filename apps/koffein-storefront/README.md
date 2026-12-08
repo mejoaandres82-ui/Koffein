@@ -4,7 +4,7 @@ This is the deployable, standalone customer-facing Koffein menu. It runs without
 
 ## Current behaviour
 
-- Includes the V15 interface, 62 menu records, product-specific editorial descriptions, 55 unique reference photographs for visible products, recommendations, and favorites.
+- Includes the V15 interface, 62 menu records, product-specific editorial descriptions, 55 unique reference photographs across the menu; 54 visible catalogue cards each use a unique photo, recommendations, and favorites.
 - Production excludes all GLB models, concept posters, Photo Geometry/serviceware renders and the isolated 32-card Coffee Lab library.
 - Builds from the maintained source files in `apps/koffein-storefront/source-assets/`; it no longer reads assets from the removed WordPress plugin tree.
 - Uses a static-menu adapter. It deliberately makes no WooCommerce Store API or cart calls.
@@ -12,7 +12,7 @@ This is the deployable, standalone customer-facing Koffein menu. It runs without
 - Does not claim that an order, payment, inventory movement, or POS transaction has occurred.
 - Does not expose FloCafe or any secret/API credential to the browser.
 
-The action for products without a verified live commerce mapping remains “Consultar en barra · pedido web por validar”. Online ordering is not enabled.
+Products without a live commerce mapping use the concise “Consulta en barra” action. Online ordering is not enabled. The existing hero composition is preserved with its single original static visual; all product cards use their own sourced reference photo.
 
 ## Local build and tests
 
@@ -83,4 +83,4 @@ Before connecting FloCafe:
 
 ## Asset truthfulness
 
-The menu records remain owner-transcribed and have not been confirmed as current. The 62 menu GLBs and 29 serviceware GLBs are labelled conceptual assets, not exact product photography or verified tableware. Keep those labels visible until the assets are approved by Koffein.
+The menu records remain owner-transcribed and have not been confirmed as current. Product photography is editorial reference imagery from external sources and is not represented as Koffein-owned photography. The unidentified third smoothie is withheld from the catalogue until its actual name and photo are confirmed. Add-on products and coffee pack sizes are integrated into product details.

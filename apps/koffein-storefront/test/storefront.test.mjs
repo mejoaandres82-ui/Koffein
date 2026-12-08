@@ -22,6 +22,7 @@ test("static storefront output exists", async () => {
   assert.match(html, /staticMenuOnly:\s*true/);
   assert.doesNotMatch(html, /kcx-(?:product-3d|menu-concepts|serviceware|shared-model-viewer|coffee-lab)/);
   assert.doesNotMatch(html, /MENÚ DIGITAL · VERSIÓN PILOTO/i);
+  await readFile(path.join(distDir, "assets/menu-concepts/posters/doble.jpg"));
 });
 
 test("canonical V15 menu contains 62 editorial records and 54 visible products with unique photos", async () => {
