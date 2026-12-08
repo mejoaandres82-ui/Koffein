@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#110e0b">
+  <meta name="description" content="Explora el café, la carta y la experiencia de Koffein en Querétaro.">
+  <title>Koffein — Casa Tostadora</title>
+  <link rel="preconnect" href="https://ajax.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://koffein.mx" crossorigin>
+  <link rel="stylesheet" href="/assets/koffein-experience.css">
+  <link rel="stylesheet" href="/assets/kcx-motion.css">
+  <link rel="stylesheet" href="/assets/kcx-menu-3d.css">
+  <link rel="stylesheet" href="/assets/kcx-recommendations.css">
+  <link rel="stylesheet" href="/assets/kcx-pairings.css">
+  <link rel="stylesheet" href="/assets/kcx-coffee-lab.css">
+  <link rel="stylesheet" href="/assets/kcx-favorites.css">
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #110e0b; }
+    body { color: #f1e4d3; }
+    .kcx-static-notice {
+      margin: 0;
+      padding: 9px 18px;
+      color: #e8d8c5;
+      background: #282018;
+      border-bottom: 1px solid rgba(241,228,211,.16);
+      font: 11px/1.5 Inter, Arial, sans-serif;
+      letter-spacing: .035em;
+      text-align: center;
+    }
+    .kcx-static-notice strong { color: #d8b78e; }
+  </style>
+  <script>
+    window.KOFFEIN_EXPERIENCE = {
+      staticMenuOnly: true,
+      apiRoot: "",
+      shopUrl: "#menu",
+      cartUrl: "#menu",
+      checkoutUrl: "#menu",
+      contactUrl: "https://koffein.mx/contacto-visitanos/",
+      logoUrl: "https://koffein.mx/wp-content/uploads/2026/09/Koffein-logo-trans.png",
+      modelManifestUrl: "/assets/kcx-product-models.v1.json",
+      modelAssetBaseUrl: "/assets/models/",
+      menuManifestUrl: "/assets/koffein-digital-menu.v15.json",
+      menuConceptManifestUrl: "/assets/kcx-menu-concept-assets.v1.json",
+      menuConceptAssetBaseUrl: "/assets/menu-concepts/",
+      pairingRulesUrl: "/assets/kcx-pairing-rules.v1.json",
+      coffeeLabManifestUrl: "/assets/kcx-coffee-lab.v7.json",
+      servicewareManifestUrl: "/assets/kcx-serviceware-assets.v1.json",
+      servicewareAssetBaseUrl: "/assets/serviceware/",
+      servicewareMapUrl: "/assets/kcx-menu-serviceware-map.v1.json",
+      viewerLibraryUrl: "https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js",
+      nonce: "",
+      currency: "MXN",
+      showFinder: true,
+      showRoastery: true,
+      showCoffeeLab: true
+    };
+  </script>
+</head>
+<body>
+  <p class="kcx-static-notice"><strong>MENÚ DIGITAL · VERSIÓN PILOTO</strong> — Los precios y la disponibilidad requieren confirmación del establecimiento. La compra en línea aún no está habilitada.</p>
+  <main id="menu">
+    <div class="kcx-root" data-kcx-root>
+      <div class="kcx-loading" role="status" aria-live="polite">
+        <span class="kcx-loader" aria-hidden="true"></span>
+        <span>Preparando la experiencia Koffein…</span>
+      </div>
+      <noscript>Activa JavaScript para explorar el catálogo interactivo de Koffein.</noscript>
+    </div>
+  </main>
+  <script src="/assets/kcx-favorites.js"></script>
+  <script src="/assets/koffein-experience.js"></script>
+  <script src="/assets/kcx-recommendation-engine.js"></script>
+  <script src="/assets/kcx-pairing-engine.js"></script>
+  <script src="/assets/kcx-coffee-lab.js"></script>
+  <script src="/assets/kcx-motion.js"></script>
+  <script src="/assets/kcx-neuro-analytics.js"></script>
+  <script src="/assets/kcx-product-3d.js"></script>
+  <script src="/assets/kcx-shared-model-viewer.js"></script>
+  <script src="/assets/kcx-menu-concepts.js"></script>
+  <script src="/assets/kcx-serviceware.js"></script>
+</body>
+</html>

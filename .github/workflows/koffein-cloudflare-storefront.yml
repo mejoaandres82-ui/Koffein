@@ -1,0 +1,54 @@
+name: Koffein — Cloudflare Static Storefront
+
+on:
+  push:
+    branches:
+      - main
+      - feat/cloudflare-zero-budget-storefront
+    paths:
+      - "apps/koffein-storefront/**"
+      - "wordpress-plugin/koffein-coffee-experience/assets/**"
+      - ".github/workflows/koffein-cloudflare-storefront.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "apps/koffein-storefront/**"
+      - "wordpress-plugin/koffein-coffee-experience/assets/**"
+      - ".github/workflows/koffein-cloudflare-storefront.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: koffein-cloudflare-storefront-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test standalone menu
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build the static storefront
+        run: npm --prefix apps/koffein-storefront run build
+
+      - name: Test package and assets
+        run: npm --prefix apps/koffein-storefront test
+
+      - name: Upload Cloudflare Pages output
+        uses: actions/upload-artifact@v4
+        with:
+          name: koffein-cloudflare-pages-preview
+          path: apps/koffein-storefront/dist/
+          if-no-files-found: error
+          retention-days: 7
