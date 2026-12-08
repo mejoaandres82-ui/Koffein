@@ -35,14 +35,29 @@ test("standalone script disables WooCommerce requests and cart session", async (
   assert.match(script, /if \(config\.staticMenuOnly\) \{\s*state\.cart = null;/);
 });
 
+test("Wrangler targets Workers Static Assets with the generated dist directory", async () => {
+  const config = JSON.parse(await readFile(path.join(appDir, "wrangler.jsonc"), "utf8"));
+  assert.equal(config.name, "koffein-digital-menu");
+  assert.equal(config.workers_dev, true);
+  assert.equal(config.assets.directory, "./dist");
+  assert.equal(config.assets.run_worker_first, false);
+});
+
+test("package exposes pinned Wrangler deploy and dry-run commands", async () => {
+  const pkg = JSON.parse(await readFile(path.join(appDir, "package.json"), "utf8"));
+  assert.match(pkg.scripts["deploy:dry-run"], /wrangler@4\.171\.1 deploy --dry-run/);
+  assert.match(pkg.scripts.deploy, /wrangler@4\.171\.1 deploy/);
+});
+
 test("all 91 GLB concept assets are copied", async () => {
   const all = await filesRecursively(path.join(distDir, "assets"));
   const glbs = all.filter((file) => file.toLowerCase().endsWith(".glb"));
   assert.equal(glbs.length, 91);
 });
 
-test("each deployed file is within Cloudflare Pages file-size limit", async () => {
+test("Workers Static Assets file-count and per-file size limits are respected", async () => {
   const all = await filesRecursively(distDir);
+  assert.ok(all.length <= 20_000, `Expected <= 20,000 files, found ${all.length}`);
   const oversized = [];
   for (const file of all) {
     const info = await stat(file);
