@@ -40,6 +40,33 @@ async function main() {
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputAssets, { recursive: true });
   await cp(sourceAssets, outputAssets, { recursive: true });
+  // The customer-facing release ships the catalogue and photography only.
+  // Remove procedural models, concept posters, serviceware renders and their loaders.
+  for (const relative of [
+    "models",
+    "menu-concepts/models",
+    "serviceware",
+    "kcx-product-models.v1.json",
+    "kcx-menu-concept-assets.v1.json",
+    "kcx-serviceware-assets.v1.json",
+    "kcx-menu-serviceware-map.v1.json",
+    "kcx-menu-3d.css",
+    "kcx-product-3d.js",
+    "kcx-shared-model-viewer.js",
+    "kcx-menu-concepts.js",
+    "kcx-serviceware.js",
+    "kcx-coffee-lab.js",
+    "kcx-coffee-lab.css",
+    "kcx-coffee-lab.v7.json"
+  ]) {
+    await rm(path.join(outputAssets, relative), { recursive: true, force: true });
+  }
+  const conceptPosters = path.join(outputAssets, "menu-concepts", "posters");
+  if (await stat(conceptPosters).catch(() => null)) {
+    for (const name of await readdir(conceptPosters)) {
+      if (name !== "doble.jpg") await rm(path.join(conceptPosters, name), { recursive: true, force: true });
+    }
+  }
   await cp(path.join(appDir, "index.html"), path.join(outputDir, "index.html"));
   await cp(path.join(appDir, "_headers"), path.join(outputDir, "_headers"));
   await cp(path.join(appDir, "robots.txt"), path.join(outputDir, "robots.txt"));
@@ -66,8 +93,8 @@ async function main() {
   }
 
   const glbCount = assets.filter((file) => file.toLowerCase().endsWith(".glb")).length;
-  if (glbCount !== 91) {
-    throw new Error(`Expected 91 conceptual GLB assets (62 menu + 29 serviceware); found ${glbCount}.`);
+  if (glbCount !== 0) {
+    throw new Error(`Production output must not contain 3D models; found ${glbCount} GLB files.`);
   }
 
   let totalBytes = 0;
@@ -77,6 +104,7 @@ async function main() {
     output: path.relative(repoRoot, outputDir),
     menuProducts: menu.products.length,
     glbAssets: glbCount,
+    productsWithPhotography: menu.products.filter((product) => typeof product.photoUrl === "string" && product.photoUrl).length,
     files: assets.length,
     bytes: totalBytes
   }, null, 2));

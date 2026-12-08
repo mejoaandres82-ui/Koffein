@@ -4,14 +4,16 @@ This is the deployable, standalone customer-facing Koffein menu. It runs without
 
 ## Current behaviour
 
-- Includes the V15 interface, 62 menu records, 62 conceptual menu models/posters, 29 serviceware concept models, Coffee Lab, recommendations, and favorites.
+- Includes the V15 interface, 62 menu records, product-specific editorial descriptions, 55 unique reference photographs across the menu; 54 visible catalogue cards each use a unique photo, recommendations, and favorites.
+- Production excludes all GLB models, every concept poster except the single original hero visual, Photo Geometry/serviceware renders and the isolated 32-card Coffee Lab library.
 - Builds from the maintained source files in `apps/koffein-storefront/source-assets/`; it no longer reads assets from the removed WordPress plugin tree.
 - Uses a static-menu adapter. It deliberately makes no WooCommerce Store API or cart calls.
 - Menu prices and availability are transcribed records and must be confirmed by Koffein before being represented as current/live.
 - Does not claim that an order, payment, inventory movement, or POS transaction has occurred.
-- Does not expose FloCafe or any secret/API credential to the browser.
+- Adds a staff-only entry point to FloCafe at `http://flo.local:3001/dashboard`; it works only from the restaurant LAN while FloCafe is running and still requires FloCafe staff login.
+- Does not expose FloCafe API keys or other credentials to the browser.
 
-The action for products without a verified live commerce mapping remains “Consultar en barra · pedido web por validar”. Online ordering is not enabled.
+Products without a live commerce mapping use the concise “Consulta en barra” action. Online ordering is not enabled. The existing hero composition is preserved with its single original static visual; all product cards use their own sourced reference photo.
 
 ## Local build and tests
 
@@ -73,8 +75,8 @@ Before enabling online orders:
 3. Implement server-side order validation and durable order storage; never put administrative keys in browser code.
 4. Only then add Worker routes and a database binding if required.
 
-Before connecting FloCafe:
-1. Keep the local API bound to localhost and keep port 3001 closed to inbound internet traffic.
+Before connecting FloCafe beyond the local network:
+1. Keep the local API bound to the restaurant host and keep port 3001 closed to inbound internet traffic.
 2. Use a Cloudflare Tunnel; do not expose a raw port.
 3. A Quick Tunnel is for temporary development only: its URL changes and it has no uptime guarantee.
 4. A stable named tunnel/public hostname requires a domain managed in the Cloudflare account. The account currently has no zones, so production tunnel routing is not configured.
@@ -82,4 +84,4 @@ Before connecting FloCafe:
 
 ## Asset truthfulness
 
-The menu records remain owner-transcribed and have not been confirmed as current. The 62 menu GLBs and 29 serviceware GLBs are labelled conceptual assets, not exact product photography or verified tableware. Keep those labels visible until the assets are approved by Koffein.
+The menu records remain owner-transcribed and have not been confirmed as current. Product photography is editorial reference imagery from external sources and is not represented as Koffein-owned photography. The unidentified third smoothie is withheld from the catalogue until its actual name and photo are confirmed. Add-on products and coffee pack sizes are integrated into product details.
