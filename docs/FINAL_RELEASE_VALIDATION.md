@@ -1,8 +1,8 @@
 # Koffein — validación del release 0.3.5
 
 **Corte de evidencia:** 2026-12-08  
-**Koffein main:** `f79a084db729036af867ca526b0f47b0b69b4402`  
-**FloCafe main (API de inventario):** `37e3247333a52f455de860d9f8169107428535f7`  
+**Koffein code integration commit:** `0c9ab6ea7284f1b2e82f715c15b3ed848474b83f`  
+**FloCafe code integration commit:** `f83600d3244093be98ec535ae7446c4582687e92`  
 **Resultado:** integración de código fusionada y paquete instalable construido; instalación real en el sitio del cliente pendiente.
 
 ## 1. Resultado ejecutivo
