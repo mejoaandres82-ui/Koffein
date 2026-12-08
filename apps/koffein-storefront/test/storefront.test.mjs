@@ -20,12 +20,16 @@ test("static storefront output exists", async () => {
   const html = await readFile(path.join(distDir, "index.html"), "utf8");
   assert.match(html, /data-kcx-root/);
   assert.match(html, /staticMenuOnly:\s*true/);
-  assert.match(html, /compra en línea aún no está habilitada/i);
+  assert.doesNotMatch(html, /kcx-(?:product-3d|menu-concepts|serviceware|shared-model-viewer|coffee-lab)/);
+  assert.doesNotMatch(html, /MENÚ DIGITAL · VERSIÓN PILOTO/i);
 });
 
-test("canonical V15 menu contains exactly 62 products", async () => {
+test("canonical V15 menu contains 62 products with unique editorial photography where available", async () => {
   const manifest = JSON.parse(await readFile(path.join(distDir, "assets/koffein-digital-menu.v15.json"), "utf8"));
   assert.equal(manifest.products.length, 62);
+  assert.ok(manifest.products.every((product) => typeof product.editorialDescription === "string" && product.editorialDescription.length > 20));
+  const photos = manifest.products.filter((product) => product.photoUrl).map((product) => product.photoUrl);
+  assert.equal(new Set(photos).size, photos.length);
 });
 
 test("standalone script disables WooCommerce requests and cart session", async () => {

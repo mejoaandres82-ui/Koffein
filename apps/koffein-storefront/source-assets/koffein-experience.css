@@ -877,3 +877,10 @@
   .kcx-detail-copy { padding: 28px 22px 26px; }
   .kcx-detail-copy h2 { font-size: 38px; padding-right: 26px; }
 }
+
+.kcx-detail-addons { margin:1.35rem 0 0; padding-top:1.1rem; border-top:1px solid rgba(241,228,211,.13); }
+.kcx-detail-addons h3 { margin:0 0 .75rem; font:600 .88rem/1.3 var(--kcx-font-sans,inherit); letter-spacing:.02em; }
+.kcx-detail-addons > div { display:flex; flex-wrap:wrap; gap:.5rem; }
+.kcx-detail-addons > div > span { display:flex; flex-direction:column; gap:.2rem; padding:.65rem .8rem; border:1px solid rgba(241,228,211,.12); border-radius:.75rem; background:rgba(241,228,211,.035); }
+.kcx-detail-addons strong { font-size:.78rem; font-weight:600; }
+.kcx-detail-addons small { opacity:.65; font-size:.72rem; }

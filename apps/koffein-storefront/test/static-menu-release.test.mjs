@@ -15,7 +15,7 @@ test("release build is a static menu, not an online shop", async () => {
   assert.match(script, /var storePromise = config\.staticMenuOnly\s*\?\s*Promise\.resolve\(\[\]\)/);
   assert.match(script, /if \(config\.staticMenuOnly\) \{\s*state\.cart = null;\s*state\.cartLoaded = false;/);
   assert.match(script, /if \(config\.staticMenuOnly\) \{\s*throw new Error\(/);
-  assert.match(script, /Menú digital informativo/);
+  assert.doesNotMatch(script, /Imagen conceptual 3D|Photo Geometry|Serviceware|Coffee Lab/);
   assert.match(script, /config\.staticMenuOnly\s*\?\s*'<a class=\"kcx-shop-link\"/);
   assert.match(script, /config\.staticMenuOnly \? \"\"/);
 });

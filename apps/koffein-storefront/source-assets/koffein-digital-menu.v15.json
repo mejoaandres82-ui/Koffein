@@ -700,7 +700,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Una soda sencilla y refrescante para acompañar la carta sin robarle protagonismo a los sabores."
+      "editorialDescription": "Una soda sencilla y refrescante para acompañar la carta sin robarle protagonismo a los sabores.",
+      "photoUrl": "https://muma.wenqr.com/images/WEN-b41d2c-sprite.png",
+      "photoCredit": "Muma Oyun Tatlı Kafe",
+      "photoSource": "https://muma.wenqr.com/Menu",
+      "photoAlt": "Fotografía referencial de Soda"
     },
     {
       "id": "frappe-chai",
@@ -723,7 +727,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Chai en una versión fría y cremosa. La textura del frappé transforma el perfil especiado en una bebida para disfrutar lentamente."
+      "editorialDescription": "Chai en una versión fría y cremosa. La textura del frappé transforma el perfil especiado en una bebida para disfrutar lentamente.",
+      "photoUrl": "https://www.wallaceflynncollective.com/cdn/shop/files/a789407e-59ff-5c14-a08e-3464a337a332.jpg?v=1737748467&width=1445",
+      "photoCredit": "Wallace Flynn Collective",
+      "photoSource": "https://www.wallaceflynncollective.com/products/capora-3-5-lb-vanilla-chai-latte-mix-coffee-shop-quality",
+      "photoAlt": "Fotografía referencial de Frappé Chai"
     },
     {
       "id": "frappe-taro",
@@ -773,7 +781,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Pumpkin Spice en versión frappé. Una mezcla de café y notas cálidas presentada en formato frío."
+      "editorialDescription": "Pumpkin Spice en versión frappé. Una mezcla de café y notas cálidas presentada en formato frío.",
+      "photoUrl": "https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/pumpkin_spice_frappe.jpg",
+      "photoCredit": "SnapCalorie",
+      "photoSource": "https://www.snapcalorie.com/nutrition/es/pumpkin_spice_frappe_nutrition.html",
+      "photoAlt": "Fotografía referencial de Frappé Pumpkin Spice"
     },
     {
       "id": "smoothie-mango",
