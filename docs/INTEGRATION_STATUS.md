@@ -2,14 +2,14 @@
 
 **Snapshot:** 2026-12-08  
 **Release candidate integrado:** 0.3.5  
-**Koffein main:** `0c9ab6ea7284f1b2e82f715c15b3ed848474b83f`  
-**FloCafe main:** `f83600d3244093be98ec535ae7446c4582687e92`  
+**Koffein main:** `f79a084db729036af867ca526b0f47b0b69b4402`  
+**FloCafe main:** `37e3247333a52f455de860d9f8169107428535f7`  
 **Estado:** paquete técnico integrable y listo para instalación supervisada; no desplegado en el WordPress del cliente.
 
 | Área | Estado | Límite vigente |
 |---|---|---|
-| GitHub / CI | PR #25 y PR #2 fusionadas | CI de PR aprobado; la ejecución push posterior al merge de FloCafe debe finalizar |
-| WordPress adapter | 0.3.5 en `main` | Paquete ZIP íntegro; falta instalación en el WordPress real |
+| GitHub / CI | PR #25 y PR #2 fusionadas | CI de ambas PR aprobado; CI integral de main #48137637043 aún en ejecución al corte |
+| WordPress adapter | 0.3.5 en `main` | Paquete ZIP íntegro y verificado; falta instalación en el WordPress real |
 | WooCommerce Store API | Implementada en el adaptador | Sin pedido/pago sandbox en la tienda del cliente |
 | Menú | 62 registros / cuatro segmentos | Carta transcrita; falta conciliación final con Koffein |
 | 3D de menú | 62 GLB + 62 posters | Conceptos sin aprobación comercial/visual |
@@ -22,7 +22,7 @@
 | Analytics | Eventos locales / dataLayer con consentimiento | Sin colector persistente ni dashboard |
 | Flavor Intelligence | Seed I+D incluida | 13 ingredientes y 8 hipótesis; no es runtime ni cata validada |
 | Food/Beverage Replica Asset OS | Rama PR #14 separada | Fuera del release comercial actual |
-| FloCafe Supply Bridge | Plugin 0.3.5 + endpoint v141 fusionados | Manual, staff-only, deshabilitado por defecto; falta staging HTTPS y conciliación física |
+| FloCafe Supply Bridge | Plugin 0.3.5 + endpoint v141 fusionados | Manual, staff-only, deshabilitado por defecto; instalador Windows NSIS construido; falta staging HTTPS y conciliación física |
 | Inventario OS / recetas / compras / AP / cocina / delivery | No implementados por este bridge | El bridge no equivale a un módulo completo de inventario o procurement |
 | NODALTRA Core | No conectado | Se extraerán módulos solo cuando existan contratos Core estables |
 
@@ -32,16 +32,18 @@
 - Koffein Commerce [47986020026](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47986020026): contrato del bridge, sintaxis, seguridad de credenciales y paquete instalable aprobados.
 - Koffein Premium [47986020146](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47986020146): validación y paquete aprobados.
 - Koffein V15 [47986020057](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47986020057): contratos de menú, Coffee Lab, geometría y paquete de preview/fuentes aprobados.
-- ZIP 0.3.5 extraído y verificado: 40,360,460 bytes; SHA-256 `90f2a862ff21eccc091281c03de236a456420c10201fad8678fc76dbb3b399d3`; 91 GLB incluidos.
+- ZIP Koffein 0.3.5 extraído y verificado: 40,360,460 bytes; SHA-256 `90f2a862ff21eccc091281c03de236a456420c10201fad8678fc76dbb3b399d3`; 91 GLB incluidos.
+- Instalador FloCafe Windows x64 [run 48137129251](https://github.com/mejoaandres82-ui/FloCafe/actions/runs/48137129251): PASS; EXE de 146,651,641 bytes; SHA-256 `1304ed7dd18b1d46b8016f2dc9d973c20ce3a12056317e87360a8ffab5bea412`; build sin firma digital.
 
 ## Requisitos reales para activar el bridge
 
-1. Instalar Koffein 0.3.5 en WordPress/WooCommerce HTTPS.
-2. Ejecutar FloCafe con esquema v141 en la estación del restaurante y habilitar la Integration API.
-3. Crear una API key dedicada con scope `supplies:write`.
-4. Proveer una URL HTTPS estable y restringida que alcance FloCafe desde el servidor WordPress.
-5. Registrar un insumo de prueba y conciliar recepción, replay, conflicto 409, devolución y retry.
-6. Habilitar escrituras solo tras respaldo, conciliación y autorización del negocio.
+1. Instalar FloCafe Windows v3.16.0 con la build que incluye API v141; respaldar la base antes del primer arranque/migración.
+2. Instalar Koffein 0.3.5 en WordPress/WooCommerce HTTPS.
+3. Ejecutar FloCafe con esquema v141 en la estación del restaurante y habilitar la Integration API.
+4. Crear una API key dedicada con scope `supplies:write`.
+5. Proveer una URL HTTPS estable y restringida que alcance FloCafe desde el servidor WordPress.
+6. Registrar un insumo de prueba y conciliar recepción, replay, conflicto 409, devolución y retry.
+7. Habilitar escrituras solo tras respaldo, conciliación y autorización del negocio.
 
 ## Qué no debe prometerse
 
