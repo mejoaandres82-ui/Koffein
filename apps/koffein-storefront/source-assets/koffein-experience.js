@@ -141,6 +141,9 @@
   }
 
   async function apiRequest(path, options) {
+    if (config.staticMenuOnly) {
+      throw new Error("El menú digital está en modo informativo; la compra web no está habilitada.");
+    }
     var requestOptions = options || {};
     var headers = new Headers(requestOptions.headers || {});
     headers.set("Accept", "application/json");
@@ -257,8 +260,9 @@
             (config.showCoffeeLab !== false ? '<a href="#kcx-lab">Coffee Lab</a>' : '') +
           '</nav>' +
           '<div class="kcx-header-actions">' +
-            '<a class="kcx-shop-link" href="' + escapeHtml(config.shopUrl || "#") + '">Tienda ↗</a>' +
-            '<button class="kcx-cart-trigger" type="button" data-action="open-cart" aria-label="Abrir carrito">Bolsa <span data-kcx-cart-count>0</span></button>' +
+            (config.staticMenuOnly
+              ? '<a class="kcx-shop-link" href="' + escapeHtml(config.contactUrl || "#") + '">Visita la barra ↗</a>'
+              : '<a class="kcx-shop-link" href="' + escapeHtml(config.shopUrl || "#") + '">Tienda ↗</a><button class="kcx-cart-trigger" type="button" data-action="open-cart" aria-label="Abrir carrito">Bolsa <span data-kcx-cart-count>0</span></button>') +
           '</div>' +
         '</header>' +
 
@@ -297,7 +301,10 @@
             '</div>' +
             '<div class="kcx-status" data-kcx-catalog-status role="status" aria-live="polite">Conectando con la tienda…</div>' +
             '<div class="kcx-product-grid" data-kcx-product-grid></div>' +
-            '<div class="kcx-catalogue-footer"><span>PRECIOS Y DISPONIBILIDAD · FUENTE: KOFFEIN STORE</span><a href="' + escapeHtml(config.shopUrl || "#") + '">Ver tienda completa ↗</a></div>' +
+            '<div class="kcx-catalogue-footer"><span>' +
+              (config.staticMenuOnly ? 'PRECIOS Y DISPONIBILIDAD · DATOS TRANSCRITOS / PENDIENTES DE VALIDACIÓN' : 'PRECIOS Y DISPONIBILIDAD · FUENTE: KOFFEIN STORE') +
+              '</span><a href="' + escapeHtml(config.staticMenuOnly ? (config.contactUrl || "#") : (config.shopUrl || "#")) + '">' +
+              (config.staticMenuOnly ? 'Visita la barra ↗' : 'Ver tienda completa ↗') + '</a></div>' +
           '</section>' +
 
           finder +
@@ -310,16 +317,18 @@
           '</section>' +
         '</main>' +
 
-        '<footer class="kcx-footer"><span>KOFFEIN — CASA TOSTADORA</span><span>EL ARTE DE HACER CAFÉ</span><a href="' + escapeHtml(config.shopUrl || "#") + '">Tienda ↗</a></footer>' +
+        '<footer class="kcx-footer"><span>KOFFEIN — CASA TOSTADORA</span><span>EL ARTE DE HACER CAFÉ</span><a href="' + escapeHtml(config.staticMenuOnly ? (config.contactUrl || "#") : (config.shopUrl || "#")) + '">' + (config.staticMenuOnly ? 'Visita la barra ↗' : 'Tienda ↗') + '</a></footer>' +
         '<div class="kcx-toast" data-kcx-toast role="status" aria-live="polite"></div>' +
       '</div>' +
 
       '<dialog class="kcx-product-dialog" data-kcx-product-dialog aria-labelledby="kcx-product-title"><div data-kcx-product-detail></div></dialog>' +
-      '<dialog class="kcx-cart-dialog" data-kcx-cart-dialog aria-labelledby="kcx-cart-title">' +
-        '<div class="kcx-cart-head"><div><div class="kcx-section-kicker">YOUR SELECTION</div><h2 id="kcx-cart-title">Tu bolsa.</h2></div><button class="kcx-icon-button" type="button" data-action="close-cart" aria-label="Cerrar bolsa">×</button></div>' +
-        '<div class="kcx-cart-content" data-kcx-cart-content><p>Preparando tu bolsa…</p></div>' +
-        '<div class="kcx-cart-foot"><div class="kcx-cart-total"><span>Subtotal</span><strong data-kcx-cart-total>—</strong></div><a class="kcx-button kcx-button-primary kcx-checkout" data-action="checkout" href="' + escapeHtml(config.checkoutUrl || "#") + '">Continuar al checkout ↗</a><a class="kcx-cart-link" href="' + escapeHtml(config.cartUrl || "#") + '">Ver carrito completo</a></div>' +
-      '</dialog>' +
+      (config.staticMenuOnly ? "" :
+        '<dialog class="kcx-cart-dialog" data-kcx-cart-dialog aria-labelledby="kcx-cart-title">' +
+          '<div class="kcx-cart-head"><div><div class="kcx-section-kicker">YOUR SELECTION</div><h2 id="kcx-cart-title">Tu bolsa.</h2></div><button class="kcx-icon-button" type="button" data-action="close-cart" aria-label="Cerrar bolsa">×</button></div>' +
+          '<div class="kcx-cart-content" data-kcx-cart-content><p>Preparando tu bolsa…</p></div>' +
+          '<div class="kcx-cart-foot"><div class="kcx-cart-total"><span>Subtotal</span><strong data-kcx-cart-total>—</strong></div><a class="kcx-button kcx-button-primary kcx-checkout" data-action="checkout" href="' + escapeHtml(config.checkoutUrl || "#") + '">Continuar al checkout ↗</a><a class="kcx-cart-link" href="' + escapeHtml(config.cartUrl || "#") + '">Ver carrito completo</a></div>' +
+        '</dialog>'
+      ) +
       '<dialog class="kcx-lab-dialog" data-kcx-lab-dialog aria-labelledby="kcx-lab-dialog-title">' +
         '<button class="kcx-lab-dialog-close" type="button" data-kcx-lab-close aria-label="Cerrar Coffee Lab">×</button>' +
         '<div data-kcx-lab-detail></div>' +
@@ -477,8 +486,9 @@
     var products = getProductsForSegment();
     status.textContent = state.segment === "favorites"
       ? products.length + " favoritos guardados en este dispositivo"
-      : state.products.length + " productos del menú · " +
-        state.storeProductCount + " vinculados a WooCommerce";
+      : config.staticMenuOnly
+        ? state.products.length + " productos de la carta · menú informativo"
+        : state.products.length + " productos del menú · " + state.storeProductCount + " vinculados a WooCommerce";
     if (!products.length) {
       var emptyMessage = state.segment === "favorites"
         ? "Aún no guardas favoritos en este dispositivo. Usa «Guardar» en cualquier producto para crear tu lista."
@@ -538,6 +548,7 @@
   }
 
   function mountApprovedPairings(primaryProduct, primarySlug) {
+    if (config.staticMenuOnly) return;
     var engine = window.KCXPairingEngine;
     if (!engine || typeof engine.findPairings !== "function") return;
     loadPairingRules().then(function (rules) {
@@ -601,9 +612,11 @@
     var conceptNotice = product.conceptPoster
       ? '<p class="kcx-concept-disclaimer">La imagen y el modelo 3D son una visualización conceptual generada por el sistema de producción. No son fotografía verificada ni confirman receta, cristalería, porción o emplatado real de Koffein.</p>'
       : "";
-    var sourceCaption = live
-      ? "Precio y disponibilidad vigentes consultados en WooCommerce."
-      : "Carta transcrita · precio, ingredientes y disponibilidad deben confirmarse con Koffein.";
+    var sourceCaption = config.staticMenuOnly
+      ? "Menú digital informativo · precio, ingredientes y disponibilidad deben confirmarse con Koffein."
+      : (live
+        ? "Precio y disponibilidad vigentes consultados en WooCommerce."
+        : "Carta transcrita · precio, ingredientes y disponibilidad deben confirmarse con Koffein.");
 
     target.innerHTML =
       '<div class="kcx-product-detail">' +
@@ -711,13 +724,15 @@
         return response.json();
       });
 
-      var storePromise = apiRequest("products?per_page=100&orderby=menu_order&order=asc")
-        .then(function (products) { return Array.isArray(products) ? products : []; })
-        .catch(function (error) {
-          state.storeConnected = false;
-          state.storeError = error && error.message ? error.message : "WooCommerce no respondió.";
-          return [];
-        });
+      var storePromise = config.staticMenuOnly
+        ? Promise.resolve([])
+        : apiRequest("products?per_page=100&orderby=menu_order&order=asc")
+          .then(function (products) { return Array.isArray(products) ? products : []; })
+          .catch(function (error) {
+            state.storeConnected = false;
+            state.storeError = error && error.message ? error.message : "WooCommerce no respondió.";
+            return [];
+          });
 
       var results = await Promise.all([menuPromise, storePromise]);
       var menu = results[0];
@@ -733,7 +748,7 @@
 
       state.menu = menu;
       state.storeProductCount = 0;
-      state.storeConnected = !state.storeError;
+      state.storeConnected = !config.staticMenuOnly && !state.storeError;
       state.products = menu.products.map(function (item) {
         var storeProduct = bySlug[String(item.woocommerceSlug || "").toLowerCase()] ||
           bySlug[String(item.id || "").toLowerCase()] || null;
@@ -778,17 +793,22 @@
       event("catalog_loaded", {
         productCount: state.products.length,
         storeProductCount: state.storeProductCount,
-        source: "koffein-menu-v15+woocommerce"
+        source: config.staticMenuOnly ? "koffein-menu-v15-static" : "koffein-menu-v15+woocommerce"
       });
 
-      // The full transcribed menu stays usable when Store API cart/session is unavailable.
-      try {
-        state.cart = await apiRequest("cart");
-        state.cartLoaded = true;
-      } catch (cartError) {
+      if (config.staticMenuOnly) {
         state.cart = null;
         state.cartLoaded = false;
-        showToast("La carta está disponible; el carrito de WooCommerce no respondió.", "error");
+      } else {
+        // The full transcribed menu stays usable when Store API cart/session is unavailable.
+        try {
+          state.cart = await apiRequest("cart");
+          state.cartLoaded = true;
+        } catch (cartError) {
+          state.cart = null;
+          state.cartLoaded = false;
+          showToast("La carta está disponible; el carrito de WooCommerce no respondió.", "error");
+        }
       }
       renderCart();
     } catch (error) {
