@@ -1,6 +1,6 @@
-# Checklist de aceptación del cliente — Koffein
+# Checklist de aceptación del cliente — Koffein 0.3.5
 
-Este checklist convierte el candidato 0.3.4 en una entrega aceptable para el negocio. La aceptación debe firmarse después de completar el staging; los checks técnicos de GitHub no sustituyen esta revisión.
+Este checklist convierte el release técnico 0.3.5 en una entrega comercial aceptable. La aceptación se firma después de completar el staging; los checks técnicos de GitHub no sustituyen la revisión del negocio.
 
 ## A. Marca y contenido
 - [ ] Logo oficial correcto, sin recreación por IA.
@@ -53,7 +53,21 @@ Este checklist convierte el candidato 0.3.4 en una entrega aceptable para el neg
 - [ ] Aviso de privacidad y tratamiento de datos revisados.
 - [ ] No se almacenan claves privadas, información de pago ni datos personales en localStorage.
 
-## G. Aceptación y publicación
+## G. FloCafe Supply Bridge
+- [ ] FloCafe está actualizado a la versión con migración v141 y existe respaldo previo verificable.
+- [ ] Integration API habilitada explícitamente; Demo Mode desactivado.
+- [ ] API key dedicada creada con scope mínimo supplies:write y guardada fuera de código/logs.
+- [ ] WordPress alcanza FloCafe por HTTPS estable; el puerto 3001 no está expuesto directamente a Internet.
+- [ ] Insumo de staging identificado por ID y unidad base exactos.
+- [ ] Recepción de prueba actualiza stock y crea un solo movimiento/auditoría.
+- [ ] Replay de la misma referencia no duplica el movimiento.
+- [ ] Mismo Idempotency-Key con payload distinto devuelve 409 y no muta stock.
+- [ ] Devolución válida actualiza el stock y conserva el crédito como evidencia de auditoría.
+- [ ] Fallo temporal/429/5xx reintenta con el payload y clave originales.
+- [ ] Conciliación física de stock documentada.
+- [ ] El operador sabe revocar la API key y deshabilitar el bridge.
+
+## H. Aceptación y publicación
 - [ ] QA funcional firmado por el responsable técnico.
 - [ ] Catálogo y activos aprobados por el responsable de Koffein.
 - [ ] Pedido de prueba validado por el negocio.
@@ -61,4 +75,4 @@ Este checklist convierte el candidato 0.3.4 en una entrega aceptable para el neg
 - [ ] Backups y procedimiento de rollback revisados.
 - [ ] Aprobación expresa por escrito para publicar en producción.
 
-**Criterio de aprobación:** todas las casillas A–G deben completarse o documentarse como excepción firmada. Si hay un bloqueo de precio, alérgeno, SKU, pago, privacidad o exactitud de producto, no se publica el flujo afectado.
+**Criterio de aprobación:** todas las casillas A–H deben completarse o documentarse como excepción firmada. Si hay un bloqueo de precio, alérgeno, SKU, pago, privacidad, inventario o exactitud de producto, no se publica el flujo afectado.
