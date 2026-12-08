@@ -268,7 +268,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Filtrado por gravedad en Chemex. La preparación convierte el agua, el café y el tiempo en una taza clara que deja espacio para descubrir el origen."
+      "editorialDescription": "Filtrado por gravedad en Chemex. La preparación convierte el agua, el café y el tiempo en una taza clara que deja espacio para descubrir el origen.",
+      "photoUrl": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/f19531127816033.6149d165b9fff.jpg",
+      "photoCredit": "Kronotrop Coffee",
+      "photoSource": "https://www.behance.net/gallery/127816033/Kronotrop-Coffee-Bar-Roastery",
+      "photoAlt": "Fotografía referencial de Chemex"
     },
     {
       "id": "aeropress",
@@ -426,7 +430,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Una mezcla de té verde de la carta Koffein. Una taza ligera para acompañar una conversación o una pausa tranquila."
+      "editorialDescription": "Una mezcla de té verde de la carta Koffein. Una taza ligera para acompañar una conversación o una pausa tranquila.",
+      "photoUrl": "https://images.pexels.com/photos/37649555/pexels-photo-37649555/free-photo-of-elegant-herbal-tea-with-purple-flowers.jpeg?auto=compress&dpr=1&h=750&w=1260",
+      "photoCredit": "Masuma Rahaman",
+      "photoSource": "https://www.pexels.com/photo/elegant-herbal-tea-with-purple-flowers-37649555/",
+      "photoAlt": "Fotografía referencial de Good Feeling"
     },
     {
       "id": "golden-lavanda",
@@ -449,7 +457,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Una mezcla de té negro identificada en la carta como Golden Lavanda. Su nombre evoca una taza aromática y serena."
+      "editorialDescription": "Una mezcla de té negro identificada en la carta como Golden Lavanda. Su nombre evoca una taza aromática y serena.",
+      "photoUrl": "https://images.pexels.com/photos/19826010/pexels-photo-19826010/free-photo-of-a-cup-of-black-tea-with-flowers-on-top.jpeg?auto=compress&dpr=1&h=750&w=1260",
+      "photoCredit": "Rahime Gül",
+      "photoSource": "https://www.pexels.com/photo/a-cup-of-black-tea-with-flowers-on-top-19826010/",
+      "photoAlt": "Fotografía referencial de Golden Lavanda"
     },
     {
       "id": "abril-en-mexico",
@@ -472,7 +484,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Una mezcla de té negro de la selección. Una invitación a descubrir una combinación cuyo perfil final se confirma en barra."
+      "editorialDescription": "Una mezcla de té negro de la selección. Una invitación a descubrir una combinación cuyo perfil final se confirma en barra.",
+      "photoUrl": "https://images.pexels.com/photos/2752031/pexels-photo-2752031.jpeg?auto=compress&dpr=1&h=750&w=1260",
+      "photoCredit": "Ray Piedra",
+      "photoSource": "https://www.pexels.com/photo/ceramic-cup-filled-with-tea-2752031/",
+      "photoAlt": "Fotografía referencial de Abril en México"
     },
     {
       "id": "chai-herbal",
@@ -522,7 +538,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Una tisana de maracuyá con una expresión frutal y vibrante. Ideal para cambiar el ritmo con una pausa de notas tropicales."
+      "editorialDescription": "Una tisana de maracuyá con una expresión frutal y vibrante. Ideal para cambiar el ritmo con una pausa de notas tropicales.",
+      "photoUrl": "https://news.mynavi.jp/article/20220418-2324316/images/001.jpg",
+      "photoCredit": "Mynavi News",
+      "photoSource": "https://news.mynavi.jp/article/20220418-2324316/",
+      "photoAlt": "Fotografía referencial de Maracuyá"
     },
     {
       "id": "moras-selva",
@@ -572,7 +592,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Taro servido caliente. Una bebida reconfortante de tono suave y personalidad distinta a las preparaciones de café."
+      "editorialDescription": "Taro servido caliente. Una bebida reconfortante de tono suave y personalidad distinta a las preparaciones de café.",
+      "photoUrl": "https://www.costco.com.mx/medias/sys_master/products/h2f/h91/367936522289182.jpg",
+      "photoCredit": "Costco México",
+      "photoSource": "https://www.costco.com.mx/Grocery/Grocery/Leches-y-Bebidas/Gourmet-Healthy-Bebida-de-Taro-700-g/p/695980",
+      "photoAlt": "Fotografía referencial de Taro caliente"
     },
     {
       "id": "p-spice",
@@ -622,7 +646,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Chai servido caliente, con una presencia especiada que acompaña los días tranquilos y las pausas largas."
+      "editorialDescription": "Chai servido caliente, con una presencia especiada que acompaña los días tranquilos y las pausas largas.",
+      "photoUrl": "https://www.guiadasemana.com.br/contentFiles/image/opt_w1024h1024/2019/06/FEA/63866_shutterstock-689939614.jpg",
+      "photoCredit": "Guia da Semana",
+      "photoSource": "https://www.guiadasemana.com.br/receitas/galeria/aprenda-a-fazer-chai-o-cha-indiano",
+      "photoAlt": "Fotografía referencial de Chai caliente"
     },
     {
       "id": "agua-mineral",
@@ -872,7 +900,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Koicha es una preparación más concentrada y densa de matcha. Una experiencia de té de carácter profundo, distinta al batido ligero."
+      "editorialDescription": "Koicha es una preparación más concentrada y densa de matcha. Una experiencia de té de carácter profundo, distinta al batido ligero.",
+      "photoUrl": "https://cdn.shopify.com/s/files/1/0853/2761/0204/files/matcha-koicha-denso-chawan-textura-umami.jpg?v=1774535065",
+      "photoCredit": "Genbu Matcha",
+      "photoSource": "https://genbumatcha.com/blogs/te-matcha/yame",
+      "photoAlt": "Fotografía referencial de Koicha"
     },
     {
       "id": "matcha-frappe",
@@ -922,7 +954,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Matcha servido caliente. Una preparación de té verde que pone en primer plano su color, aroma y textura."
+      "editorialDescription": "Matcha servido caliente. Una preparación de té verde que pone en primer plano su color, aroma y textura.",
+      "photoUrl": "https://miyamoto2525.shop/img/latte.png",
+      "photoCredit": "良抹茶",
+      "photoSource": "https://miyamoto2525.shop/",
+      "photoAlt": "Fotografía referencial de Matcha caliente"
     },
     {
       "id": "cacao-clasico",
@@ -1344,7 +1380,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Panqué de corte casero, pensado para acompañar una bebida caliente y convertir una pausa breve en un momento completo."
+      "editorialDescription": "Panqué de corte casero, pensado para acompañar una bebida caliente y convertir una pausa breve en un momento completo.",
+      "photoUrl": "https://static.wixstatic.com/media/b70c78_bf6cbb52d2cf4e8cbb959063a8051461~mv2.png/v1/fill/w_480%2Ch_534%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/b70c78_bf6cbb52d2cf4e8cbb959063a8051461~mv2.png",
+      "photoCredit": "La Pastelería de Paris",
+      "photoSource": "https://www.lapasteleriadeparis.com/product-page/panque-de-lim%C3%B3n-amarillo",
+      "photoAlt": "Fotografía referencial de Panqué"
     },
     {
       "id": "brownie",
@@ -1394,7 +1434,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Una galleta individual para sumar algo dulce a tu bebida favorita, sin convertir la pausa en un postre grande."
+      "editorialDescription": "Una galleta individual para sumar algo dulce a tu bebida favorita, sin convertir la pausa en un postre grande.",
+      "photoUrl": "https://images.pexels.com/photos/8329233/pexels-photo-8329233.jpeg?auto=compress&dpr=1&h=750&w=1260",
+      "photoCredit": "Amanda Lim",
+      "photoSource": "https://www.pexels.com/photo/close-up-photo-of-chocolate-cookies-on-ceramic-plate-8329233/",
+      "photoAlt": "Fotografía referencial de Galleta · 1 pieza"
     },
     {
       "id": "galletas-tres",
@@ -1417,7 +1461,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Tres galletas para compartir o guardar una para después. Una opción sencilla para acompañar café, té o cacao."
+      "editorialDescription": "Tres galletas para compartir o guardar una para después. Una opción sencilla para acompañar café, té o cacao.",
+      "photoUrl": "https://duulp0xsp2qmz.cloudfront.net/flex-axilco/media/images/6358b67c40c1d_c65b8aacc6cafedae081bc7fdc3791a4.jpg",
+      "photoCredit": "Axil Coffee",
+      "photoSource": "https://catering.axilcoffee.com.au/chocolate-chip-cookie",
+      "photoAlt": "Fotografía referencial de Galletas · 3 piezas"
     },
     {
       "id": "pie-limon",
@@ -1524,13 +1572,17 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Café de Puebla, proceso lavado. Una selección para descubrir el carácter del origen a través de una preparación bien elegida."
+      "editorialDescription": "Café de Puebla, proceso lavado. Una selección para descubrir el carácter del origen a través de una preparación bien elegida.",
+      "photoUrl": "https://images.squarespace-cdn.com/content/v1/55f315a6e4b044a1a33ae53c/1563906175589-TOHSW0292P3QDYUBN7YJ/Sightglass-Bag-spill-PB-2_1x1.jpg",
+      "photoCredit": "Peter Belanger / Sightglass Coffee",
+      "photoSource": "https://www.peterbelanger.com/blog/2019/7/sightglass-coffee",
+      "photoAlt": "Fotografía referencial de El Mirador · Lavado, Puebla"
     },
     {
       "id": "granel-1kg",
       "segment": "Café en grano",
       "category": "A granel",
-      "name": "A granel · 1 kg",
+      "name": "Café a granel",
       "price": null,
       "description": "Presentación de café a granel.",
       "image": 0,
@@ -1538,7 +1590,7 @@
       "priceRange": null,
       "pricesMentioned": [],
       "ingredients": [],
-      "note": "El precio no es legible en la carta transcrita.",
+      "note": "Presentaciones: 250 g · 500 g · 1 kg. Precio por confirmar.",
       "url": "",
       "source": "Carta transcrita por el propietario; validar vigencia.",
       "orderable": false,
@@ -1547,7 +1599,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Café a granel en presentación de un kilogramo. Consulta en barra el origen y el lote disponible antes de elegir molienda."
+      "editorialDescription": "Café para llevar en presentaciones de 250 g, 500 g y 1 kg. Consulta en barra el origen, lote y molienda disponibles.",
+      "photoUrl": "https://mycoffeeexplorer.com/images/coffees/intelligentsia-coffee-burundi-mugano-1771339995664.webp",
+      "photoCredit": "My Coffee Explorer",
+      "photoSource": "https://mycoffeeexplorer.com/roasters/intelligentsia-coffee",
+      "photoAlt": "Fotografía referencial de A granel · 1 kg"
     },
     {
       "id": "granel-500g",
@@ -1616,7 +1672,11 @@
       "livePriceSource": "woocommerce",
       "orderableOnlyWhenLiveWooCommerceProductExists": true,
       "originalTranscriptionPreserved": true,
-      "editorialDescription": "Una porción de helado para disfrutar sola o sumar a una preparación de la carta."
+      "editorialDescription": "Una porción de helado para disfrutar sola o sumar a una preparación de la carta.",
+      "photoUrl": "https://cdnimg.webstaurantstore.com/images/products/large/660576/2620610.jpg",
+      "photoCredit": "WebstaurantStore",
+      "photoSource": "https://www.webstaurantstore.com/oringer-peppermint-hard-serve-ice-cream-extract-1-gallon/711OREXPEPPG.html",
+      "photoAlt": "Fotografía referencial de Helado"
     },
     {
       "id": "carga-espresso",

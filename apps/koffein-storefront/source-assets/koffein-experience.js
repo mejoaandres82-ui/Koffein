@@ -67,7 +67,6 @@
     drinks: "Bebidas",
     food: "Cocina",
     beans: "Café en grano",
-    extras: "Complementos"
   };
 
   function escapeHtml(value) {
@@ -372,6 +371,8 @@
     var categories = [];
     state.products.forEach(function (product) {
       if (state.segment !== "all" && categoryFor(product) !== state.segment) return;
+      var productId = String(product.menuId || product.id || "");
+      if (product.menuCategory === "Complementos" || productId === "granel-500g" || productId === "granel-250g") return;
       var name = menuFamily(product);
       if (categories.indexOf(name) < 0) categories.push(name);
     });
@@ -394,6 +395,10 @@
         return categoryFor(product) === state.segment;
       });
     }
+    list = list.filter(function (product) {
+      var productId = String(product.menuId || product.id || "");
+      return product.menuCategory !== "Complementos" && productId !== "granel-500g" && productId !== "granel-250g";
+    });
     if (state.subcategory !== "all") {
       list = list.filter(function (product) {
         return menuFamily(product) === state.subcategory;
@@ -406,6 +411,7 @@
           product.name,
           product.menuCategory,
           product.description,
+          product.editorialDescription,
           product.note,
           ...(Array.isArray(product.ingredients) ? product.ingredients : [])
         ].join(" ").toLocaleLowerCase("es-MX");
@@ -587,11 +593,17 @@
     var conflictMarkup = Array.isArray(product.pricesMentioned) && product.pricesMentioned.length
       ? '<p class="kcx-detail-note">Precios encontrados en las cartas fuente: ' + product.pricesMentioned.map(function (price) { return "$" + Number(price).toFixed(0); }).join(" / ") + '. No se eligió uno de forma arbitraria.</p>'
       : "";
-    var sourceCaption = config.staticMenuOnly
-      ? "Menú digital informativo · precio, ingredientes y disponibilidad deben confirmarse con Koffein."
-      : (live
-        ? "Precio y disponibilidad vigentes consultados en WooCommerce."
-        : "Carta transcrita · precio, ingredientes y disponibilidad deben confirmarse con Koffein.");
+    var addonIds = /bagel|bowl|postre|brownie|cheesecake|pie|strudel|panque/.test(String(product.menuCategory || "").toLowerCase())
+      ? ["chiles-soya", "honey-mustard", "helado"]
+      : ["carga-espresso", "leche-vegetal", "helado"];
+    var addonItems = state.products.filter(function (item) {
+      return addonIds.indexOf(String(item.menuId || item.id || "")) >= 0;
+    });
+    var addOnMarkup = addonItems.length
+      ? '<section class="kcx-detail-addons"><h3>Completa tu elección</h3><div>' + addonItems.map(function (item) {
+          return '<span><strong>' + escapeHtml(item.name) + '</strong><small>' + escapeHtml(item.price == null ? "Consultar" : "$" + Number(item.price).toFixed(0)) + '</small></span>';
+        }).join("") + '</div></section>'
+      : "";
 
     target.innerHTML =
       '<div class="kcx-product-detail">' +
@@ -602,8 +614,7 @@
           '<strong class="kcx-detail-price">' + escapeHtml(productPrice(product)) + '</strong>' +
 
           (description ? '<p class="kcx-detail-summary">' + escapeHtml(description) + '</p>' : '') +
-          ingredientMarkup + noteMarkup + conflictMarkup +
-          '<p class="kcx-detail-source">' + escapeHtml(sourceCaption) + '</p>' +
+          ingredientMarkup + noteMarkup + conflictMarkup + addOnMarkup +
           '<div class="kcx-detail-actions">' + favoriteButtonMarkup(String(product.menuId || product.id || "")) + action + (live ? '<a class="kcx-text-link" href="' + escapeHtml(live.permalink || config.shopUrl || "#") + '">Ver ficha en tienda ↗</a>' : '') + '</div>' +
         '</div>' +
       '</div>';
