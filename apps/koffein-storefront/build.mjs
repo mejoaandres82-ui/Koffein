@@ -24,7 +24,7 @@ async function main() {
   const html = await readFile(path.join(appDir, "index.html"), "utf8");
   const storefrontScript = await readFile(path.join(sourceAssets, "koffein-experience.js"), "utf8");
 
-  if (!/staticMenuOnly:\\s*true/.test(html)) {
+  if (!/staticMenuOnly:\s*true/.test(html)) {
     throw new Error("Production storefront must explicitly run with staticMenuOnly: true.");
   }
   if (!/var storePromise = config\.staticMenuOnly\s*\?\s*Promise\.resolve\(\[\]\)/.test(storefrontScript)) {
