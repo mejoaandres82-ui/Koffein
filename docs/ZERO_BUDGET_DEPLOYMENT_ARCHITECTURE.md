@@ -35,19 +35,26 @@ Cloudflare Pages (*.pages.dev)
 - **Vercel Hobby:** not used for a client/commercial deployment. Vercel's terms restrict Hobby use to personal or non-commercial use. Vercel Pro is paid.
 - **WordPress.com Simple/free:** retained as a separate blog if desired; it is not the app host and cannot install the current plugin.
 
-## Deployment settings
+## Deployment settings and actual state (2026-12-08)
 
-Cloudflare Pages, connected to GitHub repository `mejoaandres82-ui/Koffein`:
+A Cloudflare Pages project named `koffein-digital-menu` has been created. Its URL is `https://koffein-digital-menu.pages.dev`, and its configured build fields are:
 
 | Setting | Value |
 |---|---|
-| Production branch | `main` after acceptance |
-| Root directory | `/` |
+| Project | `koffein-digital-menu` |
+| Deployment mode | Direct Upload |
+| Build root | `/` |
 | Build command | `npm --prefix apps/koffein-storefront run build` |
 | Build output | `apps/koffein-storefront/dist` |
 | Node | 22 |
 
-The first deployment uses the Cloudflare-provided `pages.dev` host. The current Cloudflare account has no managed DNS zones and no Pages projects, so no custom-domain binding or Pages deployment is currently active.
+**Deployment status:** the project exists but its first deployment has not yet been uploaded. A validated ZIP is available from the successful GitHub Actions artifact `koffein-cloudflare-pages-preview` (run `48142100668`, artifact `16205931622`). It contains 210 files with `index.html` at the archive root, 62 menu GLBs and 29 serviceware GLBs. The build's file-size guard passed.
+
+The Cloudflare GitHub source connection returned error `8000011`: Cloudflare reports that the account has no link to the repository owner's GitHub App installation or that the installation is stale. The API cannot complete Git authorization. The Direct Upload project avoids this blocker. Upload the artifact through Workers & Pages → `koffein-digital-menu` → Create a new deployment → Production → upload ZIP → Save and Deploy.
+
+Cloudflare states that a Direct Upload project cannot later be switched to Git integration. To add automatic deployments later, install/authorize the Cloudflare Workers & Pages GitHub App and create a separate Git-integrated Pages project. Do not delete the current Direct Upload project; it is the ready-made first deployment target.
+
+The connected Cloudflare account currently has no managed DNS zones, so a custom-domain binding is not available yet. The first site can use the Cloudflare-provided `pages.dev` hostname.
 
 ## Scope boundary of the first deployment
 
