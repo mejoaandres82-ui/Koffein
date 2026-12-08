@@ -242,6 +242,9 @@ if (!class_exists('KCX_FloCafe_Bridge')) {
                 ),
                 false
             );
+            if ($enabled) {
+                self::schedule_pending_postings();
+            }
 
             self::redirect('settings_saved');
         }
@@ -282,7 +285,7 @@ if (!class_exists('KCX_FloCafe_Bridge')) {
             }
 
             $unit = isset($_POST['unit']) ? trim(sanitize_text_field(wp_unslash($_POST['unit']))) : '';
-            if ($unit === '' || strlen($unit) > 32 || !preg_match('/^[A-Za-z][A-Za-z0-9 _\/-]{0,31}$/', $unit)) {
+            if ($unit === '' || strlen($unit) > 16 || !preg_match('/^[A-Za-z][A-Za-z0-9 _\/-]{0,15}$/', $unit)) {
                 return new WP_Error('invalid_unit', 'Indica la unidad base exacta registrada en FloCafe.');
             }
 
@@ -303,7 +306,7 @@ if (!class_exists('KCX_FloCafe_Bridge')) {
                 $body = array(
                     'movement_type' => 'receive',
                     'quantity' => $quantity,
-                    'unit' => $unit,
+                    'unit' => strtolower($unit),
                     'currency' => $currency,
                     'total_cost_minor' => $amount_minor,
                 );
@@ -381,12 +384,13 @@ if (!class_exists('KCX_FloCafe_Bridge')) {
                         $key
                     )
                 );
-                return new WP_Error(
-                    'duplicate_source_reference',
-                    $existing
-                        ? 'Esta referencia ya existe en la outbox (estado: ' . sanitize_key($existing->status) . '). No se creó un segundo movimiento.'
-                        : 'No se pudo guardar la operación en la outbox local.'
-                );
+                if ($existing) {
+                    return new WP_Error(
+                        'duplicate_source_reference',
+                        'Esta referencia ya existe en la outbox (estado: ' . sanitize_key($existing->status) . '). No se creó un segundo movimiento.'
+                    );
+                }
+                return new WP_Error('outbox_write_failed', 'No se pudo guardar la operación en la outbox local.');
             }
 
             return array('id' => (int) $wpdb->insert_id);
@@ -412,8 +416,9 @@ if (!class_exists('KCX_FloCafe_Bridge')) {
                 self::redirect($queued->get_error_code());
             }
 
+            // Persist first and hand delivery to WP-Cron. The admin page also
+            // exposes a manual processor when site cron is disabled.
             self::schedule_posting($queued['id'], 1);
-            self::dispatch_posting($queued['id']);
             self::redirect('posting_queued');
         }
 
@@ -613,10 +618,26 @@ if (!class_exists('KCX_FloCafe_Bridge')) {
                     )
                 );
                 self::schedule_posting($posting_id, 1);
-                self::dispatch_posting($posting_id);
             }
 
             self::redirect('retry_requested');
+        }
+
+        private static function schedule_pending_postings() {
+            global $wpdb;
+            $table = self::table_name();
+            $now = current_time('mysql', true);
+            $ids = $wpdb->get_col(
+                $wpdb->prepare(
+                    "SELECT id FROM {$table}
+                    WHERE status IN ('queued', 'retry') AND next_attempt_at <= %s
+                    ORDER BY id ASC LIMIT 50",
+                    $now
+                )
+            );
+            foreach ($ids as $id) {
+                self::schedule_posting((int) $id, 1);
+            }
         }
 
         public static function process_pending() {
@@ -653,7 +674,7 @@ if (!class_exists('KCX_FloCafe_Bridge')) {
                 'invalid_source_reference' => 'Indica una referencia única de recepción, factura o devolución.',
                 'invalid_movement' => 'Selecciona una recepción o devolución válida.',
                 'invalid_quantity' => 'La cantidad debe ser mayor que cero y tener hasta seis decimales.',
-                'invalid_unit' => 'La unidad base no es válida.',
+                'invalid_unit' => 'La unidad base no es válida (máximo 16 caracteres).',
                 'invalid_currency' => 'La moneda debe ser un código ISO de tres letras.',
                 'invalid_amount' => 'El importe debe ser un entero en unidades menores de la moneda.',
                 'encode_failed' => 'No se pudo serializar la operación.',
