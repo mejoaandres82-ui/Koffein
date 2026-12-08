@@ -1,14 +1,14 @@
 # Koffein — estado consolidado de integraciones y activos
 
 **Snapshot:** 2026-12-07  
-**Release candidate:** 0.3.4  
+**Release candidate:** 0.3.5  
 **Rama de consolidación:** release/koffein-commercial-pilot-2026-12-07  
 **Estado:** candidato técnico para piloto supervisado; no producción.
 
 | Área | Estado | Límite vigente |
 |---|---|---|
 | GitHub / CI | Integrado | El CI prueba contratos; no sustituye QA en el sitio real |
-| WordPress adapter | 0.3.4 | Integración en staging real aún no realizada |
+| WordPress adapter | 0.3.5 | Menú WooCommerce + FloCafe Supply Bridge manual; staging real aún no validado |
 | WooCommerce Store API | Implementada en el adaptador | Sin prueba de pedido/pago en la tienda de Koffein |
 | Menú | 62 registros / cuatro segmentos | Carta transcrita, no conciliada en su totalidad |
 | 3D de menú | 62 GLB + 62 posters | Conceptos sin aprobación comercial/visual |
@@ -21,7 +21,8 @@
 | Analytics | Eventos locales / dataLayer con consentimiento | Sin colector persistente ni dashboard |
 | Flavor Intelligence | Seed I+D incluida | 13 ingredientes y 8 hipótesis; no es runtime ni cata validada |
 | Food/Beverage Replica Asset OS | Rama PR #14 separada | CI falla en derivado MikkTSpace de avocado-half; excluida del release |
-| CRM / inventario / cocina / delivery operativo | No conectados | No afirmar integración |
+| FloCafe Supply Bridge | Implementado en el plugin, deshabilitado por defecto | Outbox local, idempotencia estable y POST server-to-server; falta staging HTTPS y conciliación física |
+| Inventario OS / recetas / compras / AP / cocina / delivery | No implementados como sistema operativo | El bridge no equivale a un módulo completo de inventario o procurement |
 | NODALTRA Core | No conectado | Se extraerán módulos solo cuando existan contratos Core estables |
 
 ## Evidencia de validación automatizada
