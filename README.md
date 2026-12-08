@@ -1,103 +1,48 @@
-# KOFFEIN — Casa Tostadora
+# Koffein Digital Menu
 
-**Premium Digital Menu & Coffee Discovery · Release candidate 0.3.5**
+Producto independiente de menú digital de Koffein, preparado para Cloudflare Workers Static Assets.
 
-Koffein is a specialty coffee roastery and café in Centro, Santiago de Querétaro, Mexico. This repository preserves the brand's cinematic menu experience, product discovery, WooCommerce adapter, 3D concept library, serviceware prototypes, research and automation.
+## Producto incluido
+- Experiencia web V15 y sus módulos funcionales.
+- Catálogo estructurado de 62 productos (transcripción pendiente de validación comercial).
+- 91 modelos GLB conceptuales y sus manifiestos.
+- Coffee Lab, favoritos, recomendaciones, filtros y experiencia responsive.
+- Configuración de Cloudflare Workers y pruebas de compilación.
 
-## Current release candidate
+## Límites funcionales actuales
+- Es un menú exploratorio; no procesa pedidos, pagos ni checkout.
+- No sincroniza inventario ni se conecta a FloCafe.
+- Los precios y disponibilidad son datos transcritos y deben ser confirmados por Koffein.
+- Los modelos 3D son conceptos/prototipos, no fotografías ni réplicas verificadas.
 
-The consolidated candidate is built from the V13 commerce foundation, V14 experience integration, V15 digital menu and 3D serviceware, the Premium Experience Engine and the 0.3.4 brand/conversion refinements.
+## Desarrollo y validación
 
-### Customer-facing experience
-- Four segments: Bebidas, Alimentos, Café en grano and Extras.
-- 62 structured menu records with source provenance and unresolved conflicts preserved.
-- Search, subcategory filters, product details, availability states and cart/checkout handoff.
-- WooCommerce Store API as the live price, stock, variant, cart and checkout authority in this adapter.
-- 62 conceptual product GLBs/posters; concept disclaimers remain visible.
-- 29 serviceware/equipment prototype models and their review renders.
-- Koffein Match, approved-rule Smart Pairing, optional Coffee Lab and local Favorites.
-- Progressive motion, responsive layout, keyboard states and reduced-motion support.
-- Local analytics events; remote dataLayer delivery requires explicit site consent.
+Requiere Node.js 20 o superior.
 
-### Release posture
+Desde la raíz:
 
-**Technical candidate for a supervised paid implementation pilot.** It is not a self-installing commercial plugin, a SaaS, a multi-tenant product or a production deployment.
-
-The adapter has passed automated CI and package-integrity checks. The actual Koffein WordPress/WooCommerce staging environment, live product mapping, sandbox purchase, owner content approvals, privacy/CMP and production rollback have not yet been validated. Production publication is blocked until the client acceptance checklist is complete.
-
-## Paquete 0.3.4 generado por CI
-
-- [Descargar plugin 0.3.4 desde GitHub Actions](https://github.com/mejoaandres82-ui/Koffein/actions/runs/47886100297/artifacts/16089561708)
-- Tamaño: 38,272,452 bytes (artefacto de GitHub Actions).
-- SHA-256: `16b184b231d245795bd16034f4eef1d6a8853d1ce21d9266037176c248bc80f7`
-- ZIP instalable extraído del artefacto: `Koffein-Coffee-Experience-0.3.4.zip`, 40,350,513 bytes; SHA-256: `dd9c4c109c950680d68341b0f08db2fae9b05084a2f84c1dac7028f29ba6095c`.
-
-Este archivo es un artefacto del piloto. Instalar únicamente en staging HTTPS hasta completar la aceptación del cliente.
-
-## Architecture: from premium menu to café operations
-
-The 0.3.5 candidate is the customer-facing menu/commerce release plus a restricted staff-operated FloCafe Supply Bridge. It does **not** include a full POS, cash management, table service, KDS, recipe engine, procurement workflow, accounts payable, finance suite or a standalone production backend. The bridge only posts explicitly authorized receipts and supplier returns to an existing FloCafe API; it does not synchronize WooCommerce stock with raw-material stock.
-
-A separate target architecture now defines Koffein Café OS as a modular operational platform around the premium menu. It is a design specification, not implemented software. Build is phased and requires operational discovery, real data, staging validation and commercial scope approval.
-
-1. [Koffein Café OS — target architecture](docs/KOFFEIN_CAFE_OS_ARCHITECTURE.md)
-2. [Operating workflows and role model](docs/OPERATING_WORKFLOWS.md)
-3. [Domain model and API contracts](docs/DOMAIN_MODEL_AND_API_CONTRACTS.md)
-4. [Delivery roadmap and acceptance gates](docs/DELIVERY_ROADMAP_AND_ACCEPTANCE.md)
-
-## Commercial, acceptance and technical documents
-
-1. [Commercial pilot offer](docs/COMMERCIAL_PILOT_OFFER.md)
-2. [Client acceptance checklist](docs/CLIENT_ACCEPTANCE_CHECKLIST.md)
-3. [Final release validation evidence](docs/FINAL_RELEASE_VALIDATION.md)
-4. [R&D status register and deferred branches](docs/R_AND_D_STATUS_REGISTER.md)
-5. [Integration status](docs/INTEGRATION_STATUS.md)
-6. [Security audit and release gates](docs/SECURITY_AUDIT.md)
-7. [Premium Experience master architecture](docs/MASTER_ARCHITECTURE.md)
-8. [Visual brand and design system](docs/BRAND_AND_DESIGN_SYSTEM.md)
-9. [Menu transcription and data conflicts](docs/MENU_TRANSCRIPTION.md)
-10. [WooCommerce integration boundaries](docs/WOOCOMMERCE_INTEGRATION.md)
-
-## Repository map
-
-- wordpress-plugin/koffein-coffee-experience/ — WordPress/WooCommerce adapter and installable package source.
-- catalog/ — canonical V15 menu, 3D concept provenance, serviceware map and approval policies.
-- photo2geometry/factory/ — 29-SKU serviceware/equipment geometry and render pipeline.
-- research/flavor-intelligence/ — evidence-linked research seed; not a runtime recommender.
-- archive/prototypes/ and archive/design-system/ — historical experiments and design foundations.
-- docs/ — architecture, product, commercial, QA and R&D boundaries.
-- tests/ and .github/workflows/ — contract tests and reproducible validation/build flows.
-
-## Product/data integrity
-
-- WooCommerce takes precedence over historical transcription for live price, stock and variants.
-- The 62-row owner transcription is not a verified current menu; conflicts and pending values remain visible until Koffein resolves them.
-- The 62 generated product models are conceptual previews, not verified product photographs or exact replicas.
-- The 29 serviceware models are parametric prototypes, not proof of the café's actual serving ware or physical dimensions.
-- Smart Pairing ships with an empty approved registry. Do not show pairings until Koffein approves specific products and rules.
-- Coffee Lab is optional; recipes, parameters and technical measurements remain pending if unverified.
-- Flavor Intelligence is research-only until controlled sensory validation, recipe approval and costing are complete.
-- Never claim an order was placed or paid until WooCommerce confirms it.
-- Never expose administrative WooCommerce keys in browser code.
-
-## Development and validation
-
-Run the premium experience contract suite with Node.js:
-
-```bash
-node --test tests/kcx-menu-v15.test.mjs tests/kcx-recommendation-engine.test.mjs tests/kcx-pairing-engine.test.mjs tests/kcx-coffee-lab.test.mjs tests/kcx-favorites.test.mjs tests/kcx-brand-commerce-polish.test.mjs tests/kcx-commercial-release.test.mjs
+```powershell
+npm --prefix apps/koffein-storefront run verify
+npm --prefix apps/koffein-storefront run deploy:dry-run
 ```
 
-Run PHP syntax validation with:
+## Publicación
 
-```bash
-php -l wordpress-plugin/koffein-coffee-experience/koffein-coffee-experience.php
+Autentica Wrangler una sola vez y publica:
+
+```powershell
+npx --yes wrangler@4.171.1 login
+npm --prefix apps/koffein-storefront run deploy
 ```
 
-The canonical V15 build is `.github/workflows/koffein-menu-v15-build.yml`; the Premium Experience validation workflow builds the 0.3.4 plugin ZIP. Do not install it on the real Koffein site before HTTPS staging, a controlled purchase test, content approvals and written publication acceptance.
+El Worker se llama `koffein-digital-menu`. Host previsto: `https://koffein-digital-menu.koffein.workers.dev`.
 
-## Architecture direction and NODALTRA boundary
+No subas credenciales al repositorio ni las compartas por chat. Consulta [la guía de despliegue](docs/ZERO_BUDGET_DEPLOYMENT_ARCHITECTURE.md).
 
-Koffein is a reference experience and paid implementation pilot for learning what a premium restaurant commerce experience requires. The WordPress/WooCommerce layer remains an adapter for the current case, not the architecture of NODALTRA Core.
+## Estructura
 
-Koffein Café OS remains a future modular application and is not connected to NODALTRA. The FloCafe bridge is a bounded adapter, not implementation of the complete operational OS. Reusable engines should be extracted into NODALTRA only after tenant, branch, catalog, pricing/availability, order and permission contracts are stable and tested. Keep Koffein's data and brand isolated.
+- `apps/koffein-storefront/`: aplicación, build, pruebas y configuración Wrangler.
+- `apps/koffein-storefront/source-assets/`: únicamente los activos consumidos por la experiencia web.
+- `docs/`: documentación operativa, procedencia del menú, seguridad y aceptación.
+
+Se retiraron del árbol de producto los prototipos históricos, investigación, generadores 3D y adaptadores de WordPress/WooCommerce. Su historial permanece en Git; no forman parte del paquete funcional.

@@ -4,8 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const appDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(appDir, "../..");
-const sourcePlugin = path.join(repoRoot, "wordpress-plugin/koffein-coffee-experience");
-const sourceAssets = path.join(sourcePlugin, "assets");
+const sourceAssets = path.join(appDir, "source-assets");
 const outputDir = path.join(appDir, "dist");
 const outputAssets = path.join(outputDir, "assets");
 const MAX_WORKERS_ASSET_FILE_BYTES = 25 * 1024 * 1024;
