@@ -13,10 +13,10 @@
       alt: "Fotografía de espresso y latte sobre una mesa de madera. Imagen temporal de referencia."
     },
     filter: {
-      url: "https://haikubrew.com/cdn/shop/articles/IMG_7933.jpg?v=1774910735",
-      source: "https://haikubrew.com/blogs/coffee-education/the-art-and-science-of-cold-brew-techniques-for-maximum-flavor",
-      credit: "Haiku Brew",
-      alt: "Café filtrado y cold brew en recipiente de vidrio. Imagen temporal de referencia."
+      url: "https://images.pexels.com/photos/5745641/pexels-photo-5745641.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      source: "https://www.pexels.com/photo/fresh-drip-coffee-with-filter-5745641/",
+      credit: "Ryutaro Tsukata",
+      alt: "Café preparado con filtro y carafe de vidrio. Imagen temporal de referencia."
     },
     coffee: {
       url: "https://images.pexels.com/photos/12821515/pexels-photo-12821515.jpeg?auto=compress&cs=tinysrgb&w=1400",
