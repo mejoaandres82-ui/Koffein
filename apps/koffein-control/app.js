@@ -351,7 +351,7 @@
   }
 
   function renderAudit() {
-    return `${pageHead('TRAZABILIDAD · AUDIT LOG', 'Nada importante debería desaparecer.', 'Bitácora local de acciones ejecutadas en este dispositivo. No es aún una auditoría protegida en servidor.', `${button('Exportar respaldo','export-button','','primary')}`)}
+    return `${pageHead('TRAZABILIDAD · AUDIT LOG', 'Nada importante debería desaparecer.', 'Bitácora local de acciones ejecutadas en este dispositivo. No es aún una auditoría protegida en servidor.', `${button('Exportar respaldo','export-backup','','primary')}`)}
       <div class="callout"><strong>LÍMITE DE SEGURIDAD:</strong> Este prototipo usa un único perfil local y no impide que una persona con acceso al navegador manipule los datos. Para producción se requiere autenticación, permisos server-side y almacenamiento de auditoría protegido.</div>
       <section class="panel"><div class="panel-head"><div><h2>Eventos registrados</h2><p>Actor, fecha, acción y contexto</p></div><span class="tiny-label">${state.audit.length} EVENTOS</span></div><div class="audit-list">${state.audit.map(item=>`<div class="audit-row"><div class="audit-time">${dateTime(item.at)}</div><div class="audit-description"><strong>${escapeHtml(item.action)}</strong><small>${escapeHtml(item.details)}<br>Actor: ${escapeHtml(item.actor)}</small></div>${statusPill('LOCAL','neutral')}</div>`).join('')}</div></section>`;
   }
