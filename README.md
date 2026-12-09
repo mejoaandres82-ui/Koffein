@@ -21,6 +21,7 @@ Koffein se desarrolla como tres aplicaciones conectadas, no como una única inte
 
 ## Investigación y arquitectura
 
+- [Perfil comercial de Koffein y catálogo inicial de cafés](docs/KOFFEIN_BUSINESS_PROFILE.md)
 - [Investigación de repositorios GitHub, estrellas y licencias](docs/GITHUB_REPOSITORY_RESEARCH_2026-12-09.md)
 - [Arquitectura del ecosistema de tres aplicaciones](docs/KOFFEIN_ECOSYSTEM_ARCHITECTURE.md)
 - [Evaluación técnica de FloCafe y spike Windows automatizado](docs/FLOCAFE_CONTROL_SPIKE.md)
