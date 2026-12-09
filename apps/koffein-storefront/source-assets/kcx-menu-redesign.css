@@ -519,7 +519,7 @@
 .kcx-product-title-row{align-items:baseline;gap:10px}.kcx-product-title-row h3{color:#171914;font:400 clamp(25px,2.4vw,36px)/1.02 var(--kcx-display);letter-spacing:-.035em}.kcx-product-title-row strong{color:#a64d32;font-size:12px}
 .kcx-product-hook{margin:18px 0 6px;color:#a64d32;font-size:12px;font-weight:700;line-height:1.45}.kcx-product-value{margin-bottom:16px;color:#55574c;font-size:13px;line-height:1.65}
 .kcx-product-origin{margin:0 0 16px;padding:12px 0;border-block:1px solid rgba(23,25,20,.15);color:#5f604f;font-size:11px;line-height:1.65}
-.kcx-product-ingredients,.kcx-product-specs{margin:0;padding:11px 0;border-top:1px solid rgba(23,25,20,.16);color:#515346;font-size:11px}
+.kcx-product-ingredients,.kcx-product-specs{display:block;margin:0;padding:11px 0;border-top:1px solid rgba(23,25,20,.16);color:#515346;font-size:11px}
 .kcx-product-ingredients summary,.kcx-product-specs summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;color:#393c31;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 .kcx-product-ingredients summary::-webkit-details-marker,.kcx-product-specs summary::-webkit-details-marker{display:none}
 .kcx-product-ingredients summary::after,.kcx-product-specs summary::after{content:"+";color:#b65a3b;font-size:18px;font-weight:400}
