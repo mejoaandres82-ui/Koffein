@@ -465,3 +465,18 @@
   .kcx-hero-photo, .kcx-product-card, .kcx-product-photo img { animation: none !important; transition: none !important; transform: none !important; }
   html:focus-within { scroll-behavior: auto; }
 }
+
+
+.kcx-eyebrow { display: flex; align-items: center; gap: 10px; }
+.kcx-steam-mark { display: inline-flex; width: 30px; height: 30px; flex: 0 0 30px; }
+.kcx-steam-mark img { display: block; width: 100%; height: 100%; }
+.kcx-product-specs-title { grid-column: 1 / -1; color: #8e5038; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.kcx-product-specs span { padding: 3px 0; }
+.kcx-product-specs b { color: #49372b; }
+.kcx-photo-note { z-index: 1; text-decoration: none; }
+.kcx-photo-note:hover { text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 700px) {
+  .kcx-eyebrow { font-size: 10px; }
+  .kcx-steam-mark { width: 25px; height: 25px; flex-basis: 25px; }
+  .kcx-product-specs-title { font-size: 9px; }
+}
