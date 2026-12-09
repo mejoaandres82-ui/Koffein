@@ -236,9 +236,18 @@
         '</section>'
       : "";
 
-    var visit = '<section class="kcx-visit" id="kcx-visit">' +
-          '<div class="kcx-visit-copy"><div class="kcx-section-kicker">Encuéntranos</div><h2>La taza, en la barra.</h2><p>Visítanos en el Centro Histórico de Querétaro. Consulta métodos, disponibilidad y detalles de los alimentos directamente con el equipo.</p><a class="kcx-button kcx-button-outline" href="' + escapeHtml(config.contactUrl || "#") + '">Cómo llegar ↗</a></div>' +
-          '<div class="kcx-visit-card"><span class="kcx-visit-label">KOFFEIN · CASA TOSTADORA</span><strong>Centro Histórico</strong><span>Calle Vicente Guerrero Nte. 10</span><span>Santiago de Querétaro, México</span><a href="' + escapeHtml(config.contactUrl || "#") + '">Contacto y visita ↗</a></div>' +
+    var visit = '<section class="kcx-visit" id="kcx-visit" aria-labelledby="kcx-visit-title">' +
+          '<div class="kcx-visit-copy"><div class="kcx-section-kicker">04 / La casa</div><h2 id="kcx-visit-title">La experiencia continúa <em>en la barra.</em></h2><p>Hay aromas que no caben en una pantalla. Ven al Centro Histórico, pregunta por los métodos disponibles y descubre qué hay detrás de cada taza.</p><div class="kcx-visit-actions"><a class="kcx-button kcx-button-primary" href="' + escapeHtml(config.mapsUrl || "#") + '" target="_blank" rel="noopener">Abrir ubicación ↗</a><a class="kcx-visit-text-link" href="' + escapeHtml(config.contactUrl || "#") + '">Contacto y visita</a></div></div>' +
+          '<div class="kcx-visit-card"><span class="kcx-visit-label">KOFFEIN / CASA TOSTADORA</span><strong>Querétaro, México.</strong><span>Calle Vicente Guerrero Nte. 10</span><span>Centro Histórico</span><a href="' + escapeHtml(config.mapsUrl || "#") + '" target="_blank" rel="noopener">Cómo llegar <span aria-hidden="true">↗</span></a></div>' +
+        '</section>';
+
+    var craft = '<section class="kcx-craft" id="kcx-oficio" aria-labelledby="kcx-craft-title">' +
+          '<div class="kcx-craft-topline"><span>02 / DETRÁS DE LA TAZA</span><span>ORIGEN · TUESTE · PREPARACIÓN</span></div>' +
+          '<div class="kcx-craft-layout">' +
+            '<div class="kcx-craft-art" aria-hidden="true"><div class="kcx-craft-orbit orbit-one"></div><div class="kcx-craft-orbit orbit-two"></div><span class="kcx-craft-mark">K</span><span class="kcx-craft-art-caption">THE ART OF COFFEE</span><span class="kcx-craft-coordinate">20°35\u2032 N / 100°23\u2032 W</span></div>' +
+            '<div class="kcx-craft-copy"><div class="kcx-section-kicker">El oficio también importa</div><h2 id="kcx-craft-title">El sabor empieza mucho antes del <em>primer sorbo.</em></h2><p>El café no termina en la extracción. Su origen, el tueste y la manera de prepararlo construyen una experiencia distinta en cada taza.</p><p>Koffein ha compartido que utiliza paneles solares para alimentar su tostador eléctrico: una parte de su historia que conecta oficio, tecnología y energía.</p><a class="kcx-text-link" href="' + escapeHtml(config.contactUrl || "#") + '">Conoce la casa <span aria-hidden="true">↗</span></a></div>' +
+          '</div>' +
+          '<div class="kcx-craft-index"><div><span>01</span><strong>Origen</strong><p>El lugar y el proceso dan contexto a cada grano.</p></div><div><span>02</span><strong>Tueste</strong><p>El oficio transforma el potencial del café.</p></div><div><span>03</span><strong>Preparación</strong><p>El método cambia el ritmo y la expresión de la taza.</p></div></div>' +
         '</section>';
 
     var coffeeLab = config.showCoffeeLab !== false
@@ -259,7 +268,7 @@
             '<span class="kcx-wordmark">KOFFEIN<span>CASA TOSTADORA</span></span>' +
           '</a>' +
           '<nav class="kcx-header-nav" aria-label="Navegación principal">' +
-            '<a href="#kcx-catalogue">La carta</a><a href="#kcx-visit">Visítanos</a>' +
+            '<a href="#kcx-catalogue">La carta</a><a href="#kcx-oficio">El oficio</a><a href="#kcx-visit">Visítanos</a>' +
           '</nav>' +
           '<div class="kcx-header-actions">' +
             (config.staticMenuOnly
@@ -272,13 +281,14 @@
           '<section class="kcx-hero" id="kcx-home">' +
             '<div class="kcx-hero-copy">' +
               '<div class="kcx-eyebrow"><picture class="kcx-steam-mark"><source media="(prefers-reduced-motion: reduce)" srcset="/assets/kcx-coffee-steam-still.svg"><img src="/assets/kcx-coffee-steam-motion.svg" alt="" aria-hidden="true" width="34" height="34" /></picture><span>CASA TOSTADORA · CENTRO HISTÓRICO</span></div>' +
-              '<h1>El café tiene más de una forma.</h1>' +
-              '<p>Un espresso breve, un método lento, algo frío o una pausa para comer. Recorre la carta por origen, preparación y antojo.</p>' +
+              '<div class="kcx-hero-index"><span>CASA TOSTADORA</span><span>QUERÉTARO · MÉXICO</span></div>' +
+              '<h1>El arte de hacer <em>café.</em></h1>' +
+              '<p>Un lugar para descubrir el café de especialidad desde el origen hasta la taza. Preparaciones, sabores y momentos que merecen una pausa.</p>' +
               '<div class="kcx-hero-actions">' +
                 '<a class="kcx-button kcx-button-primary" href="#kcx-catalogue">Ver la carta ↘</a>' +
                 '<a class="kcx-button kcx-button-quiet" href="#kcx-visit">Cómo llegar</a>' +
               '</div>' +
-              '<div class="kcx-hero-meta" role="group" aria-label="Origen y oficio Koffein"><span>CAFÉ MEXICANO</span><span>TOSTADO EN QUERÉTARO</span></div>' +
+              '<div class="kcx-hero-meta" role="group" aria-label="Origen y oficio Koffein"><span>CAFÉ DE ESPECIALIDAD</span><span>CASA TOSTADORA</span><span>QUERÉTARO</span></div>' +
             '</div>' +
             '<div class="kcx-hero-visual" data-kcx-hero-visual>' +
               '<div class="kcx-hero-glow"></div><div class="kcx-hero-ring ring-one"></div><div class="kcx-hero-ring ring-two"></div>' +
@@ -289,10 +299,11 @@
               '<div class="kcx-hero-caption"><span>Tostado en Querétaro</span><a href="#kcx-catalogue">Ver la carta ↓</a></div>' +
             '</div>' +
           '</section>' +
-          visit +
+          craft +
 
           '<section class="kcx-catalogue" id="kcx-catalogue" aria-labelledby="kcx-catalogue-title">' +
-            '<div class="kcx-section-heading"><div><div class="kcx-section-kicker">La carta · 01—04</div><h2 id="kcx-catalogue-title">Explora la carta. Encuentra tu ritual.</h2></div><p>Preparaciones, orígenes y algo para acompañar. Abre cada ficha cuando quieras conocer ingredientes y detalles.</p></div>' +
+            '<div class="kcx-catalogue-topline"><span>03 / LA CARTA</span><span>COFFEE · TEA · FOOD · MORE</span></div>' +
+            '<div class="kcx-section-heading"><div><div class="kcx-section-kicker">La selección Koffein</div><h2 id="kcx-catalogue-title">Encuentra tu próxima <em>taza favorita.</em></h2></div><p>Explora por categoría, descubre nuevas preparaciones y consulta los detalles de cada producto en su propia ficha.</p></div>' +
             '<div class="kcx-catalogue-tools">' +
               '<div class="kcx-segments" role="tablist" aria-label="Categorías del catálogo">' +
                 '<button type="button" role="tab" data-segment="all" aria-selected="true">Todo</button>' +
@@ -309,6 +320,7 @@
             '<div class="kcx-product-grid" data-kcx-product-grid></div>' +
             '<div class="kcx-catalogue-footer"><p>Los precios transcritos y la disponibilidad deben confirmarse en barra. Las fotografías marcadas son referencias editoriales; no representan necesariamente la preparación exacta de Koffein. Azúcar, lactosa y alérgenos se confirman con el equipo.</p><a href="' + escapeHtml(config.contactUrl || "#") + '">Consultar en barra ↗</a></div>' +
           '</section>' +
+          visit +
 
           finder +
           roastery +
@@ -317,7 +329,10 @@
 
         '</main>' +
 
-        '<footer class="kcx-footer"><span>KOFFEIN · CASA TOSTADORA</span><span>CAFÉ DE ESPECIALIDAD · QUERÉTARO</span><a href="' + escapeHtml(config.contactUrl || "#") + '">Cómo llegar ↗</a></footer>' +
+        '<footer class="kcx-footer" aria-label="Información de Koffein">' +
+          '<div class="kcx-footer-main"><a class="kcx-footer-brand" href="#kcx-home">KOFFEIN<span>CASA TOSTADORA</span></a><p>Café de especialidad.<br />Una historia que comienza mucho antes de la taza.</p><a class="kcx-footer-back" href="#kcx-home">Volver arriba ↑</a></div>' +
+          '<div class="kcx-footer-bottom"><span>QUERÉTARO · MÉXICO</span><span>CALLE VICENTE GUERRERO NTE. 10 · CENTRO HISTÓRICO</span><a href="' + escapeHtml(config.contactUrl || "#") + '">CONTACTO ↗</a><span>© KOFFEIN</span></div>' +
+        '</footer>' +
         '<div class="kcx-toast" data-kcx-toast role="status" aria-live="polite"></div>' +
       '</div>' +
 
@@ -494,7 +509,7 @@
       ? window.KCXMenuEditorial.photos[editorial.photo]
       : null;
     var photoMarkup = image
-      ? '<div class="kcx-product-photo"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(imageAltFor(product)) + '" loading="lazy" decoding="async" fetchpriority="low" /><a class="kcx-photo-note href="' + escapeHtml(photoSource && photoSource.source || "#") + '" target="_blank" rel="noopener">Imagen temporal · ' + escapeHtml(photoSource && photoSource.credit || "referencia") + '</a></div>'
+      ? '<div class="kcx-product-photo"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(imageAltFor(product)) + '" loading="lazy" decoding="async" fetchpriority="low" /><a class="kcx-photo-note" href="' + escapeHtml(photoSource && photoSource.source || "#") + '" target="_blank" rel="noopener">Imagen temporal · ' + escapeHtml(photoSource && photoSource.credit || "referencia") + '</a></div>'
       : '<div class="kcx-product-photo is-unavailable"><span>Fotografía del producto por incorporar</span></div>';
     var live = product.storeProduct;
     var status = live ? (live.is_in_stock === false ? "Agotado" : (live.is_purchasable === false ? "Consultar en barra" : "Disponible")) :
