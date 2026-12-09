@@ -15,7 +15,7 @@ export class SchemaStudio {
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         id TEXT PRIMARY KEY, proposal_id TEXT NOT NULL UNIQUE, description TEXT NOT NULL,
-        statements_json TEXT NOT NULL, applied_at TEXT NOT NULL, schema_hash TEXT NOT NULL, backup_path TEXT NOT NULL, backup_path TEXT NOT NULL
+        statements_json TEXT NOT NULL, applied_at TEXT NOT NULL, schema_hash TEXT NOT NULL, backup_path TEXT NOT NULL
       ) STRICT;
       CREATE TABLE IF NOT EXISTS ai_schema_proposals (
         id TEXT PRIMARY KEY, goal TEXT NOT NULL, summary TEXT NOT NULL, plan_json TEXT NOT NULL,
