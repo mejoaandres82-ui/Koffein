@@ -24,6 +24,12 @@ No se hará un fork hasta terminar el spike de:
 - usuarios, permisos y auditoría;
 - API/cola para pedidos QR remotos.
 
+## Brecha de abastecimiento convertida en contratos
+
+Se añadieron contratos JSON Schema para Supplier, SupplierItem, PurchaseOrder y GoodsReceipt, además de RecipeVersion y AuditEvent. La recepción distingue cantidades aceptadas/rechazadas, permite recepciones parciales y exige clave de idempotencia. Estos contratos están en `packages/koffein-contracts/schemas/` y pasan por el validador de arquitectura; aún no existe una API ni una interfaz runtime conectada a ellos.
+
+Se añadió un workflow Windows de evaluación que clona FloCafe en el commit fijo `d56d1494fda7275ce42138ee3f2d4db631055c0d`, compila el frontend y runtime, ejecuta pruebas enfocadas y genera un instalador de evaluación como artefacto. Esto valida una build en Windows CI, no la instalación física, impresoras, red LAN ni el flujo de Koffein en la sucursal.
+
 ## Módulos de producto
 
 1. Inicio y alertas operativas.
