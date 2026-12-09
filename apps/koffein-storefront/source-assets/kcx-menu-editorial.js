@@ -3,66 +3,68 @@
 
   // Fotografía editorial temporal bajo Unsplash License. No son fotografías de los productos de Koffein.
   // Reemplazar con fotografía real, aprobada por Koffein, en cuanto esté disponible.
+  // Fotos temporales de Pexels con licencia gratuita; son referencias visuales, no productos Koffein.
+  // Sustituir por fotos propias aprobadas antes de usar como catálogo comercial definitivo.
   var photos = {
     espresso: {
-      url: "https://images.unsplash.com/photo-1720692739658-ee952b1aebb1?auto=format&fit=crop&fm=jpg&q=85&w=1400",
-      source: "https://unsplash.com/photos/a-cappuccino-and-croissant-on-a-table-3FziX7DFVJY",
-      credit: "Esra Afşar",
-      alt: "Fotografía editorial de café y pan; imagen de referencia, no corresponde a la preparación exacta de Koffein."
-    },
-    coffee: {
-      url: "https://images.unsplash.com/photo-1648748006663-5c2440c625f5?auto=format&fit=crop&fm=jpg&q=85&w=1400",
-      source: "https://unsplash.com/photos/a-cappuccino-with-a-leaf-design-on-it-KoVtm65ntck",
-      credit: "M. Cooper",
-      alt: "Fotografía editorial de cappuccino; imagen de referencia, no corresponde a la preparación exacta de Koffein."
+      url: "https://images.pexels.com/photos/12821515/pexels-photo-12821515.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      source: "https://www.pexels.com/photo/espresso-and-latte-on-table-12821515/",
+      credit: "Olena Bohovyk",
+      alt: "Fotografía de espresso y latte sobre una mesa de madera. Imagen temporal de referencia."
     },
     filter: {
-      url: "https://images.unsplash.com/photo-1783206695357-c31a03189dd8?auto=format&fit=crop&fm=jpg&q=85&w=1400",
-      source: "https://unsplash.com/photos/red-pour-over-coffee-dripper-on-a-glass-carafe-in-sunlight-mZ4-MLVynZc",
-      credit: "Madeline Liu",
-      alt: "Fotografía editorial de café filtrado; imagen de referencia, no corresponde al equipo o preparación exacta de Koffein."
+      url: "https://haikubrew.com/cdn/shop/articles/IMG_7933.jpg?v=1774910735",
+      source: "https://haikubrew.com/blogs/coffee-education/the-art-and-science-of-cold-brew-techniques-for-maximum-flavor",
+      credit: "Haiku Brew",
+      alt: "Café filtrado y cold brew en recipiente de vidrio. Imagen temporal de referencia."
+    },
+    coffee: {
+      url: "https://images.pexels.com/photos/12821515/pexels-photo-12821515.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      source: "https://www.pexels.com/photo/espresso-and-latte-on-table-12821515/",
+      credit: "Olena Bohovyk",
+      alt: "Café con leche y espresso en mesa de madera. Imagen temporal de referencia."
     },
     tea: {
-      url: "https://images.unsplash.com/photo-1767840272016-36dc5dd51f79?auto=format&fit=crop&fm=jpg&q=85&w=1400",
-      source: "https://unsplash.com/photos/green-tea-in-glass-pot-and-cup-on-wooden-tray-2T6D_DTitYE",
-      credit: "Perry Merrity II",
-      alt: "Fotografía editorial de té; imagen de referencia, no corresponde a la preparación exacta de Koffein."
+      url: "https://images.pexels.com/photos/31251534/pexels-photo-31251534.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      source: "https://www.pexels.com/photo/ceramic-teapot-and-cup-of-green-tea-on-tray-31251534/",
+      credit: "Anh Nguyen",
+      alt: "Taza y tetera con té verde. Imagen temporal de referencia."
     },
     matcha: {
-      url: "https://images.unsplash.com/photo-1751563721808-3b81940b88f7?auto=format&fit=crop&fm=jpg&q=85&w=1400",
-      source: "https://unsplash.com/photos/a-glass-of-refreshing-matcha-iced-latte-Oog-4Ox0rv8",
-      credit: "Cody Chan",
-      alt: "Fotografía editorial de matcha frío; imagen de referencia, no corresponde a la preparación exacta de Koffein."
+      url: "https://images.pexels.com/photos/13610948/pexels-photo-13610948.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      source: "https://www.pexels.com/photo/green-tea-in-a-cup-13610948/",
+      credit: "Valeriya Kobzar",
+      alt: "Matcha espumoso en taza sobre fondo verde. Imagen temporal de referencia."
     },
     cold: {
-      url: "https://images.unsplash.com/photo-1767179379275-5877c393ae60?auto=format&fit=crop&fm=jpg&q=85&w=1400",
-      source: "https://unsplash.com/photos/iced-matcha-latte-with-a-straw-on-a-table-k0t9858IwDQ",
-      credit: "Patsorn Wongpitak",
-      alt: "Fotografía editorial de bebida fría; imagen de referencia, no corresponde a la preparación exacta de Koffein."
+      url: "https://images.pexels.com/photos/34046801/pexels-photo-34046801.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      source: "https://www.pexels.com/photo/cold-brew-coffee-with-ice-served-in-a-glass-34046801/",
+      credit: "Nguyễn Tiến Thịnh",
+      alt: "Cold brew con hielo en vaso de vidrio. Imagen temporal de referencia."
     },
     bagel: {
-      url: "https://images.unsplash.com/photo-1642244170531-c6d5c5737d23?auto=format&fit=crop&fm=jpg&q=85&w=1400",
-      source: "https://unsplash.com/photos/a-bagel-sandwich-with-a-pickle-on-the-side-G1C-zxG_Uus",
-      credit: "Guillaume Coué",
-      alt: "Fotografía editorial de bagel; imagen de referencia, no corresponde a la receta exacta de Koffein."
+      url: "https://images.pexels.com/photos/9691645/pexels-photo-9691645.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      source: "https://www.pexels.com/photo/a-close-up-shot-of-a-bagel-sandwich-on-a-plate-9691645/",
+      credit: "April Miyako",
+      alt: "Bagel con salmón y vegetales. Imagen temporal de referencia, no es la receta exacta de Koffein."
     },
     bowl: {
-      url: "https://images.unsplash.com/photo-1747292718361-c838a9968ec7?auto=format&fit=crop&fm=jpg&q=85&w=1400",
-      source: "https://unsplash.com/photos/a-colorful-salad-bowl-with-many-fresh-ingredients-_vy3L5n8VnI",
-      credit: "Elena Leya",
-      alt: "Fotografía editorial de bowl; imagen de referencia, no corresponde a la receta exacta de Koffein."
+      url: "https://images.pexels.com/photos/17942483/pexels-photo-17942483.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      source: "https://www.pexels.com/photo/salad-bowl-served-in-a-restaurant-17942483/",
+      credit: "Sergio Arreola",
+      alt: "Bowl de ensalada con ingredientes frescos. Imagen temporal de referencia, no es la receta exacta de Koffein."
     },
     dessert: {
-      url: "https://images.unsplash.com/photo-1661349008075-62f1479f311d?auto=format&fit=crop&fm=jpg&q=85&w=1400",
-      source: "https://unsplash.com/photos/a-slice-of-cheesecake-on-a-plate-em0uZnvKl8M",
-      credit: "Christina",
-      alt: "Fotografía editorial de postre; imagen de referencia, no corresponde a la receta exacta de Koffein."
+      url: "https://images.pexels.com/photos/36032861/pexels-photo-36032861.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      source: "https://www.pexels.com/photo/decadent-dessert-with-ice-cream-and-brownie-36032861/",
+      credit: "neilstha firman",
+      alt: "Brownie con helado y salsa de chocolate. Imagen temporal de referencia, no es el postre exacto de Koffein."
     },
     brownie: {
-      url: "https://images.unsplash.com/photo-1777647364657-2319b02095de?auto=format&fit=crop&fm=jpg&q=85&w=1400",
-      source: "https://unsplash.com/photos/a-rich-chocolate-brownie-on-a-white-plate-yBNwcGFDqBk",
-      credit: "Arwen",
-      alt: "Fotografía editorial de brownie; imagen de referencia, no corresponde al producto exacto de Koffein."
+      url: "https://images.pexels.com/photos/36032861/pexels-photo-36032861.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      source: "https://www.pexels.com/photo/decadent-dessert-with-ice-cream-and-brownie-36032861/",
+      credit: "neilstha firman",
+      alt: "Brownie con helado. Imagen temporal de referencia, no es el brownie exacto de Koffein."
     }
   };
 
@@ -130,6 +132,21 @@
     "chiles-soya": { hook: "¿Quieres sumar un complemento a tu alimento?", value: "Chiles en soya, ofrecidos como extra en la carta. Consulta ingredientes y alérgenos.", photo: "bagel" },
     "honey-mustard": { hook: "¿Te gustaría acompañar tu alimento con otro aderezo?", value: "Honey Mustard como complemento. Consulta ingredientes y alérgenos en barra.", photo: "bagel" }
   };
+
+  // Ficha alimentaria editable. Todo queda pendiente hasta recibir confirmación del establecimiento.
+  var pendingNutrition = {
+    sugarFree: "Por confirmar",
+    noAddedSugar: "Por confirmar",
+    lactoseFree: "Por confirmar",
+    glutenFree: "Por confirmar",
+    vegan: "Por confirmar",
+    allergens: "Por confirmar con Koffein",
+    crossContact: "Por confirmar con Koffein"
+  };
+  Object.keys(products).forEach(function (id) {
+    products[id].nutrition = Object.assign({}, pendingNutrition, products[id].nutrition || {});
+    products[id].photoStatus = "referencia_temporal";
+  });
 
   window.KCXMenuEditorial = { photos: photos, products: products };
 })();
