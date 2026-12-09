@@ -188,6 +188,7 @@ test("catalogue renders progressively instead of mounting all 62 product cards a
   assert.ok(script.includes('action === "load-more"'));
   assert.ok(script.includes('fetchpriority="low"'));
   assert.ok(css.includes(".kcx-load-more"));
+  assert.ok(css.includes(".kcx-product-ingredients,.kcx-product-specs{display:block"));
 });
 
 test("ingredient and dietary specifications remain within the product card but start collapsed", async () => {
