@@ -73,3 +73,13 @@ test('operational mutations use a draft before publishing state', async () => {
   assert.match(app, /state = draft;/);
   assert.match(app, /readBackupFile/);
 });
+
+
+test('browser workspace persists through SQLite API and rejects writes when disconnected', async () => {
+  const app = await read('app.js');
+  assert.match(app, /fetch\('\/api\/workspace'/);
+  assert.match(app, /fetch\(`\/api\/workspace\?/);
+  assert.match(app, /expectedVersion:workspaceVersion/);
+  assert.match(app, /SQLite local está desconectado/);
+  assert.match(app, /state = previous; throw error;/);
+});
