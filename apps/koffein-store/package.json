@@ -1,0 +1,40 @@
+{
+  "name": "koffein-store",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vinext dev",
+    "check:compat": "vinext check",
+    "build": "vinext build",
+    "preview": "vinext preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify": "npm run check:compat && npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@cloudflare/vite-plugin": "2.0.0",
+    "@vitejs/plugin-rsc": "0.5.38",
+    "@vinext/cloudflare": "1.5.1",
+    "cf": "1.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-server-dom-webpack": "19.3.1",
+    "vinext": "1.4.8",
+    "vite": "8.3.0",
+    "wrangler": "4.153.0",
+    "@vitejs/plugin-react": "6.1.0",
+    "@vinext/types": "1.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.11",
+    "@types/react": "19.2.16",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3",
+    "vitest": "5.1.0"
+  },
+  "packageManager": "pnpm@11.1.1"
+}

@@ -1,0 +1,51 @@
+name: Koffein Store — headless WooCommerce
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/koffein-store/**"
+      - ".github/workflows/koffein-store.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/koffein-store/**"
+      - ".github/workflows/koffein-store.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: koffein-store-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Compatibility, typecheck, tests and Worker build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/koffein-store
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: "11.1.1"
+          run_install: false
+      - name: Install Store dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Verify vinext compatibility
+        run: pnpm run check:compat
+      - name: Typecheck
+        run: pnpm run typecheck
+      - name: Unit tests
+        run: pnpm test
+      - name: Build Store for Cloudflare
+        run: pnpm run build
