@@ -1,3 +1,4 @@
+import { validateBackupPayload } from '../backup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
@@ -44,4 +45,31 @@ test('local app has no external payment, cloud database, or analytics client', a
   assert.doesNotMatch(app, /stripe|paypal|firebase|supabase|segment\.com/i);
   assert.match(app, /indexedDB\.open/);
   assert.match(app, /localStorage/);
+});
+
+test('backup parser accepts a complete Koffein state and returns an isolated copy', () => {
+  const fields = ['ingredients','suppliers','recipes','products','orders','purchaseOrders','stockMovements','cashMovements','cashShifts','wasteRecords','audit'];
+  const state = { schemaVersion:1, branchId:'branch-test', branchName:'Test' };
+  for (const field of fields) state[field] = [];
+  state.ingredients.push({id:'ing-1',stock:4});
+  const restored = validateBackupPayload({format:'koffein-control-local-backup',version:1,state});
+  assert.deepEqual(restored,state);
+  assert.notEqual(restored,state);
+});
+
+test('backup parser rejects incompatible, incomplete and unsafe inventory states', () => {
+  assert.throws(() => validateBackupPayload({format:'other',version:1,state:{}}), /Formato/);
+  assert.throws(() => validateBackupPayload({format:'koffein-control-local-backup',version:1,state:{schemaVersion:1}}), /sucursal/);
+  const state = {schemaVersion:1,branchId:'b',branchName:'Test'};
+  for (const field of ['ingredients','suppliers','recipes','products','orders','purchaseOrders','stockMovements','cashMovements','cashShifts','wasteRecords','audit']) state[field] = [];
+  state.ingredients.push({id:'bad-stock',stock:-2});
+  assert.throws(() => validateBackupPayload({format:'koffein-control-local-backup',version:1,state}), /existencias inválidas/);
+});
+
+test('operational mutations use a draft before publishing state', async () => {
+  const app = await read('app.js');
+  assert.match(app, /const draft = clone\(state\);/);
+  assert.match(app, /mutate\(draft\);/);
+  assert.match(app, /state = draft;/);
+  assert.match(app, /readBackupFile/);
 });
