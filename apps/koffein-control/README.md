@@ -54,6 +54,10 @@ No se hará un fork hasta terminar el spike de:
 
 ## Manual operativo dentro de la app
 
+El primer borrador de procedimientos está en [KOFFEIN_CONTROL_OPERATING_MANUAL_DRAFT.md](../../docs/KOFFEIN_CONTROL_OPERATING_MANUAL_DRAFT.md). Está marcado como pendiente de aprobación y conserva en «Por validar» todos los valores operativos que Koffein no ha confirmado.
+
+## Manual operativo dentro de la app
+
 Cada SOP debe registrar objetivo, rol, requisitos previos, pasos, validación de salida, excepción/escalamiento, evidencia, versión, responsable y última revisión.
 
 Primeros SOP: apertura, calibración/preparación, recepción, conteo, merma, cambio de precio, pedido QR, cobro/devolución, limpieza, cierre de caja y cierre de local.

@@ -13,7 +13,10 @@
     "preview": "vinext preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verify": "npm run check:compat && npm run typecheck && npm test && npm run build"
+    "verify": "pnpm run check:compat && pnpm run typecheck && pnpm test && pnpm run build",
+    "deploy": "vinext-cloudflare deploy",
+    "deploy:dry-run": "vinext-cloudflare deploy --dry-run",
+    "deploy:preview": "vinext-cloudflare previews deploy"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "2.0.0",
