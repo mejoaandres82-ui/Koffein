@@ -247,3 +247,35 @@ test("Worker applies security headers and explicit cache rules to every static a
     assert.equal(response.headers.get("X-Frame-Options"), "SAMEORIGIN");
   }
 });
+
+test("Koffein reference landing includes espresso hero, four pillars and editorial sections", async () => {
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  const css = await readFile(path.join(distDir, "assets/kcx-menu-redesign.css"), "utf8");
+  const html = await readFile(path.join(distDir, "index.html"), "utf8");
+  const motion = await readFile(path.join(distDir, "assets/kcx-motion.js"), "utf8");
+  for (const token of [
+    "kcx-reference-pillars",
+    "Find your taste",
+    "Read the story",
+    "Explore the menu",
+    "Beyond the cup",
+    "kcx-journal",
+    "kcx-experiences",
+    "kcx-hero-story-panel",
+    "kcx-house-story"
+  ]) assert.ok(script.includes(token), "Missing reference section: " + token);
+  assert.ok(html.includes("heroStillLifeUrl:"));
+  assert.ok(html.includes("storyPhotoUrl:"));
+  assert.ok(html.includes("showFinder: true"));
+  assert.ok(css.includes(".kcx-hero-reference"));
+  assert.ok(css.includes(".kcx-reference-pillars"));
+  assert.ok(css.includes(".kcx-journal-grid"));
+  assert.ok(css.includes("@media(max-width:700px)"));
+  assert.ok(motion.includes(".kcx-reference-pillar"));
+});
+
+test("Koffein experience cards are identified as proposals, not active reservations", async () => {
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  assert.ok(script.includes("No representan actividades, fechas ni reservaciones confirmadas."));
+  assert.ok(script.includes("PROPUESTAS PARA DESARROLLO"));
+});
