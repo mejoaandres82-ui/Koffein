@@ -23,11 +23,12 @@ Koffein se desarrolla como tres aplicaciones conectadas, no como una única inte
 
 - [Investigación de repositorios GitHub, estrellas y licencias](docs/GITHUB_REPOSITORY_RESEARCH_2026-12-09.md)
 - [Arquitectura del ecosistema de tres aplicaciones](docs/KOFFEIN_ECOSYSTEM_ARCHITECTURE.md)
-- [Evaluación técnica de FloCafe](docs/FLOCAFE_CONTROL_SPIKE.md)
+- [Evaluación técnica de FloCafe y spike Windows automatizado](docs/FLOCAFE_CONTROL_SPIKE.md)
 - [Manual operativo Control v0.1 — borrador](docs/KOFFEIN_CONTROL_OPERATING_MANUAL_DRAFT.md)
 - [Estándar premium de diseño](docs/KOFFEIN_PREMIUM_DESIGN_STANDARD.md)
 - [Guía de contenido del menú](docs/KOFFEIN_MENU_CONTENT_GUIDE.md)
 - [Transcripción y estados de validación del menú](docs/MENU_TRANSCRIPTION.md)
+- [Contratos compartidos de catálogo, pedidos, inventario, compras, recetas y auditoría](packages/koffein-contracts/README.md)
 - [Seguridad](docs/SECURITY_AUDIT.md)
 - [Despliegue Cloudflare y estado de cada app](docs/ZERO_BUDGET_DEPLOYMENT_ARCHITECTURE.md)
 
@@ -60,7 +61,7 @@ Build, compatibilidad vinext, TypeScript y pruebas unitarias pasan en CI. **No e
 
 ## Control — evaluación y piloto pendiente
 
-FloCafe (MIT, offline-first) es el primer candidato de código base para evaluación. Antes de hacer fork se debe probar en Windows POS, KDS, recetas, consumo, merma, compras/proveedores, backups, restauración, permisos y fiscalidad mexicana. No se ha instalado ni adaptado en el equipo real de Koffein desde este repositorio.
+FloCafe (MIT, offline-first) es el primer candidato de código base para evaluación. Se añadió un workflow Windows que construye una versión fijada y ejecuta pruebas enfocadas; esto no equivale a probar instalación física ni jornada real. Antes de hacer fork se debe validar POS, KDS, recetas, consumo, merma, compras/proveedores, backups, restauración, permisos y fiscalidad mexicana.
 
 El manual operativo v0.1 es un borrador de SOPs; no debe tratarse como una instrucción vigente hasta que Koffein valide los parámetros y lo apruebe.
 
