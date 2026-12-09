@@ -1,6 +1,6 @@
 # Koffein Control
 
-**Estado:** especificación de producto y evaluación de base; app aún no implementada.
+**Estado:** especificación de producto; evaluación automatizada de FloCafe completada en Windows CI. La app Koffein Control aún no está implementada ni instalada en el equipo del negocio.
 
 ## Propósito
 
@@ -12,17 +12,16 @@ La evaluación técnica detallada está en [FLOCAFE_CONTROL_SPIKE.md](../../docs
 
 Primera evaluación: [FreeOpenSourcePOS/FloCafe](https://github.com/FreeOpenSourcePOS/FloCafe), MIT, offline-first. Su arquitectura actual separa servicios locales/SQLite, POS, KDS, app de mesero y renderer Next.js/React. Aporta un punto de partida verificable para una cafetería sin obligar a depender de Internet durante cada venta.
 
-No se hará un fork hasta terminar el spike de:
-- instalación/ejecución en Windows;
-- POS, turnos, caja y devoluciones;
-- pedidos para mesa y para llevar;
-- KDS, estaciones y notificaciones;
-- recetas, consumo y merma;
-- compras, proveedores, recepción y diferencias;
-- IVA/fiscalidad y cierres aplicables a México;
-- backups y restauración;
-- usuarios, permisos y auditoría;
-- API/cola para pedidos QR remotos.
+El spike automatizado de Windows ya compiló FloCafe y pasó pruebas upstream de POS/supplies, ledger de inventario, recetas/órdenes, costo de ingredientes, backups, offline, autorización y tax packs. También generó un instalador unsigned de evaluación. No se hará un fork de producción hasta completar estas pruebas restantes:
+- instalación física en una PC limpia de Koffein, actualización y antivirus;
+- POS, turnos, caja, devoluciones y cortes con datos de prueba;
+- pedidos de mesa/para llevar y KDS con impresoras y red local;
+- recetas, gramajes, consumo y merma con insumos reales validados;
+- proveedores, órdenes de compra, recepción parcial y diferencias (brecha no cubierta por FloCafe);
+- IVA, CFDI/SAT y cierres mexicanos con responsable contable;
+- restauración de backups en un segundo equipo;
+- permisos por rol y auditoría en una jornada simulada;
+- seguridad y reintentos de la API/cola para pedidos QR remotos.
 
 ## Brecha de abastecimiento convertida en contratos
 
