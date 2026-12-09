@@ -8,7 +8,7 @@ Koffein se desarrolla como tres aplicaciones conectadas, no como una única inte
 |---|---|---|---|
 | [Koffein Store](apps/koffein-store/README.md) | Clientes | Marca, cafés en grano, presentaciones y acceso al checkout comercial. | Primer slice Next.js/vinext conectado a WooCommerce; **Worker `koffein` publicado** en [koffein.koffein.workers.dev](https://koffein.koffein.workers.dev), con caché ISR en Workers KV. Smoke test visual y dominio personalizado pendientes. |
 | [Koffein Menu](apps/koffein-storefront/) | Clientes del local | Carta gastronómica, 62 registros V15, filtros, favoritos, recomendaciones y QR preparado. | **Cloudflare Worker v10 publicado al 100%**: [Abrir Menu](https://koffein-digital-menu.koffein.workers.dev/). No procesa pedidos QR ni pagos. |
-| [Koffein Control](apps/koffein-control/README.md) | Propietario y equipo | POS, mesas, cocina, inventario, recetas, compras, caja, merma, finanzas y manual. | Evaluación automatizada de FloCafe en Windows completada: build Electron, ocho grupos de pruebas y generación del instalador de evaluación pasaron en CI. La instalación física y la app Control propia siguen pendientes. |
+| [Koffein Control](apps/koffein-control/README.md) | Propietario y equipo | POS, mesas, cocina, inventario, recetas, compras, caja, merma, finanzas y manual. | **MVP local implementado** en `apps/koffein-control`: PWA instalable, POS/KDS demo, inventario ledger, compras con recepción parcial, recetas/costos, caja, auditoría, IndexedDB y modo offline de interfaz. No publicado ni habilitado para operación real. |
 
 ## Decisiones principales
 
@@ -60,9 +60,13 @@ La app independiente vive en `apps/koffein-store` y consulta la WooCommerce Stor
 
 Build, compatibilidad vinext, TypeScript y pruebas unitarias pasan en CI. **Publicado** en `https://koffein.koffein.workers.dev` como Worker independiente. La compilación de producción y el despliegue de Cloudflare finalizaron correctamente; el smoke test HTTP/visual y dominio personalizado siguen pendientes. El Worker del Menu permanece separado y sin cambios.
 
-## Control — evaluación y piloto pendiente
+## Control — MVP local implementado; piloto pendiente
 
-FloCafe (MIT, offline-first) es el primer candidato de código base para evaluación. El workflow Windows fijado al commit `d56d1494fda7275ce42138ee3f2d4db631055c0d` compiló frontend y runtime Electron, pasó ocho grupos de pruebas y generó un instalador Windows no firmado como artefacto de evaluación. Esto no equivale a instalación física, validación de proveedores/órdenes de compra ni aprobación fiscal mexicana. FloCafe cubre POS, inventario de insumos, recetas, costo de ingredientes, backup y operación offline; no se encontró un módulo integral de proveedores/órdenes de compra en el código inspeccionado. El paquete fiscal mexicano es comunitario y limitado, no certifica CFDI/SAT ni sustituye revisión contable.
+El primer MVP funcional vive en `apps/koffein-control`. Incluye nueve espacios operativos: resumen, POS/servicio, KDS, inventario, compras, recetas/costos, caja, auditoría y manual. Permite crear órdenes demo, iniciar preparación con consumo de receta protegido contra doble descuento, generar entradas/mermas, emitir órdenes de compra, recibir parcial y conservar cortes de caja. Persiste en IndexedDB del navegador, tiene respaldo JSON y cache offline de la interfaz. Ejecuta `npm --prefix apps/koffein-control start` y abre `http://localhost:4173`; valida con `npm --prefix apps/koffein-control run check`.
+
+**Límite importante:** todo catálogo, precio, stock, receta, proveedor, venta y pago está sembrado como demostración. La app no tiene autenticación, backend SQLite, sincronización, terminal, impresoras, impuestos, CFDI/SAT ni conexión al menú real. No debe usarse para operar el establecimiento ni publicarse como servicio público.
+
+FloCafe (MIT, offline-first) sigue siendo el candidato de código base para evaluación del runtime de escritorio. El workflow Windows fijado al commit `d56d1494fda7275ce42138ee3f2d4db631055c0d` compiló frontend y runtime Electron, pasó ocho grupos de pruebas y generó un instalador Windows no firmado como artefacto de evaluación. Esto no equivale a instalación física, validación de proveedores/órdenes de compra ni aprobación fiscal mexicana. FloCafe cubre POS, inventario de insumos, recetas, costo de ingredientes, backup y operación offline; no se encontró un módulo integral de proveedores/órdenes de compra en el código inspeccionado. El paquete fiscal mexicano es comunitario y limitado, no certifica CFDI/SAT ni sustituye revisión contable.
 
 El manual operativo v0.1 es un borrador de SOPs; no debe tratarse como una instrucción vigente hasta que Koffein valide los parámetros y lo apruebe.
 
