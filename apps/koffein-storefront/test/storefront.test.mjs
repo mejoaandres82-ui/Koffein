@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import worker from "../worker.js";
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(appDir, "dist");
@@ -19,7 +20,7 @@ async function filesRecursively(directory) {
 test("static storefront output exists", async () => {
   const html = await readFile(path.join(distDir, "index.html"), "utf8");
   assert.match(html, /data-kcx-root/);
-  assert.match(html, /staticMenuOnly:\s*true/);
+  assert.match(html, /staticMenuOnly:\\s*true/);
   assert.match(html, /compra en línea aún no está habilitada/i);
 });
 
@@ -30,23 +31,60 @@ test("canonical V15 menu contains exactly 62 products", async () => {
 
 test("standalone script disables WooCommerce requests and cart session", async () => {
   const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
-  assert.match(script, /config\.staticMenuOnly\s*\?\s*Promise\.resolve\(\[\]\)/);
-  assert.match(script, /!config\.staticMenuOnly\s*&&\s*!state\.storeError/);
-  assert.match(script, /if \(config\.staticMenuOnly\) \{\s*state\.cart = null;/);
+  assert.match(script, /config\\.staticMenuOnly\\s*\\?\\s*Promise\\.resolve\\(\\[\\]\\)/);
+  assert.match(script, /!config\\.staticMenuOnly\\s*&&\\s*!state\\.storeError/);
+  assert.match(script, /if \\(config\\.staticMenuOnly\\) \\{\\s*state\\.cart = null;/);
 });
 
-test("Wrangler targets Workers Static Assets with the generated dist directory", async () => {
+test("Wrangler targets the tracked Worker and its generated static assets", async () => {
   const config = JSON.parse(await readFile(path.join(appDir, "wrangler.jsonc"), "utf8"));
   assert.equal(config.name, "koffein-digital-menu");
+  assert.equal(config.main, "./worker.js");
   assert.equal(config.workers_dev, true);
   assert.equal(config.assets.directory, "./dist");
-  assert.equal(config.assets.run_worker_first, false);
+  assert.equal(config.assets.binding, "ASSETS");
+  assert.deepEqual(config.assets.run_worker_first, [
+    "/",
+    "/index.html",
+    "/assets/koffein-experience.js",
+    "/assets/kcx-design-pass.css"
+  ]);
+});
+
+test("tracked Worker adds security headers and avoids stale entrypoint caching", async () => {
+  const request = new Request("https://koffein-digital-menu.koffein.workers.dev/");
+  const response = await worker.fetch(request, {
+    ASSETS: {
+      fetch: async () => new Response("index", {
+        headers: { "Content-Type": "text/html", "Cache-Control": "public, max-age=3600" }
+      })
+    }
+  });
+  assert.equal(await response.text(), "index");
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(response.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin");
+  assert.equal(response.headers.get("Permissions-Policy"), "camera=(), microphone=(), geolocation=()");
+  assert.equal(response.headers.get("X-Frame-Options"), "SAMEORIGIN");
+});
+
+test("non-entrypoint assets preserve their configured cache policy when Worker is invoked", async () => {
+  const request = new Request("https://koffein-digital-menu.koffein.workers.dev/assets/kcx-menu-concept-assets.v1.json");
+  const response = await worker.fetch(request, {
+    ASSETS: {
+      fetch: async () => new Response("{}", {
+        headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" }
+      })
+    }
+  });
+  assert.equal(response.headers.get("Cache-Control"), "public, max-age=3600");
+  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
 });
 
 test("package exposes pinned Wrangler deploy and dry-run commands", async () => {
   const pkg = JSON.parse(await readFile(path.join(appDir, "package.json"), "utf8"));
-  assert.match(pkg.scripts["deploy:dry-run"], /wrangler@4\.171\.1 deploy --dry-run/);
-  assert.match(pkg.scripts.deploy, /wrangler@4\.171\.1 deploy/);
+  assert.match(pkg.scripts["deploy:dry-run"], /wrangler@4\\.171\\.1 deploy --dry-run/);
+  assert.match(pkg.scripts.deploy, /wrangler@4\\.171\\.1 deploy/);
 });
 
 test("all 91 GLB concept assets are copied", async () => {
@@ -65,7 +103,6 @@ test("Workers Static Assets file-count and per-file size limits are respected", 
   }
   assert.deepEqual(oversized, []);
 });
-
 
 test("premium visual pass is loaded and the hero uses Koffein's official-space photo", async () => {
   const html = await readFile(path.join(distDir, "index.html"), "utf8");
