@@ -113,3 +113,19 @@ Database Studio añade un diagnóstico de solo lectura que comprueba integridad 
 La auditoría automática solo se activa cuando las tres variables del proveedor de IA están configuradas. La herramienta sigue funcionando en modo de inspección local sin credenciales.
 
 La cobertura automatizada incluye el upgrade del ledger de migraciones y la validación del monitor de salud de SQLite.
+
+
+## NODALTRA Enterprise Core · foundation 1
+
+La base SQLite local incorpora la primera proyección del núcleo empresarial:
+
+- Tenant, entidad legal, unidad de negocio y ubicación.
+- Identidad global de usuario y membresía por tenant.
+- Catálogo de permisos, roles por tenant y asignaciones con ámbito de tenant o ubicación.
+- Claves foráneas compuestas para impedir que una membresía de una organización reciba un rol o una ubicación de otra.
+- Migración idempotente de sucursales existentes hacia el tenant de demostración de Koffein.
+- Roles iniciales de demostración: propietario, gerencia y operación.
+
+**Límite de seguridad:** esta entrega crea el modelo relacional y valida integridad entre tenants; todavía no implementa inicio de sesión, gestión de sesiones, autenticación de empleados ni middleware de autorización. El API continúa siendo local y no debe exponerse a Internet. Los roles sembrados son datos de referencia, no controles activos sobre las acciones del POS. No es todavía multi-tenancy de producción.
+
+La migración conserva las sucursales y workspaces existentes. Cada sucursal heredada se asigna explícitamente al tenant koffein-demo; no se inventan usuarios ni membresías. Las nuevas sucursales creadas por el runtime local también quedan asociadas al entorno demo hasta que exista el flujo autenticado de alta de organizaciones.
