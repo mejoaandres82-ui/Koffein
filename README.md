@@ -4,16 +4,16 @@ Koffein se desarrolla como tres aplicaciones conectadas, no como una única inte
 
 ## Aplicaciones
 
-| Producto | Público | Propósito | Estado |
+| Producto | Público | Propósito | Estado real |
 |---|---|---|---|
-| [Koffein Store](apps/koffein-store/README.md) | Clientes | Marca, café en grano, presentaciones, carrito y checkout sobre la tienda WooCommerce existente. | Especificación; frontend independiente pendiente. |
-| [Koffein Menu](apps/koffein-storefront/) | Clientes del local | Menú gastronómico, 62 registros V15, filtros, favoritos, recomendaciones y QR preparado para integración futura. | App publicada en Cloudflare Workers; compra web deshabilitada dentro del menú. |
-| [Koffein Control](apps/koffein-control/README.md) | Propietario y equipo | POS, mesas, cocina, compras, inventario, recetas, proveedores, caja, merma, finanzas, auditoría y manual operativo. | Especificación; evaluación de FloCafe como base. |
+| [Koffein Store](apps/koffein-store/README.md) | Clientes | Marca, cafés en grano, presentaciones y acceso al checkout comercial. | Primer slice Next.js/vinext conectado a WooCommerce implementado en `main`; build, tipos y tests pasan. **Worker aún no publicado**: Workers Builds indica que la cuenta Cloudflare no tiene GitHub conectado. |
+| [Koffein Menu](apps/koffein-storefront/) | Clientes del local | Carta gastronómica, 62 registros V15, filtros, favoritos, recomendaciones y QR preparado. | **Cloudflare Worker v10 publicado al 100%**: [Abrir Menu](https://koffein-digital-menu.koffein.workers.dev/). No procesa pedidos QR ni pagos. |
+| [Koffein Control](apps/koffein-control/README.md) | Propietario y equipo | POS, mesas, cocina, inventario, recetas, compras, caja, merma, finanzas y manual. | Evaluación de FloCafe y módulos definidos; manual operativo v0.1 en borrador. La app Control aún no está implementada ni instalada en el equipo de Koffein. |
 
 ## Decisiones principales
 
-- La tienda oficial ya tiene productos de café en grano y flujo de carrito. WooCommerce sigue como fuente de verdad de producto, variación, precio comercial, checkout y pago mientras no exista una razón real para migrarlo.
-- Menu y Store son dos recorridos diferentes: una bebida preparada en barra es un pedido del restaurante; una bolsa de café es una compra online.
+- La tienda oficial ya tiene café en grano, variaciones y checkout. WooCommerce sigue como fuente de verdad de producto, precio comercial, disponibilidad, carrito, envío y pago.
+- Store y Menu son dos recorridos distintos: una bolsa de café es una compra online; una bebida preparada en barra es un pedido de restaurante.
 - Control es autoridad de servicio/inventario/caja. El navegador público no descuenta existencias ni declara pagos.
 - No se vuelve a incluir Three.js, visores 3D ni modelos GLB en la experiencia pública actual.
 - Los datos transcritos, precios conflictivos, ingredientes y especificaciones alimentarias permanecen marcados para validación.
@@ -23,47 +23,78 @@ Koffein se desarrolla como tres aplicaciones conectadas, no como una única inte
 
 - [Investigación de repositorios GitHub, estrellas y licencias](docs/GITHUB_REPOSITORY_RESEARCH_2026-12-09.md)
 - [Arquitectura del ecosistema de tres aplicaciones](docs/KOFFEIN_ECOSYSTEM_ARCHITECTURE.md)
+- [Evaluación técnica de FloCafe](docs/FLOCAFE_CONTROL_SPIKE.md)
+- [Manual operativo Control v0.1 — borrador](docs/KOFFEIN_CONTROL_OPERATING_MANUAL_DRAFT.md)
 - [Estándar premium de diseño](docs/KOFFEIN_PREMIUM_DESIGN_STANDARD.md)
 - [Guía de contenido del menú](docs/KOFFEIN_MENU_CONTENT_GUIDE.md)
 - [Transcripción y estados de validación del menú](docs/MENU_TRANSCRIPTION.md)
 - [Seguridad](docs/SECURITY_AUDIT.md)
-- [Despliegue actual en Cloudflare](docs/ZERO_BUDGET_DEPLOYMENT_ARCHITECTURE.md)
+- [Despliegue Cloudflare y estado de cada app](docs/ZERO_BUDGET_DEPLOYMENT_ARCHITECTURE.md)
 
-## Menú digital actual
+## Menu — aplicación publicada
 
-La ruta de código se llama históricamente apps/koffein-storefront aunque representa **Koffein Menu**, no la tienda de café en grano. Contiene:
+La ruta de código se llama históricamente `apps/koffein-storefront`, pero representa **Koffein Menu**, no la tienda de café en grano. Contiene:
 - Catálogo V15 con 62 registros.
 - Filtros por segmento y subcategoría, búsqueda, favoritos y recomendaciones.
 - Tarjetas con hook, valor, ingredientes y ficha alimentaria.
 - Carga progresiva de 8 productos por página.
-- Motion 2D propio en SVG/CSS, parallax suave y fallback reduced-motion.
-- Cero modelos GLB o runtime 3D en el paquete publicado.
+- Hero del grano ilustrado, motion 2D SVG/CSS, parallax suave y fallback reduced-motion.
+- Sin modelos GLB ni runtime 3D en el paquete publicado.
 
-Límites actuales:
+Límites:
 - No procesa pedidos QR a Control.
 - No descuenta inventario de cocina.
 - No está conectado al carrito o checkout de WooCommerce.
 - Los precios/datos transcritos deben validarse por el establecimiento.
 
-## Desarrollo y validación del menú
+## Store — primer slice integrado
+
+La app independiente vive en `apps/koffein-store` y consulta la WooCommerce Store API del sitio oficial. Tiene:
+- Home editorial.
+- Colección y búsqueda de cafés publicados.
+- Fichas por slug con precio, imágenes, descripción y atributos de WooCommerce.
+- CTA que abre la página oficial del producto para seleccionar peso/molienda y usar checkout actual.
+- Fallback cuando la API falla; no utiliza precios demo ni afirma pagos ficticios.
+
+Build, compatibilidad vinext, TypeScript y pruebas unitarias pasan en CI. **No está desplegada todavía** porque la cuenta Cloudflare conectada no tiene la conexión GitHub habilitada para Workers Builds. El Worker del Menu permanece separado y sin cambios.
+
+## Control — evaluación y piloto pendiente
+
+FloCafe (MIT, offline-first) es el primer candidato de código base para evaluación. Antes de hacer fork se debe probar en Windows POS, KDS, recetas, consumo, merma, compras/proveedores, backups, restauración, permisos y fiscalidad mexicana. No se ha instalado ni adaptado en el equipo real de Koffein desde este repositorio.
+
+El manual operativo v0.1 es un borrador de SOPs; no debe tratarse como una instrucción vigente hasta que Koffein valide los parámetros y lo apruebe.
+
+## Desarrollo y validación del Menu
 
 Requiere Node.js 20 o superior.
-
-Desde la raíz del repositorio:
 
 ~~~powershell
 npm --prefix apps/koffein-storefront run verify
 npm --prefix apps/koffein-storefront run deploy:dry-run
 ~~~
 
-Para publicar el Worker actual:
+Para publicar el Worker de Menu:
 
 ~~~powershell
 npm --prefix apps/koffein-storefront run deploy
 ~~~
 
-Nunca subas credenciales a GitHub ni las pegues en chat. Los nuevos proyectos Store y Control tendrán instrucciones y pipelines separados cuando se implemente su primer código ejecutable.
+## Desarrollo y validación de Store
+
+Requiere Node.js 22+ y pnpm 11.1.1.
+
+~~~powershell
+pnpm --dir apps/koffein-store install
+pnpm --dir apps/koffein-store run check:compat
+pnpm --dir apps/koffein-store run typecheck
+pnpm --dir apps/koffein-store test
+pnpm --dir apps/koffein-store run build
+~~~
+
+Para desplegar Store desde la cuenta Cloudflare, primero se necesita conectar el repositorio GitHub en Workers Builds y configurar un build token/trigger para `apps/koffein-store`. El deploy command documentado por vinext es `pnpm dlx @vinext/cloudflare deploy`; no debe apuntarse al Worker del Menu.
+
+Nunca subas credenciales a GitHub ni las pegues en chat.
 
 ## Contratos compartidos
 
-packages/koffein-contracts contiene esquemas iniciales para producto, pedido de servicio y movimiento de inventario. Son contratos de diseño; aún no están conectados al runtime. Deben validarse, versionarse y probarse antes de ser consumidos por Store, Menu o Control.
+`packages/koffein-contracts` contiene esquemas iniciales para producto, pedido de servicio y movimiento de inventario. Son contratos de diseño validados en CI; aún no están conectados al runtime. Deben versionarse y probarse antes de ser consumidos por Store, Menu o Control.
