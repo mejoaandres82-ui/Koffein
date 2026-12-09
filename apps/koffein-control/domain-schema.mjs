@@ -141,6 +141,21 @@ export function ensureDomainSchema(db){
   projection_version INTEGER NOT NULL DEFAULT 1
  ) STRICT;
  `);
+ db.exec(`
+  CREATE INDEX IF NOT EXISTS menu_items_category_fk ON menu_items(category_id);
+  CREATE INDEX IF NOT EXISTS recipes_branch_fk ON recipes(branch_id);
+  CREATE INDEX IF NOT EXISTS recipes_product_fk ON recipes(product_id);
+  CREATE INDEX IF NOT EXISTS recipe_components_ingredient_fk ON recipe_components(ingredient_id);
+  CREATE INDEX IF NOT EXISTS purchase_orders_supplier_fk ON purchase_orders(supplier_id);
+  CREATE INDEX IF NOT EXISTS purchase_order_lines_order_fk ON purchase_order_lines(purchase_order_id);
+  CREATE INDEX IF NOT EXISTS purchase_order_lines_ingredient_fk ON purchase_order_lines(ingredient_id);
+  CREATE INDEX IF NOT EXISTS order_lines_product_fk ON order_lines(product_id);
+  CREATE INDEX IF NOT EXISTS payments_branch_fk ON payments(branch_id);
+  CREATE INDEX IF NOT EXISTS waste_records_branch_fk ON waste_records(branch_id);
+  CREATE INDEX IF NOT EXISTS waste_records_ingredient_fk ON waste_records(ingredient_id);
+  CREATE INDEX IF NOT EXISTS cash_movements_branch_fk ON cash_movements(branch_id);
+  CREATE INDEX IF NOT EXISTS cash_movements_shift_fk ON cash_movements(shift_id);
+ `);
 }
 
 export function projectWorkspaceToDomainTables(db,{branchId,state,workspaceVersion}){
