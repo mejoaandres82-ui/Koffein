@@ -1,6 +1,6 @@
 # Koffein Store
 
-**Estado:** primer slice implementado e integrado en `main`. Compatibilidad vinext, TypeScript, pruebas unitarias y build de Cloudflare pasan en GitHub Actions. **Worker `koffein` creado y conectado a Workers Builds.** La publicación queda condicionada a que compile y pase el smoke test HTTP.
+**Estado:** primer slice implementado e integrado en `main`. Compatibilidad vinext, TypeScript, pruebas unitarias y build de Cloudflare pasan en GitHub Actions. **Publicado en Cloudflare Workers** como `koffein`, versión `4b878697-18c7-4950-96aa-d7c58fa7ef32`, con `VINEXT_KV_CACHE` aprovisionado. URL pública: `https://koffein.koffein.workers.dev`. El smoke test visual/HTTP desde un navegador externo sigue pendiente de confirmación.
 
 ## Autoridad comercial
 
@@ -38,14 +38,14 @@ Cloudflare recomienda vinext para nuevas aplicaciones Next.js en Workers; vinext
 
 ## Lo que todavía no está habilitado
 
-- Worker público de Store.
+- Dominio personalizado de Store (el Worker ya responde en `workers.dev`; no se ha configurado `store.koffein.mx`).
 - Carrito headless con Cart-Token.
 - Checkout headless, gateway, envío o creación de pedidos desde este Worker.
 - Suscripciones, membresías, descuentos o stock compartido con inventario de barra.
 
 ## Estado de publicación
 
-Workers Builds está conectado a `mejoaandres82-ui/Koffein`, rama `main`, con root `/apps/koffein-store`. El Worker de Store se llama `koffein` y permanece separado de `koffein-digital-menu`. El primer build confirmó que la app compila, pero el deploy exigió un backend persistente para ISR; se añadió `kvDataAdapter()` más `VINEXT_KV_CACHE: bindings.kv()` para que Cloudflare aprovisione el namespace al publicar.
+Workers Builds está conectado a `mejoaandres82-ui/Koffein`, rama `main`, con root `/apps/koffein-store`. El Worker de Store se llama `koffein` y permanece separado de `koffein-digital-menu`. El primer build detectó la falta de caché persistente para ISR; se añadió `kvDataAdapter()` y Cloudflare aprovisionó `VINEXT_KV_CACHE` automáticamente. El despliegue final terminó con `Success: Build completed` y la versión quedó al 100% del tráfico del Worker.
 
 Configuración de Workers Builds activa para esta app:
 - Root directory: `/apps/koffein-store`
@@ -59,9 +59,9 @@ Configuración de Workers Builds activa para esta app:
 
 ## Próxima fase
 
-1. Publicar y probar Store API desde el Worker `koffein`.
-2. Validar producto/variantes, stock, precio e imágenes en escritorio/móvil.
-3. Configurar dominio de Store solo después del smoke test.
+1. Ejecutar smoke test HTTP y visual de `/`, `/cafes` y `/cafe/:slug` en escritorio/móvil.
+2. Validar producto/variantes, stock, precio e imágenes con datos reales de WooCommerce.
+3. Configurar dominio personalizado de Store después del smoke test.
 4. Implementar carrito headless con Cart-Token solo después de probar CORS/sesión, envío, gateway, webhook y reintentos en staging.
 5. Mantener el checkout oficial como rollback hasta que la prueba end-to-end sea aprobada.
 
