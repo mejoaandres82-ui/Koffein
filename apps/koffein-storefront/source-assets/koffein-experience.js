@@ -201,7 +201,7 @@
   function renderShell() {
     var finder = config.showFinder !== false
       ? '<section class="kcx-finder kcx-match" id="kcx-finder" aria-labelledby="kcx-finder-title">' +
-          '<div class="kcx-section-kicker">KOFFEIN MATCH · DESCUBRIMIENTO</div>' +
+          '<div class="kcx-section-kicker">Encuentra tu café</div>' +
           '<div class="kcx-finder-copy"><h2 id="kcx-finder-title">Encuentra algo que quieras explorar.</h2><p>Elige una categoría y, cuando la carta lo indica explícitamente, una temperatura. Las recomendaciones explican en qué dato del menú se basan.</p></div>' +
           '<div class="kcx-match-controls">' +
             '<fieldset><legend>¿Qué te gustaría descubrir?</legend>' +
@@ -232,9 +232,14 @@
     var roastery = config.showRoastery !== false
       ? '<section class="kcx-roastery" id="kcx-roastery">' +
           '<div class="kcx-roastery-art" aria-hidden="true"><span class="kcx-sun"></span><span class="kcx-orbit orbit-a"></span><span class="kcx-orbit orbit-b"></span><span class="kcx-roast-mark">K / R</span></div>' +
-          '<div class="kcx-roastery-copy"><div class="kcx-section-kicker">THE ROASTERY</div><h2>El sol también participa en el tueste.</h2><p>Koffein comunica que utiliza paneles solares para alimentar su tostador eléctrico. Queremos que conozcas el oficio detrás del café: origen, tueste y preparación, sin convertir la tecnología en una promesa que no podamos demostrar.</p><a class="kcx-text-link" href="' + escapeHtml(config.contactUrl || "#") + '">Conoce la casa <span aria-hidden="true">↗</span></a></div>' +
+          '<div class="kcx-roastery-copy"><div class="kcx-section-kicker">La tostadora</div><h2>El sol también participa en el tueste.</h2><p>Koffein comunica que utiliza paneles solares para alimentar su tostador eléctrico. Queremos que conozcas el oficio detrás del café: origen, tueste y preparación, sin convertir la tecnología en una promesa que no podamos demostrar.</p><a class="kcx-text-link" href="' + escapeHtml(config.contactUrl || "#") + '">Conoce la casa <span aria-hidden="true">↗</span></a></div>' +
         '</section>'
       : "";
+
+    var visit = '<section class="kcx-visit" id="kcx-visit">' +
+          '<div class="kcx-visit-copy"><div class="kcx-section-kicker">Visita la barra</div><h2>El café continúa<br><em>en la casa.</em></h2><p>Estamos en el Centro Histórico de Querétaro. Ven por café, conoce el tueste y pregunta por los métodos disponibles.</p><a class="kcx-button kcx-button-outline" href="' + escapeHtml(config.contactUrl || "#") + '">Cómo llegar <span aria-hidden="true">↗</span></a></div>' +
+          '<div class="kcx-visit-card"><span class="kcx-visit-label">KOFFEIN COFFEE BAR & ROASTER</span><strong>Centro Histórico</strong><span>Calle Vicente Guerrero Nte. 10</span><span>Santiago de Querétaro, México</span><a href="' + escapeHtml(config.contactUrl || "#") + '">Contacto y visita ↗</a></div>' +
+        '</section>';
 
     var coffeeLab = config.showCoffeeLab !== false
       ? '<section class="kcx-coffee-lab" id="kcx-lab" data-kcx-lab aria-labelledby="kcx-lab-title">' +
@@ -280,13 +285,17 @@
             '</div>' +
             '<div class="kcx-hero-visual" data-kcx-hero-visual>' +
               '<div class="kcx-hero-glow"></div><div class="kcx-hero-ring ring-one"></div><div class="kcx-hero-ring ring-two"></div>' +
-              '<div class="kcx-hero-photo" data-kcx-hero-photo><div class="kcx-coffee-symbol" aria-hidden="true">K</div><span>ORIGIN / CRAFT / RITUAL</span></div>' +
-              '<div class="kcx-hero-caption"><span>01 — THE COFFEE JOURNEY</span><span>SCROLL TO EXPLORE ↓</span></div>' +
+              '<div class="kcx-hero-photo" data-kcx-hero-photo>' +
+                (config.heroPhotoUrl ? '<img class="kcx-hero-image" data-kcx-hero-image src="' + escapeHtml(config.heroPhotoUrl) + '" alt="Barra, equipo y tostador de Koffein en Querétaro" fetchpriority="high" decoding="async" />' : '') +
+                '<div class="kcx-coffee-symbol" aria-hidden="true">K</div>' +
+              '</div>' +
+              '<div class="kcx-hero-caption"><span>Tostado en Querétaro</span><a href="#kcx-catalogue">Ver la carta ↓</a></div>' +
             '</div>' +
           '</section>' +
+          visit +
 
           '<section class="kcx-catalogue" id="kcx-catalogue" aria-labelledby="kcx-catalogue-title">' +
-            '<div class="kcx-section-heading"><div><div class="kcx-section-kicker">THE COLLECTION</div><h2 id="kcx-catalogue-title">Explora la selección.</h2></div><p>Descubre bebidas, alimentos y café en grano. Consulta precio y disponibilidad en cada producto antes de pedir.</p></div>' +
+            '<div class="kcx-section-heading"><div><div class="kcx-section-kicker">La carta</div><h2 id="kcx-catalogue-title">Explora la selección.</h2></div><p>Descubre bebidas, alimentos y café en grano. Consulta precio y disponibilidad en cada producto antes de pedir.</p></div>' +
             '<div class="kcx-catalogue-tools">' +
               '<div class="kcx-segments" role="tablist" aria-label="Categorías del catálogo">' +
                 '<button type="button" role="tab" data-segment="all" aria-selected="true">Todo</button>' +
@@ -311,10 +320,7 @@
           roastery +
           coffeeLab +
 
-          '<section class="kcx-visit" id="kcx-visit">' +
-            '<div class="kcx-visit-copy"><div class="kcx-section-kicker">COME BY THE BAR</div><h2>El café continúa<br><em>en la casa.</em></h2><p>Te esperamos en nuestra barra y tostaduría en el Centro Histórico de Querétaro.</p><a class="kcx-button kcx-button-outline" href="' + escapeHtml(config.contactUrl || "#") + '">Cómo llegar <span aria-hidden="true">↗</span></a></div>' +
-            '<div class="kcx-visit-card"><span class="kcx-visit-label">KOFFEIN COFFEE BAR & ROASTER</span><strong>Centro Histórico</strong><span>Calle Vicente Guerrero Nte. 10</span><span>Santiago de Querétaro, México</span><a href="' + escapeHtml(config.contactUrl || "#") + '">Contacto y visita ↗</a></div>' +
-          '</section>' +
+
         '</main>' +
 
         '<footer class="kcx-footer"><span>KOFFEIN — CASA TOSTADORA</span><span>EL ARTE DE HACER CAFÉ</span><a href="' + escapeHtml(config.staticMenuOnly ? (config.contactUrl || "#") : (config.shopUrl || "#")) + '">' + (config.staticMenuOnly ? 'Visita la barra ↗' : 'Tienda ↗') + '</a></footer>' +
@@ -324,7 +330,7 @@
       '<dialog class="kcx-product-dialog" data-kcx-product-dialog aria-labelledby="kcx-product-title"><div data-kcx-product-detail></div></dialog>' +
       (config.staticMenuOnly ? "" :
         '<dialog class="kcx-cart-dialog" data-kcx-cart-dialog aria-labelledby="kcx-cart-title">' +
-          '<div class="kcx-cart-head"><div><div class="kcx-section-kicker">YOUR SELECTION</div><h2 id="kcx-cart-title">Tu bolsa.</h2></div><button class="kcx-icon-button" type="button" data-action="close-cart" aria-label="Cerrar bolsa">×</button></div>' +
+          '<div class="kcx-cart-head"><div><div class="kcx-section-kicker">Tu selección</div><h2 id="kcx-cart-title">Tu bolsa.</h2></div><button class="kcx-icon-button" type="button" data-action="close-cart" aria-label="Cerrar bolsa">×</button></div>' +
           '<div class="kcx-cart-content" data-kcx-cart-content><p>Preparando tu bolsa…</p></div>' +
           '<div class="kcx-cart-foot"><div class="kcx-cart-total"><span>Subtotal</span><strong data-kcx-cart-total>—</strong></div><a class="kcx-button kcx-button-primary kcx-checkout" data-action="checkout" href="' + escapeHtml(config.checkoutUrl || "#") + '">Continuar al checkout ↗</a><a class="kcx-cart-link" href="' + escapeHtml(config.cartUrl || "#") + '">Ver carrito completo</a></div>' +
         '</dialog>'
@@ -403,6 +409,7 @@
           product.name,
           product.menuCategory,
           product.description,
+          product.editorialDescription,
           product.note,
           ...(Array.isArray(product.ingredients) ? product.ingredients : [])
         ].join(" ").toLocaleLowerCase("es-MX");
@@ -413,6 +420,7 @@
   }
 
   function imageFor(product) {
+    if (product && product.photoUrl) return String(product.photoUrl);
     var live = product && product.storeProduct;
     var image = live && Array.isArray(live.images) && live.images.length ? live.images[0] : null;
     if (image && image.src) return image.src;
@@ -420,13 +428,32 @@
     return "";
   }
 
+  function usesConceptImage(product) {
+    var live = product && product.storeProduct;
+    var hasLivePhoto = Boolean(live && Array.isArray(live.images) && live.images.some(function (item) {
+      return item && item.src;
+    }));
+    return Boolean(product && !product.photoUrl && !hasLivePhoto && product.conceptPoster);
+  }
+
+  function imageAltFor(product) {
+    var name = String(product && product.name || "Producto Koffein");
+    if (product && product.photoUrl) return String(product.photoAlt || ("Fotografía de " + name));
+    var live = product && product.storeProduct;
+    if (live && Array.isArray(live.images) && live.images.some(function (item) { return item && item.src; })) {
+      return "Fotografía de " + name;
+    }
+    if (product && product.conceptPoster) return "Visualización conceptual 3D de " + name + "; no es fotografía del producto real";
+    return "";
+  }
+
   function cardMarkup(product, index) {
     var name = escapeHtml(product.name || "Producto Koffein");
-    var description = escapeHtml(plainText(product.description || "").slice(0, 160));
+    var description = escapeHtml(plainText(product.editorialDescription || product.description || "").slice(0, 160));
     var image = imageFor(product);
     var productId = String(product.menuId || product.id || "");
     var imageMarkup = image
-      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.storeProduct && product.storeProduct.images && product.storeProduct.images.length ? product.name : ("Imagen conceptual 3D de " + product.name + " · presentación por validar")) + '" loading="lazy" decoding="async" />'
+      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(imageAltFor(product)) + '" loading="lazy" decoding="async" />'
       : '<div class="kcx-product-placeholder" aria-hidden="true"><span>K</span></div>';
     var live = product.storeProduct;
     var available = Boolean(live && live.is_in_stock !== false);
@@ -448,7 +475,7 @@
       ? (live.is_in_stock === false ? "AGOTADO" : (live.is_purchasable === false ? "CONSULTAR EN BARRA" : "DISPONIBLE"))
       : (product.menuStatus === "conflict" ? "PRECIO POR VALIDAR" :
          product.menuStatus === "pending" ? "DATO POR CONFIRMAR" : "CARTA TRANSCRITA");
-    var conceptTag = product.conceptPoster
+    var conceptTag = usesConceptImage(product)
       ? '<span class="kcx-concept-chip">CONCEPTO 3D</span>'
       : "";
 
@@ -500,7 +527,7 @@
     grid.innerHTML = products.map(cardMarkup).join("");
     var firstImage = imageFor(products[0]);
     var heroPhoto = root.querySelector("[data-kcx-hero-photo]");
-    if (heroPhoto && firstImage) {
+    if (heroPhoto && firstImage && !config.heroPhotoUrl) {
       heroPhoto.style.backgroundImage = 'linear-gradient(180deg,rgba(17,14,11,.02),rgba(17,14,11,.38)),url("' + String(firstImage).replace(/"/g, "%22") + '")';
       heroPhoto.classList.add("has-product-image");
       heroPhoto.setAttribute("aria-label", "Imagen conceptual de " + String(products[0].name || "un producto Koffein"));
@@ -583,7 +610,7 @@
     activePairingProductSlug = String(product.menuId || product.id || "");
 
     var image = imageFor(product);
-    var description = plainText(product.description || "");
+    var description = plainText(product.editorialDescription || product.description || "");
     var live = product.storeProduct;
     var available = Boolean(live && live.is_in_stock !== false);
     var purchasable = Boolean(live && live.is_purchasable !== false);
@@ -609,8 +636,8 @@
     var conflictMarkup = Array.isArray(product.pricesMentioned) && product.pricesMentioned.length
       ? '<p class="kcx-detail-note">Precios encontrados en las cartas fuente: ' + product.pricesMentioned.map(function (price) { return "$" + Number(price).toFixed(0); }).join(" / ") + '. No se eligió uno de forma arbitraria.</p>'
       : "";
-    var conceptNotice = product.conceptPoster
-      ? '<p class="kcx-concept-disclaimer">La imagen y el modelo 3D son una visualización conceptual generada por el sistema de producción. No son fotografía verificada ni confirman receta, cristalería, porción o emplatado real de Koffein.</p>'
+    var conceptNotice = usesConceptImage(product)
+      ? '<p class="kcx-concept-disclaimer">La imagen es una visualización conceptual 3D, no una fotografía del producto real. No confirma receta, cristalería, porción o emplatado de Koffein.</p>'
       : "";
     var sourceCaption = config.staticMenuOnly
       ? "Menú digital informativo · precio, ingredientes y disponibilidad deben confirmarse con Koffein."
@@ -621,7 +648,7 @@
     target.innerHTML =
       '<div class="kcx-product-detail">' +
         '<button class="kcx-icon-button kcx-detail-close" type="button" data-action="close-product" aria-label="Cerrar detalle">×</button>' +
-        '<div class="kcx-detail-image">' + (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name || "") + '" />' : '<span>K</span>') + '</div>' +
+        '<div class="kcx-detail-image">' + (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(imageAltFor(product)) + '" />' : '<span>K</span>') + '</div>' +
         '<div class="kcx-detail-copy"><div class="kcx-section-kicker">' + escapeHtml(product.menuCategory || categoryName(categoryFor(product))) + '</div>' +
           '<h2 id="kcx-product-title">' + escapeHtml(product.name || "Producto Koffein") + '</h2>' +
           '<strong class="kcx-detail-price">' + escapeHtml(productPrice(product)) + '</strong>' +
@@ -782,7 +809,10 @@
             ? String(config.menuConceptAssetBaseUrl).replace(/\/+$/, "") + "/posters/" + encodeURIComponent(item.id) + ".jpg"
             : "",
           orderable: Boolean(storeProduct && storeProduct.is_purchasable !== false && storeProduct.is_in_stock !== false),
-          sourceUrl: item.url || ""
+          sourceUrl: item.url || "",
+          photoUrl: item.photoUrl || "",
+          photoAlt: item.photoAlt || "",
+          editorialDescription: item.editorialDescription || ""
         };
       });
 
@@ -1138,6 +1168,15 @@
 
   function initialise() {
     renderShell();
+
+    var heroPhotoImage = root.querySelector("[data-kcx-hero-image]");
+    if (heroPhotoImage) {
+      heroPhotoImage.addEventListener("error", function () {
+        heroPhotoImage.hidden = true;
+        var heroPhoto = root.querySelector("[data-kcx-hero-photo]");
+        if (heroPhoto) heroPhoto.classList.add("is-photo-failed");
+      });
+    }
 
     var logo = root.querySelector("[data-kcx-logo]");
     if (logo) {

@@ -65,3 +65,30 @@ test("Workers Static Assets file-count and per-file size limits are respected", 
   }
   assert.deepEqual(oversized, []);
 });
+
+
+test("premium visual pass is loaded and the hero uses Koffein's official-space photo", async () => {
+  const html = await readFile(path.join(distDir, "index.html"), "utf8");
+  assert.ok(html.includes("family=DM+Serif+Display"));
+  assert.ok(html.includes("kcx-design-pass.css"));
+  assert.ok(html.includes("koffein_barra_02.png"));
+  assert.ok(html.includes('property="og:image"'));
+});
+
+test("manifest photography and editorial copy reach product card and detail renderers", async () => {
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  assert.ok(script.includes("photoUrl: item.photoUrl"));
+  assert.ok(script.includes("photoAlt: item.photoAlt"));
+  assert.ok(script.includes("editorialDescription: item.editorialDescription"));
+  assert.ok(script.includes("function usesConceptImage(product)"));
+  assert.ok(script.includes("function imageAltFor(product)"));
+  assert.ok(script.includes("product.editorialDescription || product.description"));
+});
+
+test("premium design pass supports readable mobile type and reduced motion", async () => {
+  const css = await readFile(path.join(distDir, "assets/kcx-design-pass.css"), "utf8");
+  assert.ok(css.includes("font-size: 16px"));
+  assert.ok(css.includes("@media (max-width: 640px)"));
+  assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(css.includes("@media (hover: hover) and (pointer: fine)"));
+});
