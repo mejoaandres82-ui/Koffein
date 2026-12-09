@@ -301,7 +301,7 @@
             '</div>' +
             '<div class="kcx-status" data-kcx-catalog-status role="status" aria-live="polite">Conectando con la carta…</div>' +
             '<div class="kcx-product-grid" data-kcx-product-grid></div>' +
-            '<div class="kcx-catalogue-footer"><p>Los precios transcritos, ingredientes y disponibilidad deben confirmarse en barra. Algunos precios presentan diferencias entre las cartas fuente y se muestran por validar. Las fotografías identificadas son referencias editoriales, no representan necesariamente la preparación exacta de Koffein. Alérgenos y contacto cruzado deben confirmarse con el equipo.</p><a href="' + escapeHtml(config.contactUrl || "#") + '">Consultar en barra ↗</a></div>' +
+            '<div class="kcx-catalogue-footer"><p>Los precios transcritos, ingredientes y disponibilidad deben confirmarse en barra. La compra en línea no está habilitada en esta versión. Algunos precios presentan diferencias entre las cartas fuente y se muestran por validar. Las fotografías identificadas son referencias editoriales, no representan necesariamente la preparación exacta de Koffein. Alérgenos y contacto cruzado deben confirmarse con el equipo.</p><a href="' + escapeHtml(config.contactUrl || "#") + '">Consultar en barra ↗</a></div>' +
           '</section>' +
           visit +
         '</main>' +
