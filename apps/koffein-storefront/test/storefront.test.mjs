@@ -81,7 +81,7 @@ test("Wrangler targets the tracked Worker and its generated static assets", asyn
     "/index.html",
     "/assets/koffein-experience.js",
     "/assets/kcx-design-pass.css",
-    "/assets/koffein-digital-menu.v15.json",
+    "/assets/kcx-menu-redesign.css",
     "/assets/kcx-menu-editorial.js"
   ]);
 });
