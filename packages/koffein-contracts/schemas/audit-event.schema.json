@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://koffein.mx/schemas/audit-event.schema.json",
+  "title": "Koffein Audit Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "branchId",
+    "actorId",
+    "action",
+    "entityType",
+    "entityId",
+    "occurredAt",
+    "idempotencyKey"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "branchId": {
+      "type": "string"
+    },
+    "actorId": {
+      "type": "string"
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entityType": {
+      "type": "string"
+    },
+    "entityId": {
+      "type": "string"
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "before": {
+      "type": "object"
+    },
+    "after": {
+      "type": "object"
+    },
+    "correlationId": {
+      "type": "string"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 12
+    }
+  }
+}
