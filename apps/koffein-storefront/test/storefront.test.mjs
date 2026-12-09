@@ -17,11 +17,17 @@ async function filesRecursively(directory) {
   return nested.flat();
 }
 
-test("static storefront output exists", async () => {
+test("static storefront output exists and loads the integrated menu", async () => {
   const html = await readFile(path.join(distDir, "index.html"), "utf8");
   assert.ok(html.includes("data-kcx-root"));
   assert.ok(html.includes("staticMenuOnly: true"));
-  assert.ok(html.toLowerCase().includes("la compra en línea aún no está habilitada"));
+  assert.ok(html.toLowerCase().includes("la compra en línea no está habilitada"));
+  assert.ok(html.includes("kcx-menu-redesign.css"));
+  assert.ok(html.includes("kcx-menu-editorial.js"));
+  assert.ok(!html.includes("kcx-product-3d.js"));
+  assert.ok(!html.includes("kcx-menu-concepts.js"));
+  assert.ok(!html.includes("model-viewer"));
+  assert.ok(!html.includes("kcx-product-dialog"));
 });
 
 test("canonical V15 menu contains exactly 62 products", async () => {
@@ -29,13 +35,38 @@ test("canonical V15 menu contains exactly 62 products", async () => {
   assert.equal(manifest.products.length, 62);
 });
 
-test("standalone script disables WooCommerce requests and cart session", async () => {
+test("static mode blocks WooCommerce requests and cart session", async () => {
   const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
   assert.ok(script.includes("var storePromise = config.staticMenuOnly"));
   assert.ok(script.includes("? Promise.resolve([])"));
   assert.ok(script.includes("El menú digital está en modo informativo; la compra web no está habilitada."));
   assert.ok(script.includes("state.cart = null;"));
   assert.ok(script.includes("state.cartLoaded = false;"));
+});
+
+test("product cards contain the hook, value, ingredients and dietary specifications inline", async () => {
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  assert.ok(script.includes("function cardMarkup(product, index)"));
+  assert.ok(script.includes("kcx-product-hook"));
+  assert.ok(script.includes("kcx-product-value"));
+  assert.ok(script.includes("kcx-product-ingredients"));
+  assert.ok(script.includes("function productDietaryMarkup(product)"));
+  assert.ok(script.includes("kcx-product-specs"));
+  assert.ok(!script.includes("function openProductDialog"));
+  assert.ok(!script.includes("function mountApprovedPairings"));
+});
+
+test("editorial file contains per-product copy, photo mappings and pending nutrition fields", async () => {
+  const editorial = await readFile(path.join(distDir, "assets/kcx-menu-editorial.js"), "utf8");
+  assert.ok(editorial.includes("¿Te basta una pausa breve?"));
+  assert.ok(editorial.includes("bagel-serrano"));
+  assert.ok(editorial.includes("sugarFree"));
+  assert.ok(editorial.includes("noAddedSugar"));
+  assert.ok(editorial.includes("lactoseFree"));
+  assert.ok(editorial.includes("glutenFree"));
+  assert.ok(editorial.includes("Por confirmar con Koffein"));
+  assert.ok(editorial.includes("Imagen temporal") || editorial.includes("referencias visuales"));
+  assert.ok(editorial.includes("images.pexels.com"));
 });
 
 test("Wrangler targets the tracked Worker and its generated static assets", async () => {
@@ -49,7 +80,9 @@ test("Wrangler targets the tracked Worker and its generated static assets", asyn
     "/",
     "/index.html",
     "/assets/koffein-experience.js",
-    "/assets/kcx-design-pass.css"
+    "/assets/kcx-design-pass.css",
+    "/assets/kcx-menu-redesign.css",
+    "/assets/kcx-menu-editorial.js"
   ]);
 });
 
@@ -71,11 +104,11 @@ test("tracked Worker adds security headers and avoids stale entrypoint caching",
 });
 
 test("non-entrypoint assets preserve their configured cache policy when Worker is invoked", async () => {
-  const request = new Request("https://koffein-digital-menu.koffein.workers.dev/assets/kcx-menu-concept-assets.v1.json");
+  const request = new Request("https://koffein-digital-menu.koffein.workers.dev/assets/koffein-digital-menu.v15.json");
   const response = await worker.fetch(request, {
     ASSETS: {
       fetch: async () => new Response("{}", {
-        headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" }
+        headers: { "Content-Type": "text/css", "Cache-Control": "public, max-age=3600" }
       })
     }
   });
@@ -89,10 +122,21 @@ test("package exposes pinned Wrangler deploy and dry-run commands", async () => 
   assert.ok(pkg.scripts.deploy.includes("wrangler@4.171.1 deploy"));
 });
 
-test("all 91 GLB concept assets are copied", async () => {
+test("the photo-first release ships zero 3D model payloads or viewer modules", async () => {
   const all = await filesRecursively(path.join(distDir, "assets"));
   const glbs = all.filter((file) => file.toLowerCase().endsWith(".glb"));
-  assert.equal(glbs.length, 91);
+  assert.equal(glbs.length, 0);
+  const names = all.map((file) => path.basename(file).toLowerCase());
+  for (const forbidden of [
+    "kcx-product-3d.js",
+    "kcx-shared-model-viewer.js",
+    "kcx-menu-concepts.js",
+    "kcx-menu-concept-assets.v1.json",
+    "kcx-product-models.v1.json",
+    "kcx-serviceware.js"
+  ]) {
+    assert.ok(!names.includes(forbidden), `Unexpected 3D asset shipped: ${forbidden}`);
+  }
 });
 
 test("Workers Static Assets file-count and per-file size limits are respected", async () => {
@@ -106,28 +150,31 @@ test("Workers Static Assets file-count and per-file size limits are respected", 
   assert.deepEqual(oversized, []);
 });
 
-test("premium visual pass is loaded and the hero uses Koffein's official-space photo", async () => {
+test("the main brand photo and typography metadata remain in the page", async () => {
   const html = await readFile(path.join(distDir, "index.html"), "utf8");
   assert.ok(html.includes("family=DM+Serif+Display"));
-  assert.ok(html.includes("kcx-design-pass.css"));
+  assert.ok(html.includes("kcx-menu-redesign.css"));
   assert.ok(html.includes("koffein_barra_02.png"));
   assert.ok(html.includes('property="og:image"'));
 });
 
-test("manifest photography and editorial copy reach product card and detail renderers", async () => {
-  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
-  assert.ok(script.includes("photoUrl: item.photoUrl"));
-  assert.ok(script.includes("photoAlt: item.photoAlt"));
-  assert.ok(script.includes("editorialDescription: item.editorialDescription"));
-  assert.ok(script.includes("function usesConceptImage(product)"));
-  assert.ok(script.includes("function imageAltFor(product)"));
-  assert.ok(script.includes("product.editorialDescription || product.description"));
+test("photo-first CSS supports mobile cards and reduced motion", async () => {
+  const css = await readFile(path.join(distDir, "assets/kcx-menu-redesign.css"), "utf8");
+  assert.ok(css.includes("grid-template-columns: 1fr"));
+  assert.ok(css.includes("@media (max-width: 700px)"));
+  assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(css.includes("kcx-card-enter"));
 });
 
-test("premium design pass supports readable mobile type and reduced motion", async () => {
-  const css = await readFile(path.join(distDir, "assets/kcx-design-pass.css"), "utf8");
-  assert.ok(css.includes("font-size: 16px"));
-  assert.ok(css.includes("@media (max-width: 640px)"));
-  assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
-  assert.ok(css.includes("@media (hover: hover) and (pointer: fine)"));
+test("animated steam uses an accessible reduced-motion static alternative", async () => {
+  const html = await readFile(path.join(distDir, "index.html"), "utf8");
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  const motion = await readFile(path.join(distDir, "assets/kcx-coffee-steam-motion.svg"), "utf8");
+  const still = await readFile(path.join(distDir, "assets/kcx-coffee-steam-still.svg"), "utf8");
+  assert.ok(html.includes("kcx-menu-redesign.css"));
+  assert.ok(script.includes("kcx-coffee-steam-motion.svg"));
+  assert.ok(script.includes("prefers-reduced-motion: reduce"));
+  assert.ok(motion.includes("repeatCount"));
+  assert.ok(still.includes("<svg"));
+  assert.ok(!still.includes("<animate"));
 });

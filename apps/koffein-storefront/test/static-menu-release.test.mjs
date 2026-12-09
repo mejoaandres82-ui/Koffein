@@ -7,20 +7,24 @@ import { fileURLToPath } from "node:url";
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(appDir, "dist");
 
-test("release build is a static menu, not an online shop", async () => {
+test("release build is a static gastronomic menu, not an online shop", async () => {
   const html = await readFile(path.join(distDir, "index.html"), "utf8");
   const script = await readFile(path.join(distDir, "assets", "koffein-experience.js"), "utf8");
 
   assert.match(html, /staticMenuOnly:\s*true/);
+  assert.match(html, /kcx-menu-redesign\.css/);
+  assert.match(html, /kcx-menu-editorial\.js/);
+  assert.doesNotMatch(html, /kcx-product-3d\.js|kcx-menu-concepts\.js|model-viewer/);
   assert.match(script, /var storePromise = config\.staticMenuOnly\s*\?\s*Promise\.resolve\(\[\]\)/);
   assert.match(script, /if \(config\.staticMenuOnly\) \{\s*state\.cart = null;\s*state\.cartLoaded = false;/);
   assert.match(script, /if \(config\.staticMenuOnly\) \{\s*throw new Error\(/);
-  assert.match(script, /Menú digital informativo/);
-  assert.match(script, /config\.staticMenuOnly\s*\?\s*'<a class=\"kcx-shop-link\"/);
-  assert.match(script, /config\.staticMenuOnly \? \"\"/);
+  assert.match(script, /function productDietaryMarkup/);
+  assert.match(script, /kcx-product-hook/);
+  assert.match(script, /kcx-product-specs/);
+  assert.doesNotMatch(script, /function openProductDialog/);
 });
 
-test("release build preserves canonical product and model counts", async () => {
+test("release build preserves 62 canonical products and ships zero model payloads", async () => {
   const menu = JSON.parse(await readFile(path.join(distDir, "assets", "koffein-digital-menu.v15.json"), "utf8"));
 
   async function countGlb(directory) {
@@ -34,5 +38,5 @@ test("release build preserves canonical product and model counts", async () => {
   }
 
   assert.equal(menu.products.length, 62);
-  assert.equal(await countGlb(distDir), 91);
+  assert.equal(await countGlb(distDir), 0);
 });

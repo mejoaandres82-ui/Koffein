@@ -40,6 +40,25 @@ async function main() {
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputAssets, { recursive: true });
   await cp(sourceAssets, outputAssets, { recursive: true });
+
+  // The redesigned menu is photo-first and does not ship 3D model viewers or model payloads.
+  const retiredAssets = [
+    "menu-concepts",
+    "serviceware",
+    "kcx-menu-3d.css",
+    "kcx-product-3d.js",
+    "kcx-shared-model-viewer.js",
+    "kcx-menu-concepts.js",
+    "kcx-menu-concept-assets.v1.json",
+    "kcx-product-models.v1.json",
+    "kcx-menu-serviceware-map.v1.json",
+    "kcx-serviceware-assets.v1.json",
+    "kcx-serviceware.js"
+  ];
+  for (const asset of retiredAssets) {
+    await rm(path.join(outputAssets, asset), { recursive: true, force: true });
+  }
+
   await cp(path.join(appDir, "index.html"), path.join(outputDir, "index.html"));
   await cp(path.join(appDir, "_headers"), path.join(outputDir, "_headers"));
   await cp(path.join(appDir, "robots.txt"), path.join(outputDir, "robots.txt"));
@@ -66,8 +85,14 @@ async function main() {
   }
 
   const glbCount = assets.filter((file) => file.toLowerCase().endsWith(".glb")).length;
-  if (glbCount !== 91) {
-    throw new Error(`Expected 91 conceptual GLB assets (62 menu + 29 serviceware); found ${glbCount}.`);
+  if (glbCount !== 0) {
+    throw new Error(`The photo-first storefront must not publish 3D model files; found ${glbCount}.`);
+  }
+  const forbidden3dFiles = assets.filter((file) =>
+    /(?:model-viewer|kcx-product-3d|kcx-menu-concepts|kcx-serviceware)/i.test(file)
+  );
+  if (forbidden3dFiles.length) {
+    throw new Error(`The photo-first storefront must not publish 3D modules: ${forbidden3dFiles.join(", ")}.`);
   }
 
   let totalBytes = 0;
