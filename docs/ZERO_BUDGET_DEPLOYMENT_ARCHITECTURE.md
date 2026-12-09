@@ -6,9 +6,9 @@
 
 | App | Estado | Hosting |
 |---|---|---|
-| Store | Primer slice headless compilado y validado en CI; aún no publicado. | Worker independiente `koffein-store` pendiente de conexión GitHub en Workers Builds. |
+| Store | **Publicado**; build de producción y deploy correctos. Smoke test HTTP/visual y dominio personalizado pendientes. | Worker independiente `koffein`: `https://koffein.koffein.workers.dev`. KV `VINEXT_KV_CACHE` aprovisionado. |
 | Menu | **Worker v10 activo al 100%**. | `https://koffein-digital-menu.koffein.workers.dev` |
-| Control | Especificación y manual SOP borrador; no desplegado ni instalado. | Evaluación de FloCafe en Windows; local-first. |
+| Control | Especificación, contratos de procurement y evaluación Windows CI completada; app Koffein aún no implementada ni instalada en la sucursal. | FloCafe es candidato de base local-first; pruebas físicas y fiscalidad pendientes. |
 
 ## Worker Menu
 
@@ -39,33 +39,28 @@ La app `apps/koffein-store` está integrada en `main`; usa vinext, React 19, Vit
 - unit tests
 - Cloudflare Worker build
 
-El artefacto de build de Cloudflare se genera en `.cloudflare/output/v1`. No se ha publicado el Worker.
+El artefacto de build de Cloudflare se genera en `.cloudflare/output/v1`. **Store ya está publicado** como Worker `koffein`, versión `4b878697-18c7-4950-96aa-d7c58fa7ef32`, con 100% del tráfico. URL: `https://koffein.koffein.workers.dev`.
 
-**Bloqueo observado:** Workers Builds API de la cuenta responde que el proyecto está desconectado de GitHub (`This project is disconnected from your Git account`) al intentar crear la conexión del repositorio. No hay repo connections ni build tokens registrados para esta cuenta. No se ha creado un secreto ni un token ficticio.
+Workers Builds ya está conectado a `mejoaandres82-ui/Koffein`, rama `main`, root `/apps/koffein-store`, build `pnpm run build` y deploy `pnpm exec vinext-cloudflare deploy --skip-build`. El trigger y el Build Token `koffein build token` están configurados fuera del repositorio.
 
-Para publicar Store:
-1. En Cloudflare, conectar GitHub y seleccionar `mejoaandres82-ui/Koffein`.
-2. Crear Worker Build para el nombre `koffein-store`.
-3. Root directory `/apps/koffein-store`, branch `main`.
-4. Build command: `pnpm run build`.
-5. Deploy command: `pnpm exec vinext-cloudflare deploy --skip-build`.
-6. Crear/seleccionar el Build Token desde el flujo Workers Builds.
-7. Confirmar el trigger y probar el Worker público.
+La app usa ISR/data cache; `kvDataAdapter()` y `VINEXT_KV_CACHE: bindings.kv()` permiten que Cloudflare aprovisione el namespace `koffein-vinext-kv-cache` al desplegar. El Worker es independiente de `koffein-digital-menu` y el checkout de WooCommerce no se ha modificado.
 
-La configuración de source-of-truth de Worker está en `apps/koffein-store/cloudflare.config.ts`. No apuntar este despliegue al Worker de Menu.
+Pendiente para Store: smoke test HTTP/visual de `/`, `/cafes` y `/cafe/:slug`, validación móvil/desktop de catálogo WooCommerce y configuración posterior de dominio personalizado. No se debe activar carrito/checkout headless hasta completar CORS, sesión, envío, gateway, webhooks y reintentos.
+
+La configuración source-of-truth está en `apps/koffein-store/cloudflare.config.ts` y `apps/koffein-store/vite.config.ts`. No apuntar este despliegue al Worker de Menu.
 
 ## Control local-first
 
 Control sigue como sistema interno. No exponer API/POS/KDS por Internet. Utilizar Cloudflare Tunnel + Access solo con identidad y políticas verificadas. La integración QR futura usará API autenticada, idempotencia y cola/outbox.
 
-La evaluación de FloCafe está en `docs/FLOCAFE_CONTROL_SPIKE.md`; requiere prueba local en Windows antes de decidir fork. El manual SOP de Koffein es borrador y requiere validación del personal.
+La evaluación de FloCafe está en `docs/FLOCAFE_CONTROL_SPIKE.md`. Build Electron, ocho grupos de pruebas y un instalador Windows unsigned pasaron en CI para el commit fijado. El proceso de proveedores/órdenes de compra no está cubierto integralmente; se añadieron contratos propios en `packages/koffein-contracts`. El tax pack México es comunitario y no acredita CFDI/SAT. Antes de fork/uso real siguen pendientes instalación física, impresoras/LAN, restore, flujo de compras y revisión contable. El manual SOP de Koffein sigue siendo borrador.
 
 ## Reglas de release
 
 1. Build y tests verdes.
 2. Verificar el artefacto de build del app afectado.
 3. Desplegar el Worker correcto, nunca sobre el Worker de otra app.
-4. Verificar endpoint y recursos de producción.
+4. Verificar endpoint y recursos de producción. Para Store, el Worker y el KV están publicados; smoke test HTTP/visual sigue pendiente.
 5. Probar Store API, checkout real o pedido QR según el flujo habilitado.
 6. Probar backups, recuperación y permisos antes de producción.
 7. No activar pedidos/pagos/inventario hasta completar pruebas end-to-end.
