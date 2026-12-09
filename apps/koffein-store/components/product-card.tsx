@@ -24,7 +24,7 @@ export function ProductCard({ product, index = 0 }: { product: StoreProduct; ind
           {product.is_in_stock ? <span className="stock-indicator">DISPONIBLE EN TIENDA</span> : <span className="stock-out">AGOTADO</span>}
         </div>
         <h3><Link href={`/cafe/${product.slug}`}>{product.name}</Link></h3>
-        <p className="product-price">{formatProductPrice(product)} MXN</p>
+        <p className="product-price">{formatProductPrice(product)}</p>
         <div className="product-card-actions">
           <Link href={`/cafe/${product.slug}`}>Descubrir el café <span aria-hidden="true">↗</span></Link>
           {product.is_in_stock && product.is_purchasable ? <a href={getOfficialProductUrl(product)}>Comprar en la tienda oficial <span aria-hidden="true">↗</span></a> : <span className="stock-out">No disponible para compra</span>}
