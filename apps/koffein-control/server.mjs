@@ -49,6 +49,22 @@ function assertLocalRequest(request, host, port) {
   }
 }
 
+
+async function performDatabaseAudit(controlStore, schemaStudio) {
+  const diagnostics = inspectDatabaseHealth(controlStore,schemaStudio);
+  if (diagnostics.status === 'critical') {
+    const error = new ControlStoreError('DATABASE_INTEGRITY_ALERT','La base presenta problemas de integridad. Se bloqueó la propuesta automática.',409);
+    error.diagnostics = diagnostics;
+    throw error;
+  }
+  const goal = 'Audita la cobertura estructural de Koffein Control. Identifica únicamente carencias justificadas por el esquema, los conteos agregados y los eventos operativos. No incluyas datos personales ni inventes requisitos. Si no hace falta migración, devuelve operations vacías. Diagnóstico: ' + JSON.stringify({status:diagnostics.status,tables:diagnostics.tables,totalOperations:diagnostics.totalOperations,actionCounts:diagnostics.actionCounts,findings:diagnostics.findings});
+  const assessment = await requestSchemaPlan({goal,schema:{tables:schemaStudio.inspect().tables,diagnostics}});
+  if (!assessment || !Array.isArray(assessment.operations)) throw new ControlStoreError('AI_INVALID_RESPONSE','La IA no devolvió una lista válida de operaciones.',502);
+  const analysis = schemaStudio.saveAnalysis(assessment,diagnostics);
+  const proposal = assessment.operations.length ? schemaStudio.saveProposal(goal,assessment) : null;
+  return {ok:true,diagnostics,analysis,proposal};
+}
+
 export function createControlServer({ host = '127.0.0.1', port = 4173, store, databasePath } = {}) {
   const controlStore = store || new ControlStore(databasePath || path.join(homedir(), '.koffein-control', 'control.sqlite'));
   const schemaStudio = new SchemaStudio(controlStore);
@@ -68,14 +84,8 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           return sendJson(response, 200, inspectDatabaseHealth(controlStore,schemaStudio));
         }
         if (request.method === 'POST' && url.pathname === '/api/database/analyze') {
-          const diagnostics = inspectDatabaseHealth(controlStore,schemaStudio);
-          if (diagnostics.status === 'critical') throw new ControlStoreError('DATABASE_INTEGRITY_ALERT','La base presenta problemas de integridad. Se bloqueó la propuesta automática; restaura o repara antes de evolucionar el esquema.',409);
-          const goal = 'Audita la cobertura estructural de Koffein Control. Identifica únicamente carencias justificadas por el esquema, los conteos agregados y los eventos operativos. No incluyas datos personales ni inventes requisitos. Si no hace falta migración, devuelve operations vacías. Diagnóstico: ' + JSON.stringify({status:diagnostics.status,tables:diagnostics.tables,totalOperations:diagnostics.totalOperations,actionCounts:diagnostics.actionCounts,findings:diagnostics.findings});
-          const assessment = await requestSchemaPlan({goal,schema:{tables:schemaStudio.inspect().tables,diagnostics}});
-          if (!assessment || !Array.isArray(assessment.operations)) throw new ControlStoreError('AI_INVALID_RESPONSE','La IA no devolvió una lista válida de operaciones.',502);
-          const analysis = schemaStudio.saveAnalysis(assessment,diagnostics);
-          const proposal = assessment.operations.length ? schemaStudio.saveProposal(goal,assessment) : null;
-          return sendJson(response, proposal ? 201 : 200, {ok:true,diagnostics,analysis,proposal});
+          const result = await performDatabaseAudit(controlStore,schemaStudio);
+          return sendJson(response, result.proposal ? 201 : 200, result);
         }
         if (request.method === 'GET' && url.pathname === '/api/operations') {
           const branchId = url.searchParams.get('branchId');
@@ -155,6 +165,20 @@ if (isMain) {
   const port = Number(process.env.PORT || 4173);
   const databasePath = process.env.KOFFEIN_CONTROL_DB || path.join(homedir(), '.koffein-control', 'control.sqlite');
   const { server, store } = createControlServer({ host, port, databasePath });
+  const intervalHours = Math.min(168, Math.max(6, Number(process.env.KOFFEIN_DB_AUDIT_INTERVAL_HOURS) || 24));
+  const runScheduledAudit = async () => {
+    if (!process.env.KOFFEIN_AI_ENDPOINT || !process.env.KOFFEIN_AI_API_KEY || !process.env.KOFFEIN_AI_MODEL) return;
+    try {
+      const result = await performDatabaseAudit(store,new SchemaStudio(store));
+      process.stdout.write(`[database-audit] ${result.analysis.summary}; proposal=${result.proposal ? result.proposal.id : 'none'}\\n`);
+    } catch (error) {
+      process.stderr.write(`[database-audit] skipped: ${error.code || 'ERROR'} ${error.message}\\n`);
+    }
+  };
+  const initialAudit = setTimeout(runScheduledAudit, 15000);
+  initialAudit.unref();
+  const auditInterval = setInterval(runScheduledAudit, intervalHours * 60 * 60 * 1000);
+  auditInterval.unref();
   server.listen(port, host, () => {
     process.stdout.write(`Koffein Control local at http://${host}:${port}\\nSQLite: ${databasePath}\\n`);
   });
