@@ -369,3 +369,16 @@
 @media (max-width: 720px) {
   .kcx-app .kcx-journal-grid { grid-template-columns: 1fr; }
 }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .kcx-app .kcx-hero-image,
+  .kcx-app .kcx-house-story-image img,
+  .kcx-app .kcx-roastery-art img,
+  .kcx-app .kcx-reference-pillar,
+  .kcx-app .kcx-button {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
