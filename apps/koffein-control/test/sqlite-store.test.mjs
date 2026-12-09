@@ -78,3 +78,47 @@ test('branch identity cannot be silently renamed and payloads are bounded', asyn
     assert.equal(store.getOperations('branch-test').version, 1);
   });
 });
+
+
+test('workspace snapshots are versioned and reject stale writes atomically', async () => {
+  await withStore(store => {
+    const state = {
+      schemaVersion:1, branchId:'branch-workspace', branchName:'Koffein Workspace',
+      ingredients:[], suppliers:[], recipes:[], products:[], orders:[],
+      purchaseOrders:[], stockMovements:[], cashMovements:[], cashShifts:[],
+      wasteRecords:[], audit:[]
+    };
+    const empty = store.getWorkspace({branchId:state.branchId,branchName:state.branchName});
+    assert.equal(empty.version,0);
+    assert.equal(empty.state,null);
+    const first = store.saveWorkspace({branchId:state.branchId,branchName:state.branchName,expectedVersion:0,state});
+    assert.equal(first.version,1);
+    const loaded = store.getWorkspace({branchId:state.branchId,branchName:state.branchName});
+    assert.equal(loaded.version,1);
+    assert.deepEqual(loaded.state,state);
+    assert.throws(
+      () => store.saveWorkspace({branchId:state.branchId,branchName:state.branchName,expectedVersion:0,state}),
+      error => error instanceof ControlStoreError && error.code === 'VERSION_CONFLICT'
+    );
+    assert.equal(store.getWorkspace({branchId:state.branchId,branchName:state.branchName}).version,1);
+  });
+});
+
+test('workspace snapshot validation rejects incomplete or oversized states', async () => {
+  await withStore(store => {
+    const state = {
+      schemaVersion:1, branchId:'branch-invalid', branchName:'Invalid',
+      ingredients:[], suppliers:[], recipes:[], products:[], orders:[],
+      purchaseOrders:[], stockMovements:[], cashMovements:[], cashShifts:[],
+      wasteRecords:[], audit:[]
+    };
+    assert.throws(
+      () => store.saveWorkspace({branchId:state.branchId,branchName:state.branchName,expectedVersion:0,state:{...state,orders:null}}),
+      error => error instanceof ControlStoreError && error.code === 'INVALID_WORKSPACE'
+    );
+    assert.throws(
+      () => store.saveWorkspace({branchId:state.branchId,branchName:state.branchName,expectedVersion:0,state:{...state,large:'x'.repeat(2*1024*1024)}}),
+      error => error instanceof ControlStoreError && error.code === 'WORKSPACE_TOO_LARGE'
+    );
+  });
+});
