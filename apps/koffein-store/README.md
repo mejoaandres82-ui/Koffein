@@ -47,14 +47,15 @@ Cloudflare recomienda vinext para nuevas aplicaciones Next.js en Workers; vinext
 
 Cloudflare confirmó que la cuenta asociada al Worker actual está desconectada de GitHub para Workers Builds. El intento de crear la conexión al repositorio devuelve el error `This project is disconnected from your Git account`. No se creó el Worker de Store ni se modificó `koffein-digital-menu`.
 
-Para habilitar despliegue automático: conectar `mejoaandres82-ui/Koffein` desde Cloudflare Workers Builds, autorizar la conexión GitHub y crear el Worker build trigger que use:
-- Root directory: `/`
-- Build command: `pnpm --dir apps/koffein-store install --no-frozen-lockfile && pnpm --dir apps/koffein-store run build`
-- Deploy command: `pnpm --dir apps/koffein-store exec vinext-cloudflare deploy`
+Para habilitar despliegue automático: conectar `mejoaandres82-ui/Koffein` desde Cloudflare Workers Builds, autorizar la conexión GitHub y crear el Worker build trigger para esta app:
+- Root directory: `/apps/koffein-store`
+- Build command: `pnpm run build`
+- Deploy command: `pnpm exec vinext-cloudflare deploy --skip-build`
 - Worker name: `koffein-store` (definido en `cloudflare.config.ts`)
 - Branch: `main`
+- Build Token: crear/seleccionar uno desde el flujo de Workers Builds; no guardar el secreto en el repositorio.
 
-La cuenta necesita un Build Token/trigger con permisos de despliegue; no se han creado secretos ni tokens desde este repositorio.
+`@vinext/cloudflare` compila y genera el Cloudflare Build Output; `--skip-build` permite que el comando de despliegue reutilice la salida validada por el Build command. La cuenta necesita la conexión GitHub y el Build Token/trigger con permisos de despliegue. No se han creado secretos ni tokens desde este repositorio.
 
 ## Próxima fase
 
