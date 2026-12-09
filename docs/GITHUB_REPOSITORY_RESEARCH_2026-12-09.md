@@ -24,6 +24,19 @@ No recomiendo migrar ahora de WooCommerce a Medusa: duplicaría el motor comerci
 
 **Implementación Store:** Next.js + React + TypeScript para SEO y páginas de producto, componentes propios sobre shadcn/ui/Radix, WooCommerce Store API para catálogo, carrito y checkout. El backend actual de WooCommerce conserva precio, variaciones, stock publicado y pagos. Para carrito headless, usar Cart-Token o sesión permitida por WooCommerce. Nunca exponer claves administrativas en el navegador. El gateway configurado en la tienda sigue procesando el pago.
 
+### Shortlist adicional: storefront Next.js específico para WooCommerce
+
+La búsqueda adicional encontró pocos starters con adopción demostrable. No hay en esta shortlist un starter de WooCommerce headless con comunidad comparable a los principales frameworks de comercio o UI.
+
+| Repositorio | Estrellas aprox. al corte | Observación | Decisión |
+|---|---:|---|---|
+| [vakulkin/nextjs-woocommerce](https://github.com/vakulkin/nextjs-woocommerce) | 15 | Next.js 16, React 19, WooCommerce Store API, ISR, Zustand, Zod, Server Actions, wishlist, cart y checkout. README declara Stripe Checkout y webhooks. La ficha consultada no muestra una licencia declarada. | **Referencia técnica para estudiar patrones**, no copiar el código ni el gateway. Exigir licencia explícita y adaptar pagos al gateway actual de Koffein. |
+| [Onixaz/nextjs-woocommerce-storefront](https://github.com/Onixaz/nextjs-woocommerce-storefront) | 99 | Next.js + WooCommerce REST API; último push observado en 2023. | No elegido por antigüedad de código. |
+| [cocart-headless/cocart-template-nextjs](https://github.com/cocart-headless/cocart-template-nextjs) | 0 | Template headless sobre CoCart/Next.js, actividad observada en 2026. | Revisar si la tienda ya usa CoCart; no introducir un plugin/backend adicional solo por el starter. |
+| [lanz-2024/nextjs-headless-storefront](https://github.com/lanz-2024/nextjs-headless-storefront) | 0 | Next.js 16, adapter WooCommerce/Shopify, ISR y Zustand. | Demasiado poca adopción para tomarlo como cimiento sin auditoría propia. |
+
+**Conclusión para Store:** el camino más seguro es construir un frontend Next.js propio sobre la API oficial de WooCommerce, reutilizando patrones del starter de 15 estrellas solo tras revisar licencia, checkout y seguridad. No se cambia el gateway a Stripe por conveniencia de un starter.
+
 ## 2. Menú / experiencia QR
 
 | Repositorio | Estrellas | Licencia | Uso |
