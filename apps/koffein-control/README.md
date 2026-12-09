@@ -2,6 +2,12 @@
 
 **Estado:** especificación de producto; evaluación automatizada de FloCafe completada en Windows CI. La app Koffein Control aún no está implementada ni instalada en el equipo del negocio.
 
+## Perfil de negocio y catálogo inicial
+
+La información comercial recibida del sitio oficial está normalizada en [KOFFEIN_BUSINESS_PROFILE.md](../../docs/KOFFEIN_BUSINESS_PROFILE.md). Incluye identidad, claim de tostado con energía solar, canales oficiales y tres productos de café empacado con sus presentaciones, molienda, perfiles y rangos de precio publicados.
+
+Importante: los rangos de precio no son precios de variación. Antes de importar, recuperar los importes exactos, IDs y combinaciones desde WooCommerce. El claim de atención «365 días» se conserva como texto comercial, no como horario ni SLA. Los cafés empacados de la tienda deben separarse del café en grano que se consume como insumo de barra.
+
 ## Propósito
 
 Sistema privado de operación diaria para Koffein. Store y Menu son canales de cliente; Control es la autoridad de operación, inventario, caja, recetas, pedidos y auditoría.
@@ -61,7 +67,7 @@ Se añadió un workflow Windows de evaluación que clona FloCafe en el commit fi
 
 El primer borrador de procedimientos está en [KOFFEIN_CONTROL_OPERATING_MANUAL_DRAFT.md](../../docs/KOFFEIN_CONTROL_OPERATING_MANUAL_DRAFT.md). Está marcado como pendiente de aprobación y conserva en «Por validar» todos los valores operativos que Koffein no ha confirmado.
 
-## Manual operativo dentro de la app
+## Estructura de procedimientos
 
 Cada SOP debe registrar objetivo, rol, requisitos previos, pasos, validación de salida, excepción/escalamiento, evidencia, versión, responsable y última revisión.
 
