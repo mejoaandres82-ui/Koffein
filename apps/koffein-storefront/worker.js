@@ -2,7 +2,9 @@ const NO_STORE_PATHS = new Set([
   "/",
   "/index.html",
   "/assets/koffein-experience.js",
-  "/assets/kcx-design-pass.css"
+  "/assets/kcx-design-pass.css",
+  "/assets/kcx-menu-redesign.css",
+  "/assets/kcx-menu-editorial.js"
 ]);
 
 export default {
