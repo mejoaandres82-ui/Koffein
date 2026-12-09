@@ -169,10 +169,23 @@ export class ControlStore {
 
   getWorkspace({ branchId, branchName }) {
     this.ensureBranch({ id:branchId, name:branchName });
-    const row = this.db.prepare(
+    let row = this.db.prepare(
       'SELECT version, state_json, updated_at FROM workspace_snapshots WHERE branch_id = ?'
     ).get(branchId);
     if (!row) return { branchId, version:0, state:null, updatedAt:null };
+    const projection=this.getDomainProjectionState(branchId);
+    if(!projection||projection.workspaceVersion!==row.version){
+      this.db.exec('BEGIN IMMEDIATE');
+      try{
+        const latest=this.db.prepare('SELECT version,state_json FROM workspace_snapshots WHERE branch_id=?').get(branchId);
+        const current=this.getDomainProjectionState(branchId);
+        if(latest&&(!current||current.workspaceVersion!==latest.version)){
+          projectWorkspaceToDomainTables(this.db,{branchId,state:JSON.parse(latest.state_json),workspaceVersion:latest.version});
+        }
+        this.db.exec('COMMIT');
+      }catch(error){this.db.exec('ROLLBACK');throw error;}
+      row=this.db.prepare('SELECT version,state_json,updated_at FROM workspace_snapshots WHERE branch_id=?').get(branchId);
+    }
     return { branchId, version:row.version, state:JSON.parse(row.state_json), updatedAt:row.updated_at };
   }
 
