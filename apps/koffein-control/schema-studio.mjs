@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const IDENTIFIER = /^[a-z][a-z0-9_]{0,62}$/i;
 const TYPES = new Set(['TEXT','INTEGER','REAL','BLOB']);
-const SYSTEM_TABLES = new Set(['branches','branch_versions','operations','workspace_snapshots','schema_migrations','ai_schema_proposals','schema_audit','database_analyses']);
+const SYSTEM_TABLES = new Set(['branches','branch_versions','operations','workspace_snapshots','domain_events','schema_migrations','ai_schema_proposals','schema_audit','database_analyses']);
 const fail = (code, message, status=400) => Object.assign(new Error(message), { code, status });
 const isObject = value => value && typeof value === 'object' && !Array.isArray(value);
 const quote = value => '"' + value.replaceAll('"','""') + '"';

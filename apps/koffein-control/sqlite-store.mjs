@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { deriveWorkspaceEvents } from './domain-intelligence.mjs';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -53,6 +54,14 @@ export class ControlStore {
       ) STRICT;
       CREATE INDEX IF NOT EXISTS operations_branch_sequence
         ON operations(branch_id, sequence DESC);
+      CREATE TABLE IF NOT EXISTS domain_events (
+        sequence INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT NOT NULL UNIQUE,
+        branch_id TEXT NOT NULL REFERENCES branches(id),workspace_version INTEGER NOT NULL CHECK(workspace_version>=1),
+        event_type TEXT NOT NULL,domain TEXT NOT NULL,entity_type TEXT NOT NULL,entity_fingerprint TEXT NOT NULL,
+        source TEXT NOT NULL,is_demo INTEGER NOT NULL CHECK(is_demo IN (0,1)),occurred_at TEXT NOT NULL,
+        UNIQUE(branch_id,workspace_version,event_type,entity_fingerprint)
+      ) STRICT;
+      CREATE INDEX IF NOT EXISTS domain_events_branch_domain ON domain_events(branch_id,domain,sequence DESC);
       CREATE TABLE IF NOT EXISTS workspace_snapshots (
         branch_id TEXT PRIMARY KEY REFERENCES branches(id),
         version INTEGER NOT NULL CHECK(version >= 1),
@@ -183,7 +192,8 @@ export class ControlStore {
     this.ensureBranch({ id:branchId, name:branchName });
     this.db.exec('BEGIN IMMEDIATE');
     try {
-      const currentRow = this.db.prepare('SELECT version FROM workspace_snapshots WHERE branch_id = ?').get(branchId);
+      const currentRow = this.db.prepare('SELECT version,state_json FROM workspace_snapshots WHERE branch_id = ?').get(branchId);
+      const previousState = currentRow ? JSON.parse(currentRow.state_json) : null;
       const currentVersion = currentRow?.version ?? 0;
       if (currentVersion !== expectedVersion) {
         throw new ControlStoreError('VERSION_CONFLICT', `El workspace está en versión ${currentVersion}; recibiste ${expectedVersion}. Recarga antes de guardar.`, 409);
@@ -196,8 +206,11 @@ export class ControlStore {
         ON CONFLICT(branch_id) DO UPDATE SET
           version=excluded.version, state_json=excluded.state_json, updated_at=excluded.updated_at
       `).run(branchId,nextVersion,stateJson,updatedAt);
+      const events=deriveWorkspaceEvents(previousState,state,nextVersion,updatedAt);
+      const insertEvent=this.db.prepare('INSERT OR IGNORE INTO domain_events(id,branch_id,workspace_version,event_type,domain,entity_type,entity_fingerprint,source,is_demo,occurred_at) VALUES(?,?,?,?,?,?,?,?,?,?)');
+      for(const event of events)insertEvent.run(randomUUID(),branchId,nextVersion,event.eventType,event.domain,event.entityType,event.entityFingerprint,event.source,event.demo?1:0,event.occurredAt);
       this.db.exec('COMMIT');
-      return { branchId, version:nextVersion, updatedAt };
+      return {branchId,version:nextVersion,updatedAt,recordedEvents:events.length};
     } catch (error) {
       this.db.exec('ROLLBACK');
       throw error;
@@ -224,6 +237,14 @@ export class ControlStore {
     };
   }
 
+  getDomainEventCounts(branchId) {
+    if(!this.db.prepare('SELECT 1 FROM branches WHERE id=?').get(branchId))return [];
+    return this.db.prepare('SELECT event_type AS eventType,domain,COUNT(*) AS count,SUM(is_demo) AS demoCount,MAX(occurred_at) AS lastOccurredAt FROM domain_events WHERE branch_id=? GROUP BY event_type,domain ORDER BY domain,event_type').all(branchId).map(row=>({...row,count:Number(row.count),demoCount:Number(row.demoCount)}));
+  }
+  getLatestWorkspace(branchId) {
+    const row=this.db.prepare('SELECT state_json,version,updated_at FROM workspace_snapshots WHERE branch_id=?').get(branchId);
+    return row?{state:JSON.parse(row.state_json),version:row.version,updatedAt:row.updated_at}:null;
+  }
   health() {
     return { database: this.db.prepare('PRAGMA quick_check').get().quick_check, journalMode: this.db.prepare('PRAGMA journal_mode').get().journal_mode };
   }

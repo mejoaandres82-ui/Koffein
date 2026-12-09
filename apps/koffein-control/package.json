@@ -6,7 +6,7 @@
   "description": "Local-first operational console prototype for Koffein",
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check app.js && node --check server.mjs && node --check sqlite-store.mjs && node --check schema-studio.mjs && node --check database-monitor.mjs && node --check ai-schema-agent.mjs && node --check database.js && node --test"
+    "check": "node --check app.js && node --check server.mjs && node --check sqlite-store.mjs && node --check schema-studio.mjs && node --check database-monitor.mjs && node --check domain-intelligence.mjs && node --check ai-schema-agent.mjs && node --check database.js && node --test"
   },
   "engines": {
     "node": ">=22.13.0"
