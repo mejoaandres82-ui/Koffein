@@ -353,3 +353,10 @@
 @media(prefers-reduced-motion:reduce){
   .kcx-app .kcx-roastery-art img { transition:none!important;transform:none!important; }
 }
+
+
+/* Stable layout assertions and details block layout. */
+.kcx-product-ingredients,.kcx-product-specs{display:block;margin:0;padding:11px 0;}
+@media (max-width:700px) {
+  .kcx-app .kcx-product-grid { grid-template-columns: 1fr; }
+}
