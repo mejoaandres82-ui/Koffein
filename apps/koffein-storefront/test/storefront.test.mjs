@@ -76,14 +76,7 @@ test("Wrangler targets the tracked Worker and its generated static assets", asyn
   assert.equal(config.workers_dev, true);
   assert.equal(config.assets.directory, "./dist");
   assert.equal(config.assets.binding, "ASSETS");
-  assert.deepEqual(config.assets.run_worker_first, [
-    "/",
-    "/index.html",
-    "/assets/koffein-experience.js",
-    "/assets/kcx-design-pass.css",
-    "/assets/kcx-menu-redesign.css",
-    "/assets/kcx-menu-editorial.js"
-  ]);
+  assert.deepEqual(config.assets.run_worker_first, ["/*"]);
 });
 
 test("tracked Worker adds security headers and avoids stale entrypoint caching", async () => {
@@ -234,4 +227,23 @@ test("full-site sections keep the intended story-to-menu-to-visit order", async 
   ];
   assert.ok(positions.every((position) => position >= 0));
   assert.deepEqual(positions, [...positions].sort((a,b) => a-b));
+});
+
+test("Worker applies security headers and explicit cache rules to every static asset", async () => {
+  const cases = [
+    { path: "/", expected: "no-store" },
+    { path: "/assets/kcx-menu-redesign.css", expected: "no-store" },
+    { path: "/assets/kcx-motion.js", expected: "no-store" },
+    { path: "/assets/koffein-digital-menu.v15.json", expected: "public, max-age=3600" }
+  ];
+  for (const item of cases) {
+    const response = await worker.fetch(
+      new Request("https://koffein-digital-menu.koffein.workers.dev" + item.path),
+      { ASSETS: { fetch: async () => new Response("asset", { headers: { "Cache-Control": "public, max-age=5" } }) } }
+    );
+    assert.equal(response.headers.get("Cache-Control"), item.expected, item.path);
+    assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+    assert.equal(response.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin");
+    assert.equal(response.headers.get("X-Frame-Options"), "SAMEORIGIN");
+  }
 });
