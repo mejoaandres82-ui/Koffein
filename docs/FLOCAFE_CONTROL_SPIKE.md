@@ -73,3 +73,31 @@ FloCafe es un sistema POS de sucursal local. No sustituye por sí solo la autori
 ## Conclusión
 
 Recomendación: FloCafe es una **base candidata seria para Control**, no una decisión de fork ya autorizada. Reutilizar sus modelos y patrones de POS/KDS/supplies puede ahorrar mucho trabajo. El proceso de proveedores/órdenes de compra, la integración QR segura y la fiscalidad mexicana deben tratarse como brechas explícitas hasta completar el spike.
+
+
+## Automatización de evaluación Windows (Koffein)
+
+Se añadió `.github/workflows/control-flocafe-windows-spike.yml` en el repositorio Koffein. El workflow:
+- clona el commit fijo `d56d1494fda7275ce42138ee3f2d4db631055c0d` de FloCafe (no modifica upstream);
+- instala dependencias en Windows Server 2022 con Node 22.22.1;
+- construye frontend y runtime Electron;
+- ejecuta pruebas enfocadas de supplies, ledger, receta/orden, costo de ingrediente, backup, offline, autorización y tax packs;
+- construye un instalador Windows no firmado y lo conserva como artefacto de evaluación por 7 días.
+
+La ejecución se dispara manualmente (`workflow_dispatch`) o al abrir un PR que cambie Control/spike. El artefacto es una build upstream de evaluación, no un instalador personalizado ni aprobado para operación real.
+
+## Matriz de aceptación para Koffein
+
+| Área | Evidencia automatizable | Prueba que sigue siendo presencial |
+|---|---|---|
+| Windows build | Build Electron en Windows CI | Instalación en el equipo final, antivirus, permisos y actualización |
+| POS/caja | Tests upstream seleccionados | Abrir turno, cobro, devolución, arqueo y corte con caja de prueba |
+| Inventario | Tests ledger/supplies | Conteo físico y conciliación de insumos reales |
+| Recetas | Tests de lifecycle/cost | Validar gramajes, rendimientos y costo contra recetas aprobadas |
+| Offline | Tests offline | Desconectar red durante un servicio simulado y recuperar sincronización |
+| KDS | Tests de integración upstream | Pantalla real, impresoras y red local de barra/cocina |
+| Backups | Tests de backup | Restaurar en equipo separado y conciliar datos |
+| Proveedores/OC | Contratos nuevos en Koffein | Validar flujo real; FloCafe sigue sin demostrar cobertura integral |
+| México | Tests de tax pack genéricos | Confirmación de IVA/CFDI y configuración por responsable contable |
+
+**Criterio de decisión:** no hacer fork ni importar datos reales hasta que todas las pruebas automatizadas pasen y las pruebas presenciales tengan evidencia, responsable y aprobación.
