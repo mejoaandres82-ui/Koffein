@@ -53,6 +53,58 @@ export default async function HomePage() {
 
       <TasteExplorer />
 
+      <section className="menu-discovery" id="carta">
+        <div className="menu-discovery-copy">
+          <span className="eyebrow">LA CARTA · KOFFEIN EN BARRA</span>
+          <h2>Y si te quedas,<br /><em>hay más por probar.</em></h2>
+          <p>
+            La experiencia también sucede en la barra. Explora bebidas a base de espresso,
+            métodos como V60, Chemex y AeroPress, además de matcha, tés, tisanas, cacao,
+            frappés y smoothies.
+          </p>
+          <div className="menu-discovery-groups">
+            <div>
+              <span>CAFÉ Y MÉTODOS</span>
+              <p>Espresso · Cappuccino · Latte · V60 · Chemex · Cold Brew</p>
+            </div>
+            <div>
+              <span>OTRAS BEBIDAS</span>
+              <p>Matcha · Té · Tisanas · Cacao · Frappés · Smoothies</p>
+            </div>
+            <div>
+              <span>PARA ACOMPAÑAR</span>
+              <p>Bagels · Bowls · Postres</p>
+            </div>
+          </div>
+          <a
+            className="button button-primary menu-discovery-button"
+            href="https://koffein-digital-menu.koffein.workers.dev/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Explorar la carta completa <span aria-hidden="true">↗</span>
+          </a>
+          <p className="menu-discovery-note">
+            Consulta la carta digital y confirma en barra la disponibilidad y las opciones del día.
+          </p>
+        </div>
+        <a
+          className="menu-discovery-photo"
+          href="https://koffein-digital-menu.koffein.workers.dev/"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Abrir la carta digital de Koffein"
+        >
+          <img
+            src="https://koffein.mx/wp-content/uploads/2026/09/koffein_barra_04-1024x640.png"
+            alt="Barra de Koffein, donde se preparan las bebidas"
+            loading="lazy"
+          />
+          <span className="menu-discovery-photo-tag">KOFFEIN · EN BARRA</span>
+          <span className="menu-discovery-photo-caption">UNA CARTA PARA EXPLORAR <b>↗</b></span>
+        </a>
+      </section>
+
       <section className="brand-statement">
         <div className="statement-mark">K.</div>
         <div>
