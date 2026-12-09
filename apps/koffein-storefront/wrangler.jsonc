@@ -10,7 +10,9 @@
       "/",
       "/index.html",
       "/assets/koffein-experience.js",
-      "/assets/kcx-design-pass.css"
+      "/assets/kcx-design-pass.css",
+      "/assets/kcx-menu-redesign.css",
+      "/assets/kcx-menu-editorial.js"
     ]
   }
 }
