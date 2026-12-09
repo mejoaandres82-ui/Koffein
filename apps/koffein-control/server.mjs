@@ -4,6 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { ControlStore, ControlStoreError } from './sqlite-store.mjs';
+import { SchemaStudio } from './schema-studio.mjs';
+import { requestSchemaPlan } from './ai-schema-agent.mjs';
+import { inspectDatabaseHealth } from './database-monitor.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const types = {
@@ -29,7 +32,7 @@ async function readJson(request, maxBytes = MAX_BODY_BYTES) {
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > maxBytes) throw new ControlStoreError('BODY_TOO_LARGE', `El cuerpo supera el límite de ${Math.floor(maxBytes / 1024)} KB.`, 413);
+    if (size > maxBytes) throw new ControlStoreError('BODY_TOO_LARGE', 'El cuerpo supera el límite permitido.', 413);
     chunks.push(chunk);
   }
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); }
@@ -46,8 +49,25 @@ function assertLocalRequest(request, host, port) {
   }
 }
 
+
+async function performDatabaseAudit(controlStore, schemaStudio) {
+  const diagnostics = inspectDatabaseHealth(controlStore,schemaStudio);
+  if (diagnostics.status === 'critical') {
+    const error = new ControlStoreError('DATABASE_INTEGRITY_ALERT','La base presenta problemas de integridad. Se bloqueó la propuesta automática.',409);
+    error.diagnostics = diagnostics;
+    throw error;
+  }
+  const goal = 'Audita la cobertura estructural de Koffein Control. Identifica únicamente carencias justificadas por el esquema, los conteos agregados y los eventos operativos. No incluyas datos personales ni inventes requisitos. Si no hace falta migración, devuelve operations vacías. Diagnóstico: ' + JSON.stringify({status:diagnostics.status,tables:diagnostics.tables,totalOperations:diagnostics.totalOperations,actionCounts:diagnostics.actionCounts,findings:diagnostics.findings});
+  const assessment = await requestSchemaPlan({goal,schema:{tables:schemaStudio.inspect().tables,diagnostics}});
+  if (!assessment || !Array.isArray(assessment.operations)) throw new ControlStoreError('AI_INVALID_RESPONSE','La IA no devolvió una lista válida de operaciones.',502);
+  const analysis = schemaStudio.saveAnalysis(assessment,diagnostics);
+  const proposal = assessment.operations.length ? schemaStudio.saveProposal(goal,assessment) : null;
+  return {ok:true,diagnostics,analysis,proposal};
+}
+
 export function createControlServer({ host = '127.0.0.1', port = 4173, store, databasePath } = {}) {
   const controlStore = store || new ControlStore(databasePath || path.join(homedir(), '.koffein-control', 'control.sqlite'));
+  const schemaStudio = new SchemaStudio(controlStore);
   let effectivePort = port;
   const server = http.createServer(async (request, response) => {
     try {
@@ -55,7 +75,17 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
       const url = new URL(request.url || '/', `http://${request.headers.host}`);
       if (url.pathname.startsWith('/api/')) {
         if (request.method === 'GET' && url.pathname === '/api/health') {
-          return sendJson(response, 200, { ok: true, storage: 'sqlite', ...controlStore.health() });
+          return sendJson(response, 200, { ok: true, storage: 'sqlite', aiConfigured: Boolean(process.env.KOFFEIN_AI_ENDPOINT && process.env.KOFFEIN_AI_API_KEY && process.env.KOFFEIN_AI_MODEL), ...controlStore.health() });
+        }
+        if (request.method === 'GET' && url.pathname === '/api/database/schema') {
+          return sendJson(response, 200, schemaStudio.inspect());
+        }
+        if (request.method === 'GET' && url.pathname === '/api/database/diagnostics') {
+          return sendJson(response, 200, inspectDatabaseHealth(controlStore,schemaStudio));
+        }
+        if (request.method === 'POST' && url.pathname === '/api/database/analyze') {
+          const result = await performDatabaseAudit(controlStore,schemaStudio);
+          return sendJson(response, result.proposal ? 201 : 200, result);
         }
         if (request.method === 'GET' && url.pathname === '/api/operations') {
           const branchId = url.searchParams.get('branchId');
@@ -76,6 +106,23 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
         if (request.method === 'POST' && url.pathname === '/api/operations') {
           const result = controlStore.appendOperation(await readJson(request));
           return sendJson(response, result.replayed ? 200 : 201, { ok: true, ...result });
+        }
+        if (request.method === 'POST' && url.pathname === '/api/database/proposals') {
+          const body = await readJson(request);
+          const goal = body?.goal;
+          if (typeof goal !== 'string' || !goal.trim() || goal.length > 2000) throw new ControlStoreError('INVALID_GOAL','Describe el objetivo en máximo 2,000 caracteres.');
+          const schema = schemaStudio.inspect().tables;
+          const plan = await requestSchemaPlan({goal,schema});
+          return sendJson(response, 201, schemaStudio.saveProposal(goal,plan));
+        }
+        const proposalRoute = url.pathname.match(/^\/api\/database\/proposals\/([a-f0-9-]{36})\/(apply|reject)$/i);
+        if (request.method === 'POST' && proposalRoute) {
+          const body = await readJson(request);
+          const actor = typeof body?.actor === 'string' && /^[a-zA-Z0-9_-]{2,80}$/.test(body.actor) ? body.actor : 'local-admin';
+          const result = proposalRoute[2] === 'apply'
+            ? schemaStudio.applyProposal(proposalRoute[1],actor)
+            : schemaStudio.rejectProposal(proposalRoute[1],actor);
+          return sendJson(response, 200, result);
         }
         response.writeHead(404, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify({ error: 'API_ROUTE_NOT_FOUND' }));
         return;
@@ -101,7 +148,9 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
       if (request.method === 'HEAD') response.end();
       else response.end(data);
     } catch (error) {
-      if (error instanceof ControlStoreError) return sendJson(response, error.status, { error: error.code, message: error.message });
+      if (error instanceof ControlStoreError || (error?.code && Number.isInteger(error.status))) {
+        return sendJson(response, error.status || 400, { error: error.code, message: error.message });
+      }
       if (error?.code === 'ENOENT') return response.writeHead(404).end('Not found');
       return sendJson(response, 500, { error: 'INTERNAL_ERROR', message: 'No se pudo completar la operación.' });
     }
@@ -116,6 +165,20 @@ if (isMain) {
   const port = Number(process.env.PORT || 4173);
   const databasePath = process.env.KOFFEIN_CONTROL_DB || path.join(homedir(), '.koffein-control', 'control.sqlite');
   const { server, store } = createControlServer({ host, port, databasePath });
+  const intervalHours = Math.min(168, Math.max(6, Number(process.env.KOFFEIN_DB_AUDIT_INTERVAL_HOURS) || 24));
+  const runScheduledAudit = async () => {
+    if (!process.env.KOFFEIN_AI_ENDPOINT || !process.env.KOFFEIN_AI_API_KEY || !process.env.KOFFEIN_AI_MODEL) return;
+    try {
+      const result = await performDatabaseAudit(store,new SchemaStudio(store));
+      process.stdout.write(`[database-audit] ${result.analysis.summary}; proposal=${result.proposal ? result.proposal.id : 'none'}\\n`);
+    } catch (error) {
+      process.stderr.write(`[database-audit] skipped: ${error.code || 'ERROR'} ${error.message}\\n`);
+    }
+  };
+  const initialAudit = setTimeout(runScheduledAudit, 15000);
+  initialAudit.unref();
+  const auditInterval = setInterval(runScheduledAudit, intervalHours * 60 * 60 * 1000);
+  auditInterval.unref();
   server.listen(port, host, () => {
     process.stdout.write(`Koffein Control local at http://${host}:${port}\\nSQLite: ${databasePath}\\n`);
   });

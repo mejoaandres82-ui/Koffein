@@ -87,6 +87,6 @@ test('browser workspace persists through SQLite API and rejects writes when disc
 
 test('service worker never caches live API responses and rotates its asset cache', async () => {
   const worker = await read('sw.js');
-  assert.match(worker, /koffein-control-mvp-v2/);
+  assert.match(worker, /koffein-control-mvp-v3/);
   assert.match(worker, /requestUrl\.pathname\.startsWith\('\/api\/'\)/);
 });
