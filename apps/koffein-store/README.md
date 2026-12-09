@@ -1,11 +1,11 @@
 # Koffein Store
 
-**Estado:** primer slice headless implementado en esta rama; pendiente de CI, despliegue y validación de la API real desde el Worker.
+**Estado:** primer slice implementado e integrado en `main`. Compatibilidad vinext, TypeScript, pruebas unitarias y build de Cloudflare pasan en GitHub Actions. **No se ha publicado un Worker de Store.**
 
 ## Autoridad comercial
 
 - WooCommerce de Koffein en `https://koffein.mx` es la autoridad de productos, variaciones, precios, disponibilidad, carrito, checkout, envío y pagos.
-- La tienda oficial ya publica al menos tres cafés de especialidad con precio variable por presentación. Las fichas oficiales exponen SKU y atributos de peso/molienda.
+- Las fichas oficiales publican cafés con precio variable por presentación y atributos de peso/molienda.
 - La app consulta catálogo mediante la WooCommerce Store API pública: `/wp-json/wc/store/v1/products`.
 - No se usan claves administrativas ni claves de pago en el frontend.
 - En esta primera fase, los botones de compra abren la página oficial del producto; ahí se eligen peso/molienda y se usa el checkout existente.
@@ -15,13 +15,13 @@
 
 - Next.js App Router API sobre vinext + Vite + Cloudflare Workers.
 - React 19, TypeScript y Cloudflare Workers.
-- CSS editorial propio, tipografías Bodoni Moda, Manrope y Space Mono.
+- CSS editorial propio, Bodoni Moda, Manrope y Space Mono.
 - WooCommerce Store API para catálogo y páginas de producto.
-- Node 22 para CI/build.
+- Node 22 + pnpm 11.1.1 en CI/build.
 
-Cloudflare recomienda vinext para nuevas aplicaciones Next.js en Workers; vinext está en desarrollo activo, por lo que el proyecto tiene una validación aislada de compatibilidad/build y no comparte runtime con Menu o Control.
+Cloudflare recomienda vinext para nuevas aplicaciones Next.js en Workers; vinext está en desarrollo activo. El proyecto queda aislado del runtime de Menu y Control y tiene CI dedicado.
 
-## Rutas entregadas en esta fase
+## Rutas implementadas
 
 - `/`: identidad de casa tostadora y colección destacada.
 - `/cafes`: colección, búsqueda y precios publicados.
@@ -34,25 +34,43 @@ Cloudflare recomienda vinext para nuevas aplicaciones Next.js en Workers; vinext
 - Las imágenes, nombres, atributos y descripciones son los publicados por WooCommerce.
 - Se cachea el GET de catálogo durante 120 segundos.
 - Si Store API falla, la app muestra un estado de error y un enlace a la tienda oficial; no presenta datos de demostración.
+- El enlace de compra se valida para que solo abra `https://koffein.mx` y solo aparece para productos disponibles y comprables según WooCommerce.
 
 ## Lo que todavía no está habilitado
 
+- Worker público de Store.
 - Carrito headless con Cart-Token.
 - Checkout headless, gateway, envío o creación de pedidos desde este Worker.
 - Suscripciones, membresías, descuentos o stock compartido con inventario de barra.
 
+## Estado de publicación
+
+Cloudflare confirmó que la cuenta asociada al Worker actual está desconectada de GitHub para Workers Builds. El intento de crear la conexión al repositorio devuelve el error `This project is disconnected from your Git account`. No se creó el Worker de Store ni se modificó `koffein-digital-menu`.
+
+Para habilitar despliegue automático: conectar `mejoaandres82-ui/Koffein` desde Cloudflare Workers Builds, autorizar la conexión GitHub y crear el Worker build trigger que use:
+- Root directory: `/`
+- Build command: `pnpm --dir apps/koffein-store install --no-frozen-lockfile && pnpm --dir apps/koffein-store run build`
+- Deploy command: `pnpm --dir apps/koffein-store exec vinext-cloudflare deploy`
+- Worker name: `koffein-store` (definido en `cloudflare.config.ts`)
+- Branch: `main`
+
+La cuenta necesita un Build Token/trigger con permisos de despliegue; no se han creado secretos ni tokens desde este repositorio.
+
 ## Próxima fase
 
-1. Pasar CI, compatibilidad de vinext y build reproducible.
-2. Publicar en un Worker separado del Menu.
-3. Probar productos/variantes, disponibilidad y precios contra la tienda.
-4. Implementar carrito headless con Cart-Token y checkout solo después de probar CORS/sesión, shipping, gateway, webhook y reintentos en staging.
-5. Mantener el checkout oficial como rollback hasta que la prueba end-to-end sea aprobada.
+1. Conectar GitHub con Workers Builds en la cuenta Cloudflare.
+2. Crear el Build Token/trigger para el Worker `koffein-store`.
+3. Publicar y probar Store API desde el Worker.
+4. Validar producto/variantes, stock, precio e imágenes en escritorio/móvil.
+5. Implementar carrito headless con Cart-Token solo después de probar CORS/sesión, envío, gateway, webhook y reintentos en staging.
+6. Mantener el checkout oficial como rollback hasta que la prueba end-to-end sea aprobada.
 
 ## Comandos
 
 ~~~powershell
-npm install --prefix apps/koffein-store
-npm run check:compat --prefix apps/koffein-store
-npm run build --prefix apps/koffein-store
+pnpm --dir apps/koffein-store install
+pnpm --dir apps/koffein-store run check:compat
+pnpm --dir apps/koffein-store run typecheck
+pnpm --dir apps/koffein-store test
+pnpm --dir apps/koffein-store run build
 ~~~
