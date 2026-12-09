@@ -51,6 +51,11 @@
       ".kcx-hero-copy",
       ".kcx-hero-visual",
       ".kcx-section-heading",
+      ".kcx-craft-topline",
+      ".kcx-craft-copy",
+      ".kcx-craft-art",
+      ".kcx-catalogue-topline",
+      ".kcx-catalogue-footer",
       ".kcx-finder-copy",
       ".kcx-roastery-copy",
       ".kcx-visit-copy",
@@ -82,7 +87,7 @@
   if (finePointer.matches && !reducedMotion.matches) {
     root.addEventListener("pointermove", function (event) {
       if (event.pointerType !== "mouse") return;
-      var visual = event.target.closest(".kcx-product-image");
+      var visual = event.target.closest(".kcx-product-photo, .kcx-product-image");
       if (!visual) return;
       var rect = visual.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -93,7 +98,7 @@
     });
 
     root.addEventListener("pointerout", function (event) {
-      var visual = event.target.closest(".kcx-product-image");
+      var visual = event.target.closest(".kcx-product-photo, .kcx-product-image");
       if (!visual || visual.contains(event.relatedTarget)) return;
       visual.style.removeProperty("--kcx-pointer-x");
       visual.style.removeProperty("--kcx-pointer-y");

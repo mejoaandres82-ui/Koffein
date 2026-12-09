@@ -1,11 +1,11 @@
-/* Progressive enhancement for Koffein Commerce Experience V14. */
+/* Koffein house motion layer — scroll and reveal only; no 3D or modal styles. */
 .kcx-scroll-progress {
   position: fixed;
   inset: 0 0 auto;
-  z-index: 100000;
+  z-index: 1000;
   height: 2px;
   pointer-events: none;
-  background: rgba(216, 183, 142, .12);
+  background: rgba(198,94,61,.13);
 }
 .kcx-scroll-progress span {
   display: block;
@@ -13,138 +13,30 @@
   height: 100%;
   transform: scaleX(0);
   transform-origin: left center;
-  background: var(--kcx-gold, #d8b78e);
+  background: #c65e3d;
   will-change: transform;
 }
 .kcx-motion-ready [data-kcx-reveal] {
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
-  transition: opacity 520ms ease, transform 620ms cubic-bezier(.2,.75,.25,1);
+  transform: translate3d(0,16px,0);
+  transition: opacity .55s ease, transform .65s cubic-bezier(.2,.75,.25,1);
 }
 .kcx-motion-ready [data-kcx-reveal].is-in-view {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0,0,0);
 }
-.kcx-product-image::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    circle at var(--kcx-pointer-x, 50%) var(--kcx-pointer-y, 50%),
-    rgba(255, 240, 218, .2),
-    transparent 44%
-  );
-  transition: opacity 220ms ease;
-}
-.kcx-product-card:hover .kcx-product-image::after { opacity: 1; }
 .kcx-product-card:focus-within {
-  outline: 2px solid var(--kcx-gold, #d8b78e);
-  outline-offset: 3px;
-}
-.kcx-product-image img {
-  transition: transform 650ms cubic-bezier(.2,.8,.2,1), filter 350ms ease;
-}
-.kcx-product-card:hover .kcx-product-image img { filter: saturate(1.04) contrast(1.02); }
-.kcx-button:focus-visible,
-.kcx-product-action:focus-visible,
-.kcx-product-more:focus-visible,
-.kcx-cart-trigger:focus-visible,
-.kcx-3d-toggle:focus-visible,
-.kcx-icon-button:focus-visible {
-  outline: 2px solid var(--kcx-gold, #d8b78e);
+  outline: 2px solid #bc6848;
   outline-offset: 4px;
 }
-.kcx-product-dialog[open]::backdrop,
-.kcx-cart-dialog[open]::backdrop {
-  background: rgba(5, 4, 3, .78);
-  backdrop-filter: blur(5px);
-}
-.kcx-product-dialog[open] .kcx-product-detail,
-.kcx-cart-dialog[open] > * {
-  animation: kcx-dialog-enter 220ms cubic-bezier(.2,.75,.25,1) both;
-}
-@keyframes kcx-dialog-enter {
-  from { opacity: 0; transform: translateY(10px) scale(.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-/* 3D remains an explicit, optional product-detail action. */
-.kcx-3d-panel {
-  margin: 20px 0 18px;
-  border-top: 1px solid var(--kcx-line, rgba(241,228,211,.18));
-  border-bottom: 1px solid var(--kcx-line, rgba(241,228,211,.18));
-  padding: 13px 0;
-}
-.kcx-3d-toggle {
-  border: 1px solid rgba(216,183,142,.42);
-  background: transparent;
-  color: var(--kcx-gold, #d8b78e);
-  padding: 10px 13px;
-  font: inherit;
-  font-size: 10px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background 180ms ease, border-color 180ms ease;
-}
-.kcx-3d-toggle:hover,
-.kcx-3d-toggle[aria-expanded="true"] {
-  background: rgba(216,183,142,.1);
-  border-color: var(--kcx-gold, #d8b78e);
-}
-.kcx-3d-stage {
-  margin-top: 12px;
-  padding: 12px;
-  background: #17120e;
-  border: 1px solid rgba(216,183,142,.18);
-}
-.kcx-3d-stage[hidden] { display: none !important; }
-.kcx-3d-status {
-  color: var(--kcx-muted, #b6a492);
-  font-size: 10px;
-  line-height: 1.6;
-  margin-bottom: 8px;
-}
-.kcx-3d-stage model-viewer {
-  display: block;
-  width: 100%;
-  height: clamp(250px, 42vw, 420px);
-  background: radial-gradient(ellipse at 50% 48%, rgba(184,121,69,.16), transparent 67%);
-  --poster-color: transparent;
-  --progress-bar-color: var(--kcx-gold, #d8b78e);
-  --progress-mask: transparent;
-}
-.kcx-3d-stage model-viewer:focus-visible {
-  outline: 2px solid var(--kcx-gold, #d8b78e);
-  outline-offset: 3px;
-}
-
-@media (max-width: 760px) {
+@media (max-width:720px) {
   .kcx-scroll-progress { height: 2px; }
-  .kcx-3d-stage model-viewer { height: 300px; }
-  .kcx-product-image::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kcx-scroll-progress { display: none; }
+  .kcx-scroll-progress { display:none; }
   .kcx-motion-ready [data-kcx-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-  .kcx-product-dialog[open] .kcx-product-detail,
-  .kcx-cart-dialog[open] > *,
-  .kcx-product-card {
-    animation: none !important;
-  }
-  .kcx-product-image img,
-  .kcx-3d-toggle,
-  .kcx-button {
-    transition: none !important;
-  }
-  .kcx-product-card:hover,
-  .kcx-button:hover {
-    transform: none !important;
+    opacity:1!important;
+    transform:none!important;
+    transition:none!important;
   }
 }
