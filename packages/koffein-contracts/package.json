@@ -7,6 +7,12 @@
   "exports": {
     "./schemas/catalog-product": "./schemas/catalog-product.schema.json",
     "./schemas/service-order": "./schemas/service-order.schema.json",
-    "./schemas/stock-movement": "./schemas/stock-movement.schema.json"
+    "./schemas/stock-movement": "./schemas/stock-movement.schema.json",
+    "./schemas/supplier": "./schemas/supplier.schema.json",
+    "./schemas/supplier-item": "./schemas/supplier-item.schema.json",
+    "./schemas/purchase-order": "./schemas/purchase-order.schema.json",
+    "./schemas/goods-receipt": "./schemas/goods-receipt.schema.json",
+    "./schemas/recipe-version": "./schemas/recipe-version.schema.json",
+    "./schemas/audit-event": "./schemas/audit-event.schema.json"
   }
 }
