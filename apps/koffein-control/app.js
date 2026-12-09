@@ -119,43 +119,99 @@ import { readBackupFile } from './backup.mjs';
       tx.onabort = () => reject(tx.error || new Error('Guardado cancelado'));
     });
   }
+  let workspaceVersion = 0;
+  let sqliteMode = false;
+  let browserOnlyMode = false;
+
+  async function cacheLocalState() {
+    if (db) {
+      try { await idbWrite(db, state); return; }
+      catch (error) { console.warn('IndexedDB cache failed', error); }
+    }
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+    catch (error) { console.warn('localStorage cache failed', error); }
+  }
+
+  async function saveWorkspaceToSqlite() {
+    const response = await fetch('/api/workspace', {
+      method:'PUT',
+      headers:{'content-type':'application/json'},
+      cache:'no-store',
+      body:JSON.stringify({
+        branchId:state.branchId, branchName:state.branchName,
+        expectedVersion:workspaceVersion, state
+      })
+    });
+    const result = await response.json().catch(()=>({}));
+    if (response.status === 409) {
+      throw new Error('Otra sesión modificó el workspace. Se rechazó este cambio para no sobrescribir datos; recarga Control y vuelve a intentarlo.');
+    }
+    if (!response.ok) throw new Error(result.message || 'SQLite no pudo guardar el workspace.');
+    workspaceVersion = result.version;
+    return result;
+  }
+
   async function loadState() {
+    let localState = null;
     try {
       db = await openDatabase();
       const stored = await idbRead(db);
-      if (stored && stored.schemaVersion === 1) state = stored;
-      else { state = seedState(); await idbWrite(db, state); }
-      storageMode = 'IndexedDB';
+      if (stored && stored.schemaVersion === 1) localState = stored;
     } catch (error) {
       try {
         const stored = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-        state = stored && stored.schemaVersion === 1 ? stored : seedState();
-        localStorage.setItem(LS_KEY, JSON.stringify(state));
-        storageMode = 'localStorage (respaldo)';
-      } catch (_) {
-        state = seedState();
-        storageMode = 'memoria temporal';
-        toast('El navegador bloqueó el almacenamiento local. Los cambios podrían perderse al cerrar.', 'error');
+        if (stored && stored.schemaVersion === 1) localState = stored;
+      } catch (_) {}
+    }
+
+    try {
+      const query = new URLSearchParams({branchId:BRANCH_ID,branchName:'Koffein · Sucursal demo'});
+      const response = await fetch(`/api/workspace?${query}`, {cache:'no-store'});
+      if (!response.ok) throw new Error('SQLite local no disponible.');
+      const remote = await response.json();
+      sqliteMode = true;
+      browserOnlyMode = false;
+      workspaceVersion = remote.version;
+      if (remote.state && remote.state.schemaVersion === 1) {
+        state = remote.state;
+      } else {
+        state = localState || seedState();
+        await saveWorkspaceToSqlite();
       }
+      await cacheLocalState();
+      storageMode = 'SQLite local';
+    } catch (error) {
+      state = localState || seedState();
+      sqliteMode = false;
+      browserOnlyMode = true;
+      storageMode = 'Solo lectura · SQLite desconectado';
+      toast('No se pudo conectar con la base local. Puedes consultar la última copia, pero las operaciones están bloqueadas para evitar datos divergentes.', 'error');
     }
     $('#storage-status').textContent = storageMode;
     render();
   }
+
   async function persist() {
-    if (db) {
-      try { await idbWrite(db, state); $('#storage-status').textContent = 'Guardado en este dispositivo'; return; }
-      catch (error) { console.warn('IndexedDB write failed', error); }
+    if (sqliteMode) {
+      await saveWorkspaceToSqlite();
+      await cacheLocalState();
+      $('#storage-status').textContent = 'SQLite local · guardado';
+      return;
     }
-    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); $('#storage-status').textContent = 'Guardado local'; }
-    catch (_) { $('#storage-status').textContent = 'Memoria temporal'; }
+    if (browserOnlyMode) {
+      throw new Error('SQLite local está desconectado. La operación no se guardó; inicia el servidor local y recarga Control.');
+    }
+    throw new Error('No hay un almacenamiento operativo disponible.');
   }
   async function commit(action, details, mutate, successMessage) {
+    const previous = state;
     const draft = clone(state);
     mutate(draft);
     draft.audit.unshift({ id:id('audit'), at:now(), actor:'Operador demo', action, details:details || 'Acción en entorno de demostración.' });
     draft.audit = draft.audit.slice(0, 250);
     state = draft;
-    await persist();
+    try { await persist(); }
+    catch (error) { state = previous; throw error; }
     render();
     if (successMessage) toast(successMessage);
   }
