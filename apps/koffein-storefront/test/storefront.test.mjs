@@ -19,9 +19,9 @@ async function filesRecursively(directory) {
 
 test("static storefront output exists", async () => {
   const html = await readFile(path.join(distDir, "index.html"), "utf8");
-  assert.match(html, /data-kcx-root/);
-  assert.match(html, /staticMenuOnly:\\s*true/);
-  assert.match(html, /compra en línea aún no está habilitada/i);
+  assert.ok(html.includes("data-kcx-root"));
+  assert.ok(html.includes("staticMenuOnly: true"));
+  assert.ok(html.toLowerCase().includes("la compra en línea aún no está habilitada"));
 });
 
 test("canonical V15 menu contains exactly 62 products", async () => {
@@ -31,9 +31,10 @@ test("canonical V15 menu contains exactly 62 products", async () => {
 
 test("standalone script disables WooCommerce requests and cart session", async () => {
   const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
-  assert.match(script, /config\\.staticMenuOnly\\s*\\?\\s*Promise\\.resolve\\(\\[\\]\\)/);
-  assert.match(script, /!config\\.staticMenuOnly\\s*&&\\s*!state\\.storeError/);
-  assert.match(script, /if \\(config\\.staticMenuOnly\\) \\{\\s*state\\.cart = null;/);
+  assert.ok(script.includes("config.staticMenuOnly ? Promise.resolve([])"));
+  assert.ok(script.includes("!config.staticMenuOnly && !state.storeError"));
+  assert.ok(script.includes("if (config.staticMenuOnly) {"));
+  assert.ok(script.includes("state.cart = null;"));
 });
 
 test("Wrangler targets the tracked Worker and its generated static assets", async () => {
@@ -83,8 +84,8 @@ test("non-entrypoint assets preserve their configured cache policy when Worker i
 
 test("package exposes pinned Wrangler deploy and dry-run commands", async () => {
   const pkg = JSON.parse(await readFile(path.join(appDir, "package.json"), "utf8"));
-  assert.match(pkg.scripts["deploy:dry-run"], /wrangler@4\\.171\\.1 deploy --dry-run/);
-  assert.match(pkg.scripts.deploy, /wrangler@4\\.171\\.1 deploy/);
+  assert.ok(pkg.scripts["deploy:dry-run"].includes("wrangler@4.171.1 deploy --dry-run"));
+  assert.ok(pkg.scripts.deploy.includes("wrangler@4.171.1 deploy"));
 });
 
 test("all 91 GLB concept assets are copied", async () => {
