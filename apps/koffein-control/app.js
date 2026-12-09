@@ -1,3 +1,5 @@
+import { readBackupFile } from './backup.mjs';
+
 /* Koffein Control MVP — local demo runtime.
  * Every record is marked demo and remains on this browser/device.
  * No gateway, tax calculation, remote API, or hardware integration is present.
@@ -148,9 +150,11 @@
     catch (_) { $('#storage-status').textContent = 'Memoria temporal'; }
   }
   async function commit(action, details, mutate, successMessage) {
-    mutate(state);
-    state.audit.unshift({ id:id('audit'), at:now(), actor:'Operador demo', action, details:details || 'Acción en entorno de demostración.' });
-    state.audit = state.audit.slice(0, 250);
+    const draft = clone(state);
+    mutate(draft);
+    draft.audit.unshift({ id:id('audit'), at:now(), actor:'Operador demo', action, details:details || 'Acción en entorno de demostración.' });
+    draft.audit = draft.audit.slice(0, 250);
+    state = draft;
     await persist();
     render();
     if (successMessage) toast(successMessage);
@@ -687,6 +691,11 @@
 
   $('#mobile-menu').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
   $('#export-button').addEventListener('click',exportBackup);
+  $('#import-button').addEventListener('click',()=>$('#import-file').click());
+  $('#import-file').addEventListener('change',event=>{
+    const file=event.currentTarget.files?.[0];
+    if(file) chooseBackupFile(file);
+  });
   $('#help-button').addEventListener('click',()=>openModal({title:'Koffein Control · MVP 0.1',kicker:'ACERCA DEL PROTOTIPO',submitText:'Entendido',fields:[
     {name:'scope',label:'Qué puedes probar',type:'textarea',value:'POS demo · órdenes · tablero KDS · inventario y movimientos · mermas · proveedores · órdenes de compra y recepciones parciales · recetas/costos ilustrativos · caja simulada · auditoría local · exportación de respaldo.',required:false,full:true},
     {name:'limits',label:'Qué no está conectado',type:'textarea',value:'No hay autenticación real, backend, sincronización remota, pagos, SAT/CFDI, impresoras, KDS físico ni conexión al catálogo real de Koffein. Todo dato es demostrativo y queda en este navegador.',required:false,full:true}
@@ -696,6 +705,23 @@
     state=seedState();cart=[];await persist();render();toast('Workspace demo restablecido.');
   });
 
+  async function importBackupFile(file) {
+    const restored = await readBackupFile(file);
+    const confirmation = window.confirm('El respaldo reemplazará todos los datos locales de este navegador. Antes de continuar, exporta el estado actual si necesitas conservarlo. ¿Restaurar este respaldo?');
+    if (!confirmation) return false;
+    state = restored;
+    cart = [];
+    await persist();
+    render();
+    toast('Respaldo restaurado en este dispositivo.');
+    return true;
+  }
+
+  async function chooseBackupFile(file) {
+    try { await importBackupFile(file); }
+    catch (error) { toast(error.message || 'No se pudo restaurar el respaldo.', 'error'); }
+    finally { $('#import-file').value = ''; }
+  }
   function exportBackup() {
     const payload={format:'koffein-control-local-backup',version:1,exportedAt:now(),warning:'Datos locales de demostración. No usar como respaldo contable o fiscal.',state};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
