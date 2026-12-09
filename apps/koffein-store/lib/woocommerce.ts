@@ -126,6 +126,16 @@ export function formatProductPrice(product: StoreProduct): string {
   return format(prices.price);
 }
 
+export function getOfficialProductUrl(product: StoreProduct): string {
+  try {
+    const url = new URL(product.permalink);
+    if (url.protocol === "https:" && url.hostname === "koffein.mx") return url.toString();
+  } catch {
+    // Ignore malformed links supplied by the Store API.
+  }
+  return "https://koffein.mx/";
+}
+
 export function getProductImage(product: StoreProduct): StoreImage | null {
   return product.images?.find((image) => Boolean(image.src)) ?? null;
 }
