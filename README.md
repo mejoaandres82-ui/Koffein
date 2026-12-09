@@ -6,9 +6,9 @@ Koffein se desarrolla como tres aplicaciones conectadas, no como una única inte
 
 | Producto | Público | Propósito | Estado real |
 |---|---|---|---|
-| [Koffein Store](apps/koffein-store/README.md) | Clientes | Marca, cafés en grano, presentaciones y acceso al checkout comercial. | Primer slice Next.js/vinext conectado a WooCommerce implementado en `main`; build, tipos y tests pasan. **Worker aún no publicado**: Workers Builds indica que la cuenta Cloudflare no tiene GitHub conectado. |
+| [Koffein Store](apps/koffein-store/README.md) | Clientes | Marca, cafés en grano, presentaciones y acceso al checkout comercial. | Primer slice Next.js/vinext conectado a WooCommerce; **Worker `koffein` publicado** en [koffein.koffein.workers.dev](https://koffein.koffein.workers.dev), con caché ISR en Workers KV. Smoke test visual y dominio personalizado pendientes. |
 | [Koffein Menu](apps/koffein-storefront/) | Clientes del local | Carta gastronómica, 62 registros V15, filtros, favoritos, recomendaciones y QR preparado. | **Cloudflare Worker v10 publicado al 100%**: [Abrir Menu](https://koffein-digital-menu.koffein.workers.dev/). No procesa pedidos QR ni pagos. |
-| [Koffein Control](apps/koffein-control/README.md) | Propietario y equipo | POS, mesas, cocina, inventario, recetas, compras, caja, merma, finanzas y manual. | Evaluación de FloCafe y módulos definidos; manual operativo v0.1 en borrador. La app Control aún no está implementada ni instalada en el equipo de Koffein. |
+| [Koffein Control](apps/koffein-control/README.md) | Propietario y equipo | POS, mesas, cocina, inventario, recetas, compras, caja, merma, finanzas y manual. | Evaluación automatizada de FloCafe en Windows en curso; build, tests enfocados de POS/inventario/recetas/backup/offline/autorización/tax packs ya completados en CI. La instalación física y la app Control propia siguen pendientes. |
 
 ## Decisiones principales
 
@@ -56,11 +56,11 @@ La app independiente vive en `apps/koffein-store` y consulta la WooCommerce Stor
 - CTA que abre la página oficial del producto para seleccionar peso/molienda y usar checkout actual.
 - Fallback cuando la API falla; no utiliza precios demo ni afirma pagos ficticios.
 
-Build, compatibilidad vinext, TypeScript y pruebas unitarias pasan en CI. **No está desplegada todavía** porque la cuenta Cloudflare conectada no tiene la conexión GitHub habilitada para Workers Builds. El Worker del Menu permanece separado y sin cambios.
+Build, compatibilidad vinext, TypeScript y pruebas unitarias pasan en CI. **Publicado** en `https://koffein.koffein.workers.dev` como Worker independiente. La compilación de producción y el despliegue de Cloudflare finalizaron correctamente; el smoke test HTTP/visual y dominio personalizado siguen pendientes. El Worker del Menu permanece separado y sin cambios.
 
 ## Control — evaluación y piloto pendiente
 
-FloCafe (MIT, offline-first) es el primer candidato de código base para evaluación. Antes de hacer fork se debe probar en Windows POS, KDS, recetas, consumo, merma, compras/proveedores, backups, restauración, permisos y fiscalidad mexicana. No se ha instalado ni adaptado en el equipo real de Koffein desde este repositorio.
+FloCafe (MIT, offline-first) es el primer candidato de código base para evaluación. El workflow Windows ya compiló el runtime y pasó pruebas enfocadas de POS/supplies, ledger de inventario, lifecycle de recetas/órdenes, costo de ingredientes, backup, offline, autorización y tax packs. La build del instalador de evaluación está en curso. Esto no equivale a instalación física, validación de proveedores/órdenes de compra ni aprobación fiscal mexicana.
 
 El manual operativo v0.1 es un borrador de SOPs; no debe tratarse como una instrucción vigente hasta que Koffein valide los parámetros y lo apruebe.
 
@@ -91,7 +91,7 @@ pnpm --dir apps/koffein-store test
 pnpm --dir apps/koffein-store run build
 ~~~
 
-Para desplegar Store desde la cuenta Cloudflare, primero se necesita conectar el repositorio GitHub en Workers Builds y configurar un build token/trigger para `apps/koffein-store`. El deploy command documentado por vinext es `pnpm dlx @vinext/cloudflare deploy`; no debe apuntarse al Worker del Menu.
+Store se despliega automáticamente desde Workers Builds con root `/apps/koffein-store`, build `pnpm run build` y deploy `pnpm exec vinext-cloudflare deploy --skip-build`. Su Worker independiente es `koffein`; no apuntar este build al Worker del Menu.
 
 Nunca subas credenciales a GitHub ni las pegues en chat.
 
