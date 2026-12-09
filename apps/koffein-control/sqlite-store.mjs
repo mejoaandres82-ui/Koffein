@@ -1,0 +1,173 @@
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+
+const ALLOWED_ACTIONS = new Set([
+  'order.created', 'order.sent_to_station', 'order.started', 'order.ready',
+  'order.delivered', 'payment.recorded', 'cash.opened', 'cash.movement_recorded',
+  'cash.closed', 'inventory.received', 'inventory.consumed', 'inventory.wasted',
+  'purchase_order.created', 'purchase_order.approved', 'purchase_order.received',
+  'recipe.versioned'
+]);
+const MAX_PAYLOAD_BYTES = 48 * 1024;
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+export class ControlStoreError extends Error {
+  constructor(code, message, status = 400) {
+    super(message);
+    this.name = 'ControlStoreError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
+export class ControlStore {
+  constructor(databasePath) {
+    mkdirSync(path.dirname(databasePath), { recursive: true });
+    this.db = new DatabaseSync(databasePath);
+    this.db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS branches (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      ) STRICT;
+      CREATE TABLE IF NOT EXISTS branch_versions (
+        branch_id TEXT PRIMARY KEY REFERENCES branches(id),
+        version INTEGER NOT NULL DEFAULT 0 CHECK(version >= 0)
+      ) STRICT;
+      CREATE TABLE IF NOT EXISTS operations (
+        sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+        id TEXT NOT NULL UNIQUE,
+        branch_id TEXT NOT NULL REFERENCES branches(id),
+        idempotency_key TEXT NOT NULL,
+        action TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        actor_id TEXT NOT NULL,
+        expected_version INTEGER NOT NULL,
+        resulting_version INTEGER NOT NULL,
+        created_at TEXT NOT NULL,
+        UNIQUE(branch_id, idempotency_key)
+      ) STRICT;
+      CREATE INDEX IF NOT EXISTS operations_branch_sequence
+        ON operations(branch_id, sequence DESC);
+    `);
+  }
+
+  ensureBranch({ id, name }) {
+    if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{2,80}$/.test(id)) {
+      throw new ControlStoreError('INVALID_BRANCH', 'Identificador de sucursal inválido.');
+    }
+    if (typeof name !== 'string' || !name.trim() || name.length > 120) {
+      throw new ControlStoreError('INVALID_BRANCH', 'Nombre de sucursal inválido.');
+    }
+    const existing = this.db.prepare('SELECT id, name FROM branches WHERE id = ?').get(id);
+    if (existing) {
+      if (existing.name !== name) throw new ControlStoreError('BRANCH_NAME_CONFLICT', 'La sucursal ya existe con otro nombre.', 409);
+      return existing;
+    }
+    const now = new Date().toISOString();
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      this.db.prepare('INSERT INTO branches(id,name,created_at) VALUES(?,?,?)').run(id, name.trim(), now);
+      this.db.prepare('INSERT INTO branch_versions(branch_id,version) VALUES(?,0)').run(id);
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+    return { id, name: name.trim() };
+  }
+
+  appendOperation(input) {
+    if (!isRecord(input)) throw new ControlStoreError('INVALID_BODY', 'El cuerpo debe ser un objeto JSON.');
+    const { branchId, branchName, requestId, action, payload, actorId = 'local-operator', expectedVersion } = input;
+    if (typeof branchId !== 'string' || typeof branchName !== 'string') {
+      throw new ControlStoreError('INVALID_BRANCH', 'Se requiere branchId y branchName.');
+    }
+    if (typeof requestId !== 'string' || !/^[a-zA-Z0-9._:-]{8,120}$/.test(requestId)) {
+      throw new ControlStoreError('INVALID_REQUEST_ID', 'requestId debe tener entre 8 y 120 caracteres válidos.');
+    }
+    if (!ALLOWED_ACTIONS.has(action)) throw new ControlStoreError('UNSUPPORTED_ACTION', 'Tipo de operación no permitido.');
+    if (!isRecord(payload)) throw new ControlStoreError('INVALID_PAYLOAD', 'payload debe ser un objeto JSON.');
+    if (Buffer.byteLength(JSON.stringify(payload), 'utf8') > MAX_PAYLOAD_BYTES) {
+      throw new ControlStoreError('PAYLOAD_TOO_LARGE', 'La operación supera el límite de 48 KB.', 413);
+    }
+    if (typeof actorId !== 'string' || !/^[a-zA-Z0-9_-]{2,80}$/.test(actorId)) {
+      throw new ControlStoreError('INVALID_ACTOR', 'Identificador de operador inválido.');
+    }
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) {
+      throw new ControlStoreError('INVALID_VERSION', 'expectedVersion debe ser un entero no negativo.');
+    }
+
+    this.ensureBranch({ id: branchId, name: branchName });
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const prior = this.db.prepare(
+        'SELECT id, action, resulting_version, created_at FROM operations WHERE branch_id = ? AND idempotency_key = ?'
+      ).get(branchId, requestId);
+      if (prior) {
+        this.db.exec('COMMIT');
+        return { operation: prior, replayed: true };
+      }
+      const current = this.db.prepare('SELECT version FROM branch_versions WHERE branch_id = ?').get(branchId).version;
+      if (current !== expectedVersion) {
+        throw new ControlStoreError('VERSION_CONFLICT', `La sucursal está en versión ${current}; recibiste ${expectedVersion}. Actualiza antes de reintentar.`, 409);
+      }
+      const resultingVersion = current + 1;
+      const operation = {
+        id: crypto.randomUUID(),
+        branch_id: branchId,
+        idempotency_key: requestId,
+        action,
+        payload_json: JSON.stringify(payload),
+        actor_id: actorId,
+        expected_version: current,
+        resulting_version: resultingVersion,
+        created_at: new Date().toISOString()
+      };
+      this.db.prepare(`
+        INSERT INTO operations(id,branch_id,idempotency_key,action,payload_json,actor_id,expected_version,resulting_version,created_at)
+        VALUES(@id,@branch_id,@idempotency_key,@action,@payload_json,@actor_id,@expected_version,@resulting_version,@created_at)
+      `).run(operation);
+      this.db.prepare('UPDATE branch_versions SET version = ? WHERE branch_id = ?').run(resultingVersion, branchId);
+      this.db.exec('COMMIT');
+      return {
+        operation: {
+          id: operation.id, action, branchId, actorId,
+          expectedVersion: current, resultingVersion, createdAt: operation.created_at
+        },
+        replayed: false
+      };
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  getOperations(branchId, limit = 50) {
+    const branch = this.db.prepare(
+      'SELECT b.id, b.name, v.version FROM branches b JOIN branch_versions v ON v.branch_id = b.id WHERE b.id = ?'
+    ).get(branchId);
+    if (!branch) throw new ControlStoreError('BRANCH_NOT_FOUND', 'Sucursal no encontrada.', 404);
+    const rows = this.db.prepare(`
+      SELECT id, action, payload_json, actor_id, expected_version, resulting_version, created_at
+      FROM operations WHERE branch_id = ? ORDER BY sequence DESC LIMIT ?
+    `).all(branchId, limit);
+    return {
+      branch: { id: branch.id, name: branch.name },
+      version: branch.version,
+      operations: rows.map(row => ({
+        id: row.id, action: row.action, payload: JSON.parse(row.payload_json),
+        actorId: row.actor_id, expectedVersion: row.expected_version,
+        resultingVersion: row.resulting_version, createdAt: row.created_at
+      }))
+    };
+  }
+
+  health() {
+    return { database: this.db.prepare('PRAGMA quick_check').get().quick_check, journalMode: this.db.prepare('PRAGMA journal_mode').get().journal_mode };
+  }
+
+  close() { this.db.close(); }
+}
