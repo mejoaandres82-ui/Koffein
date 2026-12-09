@@ -111,3 +111,5 @@ Database Studio añade un diagnóstico de solo lectura que comprueba integridad 
 - Los análisis quedan guardados en `database_analyses` para consultar el historial.
 
 La auditoría automática solo se activa cuando las tres variables del proveedor de IA están configuradas. La herramienta sigue funcionando en modo de inspección local sin credenciales.
+
+La cobertura automatizada incluye el upgrade del ledger de migraciones y la validación del monitor de salud de SQLite.
