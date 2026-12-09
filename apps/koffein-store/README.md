@@ -51,7 +51,7 @@ Para habilitar despliegue automático: conectar `mejoaandres82-ui/Koffein` desde
 - Root directory: `/apps/koffein-store`
 - Build command: `pnpm run build`
 - Deploy command: `pnpm exec vinext-cloudflare deploy --skip-build`
-- Worker name: `koffein-store` (definido en `cloudflare.config.ts`)
+- Worker name: `koffein` (Worker ya creado en Cloudflare; dedicado a Store y separado de `koffein-digital-menu`)
 - Branch: `main`
 - Build Token: crear/seleccionar uno desde el flujo de Workers Builds; no guardar el secreto en el repositorio.
 
