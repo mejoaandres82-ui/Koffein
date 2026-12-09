@@ -8,6 +8,8 @@ Sistema privado de operación diaria para Koffein. Store y Menu son canales de c
 
 ## Candidato de base
 
+La evaluación técnica detallada está en [FLOCAFE_CONTROL_SPIKE.md](../../docs/FLOCAFE_CONTROL_SPIKE.md). Esa revisión confirma una buena base de POS/KDS/recetas/stock, pero no demuestra que exista el proceso completo de proveedores y órdenes de compra.
+
 Primera evaluación: [FreeOpenSourcePOS/FloCafe](https://github.com/FreeOpenSourcePOS/FloCafe), MIT, offline-first. Su arquitectura actual separa servicios locales/SQLite, POS, KDS, app de mesero y renderer Next.js/React. Aporta un punto de partida verificable para una cafetería sin obligar a depender de Internet durante cada venta.
 
 No se hará un fork hasta terminar el spike de:
