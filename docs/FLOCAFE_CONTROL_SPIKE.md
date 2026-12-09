@@ -2,13 +2,13 @@
 
 **Fecha de lectura:** 9 de diciembre de 2026.  
 **Repositorio:** https://github.com/FreeOpenSourcePOS/FloCafe  
-**Estado:** evaluación estática de README, package.json, arquitectura, servicios de supply, rutas y product invariants. No se ha instalado, ejecutado ni probado con datos de Koffein.
+**Estado:** revisión estática del código más build y pruebas automatizadas en Windows CI. FloCafe se instaló como dependencia de evaluación, se compiló y pasó los tests indicados abajo. No se ha instalado en el equipo físico de Koffein ni se ha probado con datos o periféricos del negocio.
 
 ## Resumen
 
 FloCafe es el candidato mejor alineado de los repositorios investigados para el núcleo de operación de una cafetería: MIT, offline-first, POS, KDS, mesas, app de mesero, recetas, supplies, stock movements, merma, impresión y backups.
 
-No debe copiarse ni convertirse en fork de producción hasta hacer una prueba en Windows y comprobar procesos, migraciones, licencia, tax packs y operación real. El producto es una app Electron/SQLite con tres servidores locales, no una aplicación SaaS web multi-tenant lista para publicar en Cloudflare.
+No debe copiarse ni convertirse en fork de producción hasta completar el piloto presencial y revisar procesos, migraciones, licencia, tax packs y operación real. El producto es una app Electron/SQLite con tres servidores locales, no una aplicación SaaS web multi-tenant lista para publicar en Cloudflare.
 
 ## Lo verificado en el repositorio
 
@@ -38,7 +38,7 @@ No debe copiarse ni convertirse en fork de producción hasta hacer una prueba en
 ## Brechas que requieren validación
 
 ### Proveedores y abastecimiento
-La búsqueda inicial en el código no encontró una entidad o dominio de proveedores y órdenes de compra suficientemente claro para afirmar que FloCafe cubre el proceso completo de Koffein. El módulo Supplies registra ingredientes, stock, costo, recepción/ajuste/merma y movimientos. Antes de adoptar el proyecto hay que verificar si existe una pantalla/proceso de vendor purchasing fuera de esos servicios. Si no existe, desarrollar:
+La inspección del árbol del repositorio, rutas, servicios y pruebas no encontró un dominio de proveedores/órdenes de compra que cubra el proceso de Koffein. El módulo Supplies registra ingredientes, stock, costo, ajustes, merma y movimientos de inventario; eso no equivale a compras a proveedores. Tratar abastecimiento como módulo propio que deberá desarrollar Koffein:
 - Proveedor y contacto.
 - Catálogo de insumos por proveedor.
 - Lista de precios con vigencia, moneda, presentación y unidad de compra.
@@ -48,7 +48,7 @@ La búsqueda inicial en el código no encontró una entidad o dominio de proveed
 - Historial de precio de proveedor y sugerencia de compra.
 
 ### México
-El README declara tax packs por país y advierte que la cobertura cambia. No asumir que el pack mexicano está terminado ni que produce CFDI. Verificar IVA, redondeo, recibos/factura, cortes, reportes y las obligaciones fiscales aplicables antes de utilizar datos reales. La revisión final debe hacerla el responsable contable de Koffein.
+El repositorio incluye `community-mexico.json` v0.0.1, publicado por FloCafe Community, marcado como `sourceType: community`, con una sola regla IVA 16% aplicada a todas las categorías definidas. No es un paquete oficial ni acredita CFDI/SAT, retenciones, tasa 0/exenciones ni las particularidades fiscales de cada operación. La documentación de FloCafe indica que el campo `taxPoint` se declara pero no se consume. No usarlo como configuración fiscal productiva sin validación legal/contable.
 
 ### Canales externos
 El núcleo es local. Hay funciones opcionales de orden QR online y un gateway, pero hay que auditar su autenticación, seguridad, reintentos, rate limits y modelo de sesión antes de conectarlo con el menú Cloudflare. No publicar puertos 3001/3002/3003 de forma abierta.
@@ -56,23 +56,33 @@ El núcleo es local. Hay funciones opcionales de orden QR online y un gateway, p
 ### Escala y arquitectura
 FloCafe es un sistema POS de sucursal local. No sustituye por sí solo la autoridad comercial de WooCommerce ni un backend de catálogo multicanal. Para crecer a varias sucursales o conectar proveedores externos se necesita una estrategia explícita de IDs, tenancy, sincronización y resolución de conflictos.
 
-## Prueba técnica requerida antes del fork
+## Evidencia automatizada ya obtenida
 
-1. Clonar y fijar un tag/commit de FloCafe; registrar hash y licencia MIT.
-2. Instalar en una máquina Windows limpia y verificar Node/Electron, impresoras y backup inicial.
-3. Crear una sucursal/demo con caja, mesas, empleados y permisos.
-4. Crear 10 ingredientes reales de prueba y unidades base; validar conversión y costo por unidad.
-5. Crear recetas de 3 productos y variantes; vender, cancelar y editar cantidades; comparar exactamente los movimientos generados.
-6. Registrar recepción, conteo, ajuste y merma; revisar auditoría y costo promedio.
-7. Simular pérdida de Internet durante venta y durante envío de eventos.
-8. Verificar restauración completa desde backup.
+- Commit de FloCafe: `d56d1494fda7275ce42138ee3f2d4db631055c0d`.
+- Runner: Windows Server 2022; Node `22.22.1`.
+- `npm ci`, `npm run build:frontend` y `npm run build`: pasaron.
+- Pasaron ocho grupos: `test:supplies-service`, `test:inventory-ledger`, `test:recipe-order-lifecycle`, `test:ingredient-cost`, `test:backup`, `test:offline-mode`, `test:orders-authz` y `test:tax-pack-management`.
+- `npm run build:win`: pasó y produjo `flocafe-3.17.0-win-x64.exe`, instalador no firmado, como artefacto de evaluación.
+- SHA-256 del instalador: `1514f088b62b25bf66dfb3d1f8d68a5344eba85bb67d585a0ceec8a29513965a`.
+
+## Pruebas presenciales pendientes antes del fork
+
+1. Instalar en una PC Windows limpia y verificar permisos, antivirus, actualización y desinstalación.
+2. Crear una sucursal de prueba con caja, mesas, empleados y roles.
+3. Conectar impresora térmica, pantalla KDS y red LAN; verificar reconexión.
+4. Crear 10 ingredientes con unidades y costos reales aprobados; comprobar conversiones y costo promedio.
+5. Configurar tres recetas/variantes; simular venta, cancelación y edición y conciliar cada movimiento.
+6. Registrar recepción, conteo, ajuste y merma; verificar que no se dupliquen movimientos.
+7. Desconectar Internet durante servicio y validar continuidad y reconciliación al volver.
+8. Restaurar un backup en otro equipo y conciliar datos.
 9. Probar permisos de caja, mesero, barista, cocina y gerente.
-10. Documentar los gaps de proveedores, compras, México, QR remoto, seguridad y personalización de marca.
-11. Hacer revisión legal/técnica y solo entonces decidir fork, adaptación o implementación de módulos propios.
+10. Validar proveedores/órdenes de compra con el módulo propio de Koffein.
+11. Validar IVA, CFDI/SAT, cierres y reportes con el responsable contable.
+12. Revisar autenticación, rate limits, reintentos y seguridad antes de enlazar pedidos QR.
 
 ## Conclusión
 
-Recomendación: FloCafe es una **base candidata seria para Control**, no una decisión de fork ya autorizada. Reutilizar sus modelos y patrones de POS/KDS/supplies puede ahorrar mucho trabajo. El proceso de proveedores/órdenes de compra, la integración QR segura y la fiscalidad mexicana deben tratarse como brechas explícitas hasta completar el spike.
+Recomendación: FloCafe es una **base candidata seria para el núcleo local de Control**, con build y pruebas automatizadas verificadas. No es una solución completa de abastecimiento ni un sistema fiscal mexicano validado. Reutilizar POS/KDS/recetas/supplies puede ahorrar trabajo; desarrollar procurement como módulo propio y mantener el checkout WooCommerce separado. No hacer fork de producción ni cargar datos reales hasta cerrar las pruebas presenciales y la revisión contable.
 
 
 ## Automatización de evaluación Windows (Koffein)
@@ -90,14 +100,14 @@ La ejecución se dispara manualmente (`workflow_dispatch`) o al abrir un PR que 
 
 | Área | Evidencia automatizable | Prueba que sigue siendo presencial |
 |---|---|---|
-| Windows build | Build Electron en Windows CI | Instalación en el equipo final, antivirus, permisos y actualización |
-| POS/caja | Tests upstream seleccionados | Abrir turno, cobro, devolución, arqueo y corte con caja de prueba |
-| Inventario | Tests ledger/supplies | Conteo físico y conciliación de insumos reales |
+| Windows build | Build Electron e instalador unsigned generados en Windows CI | Instalación en el equipo final, antivirus, permisos y actualización |
+| POS/caja | Build y tests upstream seleccionados | Abrir turno, cobro, devolución, arqueo y corte con caja de prueba |
+| Inventario | Tests ledger/supplies y recipes | Conteo físico y conciliación de insumos reales |
 | Recetas | Tests de lifecycle/cost | Validar gramajes, rendimientos y costo contra recetas aprobadas |
 | Offline | Tests offline | Desconectar red durante un servicio simulado y recuperar sincronización |
 | KDS | Tests de integración upstream | Pantalla real, impresoras y red local de barra/cocina |
 | Backups | Tests de backup | Restaurar en equipo separado y conciliar datos |
-| Proveedores/OC | Contratos nuevos en Koffein | Validar flujo real; FloCafe sigue sin demostrar cobertura integral |
+| Proveedores/OC | Contratos JSON Schema nuevos en Koffein; no runtime aún | Implementar y validar flujo real; FloCafe no demuestra cobertura integral |
 | México | Tests de tax pack genéricos | Confirmación de IVA/CFDI y configuración por responsable contable |
 
 **Criterio de decisión:** no hacer fork ni importar datos reales hasta que todas las pruebas automatizadas pasen y las pruebas presenciales tengan evidencia, responsable y aprobación.
