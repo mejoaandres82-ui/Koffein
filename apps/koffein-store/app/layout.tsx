@@ -28,6 +28,7 @@ function Header() {
       </Link>
       <nav className="main-nav" aria-label="Navegación principal">
         <Link href="/cafes">Nuestros cafés</Link>
+        <a href="https://koffein-digital-menu.koffein.workers.dev/" target="_blank" rel="noreferrer">La carta</a>
         <a href="https://koffein.mx/tostadora/">La tostadora</a>
         <a href="https://koffein.mx/contacto-visitanos/">Visítanos</a>
       </nav>
@@ -48,6 +49,7 @@ function Footer() {
         </div>
         <div className="footer-links">
           <Link href="/cafes">Nuestros cafés</Link>
+          <a href="https://koffein-digital-menu.koffein.workers.dev/" target="_blank" rel="noreferrer">Carta del local</a>
           <a href="https://koffein.mx/tostadora/">La tostadora</a>
           <a href="https://koffein.mx/contacto-visitanos/">Contacto y visita</a>
           <a href="https://koffein.mx/">Tienda oficial</a>
