@@ -8,6 +8,12 @@ const schemaFiles = [
   "catalog-product.schema.json",
   "service-order.schema.json",
   "stock-movement.schema.json",
+  "supplier.schema.json",
+  "supplier-item.schema.json",
+  "purchase-order.schema.json",
+  "goods-receipt.schema.json",
+  "recipe-version.schema.json",
+  "audit-event.schema.json",
 ];
 
 async function readJson(file) {
@@ -24,11 +30,11 @@ function assertRequiredProperties(schema, label) {
   }
 }
 
-const [catalog, order, movement] = await Promise.all(schemaFiles.map(readJson));
-assertRequiredProperties(catalog, "catalog-product");
-assertRequiredProperties(order, "service-order");
-assertRequiredProperties(movement, "stock-movement");
+const schemas = await Promise.all(schemaFiles.map(readJson));
+const byTitle = Object.fromEntries(schemas.map((schema) => [schema.title, schema]));
+for (let i = 0; i < schemas.length; i++) assertRequiredProperties(schemas[i], schemaFiles[i]);
 
+const [catalog, order, movement, supplier, supplierItem, purchaseOrder, receipt, recipe, audit] = schemas;
 assert.ok(catalog.properties.id && catalog.properties.name, "Catalog has stable ID and name");
 assert.ok(catalog.properties.channels.items.enum.includes("store"), "Catalog supports Store channel");
 assert.ok(catalog.properties.channels.items.enum.includes("menu"), "Catalog supports Menu channel");
@@ -47,6 +53,20 @@ assert.ok(movement.properties.idempotencyKey, "Stock movement can be safely retr
 assert.ok(movement.properties.sourceId, "Stock movement points to its source event");
 assert.ok(movement.properties.movementType.enum.includes("waste"), "Stock ledger supports waste");
 assert.ok(movement.properties.movementType.enum.includes("recipe_consumption"), "Stock ledger supports recipe consumption");
+
+assert.ok(supplier.properties.informationStatus.enum.includes("pending"), "Supplier onboarding can remain pending");
+assert.ok(supplier.properties.taxProfileStatus.enum.includes("unknown"), "Unverified tax profile is never assumed");
+assert.ok(supplierItem.properties.conversionFactor, "Supplier pack conversion is explicit");
+assert.ok(supplierItem.properties.unitPriceMinor, "Supplier item price uses integer minor units");
+assert.ok(purchaseOrder.properties.status.enum.includes("partially_received"), "Purchase order supports partial receipt");
+assert.ok(purchaseOrder.properties.approvedBy, "Purchase order approval is attributable");
+assert.ok(receipt.properties.lines.items.properties.acceptedQuantity, "Receipt records accepted quantity");
+assert.ok(receipt.properties.lines.items.properties.rejectedQuantity, "Receipt records rejected quantity separately");
+assert.ok(receipt.properties.idempotencyKey, "Receipt posting is idempotent");
+assert.ok(recipe.properties.version && recipe.properties.status, "Recipes are versioned and stateful");
+assert.ok(recipe.properties.lines.items.properties.critical, "Recipe lines mark critical ingredients");
+assert.ok(audit.properties.before && audit.properties.after, "Audit event captures before/after snapshots");
+assert.ok(audit.properties.actorId && audit.properties.reason, "Audit event captures actor and reason");
 
 const pkg = JSON.parse(await readFile(path.join(root, "packages/koffein-contracts/package.json"), "utf8"));
 for (const [exportName, relativeTarget] of Object.entries(pkg.exports)) {
@@ -70,5 +90,6 @@ console.log(JSON.stringify({
   status: "pass",
   schemaFiles: schemaFiles.length,
   exports: Object.keys(pkg.exports).length,
+  domains: ["catalog", "service", "inventory", "procurement", "recipe", "audit"],
   documentationFilesChecked: 5,
 }, null, 2));

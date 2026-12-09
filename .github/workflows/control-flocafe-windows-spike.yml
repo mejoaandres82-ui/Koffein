@@ -1,0 +1,74 @@
+name: Koffein Control — FloCafe Windows spike
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/koffein-control/**"
+      - "docs/FLOCAFE_CONTROL_SPIKE.md"
+      - ".github/workflows/control-flocafe-windows-spike.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: control-flocafe-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-build-and-domain-smoke:
+    name: Pinned FloCafe build and focused Control tests (Windows)
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Koffein
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned FloCafe source (read-only evaluation)
+        uses: actions/checkout@v4
+        with:
+          repository: FreeOpenSourcePOS/FloCafe
+          ref: d56d1494fda7275ce42138ee3f2d4db631055c0d
+          path: vendor/FloCafe
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.1"
+          cache: npm
+          cache-dependency-path: vendor/FloCafe/package-lock.json
+
+      - name: Install pinned FloCafe dependencies
+        working-directory: vendor/FloCafe
+        run: npm ci
+
+      - name: Build FloCafe frontend and desktop runtime
+        working-directory: vendor/FloCafe
+        run: |
+          npm run build:frontend
+          npm run build
+
+      - name: Run focused POS, inventory, recipe, backup and offline tests
+        working-directory: vendor/FloCafe
+        run: |
+          npm run test:supplies-service
+          npm run test:inventory-ledger
+          npm run test:recipe-order-lifecycle
+          npm run test:ingredient-cost
+          npm run test:backup
+          npm run test:offline-mode
+          npm run test:orders-authz
+          npm run test:tax-pack-management
+
+      - name: Build unsigned Windows installer for inspection
+        working-directory: vendor/FloCafe
+        run: npm run build:win
+
+      - name: Upload Windows installer (evaluation only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: flocafe-windows-evaluation-d56d149
+          path: vendor/FloCafe/release/*.exe
+          if-no-files-found: error
+          retention-days: 7

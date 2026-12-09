@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://koffein.mx/schemas/supplier-item.schema.json",
+  "title": "Koffein Supplier Item",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "supplierId",
+    "ingredientId",
+    "purchaseUnitId",
+    "baseUnitId",
+    "conversionFactor",
+    "informationStatus"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "supplierId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ingredientId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "supplierSku": {
+      "type": "string"
+    },
+    "supplierDescription": {
+      "type": "string"
+    },
+    "purchaseUnitId": {
+      "type": "string"
+    },
+    "baseUnitId": {
+      "type": "string"
+    },
+    "conversionFactor": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)?$"
+    },
+    "conversionVersion": {
+      "type": "string"
+    },
+    "packQuantity": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)?$"
+    },
+    "minimumOrderQuantity": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)?$"
+    },
+    "unitPriceMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "currency": {
+      "const": "MXN"
+    },
+    "priceValidFrom": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "priceValidUntil": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "leadTimeDays": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "isPreferred": {
+      "type": "boolean"
+    },
+    "informationStatus": {
+      "enum": [
+        "verified",
+        "pending",
+        "conflict",
+        "inactive"
+      ]
+    },
+    "lastConfirmedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
