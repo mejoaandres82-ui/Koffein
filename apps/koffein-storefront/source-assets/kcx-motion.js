@@ -15,7 +15,7 @@
   var progress = document.createElement("div");
   progress.className = "kcx-scroll-progress";
   progress.setAttribute("aria-hidden", "true");
-  progress.innerHTML = '<span></span>';
+  progress.innerHTML = "<span></span>";
   root.appendChild(progress);
   var progressBar = progress.firstElementChild;
   var scrollFrame = 0;
@@ -38,37 +38,23 @@
 
   if (!reducedMotion.matches && "IntersectionObserver" in window) {
     root.classList.add("kcx-motion-ready");
-
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         entry.target.classList.add("is-in-view");
         observer.unobserve(entry.target);
       });
-    }, { root: null, rootMargin: "0px 0px -36px 0px", threshold: 0.12 });
+    }, { root: null, rootMargin: "0px 0px -42px 0px", threshold: 0.12 });
 
     var revealSelector = [
+      "[data-kcx-reveal]",
       ".kcx-hero-copy",
       ".kcx-hero-visual",
-      ".kcx-section-heading",
-      ".kcx-hero-story-panel",
-      ".kcx-reference-pillar",
+      ".kcx-route-link",
+      ".kcx-house-story-image",
       ".kcx-house-story-copy",
-      ".kcx-roastery-copy",
-      ".kcx-journal-card",
-      ".kcx-experience-grid article",
-      ".kcx-hero-story-panel",
-      ".kcx-reference-pillar",
-      ".kcx-house-story-copy",
-      ".kcx-journal-card",
-      ".kcx-experience-grid article",
-      ".kcx-craft-topline",
-      ".kcx-craft-copy",
-      ".kcx-craft-art",
-      ".kcx-catalogue-topline",
-      ".kcx-catalogue-footer",
       ".kcx-finder-copy",
-      ".kcx-roastery-copy",
+      ".kcx-journal-card",
       ".kcx-visit-copy",
       ".kcx-visit-card"
     ].join(",");
@@ -96,9 +82,27 @@
   }
 
   if (finePointer.matches && !reducedMotion.matches) {
+    var beanStage = root.querySelector("[data-kcx-bean-stage]");
+    if (beanStage) {
+      beanStage.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
+        var rect = beanStage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - .5) * 2));
+        var y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - .5) * 2));
+        beanStage.style.setProperty("--pointer-x", (-x * 13).toFixed(1) + "px");
+        beanStage.style.setProperty("--pointer-y", (-y * 11).toFixed(1) + "px");
+      });
+
+      beanStage.addEventListener("pointerleave", function () {
+        beanStage.style.removeProperty("--pointer-x");
+        beanStage.style.removeProperty("--pointer-y");
+      });
+    }
+
     root.addEventListener("pointermove", function (event) {
       if (event.pointerType !== "mouse") return;
-      var visual = event.target.closest(".kcx-product-photo, .kcx-product-image");
+      var visual = event.target.closest(".kcx-product-photo");
       if (!visual) return;
       var rect = visual.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -109,7 +113,7 @@
     });
 
     root.addEventListener("pointerout", function (event) {
-      var visual = event.target.closest(".kcx-product-photo, .kcx-product-image");
+      var visual = event.target.closest(".kcx-product-photo");
       if (!visual || visual.contains(event.relatedTarget)) return;
       visual.style.removeProperty("--kcx-pointer-x");
       visual.style.removeProperty("--kcx-pointer-y");
