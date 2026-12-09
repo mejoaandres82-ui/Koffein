@@ -2,6 +2,7 @@
   "use strict";
 
   var config = window.KOFFEIN_EXPERIENCE || {};
+  var PAGE_SIZE = 8;
   var root = document.querySelector("[data-kcx-root]");
   if (!root || root.dataset.kcxReady === "true") return;
   root.dataset.kcxReady = "true";
@@ -55,7 +56,8 @@
     loading: true,
     error: "",
     finderResults: null,
-    busyProduct: null
+    busyProduct: null,
+    visibleProductCount: PAGE_SIZE
   };
 
 
@@ -270,8 +272,8 @@
           '<section class="kcx-hero" id="kcx-home">' +
             '<div class="kcx-hero-copy">' +
               '<div class="kcx-eyebrow"><picture class="kcx-steam-mark"><source media="(prefers-reduced-motion: reduce)" srcset="/assets/kcx-coffee-steam-still.svg"><img src="/assets/kcx-coffee-steam-motion.svg" alt="" aria-hidden="true" width="34" height="34" /></picture><span>CASA TOSTADORA · CENTRO HISTÓRICO</span></div>' +
-              '<h1>Café de especialidad en Querétaro.</h1>' +
-              '<p>Espresso, métodos de filtrado, matcha, bebidas, alimentos y café en grano. Encuentra algo que encaje con el momento que tienes hoy.</p>' +
+              '<h1>El café tiene más de una forma.</h1>' +
+              '<p>Un espresso breve, un método lento, algo frío o una pausa para comer. Recorre la carta por origen, preparación y antojo.</p>' +
               '<div class="kcx-hero-actions">' +
                 '<a class="kcx-button kcx-button-primary" href="#kcx-catalogue">Ver la carta ↘</a>' +
                 '<a class="kcx-button kcx-button-quiet" href="#kcx-visit">Cómo llegar</a>' +
@@ -290,7 +292,7 @@
           visit +
 
           '<section class="kcx-catalogue" id="kcx-catalogue" aria-labelledby="kcx-catalogue-title">' +
-            '<div class="kcx-section-heading"><div><div class="kcx-section-kicker">La carta</div><h2 id="kcx-catalogue-title">¿Qué se te antoja hoy?</h2></div><p>Cada tarjeta reúne lo que necesitas para elegir: qué lleva, qué te ofrece, cuánto cuesta y qué debes confirmar en barra.</p></div>' +
+            '<div class="kcx-section-heading"><div><div class="kcx-section-kicker">La carta · 01—04</div><h2 id="kcx-catalogue-title">Explora la carta. Encuentra tu ritual.</h2></div><p>Preparaciones, orígenes y algo para acompañar. Abre cada ficha cuando quieras conocer ingredientes y detalles.</p></div>' +
             '<div class="kcx-catalogue-tools">' +
               '<div class="kcx-segments" role="tablist" aria-label="Categorías del catálogo">' +
                 '<button type="button" role="tab" data-segment="all" aria-selected="true">Todo</button>' +
@@ -448,20 +450,15 @@
   function productDietaryMarkup(product) {
     var nutrition = editorialFor(product).nutrition || {};
     var fields = [
-      ["Sin azúcar", nutrition.sugarFree],
-      ["Sin azúcar añadida", nutrition.noAddedSugar],
-      ["Sin lactosa", nutrition.lactoseFree],
-      ["Sin gluten", nutrition.glutenFree],
-      ["Vegano", nutrition.vegan],
-      ["Alérgenos", nutrition.allergens],
-      ["Contacto cruzado", nutrition.crossContact]
+      ["Sin azúcar", nutrition.sugarFree], ["Sin azúcar añadida", nutrition.noAddedSugar],
+      ["Sin lactosa", nutrition.lactoseFree], ["Sin gluten", nutrition.glutenFree],
+      ["Vegano", nutrition.vegan], ["Alérgenos", nutrition.allergens], ["Contacto cruzado", nutrition.crossContact]
     ];
-    return '<div class="kcx-product-specs" aria-label="Especificaciones alimentarias">' +
-      '<strong class="kcx-product-specs-title">Especificaciones · por validar</strong>' +
-      fields.map(function (field) {
+    return '<details class="kcx-product-specs" aria-label="Especificaciones alimentarias">' +
+      '<summary>Ficha alimentaria <span>Por validar con Koffein</span></summary>' +
+      '<div class="kcx-product-spec-grid">' + fields.map(function (field) {
         return '<span><b>' + escapeHtml(field[0]) + ':</b> ' + escapeHtml(field[1] || "Por confirmar") + '</span>';
-      }).join("") +
-    '</div>';
+      }).join("") + '</div></details>';
   }
 
   function productNoteMarkup(product) {
@@ -497,7 +494,7 @@
       ? window.KCXMenuEditorial.photos[editorial.photo]
       : null;
     var photoMarkup = image
-      ? '<div class="kcx-product-photo"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(imageAltFor(product)) + '" loading="lazy" decoding="async" /><a class="kcx-photo-note" href="' + escapeHtml(photoSource && photoSource.source || "#") + '" target="_blank" rel="noopener">Imagen temporal · ' + escapeHtml(photoSource && photoSource.credit || "referencia") + '</a></div>'
+      ? '<div class="kcx-product-photo"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(imageAltFor(product)) + '" loading="lazy" decoding="async" fetchpriority="low" /><a class="kcx-photo-note href="' + escapeHtml(photoSource && photoSource.source || "#") + '" target="_blank" rel="noopener">Imagen temporal · ' + escapeHtml(photoSource && photoSource.credit || "referencia") + '</a></div>'
       : '<div class="kcx-product-photo is-unavailable"><span>Fotografía del producto por incorporar</span></div>';
     var live = product.storeProduct;
     var status = live ? (live.is_in_stock === false ? "Agotado" : (live.is_purchasable === false ? "Consultar en barra" : "Disponible")) :
@@ -511,7 +508,7 @@
         '<div class="kcx-product-title-row"><h3>' + name + '</h3><strong>' + escapeHtml(productPrice(product)) + '</strong></div>' +
         '<p class="kcx-product-hook">' + escapeHtml(hook) + '</p><p class="kcx-product-value">' + escapeHtml(value) + '</p>' +
         story +
-        '<div class="kcx-product-ingredients"><strong>' + detailsLabel + '</strong><p>' + escapeHtml(details) + '</p></div>' +
+        '<details class="kcx-product-ingredients"><summary>' + detailsLabel + '</summary><p>' + escapeHtml(details) + '</p></details>' +
         productDietaryMarkup(product) + productNoteMarkup(product) +
         '<div class="kcx-product-bottom"><small class="kcx-price-caption">' + escapeHtml(productPriceCaption(product)) + '</small>' +
           '<div class="kcx-product-card-actions">' + productActionMarkup(product) + favoriteButtonMarkup(productId) + '</div>' +
@@ -524,40 +521,40 @@
     var grid = root.querySelector("[data-kcx-product-grid]");
     var status = root.querySelector("[data-kcx-catalog-status]");
     if (!grid || !status) return;
-
     if (state.loading) {
       status.textContent = "Preparando la carta Koffein…";
       grid.innerHTML = '<div class="kcx-empty"><span class="kcx-loader" aria-hidden="true"></span><p>Preparando la carta…</p></div>';
       return;
     }
-
     if (state.error) {
       status.textContent = "No pudimos cargar la carta estructurada.";
       grid.innerHTML = '<div class="kcx-empty"><p>' + escapeHtml(state.error) + '</p><button class="kcx-button kcx-button-outline" type="button" data-action="retry">Intentar de nuevo</button></div>';
       return;
     }
-
     var products = getProductsForSegment();
-    status.textContent = state.segment === "favorites"
-      ? products.length + " favoritos guardados en este dispositivo"
-      : config.staticMenuOnly
-        ? state.products.length + " productos de la carta · menú informativo"
-        : state.products.length + " productos del menú · " + state.storeProductCount + " vinculados a WooCommerce";
-    if (!products.length) {
+    var total = products.length;
+    var visibleCount = Math.min(total, state.visibleProductCount);
+    var visibleProducts = products.slice(0, visibleCount);
+    status.textContent = "Mostrando " + visibleCount + " de " + total + " productos · " +
+      (state.segment === "all" ? "toda la carta" : (segmentLabels[state.segment] || "selección"));
+    if (!total) {
       var emptyMessage = state.segment === "favorites"
         ? "Aún no guardas favoritos en este dispositivo. Usa «Guardar» en cualquier producto para crear tu lista."
         : "No encontramos productos en esta sección.";
       grid.innerHTML = '<div class="kcx-empty"><span class="kcx-empty-mark">K</span><p>' + escapeHtml(emptyMessage) + '</p></div>';
       return;
     }
-
-    grid.innerHTML = products.map(cardMarkup).join("");
-    var firstImage = imageFor(products[0]);
+    grid.innerHTML = visibleProducts.map(cardMarkup).join("") +
+      (visibleCount < total
+        ? '<div class="kcx-load-more"><span>' + visibleCount + ' / ' + total + '</span><button type="button" data-action="load-more">Ver los siguientes ' +
+          Math.min(PAGE_SIZE, total - visibleCount) + ' <span aria-hidden="true">↗</span></button></div>'
+        : "");
+    var firstImage = imageFor(visibleProducts[0]);
     var heroPhoto = root.querySelector("[data-kcx-hero-photo]");
     if (heroPhoto && firstImage && !config.heroPhotoUrl) {
       heroPhoto.style.backgroundImage = 'linear-gradient(180deg,rgba(17,14,11,.02),rgba(17,14,11,.38)),url("' + String(firstImage).replace(/"/g, "%22") + '")';
       heroPhoto.classList.add("has-product-image");
-      heroPhoto.setAttribute("aria-label", "Imagen conceptual de " + String(products[0].name || "un producto Koffein"));
+      heroPhoto.setAttribute("aria-label", "Imagen conceptual de " + String(visibleProducts[0].name || "un producto Koffein"));
     }
   }
 
@@ -941,6 +938,7 @@
     if (target.hasAttribute("data-segment")) {
       state.segment = target.getAttribute("data-segment");
       state.subcategory = "all";
+      state.visibleProductCount = PAGE_SIZE;
       renderSubcategories();
       root.querySelectorAll("[data-segment]").forEach(function (button) {
         button.setAttribute("aria-selected", button === target ? "true" : "false");
@@ -952,6 +950,7 @@
 
     if (target.hasAttribute("data-subcategory")) {
       state.subcategory = target.getAttribute("data-subcategory");
+      state.visibleProductCount = PAGE_SIZE;
       renderSubcategories();
       renderProducts();
       event("subcategory_changed", { category: state.subcategory });
@@ -982,6 +981,13 @@
 
     var action = target.getAttribute("data-action");
     if (!action) return;
+
+    if (action === "load-more") {
+      state.visibleProductCount += PAGE_SIZE;
+      renderProducts();
+      event("catalog_more_loaded", { visible: Math.min(state.visibleProductCount, getProductsForSegment().length) });
+      return;
+    }
 
     if (action === "favorite-toggle") {
       if (!favoritesStore) {
@@ -1040,6 +1046,7 @@
   function handleInput(eventObject) {
     if (eventObject.target.matches("[data-kcx-search]")) {
       state.search = eventObject.target.value.trim();
+      state.visibleProductCount = PAGE_SIZE;
       renderProducts();
     }
   }
