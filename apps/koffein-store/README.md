@@ -1,6 +1,6 @@
 # Koffein Store
 
-**Estado:** primer slice implementado e integrado en `main`. Compatibilidad vinext, TypeScript, pruebas unitarias y build de Cloudflare pasan en GitHub Actions. **No se ha publicado un Worker de Store.**
+**Estado:** primer slice implementado e integrado en `main`. Compatibilidad vinext, TypeScript, pruebas unitarias y build de Cloudflare pasan en GitHub Actions. **Se creó el Worker `koffein` como destino vacío de Store; la aplicación todavía no se ha publicado ahí.**
 
 ## Autoridad comercial
 
