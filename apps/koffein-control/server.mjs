@@ -6,6 +6,7 @@ import { homedir } from 'node:os';
 import { ControlStore, ControlStoreError } from './sqlite-store.mjs';
 import { SchemaStudio } from './schema-studio.mjs';
 import { requestSchemaPlan } from './ai-schema-agent.mjs';
+import { inspectDatabaseHealth } from './database-monitor.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const types = {
@@ -62,6 +63,19 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
         }
         if (request.method === 'GET' && url.pathname === '/api/database/schema') {
           return sendJson(response, 200, schemaStudio.inspect());
+        }
+        if (request.method === 'GET' && url.pathname === '/api/database/diagnostics') {
+          return sendJson(response, 200, inspectDatabaseHealth(controlStore,schemaStudio));
+        }
+        if (request.method === 'POST' && url.pathname === '/api/database/analyze') {
+          const diagnostics = inspectDatabaseHealth(controlStore,schemaStudio);
+          if (diagnostics.status === 'critical') throw new ControlStoreError('DATABASE_INTEGRITY_ALERT','La base presenta problemas de integridad. Se bloqueó la propuesta automática; restaura o repara antes de evolucionar el esquema.',409);
+          const goal = 'Audita la cobertura estructural de Koffein Control. Identifica únicamente carencias justificadas por el esquema, los conteos agregados y los eventos operativos. No incluyas datos personales ni inventes requisitos. Si no hace falta migración, devuelve operations vacías. Diagnóstico: ' + JSON.stringify({status:diagnostics.status,tables:diagnostics.tables,totalOperations:diagnostics.totalOperations,actionCounts:diagnostics.actionCounts,findings:diagnostics.findings});
+          const assessment = await requestSchemaPlan({goal,schema:{tables:schemaStudio.inspect().tables,diagnostics}});
+          if (!assessment || !Array.isArray(assessment.operations)) throw new ControlStoreError('AI_INVALID_RESPONSE','La IA no devolvió una lista válida de operaciones.',502);
+          const analysis = schemaStudio.saveAnalysis(assessment,diagnostics);
+          const proposal = assessment.operations.length ? schemaStudio.saveProposal(goal,assessment) : null;
+          return sendJson(response, proposal ? 201 : 200, {ok:true,diagnostics,analysis,proposal});
         }
         if (request.method === 'GET' && url.pathname === '/api/operations') {
           const branchId = url.searchParams.get('branchId');
