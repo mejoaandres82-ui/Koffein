@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { ControlStore, ControlStoreError } from './sqlite-store.mjs';
+import { SchemaStudio } from './schema-studio.mjs';
+import { requestSchemaPlan } from './ai-schema-agent.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const types = {
@@ -29,7 +31,7 @@ async function readJson(request, maxBytes = MAX_BODY_BYTES) {
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > maxBytes) throw new ControlStoreError('BODY_TOO_LARGE', `El cuerpo supera el límite de ${Math.floor(maxBytes / 1024)} KB.`, 413);
+    if (size > maxBytes) throw new ControlStoreError('BODY_TOO_LARGE', 'El cuerpo supera el límite permitido.', 413);
     chunks.push(chunk);
   }
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); }
@@ -48,6 +50,7 @@ function assertLocalRequest(request, host, port) {
 
 export function createControlServer({ host = '127.0.0.1', port = 4173, store, databasePath } = {}) {
   const controlStore = store || new ControlStore(databasePath || path.join(homedir(), '.koffein-control', 'control.sqlite'));
+  const schemaStudio = new SchemaStudio(controlStore);
   let effectivePort = port;
   const server = http.createServer(async (request, response) => {
     try {
@@ -55,7 +58,10 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
       const url = new URL(request.url || '/', `http://${request.headers.host}`);
       if (url.pathname.startsWith('/api/')) {
         if (request.method === 'GET' && url.pathname === '/api/health') {
-          return sendJson(response, 200, { ok: true, storage: 'sqlite', ...controlStore.health() });
+          return sendJson(response, 200, { ok: true, storage: 'sqlite', aiConfigured: Boolean(process.env.KOFFEIN_AI_ENDPOINT && process.env.KOFFEIN_AI_API_KEY && process.env.KOFFEIN_AI_MODEL), ...controlStore.health() });
+        }
+        if (request.method === 'GET' && url.pathname === '/api/database/schema') {
+          return sendJson(response, 200, schemaStudio.inspect());
         }
         if (request.method === 'GET' && url.pathname === '/api/operations') {
           const branchId = url.searchParams.get('branchId');
@@ -76,6 +82,23 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
         if (request.method === 'POST' && url.pathname === '/api/operations') {
           const result = controlStore.appendOperation(await readJson(request));
           return sendJson(response, result.replayed ? 200 : 201, { ok: true, ...result });
+        }
+        if (request.method === 'POST' && url.pathname === '/api/database/proposals') {
+          const body = await readJson(request);
+          const goal = body?.goal;
+          if (typeof goal !== 'string' || !goal.trim() || goal.length > 2000) throw new ControlStoreError('INVALID_GOAL','Describe el objetivo en máximo 2,000 caracteres.');
+          const schema = schemaStudio.inspect().tables;
+          const plan = await requestSchemaPlan({goal,schema});
+          return sendJson(response, 201, schemaStudio.saveProposal(goal,plan));
+        }
+        const proposalRoute = url.pathname.match(/^\/api\/database\/proposals\/([a-f0-9-]{36})\/(apply|reject)$/i);
+        if (request.method === 'POST' && proposalRoute) {
+          const body = await readJson(request);
+          const actor = typeof body?.actor === 'string' && /^[a-zA-Z0-9_-]{2,80}$/.test(body.actor) ? body.actor : 'local-admin';
+          const result = proposalRoute[2] === 'apply'
+            ? schemaStudio.applyProposal(proposalRoute[1],actor)
+            : schemaStudio.rejectProposal(proposalRoute[1],actor);
+          return sendJson(response, 200, result);
         }
         response.writeHead(404, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify({ error: 'API_ROUTE_NOT_FOUND' }));
         return;
@@ -101,7 +124,9 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
       if (request.method === 'HEAD') response.end();
       else response.end(data);
     } catch (error) {
-      if (error instanceof ControlStoreError) return sendJson(response, error.status, { error: error.code, message: error.message });
+      if (error instanceof ControlStoreError || (error?.code && Number.isInteger(error.status))) {
+        return sendJson(response, error.status || 400, { error: error.code, message: error.message });
+      }
       if (error?.code === 'ENOENT') return response.writeHead(404).end('Not found');
       return sendJson(response, 500, { error: 'INTERNAL_ERROR', message: 'No se pudo completar la operación.' });
     }
