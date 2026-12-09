@@ -200,138 +200,93 @@
 
   function renderShell() {
     var finder = config.showFinder !== false
-      ? '<section class="kcx-finder kcx-match" id="kcx-finder" aria-labelledby="kcx-finder-title">' +
-          '<div class="kcx-section-kicker">01 / DISCOVER YOUR TASTE</div>' +
-          '<div class="kcx-finder-copy"><h2 id="kcx-finder-title">¿Qué tipo de café disfrutas realmente?</h2><p>Empieza por lo que te apetece hoy. Explora familias y temperaturas; las sugerencias se limitan a lo que la carta permite identificar.</p></div>' +
-          '<div class="kcx-match-controls">' +
-            '<fieldset><legend>¿Qué te gustaría descubrir?</legend>' +
-              '<div class="kcx-match-choices">' +
+      ? '<section class="kcx-finder kcx-match" id="kcx-finder" aria-labelledby="kcx-finder-title" data-kcx-reveal>' +
+          '<div class="kcx-section-kicker">02 / ENCUENTRA TU TAZA</div>' +
+          '<div class="kcx-finder-layout">' +
+            '<div class="kcx-finder-copy"><h2 id="kcx-finder-title">No elijas por elegir. <em>Descubre lo que te gusta.</em></h2><p>Cuéntanos qué te apetece y explora opciones de la carta. Las recomendaciones se basan en la categoría y en la información que sí está documentada.</p><a class="kcx-finder-text-link" href="#kcx-catalogue">Prefiero explorar toda la carta ↗</a></div>' +
+            '<div class="kcx-finder-controls">' +
+              '<fieldset><legend>¿Qué te gustaría tomar?</legend><div class="kcx-match-choices">' +
                 '<button type="button" data-choice="family" data-value="any" aria-pressed="true">Sorpréndeme</button>' +
                 '<button type="button" data-choice="family" data-value="coffee" aria-pressed="false">Café</button>' +
                 '<button type="button" data-choice="family" data-value="tea" aria-pressed="false">Té y tisanas</button>' +
                 '<button type="button" data-choice="family" data-value="matcha" aria-pressed="false">Matcha</button>' +
                 '<button type="button" data-choice="family" data-value="cacao" aria-pressed="false">Cacao</button>' +
-                '<button type="button" data-choice="family" data-value="refreshing" aria-pressed="false">Frappé y smoothies</button>' +
+                '<button type="button" data-choice="family" data-value="refreshing" aria-pressed="false">Algo frío</button>' +
                 '<button type="button" data-choice="family" data-value="food" aria-pressed="false">Algo para comer</button>' +
-              '</div>' +
-            '</fieldset>' +
-            '<fieldset><legend>¿Una temperatura específica?</legend>' +
-              '<div class="kcx-match-choices">' +
-                '<button type="button" data-choice="temperature" data-value="any" aria-pressed="true">Cualquiera</button>' +
+              '</div></fieldset>' +
+              '<fieldset><legend>¿Cómo lo prefieres?</legend><div class="kcx-match-choices">' +
+                '<button type="button" data-choice="temperature" data-value="any" aria-pressed="true">Me da igual</button>' +
                 '<button type="button" data-choice="temperature" data-value="hot" aria-pressed="false">Caliente</button>' +
                 '<button type="button" data-choice="temperature" data-value="cold" aria-pressed="false">Frío</button>' +
-              '</div>' +
-              '<p class="kcx-detail-source">Solo se filtran temperaturas indicadas por la categoría de la carta.</p>' +
-            '</fieldset>' +
+              '</div><p class="kcx-detail-source">Solo filtramos temperaturas expresadas en la carta.</p></fieldset>' +
+              '<button class="kcx-button kcx-button-primary kcx-match-submit" type="button" data-action="find-coffee">Encontrar mi taza <span aria-hidden="true">↗</span></button>' +
+            '</div>' +
           '</div>' +
-          '<button class="kcx-button kcx-button-primary kcx-match-submit" type="button" data-action="find-coffee">Mostrar recomendaciones <span aria-hidden="true">↗</span></button>' +
           '<div class="kcx-match-results" data-kcx-finder-results aria-live="polite"></div>' +
         '</section>'
       : "";
 
-    var roastery = config.showRoastery !== false
-      ? '<section class="kcx-roastery kcx-house-story" id="kcx-roastery" aria-labelledby="kcx-roastery-title">' +
-          '<div class="kcx-roastery-copy"><div class="kcx-section-kicker">KOFFEIN / CASA TOSTADORA</div><h2 id="kcx-roastery-title">El sabor empieza mucho antes del <em>primer sorbo.</em></h2><p>Origen, tueste y preparación. Hay un oficio detrás de cada taza y una historia que merece conocerse.</p><p>Koffein ha compartido que utiliza paneles solares para alimentar su tostador eléctrico: una parte de su historia que conecta café, tecnología y energía.</p><a class="kcx-text-link" href="' + escapeHtml(config.contactUrl || "#") + '">Conoce la casa <span aria-hidden="true">↗</span></a></div>' +
-          '<div class="kcx-roastery-art kcx-house-story-image"><img src="' + escapeHtml(config.storyPhotoUrl || config.heroPhotoUrl || "") + '" alt="Granos de café sobre una superficie oscura, fotografía editorial temporal" loading="lazy" decoding="async" /><span>FOTOGRAFÍA: MARCIA SALIDO / PEXELS</span></div>' +
-        '</section>'
-      : "";
-
-    var visit = '<section class="kcx-visit" id="kcx-visit" aria-labelledby="kcx-visit-title">' +
-          '<div class="kcx-visit-copy"><div class="kcx-section-kicker">04 / La casa</div><h2 id="kcx-visit-title">La experiencia continúa <em>en la barra.</em></h2><p>Hay aromas que no caben en una pantalla. Ven al Centro Histórico, pregunta por los métodos disponibles y descubre qué hay detrás de cada taza.</p><div class="kcx-visit-actions"><a class="kcx-button kcx-button-primary" href="' + escapeHtml(config.mapsUrl || "#") + '" target="_blank" rel="noopener">Abrir ubicación ↗</a><a class="kcx-visit-text-link" href="' + escapeHtml(config.contactUrl || "#") + '">Contacto y visita</a></div></div>' +
-          '<div class="kcx-visit-card"><span class="kcx-visit-label">KOFFEIN / CASA TOSTADORA</span><strong>Querétaro, México.</strong><span>Calle Vicente Guerrero Nte. 10</span><span>Centro Histórico</span><a href="' + escapeHtml(config.mapsUrl || "#") + '" target="_blank" rel="noopener">Cómo llegar <span aria-hidden="true">↗</span></a></div>' +
-        '</section>';
-
-    var craft = '<section class="kcx-craft kcx-hero-story-panel" id="kcx-oficio" aria-labelledby="kcx-craft-title">' +
-          '<div class="kcx-craft-topline"><span>01 / KOFFEIN · CASA TOSTADORA</span><span>ORIGEN · TUESTE · PREPARACIÓN</span></div>' +
-          '<div class="kcx-craft-copy"><div class="kcx-section-kicker">El arte de hacer café</div><h2 id="kcx-craft-title">Tu café de siempre puede ser el principio de algo que todavía no has descubierto.</h2><p>Explora sabores, conoce procesos y encuentra una taza que conecte con lo que hoy te apetece.</p><a class="kcx-text-link" href="#kcx-finder">Descubre tu gusto <span aria-hidden="true">↗</span></a></div>' +
-        '</section>';
-
-    var coffeeLab = config.showCoffeeLab !== false
-      ? '<section class="kcx-coffee-lab" id="kcx-lab" data-kcx-lab aria-labelledby="kcx-lab-title">' +
-          '<div class="kcx-lab-intro"><div><div class="kcx-section-kicker">KOFFEIN / COFFEE LAB</div><h2 id="kcx-lab-title">Una taza tiene muchas historias.</h2></div><p>Explora preparación, ciencia, cultura y origen a tu ritmo. El aprendizaje es voluntario y no necesitas completar ninguna ficha para pedir.</p></div>' +
-          '<p class="kcx-lab-policy">CONTENIDO EDUCATIVO · Las recetas, proporciones y parámetros específicos de Koffein que no están documentados se muestran como simulación o por confirmar. Esta biblioteca no sustituye la ficha vigente del lote ni la información comercial.</p>' +
-          '<div class="kcx-lab-tools"><div class="kcx-lab-filters" data-kcx-lab-filters role="group" aria-label="Filtrar fichas del Coffee Lab"></div><label class="kcx-lab-search"><span aria-hidden="true">⌕</span><span class="kcx-sr-only">Buscar en Coffee Lab</span><input type="search" data-kcx-lab-search placeholder="Buscar una preparación u origen…" autocomplete="off" /></label></div>' +
-          '<div class="kcx-lab-status" data-kcx-lab-status role="status" aria-live="polite">Cargando contenido educativo…</div>' +
-          '<div class="kcx-lab-grid" data-kcx-lab-grid></div>' +
-        '</section>'
-      : "";
-
-
-    var pillars = '<section class="kcx-reference-pillars" aria-label="Explora Koffein">' +
-      '<a class="kcx-reference-pillar" href="#kcx-finder"><span class="kcx-reference-icon" aria-hidden="true">◉</span><small>01 / DISCOVER</small><strong>Find your taste</strong><p>Reconoce lo que te gusta y explora nuevas posibilidades.</p><b>EXPLORAR ↗</b></a>' +
-      '<a class="kcx-reference-pillar" href="#kcx-journal"><span class="kcx-reference-icon" aria-hidden="true">✧</span><small>02 / JOURNAL</small><strong>Read the story</strong><p>Ideas, procesos y cultura que viven detrás de cada taza.</p><b>LEER HISTORIAS ↗</b></a>' +
-      '<a class="kcx-reference-pillar" href="#kcx-catalogue"><span class="kcx-reference-icon" aria-hidden="true">◌</span><small>03 / COLLECTION</small><strong>Explore the menu</strong><p>Descubre bebidas, alimentos y cafés disponibles en Koffein.</p><b>VER LA CARTA ↗</b></a>' +
-      '<a class="kcx-reference-pillar" href="#kcx-experiences"><span class="kcx-reference-icon" aria-hidden="true">♧</span><small>04 / EXPERIENCES</small><strong>Beyond the cup</strong><p>Conceptos para llevar el descubrimiento de la pantalla a la barra.</p><b>CONOCER IDEAS ↗</b></a>' +
+    var houseStory = '<section class="kcx-house-story" id="kcx-oficio" aria-labelledby="kcx-house-story-title" data-kcx-reveal>' +
+      '<div class="kcx-house-story-image"><img src="' + escapeHtml(config.storyPhotoUrl || config.heroPhotoUrl || "") + '" alt="Granos de café tostado sobre una superficie oscura; fotografía editorial de referencia" loading="lazy" decoding="async" /><span>FOTOGRAFÍA EDITORIAL · PEXELS</span></div>' +
+      '<div class="kcx-house-story-copy"><div class="kcx-section-kicker">01 / EL OFICIO</div><h2 id="kcx-house-story-title">Una buena taza empieza mucho antes de <em>servirse.</em></h2><p>Hay decisiones que suceden antes del primer sorbo: el origen, el proceso, el tueste y la preparación. Conocerlas cambia la manera de acercarse al café.</p><p>Koffein ha compartido que utiliza paneles solares para alimentar su tostador eléctrico. Una parte de su historia que conecta oficio, tecnología y energía.</p><a class="kcx-text-link" href="#kcx-journal">Conoce lo que hay detrás ↗</a></div>' +
     '</section>';
+
     var journal = '<section class="kcx-journal" id="kcx-journal" aria-labelledby="kcx-journal-title">' +
-      '<div class="kcx-journal-topline"><span>02 / KOFFEIN JOURNAL</span><span>ORIGINS · TASTE · CULTURE</span></div>' +
-      '<div class="kcx-journal-heading"><div><span class="kcx-section-kicker">Historias para mirar más de cerca</span><h2 id="kcx-journal-title">Hay mucho más <em>detrás de una taza.</em></h2></div><p>Ideas, procesos y preguntas para descubrir el café sin tener que saberlo todo de antemano.</p></div>' +
+      '<div class="kcx-section-heading kcx-journal-heading" data-kcx-reveal><div><span class="kcx-section-kicker">03 / KOFFEIN JOURNAL</span><h2 id="kcx-journal-title">El café también se <em>descubre leyendo.</em></h2></div><p>Historias cortas para mirar de otra manera lo que sucede antes, durante y después de preparar una taza.</p></div>' +
       '<div class="kcx-journal-grid">' +
-        '<article class="kcx-journal-card"><span>01 / THE TASTE</span><h3>¿Por qué dos cafés pueden saber tan diferente?</h3><p>Origen, variedad, proceso, tueste y preparación cambian lo que percibimos en cada taza.</p><details><summary>Leer historia <span>＋</span></summary><p>Un café no tiene un solo sabor inevitable. Lo que ocurre antes y durante la preparación influye en su aroma, acidez, cuerpo y dulzor percibido. Comparar dos tazas es una forma sencilla de empezar a reconocer esas diferencias.</p><a href="#kcx-catalogue">Explorar cafés disponibles ↗</a></details></article>' +
-        '<article class="kcx-journal-card"><span>02 / ORIGINS</span><h3>Antes de llegar a tu taza, hay un origen.</h3><p>Una historia que empieza en el cultivo y continúa en cada decisión del proceso.</p><details><summary>Leer historia <span>＋</span></summary><p>La región, la variedad y el procesamiento forman parte del contexto de un café. Conocer esos datos ayuda a entender por qué dos granos pueden ofrecer experiencias distintas. Los orígenes concretos de cada lote se mostrarán cuando estén documentados por Koffein.</p><a href="#kcx-catalogue">Conocer la colección ↗</a></details></article>' +
-        '<article class="kcx-journal-card"><span>03 / THE PROCESS</span><h3>El tueste no es el final del camino.</h3><p>Es una de las etapas que transforma el potencial del grano antes de prepararlo.</p><details><summary>Leer historia <span>＋</span></summary><p>Durante el tueste, el calor transforma los compuestos del grano y desarrolla aromas. Después, el método de preparación influye en cómo se expresan en la taza. Koffein ha compartido que utiliza un tostador eléctrico alimentado con paneles solares.</p><a href="#kcx-oficio">Conocer el oficio ↗</a></details></article>' +
+        '<article class="kcx-journal-card" data-kcx-reveal><span>01 / SABOR</span><h3>¿Por qué dos cafés pueden saber tan diferente?</h3><p>Origen, variedad, proceso, tueste y preparación influyen en lo que reconocemos en una taza.</p><details><summary>Leer historia <span aria-hidden="true">＋</span></summary><div class="kcx-journal-detail"><p>El sabor no aparece de la nada. El lugar donde se cultiva el café, la variedad de la planta y la manera de procesar el fruto forman parte de su identidad. Después, el tueste y el método de preparación transforman cómo se expresan el aroma, la acidez, el cuerpo y el dulzor percibido.</p><a href="#kcx-catalogue">Explorar la carta ↗</a></div></details></article>' +
+        '<article class="kcx-journal-card" data-kcx-reveal><span>02 / ORIGEN</span><h3>Antes de llegar a tu taza, hay un lugar.</h3><p>Una región, una cosecha y un proceso forman el contexto de cada grano.</p><details><summary>Leer historia <span aria-hidden="true">＋</span></summary><div class="kcx-journal-detail"><p>Hablar de origen es hablar de territorio y de decisiones humanas. La altitud, el clima y el procesamiento pueden influir en la expresión de un café. Los perfiles y datos de cada lote de Koffein se añadirán cuando estén confirmados para la cosecha disponible.</p><a href="#kcx-catalogue">Conocer los cafés en grano ↗</a></div></details></article>' +
+        '<article class="kcx-journal-card" data-kcx-reveal><span>03 / TUESTE</span><h3>El tueste no es el final del camino.</h3><p>Es una transformación que prepara el grano para su siguiente etapa.</p><details><summary>Leer historia <span aria-hidden="true">＋</span></summary><div class="kcx-journal-detail"><p>El calor modifica la estructura y los compuestos del grano, desarrollando aromas que después se expresan durante la preparación. No existe un perfil universal: el resultado depende del café y de las decisiones del tueste.</p><a href="#kcx-oficio">Conocer la casa tostadora ↗</a></div></details></article>' +
       '</div>' +
-      '<p class="kcx-journal-note">CONTENIDO EDITORIAL INTRODUCTORIO · Los perfiles y datos de lotes específicos se publican únicamente cuando están documentados.</p>' +
+      '<p class="kcx-journal-note">CONTENIDO EDITORIAL INTRODUCTORIO · Los perfiles y parámetros de lotes específicos se publican únicamente cuando están documentados.</p>' +
     '</section>';
-    var experiences = '<section class="kcx-experiences" id="kcx-experiences" aria-labelledby="kcx-experiences-title">' +
-      '<div class="kcx-journal-topline"><span>05 / KOFFEIN EXPERIENCES</span><span>IDEAS TO TAKE OFF-SCREEN</span></div>' +
-      '<div class="kcx-journal-heading"><div><span class="kcx-section-kicker">El descubrimiento también sucede en persona</span><h2 id="kcx-experiences-title">Hay cosas que se entienden <em>mejor en la mesa.</em></h2></div><p>Conceptos de experiencias que Koffein podría desarrollar. No representan actividades, fechas ni reservaciones confirmadas.</p></div>' +
-      '<div class="kcx-experience-grid">' +
-        '<article><span>IDEA 01</span><h3>The Tasting Table</h3><p>Comparar dos o tres cafés para reconocer diferencias de aroma, cuerpo y sabor.</p></article>' +
-        '<article><span>IDEA 02</span><h3>Origin of the Month</h3><p>Una edición dedicada a conocer el origen y el proceso de un café disponible.</p></article>' +
-        '<article><span>IDEA 03</span><h3>Learn Your Coffee</h3><p>Una sesión introductoria para entender métodos y aprender a describir lo que disfrutas.</p></article>' +
-        '<article><span>IDEA 04</span><h3>Behind the Roast</h3><p>Un acercamiento al tostado y a las decisiones que ocurren antes de preparar una taza.</p></article>' +
-      '</div>' +
-      '<div class="kcx-experience-disclaimer">PROPUESTAS PARA DESARROLLO · CONSULTA CON KOFFEIN SI EXISTEN EXPERIENCIAS ACTIVAS.</div>' +
-    '</section>';
-    root.innerHTML =
-      '<div class="kcx-app">' +
-        '<header class="kcx-header">' +
-          '<a class="kcx-brand" href="#kcx-home" aria-label="Koffein, inicio">' +
-            '<img data-kcx-logo src="' + escapeHtml(config.logoUrl || "") + '" alt="Koffein" />' +
-            '<span class="kcx-wordmark">KOFFEIN<span>CASA TOSTADORA</span></span>' +
-          '</a>' +
-          '<nav class="kcx-header-nav" aria-label="Navegación principal">' +
-            '<a href="#kcx-catalogue">MENU</a><a href="#kcx-journal">JOURNAL</a><a href="#kcx-finder">TASTE</a><a href="#kcx-visit">VISIT</a>' +
-          '</nav>' +
-          '<div class="kcx-header-actions">' +
-            (config.staticMenuOnly
-              ? '<a class="kcx-shop-link" href="' + escapeHtml(config.contactUrl || "#") + '">Visita la barra ↗</a>'
-              : '<a class="kcx-shop-link" href="' + escapeHtml(config.shopUrl || "#") + '">Tienda ↗</a><button class="kcx-cart-trigger" type="button" data-action="open-cart" aria-label="Abrir carrito">Bolsa <span data-kcx-cart-count>0</span></button>') +
-          '</div>' +
-        '</header>' +
 
-        '<main>' +
-          '<section class="kcx-hero kcx-hero-reference" id="kcx-home">' +
+    var visit = '<section class="kcx-visit" id="kcx-visit" aria-labelledby="kcx-visit-title" data-kcx-reveal>' +
+      '<div class="kcx-visit-copy"><span class="kcx-section-kicker">04 / VEN A CONOCERNOS</span><h2 id="kcx-visit-title">La conversación continúa <em>en la barra.</em></h2><p>Hay aromas que no caben en una pantalla. Visita Koffein en el Centro Histórico, pregunta por los métodos disponibles y descubre qué hay detrás de cada taza.</p><div class="kcx-visit-actions"><a class="kcx-button kcx-button-primary" href="' + escapeHtml(config.mapsUrl || "#") + '" target="_blank" rel="noopener">Cómo llegar <span aria-hidden="true">↗</span></a><a class="kcx-visit-text-link" href="' + escapeHtml(config.contactUrl || "#") + '">Contacto y visita</a></div></div>' +
+      '<div class="kcx-visit-card"><span class="kcx-visit-label">KOFFEIN / CASA TOSTADORA</span><strong>Querétaro, México.</strong><span>Calle Vicente Guerrero Nte. 10</span><span>Centro Histórico</span><a href="' + escapeHtml(config.mapsUrl || "#") + '" target="_blank" rel="noopener">Abrir en Google Maps ↗</a></div>' +
+    '</section>';
+
+    root.innerHTML =
+      '<div class="kcx-app kcx-lottie-site">' +
+        '<header class="kcx-header">' +
+          '<a class="kcx-brand" href="#kcx-home" aria-label="Koffein, inicio"><img data-kcx-logo src="' + escapeHtml(config.logoUrl || "") + '" alt="Koffein" /><span class="kcx-wordmark">KOFFEIN<span>CASA TOSTADORA</span></span></a>' +
+          '<nav class="kcx-header-nav" aria-label="Navegación principal">' +
+            '<a href="#kcx-catalogue">La carta</a><a href="#kcx-oficio">El origen</a><a href="#kcx-journal">Journal</a><a href="#kcx-visit">Visítanos</a>' +
+          '</nav>' +
+          '<div class="kcx-header-actions"><a class="kcx-shop-link" href="#kcx-catalogue">Explorar <span aria-hidden="true">↗</span></a></div>' +
+        '</header>' +
+        '<main class="kcx-main">' +
+          '<section class="kcx-hero kcx-hero-lottie" id="kcx-home" aria-labelledby="kcx-hero-title">' +
             '<div class="kcx-hero-copy">' +
-              '<div class="kcx-eyebrow"><picture class="kcx-steam-mark"><source media="(prefers-reduced-motion: reduce)" srcset="/assets/kcx-coffee-steam-still.svg"><img src="/assets/kcx-coffee-steam-motion.svg" alt="" aria-hidden="true" width="34" height="34" /></picture><span>CASA TOSTADORA · CENTRO HISTÓRICO</span></div>' +
-              '<div class="kcx-hero-index"><span>CASA TOSTADORA</span><span>QUERÉTARO · MÉXICO</span></div>' +
-              '<h1>Hay más en tu café de lo que <em>imaginas.</em></h1>' +
-              '<p>Una taza puede ser el comienzo de algo nuevo. Explora sabores, conoce historias y encuentra lo que disfrutas.</p>' +
-              '<div class="kcx-hero-actions">' +
-                '<a class="kcx-button kcx-button-primary" href="#kcx-finder">Discover your taste ↗</a>' +
-                '<a class="kcx-button kcx-button-quiet" href="#kcx-catalogue">Ver la carta</a>' +
-              '</div>' +
-              '<div class="kcx-hero-meta" role="group" aria-label="Origen y oficio Koffein"><span>CAFÉ DE ESPECIALIDAD</span><span>CASA TOSTADORA</span><span>QUERÉTARO</span></div>' +
+              '<div class="kcx-eyebrow"><picture class="kcx-steam-mark"><source media="(prefers-reduced-motion: reduce)" srcset="/assets/kcx-coffee-steam-still.svg"><img src="/assets/kcx-coffee-steam-motion.svg" alt="" aria-hidden="true" width="28" height="28" /></picture><span>CASA TOSTADORA · QUERÉTARO</span></div>' +
+              '<p class="kcx-hero-pretitle">Una pausa para descubrir algo nuevo.</p>' +
+              '<h1 id="kcx-hero-title"><span>Café</span><em>con carácter.</em></h1>' +
+              '<p class="kcx-hero-description">Del origen a la taza, cada detalle tiene algo que contar. Descubre preparaciones, encuentra nuevos sabores y conoce el oficio detrás de Koffein.</p>' +
+              '<div class="kcx-hero-actions"><a class="kcx-button kcx-button-primary" href="#kcx-catalogue">Explorar la carta <span aria-hidden="true">↗</span></a><a class="kcx-button kcx-button-quiet" href="#kcx-oficio">Conocer la casa <span aria-hidden="true">↓</span></a></div>' +
+              '<div class="kcx-hero-signature"><span class="kcx-signature-mark" aria-hidden="true">K</span><div><strong>Del origen a la taza</strong><small>ORIGEN · TUESTE · PREPARACIÓN</small></div></div>' +
             '</div>' +
-            '<div class="kcx-hero-visual" data-kcx-hero-visual>' +
-              '<div class="kcx-hero-glow"></div><div class="kcx-hero-ring ring-one"></div><div class="kcx-hero-ring ring-two"></div>' +
-              '<div class="kcx-hero-photo" data-kcx-hero-photo>' +
-                (config.heroPhotoUrl ? '<img class="kcx-hero-image" data-kcx-hero-image src="' + escapeHtml(config.heroStillLifeUrl || config.heroPhotoUrl) + '" alt="Fotografía editorial cenital de café y granos sobre fondo oscuro" fetchpriority="high" decoding="async" />' : '') +
-                '<div class="kcx-coffee-symbol" aria-hidden="true">K</div>' +
-              '</div>' +
-              '<div class="kcx-hero-caption"><span>Rafael Minguet Delgado / Pexels</span><a href="#kcx-catalogue">Explorar la colección ↓</a></div>' +
+            '<div class="kcx-hero-visual" data-kcx-bean-stage aria-label="Ilustración editorial de granos de café">' +
+              '<svg class="kcx-hero-geometry" viewBox="0 0 680 700" fill="none" aria-hidden="true"><path d="M334 25 622 183 622 518 340 674 54 518 54 184 334 25Z"/><path d="M54 184 334 338 622 183M334 338V674"/></svg>' +
+              '<div class="kcx-hero-aura"></div>' +
+              '<img class="kcx-bean-object kcx-bean-object-main" data-kcx-bean src="/assets/kcx-bean-hero.svg" alt="" fetchpriority="high" decoding="async" />' +
+              '<img class="kcx-bean-object kcx-bean-object-small kcx-bean-small-a" src="/assets/kcx-bean-hero.svg" alt="" aria-hidden="true" />' +
+              '<img class="kcx-bean-object kcx-bean-object-small kcx-bean-small-b" src="/assets/kcx-bean-hero.svg" alt="" aria-hidden="true" />' +
+              '<div class="kcx-bean-coordinate kcx-bean-coordinate-top">COFFEE / FIELD NOTES <span>01—04</span></div>' +
+              '<div class="kcx-bean-coordinate kcx-bean-coordinate-bottom">QUERÉTARO · MÉXICO</div>' +
             '</div>' +
+            '<div class="kcx-hero-bottom"><span>UNA CASA PARA EXPLORAR EL CAFÉ</span><a href="#kcx-route">Desliza para descubrir <span aria-hidden="true">↓</span></a></div>' +
           '</section>' +
-          craft +
-          pillars +
-          roastery +
+          '<nav class="kcx-route-nav" id="kcx-route" aria-label="Explora Koffein">' +
+            '<a href="#kcx-catalogue" class="kcx-route-link" data-kcx-reveal><small>01 / COLLECTION</small><strong>La carta completa</strong><span>62 referencias para explorar</span><b aria-hidden="true">↗</b></a>' +
+            '<a href="#kcx-oficio" class="kcx-route-link" data-kcx-reveal><small>02 / THE HOUSE</small><strong>El origen y el oficio</strong><span>Conoce lo que sucede detrás</span><b aria-hidden="true">↗</b></a>' +
+            '<a href="#kcx-journal" class="kcx-route-link" data-kcx-reveal><small>03 / JOURNAL</small><strong>Historias de café</strong><span>Aprende algo en cada visita</span><b aria-hidden="true">↗</b></a>' +
+          '</nav>' +
+          houseStory +
           finder +
           journal +
-
           '<section class="kcx-catalogue" id="kcx-catalogue" aria-labelledby="kcx-catalogue-title">' +
-            '<div class="kcx-catalogue-topline"><span>04 / THE COLLECTION</span><span>COFFEE · TEA · FOOD · MORE</span></div>' +
-            '<div class="kcx-section-heading"><div><div class="kcx-section-kicker">La selección Koffein</div><h2 id="kcx-catalogue-title">Encuentra tu próxima <em>taza favorita.</em></h2></div><p>Explora por categoría, descubre nuevas preparaciones y consulta los detalles de cada producto en su propia ficha.</p></div>' +
+            '<div class="kcx-catalogue-topline"><span>05 / THE MENU</span><span>COFFEE · TEA · FOOD · MORE</span></div>' +
+            '<div class="kcx-section-heading kcx-catalogue-heading" data-kcx-reveal><div><span class="kcx-section-kicker">La selección Koffein</span><h2 id="kcx-catalogue-title">Encuentra tu próxima <em>taza favorita.</em></h2></div><p>Explora por categoría, descubre preparaciones y consulta los detalles de cada producto. La carta reúne bebidas, alimentos, cafés en grano y complementos.</p></div>' +
             '<div class="kcx-catalogue-tools">' +
               '<div class="kcx-segments" role="tablist" aria-label="Categorías del catálogo">' +
                 '<button type="button" role="tab" data-segment="all" aria-selected="true">Todo</button>' +
@@ -341,28 +296,22 @@
                 '<button type="button" role="tab" data-segment="beans" aria-selected="false">Café en grano</button>' +
                 '<button type="button" role="tab" data-segment="extras" aria-selected="false">Extras</button>' +
               '</div>' +
-              '<div class="kcx-subcategories" data-kcx-subcategories aria-label="Filtrar por subcategoría"></div>' +
-              '<label class="kcx-search"><span class="kcx-sr-only">Buscar en el catálogo</span><span aria-hidden="true">⌕</span><input type="search" data-kcx-search placeholder="Buscar en la selección…" autocomplete="off" /></label>' +
+              '<div class="kcx-catalogue-filter-row"><div class="kcx-subcategories" data-kcx-subcategories aria-label="Filtrar por subcategoría"></div>' +
+                '<label class="kcx-search"><span class="kcx-sr-only">Buscar en el catálogo</span><span aria-hidden="true">⌕</span><input type="search" data-kcx-search placeholder="Buscar en la carta…" autocomplete="off" /></label></div>' +
             '</div>' +
-            '<div class="kcx-status" data-kcx-catalog-status role="status" aria-live="polite">Conectando con la tienda…</div>' +
+            '<div class="kcx-status" data-kcx-catalog-status role="status" aria-live="polite">Conectando con la carta…</div>' +
             '<div class="kcx-product-grid" data-kcx-product-grid></div>' +
-            '<div class="kcx-catalogue-footer"><p>Los precios transcritos y la disponibilidad deben confirmarse en barra. Las fotografías marcadas son referencias editoriales; no representan necesariamente la preparación exacta de Koffein. Azúcar, lactosa y alérgenos se confirman con el equipo.</p><a href="' + escapeHtml(config.contactUrl || "#") + '">Consultar en barra ↗</a></div>' +
+            '<div class="kcx-catalogue-footer"><p>Los precios transcritos, ingredientes y disponibilidad deben confirmarse en barra. La compra en línea no está habilitada en esta versión. Algunos precios presentan diferencias entre las cartas fuente y se muestran por validar. Las fotografías identificadas son referencias editoriales, no representan necesariamente la preparación exacta de Koffein. Alérgenos y contacto cruzado deben confirmarse con el equipo.</p><a href="' + escapeHtml(config.contactUrl || "#") + '">Consultar en barra ↗</a></div>' +
           '</section>' +
-          experiences +
           visit +
-
-
         '</main>' +
-
         '<footer class="kcx-footer" aria-label="Información de Koffein">' +
-          '<div class="kcx-footer-main"><a class="kcx-footer-brand" href="#kcx-home">KOFFEIN<span>CASA TOSTADORA</span></a><p>Café de especialidad.<br />Una historia que comienza mucho antes de la taza.</p><a class="kcx-footer-back" href="#kcx-home">Volver arriba ↑</a></div>' +
+          '<div class="kcx-footer-main"><a class="kcx-footer-brand" href="#kcx-home"><img src="' + escapeHtml(config.logoUrl || "") + '" alt="" /> <span>KOFFEIN<small>CASA TOSTADORA</small></span></a><p>Café de especialidad.<br />Una historia que comienza mucho antes de la taza.</p><a class="kcx-footer-back" href="#kcx-home">Volver arriba ↑</a></div>' +
           '<div class="kcx-footer-bottom"><span>QUERÉTARO · MÉXICO</span><span>CALLE VICENTE GUERRERO NTE. 10 · CENTRO HISTÓRICO</span><a href="' + escapeHtml(config.contactUrl || "#") + '">CONTACTO ↗</a><span>© KOFFEIN</span></div>' +
         '</footer>' +
         '<div class="kcx-toast" data-kcx-toast role="status" aria-live="polite"></div>' +
-      '</div>' +
-
-      '<div class="kcx-toast" data-kcx-toast role="status" aria-live="polite"></div>' +
-      '</div>';  }
+      '</div>';
+  }
 
   function categoryFor(product) {
     if (product && product.menuSegmentId) return product.menuSegmentId;

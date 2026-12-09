@@ -145,7 +145,7 @@ test("Workers Static Assets file-count and per-file size limits are respected", 
 
 test("the main brand photo and typography metadata remain in the page", async () => {
   const html = await readFile(path.join(distDir, "index.html"), "utf8");
-  assert.ok(html.includes("family=DM+Serif+Display"));
+  assert.ok(html.includes("family=Bodoni+Moda"));
   assert.ok(html.includes("kcx-menu-redesign.css"));
   assert.ok(html.includes("koffein_barra_02.png"));
   assert.ok(html.includes('property="og:image"'));
@@ -153,9 +153,9 @@ test("the main brand photo and typography metadata remain in the page", async ()
 
 test("photo-first CSS supports mobile cards and reduced motion", async () => {
   const css = await readFile(path.join(distDir, "assets/kcx-menu-redesign.css"), "utf8");
-  assert.ok(css.includes("grid-template-columns: 1fr"));
-  assert.ok(css.includes("@media (max-width: 700px)"));
-  assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(css.includes("grid-template-columns:1fr") || css.includes("grid-template-columns: 1fr"));
+  assert.ok(css.includes("@media(max-width:760px)"));
+  assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
   assert.ok(css.includes("kcx-card-enter"));
 });
 
@@ -181,7 +181,7 @@ test("catalogue renders progressively instead of mounting all 62 product cards a
   assert.ok(script.includes('action === "load-more"'));
   assert.ok(script.includes('fetchpriority="low"'));
   assert.ok(css.includes(".kcx-load-more"));
-  assert.ok(css.includes(".kcx-product-ingredients,.kcx-product-specs{display:block"));
+  assert.ok(css.includes(".kcx-product-ingredients,.kcx-lottie-site .kcx-product-specs"));
 });
 
 test("ingredient and dietary specifications remain within the product card but start collapsed", async () => {
@@ -208,25 +208,23 @@ test("premium full website includes house story, navigation, location and motion
   assert.ok(script.includes('class="kcx-footer-main"'));
   assert.ok(script.includes("paneles solares para alimentar su tostador eléctrico"));
   assert.ok(!script.includes('kcx-photo-note href='));
-  assert.ok(motion.includes(".kcx-craft-copy"));
+  assert.ok(motion.includes(".kcx-house-story-copy"));
   assert.ok(motion.includes(".kcx-product-photo"));
   assert.ok(motionCss.includes("@media (prefers-reduced-motion: reduce)"));
-  assert.ok(design.includes(".kcx-reference-pillars"));
+  assert.ok(design.includes(".kcx-route-nav"));
   assert.ok(design.includes(".kcx-visit"));
-  assert.ok(design.includes("@media (max-width: 720px)"));
+  assert.ok(design.includes("@media(max-width:760px)"));
 });
 
 test("full-site sections keep the intended story-to-menu-to-visit order", async () => {
   const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
   const positions = [
-    script.indexOf('          \'<section class="kcx-hero kcx-hero-reference"'),
-    script.indexOf("          craft +"),
-    script.indexOf("          pillars +"),
-    script.indexOf("          roastery +"),
+    script.indexOf('          \'<section class="kcx-hero kcx-hero-lottie"'),
+    script.indexOf('          \'<nav class="kcx-route-nav"'),
+    script.indexOf("          houseStory +"),
     script.indexOf("          finder +"),
     script.indexOf("          journal +"),
     script.indexOf('          \'<section class="kcx-catalogue"'),
-    script.indexOf("          experiences +"),
     script.indexOf("          visit +"),
     script.indexOf('        \'<footer class="kcx-footer"')
   ];
@@ -253,58 +251,65 @@ test("Worker applies security headers and explicit cache rules to every static a
   }
 });
 
-test("Koffein reference landing includes espresso hero, four pillars and editorial sections", async () => {
-  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
-  const css = await readFile(path.join(distDir, "assets/kcx-menu-redesign.css"), "utf8");
+
+test("Lottie-inspired bean hero is local, self-contained and keeps the Koffein story", async () => {
   const html = await readFile(path.join(distDir, "index.html"), "utf8");
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  const bean = await readFile(path.join(distDir, "assets/kcx-bean-hero.svg"), "utf8");
+  assert.ok(html.includes("family=Bodoni+Moda"));
+  assert.ok(html.includes('href="#kcx-bean-hero.svg"') === false);
+  assert.ok(script.includes("kcx-hero-lottie"));
+  assert.ok(script.includes("kcx-bean-hero.svg"));
+  assert.ok(script.includes("kcx-hero-geometry"));
+  assert.ok(script.includes("kcx-route-nav"));
+  assert.ok(script.includes("kcx-house-story"));
+  assert.ok(script.includes("kcx-finder"));
+  assert.ok(bean.includes("<radialGradient"));
+  assert.ok(bean.includes("clipPath"));
+});
+
+test("bean motion is restrained, pointer-aware and respects reduced motion", async () => {
+  const css = await readFile(path.join(distDir, "assets/kcx-menu-redesign.css"), "utf8");
   const motion = await readFile(path.join(distDir, "assets/kcx-motion.js"), "utf8");
+  const motionCss = await readFile(path.join(distDir, "assets/kcx-motion.css"), "utf8");
+  assert.ok(css.includes("kcx-bean-float"));
+  assert.ok(css.includes("kcx-bean-small-a"));
+  assert.ok(css.includes("kcx-line-draw"));
+  assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
+  assert.ok(motion.includes("pointermove"));
+  assert.ok(motion.includes("--pointer-x"));
+  assert.ok(motion.includes("IntersectionObserver"));
+  assert.ok(motionCss.includes("@media (prefers-reduced-motion: reduce)"));
+});
+
+test("hero and story sections use normal flow rather than negative overlay offsets", async () => {
+  const css = await readFile(path.join(distDir, "assets/kcx-menu-redesign.css"), "utf8");
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  assert.ok(css.includes("grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)"));
+  assert.ok(css.includes("grid-template-columns:minmax(0,1fr) minmax(0,1fr)"));
+  assert.ok(!css.includes("margin:-112px"));
+  assert.ok(!css.includes(".kcx-hero-copy{position:absolute"));
+  assert.ok(script.includes('class="kcx-hero-visual"'));
+  assert.ok(script.includes('class="kcx-house-story"'));
+});
+
+test("the full menu keeps all 62 source products, filters, search, favorites and progressive loading", async () => {
+  const manifest = JSON.parse(await readFile(path.join(distDir, "assets/koffein-digital-menu.v15.json"), "utf8"));
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  assert.equal(manifest.products.length, 62);
   for (const token of [
-    "kcx-reference-pillars",
-    "Find your taste",
-    "Read the story",
-    "Explore the menu",
-    "Beyond the cup",
-    "kcx-journal",
-    "kcx-experiences",
-    "kcx-hero-story-panel",
-    "kcx-house-story"
-  ]) assert.ok(script.includes(token), "Missing reference section: " + token);
-  assert.ok(html.includes("heroStillLifeUrl:"));
-  assert.ok(html.includes("storyPhotoUrl:"));
-  assert.ok(html.includes("showFinder: true"));
-  assert.ok(css.includes(".kcx-hero-reference"));
-  assert.ok(css.includes(".kcx-reference-pillars"));
-  assert.ok(css.includes(".kcx-journal-grid"));
-  assert.ok(css.includes("@media(max-width:700px)"));
-  assert.ok(motion.includes(".kcx-reference-pillar"));
-});
-
-test("Koffein experience cards are identified as proposals, not active reservations", async () => {
-  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
-  assert.ok(script.includes("No representan actividades, fechas ni reservaciones confirmadas."));
-  assert.ok(script.includes("PROPUESTAS PARA DESARROLLO"));
-});
-
-test("Koffein reference landing includes espresso hero, four pillars and editorial sections", async () => {
-  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
-  const css = await readFile(path.join(distDir, "assets/kcx-menu-redesign.css"), "utf8");
-  const html = await readFile(path.join(distDir, "index.html"), "utf8");
-  const motion = await readFile(path.join(distDir, "assets/kcx-motion.js"), "utf8");
-  for (const token of ["kcx-reference-pillars","Find your taste","Read the story","Explore the menu","Beyond the cup","kcx-journal","kcx-experiences","kcx-hero-story-panel","kcx-house-story"]) {
-    assert.ok(script.includes(token), "Missing reference section: " + token);
-  }
-  assert.ok(html.includes("heroStillLifeUrl:"));
-  assert.ok(html.includes("storyPhotoUrl:"));
-  assert.ok(html.includes("showFinder: true"));
-  assert.ok(css.includes(".kcx-hero-reference"));
-  assert.ok(css.includes(".kcx-reference-pillars"));
-  assert.ok(css.includes(".kcx-journal-grid"));
-  assert.ok(css.includes("@media(max-width:700px)"));
-  assert.ok(motion.includes(".kcx-reference-pillar"));
-});
-
-test("Koffein experience cards are labelled as proposals, not active reservations", async () => {
-  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
-  assert.ok(script.includes("No representan actividades, fechas ni reservaciones confirmadas."));
-  assert.ok(script.includes("PROPUESTAS PARA DESARROLLO"));
+    'data-segment="all"',
+    'data-segment="favorites"',
+    'data-segment="drinks"',
+    'data-segment="food"',
+    'data-segment="beans"',
+    'data-segment="extras"',
+    'data-kcx-subcategories',
+    'data-kcx-search',
+    'data-action="favorite-toggle"',
+    'data-action="load-more"',
+    'PAGE_SIZE = 8'
+  ]) assert.ok(script.includes(token), "Missing menu behaviour: " + token);
+  assert.ok(script.includes("productDietaryMarkup(product)"));
+  assert.ok(script.includes("pricesMentioned"));
 });
