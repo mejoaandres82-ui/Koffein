@@ -39,7 +39,7 @@ export class SchemaStudio {
           primaryKey: Boolean(column.pk), defaultValue: column.dflt_value
         }))
       })),
-      migrations: this.db.prepare('SELECT id, proposal_id AS proposalId, description, applied_at AS appliedAt, schema_hash AS schemaHash FROM schema_migrations ORDER BY applied_at DESC').all(),
+      migrations: this.db.prepare('SELECT id, proposal_id AS proposalId, description, applied_at AS appliedAt, schema_hash AS schemaHash, backup_path AS backupPath FROM schema_migrations ORDER BY applied_at DESC').all(),
       proposals: this.listProposals()
     };
   }
@@ -168,12 +168,12 @@ export class SchemaStudio {
   }
 
   createBackup() {
-    const databasePath = this.db.location?.().main || this.db.databasePath;
+    const databasePath = this.db.databasePath;
     if (!databasePath || databasePath === ':memory:') throw fail('BACKUP_UNAVAILABLE','No se pudo determinar la ruta de SQLite; la migración fue bloqueada.',503);
     const stamp = new Date().toISOString().replace(/[:.]/g,'-');
     const backupPath = path.join(path.dirname(databasePath), path.basename(databasePath) + '.pre-migration-' + stamp + '-' + randomUUID().slice(0,8) + '.sqlite');
     const escaped = backupPath.replaceAll("'","''");
-    this.db.exec('VACUUM INTO \' ' .trim() + escaped + "'");
+    this.db.exec("VACUUM INTO '" + escaped + "'");
     return backupPath;
   }
 
