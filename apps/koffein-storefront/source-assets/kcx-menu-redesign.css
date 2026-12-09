@@ -382,3 +382,17 @@
     transform: none !important;
   }
 }
+
+
+/* Brief arrival motion for catalog cards; transform/opacity only. */
+@keyframes kcx-card-enter {
+  from { opacity:0; transform:translate3d(0,12px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+.kcx-app .kcx-product-card {
+  animation:kcx-card-enter .5s cubic-bezier(.2,.75,.25,1) both;
+  animation-delay:min(calc(var(--card-index,0) * 24ms),170ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kcx-app .kcx-product-card { animation:none!important;transform:none!important; }
+}
