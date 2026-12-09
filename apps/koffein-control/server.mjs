@@ -48,9 +48,10 @@ function assertLocalRequest(request, host, port) {
 
 export function createControlServer({ host = '127.0.0.1', port = 4173, store, databasePath } = {}) {
   const controlStore = store || new ControlStore(databasePath || path.join(homedir(), '.koffein-control', 'control.sqlite'));
+  let effectivePort = port;
   const server = http.createServer(async (request, response) => {
     try {
-      assertLocalRequest(request, host, port);
+      assertLocalRequest(request, host, effectivePort);
       const url = new URL(request.url || '/', `http://${request.headers.host}`);
       if (url.pathname.startsWith('/api/')) {
         if (request.method === 'GET' && url.pathname === '/api/health') {
@@ -95,6 +96,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
       return sendJson(response, 500, { error: 'INTERNAL_ERROR', message: 'No se pudo completar la operación.' });
     }
   });
+  server.on('listening', () => { effectivePort = server.address().port; });
   return { server, store: controlStore };
 }
 
