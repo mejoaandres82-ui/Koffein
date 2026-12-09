@@ -68,10 +68,12 @@ function getApiBase(): string {
 }
 
 async function storeFetch<T>(path: string): Promise<T> {
-  const response = await fetch(`${getApiBase()}${path}`, {
+  const requestOptions = {
     headers: { Accept: "application/json" },
     next: { revalidate: 120 },
-  });
+  } as RequestInit & { next: { revalidate: number } };
+
+  const response = await fetch(`${getApiBase()}${path}`, requestOptions);
 
   if (!response.ok) {
     throw new StoreApiError(`WooCommerce Store API returned ${response.status}.`, response.status);
