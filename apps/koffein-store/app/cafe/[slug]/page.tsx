@@ -42,7 +42,7 @@ export default async function CoffeePage({ params }: Props) {
         <div className="product-detail-copy">
           <span className="eyebrow">KOFFEIN / CAFÉ DE ESPECIALIDAD</span>
           <h1>{product.name}</h1>
-          <p className="detail-price">{formatProductPrice(product)} MXN</p>
+          <p className="detail-price">{formatProductPrice(product)}</p>
           <p className="detail-description">{stripHtml(product.short_description || description)}</p>
           {attributes.length > 0 && (
             <div className="attribute-list">
