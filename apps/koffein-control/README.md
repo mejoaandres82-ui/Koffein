@@ -17,7 +17,7 @@ Abre `http://localhost:4173`. Para validación automatizada:
 npm run check
 ```
 
-En Windows PowerShell también funciona `npm start` desde esta carpeta. La app se instala como PWA desde el navegador compatible. Los datos de prueba permanecen en IndexedDB de ese navegador; localStorage funciona como respaldo cuando IndexedDB no está disponible. El botón **Exportar respaldo** descarga el estado local como JSON y **Restablecer demo** elimina los cambios locales y vuelve a cargar los datos de ejemplo.
+En Windows PowerShell también funciona `npm start` desde esta carpeta. La app se instala como PWA desde el navegador compatible. Los datos de prueba permanecen en IndexedDB de ese navegador; localStorage funciona como respaldo cuando IndexedDB no está disponible. El botón **Exportar respaldo** descarga el estado local como JSON; **Restaurar respaldo** valida formato, versión, estructura y rangos básicos antes de reemplazar los datos del navegador, con confirmación explícita. Las mutaciones operativas se aplican sobre una copia de trabajo y solo se publican al estado local después de que todas las validaciones pasan. **Restablecer demo** elimina los cambios locales y vuelve a cargar los datos de ejemplo.
 
 ## Módulos implementados
 
