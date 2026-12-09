@@ -11,6 +11,7 @@ const quote = value => '"' + value.replaceAll('"','""') + '"';
 export class SchemaStudio {
   constructor(store) {
     this.db = store.db;
+    this.databasePath = store.databasePath;
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         id TEXT PRIMARY KEY, proposal_id TEXT NOT NULL UNIQUE, description TEXT NOT NULL,
@@ -168,7 +169,7 @@ export class SchemaStudio {
   }
 
   createBackup() {
-    const databasePath = this.db.databasePath;
+    const databasePath = this.databasePath;
     if (!databasePath || databasePath === ':memory:') throw fail('BACKUP_UNAVAILABLE','No se pudo determinar la ruta de SQLite; la migración fue bloqueada.',503);
     const stamp = new Date().toISOString().replace(/[:.]/g,'-');
     const backupPath = path.join(path.dirname(databasePath), path.basename(databasePath) + '.pre-migration-' + stamp + '-' + randomUUID().slice(0,8) + '.sqlite');
