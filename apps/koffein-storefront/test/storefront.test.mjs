@@ -65,3 +65,30 @@ test("Workers Static Assets file-count and per-file size limits are respected", 
   }
   assert.deepEqual(oversized, []);
 });
+
+
+test("premium visual pass is loaded and the hero uses Koffein's official-space photo", async () => {
+  const html = await readFile(path.join(distDir, "index.html"), "utf8");
+  assert.match(html, /fonts\\.googleapis\\.com\\/css2\\?family=DM\\+Serif\\+Display/);
+  assert.match(html, /kcx-design-pass\\.css/);
+  assert.match(html, /koffein_barra_02\\.png/);
+  assert.match(html, /og:image/);
+});
+
+test("manifest photography and editorial copy reach product card and detail renderers", async () => {
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  assert.match(script, /photoUrl: item\\.photoUrl/);
+  assert.match(script, /photoAlt: item\\.photoAlt/);
+  assert.match(script, /editorialDescription: item\\.editorialDescription/);
+  assert.match(script, /function usesConceptImage\\(product\\)/);
+  assert.match(script, /function imageAltFor\\(product\\)/);
+  assert.match(script, /product\\.editorialDescription \\|\\| product\\.description/);
+});
+
+test("premium design pass supports readable mobile type and reduced motion", async () => {
+  const css = await readFile(path.join(distDir, "assets/kcx-design-pass.css"), "utf8");
+  assert.match(css, /\\.kcx-root p\\s*\\{[^}]*font-size:\\s*16px/s);
+  assert.match(css, /@media \\(max-width:\\s*640px\\)/);
+  assert.match(css, /@media \\(prefers-reduced-motion:\\s*reduce\\)/);
+  assert.match(css, /@media \\(hover:\\s*hover\\) and \\(pointer:\\s*fine\\)/);
+});
