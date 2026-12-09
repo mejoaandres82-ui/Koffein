@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://koffein.mx/schemas/supplier.schema.json",
+  "title": "Koffein Supplier",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "status",
+    "informationStatus",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "status": {
+      "enum": [
+        "active",
+        "inactive",
+        "blocked",
+        "pending_review"
+      ]
+    },
+    "informationStatus": {
+      "enum": [
+        "verified",
+        "pending",
+        "conflict"
+      ]
+    },
+    "legalName": {
+      "type": "string"
+    },
+    "taxId": {
+      "type": "string"
+    },
+    "taxProfileStatus": {
+      "enum": [
+        "verified",
+        "pending",
+        "not_required",
+        "unknown"
+      ]
+    },
+    "contacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "channel"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "email",
+              "phone",
+              "whatsapp",
+              "other"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "paymentTerms": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "description": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "verified",
+            "pending"
+          ]
+        }
+      }
+    },
+    "currency": {
+      "const": "MXN"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sourceReference": {
+      "type": "string"
+    }
+  }
+}
