@@ -313,3 +313,15 @@ test("the full menu keeps all 62 source products, filters, search, favorites and
   assert.ok(script.includes("productDietaryMarkup(product)"));
   assert.ok(script.includes("pricesMentioned"));
 });
+
+test("Taste Explorer loads its recommendation engine before the storefront controller", async () => {
+  const html = await readFile(path.join(distDir, "index.html"), "utf8");
+  const engine = await readFile(path.join(distDir, "assets/kcx-recommendation-engine.js"), "utf8");
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  const engineIndex = html.indexOf('src="/assets/kcx-recommendation-engine.js"');
+  const storefrontIndex = html.indexOf('src="/assets/koffein-experience.js"');
+  assert.ok(engineIndex >= 0);
+  assert.ok(storefrontIndex > engineIndex);
+  assert.ok(engine.includes("recommend: recommend"));
+  assert.ok(script.includes("window.KCXRecommendationEngine"));
+});
