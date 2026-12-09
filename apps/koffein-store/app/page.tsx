@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
+import { TasteExplorer } from "@/components/taste-explorer";
 import { getProducts } from "@/lib/woocommerce";
 
 export const revalidate = 120;
@@ -46,9 +47,11 @@ export default async function HomePage() {
         </div>
         <div className="hero-bottom-line">
           <span>UNA CASA PARA DESCUBRIR EL CAFÉ</span>
-          <a href="#coleccion">DESLIZA PARA EXPLORAR ↓</a>
+          <a href="#explorar">DESLIZA PARA EXPLORAR ↓</a>
         </div>
       </section>
+
+      <TasteExplorer />
 
       <section className="brand-statement">
         <div className="statement-mark">K.</div>
@@ -63,10 +66,42 @@ export default async function HomePage() {
         </p>
       </section>
 
+      <section className="coffee-stories" id="historias">
+        <div className="coffee-stories-heading">
+          <div>
+            <span className="eyebrow">01 / COFFEE STORIES</span>
+            <h2>Detrás de cada nombre,<br /><em>hay un lugar.</em></h2>
+          </div>
+          <p>El café no empieza en la bolsa. Empieza mucho antes: en una región, en una cosecha y en las decisiones que siguen.</p>
+        </div>
+        <div className="coffee-story-grid">
+          <article className="coffee-story-card">
+            <span className="coffee-story-number">STORY 001</span>
+            <p className="coffee-story-origin">PUEBLA · PROCESO NATURAL</p>
+            <h3>Bourbon<br /><em>Ámbar</em></h3>
+            <p>Un nombre para recordar que detrás del café hay una variedad, un territorio y un trabajo que merece ser conocido.</p>
+          </article>
+          <article className="coffee-story-card">
+            <span className="coffee-story-number">STORY 002</span>
+            <p className="coffee-story-origin">VERACRUZ · PROCESO LAVADO</p>
+            <h3>Dinastía<br /><em>Altamirano</em></h3>
+            <p>El proceso forma parte de la historia del grano. Conocerlo abre preguntas más interesantes que una simple descripción de sabor.</p>
+          </article>
+          <article className="coffee-story-card coffee-story-card-featured">
+            <span className="coffee-story-number">STORY 003</span>
+            <p className="coffee-story-origin">UNA HISTORIA POR DESCUBRIR</p>
+            <h3>El<br /><em>Mirador</em></h3>
+            <p>Hay nombres que invitan a detenerse y preguntar. Acércate a la barra para conocer más sobre este café y su historia.</p>
+            <a href="https://koffein.mx/contacto-visitanos/" className="text-link">Conocer en Koffein ↗</a>
+          </article>
+        </div>
+        <p className="coffee-stories-footnote">Los nombres y procesos se presentan como referencias de café compartidas por Koffein; la disponibilidad actual se consulta en la tienda oficial o en barra.</p>
+      </section>
+
       <section className="collection-section" id="coleccion">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">01 / LA COLECCIÓN</span>
+            <span className="eyebrow">02 / LA COLECCIÓN</span>
             <h2>Conoce los cafés<br /><em>de la casa.</em></h2>
           </div>
           <div className="section-heading-side">
@@ -94,13 +129,38 @@ export default async function HomePage() {
         )}
       </section>
 
+      <section className="journal-section" id="explorar">
+        <div className="journal-heading">
+          <span className="eyebrow">03 / KOFFEIN JOURNAL</span>
+          <h2>Aprender también<br /><em>es parte de probar.</em></h2>
+          <p>Pequeñas preguntas para mirar el café con más atención. Sin reglas para memorizar ni una forma correcta de disfrutarlo.</p>
+        </div>
+        <div className="journal-entries">
+          <article>
+            <span>01 — PROCESO</span>
+            <h3>¿Natural o lavado?</h3>
+            <p>Son formas distintas de procesar el café después de la cosecha. Conocer el proceso ayuda a entender una parte de su recorrido, sin convertirlo en una promesa automática de sabor.</p>
+          </article>
+          <article>
+            <span>02 — TUESTE</span>
+            <h3>¿Qué cambia en el tueste?</h3>
+            <p>El tueste transforma el grano y define decisiones importantes antes de prepararlo. En Koffein, ese trabajo forma parte de la identidad de la casa tostadora.</p>
+          </article>
+          <article>
+            <span>03 — ELECCIÓN</span>
+            <h3>¿Cómo encuentro mi café?</h3>
+            <p>No tienes que empezar sabiendo de variedades. Puedes empezar por el momento que quieres vivir y explorar desde ahí.</p>
+          </article>
+        </div>
+      </section>
+
       <section className="solar-story">
         <div className="solar-photo">
           <img src="https://koffein.mx/wp-content/uploads/2026/09/koffein_barra_02.png" alt="Espacio de Koffein, casa tostadora" loading="lazy" />
           <span>QUERÉTARO · MÉXICO</span>
         </div>
         <div className="solar-copy">
-          <span className="eyebrow">02 / EL OFICIO</span>
+          <span className="eyebrow">04 / EL OFICIO</span>
           <h2>El origen importa.<br /><em>Lo que hacemos después, también.</em></h2>
           <p>
             La casa tostadora de Koffein utiliza paneles solares para alimentar su tostador eléctrico.
@@ -112,7 +172,7 @@ export default async function HomePage() {
 
       <section className="visit-strip">
         <div>
-          <span className="eyebrow">03 / ENCUÉNTRANOS</span>
+          <span className="eyebrow">05 / ENCUÉNTRANOS</span>
           <h2>Hay cafés que se conocen<br /><em>mejor en la barra.</em></h2>
         </div>
         <a className="button button-light" href="https://koffein.mx/contacto-visitanos/">Visítanos en Querétaro ↗</a>
