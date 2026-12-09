@@ -235,8 +235,8 @@
       : "";
 
     var visit = '<section class="kcx-visit" id="kcx-visit">' +
-          '<div class="kcx-visit-copy"><div class="kcx-section-kicker">Visita la barra</div><h2>El café continúa<br><em>en la casa.</em></h2><p>Estamos en el Centro Histórico de Querétaro. Ven por café, conoce el tueste y pregunta por los métodos disponibles.</p><a class="kcx-button kcx-button-outline" href="' + escapeHtml(config.contactUrl || "#") + '">Cómo llegar <span aria-hidden="true">↗</span></a></div>' +
-          '<div class="kcx-visit-card"><span class="kcx-visit-label">KOFFEIN COFFEE BAR & ROASTER</span><strong>Centro Histórico</strong><span>Calle Vicente Guerrero Nte. 10</span><span>Santiago de Querétaro, México</span><a href="' + escapeHtml(config.contactUrl || "#") + '">Contacto y visita ↗</a></div>' +
+          '<div class="kcx-visit-copy"><div class="kcx-section-kicker">Encuéntranos</div><h2>La taza, en la barra.</h2><p>Visítanos en el Centro Histórico de Querétaro. Consulta métodos, disponibilidad y detalles de los alimentos directamente con el equipo.</p><a class="kcx-button kcx-button-outline" href="' + escapeHtml(config.contactUrl || "#") + '">Cómo llegar ↗</a></div>' +
+          '<div class="kcx-visit-card"><span class="kcx-visit-label">KOFFEIN · CASA TOSTADORA</span><strong>Centro Histórico</strong><span>Calle Vicente Guerrero Nte. 10</span><span>Santiago de Querétaro, México</span><a href="' + escapeHtml(config.contactUrl || "#") + '">Contacto y visita ↗</a></div>' +
         '</section>';
 
     var coffeeLab = config.showCoffeeLab !== false
@@ -256,11 +256,8 @@
             '<img data-kcx-logo src="' + escapeHtml(config.logoUrl || "") + '" alt="Koffein" />' +
             '<span class="kcx-wordmark">KOFFEIN<span>CASA TOSTADORA</span></span>' +
           '</a>' +
-          '<nav class="kcx-header-nav" aria-label="Navegación de la experiencia">' +
-            '<a href="#kcx-catalogue">Explorar</a>' +
-            (config.showFinder !== false ? '<a href="#kcx-finder">Encuentra tu café</a>' : '') +
-            (config.showRoastery !== false ? '<a href="#kcx-roastery">La tostadora</a>' : '') +
-            (config.showCoffeeLab !== false ? '<a href="#kcx-lab">Coffee Lab</a>' : '') +
+          '<nav class="kcx-header-nav" aria-label="Navegación principal">' +
+            '<a href="#kcx-catalogue">La carta</a><a href="#kcx-visit">Visítanos</a>' +
           '</nav>' +
           '<div class="kcx-header-actions">' +
             (config.staticMenuOnly
@@ -272,14 +269,14 @@
         '<main>' +
           '<section class="kcx-hero" id="kcx-home">' +
             '<div class="kcx-hero-copy">' +
-              '<div class="kcx-eyebrow"><span></span> CAFÉ MEXICANO · TOSTADO EN QUERÉTARO</div>' +
-              '<h1>El arte de<br><em>hacer café.</em></h1>' +
-              '<p>Del origen a la taza. Explora cafés mexicanos de especialidad, descubre cómo los tostamos y encuentra tu próxima taza favorita.</p>' +
+              '<div class="kcx-eyebrow">CASA TOSTADORA · CENTRO HISTÓRICO</div>' +
+              '<h1>Café de especialidad en Querétaro.</h1>' +
+              '<p>Espresso, métodos de filtrado, matcha, bebidas, alimentos y café en grano. Encuentra algo que encaje con el momento que tienes hoy.</p>' +
               '<div class="kcx-hero-actions">' +
-                '<a class="kcx-button kcx-button-primary" href="#kcx-catalogue">Explorar la carta <span aria-hidden="true">↗</span></a>' +
-                (config.showFinder !== false ? '<a class="kcx-button kcx-button-quiet" href="#kcx-finder">Encuentra tu café</a>' : '') +
+                '<a class="kcx-button kcx-button-primary" href="#kcx-catalogue">Ver la carta ↘</a>' +
+                '<a class="kcx-button kcx-button-quiet" href="#kcx-visit">Cómo llegar</a>' +
               '</div>' +
-              '<div class="kcx-hero-meta" role="group" aria-label="Origen y oficio Koffein"><span>ORIGEN MEXICANO</span><span>TUESTE EN QUERÉTARO</span><span>TOSTADOR ELÉCTRICO · PANELES SOLARES</span></div>' +
+              '<div class="kcx-hero-meta" role="group" aria-label="Origen y oficio Koffein"><span>CAFÉ MEXICANO</span><span>TOSTADO EN QUERÉTARO</span></div>' +
             '</div>' +
             '<div class="kcx-hero-visual" data-kcx-hero-visual>' +
               '<div class="kcx-hero-glow"></div><div class="kcx-hero-ring ring-one"></div><div class="kcx-hero-ring ring-two"></div>' +
@@ -293,7 +290,7 @@
           visit +
 
           '<section class="kcx-catalogue" id="kcx-catalogue" aria-labelledby="kcx-catalogue-title">' +
-            '<div class="kcx-section-heading"><div><div class="kcx-section-kicker">La carta</div><h2 id="kcx-catalogue-title">Explora la selección.</h2></div><p>Descubre bebidas, alimentos y café en grano. Consulta precio y disponibilidad en cada producto antes de pedir.</p></div>' +
+            '<div class="kcx-section-heading"><div><div class="kcx-section-kicker">La carta</div><h2 id="kcx-catalogue-title">¿Qué se te antoja hoy?</h2></div><p>Cada tarjeta reúne lo que necesitas para elegir: qué lleva, qué te ofrece, cuánto cuesta y qué debes confirmar en barra.</p></div>' +
             '<div class="kcx-catalogue-tools">' +
               '<div class="kcx-segments" role="tablist" aria-label="Categorías del catálogo">' +
                 '<button type="button" role="tab" data-segment="all" aria-selected="true">Todo</button>' +
@@ -308,10 +305,7 @@
             '</div>' +
             '<div class="kcx-status" data-kcx-catalog-status role="status" aria-live="polite">Conectando con la tienda…</div>' +
             '<div class="kcx-product-grid" data-kcx-product-grid></div>' +
-            '<div class="kcx-catalogue-footer"><span>' +
-              (config.staticMenuOnly ? 'PRECIOS Y DISPONIBILIDAD · DATOS TRANSCRITOS / PENDIENTES DE VALIDACIÓN' : 'PRECIOS Y DISPONIBILIDAD · FUENTE: KOFFEIN STORE') +
-              '</span><a href="' + escapeHtml(config.staticMenuOnly ? (config.contactUrl || "#") : (config.shopUrl || "#")) + '">' +
-              (config.staticMenuOnly ? 'Visita la barra ↗' : 'Ver tienda completa ↗') + '</a></div>' +
+            '<div class="kcx-catalogue-footer"><p>Los precios transcritos y la disponibilidad deben confirmarse en barra. Las fotografías marcadas son referencias editoriales; no representan necesariamente la preparación exacta de Koffein. Azúcar, lactosa y alérgenos se confirman con el equipo.</p><a href="' + escapeHtml(config.contactUrl || "#") + '">Consultar en barra ↗</a></div>' +
           '</section>' +
 
           finder +
@@ -321,23 +315,12 @@
 
         '</main>' +
 
-        '<footer class="kcx-footer"><span>KOFFEIN — CASA TOSTADORA</span><span>EL ARTE DE HACER CAFÉ</span><a href="' + escapeHtml(config.staticMenuOnly ? (config.contactUrl || "#") : (config.shopUrl || "#")) + '">' + (config.staticMenuOnly ? 'Visita la barra ↗' : 'Tienda ↗') + '</a></footer>' +
+        '<footer class="kcx-footer"><span>KOFFEIN · CASA TOSTADORA</span><span>CAFÉ DE ESPECIALIDAD · QUERÉTARO</span><a href="' + escapeHtml(config.contactUrl || "#") + '">Cómo llegar ↗</a></footer>' +
         '<div class="kcx-toast" data-kcx-toast role="status" aria-live="polite"></div>' +
       '</div>' +
 
-      '<dialog class="kcx-product-dialog" data-kcx-product-dialog aria-labelledby="kcx-product-title"><div data-kcx-product-detail></div></dialog>' +
-      (config.staticMenuOnly ? "" :
-        '<dialog class="kcx-cart-dialog" data-kcx-cart-dialog aria-labelledby="kcx-cart-title">' +
-          '<div class="kcx-cart-head"><div><div class="kcx-section-kicker">Tu selección</div><h2 id="kcx-cart-title">Tu bolsa.</h2></div><button class="kcx-icon-button" type="button" data-action="close-cart" aria-label="Cerrar bolsa">×</button></div>' +
-          '<div class="kcx-cart-content" data-kcx-cart-content><p>Preparando tu bolsa…</p></div>' +
-          '<div class="kcx-cart-foot"><div class="kcx-cart-total"><span>Subtotal</span><strong data-kcx-cart-total>—</strong></div><a class="kcx-button kcx-button-primary kcx-checkout" data-action="checkout" href="' + escapeHtml(config.checkoutUrl || "#") + '">Continuar al checkout ↗</a><a class="kcx-cart-link" href="' + escapeHtml(config.cartUrl || "#") + '">Ver carrito completo</a></div>' +
-        '</dialog>'
-      ) +
-      '<dialog class="kcx-lab-dialog" data-kcx-lab-dialog aria-labelledby="kcx-lab-dialog-title">' +
-        '<button class="kcx-lab-dialog-close" type="button" data-kcx-lab-close aria-label="Cerrar Coffee Lab">×</button>' +
-        '<div data-kcx-lab-detail></div>' +
-      '</dialog>';
-  }
+      '<div class="kcx-toast" data-kcx-toast role="status" aria-live="polite"></div>' +
+      '</div>';  }
 
   function categoryFor(product) {
     if (product && product.menuSegmentId) return product.menuSegmentId;
@@ -520,7 +503,7 @@
 
     if (state.loading) {
       status.textContent = "Preparando la carta Koffein…";
-      grid.innerHTML = '<div class="kcx-empty"><span class="kcx-loader" aria-hidden="true"></span><p>Cargando la carta Koffein…</p></div>';
+      grid.innerHTML = '<div class="kcx-empty"><span class="kcx-loader" aria-hidden="true"></span><p>Preparando la carta…</p></div>';
       return;
     }
 
