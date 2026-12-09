@@ -2,7 +2,7 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
-    name: "koffein-store",
+    name: "koffein",
     entrypoint: "./worker/index.ts",
     compatibilityDate: "2026-12-09",
     assets: {
