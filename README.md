@@ -8,7 +8,7 @@ Koffein se desarrolla como tres aplicaciones conectadas, no como una única inte
 |---|---|---|---|
 | [Koffein Store](apps/koffein-store/README.md) | Clientes | Marca, cafés en grano, presentaciones y acceso al checkout comercial. | Primer slice Next.js/vinext conectado a WooCommerce; **Worker `koffein` publicado** en [koffein.koffein.workers.dev](https://koffein.koffein.workers.dev), con caché ISR en Workers KV. Smoke test visual y dominio personalizado pendientes. |
 | [Koffein Menu](apps/koffein-storefront/) | Clientes del local | Carta gastronómica, 62 registros V15, filtros, favoritos, recomendaciones y QR preparado. | **Cloudflare Worker v10 publicado al 100%**: [Abrir Menu](https://koffein-digital-menu.koffein.workers.dev/). No procesa pedidos QR ni pagos. |
-| [Koffein Control](apps/koffein-control/README.md) | Propietario y equipo | POS, mesas, cocina, inventario, recetas, compras, caja, merma, finanzas y manual. | Evaluación automatizada de FloCafe en Windows en curso; build, tests enfocados de POS/inventario/recetas/backup/offline/autorización/tax packs ya completados en CI. La instalación física y la app Control propia siguen pendientes. |
+| [Koffein Control](apps/koffein-control/README.md) | Propietario y equipo | POS, mesas, cocina, inventario, recetas, compras, caja, merma, finanzas y manual. | Evaluación automatizada de FloCafe en Windows completada: build Electron, ocho grupos de pruebas y generación del instalador de evaluación pasaron en CI. La instalación física y la app Control propia siguen pendientes. |
 
 ## Decisiones principales
 
@@ -23,11 +23,12 @@ Koffein se desarrolla como tres aplicaciones conectadas, no como una única inte
 
 - [Investigación de repositorios GitHub, estrellas y licencias](docs/GITHUB_REPOSITORY_RESEARCH_2026-12-09.md)
 - [Arquitectura del ecosistema de tres aplicaciones](docs/KOFFEIN_ECOSYSTEM_ARCHITECTURE.md)
-- [Evaluación técnica de FloCafe](docs/FLOCAFE_CONTROL_SPIKE.md)
+- [Evaluación técnica de FloCafe y spike Windows automatizado](docs/FLOCAFE_CONTROL_SPIKE.md)
 - [Manual operativo Control v0.1 — borrador](docs/KOFFEIN_CONTROL_OPERATING_MANUAL_DRAFT.md)
 - [Estándar premium de diseño](docs/KOFFEIN_PREMIUM_DESIGN_STANDARD.md)
 - [Guía de contenido del menú](docs/KOFFEIN_MENU_CONTENT_GUIDE.md)
 - [Transcripción y estados de validación del menú](docs/MENU_TRANSCRIPTION.md)
+- [Contratos compartidos de catálogo, pedidos, inventario, compras, recetas y auditoría](packages/koffein-contracts/README.md)
 - [Seguridad](docs/SECURITY_AUDIT.md)
 - [Despliegue Cloudflare y estado de cada app](docs/ZERO_BUDGET_DEPLOYMENT_ARCHITECTURE.md)
 
@@ -60,7 +61,7 @@ Build, compatibilidad vinext, TypeScript y pruebas unitarias pasan en CI. **Publ
 
 ## Control — evaluación y piloto pendiente
 
-FloCafe (MIT, offline-first) es el primer candidato de código base para evaluación. El workflow Windows ya compiló el runtime y pasó pruebas enfocadas de POS/supplies, ledger de inventario, lifecycle de recetas/órdenes, costo de ingredientes, backup, offline, autorización y tax packs. La build del instalador de evaluación está en curso. Esto no equivale a instalación física, validación de proveedores/órdenes de compra ni aprobación fiscal mexicana.
+FloCafe (MIT, offline-first) es el primer candidato de código base para evaluación. El workflow Windows fijado al commit `d56d1494fda7275ce42138ee3f2d4db631055c0d` compiló frontend y runtime Electron, pasó ocho grupos de pruebas y generó un instalador Windows no firmado como artefacto de evaluación. Esto no equivale a instalación física, validación de proveedores/órdenes de compra ni aprobación fiscal mexicana. FloCafe cubre POS, inventario de insumos, recetas, costo de ingredientes, backup y operación offline; no se encontró un módulo integral de proveedores/órdenes de compra en el código inspeccionado. El paquete fiscal mexicano es comunitario y limitado, no certifica CFDI/SAT ni sustituye revisión contable.
 
 El manual operativo v0.1 es un borrador de SOPs; no debe tratarse como una instrucción vigente hasta que Koffein valide los parámetros y lo apruebe.
 
@@ -97,4 +98,4 @@ Nunca subas credenciales a GitHub ni las pegues en chat.
 
 ## Contratos compartidos
 
-`packages/koffein-contracts` contiene esquemas iniciales para producto, pedido de servicio y movimiento de inventario. Son contratos de diseño validados en CI; aún no están conectados al runtime. Deben versionarse y probarse antes de ser consumidos por Store, Menu o Control.
+`packages/koffein-contracts` contiene nueve esquemas iniciales: producto, pedido de servicio, movimiento de inventario, proveedor, artículo de proveedor, orden de compra, recepción, receta versionada y evento de auditoría. Son contratos de diseño validados en CI; aún no están conectados al runtime. Deben versionarse y probarse antes de ser consumidos por Store, Menu o Control.
