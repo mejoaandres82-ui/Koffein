@@ -201,8 +201,8 @@
   function renderShell() {
     var finder = config.showFinder !== false
       ? '<section class="kcx-finder kcx-match" id="kcx-finder" aria-labelledby="kcx-finder-title">' +
-          '<div class="kcx-section-kicker">Encuentra tu café</div>' +
-          '<div class="kcx-finder-copy"><h2 id="kcx-finder-title">Encuentra algo que quieras explorar.</h2><p>Elige una categoría y, cuando la carta lo indica explícitamente, una temperatura. Las recomendaciones explican en qué dato del menú se basan.</p></div>' +
+          '<div class="kcx-section-kicker">01 / DISCOVER YOUR TASTE</div>' +
+          '<div class="kcx-finder-copy"><h2 id="kcx-finder-title">¿Qué tipo de café disfrutas realmente?</h2><p>Empieza por lo que te apetece hoy. Explora familias y temperaturas; las sugerencias se limitan a lo que la carta permite identificar.</p></div>' +
           '<div class="kcx-match-controls">' +
             '<fieldset><legend>¿Qué te gustaría descubrir?</legend>' +
               '<div class="kcx-match-choices">' +
@@ -232,7 +232,7 @@
     var roastery = config.showRoastery !== false
       ? '<section class="kcx-roastery kcx-house-story" id="kcx-roastery" aria-labelledby="kcx-roastery-title">' +
           '<div class="kcx-roastery-copy"><div class="kcx-section-kicker">KOFFEIN / CASA TOSTADORA</div><h2 id="kcx-roastery-title">El sabor empieza mucho antes del <em>primer sorbo.</em></h2><p>Origen, tueste y preparación. Hay un oficio detrás de cada taza y una historia que merece conocerse.</p><p>Koffein ha compartido que utiliza paneles solares para alimentar su tostador eléctrico: una parte de su historia que conecta café, tecnología y energía.</p><a class="kcx-text-link" href="' + escapeHtml(config.contactUrl || "#") + '">Conoce la casa <span aria-hidden="true">↗</span></a></div>' +
-          '<div class="kcx-roastery-art kcx-house-story-image"><img src="' + escapeHtml(config.storyPhotoUrl || config.heroPhotoUrl || "") + '" alt="Interior y barra de Koffein en Querétaro" loading="lazy" decoding="async" /><span>EL OFICIO DETRÁS DE CADA TAZA · KOFFEIN</span></div>' +
+          '<div class="kcx-roastery-art kcx-house-story-image"><img src="' + escapeHtml(config.storyPhotoUrl || config.heroPhotoUrl || "") + '" alt="Granos de café sobre una superficie oscura, fotografía editorial temporal" loading="lazy" decoding="async" /><span>EL OFICIO DETRÁS DE CADA TAZA · KOFFEIN</span></div>' +
         '</section>'
       : "";
 
@@ -302,7 +302,7 @@
         '</header>' +
 
         '<main>' +
-          '<section class="kcx-hero" id="kcx-home">' +
+          '<section class="kcx-hero kcx-hero-reference" id="kcx-home">' +
             '<div class="kcx-hero-copy">' +
               '<div class="kcx-eyebrow"><picture class="kcx-steam-mark"><source media="(prefers-reduced-motion: reduce)" srcset="/assets/kcx-coffee-steam-still.svg"><img src="/assets/kcx-coffee-steam-motion.svg" alt="" aria-hidden="true" width="34" height="34" /></picture><span>CASA TOSTADORA · CENTRO HISTÓRICO</span></div>' +
               '<div class="kcx-hero-index"><span>CASA TOSTADORA</span><span>QUERÉTARO · MÉXICO</span></div>' +
