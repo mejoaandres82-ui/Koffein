@@ -85,3 +85,16 @@ La API escucha por defecto únicamente en `127.0.0.1`; rechaza hosts no locales 
 [Evaluación técnica y pruebas Windows](../../docs/FLOCAFE_CONTROL_SPIKE.md) · [Repositorio upstream FloCafe](https://github.com/FreeOpenSourcePOS/FloCafe).
 
 FloCafe sigue siendo candidato para el runtime local de escritorio. La build automatizada y las pruebas upstream pasaron en Windows CI, pero falta instalación física, periféricos, red LAN, compras/proveedores, revisión fiscal mexicana y restauración en equipo separado. El instalador unsigned de evaluación no es un producto personalizado aprobado para Koffein.
+
+
+## AI Database Studio · fase 2
+
+Abre `http://127.0.0.1:4173/database.html` o usa **Database Studio** en la navegación de Control. El módulo inspecciona el esquema SQLite y prepara propuestas de evolución con IA. Requiere configurar en el entorno del servidor:
+
+- `KOFFEIN_AI_ENDPOINT`: URL HTTPS completa de un endpoint compatible con Chat Completions.
+- `KOFFEIN_AI_API_KEY`: clave privada del proveedor (solo servidor).
+- `KOFFEIN_AI_MODEL`: modelo disponible en ese proveedor.
+
+Sin estas variables, la introspección funciona y la generación de propuestas queda deshabilitada con un mensaje explícito. La clave nunca se envía al navegador.
+
+La IA solo puede proponer `create_table`, `add_column` y `create_index` mediante JSON estructurado; el servidor genera SQL y rechaza SQL libre, borrados, operaciones destructivas y cambios a tablas internas. Una persona debe aplicar cada propuesta. Antes de ejecutar una migración, SQLite crea automáticamente una copia consistente con `VACUUM INTO` en la misma carpeta de la base; la ruta se guarda en el historial. La migración y su auditoría se registran dentro de una transacción.
