@@ -1,0 +1,11 @@
+{
+  "name": "@koffein/control-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first operational console prototype for Koffein",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check app.js && node --check server.mjs && node --test"
+  }
+}

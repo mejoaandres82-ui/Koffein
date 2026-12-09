@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101412" />
+  <meta name="description" content="Koffein Control — consola local de operación de cafetería." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101412'/%3E%3Cpath d='M19 18h26v6H25v6h16v6H25v6h20v6H19z' fill='%23d7fb67'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Koffein Control — Operaciones</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#resumen" data-view="resumen" aria-label="Koffein Control inicio">
+        <span class="brand-mark">K.</span>
+        <span class="brand-copy"><strong>KOFFEIN</strong><small>CONTROL / OS</small></span>
+      </a>
+      <div class="branch-switcher">
+        <span class="eyebrow">ESPACIO DE TRABAJO</span>
+        <strong>Casa tostadora</strong>
+        <span class="branch-dot"><i></i> Querétaro · Sucursal demo</span>
+      </div>
+      <nav class="nav-groups" aria-label="Navegación principal">
+        <div class="nav-label">OPERACIÓN</div>
+        <button class="nav-link active" data-view="resumen"><span class="nav-icon">◫</span>Resumen <kbd>01</kbd></button>
+        <button class="nav-link" data-view="servicio"><span class="nav-icon">▦</span>Servicio / POS <kbd>02</kbd></button>
+        <button class="nav-link" data-view="cocina"><span class="nav-icon">⌁</span>Barra & cocina <kbd>03</kbd><span class="nav-count" id="nav-kitchen-count">0</span></button>
+        <div class="nav-label">CONTROL DE RECURSOS</div>
+        <button class="nav-link" data-view="inventario"><span class="nav-icon">▤</span>Inventario <kbd>04</kbd><span class="nav-alert" id="nav-stock-alert"></span></button>
+        <button class="nav-link" data-view="compras"><span class="nav-icon">⇄</span>Compras <kbd>05</kbd></button>
+        <button class="nav-link" data-view="recetas"><span class="nav-icon">◌</span>Recetas & costos <kbd>06</kbd></button>
+        <div class="nav-label">ADMINISTRACIÓN</div>
+        <button class="nav-link" data-view="caja"><span class="nav-icon">＄</span>Caja <kbd>07</kbd></button>
+        <button class="nav-link" data-view="auditoria"><span class="nav-icon">◷</span>Auditoría <kbd>08</kbd></button>
+        <button class="nav-link" data-view="manual"><span class="nav-icon">▧</span>Manual operativo <kbd>09</kbd></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sync-card"><span class="sync-indicator"></span><div><strong>Almacenamiento local</strong><small id="storage-status">Iniciando…</small></div></div>
+        <div class="profile-button"><span class="avatar">KD</span><span><strong>Operador demo</strong><small>Perfil local · sin autenticación</small></span><span class="more">···</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu" id="mobile-menu" aria-label="Abrir menú">☰</button>
+          <div class="breadcrumbs"><span>CONTROL</span><b>/</b><strong id="breadcrumb-current">RESUMEN</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <div class="live-clock"><span class="live-dot"></span><span id="clock">--:--</span><small>HORA LOCAL</small></div>
+          <button class="icon-button" id="export-button" title="Exportar respaldo" aria-label="Exportar respaldo">⇧</button>
+          <button class="icon-button" id="help-button" title="Acerca de esta versión" aria-label="Ayuda">?</button>
+        </div>
+      </header>
+      <div class="demo-banner"><span class="demo-pill">MODO DEMO</span><span>Datos, precios, recetas y movimientos de ejemplo. No registra cobros reales ni modifica inventario físico de Koffein.</span><button id="demo-reset">Restablecer demo ↺</button></div>
+      <section id="view-root" class="view-root" aria-live="polite"></section>
+      <footer class="app-footer"><span>KOFFEIN CONTROL / MVP 0.1.0</span><span>LOCAL-FIRST PROTOTYPE <i></i> DATOS EN ESTE DISPOSITIVO</span></footer>
+    </main>
+  </div>
+
+  <dialog id="modal" class="modal"><div class="modal-panel"><div class="modal-head"><div><span class="eyebrow" id="modal-kicker">ACCIÓN</span><h2 id="modal-title">Nueva acción</h2></div><button class="close-button" id="modal-close" aria-label="Cerrar">×</button></div><form id="modal-form"><div id="modal-fields" class="modal-fields"></div><div class="modal-actions"><button type="button" class="button ghost" id="modal-cancel">Cancelar</button><button type="submit" class="button primary" id="modal-submit">Guardar</button></div></form></div></dialog>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+name: Koffein Control MVP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/koffein-control/**"
+      - ".github/workflows/koffein-control-mvp.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/koffein-control/**"
+      - ".github/workflows/koffein-control-mvp.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Control local MVP — checks and HTTP smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax and behavior checks
+        run: npm --prefix apps/koffein-control run check
+      - name: Start local server
+        run: |
+          npm --prefix apps/koffein-control start > /tmp/koffein-control.log 2>&1 &
+          echo $! > /tmp/koffein-control.pid
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /tmp/koffein-control.html; then
+              break
+            fi
+            sleep 0.5
+          done
+          grep -q "KOFFEIN" /tmp/koffein-control.html
+          curl --fail --silent http://127.0.0.1:4173/app.js | grep -q "consumeOrderRecipes"
+          curl --fail --silent http://127.0.0.1:4173/manifest.webmanifest | grep -q "Koffein Control"
+      - name: Stop local server
+        if: always()
+        run: if [ -f /tmp/koffein-control.pid ]; then kill "$(cat /tmp/koffein-control.pid)" || true; fi
