@@ -758,19 +758,27 @@ import { readBackupFile } from './backup.mjs';
   ],onSubmit:async()=>{}}));
   $('#demo-reset').addEventListener('click',async()=>{
     if(!window.confirm('¿Restablecer el entorno de demostración? Se borrarán los cambios locales de este navegador.')) return;
-    state=seedState();cart=[];await persist();render();toast('Workspace demo restablecido.');
+    const previous=state;state=seedState();cart=[];
+    try { await persist(); render(); toast('Workspace demo restablecido en SQLite.'); }
+    catch(error) { state=previous; render(); toast(error.message||'No se pudo restablecer el workspace.','error'); }
   });
 
   async function importBackupFile(file) {
     const restored = await readBackupFile(file);
     const confirmation = window.confirm('El respaldo reemplazará todos los datos locales de este navegador. Antes de continuar, exporta el estado actual si necesitas conservarlo. ¿Restaurar este respaldo?');
     if (!confirmation) return false;
+    const previous = state;
     state = restored;
     cart = [];
-    await persist();
-    render();
-    toast('Respaldo restaurado en este dispositivo.');
-    return true;
+    try {
+      await persist();
+      render();
+      toast('Respaldo restaurado en SQLite local.');
+      return true;
+    } catch (error) {
+      state = previous;
+      throw error;
+    }
   }
 
   async function chooseBackupFile(file) {
