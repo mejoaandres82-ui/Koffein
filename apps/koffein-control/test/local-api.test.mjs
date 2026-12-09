@@ -41,7 +41,7 @@ test('local API health, append, replay, read and Origin protection', async () =>
     assert.equal((await replay.json()).replayed, true);
     const workspaceState = {
       schemaVersion:1, branchId:'branch-workspace-api', branchName:'Workspace API',
-      ingredients:[], suppliers:[], recipes:[], products:[], orders:[],
+      ingredients:[], suppliers:[], recipes:[], products:[{id:'product-api-1',name:'Producto API'}], orders:[],
       purchaseOrders:[], stockMovements:[], cashMovements:[], cashShifts:[],
       wasteRecords:[], audit:[]
     };
@@ -54,9 +54,15 @@ test('local API health, append, replay, read and Origin protection', async () =>
       })
     });
     assert.equal(savedWorkspace.status, 200);
-    assert.equal((await savedWorkspace.json()).version, 1);
+    const savedBody=await savedWorkspace.json();assert.equal(savedBody.version,1);assert.equal(savedBody.recordedEvents,1);
     const loadedWorkspace = await fetch(`${base}/api/workspace?branchId=branch-workspace-api&branchName=Workspace%20API`);
-    assert.deepEqual((await loadedWorkspace.json()).state, workspaceState);
+    assert.deepEqual((await loadedWorkspace.json()).state,workspaceState);
+    const intelligenceResponse=await fetch(`${base}/api/database/intelligence?branchId=branch-workspace-api`);
+    assert.equal(intelligenceResponse.status,200);
+    const intelligence=await intelligenceResponse.json();
+    assert.equal(intelligence.sourceMode,'workspace');
+    assert.equal(intelligence.totals.recordedEvents,1);
+    assert.equal(intelligence.coverage.find(item=>item.domain==='catalog').status,'observed');
 
     const listing = await fetch(`${base}/api/operations?branchId=branch-api`);
     const data = await listing.json();
