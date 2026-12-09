@@ -175,3 +175,162 @@
  .kcx-app .kcx-hero-image,.kcx-app .kcx-house-story-image img,.kcx-app .kcx-reference-pillar,.kcx-app .kcx-button{animation:none!important;transition:none!important}
  .kcx-app .kcx-reference-pillar:hover,.kcx-app .kcx-button:hover,.kcx-app .kcx-house-story-image:hover img{transform:none!important}
 }
+
+
+/* KOFFEIN — ESPRESSO GOLD / REFERENCE ART DIRECTION */
+.kcx-app{--e-black:#100e0d;--e-black2:#191513;--e-gold:#d7ad65;--e-gold-light:#f1d28e;--e-sand:#bd9874;--e-paper:#ead8c3;background:var(--e-black);color:var(--e-paper);font-family:"Manrope",Arial,sans-serif}
+.kcx-app .kcx-header{position:sticky;top:0;z-index:90;display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:76px;padding:9px clamp(20px,7vw,110px);background:rgba(13,12,11,.97);border:0;border-bottom:1px solid rgba(215,173,101,.17);box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(14px)}
+.kcx-app .kcx-brand img{max-width:112px;max-height:51px;object-fit:contain}.kcx-app .kcx-wordmark{display:none!important}
+.kcx-app .kcx-header-nav{display:flex;align-items:center;justify-content:center;gap:clamp(18px,3vw,42px);margin:0 auto}
+.kcx-app .kcx-header-nav a{color:#e5d2b7;font:700 8px/1.4 "Manrope",sans-serif;letter-spacing:.18em;text-decoration:none}.kcx-app .kcx-header-nav a:hover{color:var(--e-gold-light)}
+.kcx-app .kcx-shop-link,.kcx-app .kcx-cart-trigger{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:9px 13px;border:1px solid rgba(215,173,101,.7);border-radius:0;background:transparent;color:var(--e-gold-light);font:700 8px/1.2 "Manrope",sans-serif;letter-spacing:.14em;text-decoration:none;text-transform:uppercase}
+.kcx-app .kcx-shop-link:hover,.kcx-app .kcx-cart-trigger:hover{background:var(--e-gold);color:var(--e-black)}
+.kcx-app .kcx-hero-reference{position:relative;display:block;min-height:0;padding:0;overflow:visible;background:var(--e-black);color:var(--e-paper);isolation:isolate}
+.kcx-app .kcx-hero-reference:before,.kcx-app .kcx-hero-reference:after{display:none}
+.kcx-app .kcx-hero-visual{position:relative;width:100%;height:clamp(470px,57vw,760px);min-height:0;margin:0;overflow:hidden;background:#171310}
+.kcx-app .kcx-hero-visual:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(9,8,7,.04),rgba(9,8,7,.04) 42%,rgba(9,8,7,.3)),linear-gradient(0deg,rgba(10,9,8,.38),transparent 22%,transparent 72%,rgba(10,9,8,.16))}
+.kcx-app .kcx-hero-photo{position:absolute;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;background:#171310;box-shadow:none;animation:none}
+.kcx-app .kcx-hero-image{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 48%;filter:brightness(.72) saturate(.78) contrast(1.09);transform:scale(1.015)}
+.kcx-app .kcx-hero-copy{position:absolute;z-index:4;top:50%;right:clamp(24px,8vw,128px);left:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(330px,39vw,530px);min-height:clamp(330px,39vw,530px);max-width:none;padding:clamp(36px,5vw,70px);border:1px solid rgba(220,184,124,.25);border-radius:50%;background:radial-gradient(ellipse at 50% 47%,rgba(12,10,9,.97),rgba(14,12,11,.93) 57%,rgba(16,13,11,.83) 72%,rgba(16,13,11,0));text-align:center;transform:translateY(-54%);backdrop-filter:blur(2px)}
+.kcx-app .kcx-eyebrow{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 13px;color:var(--e-gold);font:7px/1.5 "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.kcx-app .kcx-steam-mark{width:22px;height:22px;flex:0 0 22px}.kcx-app .kcx-hero-index{margin:0 0 14px;color:#bfa783;font:7px/1.4 "Space Mono",monospace;letter-spacing:.15em}
+.kcx-app .kcx-hero-index:before{content:"";display:block;width:34px;height:1px;margin:0 auto 12px;background:var(--e-gold)}
+.kcx-app .kcx-hero-copy h1{max-width:395px;margin:0;color:var(--e-gold-light);font:400 clamp(35px,4vw,57px)/.98 "DM Serif Display",Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
+.kcx-app .kcx-hero-copy h1 em{color:#f0d29b;font-style:italic}.kcx-app .kcx-hero-copy>p{max-width:310px;margin:16px auto 0;color:#d2c4b1;font:400 10px/1.8 "Manrope",sans-serif}
+.kcx-app .kcx-hero-actions{display:flex;flex-direction:column;align-items:center;gap:8px;margin:18px 0 0}
+.kcx-app .kcx-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:37px;padding:10px 18px;border-radius:0;font:800 8px/1.2 "Manrope",sans-serif;letter-spacing:.12em;text-decoration:none;text-transform:uppercase;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
+.kcx-app .kcx-button:hover{transform:translateY(-2px)}.kcx-app .kcx-button-primary{border:1px solid var(--e-gold);background:var(--e-gold);color:#20160f}
+.kcx-app .kcx-button-primary:hover{border-color:#f0d29b;background:#f0d29b;color:#20160f}.kcx-app .kcx-button-quiet{min-height:29px;padding:6px 12px;border:1px solid transparent;background:transparent;color:#e5d2b7}
+.kcx-app .kcx-hero-caption{position:absolute;left:18px;bottom:12px;z-index:2;color:rgba(245,226,197,.66);font:6px/1.5 "Space Mono",monospace;letter-spacing:.09em}.kcx-app .kcx-hero-caption a{display:none}
+.kcx-app .kcx-hero-story-panel{position:relative;z-index:5;display:block;width:53%;min-height:0;margin:-112px 0 0 auto;padding:34px clamp(28px,4vw,64px) 38px;background:var(--e-sand);color:#211812}
+.kcx-app .kcx-craft-topline{display:flex;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid rgba(33,24,18,.25);color:#694a33;font:7px/1.5 "Space Mono",monospace;letter-spacing:.12em}
+.kcx-app .kcx-craft-copy{max-width:700px;margin-top:19px}.kcx-app .kcx-craft-copy .kcx-section-kicker{color:#795337;font:7px/1.5 "Space Mono",monospace;letter-spacing:.13em;text-transform:uppercase}
+.kcx-app .kcx-craft h2{margin:10px 0;color:#211812;font:400 clamp(27px,3vw,39px)/1.02 "DM Serif Display",Georgia,serif;letter-spacing:-.02em}
+.kcx-app .kcx-craft-copy p{max-width:620px;color:#553e2c;font:400 10px/1.7 "Manrope",sans-serif}.kcx-app .kcx-craft .kcx-text-link{color:#352317;border-color:#65462e;font:800 7px/1.4 "Manrope",sans-serif;letter-spacing:.12em}
+.kcx-app .kcx-reference-pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:56px clamp(18px,6vw,92px) 60px;background:#100e0d;color:#ead8c3}
+.kcx-app .kcx-reference-pillar{display:flex;flex-direction:column;align-items:center;min-width:0;padding:0 clamp(14px,2.2vw,32px);border-right:1px solid rgba(215,173,101,.16);color:inherit;text-align:center;text-decoration:none;transition:transform .25s ease,color .25s ease}
+.kcx-app .kcx-reference-pillar:last-child{border-right:0}.kcx-app .kcx-reference-pillar:hover{color:#f1d28e;transform:translateY(-4px)}
+.kcx-app .kcx-reference-icon{display:grid;place-items:center;width:44px;height:44px;margin-bottom:14px;color:#d7ad65;font:400 34px/1 "DM Serif Display",Georgia,serif}
+.kcx-app .kcx-reference-pillar small{color:#aa8a60;font:7px/1.5 "Space Mono",monospace;letter-spacing:.12em}
+.kcx-app .kcx-reference-pillar strong{margin:9px 0 7px;color:#f0dfc7;font:400 clamp(20px,2vw,27px)/1.1 "DM Serif Display",Georgia,serif}
+.kcx-app .kcx-reference-pillar p{max-width:225px;margin:0;color:#a99b8a;font:400 9px/1.7 "Manrope",sans-serif}.kcx-app .kcx-reference-pillar b{margin-top:15px;color:#d7ad65;font:800 7px/1.4 "Manrope",sans-serif;letter-spacing:.12em}
+.kcx-app .kcx-house-story{display:grid;grid-template-columns:1fr 1fr;min-height:360px;background:#bd9874;color:#241a13}
+.kcx-app .kcx-house-story-copy,.kcx-app .kcx-roastery-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(32px,5vw,70px) clamp(28px,6vw,92px)}
+.kcx-app .kcx-house-story-copy .kcx-section-kicker,.kcx-app .kcx-roastery-copy .kcx-section-kicker{color:#6b4b34;font:8px/1.5 "Space Mono",monospace;letter-spacing:.15em;text-transform:uppercase}
+.kcx-app .kcx-house-story h2,.kcx-app .kcx-roastery-copy h2{max-width:520px;margin:16px 0;color:#241a13;font:400 clamp(34px,4vw,56px)/.98 "DM Serif Display",Georgia,serif;letter-spacing:-.035em}
+.kcx-app .kcx-house-story h2 em,.kcx-app .kcx-roastery-copy h2 em{color:#68442e;font-style:italic}
+.kcx-app .kcx-house-story p,.kcx-app .kcx-roastery-copy p{max-width:520px;margin:0 0 11px;color:#59422f;font:400 10px/1.8 "Manrope",sans-serif}
+.kcx-app .kcx-house-story-image,.kcx-app .kcx-roastery-art{position:relative;min-height:360px;overflow:hidden;background:#211812}
+.kcx-app .kcx-house-story-image img,.kcx-app .kcx-roastery-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%;filter:brightness(.78) saturate(.8) contrast(1.08);transition:transform .8s ease}
+.kcx-app .kcx-house-story-image:hover img,.kcx-app .kcx-roastery-art:hover img{transform:scale(1.035)}
+.kcx-app .kcx-house-story-image span,.kcx-app .kcx-roastery-art span{position:absolute;right:13px;bottom:12px;padding:6px 8px;background:rgba(15,12,10,.7);color:rgba(246,228,204,.76);font:6px/1.4 "Space Mono",monospace;letter-spacing:.07em}
+.kcx-app .kcx-finder{padding:clamp(54px,7vw,92px) clamp(20px,7vw,105px);background:#1a1512;color:#ead8c3;border-top:1px solid rgba(215,173,101,.15)}
+.kcx-app .kcx-finder .kcx-section-kicker{color:#d7ad65;font:8px/1.5 "Space Mono",monospace;letter-spacing:.16em}
+.kcx-app .kcx-finder h2{margin:14px 0;color:#f0dfc7;font:400 clamp(38px,5vw,66px)/.98 "DM Serif Display",Georgia,serif}
+.kcx-app .kcx-finder-copy p{max-width:650px;color:#b9a995;font:400 11px/1.8 "Manrope",sans-serif}
+.kcx-app .kcx-match-controls{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:27px}.kcx-app .kcx-match-controls fieldset{margin:0;padding:0;border:0}
+.kcx-app .kcx-match-controls legend{margin-bottom:12px;color:#e7d2b5;font:700 9px/1.5 "Manrope",sans-serif}
+.kcx-app .kcx-match-choices{display:flex;flex-wrap:wrap;gap:8px}
+.kcx-app .kcx-match-choices button{min-height:36px;padding:9px 13px;border:1px solid rgba(215,173,101,.35);border-radius:0;background:transparent;color:#c7b59f;font:600 8px/1.2 "Manrope",sans-serif}
+.kcx-app .kcx-match-choices button[aria-pressed="true"],.kcx-app .kcx-match-choices button:hover{border-color:#d7ad65;background:#d7ad65;color:#21170f}
+.kcx-app .kcx-detail-source{color:#92816e;font:8px/1.6 "Manrope",sans-serif}.kcx-app .kcx-match-submit{margin-top:25px}
+.kcx-app .kcx-journal{padding:clamp(58px,7vw,100px) clamp(20px,7vw,105px);background:#d0ad88;color:#261b13}
+.kcx-app .kcx-journal-topline{display:flex;justify-content:space-between;gap:20px;padding-bottom:13px;border-bottom:1px solid rgba(38,27,19,.32);color:#684c35;font:7px/1.5 "Space Mono",monospace;letter-spacing:.15em}
+.kcx-app .kcx-journal-heading{display:flex;align-items:end;justify-content:space-between;gap:35px;margin:32px 0 34px}
+.kcx-app .kcx-journal-heading .kcx-section-kicker{color:#704d34;font:8px/1.5 "Space Mono",monospace;letter-spacing:.13em;text-transform:uppercase}
+.kcx-app .kcx-journal-heading h2{max-width:760px;margin:12px 0 0;color:#261b13;font:400 clamp(40px,5.3vw,72px)/.94 "DM Serif Display",Georgia,serif;letter-spacing:-.04em}
+.kcx-app .kcx-journal-heading h2 em{color:#754e35;font-style:italic}.kcx-app .kcx-journal-heading>p{max-width:335px;margin:0;color:#654d38;font:400 10px/1.8 "Manrope",sans-serif}
+.kcx-app .kcx-journal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(38,27,19,.27);border-bottom:1px solid rgba(38,27,19,.27)}
+.kcx-app .kcx-journal-card{padding:23px 22px 25px 0}.kcx-app .kcx-journal-card+.kcx-journal-card{padding-left:22px;border-left:1px solid rgba(38,27,19,.24)}
+.kcx-app .kcx-journal-card>span,.kcx-app .kcx-experience-grid article>span{color:#8a6748;font:7px/1.5 "Space Mono",monospace;letter-spacing:.13em}
+.kcx-app .kcx-journal-card h3{margin:16px 0 10px;color:#251b14;font:400 clamp(22px,2.3vw,30px)/1.05 "DM Serif Display",Georgia,serif}
+.kcx-app .kcx-journal-card>p{min-height:66px;margin:0 0 18px;color:#634e3a;font:400 10px/1.75 "Manrope",sans-serif}
+.kcx-app .kcx-journal-card details{border-top:1px solid rgba(38,27,19,.25);padding-top:12px}
+.kcx-app .kcx-journal-card summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:#3b281b;font:800 8px/1.5 "Manrope",sans-serif;letter-spacing:.1em;text-transform:uppercase;list-style:none}
+.kcx-app .kcx-journal-card summary::-webkit-details-marker{display:none}
+.kcx-app .kcx-journal-card details>p{margin:12px 0;color:#614a36;font:400 10px/1.8 "Manrope",sans-serif}
+.kcx-app .kcx-journal-card details>a{color:#4e301e;font:800 8px/1.5 "Manrope",sans-serif;text-decoration:underline;text-underline-offset:4px}
+.kcx-app .kcx-journal-note{margin:18px 0 0;color:#806247;font:7px/1.7 "Space Mono",monospace;letter-spacing:.08em}
+.kcx-app .kcx-catalogue{padding:clamp(58px,7vw,100px) clamp(18px,6vw,95px);background:#171310;color:#ead8c3}
+.kcx-app .kcx-catalogue-topline{color:#b18e62;border-color:rgba(215,173,101,.26);font:7px/1.5 "Space Mono",monospace;letter-spacing:.16em}
+.kcx-app .kcx-section-heading{border-color:rgba(215,173,101,.22)}
+.kcx-app .kcx-section-heading .kcx-section-kicker{color:#cba66f;font:8px/1.5 "Space Mono",monospace}
+.kcx-app .kcx-section-heading h2{color:#f0dfc7;font:400 clamp(39px,5vw,67px)/.96 "DM Serif Display",Georgia,serif}
+.kcx-app .kcx-section-heading h2 em{color:#d3a86c}.kcx-app .kcx-section-heading>p{color:#b7a48d;font:400 10px/1.8 "Manrope",sans-serif}
+.kcx-app .kcx-segments{border-color:rgba(215,173,101,.22)}.kcx-app .kcx-segments button{color:#bdab94;font:700 8px/1.3 "Manrope",sans-serif;letter-spacing:.12em}
+.kcx-app .kcx-segments button[aria-selected="true"]{border-color:#d7ad65;color:#f1d28e;background:transparent}
+.kcx-app .kcx-subcategory-chip{color:#b19c83}.kcx-app .kcx-subcategory-chip.is-active{border-color:#d7ad65;color:#f1d28e}
+.kcx-app .kcx-search{border-color:rgba(215,173,101,.4);color:#d7ad65}.kcx-app .kcx-search input{color:#f0dfc7}.kcx-app .kcx-search input::placeholder{color:#97846d}
+.kcx-app .kcx-status{color:#a58d6d}.kcx-app .kcx-product-card{border-color:rgba(215,173,101,.2);background:#231a15;color:#ead8c3}
+.kcx-app .kcx-product-card:nth-child(8n+1){background:#322319;color:#f3e4ce}
+.kcx-app .kcx-product-title-row h3{color:#f0dfc7}.kcx-app .kcx-product-title-row strong{color:#e0b875}
+.kcx-app .kcx-product-category{color:#d0a56b}
+.kcx-app .kcx-product-status,.kcx-app .kcx-product-value,.kcx-app .kcx-product-origin,.kcx-app .kcx-product-ingredients,.kcx-app .kcx-product-specs{color:#c0aa8c}
+.kcx-app .kcx-product-ingredients summary,.kcx-app .kcx-product-specs summary{color:#ead8c3}
+.kcx-app .kcx-product-ingredients p,.kcx-app .kcx-product-spec-grid span{color:#b9a48c}
+.kcx-app .kcx-product-spec-grid b{color:#f0dfc7}.kcx-app .kcx-product-note{background:#382b20;color:#d1b995}
+.kcx-app .kcx-product-bottom{border-color:rgba(215,173,101,.22)}.kcx-app .kcx-price-caption{color:#a89275}
+.kcx-app .kcx-product-action{border-color:#c49a61;background:#c49a61;color:#23170f!important}.kcx-app .kcx-product-action:hover{border-color:#e4c48b;background:#e4c48b}
+.kcx-app .kcx-favorite-toggle{border-color:rgba(215,173,101,.4);color:#dec9a9;background:transparent}.kcx-app .kcx-favorite-toggle[aria-pressed="true"]{color:#f2cb81;border-color:#f2cb81}
+.kcx-app .kcx-load-more{border-color:rgba(215,173,101,.28);color:#bda780}.kcx-app .kcx-load-more button{border-color:#c49a61;background:#c49a61;color:#21170f}
+.kcx-app .kcx-catalogue-footer{border-color:rgba(215,173,101,.2)}.kcx-app .kcx-catalogue-footer p{color:#a9967b}.kcx-app .kcx-catalogue-footer a{color:#e0b875}
+.kcx-app .kcx-experiences{padding:clamp(56px,7vw,95px) clamp(20px,7vw,105px);background:#251b15;color:#ead8c3}
+.kcx-app .kcx-experiences .kcx-journal-topline{color:#c09a68;border-color:rgba(215,173,101,.25)}
+.kcx-app .kcx-experiences .kcx-journal-heading{display:flex;align-items:end;justify-content:space-between;gap:35px;margin:28px 0}
+.kcx-app .kcx-experiences .kcx-section-kicker{color:#d1a36a;font:8px/1.5 "Space Mono",monospace}
+.kcx-app .kcx-experiences .kcx-journal-heading h2{color:#f0dfc7;font:400 clamp(38px,5vw,65px)/.95 "DM Serif Display",Georgia,serif}
+.kcx-app .kcx-experiences .kcx-journal-heading h2 em{color:#d0a46d}.kcx-app .kcx-experiences .kcx-journal-heading>p{max-width:335px;color:#b7a28a;font:400 10px/1.8 "Manrope",sans-serif}
+.kcx-app .kcx-experience-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid rgba(215,173,101,.2)}
+.kcx-app .kcx-experience-grid article{padding:23px 18px 24px 0}.kcx-app .kcx-experience-grid article+article{padding-left:18px;border-left:1px solid rgba(215,173,101,.2)}
+.kcx-app .kcx-experience-grid h3{margin:15px 0 9px;color:#f0dfc7;font:400 24px/1.06 "DM Serif Display",Georgia,serif}
+.kcx-app .kcx-experience-grid p{margin:0;color:#b7a28a;font:400 9px/1.8 "Manrope",sans-serif}
+.kcx-app .kcx-experience-disclaimer{margin-top:17px;color:#b18b5a;font:7px/1.6 "Space Mono",monospace;letter-spacing:.08em}
+.kcx-app .kcx-visit{background:#100e0d;color:#ead8c3;border-top:1px solid rgba(215,173,101,.2)}
+.kcx-app .kcx-visit-copy .kcx-section-kicker,.kcx-app .kcx-visit-label{color:#d0a46d}.kcx-app .kcx-visit h2{color:#f0dfc7;font:400 clamp(39px,5vw,66px)/.95 "DM Serif Display",Georgia,serif}
+.kcx-app .kcx-visit h2 em{color:#d0a46d}.kcx-app .kcx-visit-copy>p,.kcx-app .kcx-visit-card>span:not(.kcx-visit-label){color:#b5a189}
+.kcx-app .kcx-visit-card{border-color:rgba(215,173,101,.28);background:#1b1511}.kcx-app .kcx-visit-card strong{color:#f0dfc7}.kcx-app .kcx-visit-card a{color:#e0b875;border-color:rgba(215,173,101,.22)}
+.kcx-app .kcx-footer{background:#0c0b0a;color:#cbb89c}.kcx-app .kcx-footer-brand{color:#f0dfc7}
+.kcx-app .kcx-footer-brand span,.kcx-app .kcx-footer-main p,.kcx-app .kcx-footer-bottom{color:#a38d70}.kcx-app .kcx-footer-back,.kcx-app .kcx-footer-bottom a{color:#dcb574}
+@media(max-width:900px){
+ .kcx-app .kcx-header{gap:14px;padding-inline:20px}.kcx-app .kcx-header-nav{gap:17px}
+ .kcx-app .kcx-hero-visual{height:610px}.kcx-app .kcx-hero-copy{right:4%;width:380px;min-height:380px;padding:44px}
+ .kcx-app .kcx-hero-story-panel{width:66%;margin-top:-80px;padding:26px 32px}.kcx-app .kcx-reference-pillar{padding-inline:12px}
+}
+@media(max-width:700px){
+ .kcx-app .kcx-header{min-height:62px;flex-wrap:wrap;gap:7px 12px;padding:8px 14px}.kcx-app .kcx-brand img{max-width:85px;max-height:39px}.kcx-app .kcx-header-actions{margin-left:auto}
+ .kcx-app .kcx-header-nav{order:3;display:flex;width:100%;justify-content:space-between;gap:9px;padding:6px 0 3px;border-top:1px solid rgba(215,173,101,.15)}
+ .kcx-app .kcx-header-nav a{font-size:7px;letter-spacing:.09em}.kcx-app .kcx-shop-link{min-height:31px;padding:7px 9px;font-size:7px}
+ .kcx-app .kcx-hero-visual{height:540px}.kcx-app .kcx-hero-image{object-position:38% center}
+ .kcx-app .kcx-hero-copy{top:46%;right:50%;width:min(90vw,375px);min-height:min(90vw,375px);padding:38px 40px;transform:translate(50%,-50%)}
+ .kcx-app .kcx-hero-copy h1{font-size:clamp(34px,9vw,45px)}.kcx-app .kcx-hero-copy>p{max-width:270px;font-size:9px}
+ .kcx-app .kcx-hero-copy .kcx-eyebrow{font-size:6px;margin-bottom:9px}.kcx-app .kcx-hero-copy .kcx-hero-index{font-size:6px}
+ .kcx-app .kcx-hero-story-panel{width:100%;margin:-8px 0 0;padding:25px 22px 28px}.kcx-app .kcx-craft h2{font-size:31px}
+ .kcx-app .kcx-reference-pillars{grid-template-columns:repeat(2,minmax(0,1fr));padding:38px 13px}
+ .kcx-app .kcx-reference-pillar{padding:18px 10px 21px;border-right:0}.kcx-app .kcx-reference-pillar:nth-child(odd){border-right:1px solid rgba(215,173,101,.16)}
+ .kcx-app .kcx-reference-pillar:nth-child(-n+2){border-bottom:1px solid rgba(215,173,101,.16)}
+ .kcx-app .kcx-reference-pillar strong{font-size:22px}.kcx-app .kcx-reference-pillar p{font-size:8px}
+ .kcx-app .kcx-house-story{grid-template-columns:1fr}.kcx-app .kcx-house-story-copy,.kcx-app .kcx-roastery-copy{padding:40px 23px 36px}
+ .kcx-app .kcx-house-story h2,.kcx-app .kcx-roastery-copy h2{font-size:42px}.kcx-app .kcx-house-story-image,.kcx-app .kcx-roastery-art{min-height:260px}
+ .kcx-app .kcx-finder,.kcx-app .kcx-journal,.kcx-app .kcx-experiences{padding:47px 20px}.kcx-app .kcx-match-controls{grid-template-columns:1fr;gap:19px}
+ .kcx-app .kcx-journal-heading,.kcx-app .kcx-experiences .kcx-journal-heading{display:block;margin:24px 0}
+ .kcx-app .kcx-journal-heading h2,.kcx-app .kcx-experiences .kcx-journal-heading h2{font-size:43px}
+ .kcx-app .kcx-journal-heading>p,.kcx-app .kcx-experiences .kcx-journal-heading>p{margin-top:13px}
+ .kcx-app .kcx-journal-grid{grid-template-columns:1fr}.kcx-app .kcx-journal-card,.kcx-app .kcx-journal-card+.kcx-journal-card{padding:20px 0;border-left:0;border-bottom:1px solid rgba(38,27,19,.2)}
+ .kcx-app .kcx-journal-card>p{min-height:0}.kcx-app .kcx-catalogue{padding:50px 15px}
+ .kcx-app .kcx-section-heading{display:block}.kcx-app .kcx-section-heading h2{font-size:43px}.kcx-app .kcx-product-grid{grid-template-columns:1fr}
+ .kcx-app .kcx-experience-grid{grid-template-columns:1fr 1fr}
+ .kcx-app .kcx-experience-grid article,.kcx-app .kcx-experience-grid article+article{padding:18px 12px 20px 0;border-left:0;border-bottom:1px solid rgba(215,173,101,.2)}
+ .kcx-app .kcx-experience-grid article:nth-child(even){padding-left:12px;border-left:1px solid rgba(215,173,101,.2)}.kcx-app .kcx-experience-grid h3{font-size:22px}
+ .kcx-app .kcx-visit{grid-template-columns:1fr;padding:49px 20px}.kcx-app .kcx-visit-card{padding:22px}
+ .kcx-app .kcx-footer{padding:32px 20px 20px}.kcx-app .kcx-footer-main{grid-template-columns:1fr auto}
+}
+@media(max-width:390px){
+ .kcx-app .kcx-hero-visual{height:505px}.kcx-app .kcx-hero-copy{width:90vw;min-height:90vw;padding:30px 32px}
+ .kcx-app .kcx-hero-copy h1{font-size:33px}.kcx-app .kcx-reference-pillar small{font-size:6px}
+ .kcx-app .kcx-experience-grid{grid-template-columns:1fr}
+ .kcx-app .kcx-experience-grid article,.kcx-app .kcx-experience-grid article+article,.kcx-app .kcx-experience-grid article:nth-child(even){padding:18px 0;border-left:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .kcx-app .kcx-hero-image,.kcx-app .kcx-house-story-image img,.kcx-app .kcx-roastery-art img,.kcx-app .kcx-reference-pillar,.kcx-app .kcx-button{animation:none!important;transition:none!important}
+ .kcx-app .kcx-reference-pillar:hover,.kcx-app .kcx-button:hover,.kcx-app .kcx-house-story-image:hover img,.kcx-app .kcx-roastery-art:hover img{transform:none!important}
+}
