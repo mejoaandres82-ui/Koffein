@@ -90,8 +90,9 @@ export class ControlStore {
     const now = new Date().toISOString();
     this.db.exec('BEGIN IMMEDIATE');
     try {
-      this.db.prepare('INSERT INTO branches(id,name,created_at) VALUES(?,?,?)').run(id, name.trim(), now);
-      ensureDemoBranchOrganization(this.db, { id, name: name.trim() });
+      const organization = ensureDemoBranchOrganization(this.db, { id, name: name.trim() });
+      this.db.prepare('INSERT INTO branches(id,name,created_at,tenant_id,location_id) VALUES(?,?,?,?,?)')
+        .run(id, name.trim(), now, organization.tenantId, organization.locationId);
       this.db.prepare('INSERT INTO branch_versions(branch_id,version) VALUES(?,0)').run(id);
       this.db.exec('COMMIT');
     } catch (error) {
