@@ -39,6 +39,25 @@ test('local API health, append, replay, read and Origin protection', async () =>
     const replay = await fetch(`${base}/api/operations`, {method:'POST',headers,body:JSON.stringify(payload)});
     assert.equal(replay.status, 200);
     assert.equal((await replay.json()).replayed, true);
+    const workspaceState = {
+      schemaVersion:1, branchId:'branch-workspace-api', branchName:'Workspace API',
+      ingredients:[], suppliers:[], recipes:[], products:[], orders:[],
+      purchaseOrders:[], stockMovements:[], cashMovements:[], cashShifts:[],
+      wasteRecords:[], audit:[]
+    };
+    const initialWorkspace = await fetch(`${base}/api/workspace?branchId=branch-workspace-api&branchName=Workspace%20API`);
+    assert.equal((await initialWorkspace.json()).version, 0);
+    const savedWorkspace = await fetch(`${base}/api/workspace`, {
+      method:'PUT', headers, body:JSON.stringify({
+        branchId:'branch-workspace-api', branchName:'Workspace API',
+        expectedVersion:0, state:workspaceState
+      })
+    });
+    assert.equal(savedWorkspace.status, 200);
+    assert.equal((await savedWorkspace.json()).version, 1);
+    const loadedWorkspace = await fetch(`${base}/api/workspace?branchId=branch-workspace-api&branchName=Workspace%20API`);
+    assert.deepEqual((await loadedWorkspace.json()).state, workspaceState);
+
     const listing = await fetch(`${base}/api/operations?branchId=branch-api`);
     const data = await listing.json();
     assert.equal(data.version, 1);
