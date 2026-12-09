@@ -1,6 +1,6 @@
 # Koffein Store
 
-**Estado:** primer slice implementado e integrado en `main`. Compatibilidad vinext, TypeScript, pruebas unitarias y build de Cloudflare pasan en GitHub Actions. **Se creó el Worker `koffein` como destino vacío de Store; la aplicación todavía no se ha publicado ahí.**
+**Estado:** primer slice implementado e integrado en `main`. Compatibilidad vinext, TypeScript, pruebas unitarias y build de Cloudflare pasan en GitHub Actions. **Worker `koffein` creado y conectado a Workers Builds.** La publicación queda condicionada a que compile y pase el smoke test HTTP.
 
 ## Autoridad comercial
 
@@ -32,7 +32,7 @@ Cloudflare recomienda vinext para nuevas aplicaciones Next.js en Workers; vinext
 - `WOOCOMMERCE_STORE_API_URL` puede apuntar a una Store API compatible; por defecto usa `https://koffein.mx/wp-json/wc/store/v1`.
 - Los precios vienen de `prices.price` / `prices.price_range` y se convierten usando `currency_minor_unit`.
 - Las imágenes, nombres, atributos y descripciones son los publicados por WooCommerce.
-- Se cachea el GET de catálogo durante 120 segundos.
+- Se cachea el GET de catálogo durante 120 segundos. Vinext usa `kvDataAdapter()` y el binding `VINEXT_KV_CACHE` en Workers KV para persistir el data cache/ISR.
 - Si Store API falla, la app muestra un estado de error y un enlace a la tienda oficial; no presenta datos de demostración.
 - El enlace de compra se valida para que solo abra `https://koffein.mx` y solo aparece para productos disponibles y comprables según WooCommerce.
 
@@ -45,26 +45,25 @@ Cloudflare recomienda vinext para nuevas aplicaciones Next.js en Workers; vinext
 
 ## Estado de publicación
 
-Cloudflare confirmó que la cuenta asociada al Worker actual está desconectada de GitHub para Workers Builds. El intento de crear la conexión al repositorio devuelve el error `This project is disconnected from your Git account`. No se creó el Worker de Store ni se modificó `koffein-digital-menu`.
+Workers Builds está conectado a `mejoaandres82-ui/Koffein`, rama `main`, con root `/apps/koffein-store`. El Worker de Store se llama `koffein` y permanece separado de `koffein-digital-menu`. El primer build confirmó que la app compila, pero el deploy exigió un backend persistente para ISR; se añadió `kvDataAdapter()` más `VINEXT_KV_CACHE: bindings.kv()` para que Cloudflare aprovisione el namespace al publicar.
 
-Para habilitar despliegue automático: conectar `mejoaandres82-ui/Koffein` desde Cloudflare Workers Builds, autorizar la conexión GitHub y crear el Worker build trigger para esta app:
+Configuración de Workers Builds activa para esta app:
 - Root directory: `/apps/koffein-store`
 - Build command: `pnpm run build`
 - Deploy command: `pnpm exec vinext-cloudflare deploy --skip-build`
 - Worker name: `koffein` (Worker ya creado en Cloudflare; dedicado a Store y separado de `koffein-digital-menu`)
 - Branch: `main`
-- Build Token: crear/seleccionar uno desde el flujo de Workers Builds; no guardar el secreto en el repositorio.
+- Build Token: `koffein build token`; el UUID se conserva únicamente en la configuración de Cloudflare.
 
-`@vinext/cloudflare` compila y genera el Cloudflare Build Output; `--skip-build` permite que el comando de despliegue reutilice la salida validada por el Build command. La cuenta necesita la conexión GitHub y el Build Token/trigger con permisos de despliegue. No se han creado secretos ni tokens desde este repositorio.
+`@vinext/cloudflare` compila y genera el Cloudflare Build Output; `--skip-build` permite que el comando de despliegue reutilice la salida validada por el Build command. La conexión GitHub, el trigger y el Build Token están configurados en Cloudflare, fuera del repositorio.
 
 ## Próxima fase
 
-1. Conectar GitHub con Workers Builds en la cuenta Cloudflare.
-2. Crear el Build Token/trigger para el Worker `koffein-store`.
-3. Publicar y probar Store API desde el Worker.
-4. Validar producto/variantes, stock, precio e imágenes en escritorio/móvil.
-5. Implementar carrito headless con Cart-Token solo después de probar CORS/sesión, envío, gateway, webhook y reintentos en staging.
-6. Mantener el checkout oficial como rollback hasta que la prueba end-to-end sea aprobada.
+1. Publicar y probar Store API desde el Worker `koffein`.
+2. Validar producto/variantes, stock, precio e imágenes en escritorio/móvil.
+3. Configurar dominio de Store solo después del smoke test.
+4. Implementar carrito headless con Cart-Token solo después de probar CORS/sesión, envío, gateway, webhook y reintentos en staging.
+5. Mantener el checkout oficial como rollback hasta que la prueba end-to-end sea aprobada.
 
 ## Comandos
 
