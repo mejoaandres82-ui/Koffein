@@ -334,3 +334,22 @@
  .kcx-app .kcx-hero-image,.kcx-app .kcx-house-story-image img,.kcx-app .kcx-roastery-art img,.kcx-app .kcx-reference-pillar,.kcx-app .kcx-button{animation:none!important;transition:none!important}
  .kcx-app .kcx-reference-pillar:hover,.kcx-app .kcx-button:hover,.kcx-app .kcx-house-story-image:hover img,.kcx-app .kcx-roastery-art:hover img{transform:none!important}
 }
+
+
+/* Explicitly restore the story photograph after the older theme hid it. */
+.kcx-app .kcx-roastery-art { display:block!important; }
+.kcx-app .kcx-roastery-art img { display:block; }
+.kcx-app .kcx-eyebrow span { display:inline!important; }
+.kcx-static-notice {
+  padding:8px 16px!important;
+  border:0!important;
+  border-bottom:1px solid rgba(215,173,101,.15)!important;
+  background:#171310!important;
+  color:#cdb99d!important;
+  font:8px/1.6 "Space Mono",monospace!important;
+  letter-spacing:.08em!important;
+}
+.kcx-static-notice strong { color:#d7ad65!important; }
+@media(prefers-reduced-motion:reduce){
+  .kcx-app .kcx-roastery-art img { transition:none!important;transform:none!important; }
+}
