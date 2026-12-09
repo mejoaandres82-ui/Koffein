@@ -24,6 +24,7 @@ export class ControlStoreError extends Error {
 
 export class ControlStore {
   constructor(databasePath) {
+    this.databasePath = databasePath;
     mkdirSync(path.dirname(databasePath), { recursive: true });
     this.db = new DatabaseSync(databasePath);
     this.db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
