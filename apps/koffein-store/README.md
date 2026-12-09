@@ -16,6 +16,13 @@ La tienda vende café en grano y presentaciones publicadas por Koffein. No dupli
 
 La página oficial ya presenta el café El Mirador con opciones de presentación y flujo de carrito. El primer sprint debe inspeccionar todos los productos reales y el gateway activo, sin inventar stock ni precios.
 
+## Starter específico revisado
+
+- [vakulkin/nextjs-woocommerce](https://github.com/vakulkin/nextjs-woocommerce): 15 estrellas observadas, Next.js 16/React 19, WooCommerce Store API, Zustand, Zod, ISR y Server Actions. Su README declara Stripe Checkout y webhooks; no aparece una licencia declarada en la ficha consultada. Sirve como referencia de patrones, pero no como fork aprobado ni como autorización para cambiar el gateway de Koffein.
+- [Onixaz/nextjs-woocommerce-storefront](https://github.com/Onixaz/nextjs-woocommerce-storefront): 99 estrellas, pero último push observado en 2023; no es buena base nueva sin una modernización sustancial.
+
+Como no hay un starter específico con una comunidad y licencia suficientemente sólidas, conviene construir el adaptador a WooCommerce Store API directamente sobre el frontend elegido, en vez de adoptar un repositorio pequeño y acoplado a Stripe.
+
 ## Stack propuesto
 
 - Next.js + React + TypeScript para SEO, rutas de producto y páginas de colección.
