@@ -232,7 +232,7 @@
     var roastery = config.showRoastery !== false
       ? '<section class="kcx-roastery kcx-house-story" id="kcx-roastery" aria-labelledby="kcx-roastery-title">' +
           '<div class="kcx-roastery-copy"><div class="kcx-section-kicker">KOFFEIN / CASA TOSTADORA</div><h2 id="kcx-roastery-title">El sabor empieza mucho antes del <em>primer sorbo.</em></h2><p>Origen, tueste y preparación. Hay un oficio detrás de cada taza y una historia que merece conocerse.</p><p>Koffein ha compartido que utiliza paneles solares para alimentar su tostador eléctrico: una parte de su historia que conecta café, tecnología y energía.</p><a class="kcx-text-link" href="' + escapeHtml(config.contactUrl || "#") + '">Conoce la casa <span aria-hidden="true">↗</span></a></div>' +
-          '<div class="kcx-roastery-art kcx-house-story-image"><img src="' + escapeHtml(config.storyPhotoUrl || config.heroPhotoUrl || "") + '" alt="Granos de café sobre una superficie oscura, fotografía editorial temporal" loading="lazy" decoding="async" /><span>EL OFICIO DETRÁS DE CADA TAZA · KOFFEIN</span></div>' +
+          '<div class="kcx-roastery-art kcx-house-story-image"><img src="' + escapeHtml(config.storyPhotoUrl || config.heroPhotoUrl || "") + '" alt="Granos de café sobre una superficie oscura, fotografía editorial temporal" loading="lazy" decoding="async" /><span>FOTOGRAFÍA: MARCIA SALIDO / PEXELS</span></div>' +
         '</section>'
       : "";
 
@@ -309,8 +309,8 @@
               '<h1>Hay más en tu café de lo que <em>imaginas.</em></h1>' +
               '<p>Una taza puede ser el comienzo de algo nuevo. Explora sabores, conoce historias y encuentra lo que disfrutas.</p>' +
               '<div class="kcx-hero-actions">' +
-                '<a class="kcx-button kcx-button-primary" href="#kcx-catalogue">Ver la carta ↘</a>' +
-                '<a class="kcx-button kcx-button-quiet" href="#kcx-visit">Cómo llegar</a>' +
+                '<a class="kcx-button kcx-button-primary" href="#kcx-finder">Discover your taste ↗</a>' +
+                '<a class="kcx-button kcx-button-quiet" href="#kcx-catalogue">Ver la carta</a>' +
               '</div>' +
               '<div class="kcx-hero-meta" role="group" aria-label="Origen y oficio Koffein"><span>CAFÉ DE ESPECIALIDAD</span><span>CASA TOSTADORA</span><span>QUERÉTARO</span></div>' +
             '</div>' +
