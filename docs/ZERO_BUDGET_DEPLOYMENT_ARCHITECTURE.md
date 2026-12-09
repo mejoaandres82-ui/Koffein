@@ -1,82 +1,66 @@
-# Koffein zero-budget deployment architecture
+# Arquitectura de despliegue Koffein — estado actual y siguiente paso
 
-**Decision:** publish the V15 customer experience as Cloudflare Workers Static Assets using Wrangler. Do not use the dashboard's simple uploader for this multi-module app.
+**Actualizado:** 9 de diciembre de 2026.
 
-## Why this change is necessary
+## Aplicaciones y despliegue
 
-The accessible site `koffeindotblog.wordpress.com` is on the WordPress.com free platform and cannot install the current PHP plugin. The V15 repo previously contained only a WordPress/WooCommerce adapter, not a standalone entrypoint.
+| Aplicación | Estado | Hosting previsto | Fuente de verdad |
+|---|---|---|---|
+| Koffein Store | La tienda oficial está en koffein.mx; este repositorio aún no contiene una nueva Store headless. | Mantener WooCommerce mientras se desarrolla un frontend premium conectado a Store API. | WooCommerce |
+| Koffein Menu | App V15 publicada en Cloudflare Worker. | Workers Static Assets; Worker actual: koffein-digital-menu. | Catálogo V15 con estados de validación y futura API de Control |
+| Koffein Control | Aún no desplegado ni conectado. | Local-first en el equipo/servidor del restaurante; acceso remoto solo detrás de Cloudflare Tunnel + Access. | Base operativa de Control |
 
-The new `apps/koffein-storefront` build reuses the existing HTML/CSS/JS experience and asset library without WordPress, PHP, or WooCommerce.
+## Worker actual
 
-The dashboard uploader rejected the archive with: "This uploader does not yet support projects that require a build process. Multiple JavaScript files were found. Please use wrangler deploy instead for full feature support." This is expected for the multi-file app and is not evidence of a malformed build. Cloudflare recommends Workers Static Assets and `wrangler deploy` for new static sites.
+Host público del menú:
+https://koffein-digital-menu.koffein.workers.dev
 
-## Zero-budget topology
+Configuración:
+- apps/koffein-storefront/wrangler.jsonc
+- assets generados desde apps/koffein-storefront/source-assets
+- build script: apps/koffein-storefront/build.mjs
+- Wrangler fijado en 4.171.1 por los scripts del paquete.
 
-```text
-Customer browser
-   |
-   v
-Cloudflare Workers Static Assets
-   |-- static HTML/CSS/JS modules
-   |-- V15 catalog + concept posters
-   |-- 62 menu GLBs + 29 serviceware GLBs
-   |
-   +-- Future order API: Worker routes + D1 (only after design and validation)
-   |
-   +-- Future staff integration: Cloudflare Tunnel
-                       |
-                       v
-                FloCafe on Windows
-                localhost:3001
-```
+Comandos desde la raíz:
 
-## Actual Cloudflare account state (2026-12-08)
-
-- The account's Workers.dev subdomain is enabled as `koffein`.
-- No Worker scripts were present before this deployment work.
-- No DNS zones are managed in this account.
-- An empty Pages Direct Upload project `koffein-digital-menu` was created earlier, but it has no deployments and is not used by the Workers Static Assets deployment.
-
-The Workers Static Assets script name is `koffein-digital-menu`. Its intended public hostname is `https://koffein-digital-menu.koffein.workers.dev`.
-
-## Build and deploy
-
-The config is `apps/koffein-storefront/wrangler.jsonc` and points at `./dist`. Wrangler CLI is pinned to 4.171.1 in the app's scripts.
-
-From PowerShell at the repository root:
-
-```powershell
-npx --yes wrangler@4.171.1 login
+~~~powershell
 npm --prefix apps/koffein-storefront run verify
 npm --prefix apps/koffein-storefront run deploy:dry-run
 npm --prefix apps/koffein-storefront run deploy
-```
+~~~
 
-Authentication is an interactive Cloudflare browser login. Never put API credentials in source control or paste them into chat. Later updates use the same deploy script after pulling main.
+## Contenido del paquete de Menu
 
-## Static asset constraints
+- Catálogo canónico V15 con 62 productos.
+- HTML/CSS/JS y recomendaciones.
+- SVG del grano de café y motion 2D propio.
+- Sin modelos GLB, Three.js o model viewers en el paquete actual.
+- Sin WooCommerce cart/checkout, pagos o pedido QR a Control.
+- Sin movimientos automáticos de inventario.
 
-Cloudflare Workers Free currently allows up to 20,000 static files per Worker version and 25 MiB per individual asset. The build script and automated tests enforce both limits. The current storefront package has 210 files including 91 GLBs.
+Precios y disponibilidad transcritos no se convierten por sí solos en autorización comercial. La compra en línea de café sucede en la tienda oficial de Koffein; el menú del local permanece informativo hasta conectar y probar pedidos.
 
-## Hosting decision and plan terms
+## Dominio y DNS
 
-- **Cloudflare Workers Static Assets Free:** primary pilot host. Static asset requests are free and unlimited; static assets have no additional storage charge.
-- **Cloudflare Pages Free:** an empty Direct Upload project exists but is not the deployment target for this flow.
-- **Vercel Hobby:** not used for a client/commercial deployment. Vercel's terms restrict Hobby to personal or non-commercial use; Vercel Pro is paid.
-- **WordPress.com Free:** retained as a separate blog if desired; it is not the app host and cannot install the plugin.
+El Worker workers.dev es el host de Menu por ahora. Los nombres store.koffein.mx, menu.koffein.mx o control.koffein.mx son destinos propuestos, no dominios ya configurados. Antes de asignarlos hay que confirmar que la zona DNS de Koffein está disponible en la cuenta Cloudflare correcta y que no se interrumpe el sitio oficial.
 
-## Scope boundary of the first deployment
+## Control local-first y acceso remoto
 
-Included: the 62-product V15 menu, styling, recommendations, Coffee Lab, favorites, conceptual 3D menu models, serviceware prototypes and responsive frontend.
+- No exponer el puerto local del POS, API, SQLite, KDS o impresoras directamente a Internet.
+- Para acceso remoto, instalar Cloudflare Tunnel en el servidor local y proteger la aplicación con Cloudflare Access, identidad y MFA.
+- El QR público debe llamar a una API autenticada; nunca a SQLite ni a un endpoint de inventario abierto.
+- Diseñar sincronización con outbox/idempotencia, log de errores y reintentos. Si el Internet cae, caja y cocina deben seguir operando y sincronizar después.
+- Backups automáticos locales y remotos; probar la restauración antes de producción.
 
-Not included: verified live prices/availability, WooCommerce cart/checkout, card payments, persistent order storage, restaurant order dashboard, automatic ingredient inventory synchronization, or production FloCafe API connection.
+## Reglas de despliegue
 
-Products stay non-orderable unless the business approves an actual ordering channel and provides validated prices, modifiers, availability and contact/payment configuration.
+1. Build y tests verdes.
+2. Wrangler deploy --dry-run aprobado.
+3. Verificar manifest y assets del release.
+4. Desplegar el Worker de menú sin alterar la tienda oficial.
+5. Verificar URL pública, scripts, CSS, manifiesto V15 y caché.
+6. Store requiere una prueba de producto/variación/carrito/checkout con el gateway real.
+7. Control requiere pruebas en red local, backup/restore, permisos y caída de Internet antes de conectarse con Menu.
+8. No activar un flujo de pedido/pago/inventario hasta recorrerlo end-to-end en staging.
 
-## Cloudflare Tunnel gate
-
-Quick Tunnels supply a temporary `trycloudflare.com` hostname with no account/domain requirement and are useful for isolated connectivity tests. They change hostnames, have no uptime guarantee, and are not production tunnels.
-
-A stable named Cloudflare Tunnel needs a domain zone managed by the account. The connected account currently has no zones; the WordPress.com subdomain is not an owned DNS zone and cannot be moved into Cloudflare DNS.
-
-Do not expose FloCafe port 3001 directly to the internet. Run `cloudflared` on the machine hosting FloCafe and route through an authenticated tunnel only after the domain and security policy are in place.
+No subir tokens, API keys, credenciales de Cloudflare, claves WooCommerce o secretos de pago al repositorio ni al navegador.
