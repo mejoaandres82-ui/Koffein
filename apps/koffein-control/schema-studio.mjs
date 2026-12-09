@@ -31,6 +31,10 @@ export class SchemaStudio {
         action TEXT NOT NULL, actor TEXT NOT NULL, details_json TEXT NOT NULL, created_at TEXT NOT NULL
       ) STRICT;
     `);
+    const migrationColumns = this.db.prepare('PRAGMA table_info(schema_migrations)').all().map(column=>column.name);
+    if (!migrationColumns.includes('backup_path')) {
+      this.db.exec("ALTER TABLE schema_migrations ADD COLUMN backup_path TEXT NOT NULL DEFAULT ''");
+    }
   }
 
   inspect() {
