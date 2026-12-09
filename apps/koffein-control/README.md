@@ -61,6 +61,23 @@ En Windows PowerShell también funciona `npm start` desde esta carpeta. La app s
 
 El MVP es estático, sin dependencias y no se despliega a Cloudflare. La persistencia de navegador sirve para validar la experiencia; no equivale a una base de datos local de escritorio con garantías transaccionales. No tiene autenticación ni permisos reales. Los puertos POS/KDS no están expuestos a Internet y no deben publicarse.
 
+
+## Núcleo local SQLite · fase 1
+
+El servidor ahora inicializa una base SQLite persistente fuera del repositorio, por defecto en `~/.koffein-control/control.sqlite` (Windows: carpeta de usuario `.koffein-control`). Puedes cambiar la ruta con `KOFFEIN_CONTROL_DB`. Requiere Node.js **22.13+**; no instala paquetes externos. SQLite usa WAL, claves foráneas y transacciones `BEGIN IMMEDIATE`.
+
+### API local
+
+- `GET /api/health`: salud de SQLite y modo de journal.
+- `GET /api/operations?branchId=...`: versión de sucursal y libro de operaciones reciente.
+- `POST /api/operations`: agrega una operación con `requestId` idempotente y `expectedVersion` optimista.
+
+Tipos de evento aceptados: `order.created`, `order.sent_to_station`, `order.started`, `order.ready`, `order.delivered`, `payment.recorded`, `cash.opened`, `cash.movement_recorded`, `cash.closed`, `inventory.received`, `inventory.consumed`, `inventory.wasted`, `purchase_order.created`, `purchase_order.approved`, `purchase_order.received` y `recipe.versioned`.
+
+La API escucha por defecto únicamente en `127.0.0.1`; rechaza hosts no locales y exige un Origin local exacto en escrituras. El payload tiene límite de 48 KB, y cada sucursal conserva una versión monotónica. Reintentar el mismo `requestId` devuelve la operación original; una versión desactualizada produce HTTP 409 sin escribir. No habilites `HOST=0.0.0.0` ni publiques este puerto.
+
+**Alcance honesto de esta fase:** el libro SQLite es un registro transaccional durable de operaciones, no reemplaza todavía el estado IndexedDB que usa la interfaz. No existe autenticación de empleados, permisos, sincronización ni reglas de negocio de producción. La siguiente fase debe conectar los casos de uso del POS/KDS/inventario a este repositorio y agregar autenticación local antes de un piloto.
+
 ## Evaluación FloCafe
 
 [Evaluación técnica y pruebas Windows](../../docs/FLOCAFE_CONTROL_SPIKE.md) · [Repositorio upstream FloCafe](https://github.com/FreeOpenSourcePOS/FloCafe).
