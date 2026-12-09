@@ -230,9 +230,9 @@
       : "";
 
     var roastery = config.showRoastery !== false
-      ? '<section class="kcx-roastery" id="kcx-roastery">' +
-          '<div class="kcx-roastery-art" aria-hidden="true"><span class="kcx-sun"></span><span class="kcx-orbit orbit-a"></span><span class="kcx-orbit orbit-b"></span><span class="kcx-roast-mark">K / R</span></div>' +
-          '<div class="kcx-roastery-copy"><div class="kcx-section-kicker">La tostadora</div><h2>El sol también participa en el tueste.</h2><p>Koffein comunica que utiliza paneles solares para alimentar su tostador eléctrico. Queremos que conozcas el oficio detrás del café: origen, tueste y preparación, sin convertir la tecnología en una promesa que no podamos demostrar.</p><a class="kcx-text-link" href="' + escapeHtml(config.contactUrl || "#") + '">Conoce la casa <span aria-hidden="true">↗</span></a></div>' +
+      ? '<section class="kcx-roastery kcx-house-story" id="kcx-roastery" aria-labelledby="kcx-roastery-title">' +
+          '<div class="kcx-roastery-copy"><div class="kcx-section-kicker">KOFFEIN / CASA TOSTADORA</div><h2 id="kcx-roastery-title">El sabor empieza mucho antes del <em>primer sorbo.</em></h2><p>Origen, tueste y preparación. Hay un oficio detrás de cada taza y una historia que merece conocerse.</p><p>Koffein ha compartido que utiliza paneles solares para alimentar su tostador eléctrico: una parte de su historia que conecta café, tecnología y energía.</p><a class="kcx-text-link" href="' + escapeHtml(config.contactUrl || "#") + '">Conoce la casa <span aria-hidden="true">↗</span></a></div>' +
+          '<div class="kcx-roastery-art kcx-house-story-image"><img src="' + escapeHtml(config.storyPhotoUrl || config.heroPhotoUrl || "") + '" alt="Interior y barra de Koffein en Querétaro" loading="lazy" decoding="async" /><span>EL OFICIO DETRÁS DE CADA TAZA · KOFFEIN</span></div>' +
         '</section>'
       : "";
 
@@ -241,13 +241,9 @@
           '<div class="kcx-visit-card"><span class="kcx-visit-label">KOFFEIN / CASA TOSTADORA</span><strong>Querétaro, México.</strong><span>Calle Vicente Guerrero Nte. 10</span><span>Centro Histórico</span><a href="' + escapeHtml(config.mapsUrl || "#") + '" target="_blank" rel="noopener">Cómo llegar <span aria-hidden="true">↗</span></a></div>' +
         '</section>';
 
-    var craft = '<section class="kcx-craft" id="kcx-oficio" aria-labelledby="kcx-craft-title">' +
-          '<div class="kcx-craft-topline"><span>02 / DETRÁS DE LA TAZA</span><span>ORIGEN · TUESTE · PREPARACIÓN</span></div>' +
-          '<div class="kcx-craft-layout">' +
-            '<div class="kcx-craft-art" aria-hidden="true"><div class="kcx-craft-orbit orbit-one"></div><div class="kcx-craft-orbit orbit-two"></div><span class="kcx-craft-mark">K</span><span class="kcx-craft-art-caption">THE ART OF COFFEE</span><span class="kcx-craft-coordinate">CENTRO HISTÓRICO / QUERÉTARO</span></div>' +
-            '<div class="kcx-craft-copy"><div class="kcx-section-kicker">El oficio también importa</div><h2 id="kcx-craft-title">El sabor empieza mucho antes del <em>primer sorbo.</em></h2><p>El café no termina en la extracción. Su origen, el tueste y la manera de prepararlo construyen una experiencia distinta en cada taza.</p><p>Koffein ha compartido que utiliza paneles solares para alimentar su tostador eléctrico: una parte de su historia que conecta oficio, tecnología y energía.</p><a class="kcx-text-link" href="' + escapeHtml(config.contactUrl || "#") + '">Conoce la casa <span aria-hidden="true">↗</span></a></div>' +
-          '</div>' +
-          '<div class="kcx-craft-index"><div><span>01</span><strong>Origen</strong><p>El lugar y el proceso dan contexto a cada grano.</p></div><div><span>02</span><strong>Tueste</strong><p>El oficio transforma el potencial del café.</p></div><div><span>03</span><strong>Preparación</strong><p>El método cambia el ritmo y la expresión de la taza.</p></div></div>' +
+    var craft = '<section class="kcx-craft kcx-hero-story-panel" id="kcx-oficio" aria-labelledby="kcx-craft-title">' +
+          '<div class="kcx-craft-topline"><span>01 / KOFFEIN · CASA TOSTADORA</span><span>ORIGEN · TUESTE · PREPARACIÓN</span></div>' +
+          '<div class="kcx-craft-copy"><div class="kcx-section-kicker">El arte de hacer café</div><h2 id="kcx-craft-title">Tu café de siempre puede ser el principio de algo que todavía no has descubierto.</h2><p>Explora sabores, conoce procesos y encuentra una taza que conecte con lo que hoy te apetece.</p><a class="kcx-text-link" href="#kcx-finder">Descubre tu gusto <span aria-hidden="true">↗</span></a></div>' +
         '</section>';
 
     var coffeeLab = config.showCoffeeLab !== false
@@ -260,6 +256,34 @@
         '</section>'
       : "";
 
+
+    var pillars = '<section class="kcx-reference-pillars" aria-label="Explora Koffein">' +
+      '<a class="kcx-reference-pillar" href="#kcx-finder"><span class="kcx-reference-icon" aria-hidden="true">◉</span><small>01 / DISCOVER</small><strong>Find your taste</strong><p>Reconoce lo que te gusta y explora nuevas posibilidades.</p><b>EXPLORAR ↗</b></a>' +
+      '<a class="kcx-reference-pillar" href="#kcx-journal"><span class="kcx-reference-icon" aria-hidden="true">✧</span><small>02 / JOURNAL</small><strong>Read the story</strong><p>Ideas, procesos y cultura que viven detrás de cada taza.</p><b>LEER HISTORIAS ↗</b></a>' +
+      '<a class="kcx-reference-pillar" href="#kcx-catalogue"><span class="kcx-reference-icon" aria-hidden="true">◌</span><small>03 / COLLECTION</small><strong>Explore the menu</strong><p>Descubre bebidas, alimentos y cafés disponibles en Koffein.</p><b>VER LA CARTA ↗</b></a>' +
+      '<a class="kcx-reference-pillar" href="#kcx-experiences"><span class="kcx-reference-icon" aria-hidden="true">♧</span><small>04 / EXPERIENCES</small><strong>Beyond the cup</strong><p>Conceptos para llevar el descubrimiento de la pantalla a la barra.</p><b>CONOCER IDEAS ↗</b></a>' +
+    '</section>';
+    var journal = '<section class="kcx-journal" id="kcx-journal" aria-labelledby="kcx-journal-title">' +
+      '<div class="kcx-journal-topline"><span>02 / KOFFEIN JOURNAL</span><span>ORIGINS · TASTE · CULTURE</span></div>' +
+      '<div class="kcx-journal-heading"><div><span class="kcx-section-kicker">Historias para mirar más de cerca</span><h2 id="kcx-journal-title">Hay mucho más <em>detrás de una taza.</em></h2></div><p>Ideas, procesos y preguntas para descubrir el café sin tener que saberlo todo de antemano.</p></div>' +
+      '<div class="kcx-journal-grid">' +
+        '<article class="kcx-journal-card"><span>01 / THE TASTE</span><h3>¿Por qué dos cafés pueden saber tan diferente?</h3><p>Origen, variedad, proceso, tueste y preparación cambian lo que percibimos en cada taza.</p><details><summary>Leer historia <span>＋</span></summary><p>Un café no tiene un solo sabor inevitable. Lo que ocurre antes y durante la preparación influye en su aroma, acidez, cuerpo y dulzor percibido. Comparar dos tazas es una forma sencilla de empezar a reconocer esas diferencias.</p><a href="#kcx-catalogue">Explorar cafés disponibles ↗</a></details></article>' +
+        '<article class="kcx-journal-card"><span>02 / ORIGINS</span><h3>Antes de llegar a tu taza, hay un origen.</h3><p>Una historia que empieza en el cultivo y continúa en cada decisión del proceso.</p><details><summary>Leer historia <span>＋</span></summary><p>La región, la variedad y el procesamiento forman parte del contexto de un café. Conocer esos datos ayuda a entender por qué dos granos pueden ofrecer experiencias distintas. Los orígenes concretos de cada lote se mostrarán cuando estén documentados por Koffein.</p><a href="#kcx-catalogue">Conocer la colección ↗</a></details></article>' +
+        '<article class="kcx-journal-card"><span>03 / THE PROCESS</span><h3>El tueste no es el final del camino.</h3><p>Es una de las etapas que transforma el potencial del grano antes de prepararlo.</p><details><summary>Leer historia <span>＋</span></summary><p>Durante el tueste, el calor transforma los compuestos del grano y desarrolla aromas. Después, el método de preparación influye en cómo se expresan en la taza. Koffein ha compartido que utiliza un tostador eléctrico alimentado con paneles solares.</p><a href="#kcx-oficio">Conocer el oficio ↗</a></details></article>' +
+      '</div>' +
+      '<p class="kcx-journal-note">CONTENIDO EDITORIAL INTRODUCTORIO · Los perfiles y datos de lotes específicos se publican únicamente cuando están documentados.</p>' +
+    '</section>';
+    var experiences = '<section class="kcx-experiences" id="kcx-experiences" aria-labelledby="kcx-experiences-title">' +
+      '<div class="kcx-journal-topline"><span>05 / KOFFEIN EXPERIENCES</span><span>IDEAS TO TAKE OFF-SCREEN</span></div>' +
+      '<div class="kcx-journal-heading"><div><span class="kcx-section-kicker">El descubrimiento también sucede en persona</span><h2 id="kcx-experiences-title">Hay cosas que se entienden <em>mejor en la mesa.</em></h2></div><p>Conceptos de experiencias que Koffein podría desarrollar. No representan actividades, fechas ni reservaciones confirmadas.</p></div>' +
+      '<div class="kcx-experience-grid">' +
+        '<article><span>IDEA 01</span><h3>The Tasting Table</h3><p>Comparar dos o tres cafés para reconocer diferencias de aroma, cuerpo y sabor.</p></article>' +
+        '<article><span>IDEA 02</span><h3>Origin of the Month</h3><p>Una edición dedicada a conocer el origen y el proceso de un café disponible.</p></article>' +
+        '<article><span>IDEA 03</span><h3>Learn Your Coffee</h3><p>Una sesión introductoria para entender métodos y aprender a describir lo que disfrutas.</p></article>' +
+        '<article><span>IDEA 04</span><h3>Behind the Roast</h3><p>Un acercamiento al tostado y a las decisiones que ocurren antes de preparar una taza.</p></article>' +
+      '</div>' +
+      '<div class="kcx-experience-disclaimer">PROPUESTAS PARA DESARROLLO · CONSULTA CON KOFFEIN SI EXISTEN EXPERIENCIAS ACTIVAS.</div>' +
+    '</section>';
     root.innerHTML =
       '<div class="kcx-app">' +
         '<header class="kcx-header">' +
@@ -268,7 +292,7 @@
             '<span class="kcx-wordmark">KOFFEIN<span>CASA TOSTADORA</span></span>' +
           '</a>' +
           '<nav class="kcx-header-nav" aria-label="Navegación principal">' +
-            '<a href="#kcx-catalogue">La carta</a><a href="#kcx-oficio">El oficio</a><a href="#kcx-visit">Visítanos</a>' +
+            '<a href="#kcx-catalogue">MENU</a><a href="#kcx-journal">JOURNAL</a><a href="#kcx-finder">TASTE</a><a href="#kcx-visit">VISIT</a>' +
           '</nav>' +
           '<div class="kcx-header-actions">' +
             (config.staticMenuOnly
@@ -282,8 +306,8 @@
             '<div class="kcx-hero-copy">' +
               '<div class="kcx-eyebrow"><picture class="kcx-steam-mark"><source media="(prefers-reduced-motion: reduce)" srcset="/assets/kcx-coffee-steam-still.svg"><img src="/assets/kcx-coffee-steam-motion.svg" alt="" aria-hidden="true" width="34" height="34" /></picture><span>CASA TOSTADORA · CENTRO HISTÓRICO</span></div>' +
               '<div class="kcx-hero-index"><span>CASA TOSTADORA</span><span>QUERÉTARO · MÉXICO</span></div>' +
-              '<h1>El arte de hacer <em>café.</em></h1>' +
-              '<p>Un lugar para descubrir el café de especialidad desde el origen hasta la taza. Preparaciones, sabores y momentos que merecen una pausa.</p>' +
+              '<h1>Hay más en tu café de lo que <em>imaginas.</em></h1>' +
+              '<p>Una taza puede ser el comienzo de algo nuevo. Explora sabores, conoce historias y encuentra lo que disfrutas.</p>' +
               '<div class="kcx-hero-actions">' +
                 '<a class="kcx-button kcx-button-primary" href="#kcx-catalogue">Ver la carta ↘</a>' +
                 '<a class="kcx-button kcx-button-quiet" href="#kcx-visit">Cómo llegar</a>' +
@@ -293,16 +317,20 @@
             '<div class="kcx-hero-visual" data-kcx-hero-visual>' +
               '<div class="kcx-hero-glow"></div><div class="kcx-hero-ring ring-one"></div><div class="kcx-hero-ring ring-two"></div>' +
               '<div class="kcx-hero-photo" data-kcx-hero-photo>' +
-                (config.heroPhotoUrl ? '<img class="kcx-hero-image" data-kcx-hero-image src="' + escapeHtml(config.heroPhotoUrl) + '" alt="Barra, equipo y tostador de Koffein en Querétaro" fetchpriority="high" decoding="async" />' : '') +
+                (config.heroPhotoUrl ? '<img class="kcx-hero-image" data-kcx-hero-image src="' + escapeHtml(config.heroStillLifeUrl || config.heroPhotoUrl) + '" alt="Fotografía editorial cenital de café y granos sobre fondo oscuro" fetchpriority="high" decoding="async" />' : '') +
                 '<div class="kcx-coffee-symbol" aria-hidden="true">K</div>' +
               '</div>' +
-              '<div class="kcx-hero-caption"><span>Tostado en Querétaro</span><a href="#kcx-catalogue">Ver la carta ↓</a></div>' +
+              '<div class="kcx-hero-caption"><span>Rafael Minguet Delgado / Pexels</span><a href="#kcx-catalogue">Explorar la colección ↓</a></div>' +
             '</div>' +
           '</section>' +
           craft +
+          pillars +
+          roastery +
+          finder +
+          journal +
 
           '<section class="kcx-catalogue" id="kcx-catalogue" aria-labelledby="kcx-catalogue-title">' +
-            '<div class="kcx-catalogue-topline"><span>03 / LA CARTA</span><span>COFFEE · TEA · FOOD · MORE</span></div>' +
+            '<div class="kcx-catalogue-topline"><span>04 / THE COLLECTION</span><span>COFFEE · TEA · FOOD · MORE</span></div>' +
             '<div class="kcx-section-heading"><div><div class="kcx-section-kicker">La selección Koffein</div><h2 id="kcx-catalogue-title">Encuentra tu próxima <em>taza favorita.</em></h2></div><p>Explora por categoría, descubre nuevas preparaciones y consulta los detalles de cada producto en su propia ficha.</p></div>' +
             '<div class="kcx-catalogue-tools">' +
               '<div class="kcx-segments" role="tablist" aria-label="Categorías del catálogo">' +
@@ -320,11 +348,8 @@
             '<div class="kcx-product-grid" data-kcx-product-grid></div>' +
             '<div class="kcx-catalogue-footer"><p>Los precios transcritos y la disponibilidad deben confirmarse en barra. Las fotografías marcadas son referencias editoriales; no representan necesariamente la preparación exacta de Koffein. Azúcar, lactosa y alérgenos se confirman con el equipo.</p><a href="' + escapeHtml(config.contactUrl || "#") + '">Consultar en barra ↗</a></div>' +
           '</section>' +
+          experiences +
           visit +
-
-          finder +
-          roastery +
-          coffeeLab +
 
 
         '</main>' +
