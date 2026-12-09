@@ -405,7 +405,20 @@
   function editorialFor(product) {
     var source = window.KCXMenuEditorial || {};
     var entry = source.products && source.products[String(product && (product.menuId || product.id) || "")];
-    return entry || {};
+    return Object.assign({
+      hook: "¿Qué se te antoja hoy?",
+      value: plainText(product && product.description || "Consulta los detalles de esta preparación en barra."),
+      photo: "",
+      nutrition: {
+        sugarFree: "Por confirmar",
+        noAddedSugar: "Por confirmar",
+        lactoseFree: "Por confirmar",
+        glutenFree: "Por confirmar",
+        vegan: "Por confirmar",
+        allergens: "Por confirmar con Koffein",
+        crossContact: "Por confirmar con Koffein"
+      }
+    }, entry || {});
   }
 
   function imageFor(product) {
@@ -433,13 +446,21 @@
   }
 
   function productDietaryMarkup(product) {
-    var detail = [product && product.description || "", ...(Array.isArray(product && product.ingredients) ? product.ingredients : [])].join(" ");
-    var plantMilk = /leche vegetal/i.test(detail);
-    var dairy = /\\b(leche|queso|crema|helado|parmesano|yogur|mantequilla|mascarpone)\\b/i.test(detail);
-    var dairyLabel = plantMilk ? "Tipo de leche y trazas: confirmar" :
-      dairy ? "Lácteos identificados en la carta" : "Lácteos: no especificados en la carta";
-    return '<div class="kcx-product-specs" aria-label="Información alimentaria">' +
-      '<span>' + dairyLabel + '</span><span>Azúcar: no especificada</span><span>Alérgenos: consultar en barra</span>' +
+    var nutrition = editorialFor(product).nutrition || {};
+    var fields = [
+      ["Sin azúcar", nutrition.sugarFree],
+      ["Sin azúcar añadida", nutrition.noAddedSugar],
+      ["Sin lactosa", nutrition.lactoseFree],
+      ["Sin gluten", nutrition.glutenFree],
+      ["Vegano", nutrition.vegan],
+      ["Alérgenos", nutrition.allergens],
+      ["Contacto cruzado", nutrition.crossContact]
+    ];
+    return '<div class="kcx-product-specs" aria-label="Especificaciones alimentarias">' +
+      '<strong class="kcx-product-specs-title">Especificaciones · por validar</strong>' +
+      fields.map(function (field) {
+        return '<span><b>' + escapeHtml(field[0]) + ':</b> ' + escapeHtml(field[1] || "Por confirmar") + '</span>';
+      }).join("") +
     '</div>';
   }
 
@@ -472,8 +493,11 @@
     var hook = editorial.hook || "¿Qué se te antoja hoy?";
     var value = editorial.value || plainText(product.description || "Consulta los detalles de esta preparación en barra.");
     var details = Array.isArray(product.ingredients) && product.ingredients.length ? product.ingredients.join(" · ") : String(product.description || "Detalle de preparación no documentado en la carta.");
+    var photoSource = editorial.photo && window.KCXMenuEditorial && window.KCXMenuEditorial.photos
+      ? window.KCXMenuEditorial.photos[editorial.photo]
+      : null;
     var photoMarkup = image
-      ? '<div class="kcx-product-photo"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(imageAltFor(product)) + '" loading="lazy" decoding="async" /><span class="kcx-photo-note">Foto editorial de referencia</span></div>'
+      ? '<div class="kcx-product-photo"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(imageAltFor(product)) + '" loading="lazy" decoding="async" /><a class="kcx-photo-note" href="' + escapeHtml(photoSource && photoSource.source || "#") + '" target="_blank" rel="noopener">Imagen temporal · ' + escapeHtml(photoSource && photoSource.credit || "referencia") + '</a></div>'
       : '<div class="kcx-product-photo is-unavailable"><span>Fotografía del producto por incorporar</span></div>';
     var live = product.storeProduct;
     var status = live ? (live.is_in_stock === false ? "Agotado" : (live.is_purchasable === false ? "Consultar en barra" : "Disponible")) :
