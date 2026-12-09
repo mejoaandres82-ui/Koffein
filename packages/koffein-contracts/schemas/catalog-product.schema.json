@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://koffein.mx/schemas/catalog-product.schema.json",
+  "title": "Koffein Catalog Product",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "channels",
+    "informationStatus"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "description": {
+      "type": "string"
+    },
+    "categoryId": {
+      "type": "string"
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "store",
+          "menu"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "informationStatus": {
+      "enum": [
+        "draft",
+        "verified",
+        "pending",
+        "conflict",
+        "range"
+      ]
+    },
+    "sourceSystem": {
+      "enum": [
+        "woocommerce",
+        "koffein-menu",
+        "koffein-control",
+        "manual"
+      ]
+    },
+    "sourceId": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "sourceVariantId": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          }
+        }
+      }
+    },
+    "prices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "channel",
+          "amountMinor",
+          "currency",
+          "status",
+          "source"
+        ],
+        "properties": {
+          "channel": {
+            "enum": [
+              "store",
+              "menu"
+            ]
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "currency": {
+            "const": "MXN"
+          },
+          "status": {
+            "enum": [
+              "published",
+              "pending",
+              "conflict",
+              "range",
+              "unavailable"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "dietary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sugarFree": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "noAddedSugar": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "lactoseFree": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "glutenFree": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "vegan": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "allergens": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confirmedBy": {
+          "type": "string"
+        },
+        "confirmedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "ingredients": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "photo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "alt": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "official",
+            "temporary_reference",
+            "pending"
+          ]
+        },
+        "credit": {
+          "type": "string"
+        }
+      }
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
