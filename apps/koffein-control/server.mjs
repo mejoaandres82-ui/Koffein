@@ -24,12 +24,12 @@ function sendJson(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
-async function readJson(request) {
+async function readJson(request, maxBytes = MAX_BODY_BYTES) {
   const chunks = [];
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw new ControlStoreError('BODY_TOO_LARGE', 'El cuerpo supera 64 KB.', 413);
+    if (size > maxBytes) throw new ControlStoreError('BODY_TOO_LARGE', `El cuerpo supera el límite de ${Math.floor(maxBytes / 1024)} KB.`, 413);
     chunks.push(chunk);
   }
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); }
@@ -70,7 +70,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           return sendJson(response, 200, controlStore.getWorkspace({ branchId, branchName }));
         }
         if (request.method === 'PUT' && url.pathname === '/api/workspace') {
-          const body = await readJson(request);
+          const body = await readJson(request, 2 * 1024 * 1024 + 16 * 1024);
           return sendJson(response, 200, { ok:true, ...controlStore.saveWorkspace(body) });
         }
         if (request.method === 'POST' && url.pathname === '/api/operations') {
