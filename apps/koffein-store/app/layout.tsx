@@ -43,21 +43,50 @@ function Footer() {
   return (
     <footer className="site-footer">
       <div className="footer-main">
-        <div>
+        <div className="footer-brand-column">
           <span className="footer-wordmark">Koffein.</span>
           <p>El arte de hacer café.</p>
+          <span className="footer-location">CASA TOSTADORA · QUERÉTARO, MÉXICO</span>
         </div>
-        <div className="footer-links">
+
+        <div className="footer-community">
+          <span className="eyebrow">ÚNETE A LA COMUNIDAD</span>
+          <h2>Siempre hay algo<br /><em>nuevo por descubrir.</em></h2>
+          <p>Conoce nuevos cafés, lanzamientos y noticias de Koffein.</p>
+          <a
+            className="footer-instagram"
+            href="https://www.instagram.com/koffein_mx/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span className="footer-instagram-mark" aria-hidden="true">◎</span>
+            Seguir a Koffein en Instagram <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <nav className="footer-links" aria-label="Explora Koffein">
+          <span className="footer-column-title">EXPLORA</span>
           <Link href="/cafes">Nuestros cafés</Link>
-          <a href="https://koffein-digital-menu.koffein.workers.dev/" target="_blank" rel="noreferrer">Carta del local</a>
+          <a href="https://koffein-digital-menu.koffein.workers.dev/" target="_blank" rel="noreferrer">La carta del local</a>
           <a href="https://koffein.mx/tostadora/">La tostadora</a>
           <a href="https://koffein.mx/contacto-visitanos/">Contacto y visita</a>
           <a href="https://koffein.mx/">Tienda oficial</a>
+        </nav>
+
+        <div className="footer-legal">
+          <span className="footer-column-title">INFORMACIÓN</span>
+          <span>Política de privacidad</span>
+          <span>Términos de Servicio</span>
+          <p>Los enlaces legales se habilitarán cuando Koffein confirme sus direcciones oficiales.</p>
         </div>
       </div>
+
       <div className="footer-bottom">
-        <span>QUERÉTARO · MÉXICO</span>
-        <span>© KOFFEIN CASA TOSTADORA</span>
+        <span>© KOFFEIN CASA TOSTADORA · QUERÉTARO, MÉXICO</span>
+        <span className="footer-credit">
+          Infraestructura por{" "}
+          <a href="https://glez-it.net/" target="_blank" rel="noreferrer">GLEZ IT ↗</a>
+        </span>
       </div>
     </footer>
   );
