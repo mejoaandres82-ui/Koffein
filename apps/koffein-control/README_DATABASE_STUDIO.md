@@ -35,7 +35,7 @@ A domain marked **no activity** is not automatically a schema defect. The curren
 
 La selección de patrones de dominio toma como referencia comparativa sistemas de restaurante consolidados (especialmente el desglose de inventario, recetas, lotes, compras, órdenes y caja de OrderRestro/URY), pero **no copia código ni importa sus frameworks**. El modelo SQL de Koffein es una implementación propia sobre SQLite.
 
-Cada guardado aceptado del workspace mantiene el snapshot de compatibilidad y proyecta, dentro de la misma transacción SQLite, las colecciones actuales a tablas relacionales:
+Cada guardado aceptado del workspace mantiene el snapshot de compatibilidad y proyecta, dentro de la misma transacción SQLite, las colecciones actuales a tablas relacionales. Los snapshots preexistentes se proyectan automáticamente en su primera lectura después de actualizar Control, sin cambiar su versión ni reconstruir eventos históricos:
 
 - Catálogo: `menu_categories`, `menu_items`.
 - Costeo: `ingredients`, `recipes`, `recipe_versions`, `recipe_components`.

@@ -55,3 +55,20 @@ test('recipe version history is immutable and same-version edits roll back the e
   assert.equal(store.getDomainProjectionState(first.branchId).workspaceVersion,2);
  });
 });
+
+test('existing pre-normalization workspace is backfilled on first read without changing its snapshot version',async()=>{
+ await withStore(store=>{
+  const state=base();
+  store.ensureBranch({id:state.branchId,name:state.branchName});
+  store.db.prepare('INSERT INTO workspace_snapshots(branch_id,version,state_json,updated_at) VALUES(?,?,?,?)')
+   .run(state.branchId,4,JSON.stringify(state),'2026-12-09T12:00:00.000Z');
+  assert.equal(store.getDomainProjectionState(state.branchId),null);
+  const loaded=store.getWorkspace({branchId:state.branchId,branchName:state.branchName});
+  assert.equal(loaded.version,4);
+  assert.deepEqual(loaded.state,state);
+  assert.equal(store.getDomainProjectionState(state.branchId).workspaceVersion,4);
+  assert.equal(Number(store.db.prepare('SELECT COUNT(*) AS count FROM menu_items').get().count),1);
+  assert.equal(Number(store.db.prepare('SELECT COUNT(*) AS count FROM orders').get().count),1);
+  assert.deepEqual(store.db.prepare('PRAGMA foreign_key_check').all(),[]);
+ });
+});
