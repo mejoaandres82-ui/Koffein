@@ -7,61 +7,61 @@
   // Sustituir por fotos propias aprobadas antes de usar como catálogo comercial definitivo.
   var photos = {
     espresso: {
-      url: "https://images.pexels.com/photos/12821515/pexels-photo-12821515.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      url: "https://images.pexels.com/photos/12821515/pexels-photo-12821515.jpeg?auto=compress&cs=tinysrgb&w=720&q=78",
       source: "https://www.pexels.com/photo/espresso-and-latte-on-table-12821515/",
       credit: "Olena Bohovyk",
       alt: "Fotografía de espresso y latte sobre una mesa de madera. Imagen temporal de referencia."
     },
     filter: {
-      url: "https://images.pexels.com/photos/5745641/pexels-photo-5745641.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      url: "https://images.pexels.com/photos/5745641/pexels-photo-5745641.jpeg?auto=compress&cs=tinysrgb&w=720&q=78",
       source: "https://www.pexels.com/photo/fresh-drip-coffee-with-filter-5745641/",
       credit: "Ryutaro Tsukata",
       alt: "Café preparado con filtro y carafe de vidrio. Imagen temporal de referencia."
     },
     coffee: {
-      url: "https://images.pexels.com/photos/12821515/pexels-photo-12821515.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      url: "https://images.pexels.com/photos/12821515/pexels-photo-12821515.jpeg?auto=compress&cs=tinysrgb&w=720&q=78",
       source: "https://www.pexels.com/photo/espresso-and-latte-on-table-12821515/",
       credit: "Olena Bohovyk",
       alt: "Café con leche y espresso en mesa de madera. Imagen temporal de referencia."
     },
     tea: {
-      url: "https://images.pexels.com/photos/31251534/pexels-photo-31251534.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      url: "https://images.pexels.com/photos/31251534/pexels-photo-31251534.jpeg?auto=compress&cs=tinysrgb&w=720&q=78",
       source: "https://www.pexels.com/photo/ceramic-teapot-and-cup-of-green-tea-on-tray-31251534/",
       credit: "Anh Nguyen",
       alt: "Taza y tetera con té verde. Imagen temporal de referencia."
     },
     matcha: {
-      url: "https://images.pexels.com/photos/13610948/pexels-photo-13610948.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      url: "https://images.pexels.com/photos/13610948/pexels-photo-13610948.jpeg?auto=compress&cs=tinysrgb&w=720&q=78",
       source: "https://www.pexels.com/photo/green-tea-in-a-cup-13610948/",
       credit: "Valeriya Kobzar",
       alt: "Matcha espumoso en taza sobre fondo verde. Imagen temporal de referencia."
     },
     cold: {
-      url: "https://images.pexels.com/photos/34046801/pexels-photo-34046801.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      url: "https://images.pexels.com/photos/34046801/pexels-photo-34046801.jpeg?auto=compress&cs=tinysrgb&w=720&q=78",
       source: "https://www.pexels.com/photo/cold-brew-coffee-with-ice-served-in-a-glass-34046801/",
       credit: "Nguyễn Tiến Thịnh",
       alt: "Cold brew con hielo en vaso de vidrio. Imagen temporal de referencia."
     },
     bagel: {
-      url: "https://images.pexels.com/photos/9691645/pexels-photo-9691645.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      url: "https://images.pexels.com/photos/9691645/pexels-photo-9691645.jpeg?auto=compress&cs=tinysrgb&w=720&q=78",
       source: "https://www.pexels.com/photo/a-close-up-shot-of-a-bagel-sandwich-on-a-plate-9691645/",
       credit: "April Miyako",
       alt: "Bagel con salmón y vegetales. Imagen temporal de referencia, no es la receta exacta de Koffein."
     },
     bowl: {
-      url: "https://images.pexels.com/photos/17942483/pexels-photo-17942483.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      url: "https://images.pexels.com/photos/17942483/pexels-photo-17942483.jpeg?auto=compress&cs=tinysrgb&w=720&q=78",
       source: "https://www.pexels.com/photo/salad-bowl-served-in-a-restaurant-17942483/",
       credit: "Sergio Arreola",
       alt: "Bowl de ensalada con ingredientes frescos. Imagen temporal de referencia, no es la receta exacta de Koffein."
     },
     dessert: {
-      url: "https://images.pexels.com/photos/36032861/pexels-photo-36032861.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      url: "https://images.pexels.com/photos/36032861/pexels-photo-36032861.jpeg?auto=compress&cs=tinysrgb&w=720&q=78",
       source: "https://www.pexels.com/photo/decadent-dessert-with-ice-cream-and-brownie-36032861/",
       credit: "neilstha firman",
       alt: "Brownie con helado y salsa de chocolate. Imagen temporal de referencia, no es el postre exacto de Koffein."
     },
     brownie: {
-      url: "https://images.pexels.com/photos/36032861/pexels-photo-36032861.jpeg?auto=compress&cs=tinysrgb&w=1400",
+      url: "https://images.pexels.com/photos/36032861/pexels-photo-36032861.jpeg?auto=compress&cs=tinysrgb&w=720&q=78",
       source: "https://www.pexels.com/photo/decadent-dessert-with-ice-cream-and-brownie-36032861/",
       credit: "neilstha firman",
       alt: "Brownie con helado. Imagen temporal de referencia, no es el brownie exacto de Koffein."
