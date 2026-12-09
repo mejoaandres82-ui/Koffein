@@ -211,7 +211,7 @@ test("premium full website includes house story, navigation, location and motion
   assert.ok(motion.includes(".kcx-craft-copy"));
   assert.ok(motion.includes(".kcx-product-photo"));
   assert.ok(motionCss.includes("@media (prefers-reduced-motion: reduce)"));
-  assert.ok(design.includes(".kcx-craft-layout"));
+  assert.ok(design.includes(".kcx-reference-pillars"));
   assert.ok(design.includes(".kcx-visit"));
   assert.ok(design.includes("@media (max-width: 720px)"));
 });
@@ -219,9 +219,14 @@ test("premium full website includes house story, navigation, location and motion
 test("full-site sections keep the intended story-to-menu-to-visit order", async () => {
   const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
   const positions = [
-    script.indexOf('          \'<section class="kcx-hero"'),
+    script.indexOf('          \'<section class="kcx-hero kcx-hero-reference"'),
     script.indexOf("          craft +"),
+    script.indexOf("          pillars +"),
+    script.indexOf("          roastery +"),
+    script.indexOf("          finder +"),
+    script.indexOf("          journal +"),
     script.indexOf('          \'<section class="kcx-catalogue"'),
+    script.indexOf("          experiences +"),
     script.indexOf("          visit +"),
     script.indexOf('        \'<footer class="kcx-footer"')
   ];
