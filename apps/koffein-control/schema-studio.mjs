@@ -1,4 +1,5 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
+import path from 'node:path';
 
 const IDENTIFIER = /^[a-z][a-z0-9_]{0,62}$/i;
 const TYPES = new Set(['TEXT','INTEGER','REAL','BLOB']);
@@ -13,7 +14,7 @@ export class SchemaStudio {
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         id TEXT PRIMARY KEY, proposal_id TEXT NOT NULL UNIQUE, description TEXT NOT NULL,
-        statements_json TEXT NOT NULL, applied_at TEXT NOT NULL, schema_hash TEXT NOT NULL
+        statements_json TEXT NOT NULL, applied_at TEXT NOT NULL, schema_hash TEXT NOT NULL, backup_path TEXT NOT NULL
       ) STRICT;
       CREATE TABLE IF NOT EXISTS ai_schema_proposals (
         id TEXT PRIMARY KEY, goal TEXT NOT NULL, summary TEXT NOT NULL, plan_json TEXT NOT NULL,
@@ -59,7 +60,10 @@ export class SchemaStudio {
         if (!Array.isArray(operation.columns) || operation.columns.length < 1 || operation.columns.length > 24) throw fail('INVALID_PLAN','Cada tabla requiere entre 1 y 24 columnas.');
         const seen = new Set();
         const columns = operation.columns.map(column => this.validateColumn(column, seen, true));
-        if (!columns.some(column => column.primaryKey)) columns.unshift({name:'id',type:'TEXT',primaryKey:true,notNull:true});
+        if (!columns.some(column => column.primaryKey)) {
+          if (seen.has('id')) throw fail('INVALID_PLAN','La columna id debe declararse como clave primaria.');
+          columns.unshift({name:'id',type:'TEXT',primaryKey:true,notNull:true});
+        }
         return { type:'create_table', table, columns };
       }
       if (operation.type === 'add_column') {
@@ -119,17 +123,18 @@ export class SchemaStudio {
     const plan = JSON.parse(proposal.plan_json);
     const statements = plan.operations.map(operation => this.toSql(operation));
     const schemaHash = this.schemaHash();
+    const backupPath = this.createBackup();
     this.db.exec('BEGIN IMMEDIATE');
     try {
       for (const statement of statements) this.db.exec(statement);
       const appliedAt = new Date().toISOString();
-      this.db.prepare('INSERT INTO schema_migrations(id,proposal_id,description,statements_json,applied_at,schema_hash) VALUES(?,?,?,?,?,?)')
-        .run(randomUUID(),id,plan.summary,JSON.stringify(statements),appliedAt,schemaHash);
+      this.db.prepare('INSERT INTO schema_migrations(id,proposal_id,description,statements_json,applied_at,schema_hash,backup_path) VALUES(?,?,?,?,?,?,?)')
+        .run(randomUUID(),id,plan.summary,JSON.stringify(statements),appliedAt,schemaHash,backupPath);
       this.db.prepare("UPDATE ai_schema_proposals SET status='applied', applied_at=? WHERE id=? AND status='pending'").run(appliedAt,id);
       this.db.prepare('INSERT INTO schema_audit(proposal_id,action,actor,details_json,created_at) VALUES(?,?,?,?,?)')
         .run(id,'applied',actor,JSON.stringify({statements}),appliedAt);
       this.db.exec('COMMIT');
-      return {id,status:'applied',appliedAt,statements};
+      return {id,status:'applied',appliedAt,statements,backupPath};
     } catch (error) {
       this.db.exec('ROLLBACK');
       throw error;
@@ -162,9 +167,19 @@ export class SchemaStudio {
     return sql;
   }
 
+  createBackup() {
+    const databasePath = this.db.location?.().main || this.db.databasePath;
+    if (!databasePath || databasePath === ':memory:') throw fail('BACKUP_UNAVAILABLE','No se pudo determinar la ruta de SQLite; la migración fue bloqueada.',503);
+    const stamp = new Date().toISOString().replace(/[:.]/g,'-');
+    const backupPath = path.join(path.dirname(databasePath), path.basename(databasePath) + '.pre-migration-' + stamp + '-' + randomUUID().slice(0,8) + '.sqlite');
+    const escaped = backupPath.replaceAll("'","''");
+    this.db.exec('VACUUM INTO \' ' .trim() + escaped + "'");
+    return backupPath;
+  }
+
   schemaHash() {
     const rows = this.db.prepare("SELECT type,name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all();
-    return Buffer.from(JSON.stringify(rows)).toString('base64url').slice(0,64);
+    return createHash('sha256').update(JSON.stringify(rows)).digest('hex');
   }
 
   audit(proposalId, action, actor, details) {
