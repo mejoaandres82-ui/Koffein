@@ -41,7 +41,9 @@ export function ensureEnterpriseCoreSchema(db) {
       "CREATE TABLE IF NOT EXISTS membership_role_bindings(id TEXT PRIMARY KEY,tenant_id TEXT NOT NULL,membership_id TEXT NOT NULL,role_id TEXT NOT NULL,scope_type TEXT NOT NULL DEFAULT 'tenant' CHECK(scope_type IN('tenant','location')),scope_id TEXT,created_at TEXT NOT NULL,CHECK((scope_type='tenant' AND scope_id IS NULL) OR (scope_type='location' AND scope_id IS NOT NULL)),UNIQUE(tenant_id,membership_id,role_id,scope_type,scope_id),FOREIGN KEY(tenant_id,membership_id) REFERENCES memberships(tenant_id,id) ON DELETE CASCADE,FOREIGN KEY(tenant_id,role_id) REFERENCES roles(tenant_id,id) ON DELETE CASCADE,FOREIGN KEY(tenant_id,scope_id) REFERENCES locations(tenant_id,id) ON DELETE CASCADE) STRICT",
       "CREATE INDEX IF NOT EXISTS memberships_user_status ON memberships(user_id,status)",
       "CREATE INDEX IF NOT EXISTS locations_business_unit ON locations(tenant_id,business_unit_id,status)",
-      "CREATE INDEX IF NOT EXISTS role_bindings_membership ON membership_role_bindings(tenant_id,membership_id)"
+      "CREATE INDEX IF NOT EXISTS role_bindings_membership ON membership_role_bindings(tenant_id,membership_id)",
+      "CREATE UNIQUE INDEX IF NOT EXISTS role_binding_tenant_scope_unique ON membership_role_bindings(tenant_id,membership_id,role_id) WHERE scope_type='tenant'",
+      "CREATE UNIQUE INDEX IF NOT EXISTS role_binding_location_scope_unique ON membership_role_bindings(tenant_id,membership_id,role_id,scope_id) WHERE scope_type='location'"
     ].join(';'));
     addColumn(db, 'branches', 'tenant_id', 'TEXT REFERENCES tenants(id)');
     addColumn(db, 'branches', 'location_id', 'TEXT REFERENCES locations(id)');
@@ -67,6 +69,7 @@ export function ensureEnterpriseCoreSchema(db) {
     for (const branch of db.prepare('SELECT id,name FROM branches ORDER BY id').all()) {
       ensureDemoBranchOrganization(db, branch);
     }
+    db.exec("CREATE TRIGGER IF NOT EXISTS branches_require_platform_scope_insert BEFORE INSERT ON branches WHEN NEW.tenant_id IS NULL OR NEW.location_id IS NULL OR NOT EXISTS (SELECT 1 FROM locations WHERE id=NEW.location_id AND tenant_id=NEW.tenant_id) BEGIN SELECT RAISE(ABORT,'branch requires matching tenant and location'); END; CREATE TRIGGER IF NOT EXISTS branches_require_platform_scope_update BEFORE UPDATE OF tenant_id,location_id ON branches WHEN NEW.tenant_id IS NULL OR NEW.location_id IS NULL OR NOT EXISTS (SELECT 1 FROM locations WHERE id=NEW.location_id AND tenant_id=NEW.tenant_id) BEGIN SELECT RAISE(ABORT,'branch requires matching tenant and location'); END;");
     db.prepare("INSERT OR IGNORE INTO platform_schema_migrations(version,name,applied_at) VALUES(1,'enterprise-core-foundation',?)").run(now);
     db.exec('COMMIT');
   } catch (error) {
