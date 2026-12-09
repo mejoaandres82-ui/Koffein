@@ -79,7 +79,7 @@ Recomendación: FloCafe es una **base candidata seria para Control**, no una dec
 
 Se añadió `.github/workflows/control-flocafe-windows-spike.yml` en el repositorio Koffein. El workflow:
 - clona el commit fijo `d56d1494fda7275ce42138ee3f2d4db631055c0d` de FloCafe (no modifica upstream);
-- instala dependencias en Windows Server 2022 con Node 22.12;
+- instala dependencias en Windows Server 2022 con Node 22.22.1;
 - construye frontend y runtime Electron;
 - ejecuta pruebas enfocadas de supplies, ledger, receta/orden, costo de ingrediente, backup, offline, autorización y tax packs;
 - construye un instalador Windows no firmado y lo conserva como artefacto de evaluación por 7 días.
