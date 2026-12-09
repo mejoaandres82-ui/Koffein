@@ -1,6 +1,6 @@
 # Arquitectura del ecosistema Koffein
 
-**Estado:** propuesta técnica v1, no confundir con módulos ya desplegados.  
+**Estado:** arquitectura v1 con MVP local de Control implementado. El MVP no equivale a backend ni a piloto de sucursal.  
 **Fecha:** 9 de diciembre de 2026.
 
 ## Objetivo
@@ -174,9 +174,9 @@ Los eventos se procesan con outbox, claves de idempotencia y reintentos visibles
 | 0. Arquitectura | Repositorios seleccionados, contratos, límites y licencias documentados | Revisión técnica/operativa |
 | 1. Store | Frontend premium conectado a WooCommerce real | Variaciones, carrito, checkout, pago y móvil probados de punta a punta |
 | 2. Menu | Menú QR estable con catálogo validable | 62 registros preservados, filtros, accesibilidad y contenido verificado |
-| 3. Control spike | FloCafe instalado y probado con flujo Koffein | Compras, recetas, IVA, respaldo, red local y permisos evaluados |
-| 4. Control piloto | Módulos de inventario, compras, recetas, caja y cocina adaptados | Inventario auditado, tickets y caja probados por staff |
-| 5. Integración | QR → Control → cocina → pago → stock | Pruebas de duplicidad, cancelación, offline y recuperación |
+| 3. Control UX MVP | Consola local PWA con POS/KDS, stock, compras, recetas, caja y auditoría de demostración | Flujos UI y persistencia local probados; datos demo claramente aislados |
+| 4. Runtime local y piloto | Decidir FloCafe/Electron o runtime propio con SQLite, permisos, migraciones, periféricos y datos reales validados | Instalación limpia, impresoras/LAN, backups/restauración, caja y recetas conciliadas |
+| 5. Integración | Menu QR → API local autenticada → Control → KDS → pago confirmado → stock | Idempotencia, cancelación, modo offline, reintentos y recuperación probados de punta a punta |
 | 6. Producción | Tres aplicaciones operando con manuales | Aprobación de responsables, seguridad y backup restore |
 
 ## Decisiones no tomadas todavía
@@ -186,3 +186,10 @@ Los eventos se procesan con outbox, claves de idempotencia y reintentos visibles
 - No se han proporcionado permisos administrativos para configurar el checkout.
 - No se habilitan pedidos QR ni sincronización de inventario hasta probar el flujo end-to-end.
 - Los dominios Store/Menu/Control dependen de DNS y del acceso autorizado a la zona de Koffein. El Worker actual sigue siendo el host de Menu hasta configurar el dominio.
+
+
+## Estado de implementación de Control — MVP local
+
+El prototipo ejecutable está en `apps/koffein-control` y se sirve localmente con Node.js, sin dependencias externas. Es una PWA orientada a validar el flujo de trabajo y la interacción, con persistencia IndexedDB/localStorage. La orden demo se puede crear en POS, avanzar por KDS y consumir recetas una sola vez al iniciar preparación; la validación de ingredientes ocurre antes de cualquier descuento. El inventario se modifica mediante movimientos, y las recepciones parciales solo suman la cantidad aceptada. Caja simula turnos, entradas/retiros y arqueos; los cortes quedan en historial local.
+
+Este MVP es una capa de experiencia/flujo, no el runtime final. El navegador no proporciona la garantía de SQLite local, autenticación multiusuario ni auditoría protegida requerida para un sistema comercial. Todo dato semilla está marcado como demostración y no debe migrarse como dato oficial. Próximo paso: piloto de runtime Windows y validación en equipo físico antes de permitir uso real.
