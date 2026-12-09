@@ -1,0 +1,45 @@
+name: Koffein — Architecture and contracts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/koffein-contracts/**"
+      - "apps/koffein-store/**"
+      - "apps/koffein-control/**"
+      - "docs/GITHUB_REPOSITORY_RESEARCH_2026-12-09.md"
+      - "docs/KOFFEIN_ECOSYSTEM_ARCHITECTURE.md"
+      - "docs/FLOCAFE_CONTROL_SPIKE.md"
+      - "README.md"
+      - "scripts/validate-koffein-contracts.mjs"
+      - ".github/workflows/koffein-architecture-contracts.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "packages/koffein-contracts/**"
+      - "apps/koffein-store/**"
+      - "apps/koffein-control/**"
+      - "docs/GITHUB_REPOSITORY_RESEARCH_2026-12-09.md"
+      - "docs/KOFFEIN_ECOSYSTEM_ARCHITECTURE.md"
+      - "docs/FLOCAFE_CONTROL_SPIKE.md"
+      - "README.md"
+      - "scripts/validate-koffein-contracts.mjs"
+      - ".github/workflows/koffein-architecture-contracts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-contracts:
+    name: Validate Koffein contracts and architecture docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate schemas, exports and architecture docs
+        run: node scripts/validate-koffein-contracts.mjs
