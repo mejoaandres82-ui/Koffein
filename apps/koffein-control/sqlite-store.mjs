@@ -52,6 +52,12 @@ export class ControlStore {
       ) STRICT;
       CREATE INDEX IF NOT EXISTS operations_branch_sequence
         ON operations(branch_id, sequence DESC);
+      CREATE TABLE IF NOT EXISTS workspace_snapshots (
+        branch_id TEXT PRIMARY KEY REFERENCES branches(id),
+        version INTEGER NOT NULL CHECK(version >= 1),
+        state_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      ) STRICT;
     `);
   }
 
@@ -143,6 +149,54 @@ export class ControlStore {
         },
         replayed: false
       };
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  getWorkspace({ branchId, branchName }) {
+    this.ensureBranch({ id:branchId, name:branchName });
+    const row = this.db.prepare(
+      'SELECT version, state_json, updated_at FROM workspace_snapshots WHERE branch_id = ?'
+    ).get(branchId);
+    if (!row) return { branchId, version:0, state:null, updatedAt:null };
+    return { branchId, version:row.version, state:JSON.parse(row.state_json), updatedAt:row.updated_at };
+  }
+
+  saveWorkspace({ branchId, branchName, expectedVersion, state }) {
+    if (!isRecord(state) || state.schemaVersion !== 1 || state.branchId !== branchId || state.branchName !== branchName) {
+      throw new ControlStoreError('INVALID_WORKSPACE', 'El estado no corresponde a la sucursal o versión de esquema.');
+    }
+    const requiredArrays = ['ingredients','suppliers','recipes','products','orders','purchaseOrders','stockMovements','cashMovements','cashShifts','wasteRecords','audit'];
+    if (requiredArrays.some(key => !Array.isArray(state[key]))) {
+      throw new ControlStoreError('INVALID_WORKSPACE', 'El estado está incompleto: faltan colecciones operativas.');
+    }
+    const stateJson = JSON.stringify(state);
+    if (Buffer.byteLength(stateJson, 'utf8') > 2 * 1024 * 1024) {
+      throw new ControlStoreError('WORKSPACE_TOO_LARGE', 'El workspace supera el límite de 2 MB.', 413);
+    }
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) {
+      throw new ControlStoreError('INVALID_VERSION', 'expectedVersion debe ser un entero no negativo.');
+    }
+    this.ensureBranch({ id:branchId, name:branchName });
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const currentRow = this.db.prepare('SELECT version FROM workspace_snapshots WHERE branch_id = ?').get(branchId);
+      const currentVersion = currentRow?.version ?? 0;
+      if (currentVersion !== expectedVersion) {
+        throw new ControlStoreError('VERSION_CONFLICT', `El workspace está en versión ${currentVersion}; recibiste ${expectedVersion}. Recarga antes de guardar.`, 409);
+      }
+      const nextVersion = currentVersion + 1;
+      const updatedAt = new Date().toISOString();
+      this.db.prepare(`
+        INSERT INTO workspace_snapshots(branch_id,version,state_json,updated_at)
+        VALUES(?,?,?,?)
+        ON CONFLICT(branch_id) DO UPDATE SET
+          version=excluded.version, state_json=excluded.state_json, updated_at=excluded.updated_at
+      `).run(branchId,nextVersion,stateJson,updatedAt);
+      this.db.exec('COMMIT');
+      return { branchId, version:nextVersion, updatedAt };
     } catch (error) {
       this.db.exec('ROLLBACK');
       throw error;

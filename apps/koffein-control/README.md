@@ -69,6 +69,8 @@ El servidor ahora inicializa una base SQLite persistente fuera del repositorio, 
 ### API local
 
 - `GET /api/health`: salud de SQLite y modo de journal.
+- `GET /api/workspace?branchId=...&branchName=...`: carga el workspace persistido.
+- `PUT /api/workspace`: guarda el workspace completo con versión optimista.
 - `GET /api/operations?branchId=...`: versión de sucursal y libro de operaciones reciente.
 - `POST /api/operations`: agrega una operación con `requestId` idempotente y `expectedVersion` optimista.
 
@@ -76,7 +78,7 @@ Tipos de evento aceptados: `order.created`, `order.sent_to_station`, `order.star
 
 La API escucha por defecto únicamente en `127.0.0.1`; rechaza hosts no locales y exige un Origin local exacto en escrituras. El payload tiene límite de 48 KB, y cada sucursal conserva una versión monotónica. Reintentar el mismo `requestId` devuelve la operación original; una versión desactualizada produce HTTP 409 sin escribir. No habilites `HOST=0.0.0.0` ni publiques este puerto.
 
-**Alcance honesto de esta fase:** el libro SQLite es un registro transaccional durable de operaciones, no reemplaza todavía el estado IndexedDB que usa la interfaz. No existe autenticación de empleados, permisos, sincronización ni reglas de negocio de producción. La siguiente fase debe conectar los casos de uso del POS/KDS/inventario a este repositorio y agregar autenticación local antes de un piloto.
+**Alcance honesto de esta fase:** la interfaz ya utiliza SQLite local como almacenamiento primario del workspace. IndexedDB/localStorage conservan una copia de lectura y recuperación; si SQLite no está disponible, la interfaz entra en modo de solo lectura y rechaza mutaciones para no crear estados divergentes. Los endpoints del libro de operaciones son una base append-only, todavía no se emite un evento de dominio por cada acción de la interfaz. No existe autenticación individual de empleados, permisos por rol, sincronización remota ni validación de datos reales. Antes de un piloto se debe agregar identidad local, autorización por acción y eventos de dominio específicos.
 
 ## Evaluación FloCafe
 

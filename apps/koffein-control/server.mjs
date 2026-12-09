@@ -24,12 +24,12 @@ function sendJson(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
-async function readJson(request) {
+async function readJson(request, maxBytes = MAX_BODY_BYTES) {
   const chunks = [];
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw new ControlStoreError('BODY_TOO_LARGE', 'El cuerpo supera 64 KB.', 413);
+    if (size > maxBytes) throw new ControlStoreError('BODY_TOO_LARGE', `El cuerpo supera el límite de ${Math.floor(maxBytes / 1024)} KB.`, 413);
     chunks.push(chunk);
   }
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); }
@@ -39,7 +39,7 @@ async function readJson(request) {
 function assertLocalRequest(request, host, port) {
   const allowedHosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`]);
   if (!allowedHosts.has(request.headers.host)) throw new ControlStoreError('HOST_REJECTED', 'Host no permitido.', 403);
-  if (request.method === 'POST') {
+  if (['POST','PUT','PATCH','DELETE'].includes(request.method)) {
     const origin = request.headers.origin;
     const allowedOrigins = new Set([`http://127.0.0.1:${port}`, `http://localhost:${port}`, `http://[::1]:${port}`]);
     if (!origin || !allowedOrigins.has(origin)) throw new ControlStoreError('ORIGIN_REJECTED', 'Origen no permitido para modificar datos.', 403);
@@ -62,6 +62,16 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           if (!branchId) throw new ControlStoreError('BRANCH_REQUIRED', 'Indica branchId.');
           const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
           return sendJson(response, 200, controlStore.getOperations(branchId, limit));
+        }
+        if (request.method === 'GET' && url.pathname === '/api/workspace') {
+          const branchId = url.searchParams.get('branchId');
+          const branchName = url.searchParams.get('branchName');
+          if (!branchId || !branchName) throw new ControlStoreError('BRANCH_REQUIRED', 'Indica branchId y branchName.');
+          return sendJson(response, 200, controlStore.getWorkspace({ branchId, branchName }));
+        }
+        if (request.method === 'PUT' && url.pathname === '/api/workspace') {
+          const body = await readJson(request, 2 * 1024 * 1024 + 16 * 1024);
+          return sendJson(response, 200, { ok:true, ...controlStore.saveWorkspace(body) });
         }
         if (request.method === 'POST' && url.pathname === '/api/operations') {
           const result = controlStore.appendOperation(await readJson(request));
