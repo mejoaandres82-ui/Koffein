@@ -46,10 +46,11 @@ El artefacto de build de Cloudflare se genera en `.cloudflare/output/v1`. No se 
 Para publicar Store:
 1. En Cloudflare, conectar GitHub y seleccionar `mejoaandres82-ui/Koffein`.
 2. Crear Worker Build para el nombre `koffein-store`.
-3. Root directory `/`, branch `main`.
-4. Build command: `pnpm --dir apps/koffein-store install --no-frozen-lockfile && pnpm --dir apps/koffein-store run build`.
-5. Deploy command: `pnpm --dir apps/koffein-store exec vinext-cloudflare deploy`.
-6. Confirmar el Build Token/trigger y probar el Worker público.
+3. Root directory `/apps/koffein-store`, branch `main`.
+4. Build command: `pnpm run build`.
+5. Deploy command: `pnpm exec vinext-cloudflare deploy --skip-build`.
+6. Crear/seleccionar el Build Token desde el flujo Workers Builds.
+7. Confirmar el trigger y probar el Worker público.
 
 La configuración de source-of-truth de Worker está en `apps/koffein-store/cloudflare.config.ts`. No apuntar este despliegue al Worker de Menu.
 
