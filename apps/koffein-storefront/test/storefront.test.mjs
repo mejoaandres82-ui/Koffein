@@ -197,3 +197,41 @@ test("ingredient and dietary specifications remain within the product card but s
   assert.ok(script.includes('<details class="kcx-product-specs"'));
   assert.ok(script.includes("Por validar con Koffein"));
 });
+
+test("premium full website includes house story, navigation, location and motion assets", async () => {
+  const html = await readFile(path.join(distDir, "index.html"), "utf8");
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  const motion = await readFile(path.join(distDir, "assets/kcx-motion.js"), "utf8");
+  const motionCss = await readFile(path.join(distDir, "assets/kcx-motion.css"), "utf8");
+  const design = await readFile(path.join(distDir, "assets/kcx-menu-redesign.css"), "utf8");
+  assert.ok(html.includes("kcx-motion.css"));
+  assert.ok(html.includes("kcx-motion.js"));
+  assert.ok(html.includes("mapsUrl:"));
+  assert.ok(html.includes("family=Manrope"));
+  assert.ok(script.includes('href="#kcx-oficio"'));
+  assert.ok(script.includes('id="kcx-oficio"'));
+  assert.ok(script.includes('id="kcx-catalogue"'));
+  assert.ok(script.includes('id="kcx-visit"'));
+  assert.ok(script.includes('class="kcx-footer-main"'));
+  assert.ok(script.includes("paneles solares para alimentar su tostador eléctrico"));
+  assert.ok(!script.includes('kcx-photo-note href='));
+  assert.ok(motion.includes(".kcx-craft-copy"));
+  assert.ok(motion.includes(".kcx-product-photo"));
+  assert.ok(motionCss.includes("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(design.includes(".kcx-craft-layout"));
+  assert.ok(design.includes(".kcx-visit"));
+  assert.ok(design.includes("@media (max-width: 720px)"));
+});
+
+test("full-site sections keep the intended story-to-menu-to-visit order", async () => {
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  const positions = [
+    script.indexOf('          \'<section class="kcx-hero"'),
+    script.indexOf("          craft +"),
+    script.indexOf('          \'<section class="kcx-catalogue"'),
+    script.indexOf("          visit +"),
+    script.indexOf('        \'<footer class="kcx-footer"')
+  ];
+  assert.ok(positions.every((position) => position >= 0));
+  assert.deepEqual(positions, [...positions].sort((a,b) => a-b));
+});
