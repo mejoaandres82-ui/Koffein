@@ -178,3 +178,21 @@ test("animated steam uses an accessible reduced-motion static alternative", asyn
   assert.ok(still.includes("<svg"));
   assert.ok(!still.includes("<animate"));
 });
+
+test("catalogue renders progressively instead of mounting all 62 product cards at once", async () => {
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  const css = await readFile(path.join(distDir, "assets/kcx-menu-redesign.css"), "utf8");
+  assert.ok(script.includes("var PAGE_SIZE = 8;"));
+  assert.ok(script.includes("visibleProducts = products.slice(0, visibleCount)"));
+  assert.ok(script.includes('data-action="load-more"'));
+  assert.ok(script.includes('action === "load-more"'));
+  assert.ok(script.includes('fetchpriority="low"'));
+  assert.ok(css.includes(".kcx-load-more"));
+});
+
+test("ingredient and dietary specifications remain within the product card but start collapsed", async () => {
+  const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
+  assert.ok(script.includes('<details class="kcx-product-ingredients">'));
+  assert.ok(script.includes('<details class="kcx-product-specs"'));
+  assert.ok(script.includes("Por validar con Koffein"));
+});
