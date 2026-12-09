@@ -104,7 +104,7 @@ test("tracked Worker adds security headers and avoids stale entrypoint caching",
 });
 
 test("non-entrypoint assets preserve their configured cache policy when Worker is invoked", async () => {
-  const request = new Request("https://koffein-digital-menu.koffein.workers.dev/assets/kcx-menu-redesign.css");
+  const request = new Request("https://koffein-digital-menu.koffein.workers.dev/assets/koffein-digital-menu.v15.json");
   const response = await worker.fetch(request, {
     ASSETS: {
       fetch: async () => new Response("{}", {
