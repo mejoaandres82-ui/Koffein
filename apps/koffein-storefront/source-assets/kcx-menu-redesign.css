@@ -489,9 +489,9 @@ body{color:#f0e6d8}
 @keyframes kcx-card-enter{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 .kcx-lottie-site .kcx-scroll-progress{position:fixed;inset:0 0 auto;z-index:1000;height:2px;pointer-events:none;background:rgba(198,156,115,.13)}
 .kcx-lottie-site .kcx-scroll-progress span{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left center;background:#c19a72;will-change:transform}
-.kcx-lottie-site .kcx-motion-ready [data-kcx-reveal]{opacity:0;transform:translate3d(0,22px,0);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.75,.25,1)}
-.kcx-lottie-site .kcx-motion-ready [data-kcx-reveal].is-in-view{opacity:1;transform:translate3d(0,0,0)}
-.kcx-lottie-site .kcx-motion-ready .kcx-product-card{animation:kcx-card-enter .6s cubic-bezier(.2,.75,.25,1) both;animation-delay:min(calc(var(--card-index,0) * 38ms),260ms)}
+.kcx-motion-ready .kcx-lottie-site [data-kcx-reveal]{opacity:0;transform:translate3d(0,22px,0);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.75,.25,1)}
+.kcx-motion-ready .kcx-lottie-site [data-kcx-reveal].is-in-view{opacity:1;transform:translate3d(0,0,0)}
+.kcx-motion-ready .kcx-lottie-site .kcx-product-card{animation:kcx-card-enter .6s cubic-bezier(.2,.75,.25,1) both;animation-delay:min(calc(var(--card-index,0) * 38ms),260ms)}
 .kcx-lottie-site .kcx-product-card:focus-within{outline:2px solid #c6a078;outline-offset:4px}
 
 /* Tablet. */
@@ -599,7 +599,7 @@ body{color:#f0e6d8}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  .kcx-lottie-site .kcx-bean-object-main,.kcx-lottie-site .kcx-bean-object-small,.kcx-lottie-site .kcx-hero-geometry path,.kcx-lottie-site .kcx-product-card{animation:none!important}
- .kcx-lottie-site .kcx-motion-ready [data-kcx-reveal]{opacity:1!important;transform:none!important;transition:none!important}
+ .kcx-motion-ready .kcx-lottie-site [data-kcx-reveal]{opacity:1!important;transform:none!important;transition:none!important}
  .kcx-lottie-site .kcx-scroll-progress{display:none}
  .kcx-lottie-site .kcx-button,.kcx-lottie-site .kcx-house-story-image img,.kcx-lottie-site .kcx-product-photo img{transition:none!important;transform:none!important}
 }
