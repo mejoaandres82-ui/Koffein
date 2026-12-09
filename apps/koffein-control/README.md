@@ -98,3 +98,16 @@ Abre `http://127.0.0.1:4173/database.html` o usa **Database Studio** en la naveg
 Sin estas variables, la introspección funciona y la generación de propuestas queda deshabilitada con un mensaje explícito. La clave nunca se envía al navegador.
 
 La IA solo puede proponer `create_table`, `add_column` y `create_index` mediante JSON estructurado; el servidor genera SQL y rechaza SQL libre, borrados, operaciones destructivas y cambios a tablas internas. Una persona debe aplicar cada propuesta. Antes de ejecutar una migración, SQLite crea automáticamente una copia consistente con `VACUUM INTO` en la misma carpeta de la base; la ruta se guarda en el historial. La migración y su auditoría se registran dentro de una transacción.
+
+
+### Auditoría evolutiva automática
+
+Database Studio añade un diagnóstico de solo lectura que comprueba integridad SQLite, claves foráneas, índices de columnas relacionales, tamaños agregados de tablas y distribución de eventos. No lee ni envía filas de clientes, pedidos o pagos al proveedor.
+
+- Manual: botón **Auditoría IA** en Database Studio.
+- Automático: el servidor ejecuta una auditoría 15 segundos después del arranque y luego cada 24 horas (ajustable con `KOFFEIN_DB_AUDIT_INTERVAL_HOURS`, entre 6 y 168 horas).
+- La auditoría puede guardar recomendaciones y crear una propuesta estructurada. **Nunca aplica migraciones automáticamente**; la aprobación sigue siendo humana.
+- Si SQLite detecta un problema crítico de integridad, la auditoría bloquea la generación de cambios.
+- Los análisis quedan guardados en `database_analyses` para consultar el historial.
+
+La auditoría automática solo se activa cuando las tres variables del proveedor de IA están configuradas. La herramienta sigue funcionando en modo de inspección local sin credenciales.
