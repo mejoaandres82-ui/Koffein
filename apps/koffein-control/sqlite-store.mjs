@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -104,11 +105,14 @@ export class ControlStore {
     this.db.exec('BEGIN IMMEDIATE');
     try {
       const prior = this.db.prepare(
-        'SELECT id, action, resulting_version, created_at FROM operations WHERE branch_id = ? AND idempotency_key = ?'
+        'SELECT id, action, payload_json, actor_id, resulting_version, created_at FROM operations WHERE branch_id = ? AND idempotency_key = ?'
       ).get(branchId, requestId);
       if (prior) {
+        if (prior.action !== action || prior.payload_json !== JSON.stringify(payload) || prior.actor_id !== actorId) {
+          throw new ControlStoreError('IDEMPOTENCY_CONFLICT', 'requestId ya fue utilizado con otro contenido.', 409);
+        }
         this.db.exec('COMMIT');
-        return { operation: prior, replayed: true };
+        return { operation: { id:prior.id, action:prior.action, resultingVersion:prior.resulting_version, createdAt:prior.created_at }, replayed: true };
       }
       const current = this.db.prepare('SELECT version FROM branch_versions WHERE branch_id = ?').get(branchId).version;
       if (current !== expectedVersion) {
@@ -116,7 +120,7 @@ export class ControlStore {
       }
       const resultingVersion = current + 1;
       const operation = {
-        id: crypto.randomUUID(),
+        id: randomUUID(),
         branch_id: branchId,
         idempotency_key: requestId,
         action,
