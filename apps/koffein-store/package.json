@@ -11,9 +11,8 @@
     "check:compat": "vinext check",
     "build": "vinext build",
     "preview": "vinext preview",
-    "deploy": "npx @vinext/cloudflare deploy",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/*.test.mjs",
+    "test": "vitest run",
     "verify": "npm run check:compat && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
@@ -27,12 +26,13 @@
     "vinext": "1.4.8",
     "vite": "8.3.0",
     "wrangler": "4.153.0",
-    "@cloudflare/workers-types": "^4.20261209.0"
+    "@vitejs/plugin-react": "6.1.0"
   },
   "devDependencies": {
     "@types/node": "22.19.11",
     "@types/react": "19.2.16",
     "@types/react-dom": "19.2.3",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "5.1.0"
   }
 }
