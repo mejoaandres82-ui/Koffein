@@ -8,7 +8,7 @@
 |---|---|---|
 | Store | **Publicado**; build de producción y deploy correctos. Smoke test HTTP/visual y dominio personalizado pendientes. | Worker independiente `koffein`: `https://koffein.koffein.workers.dev`. KV `VINEXT_KV_CACHE` aprovisionado. |
 | Menu | **Worker v10 activo al 100%**. | `https://koffein-digital-menu.koffein.workers.dev` |
-| Control | Especificación, contratos de procurement y evaluación Windows CI completada; app Koffein aún no implementada ni instalada en la sucursal. | FloCafe es candidato de base local-first; pruebas físicas y fiscalidad pendientes. |
+| Control | **MVP local 0.1 implementado** como PWA de demostración. No se publica a Cloudflare ni está instalado en la sucursal. | Se ejecuta en loopback/PC local; IndexedDB y cache offline de interfaz. FloCafe/Electron y SQLite local siguen en evaluación. |
 
 ## Worker Menu
 
@@ -51,7 +51,9 @@ La configuración source-of-truth está en `apps/koffein-store/cloudflare.config
 
 ## Control local-first
 
-Control sigue como sistema interno. No exponer API/POS/KDS por Internet. Utilizar Cloudflare Tunnel + Access solo con identidad y políticas verificadas. La integración QR futura usará API autenticada, idempotencia y cola/outbox.
+El MVP está en `apps/koffein-control`. Para ejecutarlo: `npm --prefix apps/koffein-control start` y abrir `http://localhost:4173`; para validar: `npm --prefix apps/koffein-control run check`. Incluye POS/KDS demo, inventario, procurement, recetas/costos, caja, auditoría y manual, con persistencia IndexedDB y service worker para cache offline de la interfaz. Todos los datos son ficticios; el MVP no administra dinero ni inventario real.
+
+No desplegar este MVP a Workers ni exponerlo en Internet. Es una consola interna de prueba; no tiene autenticación ni API segura. El siguiente paso es runtime local Windows con SQLite/migraciones, roles server-side y piloto con hardware/red LAN. No exponer API/POS/KDS por Internet. Utilizar Cloudflare Tunnel + Access solo con identidad y políticas verificadas. La integración QR futura usará API autenticada, idempotencia y cola/outbox.
 
 La evaluación de FloCafe está en `docs/FLOCAFE_CONTROL_SPIKE.md`. Build Electron, ocho grupos de pruebas y un instalador Windows unsigned pasaron en CI para el commit fijado. El proceso de proveedores/órdenes de compra no está cubierto integralmente; se añadieron contratos propios en `packages/koffein-contracts`. El tax pack México es comunitario y no acredita CFDI/SAT. Antes de fork/uso real siguen pendientes instalación física, impresoras/LAN, restore, flujo de compras y revisión contable. El manual SOP de Koffein sigue siendo borrador.
 
