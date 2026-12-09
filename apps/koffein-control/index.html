@@ -51,6 +51,8 @@
         <div class="topbar-actions">
           <div class="live-clock"><span class="live-dot"></span><span id="clock">--:--</span><small>HORA LOCAL</small></div>
           <button class="icon-button" id="export-button" title="Exportar respaldo" aria-label="Exportar respaldo">⇧</button>
+          <button class="icon-button" id="import-button" title="Restaurar respaldo" aria-label="Restaurar respaldo">↧</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden />
           <button class="icon-button" id="help-button" title="Acerca de esta versión" aria-label="Ayuda">?</button>
         </div>
       </header>
@@ -62,6 +64,6 @@
 
   <dialog id="modal" class="modal"><div class="modal-panel"><div class="modal-head"><div><span class="eyebrow" id="modal-kicker">ACCIÓN</span><h2 id="modal-title">Nueva acción</h2></div><button class="close-button" id="modal-close" aria-label="Cerrar">×</button></div><form id="modal-form"><div id="modal-fields" class="modal-fields"></div><div class="modal-actions"><button type="button" class="button ghost" id="modal-cancel">Cancelar</button><button type="submit" class="button primary" id="modal-submit">Guardar</button></div></form></div></dialog>
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
