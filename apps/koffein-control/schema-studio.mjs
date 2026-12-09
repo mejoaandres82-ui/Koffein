@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const IDENTIFIER = /^[a-z][a-z0-9_]{0,62}$/i;
 const TYPES = new Set(['TEXT','INTEGER','REAL','BLOB']);
-const SYSTEM_TABLES = new Set(['branches','branch_versions','operations','workspace_snapshots','schema_migrations','ai_schema_proposals','schema_audit']);
+const SYSTEM_TABLES = new Set(['branches','branch_versions','operations','workspace_snapshots','schema_migrations','ai_schema_proposals','schema_audit','database_analyses']);
 const fail = (code, message, status=400) => Object.assign(new Error(message), { code, status });
 const isObject = value => value && typeof value === 'object' && !Array.isArray(value);
 const quote = value => '"' + value.replaceAll('"','""') + '"';
@@ -21,6 +21,10 @@ export class SchemaStudio {
         id TEXT PRIMARY KEY, goal TEXT NOT NULL, summary TEXT NOT NULL, plan_json TEXT NOT NULL,
         status TEXT NOT NULL CHECK(status IN ('pending','applied','rejected')),
         created_at TEXT NOT NULL, applied_at TEXT
+      ) STRICT;
+      CREATE TABLE IF NOT EXISTS database_analyses (
+        id TEXT PRIMARY KEY, summary TEXT NOT NULL, recommendations_json TEXT NOT NULL,
+        diagnostics_json TEXT NOT NULL, created_at TEXT NOT NULL, schema_hash TEXT NOT NULL
       ) STRICT;
       CREATE TABLE IF NOT EXISTS schema_audit (
         sequence INTEGER PRIMARY KEY AUTOINCREMENT, proposal_id TEXT NOT NULL,
@@ -41,12 +45,30 @@ export class SchemaStudio {
         }))
       })),
       migrations: this.db.prepare('SELECT id, proposal_id AS proposalId, description, applied_at AS appliedAt, schema_hash AS schemaHash, backup_path AS backupPath FROM schema_migrations ORDER BY applied_at DESC').all(),
-      proposals: this.listProposals()
+      proposals: this.listProposals(),
+      analyses: this.listAnalyses()
     };
   }
 
   listProposals() {
     return this.db.prepare('SELECT id, goal, summary, status, created_at AS createdAt, applied_at AS appliedAt FROM ai_schema_proposals ORDER BY created_at DESC LIMIT 30').all();
+  }
+
+  listAnalyses() {
+    return this.db.prepare('SELECT id, summary, recommendations_json AS recommendationsJson, created_at AS createdAt, schema_hash AS schemaHash FROM database_analyses ORDER BY created_at DESC LIMIT 10').all().map(row => ({...row,recommendations:JSON.parse(row.recommendationsJson)}));
+  }
+
+  saveAnalysis(result, diagnostics) {
+    const summary = String(result.summary || 'Análisis de base de datos').slice(0,500);
+    const recommendations = Array.isArray(result.recommendations) ? result.recommendations.slice(0,10).map(item => ({
+      title:String(item.title || 'Recomendación').slice(0,120),
+      detail:String(item.detail || '').slice(0,500),
+      priority:['low','medium','high'].includes(item.priority) ? item.priority : 'medium'
+    })) : [];
+    const id = randomUUID(), createdAt = new Date().toISOString();
+    this.db.prepare('INSERT INTO database_analyses(id,summary,recommendations_json,diagnostics_json,created_at,schema_hash) VALUES(?,?,?,?,?,?)')
+      .run(id,summary,JSON.stringify(recommendations),JSON.stringify({status:diagnostics.status,findings:diagnostics.findings}),createdAt,diagnostics.schemaHash);
+    return {id,summary,recommendations,createdAt,schemaHash:diagnostics.schemaHash,diagnostics};
   }
 
   validatePlan(plan) {
