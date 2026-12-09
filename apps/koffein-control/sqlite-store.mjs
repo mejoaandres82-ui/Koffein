@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { deriveWorkspaceEvents } from './domain-intelligence.mjs';
 import { ensureDomainSchema, projectWorkspaceToDomainTables } from './domain-schema.mjs';
+import { ensureEnterpriseCoreSchema, ensureDemoBranchOrganization } from './enterprise-core-schema.mjs';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -70,6 +71,7 @@ export class ControlStore {
         updated_at TEXT NOT NULL
       ) STRICT;
     `);
+    ensureEnterpriseCoreSchema(this.db);
     ensureDomainSchema(this.db);
   }
 
@@ -88,7 +90,9 @@ export class ControlStore {
     const now = new Date().toISOString();
     this.db.exec('BEGIN IMMEDIATE');
     try {
-      this.db.prepare('INSERT INTO branches(id,name,created_at) VALUES(?,?,?)').run(id, name.trim(), now);
+      const organization = ensureDemoBranchOrganization(this.db, { id, name: name.trim() });
+      this.db.prepare('INSERT INTO branches(id,name,created_at,tenant_id,location_id) VALUES(?,?,?,?,?)')
+        .run(id, name.trim(), now, organization.tenantId, organization.locationId);
       this.db.prepare('INSERT INTO branch_versions(branch_id,version) VALUES(?,0)').run(id);
       this.db.exec('COMMIT');
     } catch (error) {
