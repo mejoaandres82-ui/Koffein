@@ -40,6 +40,10 @@ test('repeated request IDs are idempotent and do not duplicate the journal', asy
     assert.equal(retry.operation.id, first.operation.id);
     assert.equal(store.getOperations('branch-test').version, 1);
     assert.equal(store.getOperations('branch-test').operations.length, 1);
+    assert.throws(
+      () => store.appendOperation(operation({payload:{orderId:'different-order',totalMinor:12500}})),
+      error => error instanceof ControlStoreError && error.code === 'IDEMPOTENCY_CONFLICT'
+    );
   });
 });
 
