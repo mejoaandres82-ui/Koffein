@@ -269,7 +269,7 @@
         '<main>' +
           '<section class="kcx-hero" id="kcx-home">' +
             '<div class="kcx-hero-copy">' +
-              '<div class="kcx-eyebrow">CASA TOSTADORA · CENTRO HISTÓRICO</div>' +
+              '<div class="kcx-eyebrow"><picture class="kcx-steam-mark"><source media="(prefers-reduced-motion: reduce)" srcset="/assets/kcx-coffee-steam-still.svg"><img src="/assets/kcx-coffee-steam-motion.svg" alt="" aria-hidden="true" width="34" height="34" /></picture><span>CASA TOSTADORA · CENTRO HISTÓRICO</span></div>' +
               '<h1>Café de especialidad en Querétaro.</h1>' +
               '<p>Espresso, métodos de filtrado, matcha, bebidas, alimentos y café en grano. Encuentra algo que encaje con el momento que tienes hoy.</p>' +
               '<div class="kcx-hero-actions">' +
