@@ -153,7 +153,7 @@ test("the main brand photo and typography metadata remain in the page", async ()
 
 test("photo-first CSS supports mobile cards and reduced motion", async () => {
   const css = await readFile(path.join(distDir, "assets/kcx-menu-redesign.css"), "utf8");
-  assert.ok(css.includes("grid-template-columns: 1fr"));
+  assert.ok(css.includes("grid-template-columns:1fr") || css.includes("grid-template-columns: 1fr"));
   assert.ok(css.includes("@media(max-width:760px)"));
   assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
   assert.ok(css.includes("kcx-card-enter"));
