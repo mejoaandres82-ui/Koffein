@@ -46,7 +46,7 @@ export function deriveWorkspaceEvents(previous,next,workspaceVersion,occurredAt=
  if(oldShift&&!newShift)events.push({eventType:'cash.closed',domain:'cash',entityType:'cashShift',entityFingerprint:hash('cashShift:'+keyOf(oldShift,'active')),workspaceVersion,source:'workspace_snapshot',demo:Boolean(next?.demo),occurredAt});
  return events;
 }
-export function buildBusinessIntelligence({schemaTables=[],eventCounts=[],workspace=null}={}){
+export function buildBusinessIntelligence({schemaTables=[],eventCounts=[],workspace=null,projectionState=null}={}){
  const counts=new Map(eventCounts.map(row=>[row.eventType,Number(row.count)||0])),fields=new Set(Object.keys(workspace||{}));
  const domains=['service','catalog','inventory','purchases','recipes','cash'];
  const collections={service:['orders'],catalog:['products','ingredients','suppliers'],inventory:['stockMovements','wasteRecords','ingredients'],purchases:['purchaseOrders','suppliers'],recipes:['recipes','products','ingredients'],cash:['cashShift','cashShifts','cashMovements']};
@@ -65,10 +65,13 @@ export function buildBusinessIntelligence({schemaTables=[],eventCounts=[],worksp
   return {domain,collections:collections[domain],missingCollections,events,observedEvents,status:missingCollections.length?'incomplete':observedEvents?'observed':'no_activity'};
  });
  const tableNames=new Set(schemaTables.map(table=>table.name)),snapshotBacked=tableNames.has('workspace_snapshots'),eventLedger=tableNames.has('domain_events');
+ const normalizedTables=['menu_categories','menu_items','ingredients','recipes','recipe_versions','recipe_components','suppliers','purchase_orders','purchase_order_lines','orders','order_lines','payments','stock_movements','waste_records','cash_shifts','cash_movements','audit_logs'].filter(name=>tableNames.has(name));
  const findings=[];
  if(!workspace)findings.push({severity:'warning',code:'WORKSPACE_NOT_INITIALIZED',message:'Todavía no existe un snapshot operativo para esta sucursal.'});
  if(workspace?.demo)findings.push({severity:'info',code:'DEMO_WORKSPACE',message:'El snapshot está marcado como demostración; sus eventos no representan actividad comercial real.'});
- if(snapshotBacked)findings.push({severity:'info',code:'SNAPSHOT_BACKED_DOMAIN',message:'Las entidades operativas se conservan en un snapshot versionado; todavía no son tablas relacionales independientes.'});
+ if(snapshotBacked&&!projectionState)findings.push({severity:'warning',code:'SNAPSHOT_ONLY_PERSISTENCE',message:'El workspace aún no tiene una proyección relacional confirmada.'});
+ if(snapshotBacked&&projectionState)findings.push({severity:'info',code:'SNAPSHOT_COMPATIBILITY_MODE',message:'El snapshot conserva compatibilidad con la UI y se sincroniza transaccionalmente con el modelo relacional normalizado.'});
  if(!eventLedger)findings.push({severity:'warning',code:'DOMAIN_EVENT_LEDGER_MISSING',message:'No existe un ledger de eventos de dominio.'});
- return {generatedAt:new Date().toISOString(),sourceMode:workspace?.demo?'demo':workspace?'workspace':'uninitialized',persistence:{snapshotBacked,eventLedger,tableNames:[...tableNames].sort()},coverage,totals:{eventTypes:Object.values(eventTypes).flat().length,observedEventTypes:[...counts.values()].filter(count=>count>0).length,recordedEvents:[...counts.values()].reduce((sum,count)=>sum+count,0)},findings};
+ if(projectionState)findings.push({severity:'info',code:'NORMALIZED_DOMAIN_PROJECTION_ACTIVE',message:'El workspace se proyecta transaccionalmente a tablas relacionales de catálogo, recetas, compras, pedidos, inventario, pagos de demostración, caja y auditoría.'});
+ return {generatedAt:new Date().toISOString(),sourceMode:workspace?.demo?'demo':workspace?'workspace':'uninitialized',persistence:{snapshotBacked,eventLedger,normalizedProjection:Boolean(projectionState),normalizedTables,projectionWorkspaceVersion:projectionState?.workspaceVersion??null,tableNames:[...tableNames].sort()},coverage,totals:{eventTypes:Object.values(eventTypes).flat().length,observedEventTypes:[...counts.values()].filter(count=>count>0).length,recordedEvents:[...counts.values()].reduce((sum,count)=>sum+count,0)},findings};
 }
