@@ -24,6 +24,9 @@ jobs:
     name: Compatibility, typecheck, tests and Worker build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/koffein-store
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,15 +34,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: apps/koffein-store/package.json
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: "11.1.1"
+          run_install: false
       - name: Install Store dependencies
-        run: npm install --prefix apps/koffein-store --no-audit --no-fund
+        run: pnpm install --no-frozen-lockfile
       - name: Verify vinext compatibility
-        run: npm run check:compat --prefix apps/koffein-store
+        run: pnpm run check:compat
       - name: Typecheck
-        run: npm run typecheck --prefix apps/koffein-store
+        run: pnpm run typecheck
       - name: Unit tests
-        run: npm test --prefix apps/koffein-store
+        run: pnpm test
       - name: Build Store for Cloudflare
-        run: npm run build --prefix apps/koffein-store
+        run: pnpm run build
