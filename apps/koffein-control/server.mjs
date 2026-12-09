@@ -75,7 +75,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
         return;
       }
       const pathname = decodeURIComponent(url.pathname);
-      const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\\/+/, '');
+      const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
       const target = path.resolve(root, relative);
       if (!target.startsWith(`${root}${path.sep}`) && target !== path.join(root, 'index.html')) {
         response.writeHead(403).end('Forbidden');
