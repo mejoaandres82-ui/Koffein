@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://koffein.mx/schemas/service-order.schema.json",
+  "title": "Koffein Service Order",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "branchId",
+    "channel",
+    "orderType",
+    "state",
+    "lines",
+    "createdAt",
+    "idempotencyKey"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "branchId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "channel": {
+      "enum": [
+        "menu_qr",
+        "pos",
+        "waiter"
+      ]
+    },
+    "orderType": {
+      "enum": [
+        "dine_in",
+        "pickup",
+        "delivery"
+      ]
+    },
+    "tableId": {
+      "type": "string"
+    },
+    "customerReference": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "submitted",
+        "accepted",
+        "in_preparation",
+        "ready",
+        "served",
+        "completed",
+        "cancelled"
+      ]
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "productId",
+          "nameSnapshot",
+          "quantity",
+          "unitPriceMinor",
+          "currency",
+          "lineTotalMinor"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "variantId": {
+            "type": "string"
+          },
+          "nameSnapshot": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\\\.[0-9]+)?$"
+          },
+          "unitPriceMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "currency": {
+            "const": "MXN"
+          },
+          "lineTotalMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "modifiers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "nameSnapshot"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "nameSnapshot": {
+                  "type": "string"
+                },
+                "priceDeltaMinor": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "subtotalMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "discountMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "taxMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "totalMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "currency": {
+      "const": "MXN"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "acceptedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 12
+    },
+    "createdBy": {
+      "type": "string"
+    },
+    "paymentState": {
+      "enum": [
+        "not_required",
+        "pending",
+        "authorized",
+        "captured",
+        "failed",
+        "refunded",
+        "partially_refunded"
+      ]
+    }
+  }
+}
