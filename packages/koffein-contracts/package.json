@@ -1,0 +1,12 @@
+{
+  "name": "@koffein/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared versioned JSON Schemas for Koffein Store, Menu and Control.",
+  "exports": {
+    "./schemas/catalog-product": "./schemas/catalog-product.schema.json",
+    "./schemas/service-order": "./schemas/service-order.schema.json",
+    "./schemas/stock-movement": "./schemas/stock-movement.schema.json"
+  }
+}
