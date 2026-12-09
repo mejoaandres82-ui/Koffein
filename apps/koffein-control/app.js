@@ -464,7 +464,7 @@ import { readBackupFile } from './backup.mjs';
   async function createOrder() {
     if(!cart.length) return toast('Agrega al menos un producto.', 'error');
     const orderId=`KX-${String(Date.now()).slice(-6)}`;
-    const orderLines=cart.map(line=>({id:id('line'),productId:line.productId,name:line.name,quantity:line.quantity,unitPriceMinor:line.priceMinor,lineTotalMinor:line.quantity*line.priceMinor,station:line.station}));
+    const orderLines=cart.map(line=>{const recipe=state.recipes.find(item=>item.productId===line.productId);return {id:id('line'),productId:line.productId,name:line.name,quantity:line.quantity,unitPriceMinor:line.priceMinor,lineTotalMinor:line.quantity*line.priceMinor,station:line.station,recipeId:recipe?.id||null,recipeVersion:recipe?.version??null};});
     const totalMinor=orderLines.reduce((sum,line)=>sum+line.lineTotalMinor,0);
     const table=$('#order-table')?.value.trim() || 'MOSTRADOR';
     const orderType=$('#order-type')?.value || 'dine_in';
@@ -653,8 +653,8 @@ import { readBackupFile } from './backup.mjs';
     }
     const required = new Map();
     for (const line of order.lines) {
-      const recipe = state.recipes.find(item => item.productId === line.productId);
-      if (!recipe) throw new Error(`Falta receta aprobable para ${line.name}. No se iniciará el ticket.`);
+      const recipe = state.recipes.find(item => item.productId === line.productId && (line.recipeVersion == null || item.version === line.recipeVersion));
+      if (!recipe) throw new Error(`La versión de receta vinculada a ${line.name} no está disponible. No se iniciará el ticket ni se consumirá stock con una receta distinta.`);
       for (const [ingredientId, perServing] of recipe.lines) {
         const amount = Number(perServing) * Number(line.quantity);
         if (amount > 0) required.set(ingredientId, (required.get(ingredientId) || 0) + amount);

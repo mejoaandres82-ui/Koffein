@@ -10,7 +10,7 @@ const base=(overrides={})=>({
  suppliers:[{id:'sup-one',name:'Proveedor demo',contact:'Contacto',phone:'',notes:'',status:'pending_review'}],
  products:[{id:'espresso',name:'Espresso',category:'Café',priceMinor:4200,station:'bar',recipeId:'recipe-espresso'}],
  recipes:[{id:'recipe-espresso',productId:'espresso',name:'Espresso',version:1,lines:[['ing-beans',18]]}],
- orders:[{id:'order-one',table:'MOSTRADOR',orderType:'pickup',channel:'pos',state:'completed',paymentState:'captured',paymentMethod:'cash_demo',paymentReference:'demo-ref',paidAt:'2026-12-09T12:00:00.000Z',createdAt:'2026-12-09T11:55:00.000Z',totalMinor:4200,ticketState:'served',lines:[{id:'line-one',productId:'espresso',name:'Espresso',quantity:1,unitPriceMinor:4200,lineTotalMinor:4200,station:'bar'}],demo:true}],
+ orders:[{id:'order-one',table:'MOSTRADOR',orderType:'pickup',channel:'pos',state:'completed',paymentState:'captured',paymentMethod:'cash_demo',paymentReference:'demo-ref',paidAt:'2026-12-09T12:00:00.000Z',createdAt:'2026-12-09T11:55:00.000Z',totalMinor:4200,ticketState:'served',lines:[{id:'line-one',productId:'espresso',recipeId:'recipe-espresso',recipeVersion:1,name:'Espresso',quantity:1,unitPriceMinor:4200,lineTotalMinor:4200,station:'bar'}],demo:true}],
  purchaseOrders:[{id:'po-one',supplierId:'sup-one',status:'ordered',createdAt:'2026-12-09T11:00:00.000Z',expectedAt:null,lines:[{id:'po-line-one',ingredientId:'ing-beans',description:'Café',orderedQuantity:100,receivedQuantity:0,rejectedQuantity:0,purchaseUnitId:'g',unitPriceMinor:62,lineTotalMinor:6200}],totalMinor:6200,demo:true}],
  stockMovements:[{id:'move-one',ingredientId:'ing-beans',direction:'out',quantity:18,type:'Consumo de receta',reason:'Pedido order-one',sourceId:'order-one',occurredAt:'2026-12-09T12:00:00.000Z',actor:'Operador demo',idempotencyKey:'idem-move-one'}],
  cashMovements:[{id:'cash-move-one',shiftId:'shift-one',direction:'in',amountMinor:5000,reason:'Fondo adicional',at:'2026-12-09T11:30:00.000Z'}],
@@ -29,6 +29,7 @@ test('workspace is projected into normalized catalog, recipe, purchasing, order,
   assert.equal(store.db.prepare('SELECT is_demo FROM payments').get().is_demo,1);
   assert.equal(store.db.prepare('SELECT current_stock FROM ingredients WHERE id=?').get('ing-beans').current_stock,500);
   assert.equal(store.db.prepare('SELECT quantity FROM recipe_components WHERE recipe_id=? AND version=1').get('recipe-espresso').quantity,18);
+  assert.equal(store.db.prepare('SELECT recipe_version FROM order_lines WHERE id=?').get('line-one').recipe_version,1);
   assert.equal(store.getDomainProjectionState(state.branchId).workspaceVersion,1);
   assert.deepEqual(store.db.prepare('PRAGMA foreign_key_check').all(),[]);
  });

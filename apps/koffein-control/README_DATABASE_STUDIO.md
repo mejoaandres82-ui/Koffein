@@ -44,7 +44,7 @@ Cada guardado aceptado del workspace mantiene el snapshot de compatibilidad y pr
 - Control de existencias: `stock_movements`, `waste_records`.
 - Caja y trazabilidad: `cash_shifts`, `cash_movements`, `audit_logs`.
 
-La proyección es idempotente: movimientos, mermas, pagos y auditoría no se duplican al guardar de nuevo el mismo workspace. Las recetas conservan versiones históricas y un cambio de composición sin incrementar la versión rechaza y revierte todo el guardado. Los registros demo conservan su marca de procedencia.
+La proyección es idempotente: movimientos, mermas, pagos y auditoría no se duplican al guardar de nuevo el mismo workspace. Las recetas conservan versiones históricas; cada nueva línea de pedido captura la versión de receta usada. Si esa versión ya no está disponible, el consumo de inventario se bloquea en vez de usar una receta distinta. Un cambio de composición sin incrementar la versión rechaza y revierte todo el guardado. Los registros demo conservan su marca de procedencia.
 
 **Delimitaciones deliberadas del MVP:** una sucursal por instalación local; unidades base sin motor de conversiones; una línea por orden de compra en la interfaz actual aunque el esquema admite varias; sin lotes/caducidad ni recepciones históricas completas porque el workspace actual no conserva esos datos; sin CFDI/SAT, pasarela de pago, usuarios autenticados o sincronización multi-dispositivo. No se inventan datos para rellenar esos módulos.
 

@@ -87,12 +87,14 @@ export function ensureDomainSchema(db){
  CREATE INDEX IF NOT EXISTS orders_branch_status ON orders(branch_id,status,payment_status);
  CREATE TABLE IF NOT EXISTS order_lines(
   id TEXT PRIMARY KEY,order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-  product_id TEXT REFERENCES menu_items(id) ON DELETE SET NULL,product_name TEXT NOT NULL,
+  product_id TEXT REFERENCES menu_items(id) ON DELETE SET NULL,recipe_id TEXT,recipe_version INTEGER,product_name TEXT NOT NULL,
   quantity REAL NOT NULL CHECK(quantity>0),unit_price_minor INTEGER NOT NULL CHECK(unit_price_minor>=0),
   line_total_minor INTEGER NOT NULL CHECK(line_total_minor>=0),station TEXT NOT NULL DEFAULT 'bar',
-  is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN(0,1))
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN(0,1)),
+  FOREIGN KEY(recipe_id,recipe_version) REFERENCES recipe_versions(recipe_id,version) ON DELETE RESTRICT
  ) STRICT;
  CREATE INDEX IF NOT EXISTS order_lines_order ON order_lines(order_id,is_active);
+ CREATE INDEX IF NOT EXISTS order_lines_recipe_version ON order_lines(recipe_id,recipe_version);
  CREATE TABLE IF NOT EXISTS payments(
   id TEXT PRIMARY KEY,branch_id TEXT NOT NULL REFERENCES branches(id) ON DELETE CASCADE,
   order_id TEXT NOT NULL UNIQUE REFERENCES orders(id) ON DELETE RESTRICT,
@@ -255,11 +257,11 @@ export function projectWorkspaceToDomainTables(db,{branchId,state,workspaceVersi
     order.paymentMethod||null,order.paymentReference||null,order.paidAt||null,order.stockConsumedAt||null,demo(state,order)]);
   db.prepare('UPDATE order_lines SET is_active=0 WHERE order_id=?').run(String(order.id));
   for(const line of order.lines||[]){
-   upsert(`INSERT INTO order_lines(id,order_id,product_id,product_name,quantity,unit_price_minor,line_total_minor,station,is_active)
-    VALUES(?,?,?,?,?,?,?,?,1) ON CONFLICT(id) DO UPDATE SET product_id=excluded.product_id,product_name=excluded.product_name,
+   upsert(`INSERT INTO order_lines(id,order_id,product_id,recipe_id,recipe_version,product_name,quantity,unit_price_minor,line_total_minor,station,is_active)
+    VALUES(?,?,?,?,?,?,?,?,?,?,1) ON CONFLICT(id) DO UPDATE SET product_id=excluded.product_id,recipe_id=excluded.recipe_id,recipe_version=excluded.recipe_version,product_name=excluded.product_name,
     quantity=excluded.quantity,unit_price_minor=excluded.unit_price_minor,line_total_minor=excluded.line_total_minor,
     station=excluded.station,is_active=1`,
-    [String(line.id),String(order.id),line.productId||null,String(line.name),num(line.quantity,1),
+    [String(line.id),String(order.id),line.productId||null,line.recipeId||null,line.recipeVersion==null?null:integer(line.recipeVersion),String(line.name),num(line.quantity,1),
      Math.max(0,integer(line.unitPriceMinor)),Math.max(0,integer(line.lineTotalMinor)),String(line.station||'bar')]);
   }
   if(order.paymentState==='captured'&&order.paidAt){
