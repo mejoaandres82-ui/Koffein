@@ -31,10 +31,11 @@ test("canonical V15 menu contains exactly 62 products", async () => {
 
 test("standalone script disables WooCommerce requests and cart session", async () => {
   const script = await readFile(path.join(distDir, "assets/koffein-experience.js"), "utf8");
-  assert.ok(script.includes("config.staticMenuOnly ? Promise.resolve([])"));
-  assert.ok(script.includes("!config.staticMenuOnly && !state.storeError"));
-  assert.ok(script.includes("if (config.staticMenuOnly) {"));
+  assert.ok(script.includes("var storePromise = config.staticMenuOnly"));
+  assert.ok(script.includes("? Promise.resolve([])"));
+  assert.ok(script.includes("El menú digital está en modo informativo; la compra web no está habilitada."));
   assert.ok(script.includes("state.cart = null;"));
+  assert.ok(script.includes("state.cartLoaded = false;"));
 });
 
 test("Wrangler targets the tracked Worker and its generated static assets", async () => {
