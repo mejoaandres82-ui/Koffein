@@ -58,7 +58,7 @@ async function performDatabaseAudit(controlStore, schemaStudio) {
     error.diagnostics = diagnostics;
     throw error;
   }
-  const intelligence=buildBusinessIntelligence({schemaTables:schemaStudio.inspect().tables,eventCounts:controlStore.getDomainEventCounts('branch-queretaro-demo'),workspace:controlStore.getLatestWorkspace('branch-queretaro-demo')?.state||null});
+  const intelligence=buildBusinessIntelligence({schemaTables:schemaStudio.inspect().tables,eventCounts:controlStore.getDomainEventCounts('branch-queretaro-demo'),workspace:controlStore.getLatestWorkspace('branch-queretaro-demo')?.state||null,projectionState:controlStore.getDomainProjectionState('branch-queretaro-demo')});
   const goal='Audita la cobertura estructural de Koffein Control usando esquema, diagnósticos agregados y cobertura de eventos. Distingue datos demo de actividad real. No incluyas datos personales ni inventes requisitos. No propongas normalización solo por preferencia: justifica dependencias y migración. Si no hace falta migración, devuelve operations vacías. Contexto: '+JSON.stringify({database:{status:diagnostics.status,tables:diagnostics.tables,totalOperations:diagnostics.totalOperations,actionCounts:diagnostics.actionCounts,findings:diagnostics.findings},intelligence});
   const assessment = await requestSchemaPlan({goal,schema:{tables:schemaStudio.inspect().tables,diagnostics}});
   if (!assessment || !Array.isArray(assessment.operations)) throw new ControlStoreError('AI_INVALID_RESPONSE','La IA no devolvió una lista válida de operaciones.',502);
@@ -88,7 +88,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
         if (request.method === 'GET' && url.pathname === '/api/database/intelligence') {
           const branchId=url.searchParams.get('branchId')||'branch-queretaro-demo';
           const workspace=controlStore.getLatestWorkspace(branchId);
-          const intelligence=buildBusinessIntelligence({schemaTables:schemaStudio.inspect().tables,eventCounts:controlStore.getDomainEventCounts(branchId),workspace:workspace?.state||null});
+          const intelligence=buildBusinessIntelligence({schemaTables:schemaStudio.inspect().tables,eventCounts:controlStore.getDomainEventCounts(branchId),workspace:workspace?.state||null,projectionState:controlStore.getDomainProjectionState(branchId)});
           return sendJson(response,200,{...intelligence,branchId,workspaceVersion:workspace?.version||0});
         }
         if (request.method === 'POST' && url.pathname === '/api/database/analyze') {

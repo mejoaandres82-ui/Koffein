@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { deriveWorkspaceEvents } from './domain-intelligence.mjs';
+import { ensureDomainSchema, projectWorkspaceToDomainTables } from './domain-schema.mjs';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -69,6 +70,7 @@ export class ControlStore {
         updated_at TEXT NOT NULL
       ) STRICT;
     `);
+    ensureDomainSchema(this.db);
   }
 
   ensureBranch({ id, name }) {
@@ -206,6 +208,7 @@ export class ControlStore {
         ON CONFLICT(branch_id) DO UPDATE SET
           version=excluded.version, state_json=excluded.state_json, updated_at=excluded.updated_at
       `).run(branchId,nextVersion,stateJson,updatedAt);
+      projectWorkspaceToDomainTables(this.db,{branchId,state,workspaceVersion:nextVersion});
       const events=deriveWorkspaceEvents(previousState,state,nextVersion,updatedAt);
       const insertEvent=this.db.prepare('INSERT OR IGNORE INTO domain_events(id,branch_id,workspace_version,event_type,domain,entity_type,entity_fingerprint,source,is_demo,occurred_at) VALUES(?,?,?,?,?,?,?,?,?,?)');
       for(const event of events)insertEvent.run(randomUUID(),branchId,nextVersion,event.eventType,event.domain,event.entityType,event.entityFingerprint,event.source,event.demo?1:0,event.occurredAt);
@@ -241,6 +244,10 @@ export class ControlStore {
     if(!this.db.prepare('SELECT 1 FROM branches WHERE id=?').get(branchId))return [];
     return this.db.prepare('SELECT event_type AS eventType,domain,COUNT(*) AS count,SUM(is_demo) AS demoCount,MAX(occurred_at) AS lastOccurredAt FROM domain_events WHERE branch_id=? GROUP BY event_type,domain ORDER BY domain,event_type').all(branchId).map(row=>({...row,count:Number(row.count),demoCount:Number(row.demoCount)}));
   }
+  getDomainProjectionState(branchId) {
+    return this.db.prepare('SELECT workspace_version AS workspaceVersion,projected_at AS projectedAt,projection_version AS projectionVersion FROM domain_projection_state WHERE branch_id=?').get(branchId)||null;
+  }
+
   getLatestWorkspace(branchId) {
     const row=this.db.prepare('SELECT state_json,version,updated_at FROM workspace_snapshots WHERE branch_id=?').get(branchId);
     return row?{state:JSON.parse(row.state_json),version:row.version,updatedAt:row.updated_at}:null;
