@@ -130,8 +130,15 @@ async function loadTab(){
     '<section class="panel"><header><div><span class="eyebrow">PERSONAL CON ACCESO</span><h2>Miembros</h2></div><b>'+members.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Cuenta / Roles</th><th>Estado</th><th></th></tr></thead><tbody>'+(memberRows||'<tr><td colspan="3" class="empty">Todavía no hay miembros.</td></tr>')+'</tbody></table></div><p class="muted">Suspender bloquea el acceso a toda la organización. Solo el propietario puede hacerlo; el último propietario activo está protegido.</p></section>'+
     '<section class="panel"><header><div><span class="eyebrow">CONTROL DE ACCESO</span><h2>Invitaciones</h2></div><b>'+invitations.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Persona / Rol</th><th>Alcance</th><th>Estado</th><th>Vence</th><th></th></tr></thead><tbody>'+(inviteRows||'<tr><td colspan="5" class="empty">No hay invitaciones.</td></tr>')+'</tbody></table></div></section>';
   }else if(state.tab==="catalog"){
-   const data=await api("/api/catalog/items"),items=data.items||[];
-   page.innerHTML=heading("PRODUCTOS","Catálogo","Lectura sincronizada desde el sistema de origen.")+'<section class="panel"><header><div><span class="eyebrow">CATÁLOGO ACTIVO</span><h2>Productos disponibles</h2></div><b>'+items.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Versión</th><th>Moneda</th></tr></thead><tbody>'+(items.map(i=>'<tr><td><strong>'+esc(i.name)+'</strong><small>'+esc(i.productId)+'</small></td><td>'+money(i.priceMinor,i.currency)+'</td><td>'+esc(i.catalogVersion)+'</td><td>'+esc(i.currency)+'</td></tr>').join("")||'<tr><td colspan="4" class="empty">No hay productos activos.</td></tr>')+'</tbody></table></div></section>';
+   const canManage=state.scope?.permissions?.includes("catalog.manage");
+   const data=canManage?await api("/api/catalog/manage"):await api("/api/catalog/items");
+   const items=data.items||[],mode=data.sourceMode||"external";
+   const sourceLabel=mode==="manual"?"Administrado en NODALTRA":"Sincronizado desde integración";
+   const editor=canManage?(mode==="manual"?
+    '<section class="panel"><header><div><span class="eyebrow">ALTA DE PRODUCTO</span><h2>Agregar al catálogo</h2></div><span class="pill">Origen interno</span></header><form id="catalog-item-form" class="device-form"><div class="form-grid"><label>Nombre<input name="name" maxlength="180" required placeholder="Ej. Espresso doble"></label><label>Precio en pesos<input name="price" type="number" min="0" max="90000000000" step="0.01" required placeholder="48.00"></label><label>Moneda<select name="currency"><option value="MXN">MXN</option><option value="USD">USD</option></select></label><label>Disponibilidad<select name="status"><option value="active">Activo</option><option value="inactive">Inactivo</option></select></label></div><button class="button primary" type="submit">Guardar producto →</button></form></section>'
+    :'<section class="panel"><header><div><span class="eyebrow">CONTROL DE ORIGEN</span><h2>Integración externa activa</h2></div></header><div class="device-form"><p>Los productos y precios llegan desde el sistema conectado. Al cambiar a administración interna, las nuevas sincronizaciones externas quedarán bloqueadas para esta sucursal.</p><button class="button primary" data-action="catalog-takeover">Administrar catálogo en NODALTRA</button></div></section>'):"";
+   const rows=items.map(i=>'<tr><td><strong>'+esc(i.name)+'</strong><small>'+esc(i.productId)+'</small></td><td>'+money(i.priceMinor,i.currency)+'</td><td><span class="status '+(i.status==="active"?"ready":"cancelled")+'">'+(i.status==="active"?"Activo":"Inactivo")+'</span></td><td>'+esc(i.catalogVersion)+'</td><td>'+(canManage&&mode==="manual"?'<button class="text-link" data-catalog-edit="'+esc(i.productId)+'" data-name="'+esc(i.name)+'" data-price="'+Number(i.priceMinor)+'" data-currency="'+esc(i.currency)+'" data-status="'+esc(i.status)+'">Editar</button>':"")+'</td></tr>').join("");
+   page.innerHTML=heading("PRODUCTOS","Catálogo","Productos, precios y disponibilidad · "+sourceLabel)+(editor)+'<section class="panel"><header><div><span class="eyebrow">CATÁLOGO DE LA SUCURSAL</span><h2>Productos registrados</h2></div><b>'+items.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Estado</th><th>Versión</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="empty">Todavía no hay productos.</td></tr>')+'</tbody></table></div></section>';
   }else{
    const data=await api("/api/devices"),devices=data.devices||[];
    page.innerHTML=heading("EQUIPO","Terminales","Autoriza las terminales que pueden enviar comandos.")+'<section class="columns"><div class="panel"><header><div><span class="eyebrow">ESTE DISPOSITIVO</span><h2>Identidad de terminal</h2></div></header><div class="device-form"><label>Identificador<input id="device-id" maxlength="80" value="'+esc(state.deviceId)+'"></label><div class="device-actions"><button class="button primary" data-action="register-device">Registrar nueva</button><button class="button secondary" data-action="use-device">Usar terminal autorizada</button></div><p class="muted">El identificador no concede permisos por sí solo. El servidor valida su estado en cada comando.</p></div></div><div class="panel"><header><div><span class="eyebrow">REGISTRO DE SUCURSAL</span><h2>Terminales autorizadas</h2></div><b>'+devices.length+'</b></header><div class="panel-list">'+(devices.map(d=>'<div class="device-row"><div><strong>'+esc(d.deviceId)+'</strong><small>Alta '+date(d.registeredAt)+'</small></div><span class="status '+(d.status==="active"?"ready":"cancelled")+'">'+(d.status==="active"?"Activo":"Revocado")+'</span>'+(d.status==="active"?'<button class="text-link danger" data-revoke="'+esc(d.deviceId)+'">Revocar</button>':"")+'</div>').join("")||'<p class="empty">No hay terminales.</p>')+'</div></div></section>';
@@ -202,6 +209,13 @@ root.addEventListener("submit",async event=>{
    chooseScope();renderShell();await loadTab();toast("Organización inicializada.");
   }catch(e){toast(e.message,true);}
  }
+ if(event.target.id==="catalog-item-form"){
+  event.preventDefault();const values=Object.fromEntries(new FormData(event.target).entries());
+  const price=Number(values.price);
+  if(!Number.isFinite(price)||price<0||Math.round(price*100)>Number.MAX_SAFE_INTEGER){toast("Precio inválido.",true);return;}
+  try{await api("/api/catalog/items",{method:"POST",body:JSON.stringify({name:values.name,priceMinor:Math.round(price*100),currency:values.currency,status:values.status})});toast("Producto guardado.");await loadTab();}
+  catch(e){toast(e.message,true);}
+ }
  if(event.target.id==="invitation-form"){
   event.preventDefault();const body=Object.fromEntries(new FormData(event.target).entries());
   try{
@@ -251,6 +265,12 @@ root.addEventListener("click",async event=>{
    if(lines&&first&&lines.children.length<100){const clone=first.cloneNode(true);clone.querySelector("select").value="";clone.querySelector("input").value="";lines.append(clone);}
    else toast("La receta admite hasta 100 ingredientes.",true);
   }
+  else if(action.dataset.action==="catalog-takeover"){
+   if(confirm("¿Tomar control de este catálogo? Las sincronizaciones externas quedarán bloqueadas para esta sucursal.")){
+    try{await api("/api/catalog/source-mode",{method:"POST",body:JSON.stringify({sourceMode:"manual"})});toast("Catálogo bajo administración de NODALTRA.");await loadTab();}
+    catch(e){toast(e.message,true);}
+   }
+  }
   else if(action.dataset.action==="submit-order")await submitOrder();
   else if(action.dataset.action==="use-device"){
    const id=$("#device-id")?.value.trim()||"";
@@ -264,6 +284,16 @@ root.addEventListener("click",async event=>{
    try{await api("/api/devices/register",{method:"POST",body:JSON.stringify({deviceId:id})});state.deviceId=id;localStorage.setItem("nodaltra-device-id",id);toast("Terminal registrada.");await loadTab();}
    catch(e){toast(e.message,true);}
   }
+ }
+ const editCatalog=event.target.closest("[data-catalog-edit]");
+ if(editCatalog){
+  const name=prompt("Nombre del producto",editCatalog.dataset.name);if(name===null)return;
+  const priceText=prompt("Precio en pesos",String(Number(editCatalog.dataset.price)/100));if(priceText===null)return;
+  const price=Number(priceText);
+  if(!name.trim()||!Number.isFinite(price)||price<0||Math.round(price*100)>Number.MAX_SAFE_INTEGER){toast("Nombre o precio inválido.",true);return;}
+  const status=confirm("¿Mantener el producto activo? Aceptar = activo; Cancelar = inactivo.")?"active":"inactive";
+  try{await api("/api/catalog/items/"+encodeURIComponent(editCatalog.dataset.catalogEdit),{method:"PUT",body:JSON.stringify({name:name.trim(),priceMinor:Math.round(price*100),currency:editCatalog.dataset.currency,status})});toast("Producto actualizado.");await loadTab();}
+  catch(e){toast(e.message,true);}
  }
  const accept=event.target.closest("[data-accept]");if(accept)await acceptOrder(accept);
  const ticket=event.target.closest("[data-ticket]");if(ticket)await transitionTicket(ticket);
