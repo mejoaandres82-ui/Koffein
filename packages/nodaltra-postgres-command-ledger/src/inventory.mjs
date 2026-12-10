@@ -129,11 +129,11 @@ export async function createInventoryItem(tx, { tenantId, locationId, ingredient
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(sku || '') || !['g','ml','unit'].includes(baseUnit) || typeof name !== 'string' || !name.trim() || name.trim().length > 160) {
     throw fail('INVALID_INVENTORY_ITEM', 'SKU, nombre o unidad base no válidos.');
   }
+  const threshold = decimal(micros(String(reorderPoint), 'reorderPoint', true));
   await tx.query(
     'INSERT INTO nodaltra_inventory_items(tenant_id,location_id,ingredient_id,sku,name,base_unit) VALUES($1,$2,$3,$4,$5,$6)',
     [tenantId,locationId,ingredientId,sku,name.trim(),baseUnit]
   );
-  const threshold = decimal(micros(String(reorderPoint), 'reorderPoint', true));
   await tx.query(
     'INSERT INTO nodaltra_inventory_balances(tenant_id,location_id,ingredient_id,quantity,average_unit_cost_minor,reorder_point) VALUES($1,$2,$3,0,0,$4::numeric)',
     [tenantId,locationId,ingredientId,threshold]
