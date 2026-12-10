@@ -1,0 +1,19 @@
+{
+  "name": "@nodaltra/sync-protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Versioned, transport-neutral offline command envelope for NODALTRA.",
+  "exports": {
+    ".": "./src/command-envelope.mjs",
+    "./schema": "./schemas/command-envelope.schema.json",
+    "./result": "./src/command-result.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/command-envelope.mjs && node --test"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
