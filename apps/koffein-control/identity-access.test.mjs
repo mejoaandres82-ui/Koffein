@@ -86,3 +86,12 @@ test('suspended users cannot authenticate or create new sessions', async t => {
   assert.equal(await authenticatePassword(db, { email:'owner@example.test', password:'a sufficiently long password' }), null);
   assert.throws(() => createSession(db, { userId:'user-1' }), { code:'USER_NOT_ACTIVE' });
 });
+
+test('passwords longer than the supported maximum are never truncated into a valid credential', async t => {
+  const db = fixture();
+  t.after(() => db.close());
+  const maximumPassword = 'x'.repeat(128);
+  await setUserPassword(db, { userId:'user-1', password:maximumPassword });
+  assert.deepEqual(await authenticatePassword(db, { email:'owner@example.test', password:maximumPassword }), { userId:'user-1' });
+  assert.equal(await authenticatePassword(db, { email:'owner@example.test', password:maximumPassword + 'attacker-suffix' }), null);
+});
