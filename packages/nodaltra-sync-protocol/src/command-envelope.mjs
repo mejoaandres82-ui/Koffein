@@ -83,6 +83,10 @@ export function validateCommandEnvelope(input, { maxPayloadBytes = DEFAULT_MAX_P
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     fail('INVALID_COMMAND_ENVELOPE', 'El comando debe ser un objeto JSON.');
   }
+  const inputPrototype = Object.getPrototypeOf(input);
+  if (inputPrototype !== Object.prototype && inputPrototype !== null) {
+    fail('INVALID_COMMAND_ENVELOPE', 'El sobre debe ser un objeto JSON plano.');
+  }
 
   for (const key of Object.keys(input)) {
     if (!ALLOWED_KEYS.has(key)) {
