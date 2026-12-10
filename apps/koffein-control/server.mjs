@@ -11,6 +11,7 @@ import { SchemaStudio } from './schema-studio.mjs';
 import { requestSchemaPlan } from './ai-schema-agent.mjs';
 import { inspectDatabaseHealth } from './database-monitor.mjs';
 import { buildBusinessIntelligence } from './domain-intelligence.mjs';
+import { executeCommandIngress, CommandEnvelopeError } from './command-ingress.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const types = {
@@ -104,7 +105,7 @@ async function performDatabaseAudit(controlStore, schemaStudio) {
   return {ok:true,diagnostics,analysis,proposal};
 }
 
-export function createControlServer({ host = '127.0.0.1', port = 4173, store, databasePath, authConfig = process.env } = {}) {
+export function createControlServer({ host = '127.0.0.1', port = 4173, store, databasePath, authConfig = process.env, commandRuntime = null } = {}) {
   if (!LOOPBACK_HOSTS.has(host)) {
     throw new ControlStoreError('LOCAL_BIND_REQUIRED', 'Koffein Control MVP solo puede enlazarse a loopback. No se permite exponerlo en una interfaz de red.', 403);
   }
@@ -236,6 +237,26 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           requirePermission(authorization, permission);
           requestAuth = { session, authorization };
         }
+        if (request.method === 'POST' && url.pathname === '/api/commands') {
+          if (!authRequired || !requestAuth) {
+            throw new ControlStoreError('COMMAND_API_AUTH_REQUIRED', 'La recepción de comandos requiere autenticación obligatoria.', 503);
+          }
+          if (!commandRuntime?.pool || !commandRuntime?.handlers) {
+            throw new ControlStoreError('COMMAND_RUNTIME_UNAVAILABLE', 'La persistencia PostgreSQL o los handlers de dominio no están configurados.', 503);
+          }
+          const body = await readJson(request);
+          const result = await executeCommandIngress({
+            pool: commandRuntime.pool,
+            context: {
+              tenantId: requestAuth.authorization.tenantId,
+              locationId: requestAuth.authorization.locationId,
+              userId: requestAuth.session.userId
+            },
+            body,
+            handlers: commandRuntime.handlers
+          });
+          return sendJson(response, result.outcome === 'accepted' ? 200 : 409, { ok: true, ...result });
+        }
         if (request.method === 'GET' && url.pathname === '/api/health') {
           return sendJson(response, 200, { ok: true, storage: 'sqlite', aiConfigured: Boolean(process.env.KOFFEIN_AI_ENDPOINT && process.env.KOFFEIN_AI_API_KEY && process.env.KOFFEIN_AI_MODEL), ...controlStore.health() });
         }
@@ -325,6 +346,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
       if (request.method === 'HEAD') response.end();
       else response.end(data);
     } catch (error) {
+      if (error instanceof CommandEnvelopeError) return sendJson(response, 400, { error: error.code, message: error.message });
       if (error instanceof ControlStoreError || (error?.code && Number.isInteger(error.status))) {
         return sendJson(response, error.status || 400, { error: error.code, message: error.message });
       }
