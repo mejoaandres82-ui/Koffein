@@ -17,6 +17,9 @@ on:
       - "apps/koffein-control/command-ingress.mjs"
       - "docs/NODALTRA_FREE_STACK_AND_PERFORMANCE.md"
       - ".github/workflows/nodaltra-cloudflare-api.yml"
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -63,7 +66,7 @@ jobs:
         working-directory: apps/nodaltra-api
         run: npm run check:budget
       - name: Validate backup and restore shell scripts
-        run: bash -n apps/nodaltra-api/scripts/backup-postgres-to-r2.sh apps/nodaltra-api/scripts/restore-postgres-from-r2.sh
+        run: bash -n apps/nodaltra-api/scripts/backup-postgres-to-r2.sh apps/nodaltra-api/scripts/restore-postgres-from-r2.sh apps/nodaltra-api/scripts/backup-postgres-to-artifact.sh apps/nodaltra-api/scripts/restore-postgres-from-artifact.sh
       - name: PostgreSQL ledger and identity/RLS integration
         run: |
           npm --prefix packages/nodaltra-postgres-command-ledger install --no-save --no-package-lock pg@8.16.3
@@ -120,3 +123,42 @@ jobs:
       - name: Verify deployed app and PostgreSQL connectivity
         working-directory: apps/nodaltra-api
         run: node scripts/smoke-test-deployment.mjs
+
+  backup:
+    name: Encrypted PostgreSQL backup (zero-cost path)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SUPABASE_BACKUP_DATABASE_URL: ${{ secrets.SUPABASE_BACKUP_DATABASE_URL }}
+      NODALTRA_BACKUP_AGE_RECIPIENT: ${{ vars.NODALTRA_BACKUP_AGE_RECIPIENT }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check backup credentials
+        id: preflight
+        shell: bash
+        run: |
+          if [[ -z "$SUPABASE_BACKUP_DATABASE_URL" || -z "$NODALTRA_BACKUP_AGE_RECIPIENT" ]]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Backup not executed: configure SUPABASE_BACKUP_DATABASE_URL (GitHub Secret) and NODALTRA_BACKUP_AGE_RECIPIENT (GitHub Variable)."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install PostgreSQL client and age
+        if: steps.preflight.outputs.enabled == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends postgresql-client age
+      - name: Create and verify encrypted backup
+        if: steps.preflight.outputs.enabled == 'true'
+        run: bash apps/nodaltra-api/scripts/backup-postgres-to-artifact.sh
+      - name: Store encrypted backup as a private workflow artifact
+        if: steps.preflight.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nodaltra-postgres-backup-${{ github.run_id }}
+          path: |
+            backup-output/*.dump.age
+            backup-output/manifest.json
+          if-no-files-found: error
+          retention-days: 14
