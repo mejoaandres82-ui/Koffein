@@ -140,24 +140,24 @@ jobs:
           const projectRef = "upjnqzfwujoebzwekpiw";
           const username = decodeURIComponent(uri.username);
           const host = uri.hostname.toLowerCase();
-          const poolerHost = /^[a-z0-9-]+\\.pooler\\.supabase\\.com$/.test(host);
-          const expectedUser = username === `postgres.${projectRef}`;
+          const poolerHost = host.endsWith(".pooler.supabase.com");
+          const expectedUser = username === "postgres." + projectRef;
           const expectedPort = uri.port === "5432";
           const hasPassword = Boolean(uri.password);
-          const hasPlaceholder = /YOUR[-_ ]?(DATABASE[-_ ])?PASSWORD|\\[|\\]|PROJECT[-_ ]?REF/i.test(raw);
+          const hasPlaceholder = ["YOUR-PASSWORD", "YOUR-DATABASE-PASSWORD", "PROJECT_REF", "[", "]"].some(token => raw.includes(token));
           console.log(JSON.stringify({
             scheme: uri.protocol,
             endpoint: poolerHost ? "Supabase shared pooler" : host.endsWith(".supabase.co") ? "Supabase direct/dedicated endpoint" : "unrecognized endpoint",
             port: uri.port || "default",
-            database: uri.pathname.replace(/^\\//, ""),
+            database: uri.pathname.slice(1),
             usernameFormat: username === "postgres" ? "postgres (direct connection format)" : username.startsWith("postgres.") ? "postgres.<project-ref>" : "custom/unknown",
             projectRefMatches: expectedUser,
             sessionPoolerPort: expectedPort,
             passwordPresent: hasPassword,
             placeholderDetected: hasPlaceholder
           }, null, 2));
-          if (!poolerHost || !expectedUser || !expectedPort || !hasPassword || hasPlaceholder || uri.pathname !== "/postgres") {
-            throw new Error("Formato incompatible con GitHub Actions. Usa exactamente la cadena copiada de Supabase → Connect → Session pooler: host *.pooler.supabase.com, usuario postgres.upjnqzfwujoebzwekpiw, puerto 5432 y base postgres. Sustituye únicamente [YOUR-DATABASE-PASSWORD], codificando caracteres reservados.");
+          if (!["postgres:", "postgresql:"].includes(uri.protocol) || !poolerHost || !expectedUser || !expectedPort || !hasPassword || hasPlaceholder || uri.pathname !== "/postgres") {
+            throw new Error("Formato incompatible con GitHub Actions. Usa la cadena copiada de Supabase → Connect → Session pooler: host *.pooler.supabase.com, usuario postgres.upjnqzfwujoebzwekpiw, puerto 5432 y base postgres. Sustituye únicamente [YOUR-DATABASE-PASSWORD] y codifica los caracteres reservados.");
           }
           NODE
       - name: Apply versioned PostgreSQL migrations
