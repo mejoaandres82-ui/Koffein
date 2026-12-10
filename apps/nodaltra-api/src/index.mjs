@@ -565,7 +565,7 @@ export async function runScheduledKitchenProjection(env) {
   // tenant/location identifiers that currently have due order.accept work.
   const scopes = await withTransaction(pool, async client => {
     const result = await client.query(
-      "SELECT tenant_id AS \"tenantId\",location_id AS \"locationId\" FROM nodaltra_list_dispatch_scopes($1)",
+      "SELECT tenant_id AS \"tenantId\",location_id AS \"locationId\" FROM public.nodaltra_list_dispatch_scopes($1)",
       [1000]
     );
     return result.rows;
