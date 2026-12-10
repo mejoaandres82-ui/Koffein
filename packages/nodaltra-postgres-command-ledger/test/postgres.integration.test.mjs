@@ -282,6 +282,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await assert.rejects(() => admin.query("DELETE FROM nodaltra_inventory_movements WHERE movement_id='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'"), error => error.code === '55000');
   } finally {
     await app.end();
+    await admin.query('DROP OWNED BY nodaltra_app').catch(() => {});
     await admin.query('DROP ROLE IF EXISTS nodaltra_app').catch(() => {});
     await admin.end();
   }
