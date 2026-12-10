@@ -52,6 +52,17 @@ npm run dev
 
 El deploy es fail-closed. Debe existir una conexión Hyperdrive real y valores de configuración de Supabase antes de ejecutar \`npm run deploy\`.
 
+## Backups cifrados en R2
+
+Se incluye `.github/workflows/nodaltra-postgres-backup.yml` (diario a las 06:17 UTC y manual) y scripts de backup/restore. No está activo hasta agregar estos GitHub Secrets/Variables:
+- Secrets: `SUPABASE_BACKUP_DATABASE_URL`, `NODALTRA_BACKUP_AGE_RECIPIENT`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_R2_ACCESS_KEY_ID`, `CLOUDFLARE_R2_SECRET_ACCESS_KEY`.
+- Variable: `NODALTRA_BACKUP_BUCKET`.
+- Crea previamente un bucket R2 y una clave S3 con permisos de lectura/escritura/listado/borrado solo para ese bucket. La clave de cifrado `age` privada debe permanecer offline; solo su recipient público se configura en GitHub.
+- El script genera formato custom de pg_dump, cifra antes de salir del runner, sube el objeto cifrado y conserva 14 días. El borrado por retención se limita al prefijo `postgresql/` y el proceso falla si no puede completar el listado o si la retención supera 9 GiB.
+- Para restaurar: instala `age`, `awscli` y `postgresql-client`; define `NODALTRA_AGE_IDENTITY_FILE` con la clave privada offline, `BACKUP_OBJECT_KEY`, credenciales R2 y una base de datos vacía/desechable como `RESTORE_DATABASE_URL`. Exige `RESTORE_CONFIRMATION=RESTORE_TO_EMPTY_OR_DISPOSABLE_DATABASE`. Después recrea el rol runtime y vuelve a aplicar permisos; no conecta el Worker automáticamente.
+
+No se ha ejecutado un backup: no existen las credenciales Supabase/R2 en el entorno actual. La inclusión del workflow no equivale a contar con una copia verificada. Antes de datos reales se debe hacer una restauración de ensayo y registrar su resultado.
+
 ## API
 
 - \`GET /healthz\`, \`GET /readyz\`
