@@ -2,7 +2,7 @@
 
 **Estado:** MVP local 0.1 implementado para pruebas de flujo. No es un sistema conectado a la sucursal ni está aprobado para operar con dinero o inventario real.
 
-## Ejecutar el MVP
+## KDS conectado a PostgreSQL\n\nLa pantalla independiente `http://localhost:4173/kds.html` consume exclusivamente `GET /api/kitchen/tickets` y envía transiciones autenticadas a `POST /api/commands`. Requiere `KOFFEIN_REQUIRE_AUTH=true`, `DATABASE_URL`, ocho migraciones aplicadas, rol runtime de mínimo privilegio, permisos `operations.read` y `operations.manage`, y un dispositivo activo registrado en la sucursal. El propietario puede registrar el ID de la terminal desde la propia pantalla si su cuenta tiene `platform.organization.manage`; después el ID queda guardado en ese navegador. Los tickets se actualizan cada 8 segundos; las transiciones usan `aggregateVersion`, se rechazan si hay concurrencia y el servidor registra actor y auditoría. La pantalla no crea órdenes ni mezcla los tickets ficticios del tablero local.\n\n## Ejecutar el MVP
 
 Requiere Node.js 22.13+ y no instala dependencias:
 
@@ -25,7 +25,7 @@ En Windows PowerShell también funciona `npm start` desde esta carpeta. La app s
 |---|---|
 | Resumen | Ventas de muestra, órdenes activas, alertas de stock, compras por recibir y actividad reciente. |
 | Servicio / POS | Crear órdenes para mesa, mostrador y para llevar desde un catálogo de productos ficticio. |
-| Barra & cocina | Tablero KDS por cola, preparación y listo; confirmar entrega. |
+| Barra & cocina | Tablero local de demostración por cola, preparación y listo; confirmar entrega. |\n| KDS conectado | Pantalla independiente autenticada; tickets PostgreSQL, terminal registrada, transiciones versionadas y auditoría de servidor. |
 | Inventario | Existencias por unidad base, entradas, mermas y libro de movimientos. |
 | Compras | Directorio de proveedores, órdenes, aprobación y recepción parcial; el stock aumenta solo por la cantidad aceptada. |
 | Recetas & costos | Desglose ilustrativo por porción y estimación de costo de insumos. |
