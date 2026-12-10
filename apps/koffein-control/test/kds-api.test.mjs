@@ -28,6 +28,14 @@ test('authenticated KDS API returns location-scoped tickets with the command agg
           lines: [{ lineNumber: 1, itemId: 'coffee-1', name: 'Latte', quantity: 2 }]
         }] };
       }
+      if (statement.includes('FROM nodaltra_orders o')) {
+        return { rowCount: 1, rows: [{
+          orderId: 'order-new-1', status: 'received',
+          createdAt: '2026-12-10T10:02:00.000Z', totalMinor: '9000',
+          currency: 'MXN', aggregateVersion: '1',
+          lines: [{ lineNumber: 1, itemId: 'coffee-1', name: 'Latte', quantity: 2 }]
+        }] };
+      }
       return { rowCount: 1, rows: [] };
     },
     release() {}
@@ -79,6 +87,22 @@ test('authenticated KDS API returns location-scoped tickets with the command agg
     assert.deepEqual(queueQuery.params, ['tenant-koffein-demo', 'location-kds-api-branch', null]);
     assert.match(queueQuery.statement, /av\.aggregate_type='kitchen_ticket'/);
     assert.match(queueQuery.statement, /GROUP BY t\.tenant_id,t\.location_id,t\.ticket_id,av\.version/);
+    const incomingResponse = await fetch(base + '/api/kitchen/incoming-orders', {
+      headers: {
+        cookie,
+        'x-tenant-id': 'tenant-koffein-demo',
+        'x-location-id': 'location-kds-api-branch'
+      }
+    });
+    assert.equal(incomingResponse.status, 200);
+    const incomingBody = await incomingResponse.json();
+    assert.equal(incomingBody.incomingOrders.length, 1);
+    assert.equal(incomingBody.incomingOrders[0].orderId, 'order-new-1');
+    assert.equal(Number(incomingBody.incomingOrders[0].aggregateVersion), 1);
+    const incomingQuery = calls.find(call => call.statement.includes('FROM nodaltra_orders o'));
+    assert.ok(incomingQuery);
+    assert.ok(incomingQuery.statement.includes("o.status='received'"));
+    assert.ok(incomingQuery.statement.includes("kt.source_order_id=o.order_id"));
     assert.ok(calls.some(call => call.statement.includes("set_config('app.tenant_id'")));
   } finally {
     await new Promise(resolve => server.close(resolve));
