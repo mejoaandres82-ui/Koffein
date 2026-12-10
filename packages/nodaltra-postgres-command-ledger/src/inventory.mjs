@@ -33,6 +33,11 @@ function multiplyQuantity(quantity, count) {
 
 /** Appends an immutable stock movement and updates the locked balance atomically. */
 export async function recordInventoryMovement(tx, input) {
+  const allowedTypes = new Set(['receipt','adjustment','waste','order_consumption','reversal']);
+  if (!allowedTypes.has(input.movementType) || !['in','out'].includes(input.direction)) throw fail('INVALID_MOVEMENT', 'Tipo o dirección de movimiento no permitidos.');
+  if (input.movementType === 'receipt' && input.direction !== 'in') throw fail('INVALID_MOVEMENT', 'Una recepción debe ser una entrada.');
+  if (['waste','order_consumption'].includes(input.movementType) && input.direction !== 'out') throw fail('INVALID_MOVEMENT', 'La merma y el consumo deben ser salidas.');
+  if (typeof input.ingredientId !== 'string' || !input.ingredientId.trim() || typeof input.actorId !== 'string' || !input.actorId.trim()) throw fail('INVALID_MOVEMENT', 'Ingrediente y actor son obligatorios.');
   const quantity = micros(input.quantity, 'quantity');
   const delta = input.direction === 'out' ? -quantity : quantity;
   const key = input.idempotencyKey;
