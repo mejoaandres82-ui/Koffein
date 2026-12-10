@@ -40,4 +40,4 @@ if (process.env.BOOTSTRAP_SECRET && new TextEncoder().encode(process.env.BOOTSTR
   process.stderr.write("BOOTSTRAP_SECRET, cuando esté configurado, debe tener al menos 32 bytes.\n");
   process.exit(1);
 }
-process.stdout.write("Preflight correcto. Si el primer propietario aún no fue creado, configura BOOTSTRAP_SECRET (>=32 bytes) antes de habilitar el bootstrap. Verifica migraciones 001–013, rol runtime y conexión PostgreSQL.\n");
+process.stdout.write("Preflight correcto. Si el primer propietario aún no fue creado, configura BOOTSTRAP_SECRET (>=32 bytes) antes de habilitar el bootstrap. Verifica migraciones 001–014, rol runtime y conexión PostgreSQL.\n");
