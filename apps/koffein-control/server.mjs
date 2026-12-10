@@ -260,9 +260,9 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
             const result = await registerDevice(commandRuntime.pool, { ...scope, deviceId: body?.deviceId });
             return sendJson(response, result.alreadyRegistered ? 200 : 201, { ok: true, ...result });
           }
-          const revokeMatch = url.pathname.match(/^\\/api\\/devices\\/([a-zA-Z0-9][a-zA-Z0-9._:-]{2,79})\\/revoke$/);
-          if (request.method === 'POST' && revokeMatch) {
-            const result = await revokeDevice(commandRuntime.pool, { ...scope, deviceId: revokeMatch[1] });
+          const revokeMatch = url.pathname.startsWith('/api/devices/') && url.pathname.endsWith('/revoke') ? url.pathname.slice('/api/devices/'.length, -'/revoke'.length) : null;
+          if (request.method === 'POST' && typeof revokeMatch === 'string') {
+            const result = await revokeDevice(commandRuntime.pool, { ...scope, deviceId: revokeMatch });
             return sendJson(response, 200, { ok: true, ...result });
           }
         }
