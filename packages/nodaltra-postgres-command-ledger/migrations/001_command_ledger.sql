@@ -28,8 +28,7 @@ CREATE TABLE IF NOT EXISTS nodaltra_domain_events (
  event_type text NOT NULL, actor_id text NOT NULL, request_id uuid NOT NULL,
  payload jsonb NOT NULL, occurred_at timestamptz NOT NULL DEFAULT now(),
  UNIQUE(tenant_id,location_id,aggregate_type,aggregate_id,aggregate_version),
- UNIQUE(tenant_id,request_id)
-);
+ );
 CREATE TABLE IF NOT EXISTS nodaltra_outbox (
  event_id uuid PRIMARY KEY REFERENCES nodaltra_domain_events(event_id),
  tenant_id text NOT NULL, location_id text NOT NULL, topic text NOT NULL,
