@@ -83,6 +83,7 @@ Cloudflare's in-Worker rate limiter is approximate and scoped to each Cloudflare
 - \`POST /api/commands\`
 - \`GET /api/kitchen/overview\`, \`GET /api/kitchen/tickets\`, \`GET /api/kitchen/incoming-orders\`
 - \`GET /api/devices\`, \`POST /api/devices/register\`, \`POST /api/devices/:deviceId/revoke\`
+- `GET /api/inventory/overview`, `POST /api/inventory/items`, `POST /api/inventory/recipes`, `POST /api/inventory/movements`
 - \`POST /api/catalog/sync\` (HMAC con timestamp)
 
 El cliente no puede enviar tenant, actor, usuario ni permisos en el sobre de comandos. Los headers de tenant/location solo seleccionan el scope; PostgreSQL comprueba que el usuario tenga membership activo y permisos. El actor procede del JWT verificado.
