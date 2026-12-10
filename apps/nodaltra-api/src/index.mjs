@@ -98,7 +98,9 @@ app.get("/api/auth/bootstrap-status", async context => {
 app.post("/api/auth/login", async context => {
   requireOrigin(context, context.env || {});
   const body = ensureBodyObject(await readJson(context, 16 * 1024));
-  return context.json(await login(context, context.env || {}, { email: body.email, password: body.password }));
+  const result = await login(context, context.env || {}, { email: body.email, password: body.password });
+  const scopes = await withTransaction(getPool(context.env || {}), client => getUserScopes(client, result.user.id));
+  return context.json({ ...result, scopes });
 });
 
 app.post("/api/auth/refresh", async context => {
