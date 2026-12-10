@@ -557,22 +557,47 @@ app.post("/api/catalog/sync", async context => {
 });
 
 export async function runScheduledKitchenProjection(env) {
-  if (!env?.HYPERDRIVE?.connectionString || !env.NODALTRA_TENANT_ID || !env.NODALTRA_LOCATION_ID) {
-    return { skipped: true, reason: "SCHEDULE_SCOPE_NOT_CONFIGURED" };
+  if (!env?.HYPERDRIVE?.connectionString) {
+    return { skipped: true, reason: "DATABASE_NOT_CONFIGURED" };
   }
   const pool = getPool(env);
-  const scope = { tenantId: env.NODALTRA_TENANT_ID, locationId: env.NODALTRA_LOCATION_ID };
-  return publishOutboxBatch(pool, {
-    context: scope,
-    workerId: "nodaltra-cron-" + randomUUID(),
-    limit: 20,
-    leaseSeconds: 60,
-    maxAttempts: 12,
-    topics: ["order.accept"],
-    deliver: (event, metadata) => deliverKitchenOutboxEvent(pool, {
-      context: scope, event, topic: metadata.topic
-    })
+  // A narrowly scoped SECURITY DEFINER function returns only active
+  // tenant/location identifiers that currently have due order.accept work.
+  const scopes = await withTransaction(pool, async client => {
+    const result = await client.query(
+      "SELECT tenant_id AS \"tenantId\",location_id AS \"locationId\" FROM nodaltra_list_dispatch_scopes($1)",
+      [1000]
+    );
+    return result.rows;
   });
+  const workerId = "nodaltra-cron-" + randomUUID();
+  const batches = [];
+  let claimed = 0;
+  for (const scope of scopes) {
+    try {
+      const batch = await publishOutboxBatch(pool, {
+        context: scope,
+        workerId,
+        limit: 20,
+        leaseSeconds: 60,
+        maxAttempts: 12,
+        topics: ["order.accept"],
+        deliver: (event, metadata) => deliverKitchenOutboxEvent(pool, {
+          context: scope, event, topic: metadata.topic
+        })
+      });
+      claimed += batch.claimed;
+      batches.push({ tenantId: scope.tenantId, locationId: scope.locationId, ...batch });
+    } catch (error) {
+      batches.push({
+        tenantId: scope.tenantId,
+        locationId: scope.locationId,
+        status: "failed",
+        errorCode: typeof error?.code === "string" ? error.code : "DISPATCH_FAILED"
+      });
+    }
+  }
+  return { skipped: false, scopes: scopes.length, claimed, batches };
 }
 
 export default {
