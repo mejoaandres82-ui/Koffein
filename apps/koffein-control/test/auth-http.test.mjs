@@ -181,3 +181,81 @@ test('authenticated command ingress derives scope from session and prices orders
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test('device administration is authenticated, permission-gated and scoped to the selected location', async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'koffein-device-http-'));
+  const store = new ControlStore(path.join(directory, 'control.sqlite'));
+  store.ensureBranch({ id: 'device-admin-branch', name: 'Device admin branch' });
+  const devices = new Map();
+  const calls = [];
+  const client = {
+    async query(sql, params = []) {
+      const statement = String(sql).trim();
+      calls.push({ statement, params });
+      if (statement.startsWith('SELECT device_id AS')) {
+        return { rowCount: devices.size, rows: [...devices.values()].map(d => ({ ...d })) };
+      }
+      if (statement.startsWith('SELECT status, location_id')) {
+        const existing = devices.get(params[1]);
+        return { rowCount: existing ? 1 : 0, rows: existing ? [{ status: existing.status, location_id: existing.location_id }] : [] };
+      }
+      if (statement.startsWith('INSERT INTO nodaltra_devices')) {
+        devices.set(params[1], { deviceId: params[1], location_id: params[2], status: 'active' });
+        return { rowCount: 1, rows: [] };
+      }
+      if (statement.startsWith('UPDATE nodaltra_devices')) {
+        const existing = devices.get(params[2]);
+        if (!existing || existing.location_id !== params[1] || existing.status !== 'active') return { rowCount: 0, rows: [] };
+        existing.status = 'revoked';
+        return { rowCount: 1, rows: [{ device_id: params[2] }] };
+      }
+      return { rowCount: 1, rows: [] };
+    },
+    release() {}
+  };
+  const commandRuntime = { pool: { async connect() { return client; } } };
+  const authConfig = {
+    KOFFEIN_REQUIRE_AUTH: 'true',
+    KOFFEIN_BOOTSTRAP_TOKEN: bootstrapToken,
+    KOFFEIN_BOOTSTRAP_TENANT_ID: 'tenant-koffein-demo',
+    KOFFEIN_BOOTSTRAP_LOCATION_ID: 'location-device-admin-branch'
+  };
+  const { server } = createControlServer({ host: '127.0.0.1', port: 0, store, authConfig, commandRuntime });
+  try {
+    await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+    const base = `http://127.0.0.1:${server.address().port}`, origin = base;
+    const unauthenticated = await fetch(`${base}/api/devices/register`, {
+      method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ deviceId: 'kitchen-01' })
+    });
+    assert.equal(unauthenticated.status, 401);
+    const boot = await fetch(`${base}/api/auth/bootstrap`, {
+      method: 'POST', headers: { origin, 'content-type': 'application/json' },
+      body: JSON.stringify({ bootstrapToken, email: 'device-owner@example.com', displayName: 'Device Owner', password: 'A-strong-password-2026!' })
+    });
+    assert.equal(boot.status, 201);
+    const cookie = boot.headers.get('set-cookie').split(';')[0];
+    const headers = { origin, cookie, 'content-type': 'application/json', 'x-tenant-id': 'tenant-koffein-demo', 'x-location-id': 'location-device-admin-branch' };
+    const registered = await fetch(`${base}/api/devices/register`, {
+      method: 'POST', headers, body: JSON.stringify({ deviceId: 'kitchen-01', tenantId: 'attacker-tenant', locationId: 'attacker-location' })
+    });
+    assert.equal(registered.status, 201);
+    assert.equal((await registered.json()).status, 'active');
+    assert.ok(calls.some(call => call.statement.includes("set_config('app.tenant_id'") && call.params[0] === 'tenant-koffein-demo' && call.params[1] === 'location-device-admin-branch'));
+    const duplicate = await fetch(`${base}/api/devices/register`, { method: 'POST', headers, body: JSON.stringify({ deviceId: 'kitchen-01' }) });
+    assert.equal(duplicate.status, 200);
+    assert.equal((await duplicate.json()).alreadyRegistered, true);
+    const revoked = await fetch(`${base}/api/devices/kitchen-01/revoke`, { method: 'POST', headers, body: '{}' });
+    assert.equal(revoked.status, 200);
+    assert.equal((await revoked.json()).status, 'revoked');
+    const reEnroll = await fetch(`${base}/api/devices/register`, { method: 'POST', headers, body: JSON.stringify({ deviceId: 'kitchen-01' }) });
+    assert.equal(reEnroll.status, 409);
+    const listed = await fetch(`${base}/api/devices`, { headers });
+    assert.equal(listed.status, 200);
+    assert.equal((await listed.json()).devices[0].status, 'revoked');
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    store.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
