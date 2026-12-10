@@ -106,11 +106,11 @@ export async function login(context, env, { email, password }) {
     email: email.trim().toLowerCase(), password
   });
   if (!result.access_token || !result.refresh_token) throw new AuthError("AUTH_PROVIDER_ERROR", "El proveedor no devolvió una sesión válida.", 503);
-  await verifyAccessToken(result.access_token, env);
+  const identity = await verifyAccessToken(result.access_token, env);
   const age = Math.min(ACCESS_MAX_AGE, Math.max(60, Number(result.expires_in) || ACCESS_MAX_AGE));
   appendCookie(context, ACCESS_COOKIE, result.access_token, age);
   appendCookie(context, REFRESH_COOKIE, result.refresh_token, REFRESH_MAX_AGE);
-  return { ok: true, expiresIn: age };
+  return { ok: true, expiresIn: age, user: { id: identity.userId, email: identity.email, displayName: identity.displayName } };
 }
 
 export async function refresh(context, env, refreshToken) {
