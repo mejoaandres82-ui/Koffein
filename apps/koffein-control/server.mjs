@@ -291,7 +291,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
               LEFT JOIN nodaltra_kitchen_ticket_lines l
                 ON l.tenant_id=t.tenant_id AND l.location_id=t.location_id AND l.ticket_id=t.ticket_id
               WHERE t.tenant_id=$1 AND t.location_id=$2 AND ($3::text IS NULL OR t.status=$3)
-              GROUP BY t.tenant_id,t.location_id,t.ticket_id
+              GROUP BY t.tenant_id,t.location_id,t.ticket_id,av.version
               ORDER BY CASE t.status WHEN 'queued' THEN 0 WHEN 'preparing' THEN 1 WHEN 'ready' THEN 2 ELSE 3 END,t.accepted_at
               LIMIT 200
             `, [scope.tenantId, scope.locationId, status]);
