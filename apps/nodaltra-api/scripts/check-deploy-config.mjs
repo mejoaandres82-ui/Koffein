@@ -32,7 +32,7 @@ if (!process.env.SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_") ||
   process.exit(1);
 }
 
-if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(process.env.CLOUDFLARE_HYPERDRIVE_ID)) {
+if (!/^(?:[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(process.env.CLOUDFLARE_HYPERDRIVE_ID)) {
   process.stderr.write("CLOUDFLARE_HYPERDRIVE_ID no parece un UUID Hyperdrive válido.\n");
   process.exit(1);
 }
