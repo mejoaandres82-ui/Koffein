@@ -72,7 +72,7 @@ export async function claimOutboxBatch(pool, { context, workerId = randomUUID(),
 /** Marks delivery only after the downstream confirms success; lease ownership is mandatory. */
 export async function markOutboxPublished(pool, { context, eventId, workerId, publishedAt = new Date() }) {
   const [tenantId, locationId] = scopeOf(context);
-  const result = await pool.query(`
+  const result = await scopedUpdate(pool, tenantId, locationId, `
     UPDATE nodaltra_outbox SET published_at=$5,locked_by=NULL,locked_until=NULL,last_error_code=NULL
     WHERE tenant_id=$1 AND location_id=$2 AND event_id=$3 AND locked_by=$4 AND published_at IS NULL
   `, [tenantId, locationId, eventId, workerId, publishedAt]);
@@ -85,7 +85,7 @@ export async function rescheduleOutboxFailure(pool, { context, eventId, workerId
   const [tenantId, locationId] = scopeOf(context);
   if (!Number.isInteger(attempts) || attempts < 1) throw new OutboxDeliveryError('INVALID_ATTEMPTS', 'Contador de intentos inválido.');
   const delay = Math.min(maxDelaySeconds, baseDelaySeconds * (2 ** Math.min(attempts - 1, 20)));
-  const result = await pool.query(`
+  const result = await scopedUpdate(pool, tenantId, locationId, `
     UPDATE nodaltra_outbox SET available_at=$5 + ($6 * interval '1 second'),
       locked_by=NULL,locked_until=NULL,last_error_code=$7
     WHERE tenant_id=$1 AND location_id=$2 AND event_id=$3 AND locked_by=$4 AND published_at IS NULL
