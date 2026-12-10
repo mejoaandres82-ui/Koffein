@@ -17,3 +17,13 @@ CREATE POLICY nodaltra_scope ON nodaltra_kitchen_ticket_transitions
  WITH CHECK(tenant_id=current_setting('app.tenant_id',true) AND location_id=current_setting('app.location_id',true));
 CREATE INDEX IF NOT EXISTS nodaltra_kitchen_transitions_ticket
  ON nodaltra_kitchen_ticket_transitions(tenant_id,location_id,ticket_id,occurred_at);
+
+CREATE OR REPLACE FUNCTION nodaltra_reject_kitchen_transition_mutation() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+ RAISE EXCEPTION 'nodaltra_kitchen_ticket_transitions is append-only' USING ERRCODE='55000';
+END $$;
+DROP TRIGGER IF EXISTS nodaltra_kitchen_transitions_immutable ON nodaltra_kitchen_ticket_transitions;
+CREATE TRIGGER nodaltra_kitchen_transitions_immutable
+ BEFORE UPDATE OR DELETE ON nodaltra_kitchen_ticket_transitions
+ FOR EACH ROW EXECUTE FUNCTION nodaltra_reject_kitchen_transition_mutation();
