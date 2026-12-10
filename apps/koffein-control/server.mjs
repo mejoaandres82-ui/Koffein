@@ -128,7 +128,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
             && authConfig.KOFFEIN_BOOTSTRAP_TOKEN.length >= 32
             && locationAvailable
             && Boolean(controlStore.db.prepare("SELECT 1 FROM roles WHERE tenant_id=? AND code='owner'").get(tenantId));
-          return sendJson(response, 200, { required: users === 0, configured, available: users === 0 && configured });
+          return sendJson(response, 200, { authRequired, required: users === 0, configured, available: users === 0 && configured });
         }
         if (request.method === 'POST' && url.pathname === '/api/auth/bootstrap') {
           const body = await readJson(request, 8 * 1024);
@@ -202,7 +202,17 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           const tenantId = url.searchParams.get('tenantId');
           const locationId = url.searchParams.get('locationId');
           const user = {id:session.userId,email:session.email,displayName:session.displayName,expiresAt:session.expiresAt};
-          if (!tenantId && !locationId) return sendJson(response,200,{ok:true,user});
+          const scopes = controlStore.db.prepare(`
+            SELECT DISTINCT m.tenant_id AS tenantId,l.id AS locationId,l.name AS locationName
+            FROM memberships m
+            JOIN membership_role_bindings b ON b.tenant_id=m.tenant_id AND b.membership_id=m.id
+            JOIN roles r ON r.tenant_id=b.tenant_id AND r.id=b.role_id
+            JOIN locations l ON l.tenant_id=m.tenant_id
+              AND ((b.scope_type='tenant' AND b.scope_id IS NULL) OR (b.scope_type='location' AND b.scope_id=l.id))
+            WHERE m.user_id=? AND m.status='active' AND l.status='active'
+            ORDER BY m.tenant_id,l.name
+          `).all(session.userId);
+          if (!tenantId && !locationId) return sendJson(response,200,{ok:true,user,scopes});
           if (!tenantId || !locationId) throw new ControlStoreError('AUTH_SCOPE_REQUIRED','Indica tenantId y locationId.',400);
           const authorization = resolveAuthorizationContext(controlStore.db,{userId:session.userId,tenantId,locationId});
           return sendJson(response,200,{ok:true,user,authorization});
