@@ -78,7 +78,21 @@ After the first full scan:
 - Keep secret scanning and SAST as required checks once repository rules are configured.
 - Pin all third-party Actions to full commit SHAs; Dependabot must keep those SHAs current.
 
-## 6. Implementation sequence
+## 6. Repository owner settings still required
+
+The GitHub rulesets collection returned no repository rulesets during this audit. The branch-protection endpoint could not be inspected with the available integration permissions, so protection on main remains **unverified**. Workflow files alone do not enforce merge requirements.
+
+Before treating the security pipeline as a gate, the repository owner should:
+- Create a ruleset for main that requires pull requests and the selected passing CI/security checks; prohibit force-pushes and branch deletion.
+- Enable private vulnerability reporting in repository Security settings; adding SECURITY.md does not enable the feature.
+- Enable secret scanning and push protection if available for the repository's visibility and plan.
+- Keep default GITHUB_TOKEN permissions read-only and grant write permissions only to the specific job that needs them.
+- Protect the GitHub account with 2FA, preferably a passkey or security key.
+- Review who can change Actions workflows, secrets, environments and repository settings.
+
+Do not require human approval counts that the solo-maintainer workflow cannot satisfy; prioritize protected main, successful checks and an auditable PR path.
+
+## 7. Implementation sequence
 
 ### P0 — before any remote Control access
 - Integrate identity/session modules into HTTP routes.
@@ -105,6 +119,6 @@ After the first full scan:
 - Security review for supplier onboarding, webhooks, exports, multi-branch analytics and AI agents.
 - Incident exercises, access reviews and vulnerability remediation SLAs.
 
-## 7. Non-goals and claims
+## 8. Non-goals and claims
 
 Automated scanners cannot prove the absence of vulnerabilities. A passing pipeline does not mean the product is secure, production-ready or compliant. PCI DSS scope must be determined with the payment architecture; ISO 27001/SOC 2 require organizational controls and evidence beyond source code. Any future compliance statement needs a defined scope, assessor and evidence set.
