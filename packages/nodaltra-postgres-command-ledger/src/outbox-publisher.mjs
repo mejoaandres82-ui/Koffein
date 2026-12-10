@@ -50,16 +50,16 @@ export async function claimOutboxBatch(pool, { context, workerId = randomUUID(),
       WITH candidates AS (
         SELECT event_id FROM nodaltra_outbox
         WHERE tenant_id=$1 AND location_id=$2 AND published_at IS NULL
-          AND available_at <= $3 AND (locked_until IS NULL OR locked_until <= $3)
+          AND available_at <= $3 AND dead_lettered_at IS NULL AND (locked_until IS NULL OR locked_until <= $3)
         ORDER BY created_at, event_id
         FOR UPDATE SKIP LOCKED
         LIMIT $4
       )
       UPDATE nodaltra_outbox AS o
-      SET locked_by=$5, locked_until=$3 + ($6 * interval '1 second'), attempts=o.attempts+1
+      SET locked_by=$5, lease_token=gen_random_uuid(), locked_until=$3 + ($6 * interval '1 second'), attempts=o.attempts+1
       FROM candidates c
       WHERE o.event_id=c.event_id
-      RETURNING o.event_id AS "eventId",o.topic,o.payload,o.attempts,o.locked_until AS "lockedUntil"
+      RETURNING o.event_id AS "eventId",o.topic,o.payload,o.attempts,o.lease_token AS "leaseToken",o.locked_until AS "lockedUntil"
     `, [tenantId, locationId, now, limit, workerId, leaseSeconds]);
     await tx.query('COMMIT');
     return result.rows.map(row => ({ ...row, event: row.payload }));
@@ -70,39 +70,45 @@ export async function claimOutboxBatch(pool, { context, workerId = randomUUID(),
 }
 
 /** Marks delivery only after the downstream confirms success; lease ownership is mandatory. */
-export async function markOutboxPublished(pool, { context, eventId, workerId, publishedAt = new Date() }) {
+export async function markOutboxPublished(pool, { context, eventId, workerId, leaseToken, publishedAt = new Date() }) {
   const [tenantId, locationId] = scopeOf(context);
   const result = await scopedUpdate(pool, tenantId, locationId, `
     UPDATE nodaltra_outbox SET published_at=$5,locked_by=NULL,locked_until=NULL,last_error_code=NULL
-    WHERE tenant_id=$1 AND location_id=$2 AND event_id=$3 AND locked_by=$4 AND published_at IS NULL
-  `, [tenantId, locationId, eventId, workerId, publishedAt]);
+    WHERE tenant_id=$1 AND location_id=$2 AND event_id=$3 AND locked_by=$4 AND lease_token=$5 AND published_at IS NULL
+  `, [tenantId, locationId, eventId, workerId, leaseToken, publishedAt]);
   if (result.rowCount !== 1) throw new OutboxDeliveryError('OUTBOX_LEASE_LOST', 'El lease expiró o el evento ya fue procesado.', 409);
   return { eventId, published: true };
 }
 
 /** Releases a failed delivery with capped exponential backoff; the event remains durable. */
-export async function rescheduleOutboxFailure(pool, { context, eventId, workerId, attempts, error, now = new Date(), baseDelaySeconds = 5, maxDelaySeconds = 3600 }) {
+export async function rescheduleOutboxFailure(pool, { context, eventId, workerId, leaseToken, attempts, error, now = new Date(), baseDelaySeconds = 5, maxDelaySeconds = 3600, maxAttempts = 12 }) {
   const [tenantId, locationId] = scopeOf(context);
   if (!Number.isInteger(attempts) || attempts < 1) throw new OutboxDeliveryError('INVALID_ATTEMPTS', 'Contador de intentos inválido.');
+  if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 100) throw new OutboxDeliveryError('INVALID_MAX_ATTEMPTS', 'Máximo de intentos inválido.');
   const delay = Math.min(maxDelaySeconds, baseDelaySeconds * (2 ** Math.min(attempts - 1, 20)));
+  const deadLetter = attempts >= maxAttempts;
   const result = await scopedUpdate(pool, tenantId, locationId, `
-    UPDATE nodaltra_outbox SET available_at=$5 + ($6 * interval '1 second'),
-      locked_by=NULL,locked_until=NULL,last_error_code=$7
-    WHERE tenant_id=$1 AND location_id=$2 AND event_id=$3 AND locked_by=$4 AND published_at IS NULL
-  `, [tenantId, locationId, eventId, workerId, now, delay, safeErrorCode(error)]);
+    UPDATE nodaltra_outbox SET
+      available_at=CASE WHEN $8 THEN available_at ELSE $5 + ($6 * interval '1 second') END,
+      locked_by=NULL,lease_token=NULL,locked_until=NULL,last_error_code=$7,
+      dead_lettered_at=CASE WHEN $8 THEN $5 ELSE dead_lettered_at END
+    WHERE tenant_id=$1 AND location_id=$2 AND event_id=$3 AND locked_by=$4 AND lease_token=$9 AND published_at IS NULL AND dead_lettered_at IS NULL
+  `, [tenantId, locationId, eventId, workerId, now, delay, safeErrorCode(error), deadLetter, leaseToken]);
   if (result.rowCount !== 1) throw new OutboxDeliveryError('OUTBOX_LEASE_LOST', 'No se pudo liberar el lease del evento.', 409);
-  return { eventId, retryAt: new Date(now.getTime() + delay * 1000), delaySeconds: delay };
+  return deadLetter
+    ? { eventId, status: 'dead_lettered', attempts }
+    : { eventId, status: 'retry_scheduled', retryAt: new Date(now.getTime() + delay * 1000), delaySeconds: delay };
 }
 
 /** At-least-once delivery: downstream must deduplicate using the stable eventId key. */
-export async function publishOutboxBatch(pool, { context, workerId = randomUUID(), limit = 25, leaseSeconds = 60, deliver, now = new Date() }) {
+export async function publishOutboxBatch(pool, { context, workerId = randomUUID(), limit = 25, leaseSeconds = 60, maxAttempts = 12, deliver, now = new Date() }) {
   if (typeof deliver !== 'function') throw new TypeError('Se requiere un adaptador de entrega.');
   const claimed = await claimOutboxBatch(pool, { context, workerId, limit, leaseSeconds, now });
   const results = [];
   for (const item of claimed) {
     try {
       await deliver(item.event, { idempotencyKey: item.eventId, eventId: item.eventId, topic: item.topic });
-      await markOutboxPublished(pool, { context, eventId: item.eventId, workerId, publishedAt: now });
+      await markOutboxPublished(pool, { context, eventId: item.eventId, workerId, leaseToken: item.leaseToken, publishedAt: now });
       results.push({ eventId: item.eventId, status: 'published' });
     } catch (error) {
       if (error instanceof OutboxDeliveryError && error.code === 'OUTBOX_LEASE_LOST') {
@@ -110,8 +116,8 @@ export async function publishOutboxBatch(pool, { context, workerId = randomUUID(
         continue;
       }
       try {
-        const retry = await rescheduleOutboxFailure(pool, { context, eventId: item.eventId, workerId, attempts: item.attempts, error, now });
-        results.push({ eventId: item.eventId, status: 'retry_scheduled', ...retry });
+        const retry = await rescheduleOutboxFailure(pool, { context, eventId: item.eventId, workerId, leaseToken: item.leaseToken, attempts: item.attempts, error, now, maxAttempts });
+        results.push({ eventId: item.eventId, ...retry });
       } catch (releaseError) {
         results.push({ eventId: item.eventId, status: 'lease_lost', errorCode: safeErrorCode(releaseError) });
       }
