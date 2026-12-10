@@ -44,6 +44,8 @@ export async function applyCatalogSnapshot(pool, { tenantId, locationId, rawBody
     const current = await tx.query('SELECT catalog_version FROM nodaltra_catalog_sync_state WHERE tenant_id=$1 AND location_id=$2 FOR UPDATE', [tenantId, locationId]);
     if (current.rowCount && current.rows[0].catalog_version >= payload.catalogVersion)
       throw new CatalogSyncError('STALE_CATALOG_VERSION', 'La versión recibida no es posterior a la versión aplicada.', 409);
+    // Treat each payload as a complete snapshot: unseen SKUs become inactive in the same transaction.
+    await tx.query(`UPDATE nodaltra_catalog_items SET status='inactive',catalog_version=$3,updated_at=now() WHERE tenant_id=$1 AND location_id=$2`, [tenantId, locationId, payload.catalogVersion]);
     for (const item of payload.items) {
       await tx.query(`INSERT INTO nodaltra_catalog_items(tenant_id,location_id,item_id,name,price_minor,currency,status,catalog_version,updated_at)
         VALUES($1,$2,$3,$4,$5,$6,$7,$8,now())
