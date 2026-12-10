@@ -197,6 +197,13 @@ root.addEventListener("submit",async event=>{
    chooseScope();renderShell();await loadTab();toast("Organización inicializada.");
   }catch(e){toast(e.message,true);}
  }
+ if(event.target.id==="invitation-form"){
+  event.preventDefault();const body=Object.fromEntries(new FormData(event.target).entries());
+  try{
+   const result=await api("/api/members/invitations",{method:"POST",body:JSON.stringify(body)});
+   state.inviteUrl=result.invitation.inviteUrl;toast("Invitación creada. Comparte el enlace de un solo uso.");await loadTab();
+  }catch(e){toast(e.message,true);}
+ }
  if(event.target.id==="inventory-item-form"){
   event.preventDefault();const body=Object.fromEntries(new FormData(event.target).entries());
   try{await api("/api/inventory/items",{method:"POST",body:JSON.stringify(body)});toast("Ingrediente creado.");await loadTab();}
@@ -230,6 +237,10 @@ root.addEventListener("click",async event=>{
  if(action){
   if(action.dataset.action==="logout")await logout();
   else if(action.dataset.action==="refresh")await loadTab();
+  else if(action.dataset.action==="copy-invitation"){
+   try{await navigator.clipboard.writeText(state.inviteUrl);toast("Enlace copiado.");}
+   catch{const field=$("#invite-url");if(field){field.select();document.execCommand("copy");toast("Enlace copiado.");}else toast("No se pudo copiar el enlace.",true);}
+  }
   else if(action.dataset.action==="add-recipe-line"){
    const lines=$("#recipe-lines"),first=lines?.querySelector("[data-recipe-line]");
    if(lines&&first&&lines.children.length<100){const clone=first.cloneNode(true);clone.querySelector("select").value="";clone.querySelector("input").value="";lines.append(clone);}
@@ -251,6 +262,11 @@ root.addEventListener("click",async event=>{
  }
  const accept=event.target.closest("[data-accept]");if(accept)await acceptOrder(accept);
  const ticket=event.target.closest("[data-ticket]");if(ticket)await transitionTicket(ticket);
+ const revokeInvitationButton=event.target.closest("[data-revoke-invitation]");
+ if(revokeInvitationButton&&confirm("¿Revocar esta invitación? El enlace dejará de funcionar.")){
+  try{await api("/api/members/invitations/"+encodeURIComponent(revokeInvitationButton.dataset.revokeInvitation)+"/revoke",{method:"POST"});toast("Invitación revocada.");await loadTab();}
+  catch(e){toast(e.message,true);}
+ }
  const revoke=event.target.closest("[data-revoke]");
  if(revoke&&confirm("¿Revocar esta terminal?")){
   try{await api("/api/devices/"+encodeURIComponent(revoke.dataset.revoke)+"/revoke",{method:"POST"});toast("Terminal revocada.");await loadTab();}
