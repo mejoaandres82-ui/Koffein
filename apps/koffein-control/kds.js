@@ -95,7 +95,7 @@ try{
   if(!auth.authRequired) throw new Error('Autenticación obligatoria no está activada. El KDS conectado permanece bloqueado por seguridad.');
   await initializeAuth();
   const saved=localStorage.getItem('nodaltra-kds-device-id')||('kds-'+crypto.randomUUID().slice(0,8));
-  state.deviceId='';$('#kds-device-id').value=saved;localStorage.setItem('nodaltra-kds-device-id',saved);
+  state.deviceId=saved;$('#kds-device-id').value=saved;localStorage.setItem('nodaltra-kds-device-id',saved);$('#kds-device-status').textContent='ID local cargado. El servidor verificará que la terminal esté registrada y activa al enviar comandos.';
   const identity=await request('/api/auth/me');
   const activeScope=identity.scopes?.find(scope=>scope.tenantId===window.KOFFEIN_AUTH_HEADERS?.['x-tenant-id']&&scope.locationId===window.KOFFEIN_AUTH_HEADERS?.['x-location-id']);
   $('#kds-location-label').textContent=activeScope?.locationName||'Sucursal autenticada';
