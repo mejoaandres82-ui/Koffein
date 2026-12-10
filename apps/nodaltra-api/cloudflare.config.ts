@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 
 const hyperdriveId = process.env.CLOUDFLARE_HYPERDRIVE_ID;
 
@@ -17,6 +17,6 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       ...(hyperdriveId ? { HYPERDRIVE: bindings.hyperdrive({ id: hyperdriveId }) } : {})
     },
-    triggers: ["* * * * *"]
+    triggers: [triggers.scheduled({ schedule: "* * * * *" })]
   })
 });
