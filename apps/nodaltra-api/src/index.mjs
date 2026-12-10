@@ -13,6 +13,7 @@ import { DeviceRegistryError } from "../../../packages/nodaltra-postgres-command
 import { applyCatalogSnapshot, CatalogSyncError } from "../../../packages/nodaltra-postgres-command-ledger/src/catalog-sync.mjs";
 import { publishOutboxBatch } from "../../../packages/nodaltra-postgres-command-ledger/src/outbox-publisher.mjs";
 import { deliverKitchenOutboxEvent } from "../../../packages/nodaltra-postgres-command-ledger/src/kitchen-outbox-worker.mjs";
+import { createInventoryItem, setProductRecipe, recordInventoryMovement, readInventoryOverview } from "../../../packages/nodaltra-postgres-command-ledger/src/inventory.mjs";
 
 const SECURITY_HEADERS = {
   "cache-control": "no-store",
@@ -306,6 +307,73 @@ app.get("/api/catalog/items", async context => {
     return result.rows;
   });
   return context.json({ items });
+});
+
+app.get("/api/inventory/overview", async context => {
+  const user = await requireUser(context, context.env || {});
+  const inventory = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.read", async (client, authorization) => {
+    return readInventoryOverview(client, authorization);
+  });
+  return context.json(inventory);
+});
+
+app.post("/api/inventory/items", async context => {
+  requireOrigin(context, context.env || {});
+  const user = await requireUser(context, context.env || {});
+  const body = ensureBodyObject(await readJson(context, 8 * 1024));
+  const item = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.manage", async (client, authorization) => {
+    return createInventoryItem(client, {
+      ...authorization,
+      ingredientId: randomUUID(),
+      sku: body.sku,
+      name: body.name,
+      baseUnit: body.baseUnit
+    });
+  });
+  return context.json({ ok: true, item }, 201);
+});
+
+app.post("/api/inventory/recipes", async context => {
+  requireOrigin(context, context.env || {});
+  const user = await requireUser(context, context.env || {});
+  const body = ensureBodyObject(await readJson(context, 16 * 1024));
+  const recipe = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.manage", async (client, authorization) => {
+    if (typeof body.productId !== "string" || !body.productId.trim()) throw new HttpInputError("INVALID_PRODUCT", "Indica un producto válido.");
+    return setProductRecipe(client, {
+      ...authorization,
+      productId: body.productId,
+      components: body.components
+    });
+  });
+  return context.json({ ok: true, recipe });
+});
+
+app.post("/api/inventory/movements", async context => {
+  requireOrigin(context, context.env || {});
+  const user = await requireUser(context, context.env || {});
+  const body = ensureBodyObject(await readJson(context, 8 * 1024));
+  const movement = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.manage", async (client, authorization) => {
+    const allowedTypes = new Set(["receipt", "adjustment", "waste"]);
+    if (!allowedTypes.has(body.movementType)) throw new HttpInputError("INVALID_MOVEMENT_TYPE", "Tipo de movimiento no permitido.");
+    if (typeof body.ingredientId !== "string" || !body.ingredientId.trim()) throw new HttpInputError("INVALID_INGREDIENT", "Indica un ingrediente válido.");
+    if (typeof body.idempotencyKey !== "string" || !body.idempotencyKey.trim()) throw new HttpInputError("IDEMPOTENCY_REQUIRED", "Se requiere una clave de idempotencia.");
+    const direction = body.movementType === "waste" ? "out" : body.direction;
+    if (!["in", "out"].includes(direction)) throw new HttpInputError("INVALID_DIRECTION", "Indica si el movimiento es entrada o salida.");
+    return recordInventoryMovement(client, {
+      ...authorization,
+      actorId: user.userId,
+      ingredientId: body.ingredientId,
+      movementType: body.movementType,
+      direction,
+      quantity: body.quantity,
+      unitCostMinor: body.unitCostMinor ?? 0,
+      idempotencyKey: body.idempotencyKey,
+      referenceType: "manual",
+      referenceId: body.referenceId ?? null,
+      note: typeof body.note === "string" ? body.note.slice(0, 500) : null
+    });
+  });
+  return context.json({ ok: true, movement }, 201);
 });
 
 app.get("/api/orders/recent", async context => {
