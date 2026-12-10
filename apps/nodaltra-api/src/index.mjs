@@ -315,7 +315,7 @@ app.get("/api/members/roles", async context => {
     const result = await client.query(
       "SELECT r.role_id AS \"roleId\",r.code,r.name,COALESCE(array_agg(rp.permission_code) FILTER (WHERE rp.permission_code IS NOT NULL),'{}') AS permissions " +
       "FROM nodaltra_roles r LEFT JOIN nodaltra_role_permissions rp ON rp.tenant_id=r.tenant_id AND rp.role_id=r.role_id " +
-      "WHERE r.tenant_id=$1 GROUP BY r.role_id,r.code,r.name ORDER BY r.is_system DESC,r.name",
+      "WHERE r.tenant_id=$1 GROUP BY r.role_id,r.code,r.name,r.is_system ORDER BY r.is_system DESC,r.name",
       [authorization.tenantId]
     );
     return result.rows;
