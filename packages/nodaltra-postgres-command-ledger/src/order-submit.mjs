@@ -9,12 +9,15 @@ export function createOrderSubmitHandler({ now=()=>new Date() }={}){
  return async function submitOrder(tx,{context,envelope}){
   const items=envelope.payload?.items;
   if(!Array.isArray(items)||items.length<1||items.length>50)throw invalid('El pedido debe incluir entre 1 y 50 productos.');
-  const seen=new Set(),lines=[];let currency=null,total=0;
-  for(let index=0;index<items.length;index++){
-   const item=items[index];
+  const seen=new Set();
+  for(const item of items){
    if(!item||typeof item.productId!=='string'||!item.productId.trim()||!Number.isSafeInteger(item.quantity)||item.quantity<1||item.quantity>99)throw invalid('Cada producto requiere productId y quantity entero entre 1 y 99.');
    if(seen.has(item.productId))throw invalid('No repitas productos en el pedido; consolida sus cantidades.');
    seen.add(item.productId);
+  }
+  const lines=[];let currency=null,total=0;
+  for(let index=0;index<items.length;index++){
+   const item=items[index];
    const result=await tx.query("SELECT item_id,name,price_minor,currency,catalog_version FROM nodaltra_catalog_items WHERE tenant_id=$1 AND location_id=$2 AND item_id=$3 AND status='active' FOR SHARE",[context.tenantId,context.locationId,item.productId]);
    if(!result.rowCount)throw invalid('Uno de los productos ya no está disponible en el catálogo.','CATALOG_ITEM_UNAVAILABLE',409);
    const catalog=result.rows[0],price=Number(catalog.price_minor);
