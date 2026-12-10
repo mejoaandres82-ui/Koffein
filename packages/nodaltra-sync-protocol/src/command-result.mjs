@@ -4,7 +4,7 @@ const TYPES = ['order', 'table_session', 'kitchen_ticket', 'inventory_item', 'ca
 export class CommandResultError extends Error { constructor(code, message) { super(message); this.name = 'CommandResultError'; this.code = code; } }
 function invalid(message) { throw new CommandResultError('INVALID_COMMAND_RESULT', message); }
 function record(value) { if (!value || typeof value !== 'object' || Array.isArray(value)) return false; const p = Object.getPrototypeOf(value); return p === Object.prototype || p === null; }
-function timestamp(value) { if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/.test(value)) invalid('processedAt debe ser una fecha UTC canónica.'); const d = new Date(value); if (Number.isNaN(d.getTime()) || d.toISOString() !== value) invalid('processedAt no es una fecha válida.'); }
+function timestamp(value) { if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) invalid('processedAt debe ser una fecha UTC canónica.'); const d = new Date(value); if (Number.isNaN(d.getTime()) || d.toISOString() !== value) invalid('processedAt no es una fecha válida.'); }
 export function validateCommandResult(input) {
   if (!record(input)) invalid('El resultado debe ser un objeto JSON plano.');
   const allowed = new Set(['schemaVersion','requestId','status','processedAt','aggregateType','aggregateId','aggregateVersion','code','message','retryable']);
