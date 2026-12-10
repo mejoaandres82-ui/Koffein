@@ -63,6 +63,17 @@ Se incluye `.github/workflows/nodaltra-postgres-backup.yml` (diario a las 06:17 
 
 No se ha ejecutado un backup: no existen las credenciales Supabase/R2 en el entorno actual. La inclusión del workflow no equivale a contar con una copia verificada. Antes de datos reales se debe hacer una restauración de ensayo y registrar su resultado.
 
+## Rate limiting
+
+The Worker declares two native Cloudflare Rate Limiting bindings:
+
+- `AUTH_LOGIN_LIMITER`: 10 login attempts per 60 seconds per Cloudflare client IP.
+- `MUTATION_LIMITER`: 60 sensitive POST operations per 60 seconds per Cloudflare client IP, sharing one bucket across commands, bootstrap and terminal administration.
+
+The middleware uses `cf-connecting-ip` supplied by Cloudflare and does not trust client-provided `X-Forwarded-For`. Requests over the threshold receive HTTP 429 with `Retry-After`. If a configured limiter fails, protected login/write paths fail closed with HTTP 503.
+
+Cloudflare's in-Worker rate limiter is approximate and scoped to each Cloudflare location, not a globally strict counter. Treat it as an abuse-resistance layer, not as authorization, account-level fraud control or a billing quota. Keep the provider's own authentication protections and add zone-level WAF rules when a production hostname is configured. Local unit tests may omit bindings; production configuration declares both bindings unconditionally.
+
 ## API
 
 - \`GET /healthz\`, \`GET /readyz\`
