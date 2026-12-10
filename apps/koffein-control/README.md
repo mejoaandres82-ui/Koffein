@@ -181,3 +181,18 @@ La pantalla no se activa cuando el enforcement está desactivado; así la demo h
 
 
 El servidor asegura que la sucursal demo `branch-queretaro-demo` y su ubicación existan antes del bootstrap inicial. El cliente Control actual todavía opera una sola sucursal demo; por eso filtra el selector de sesión a la ubicación correspondiente. La selección multi-sucursal completa será parte del workspace multi-branch, no se simula en esta pantalla.
+
+
+## Runtime PostgreSQL opcional (NODALTRA)
+
+El MVP local continúa funcionando sin dependencias PostgreSQL cuando no existe `DATABASE_URL`. Para habilitar el backend de comandos, instala la dependencia del paquete ledger y configura un rol runtime dedicado:
+
+- PostgreSQL 16.
+- Rol de aplicación `NOSUPERUSER NOBYPASSRLS`; no uses el propietario ni un superusuario en Control.
+- Ejecuta primero las migraciones desde `packages/nodaltra-postgres-command-ledger` con `NODALTRA_MIGRATION_DATABASE_URL` y `NODALTRA_APP_DB_ROLE`.
+- Instala dependencias del paquete ledger con `npm install` en esa carpeta.
+- En Control define `DATABASE_URL` con el usuario runtime y `KOFFEIN_REQUIRE_AUTH=true`.
+
+Al iniciar, Control comprueba que el usuario PostgreSQL no sea superusuario ni tenga `BYPASSRLS`, y que las ocho migraciones estén presentes con sus checksums originales. Si alguna condición falla, Control no inicia el runtime de comandos. El proceso continúa enlazado a loopback; no lo expongas mediante túneles públicos. El pool se cierra durante SIGINT/SIGTERM.
+
+La configuración no activa pagos, CFDI, consumo de inventario ni despliega el worker de cocina. Esos flujos permanecen deshabilitados hasta integrar sus fuentes de verdad y supervisión.
