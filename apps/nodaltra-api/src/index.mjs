@@ -215,7 +215,12 @@ app.post("/api/platform/bootstrap", async context => {
   const membershipId = randomUUID();
   const roleId = randomUUID();
   const bindingId = randomUUID();
-  const allowed = ["operations.read", "operations.manage", "platform.organization.manage"];
+  const roles = [
+    { roleId, code: "owner", name: "Propietario", permissions: ["operations.read", "operations.manage", "platform.organization.manage"] },
+    { roleId: randomUUID(), code: "manager", name: "Gerente", permissions: ["operations.read", "operations.manage"] },
+    { roleId: randomUUID(), code: "operator", name: "Operador", permissions: ["operations.read", "operations.manage"] },
+    { roleId: randomUUID(), code: "viewer", name: "Solo lectura", permissions: ["operations.read"] }
+  ];
   await withTransaction(getPool(context.env || {}), async client => {
     await client.query("SELECT set_config('app.user_id',$1,true)", [user.userId]);
     const state = await client.query("SELECT bootstrapped_at FROM nodaltra_platform_state WHERE singleton_id=1 FOR UPDATE");
@@ -229,9 +234,17 @@ app.post("/api/platform/bootstrap", async context => {
       "INSERT INTO nodaltra_memberships(tenant_id,membership_id,user_id,email,display_name,status) VALUES($1,$2,$3,$4,$5,'active')",
       [tenantId, membershipId, user.userId, user.email, user.displayName]
     );
-    await client.query("INSERT INTO nodaltra_roles(tenant_id,role_id,code,name,is_system) VALUES($1,$2,'owner','Propietario',true)", [tenantId, roleId]);
-    for (const code of allowed) {
-      await client.query("INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES($1,$2,$3)", [tenantId, roleId, code]);
+    for (const role of roles) {
+      await client.query(
+        "INSERT INTO nodaltra_roles(tenant_id,role_id,code,name,is_system) VALUES($1,$2,$3,$4,true)",
+        [tenantId,role.roleId,role.code,role.name]
+      );
+      for (const code of role.permissions) {
+        await client.query(
+          "INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES($1,$2,$3)",
+          [tenantId,role.roleId,code]
+        );
+      }
     }
     await client.query(
       "INSERT INTO nodaltra_membership_role_bindings(tenant_id,binding_id,membership_id,role_id,scope_type,scope_id) VALUES($1,$2,$3,$4,'tenant','*')",
