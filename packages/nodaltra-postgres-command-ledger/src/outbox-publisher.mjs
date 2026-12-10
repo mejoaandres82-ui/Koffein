@@ -14,6 +14,22 @@ const scopeOf = context => {
   return [context.tenantId, context.locationId];
 };
 
+
+async function scopedUpdate(pool, tenantId, locationId, sql, params) {
+  const tx = await pool.connect();
+  let open = false;
+  try {
+    await tx.query('BEGIN'); open = true;
+    await tx.query("SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true)", [tenantId, locationId]);
+    const result = await tx.query(sql, params);
+    await tx.query('COMMIT'); open = false;
+    return result;
+  } catch (error) {
+    if (open) { try { await tx.query('ROLLBACK'); } catch {} }
+    throw error;
+  } finally { tx.release(); }
+}
+
 const safeErrorCode = error => {
   const candidate = typeof error?.code === 'string' ? error.code : 'DELIVERY_FAILED';
   return /^[A-Z0-9_.-]{1,64}$/.test(candidate) ? candidate : 'DELIVERY_FAILED';
