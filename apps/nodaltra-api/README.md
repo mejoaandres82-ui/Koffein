@@ -32,7 +32,7 @@ Sirve \`/api/*\` en el mismo sitio/origen de la aplicación de navegador. Las co
 
 1. Crea el proyecto Supabase Free y elige la región PostgreSQL. Free puede pausar proyectos inactivos y no incluye respaldos diarios automáticos: sirve para desarrollo/piloto, no como garantía de disponibilidad.
 2. Crea Hyperdrive apuntando a PostgreSQL. Protege el origen para aceptar conexiones de Hyperdrive y conserva las credenciales dentro de la configuración de Hyperdrive.
-3. Ejecuta las migraciones 001–009 con una conexión propietaria separada:
+3. Ejecuta las migraciones 001–010 con una conexión propietaria separada:
    \`npm --prefix packages/nodaltra-postgres-command-ledger run migrate\`.
    Usa un rol runtime diferente, NOSUPERUSER, NOBYPASSRLS y sin propiedad de las tablas NODALTRA.
 4. Configura \`CLOUDFLARE_HYPERDRIVE_ID\` para generar la configuración y crea en Cloudflare las variables/secrets de runtime. Usa secretos de Cloudflare para \`SUPABASE_PUBLISHABLE_KEY\`, \`BOOTSTRAP_SECRET\` y la firma de catálogo. La publishable key no es service_role.
@@ -87,6 +87,12 @@ Cloudflare's in-Worker rate limiter is approximate and scoped to each Cloudflare
 
 El cliente no puede enviar tenant, actor, usuario ni permisos en el sobre de comandos. Los headers de tenant/location solo seleccionan el scope; PostgreSQL comprueba que el usuario tenga membership activo y permisos. El actor procede del JWT verificado.
 
+
+## Inventario transaccional
+
+La migración 010 incorpora ingredientes por sucursal, saldos, recetas versionadas y un ledger append-only de movimientos. Las cantidades se guardan con seis decimales en unidades base (g, ml, unit); las conversiones deben realizarse antes de registrar movimientos. Las recetas marcan explícitamente los productos del catálogo como inventario-controlado. Una orden de un producto controlado exige receta y descuenta sus ingredientes dentro de la misma transacción que guarda orden, receipt, evento y outbox; receta ausente o stock insuficiente revierte la orden completa. Las claves de idempotencia de movimientos son únicas por tenant/sucursal y se revalidan después de bloquear el saldo para cubrir reintentos concurrentes.
+
+Flujo de configuración: crear ingrediente con POST /api/inventory/items; registrar existencia inicial con POST /api/inventory/movements (movementType: receipt, direction: in, quantity, unitCostMinor, idempotencyKey); asociar receta con POST /api/inventory/recipes (productId, components: [{ingredientId, quantity}]). Las salidas manuales y mermas requieren dirección out. Consultar saldos e historial con GET /api/inventory/overview. Todas las rutas requieren sesión, scope de sucursal y operations.read u operations.manage; las escrituras exigen Origin válido y rate limit de borde.
 ## Velocidad y consistencia
 
 - La carga inicial del navegador debe ser independiente de PostgreSQL; este Worker es solo API y no renderiza la interfaz.
