@@ -6,6 +6,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
+test('Control MVP refuses non-loopback bind addresses', () => {
+  assert.throws(() => createControlServer({ host:'0.0.0.0', port:4173 }), { code:'LOCAL_BIND_REQUIRED' });
+  assert.throws(() => createControlServer({ host:'192.168.1.20', port:4173 }), { code:'LOCAL_BIND_REQUIRED' });
+});
+
 test('local API health, append, replay, read and Origin protection', async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'koffein-control-api-'));
   const store = new ControlStore(path.join(directory, 'control.sqlite'));

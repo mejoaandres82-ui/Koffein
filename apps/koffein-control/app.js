@@ -1,4 +1,7 @@
 import { readBackupFile } from './backup.mjs';
+import { initializeAuth } from './auth-ui.mjs';
+
+await initializeAuth();
 
 /* Koffein Control MVP — local demo runtime.
  * Every record is marked demo and remains on this browser/device.
@@ -135,7 +138,7 @@ import { readBackupFile } from './backup.mjs';
   async function saveWorkspaceToSqlite() {
     const response = await fetch('/api/workspace', {
       method:'PUT',
-      headers:{'content-type':'application/json'},
+      headers:{'content-type':'application/json',...(window.KOFFEIN_AUTH_HEADERS||{})},
       cache:'no-store',
       body:JSON.stringify({
         branchId:state.branchId, branchName:state.branchName,
@@ -166,7 +169,7 @@ import { readBackupFile } from './backup.mjs';
 
     try {
       const query = new URLSearchParams({branchId:BRANCH_ID,branchName:'Koffein · Sucursal demo'});
-      const response = await fetch(`/api/workspace?${query}`, {cache:'no-store'});
+      const response = await fetch(`/api/workspace?${query}`, {cache:'no-store',headers:window.KOFFEIN_AUTH_HEADERS||{}});
       if (!response.ok) throw new Error('SQLite local no disponible.');
       const remote = await response.json();
       sqliteMode = true;
