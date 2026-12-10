@@ -20,48 +20,48 @@ function fixture() {
   return db;
 }
 
-test('password hashes use unique salts and verify without storing plaintext', () => {
-  const first = hashPassword('correct horse battery staple');
-  const second = hashPassword('correct horse battery staple');
+test('password hashes use unique salts and verify without storing plaintext', async () => {
+  const first = await hashPassword('correct horse battery staple');
+  const second = await hashPassword('correct horse battery staple');
   assert.notEqual(first, second);
-  assert.equal(verifyPassword('correct horse battery staple', first), true);
-  assert.equal(verifyPassword('incorrect password', first), false);
-  assert.equal(verifyPassword('correct horse battery staple', 'invalid'), false);
-  assert.throws(() => hashPassword('short'), { code: 'INVALID_PASSWORD' });
+  assert.equal(await verifyPassword('correct horse battery staple', first), true);
+  assert.equal(await verifyPassword('incorrect password', first), false);
+  assert.equal(await verifyPassword('correct horse battery staple', 'invalid'), false);
+  await assert.rejects(hashPassword('short'), { code: 'INVALID_PASSWORD' });
 });
 
-test('credential lifecycle authenticates normalized email and locks repeated failures', t => {
+test('credential lifecycle authenticates normalized email and locks repeated failures', async t => {
   const db = fixture();
   t.after(() => db.close());
-  setUserPassword(db, { userId:'user-1', password:'a sufficiently long password' });
-  assert.deepEqual(authenticatePassword(db, { email:' OWNER@EXAMPLE.TEST ', password:'a sufficiently long password' }), { userId:'user-1' });
-  for (let i=0;i<5;i++) assert.equal(authenticatePassword(db, { email:'owner@example.test', password:'wrong password' }), null);
+  await setUserPassword(db, { userId:'user-1', password:'a sufficiently long password' });
+  assert.deepEqual(await authenticatePassword(db, { email:' OWNER@EXAMPLE.TEST ', password:'a sufficiently long password' }), { userId:'user-1' });
+  for (let i=0;i<5;i++) assert.equal(await authenticatePassword(db, { email:'owner@example.test', password:'wrong password' }), null);
   const locked = db.prepare('SELECT failed_attempts,locked_until FROM user_credentials WHERE user_id=?').get('user-1');
   assert.equal(locked.failed_attempts, 5);
   assert.ok(Date.parse(locked.locked_until) > Date.now());
-  assert.equal(authenticatePassword(db, { email:'owner@example.test', password:'a sufficiently long password' }), null);
+  assert.equal(await authenticatePassword(db, { email:'owner@example.test', password:'a sufficiently long password' }), null);
 });
 
-test('password changes revoke every active session', t => {
+test('password changes revoke every active session', async t => {
   const db = fixture();
   t.after(() => db.close());
-  setUserPassword(db, { userId:'user-1', password:'first sufficiently long password' });
+  await setUserPassword(db, { userId:'user-1', password:'first sufficiently long password' });
   const session = createSession(db, { userId:'user-1' });
   assert.ok(getActiveSession(db, session.token));
-  setUserPassword(db, { userId:'user-1', password:'second sufficiently long password' });
+  await setUserPassword(db, { userId:'user-1', password:'second sufficiently long password' });
   assert.equal(getActiveSession(db, session.token), null);
   const row = db.prepare('SELECT revoked_at FROM auth_sessions').get();
   assert.ok(row.revoked_at);
-  assert.deepEqual(authenticatePassword(db, { email:'owner@example.test', password:'second sufficiently long password' }), { userId:'user-1' });
+  assert.deepEqual(await authenticatePassword(db, { email:'owner@example.test', password:'second sufficiently long password' }), { userId:'user-1' });
 });
 
-test('unknown and suspended accounts do not authenticate', t => {
+test('unknown and suspended accounts do not authenticate', async t => {
   const db = fixture();
   t.after(() => db.close());
-  setUserPassword(db, { userId:'user-1', password:'a sufficiently long password' });
-  assert.equal(authenticatePassword(db, { email:'missing@example.test', password:'a sufficiently long password' }), null);
+  await setUserPassword(db, { userId:'user-1', password:'a sufficiently long password' });
+  assert.equal(await authenticatePassword(db, { email:'missing@example.test', password:'a sufficiently long password' }), null);
   db.prepare("UPDATE users SET status='suspended' WHERE id='user-1'").run();
-  assert.equal(authenticatePassword(db, { email:'owner@example.test', password:'a sufficiently long password' }), null);
+  assert.equal(await authenticatePassword(db, { email:'owner@example.test', password:'a sufficiently long password' }), null);
 });
 
 test('sessions store only token digests and can be inspected, expired and revoked', t => {
@@ -78,11 +78,11 @@ test('sessions store only token digests and can be inspected, expired and revoke
   assert.equal(getActiveSession(db, session.token, { now:now+4 }), null);
 });
 
-test('suspended users cannot authenticate or create new sessions', t => {
+test('suspended users cannot authenticate or create new sessions', async t => {
   const db = fixture();
   t.after(() => db.close());
-  setUserPassword(db, { userId:'user-1', password:'a sufficiently long password' });
+  await setUserPassword(db, { userId:'user-1', password:'a sufficiently long password' });
   db.prepare("UPDATE users SET status='suspended' WHERE id='user-1'").run();
-  assert.equal(authenticatePassword(db, { email:'owner@example.test', password:'a sufficiently long password' }), null);
+  assert.equal(await authenticatePassword(db, { email:'owner@example.test', password:'a sufficiently long password' }), null);
   assert.throws(() => createSession(db, { userId:'user-1' }), { code:'USER_NOT_ACTIVE' });
 });
