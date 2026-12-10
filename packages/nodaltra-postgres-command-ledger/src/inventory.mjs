@@ -125,7 +125,7 @@ export async function consumeOrderInventory(tx, { tenantId, locationId, userId, 
   }
 }
 
-export async function createInventoryItem(tx, { tenantId, locationId, ingredientId, sku, name, baseUnit }) {
+export async function createInventoryItem(tx, { tenantId, locationId, ingredientId, sku, name, baseUnit, reorderPoint = '0' }) {
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(sku || '') || !['g','ml','unit'].includes(baseUnit) || typeof name !== 'string' || !name.trim() || name.trim().length > 160) {
     throw fail('INVALID_INVENTORY_ITEM', 'SKU, nombre o unidad base no válidos.');
   }
@@ -133,9 +133,10 @@ export async function createInventoryItem(tx, { tenantId, locationId, ingredient
     'INSERT INTO nodaltra_inventory_items(tenant_id,location_id,ingredient_id,sku,name,base_unit) VALUES($1,$2,$3,$4,$5,$6)',
     [tenantId,locationId,ingredientId,sku,name.trim(),baseUnit]
   );
+  const threshold = decimal(micros(String(reorderPoint), 'reorderPoint', true));
   await tx.query(
-    'INSERT INTO nodaltra_inventory_balances(tenant_id,location_id,ingredient_id,quantity,average_unit_cost_minor) VALUES($1,$2,$3,0,0)',
-    [tenantId,locationId,ingredientId]
+    'INSERT INTO nodaltra_inventory_balances(tenant_id,location_id,ingredient_id,quantity,average_unit_cost_minor,reorder_point) VALUES($1,$2,$3,0,0,$4::numeric)',
+    [tenantId,locationId,ingredientId,threshold]
   );
   return { ingredientId, sku, name: name.trim(), baseUnit, quantity: '0' };
 }
@@ -166,7 +167,7 @@ export async function setProductRecipe(tx, { tenantId, locationId, productId, co
 export async function readInventoryOverview(tx, { tenantId, locationId }) {
   const [items, movements] = await Promise.all([
     tx.query(
-      'SELECT i.ingredient_id AS "ingredientId",i.sku,i.name,i.base_unit AS "baseUnit",b.quantity::text AS quantity,b.average_unit_cost_minor::text AS "averageUnitCostMinor",b.updated_at AS "updatedAt" FROM nodaltra_inventory_items i JOIN nodaltra_inventory_balances b USING(tenant_id,location_id,ingredient_id) WHERE i.tenant_id=$1 AND i.location_id=$2 AND i.status=\'active\' ORDER BY i.name LIMIT 500',
+      'SELECT i.ingredient_id AS "ingredientId",i.sku,i.name,i.base_unit AS "baseUnit",b.quantity::text AS quantity,b.average_unit_cost_minor::text AS "averageUnitCostMinor",b.reorder_point::text AS "reorderPoint",(b.reorder_point>0 AND b.quantity<=b.reorder_point) AS "lowStock",b.updated_at AS "updatedAt" FROM nodaltra_inventory_items i JOIN nodaltra_inventory_balances b USING(tenant_id,location_id,ingredient_id) WHERE i.tenant_id=$1 AND i.location_id=$2 AND i.status=\'active\' ORDER BY i.name LIMIT 500',
       [tenantId,locationId]
     ),
     tx.query(
