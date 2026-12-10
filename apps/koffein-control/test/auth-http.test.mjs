@@ -25,6 +25,7 @@ test('HTTP bootstrap creates the first owner, login issues a host-only session a
     });
     const base = `http://127.0.0.1:${server.address().port}`;
     const origin = base;
+    assert.ok(store.db.prepare('SELECT 1 FROM locations WHERE id=? AND status=\'active\'').get('location-branch-queretaro-demo'));
     const status = await fetch(`${base}/api/auth/bootstrap-status`);
     assert.deepEqual(await status.json(), { authRequired: false, required: true, configured: true, available: true });
 
