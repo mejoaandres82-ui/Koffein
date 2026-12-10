@@ -282,8 +282,12 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
             const result = await tx.query(`
               SELECT t.ticket_id AS "ticketId",t.source_order_id AS "orderId",t.status,
                 t.accepted_at AS "acceptedAt",t.created_at AS "createdAt",t.updated_at AS "updatedAt",
+                COALESCE(av.version,0)::bigint AS "aggregateVersion",
                 COALESCE(json_agg(json_build_object('lineNumber',l.line_number,'itemId',l.item_id,'name',l.item_name_snapshot,'quantity',l.quantity) ORDER BY l.line_number) FILTER (WHERE l.line_number IS NOT NULL),'[]'::json) AS lines
               FROM nodaltra_kitchen_tickets t
+              LEFT JOIN nodaltra_aggregate_versions av
+                ON av.tenant_id=t.tenant_id AND av.location_id=t.location_id
+                AND av.aggregate_type='kitchen_ticket' AND av.aggregate_id=t.ticket_id::text
               LEFT JOIN nodaltra_kitchen_ticket_lines l
                 ON l.tenant_id=t.tenant_id AND l.location_id=t.location_id AND l.ticket_id=t.ticket_id
               WHERE t.tenant_id=$1 AND t.location_id=$2 AND ($3::text IS NULL OR t.status=$3)
