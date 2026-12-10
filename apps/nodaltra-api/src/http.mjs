@@ -4,12 +4,39 @@ export class HttpInputError extends Error {
   }
 }
 
-export async function readJson(context, maxBytes = 64 * 1024) {
+export async function readBodyText(context, maxBytes = 64 * 1024) {
   const length = Number(context.req.header("content-length") || 0);
-  if (length > maxBytes) throw new HttpInputError("BODY_TOO_LARGE", "El cuerpo supera el límite permitido.", 413);
-  const raw = await context.req.arrayBuffer();
-  if (raw.byteLength > maxBytes) throw new HttpInputError("BODY_TOO_LARGE", "El cuerpo supera el límite permitido.", 413);
-  try { return JSON.parse(new TextDecoder().decode(raw)); }
+  if (Number.isFinite(length) && length > maxBytes) {
+    throw new HttpInputError("BODY_TOO_LARGE", "El cuerpo supera el límite permitido.", 413);
+  }
+  const stream = context.req.raw.body;
+  if (!stream) return "";
+  const reader = stream.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      total += part.value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        throw new HttpInputError("BODY_TOO_LARGE", "El cuerpo supera el límite permitido.", 413);
+      }
+      chunks.push(part.value);
+    }
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder().decode(bytes);
+}
+
+export async function readJson(context, maxBytes = 64 * 1024) {
+  const raw = await readBodyText(context, maxBytes);
+  try { return JSON.parse(raw); }
   catch { throw new HttpInputError("INVALID_JSON", "El cuerpo no contiene JSON válido.", 400); }
 }
 
