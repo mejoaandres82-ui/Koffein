@@ -30,6 +30,24 @@ function assertRequiredProperties(schema, label) {
   }
 }
 
+const syncSchemaDir = path.join(root, "packages/nodaltra-sync-protocol/schemas");
+const syncSchemaFiles = ["command-envelope.schema.json", "command-result.schema.json"];
+const syncSchemas = await Promise.all(syncSchemaFiles.map(async file => JSON.parse(await readFile(path.join(syncSchemaDir, file), "utf8"))));
+for (const schema of syncSchemas) {
+  assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema", schema.title + " uses JSON Schema 2020-12");
+  assert.ok(schema.type === "object" || (Array.isArray(schema.oneOf) && schema.oneOf.length > 0), schema.title + " is an object or union schema");
+}
+const [commandEnvelope, commandResult] = syncSchemas;
+assert.equal(commandEnvelope.additionalProperties, false, "Command envelope rejects undeclared fields");
+assert.ok(commandEnvelope.required.includes("requestId") && commandEnvelope.required.includes("expectedVersion"), "Command envelope includes idempotency and optimistic concurrency fields");
+assert.ok(commandEnvelope.properties.payload.type === "object", "Command payload is a JSON object");
+assert.equal(commandResult.oneOf.length, 3, "Command result defines accepted, rejected and conflict outcomes");
+assert.ok(commandResult.oneOf.some(schema => schema.properties.status.const === "accepted"), "Command result confirms accepted outcomes");
+assert.ok(commandResult.oneOf.some(schema => schema.properties.status.const === "rejected"), "Command result describes rejected outcomes");
+assert.ok(commandResult.oneOf.some(schema => schema.properties.status.const === "conflict"), "Command result describes version conflicts");
+await access(path.join(root, "packages/nodaltra-sync-protocol/src/command-envelope.mjs"));
+await access(path.join(root, "packages/nodaltra-sync-protocol/src/command-result.mjs"));
+
 const schemas = await Promise.all(schemaFiles.map(readJson));
 const byTitle = Object.fromEntries(schemas.map((schema) => [schema.title, schema]));
 for (let i = 0; i < schemas.length; i++) assertRequiredProperties(schemas[i], schemaFiles[i]);
@@ -88,8 +106,9 @@ assert.ok(readme.includes("Koffein Store") && readme.includes("Koffein Menu") &&
 
 console.log(JSON.stringify({
   status: "pass",
-  schemaFiles: schemaFiles.length,
+  schemaFiles: schemaFiles.length + syncSchemaFiles.length,
   exports: Object.keys(pkg.exports).length,
   domains: ["catalog", "service", "inventory", "procurement", "recipe", "audit"],
   documentationFilesChecked: 5,
+  syncSchemas: syncSchemaFiles.length,
 }, null, 2));

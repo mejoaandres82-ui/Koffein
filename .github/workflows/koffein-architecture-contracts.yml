@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "packages/koffein-contracts/**"
+      - "packages/nodaltra-sync-protocol/**"
       - "apps/koffein-store/**"
       - "apps/koffein-control/**"
       - "docs/GITHUB_REPOSITORY_RESEARCH_2026-12-09.md"
@@ -17,6 +18,7 @@ on:
     branches: [main]
     paths:
       - "packages/koffein-contracts/**"
+      - "packages/nodaltra-sync-protocol/**"
       - "apps/koffein-store/**"
       - "apps/koffein-control/**"
       - "docs/GITHUB_REPOSITORY_RESEARCH_2026-12-09.md"
@@ -42,4 +44,6 @@ jobs:
         with:
           node-version: "22"
       - name: Validate schemas, exports and architecture docs
-        run: node scripts/validate-koffein-contracts.mjs
+        run: |
+          node scripts/validate-koffein-contracts.mjs
+          npm --prefix packages/nodaltra-sync-protocol run check
