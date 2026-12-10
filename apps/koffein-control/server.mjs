@@ -17,6 +17,7 @@ const types = {
   '.svg': 'image/svg+xml'
 };
 const MAX_BODY_BYTES = 64 * 1024;
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 
 function sendJson(response, status, body) {
   response.writeHead(status, {
@@ -68,6 +69,9 @@ async function performDatabaseAudit(controlStore, schemaStudio) {
 }
 
 export function createControlServer({ host = '127.0.0.1', port = 4173, store, databasePath } = {}) {
+  if (!LOOPBACK_HOSTS.has(host)) {
+    throw new ControlStoreError('LOCAL_BIND_REQUIRED', 'Koffein Control MVP solo puede enlazarse a loopback. No se permite exponerlo en una interfaz de red.', 403);
+  }
   const controlStore = store || new ControlStore(databasePath || path.join(homedir(), '.koffein-control', 'control.sqlite'));
   const schemaStudio = new SchemaStudio(controlStore);
   let effectivePort = port;
