@@ -178,3 +178,6 @@ La opción permanece desactivada por defecto para no romper la demo local existe
 Cuando `KOFFEIN_REQUIRE_AUTH=true`, Control y Database Studio cargan el módulo local `auth-ui.mjs` antes de inicializar sus vistas. La interfaz presenta el formulario de login o el alta inicial de propietario, conserva únicamente la selección no secreta de tenant/ubicación en sessionStorage y añade los headers de ámbito a las solicitudes locales. Si hay varias sucursales autorizadas, el operador debe elegir una. La cookie de sesión permanece HttpOnly y nunca se expone a JavaScript.
 
 La pantalla no se activa cuando el enforcement está desactivado; así la demo heredada conserva su comportamiento. El selector no concede permisos: el servidor vuelve a validar la membresía, el rol y la sucursal en cada solicitud.
+
+
+El servidor asegura que la sucursal demo `branch-queretaro-demo` y su ubicación existan antes del bootstrap inicial. El cliente Control actual todavía opera una sola sucursal demo; por eso filtra el selector de sesión a la ubicación correspondiente. La selección multi-sucursal completa será parte del workspace multi-branch, no se simula en esta pantalla.
