@@ -26,10 +26,10 @@ export function createPgPool(env) {
       let released = false;
       return {
         query: client.query.bind(client),
-        release() {
+        async release() {
           if (released) return;
           released = true;
-          void client.end().catch(() => {});
+          await client.end();
         }
       };
     }
@@ -50,7 +50,7 @@ export async function withTransaction(pool, handler) {
     if (open) { try { await client.query("ROLLBACK"); } catch {} }
     throw error;
   } finally {
-    client.release();
+    await client.release();
   }
 }
 
