@@ -36,12 +36,13 @@ const safeErrorCode = error => {
 };
 
 /** Claims a bounded batch with SKIP LOCKED; leases allow safe recovery after worker crashes. */
-export async function claimOutboxBatch(pool, { context, workerId = randomUUID(), limit = 25, leaseSeconds = 60, now = new Date() }) {
+export async function claimOutboxBatch(pool, { context, workerId = randomUUID(), limit = 25, leaseSeconds = 60, topics = null, now = new Date() }) {
   const [tenantId, locationId] = scopeOf(context);
   if (!pool?.connect) throw new TypeError('Se requiere un pool PostgreSQL.');
   if (typeof workerId !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{2,79}$/.test(workerId)) throw new OutboxDeliveryError('INVALID_WORKER_ID', 'Identificador de worker inválido.');
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new OutboxDeliveryError('INVALID_BATCH_SIZE', 'El lote debe ser de 1 a 100 eventos.');
   if (!Number.isInteger(leaseSeconds) || leaseSeconds < 10 || leaseSeconds > 900) throw new OutboxDeliveryError('INVALID_LEASE', 'El lease debe ser de 10 a 900 segundos.');
+  if (topics !== null && (!Array.isArray(topics) || topics.length < 1 || topics.length > 20 || topics.some(topic => typeof topic !== 'string' || !/^[a-z][a-z0-9]*(\\.[a-z][a-z0-9_]*)+$/.test(topic)))) throw new OutboxDeliveryError('INVALID_TOPICS', 'La lista de topics no es válida.');
   const tx = await pool.connect();
   try {
     await tx.query('BEGIN');
@@ -51,6 +52,7 @@ export async function claimOutboxBatch(pool, { context, workerId = randomUUID(),
         SELECT event_id FROM nodaltra_outbox
         WHERE tenant_id=$1 AND location_id=$2 AND published_at IS NULL
           AND available_at <= $3 AND dead_lettered_at IS NULL AND (locked_until IS NULL OR locked_until <= $3)
+          AND ($7::text[] IS NULL OR topic=ANY($7))
         ORDER BY created_at, event_id
         FOR UPDATE SKIP LOCKED
         LIMIT $4
@@ -60,7 +62,7 @@ export async function claimOutboxBatch(pool, { context, workerId = randomUUID(),
       FROM candidates c
       WHERE o.event_id=c.event_id
       RETURNING o.event_id AS "eventId",o.topic,o.payload,o.attempts,o.lease_token AS "leaseToken",o.locked_until AS "lockedUntil"
-    `, [tenantId, locationId, now, limit, workerId, leaseSeconds]);
+    `, [tenantId, locationId, now, limit, workerId, leaseSeconds, topics]);
     await tx.query('COMMIT');
     return result.rows.map(row => ({ ...row, event: row.payload }));
   } catch (error) {
@@ -137,9 +139,9 @@ export async function renewOutboxLease(pool, { context, eventId, workerId, lease
 }
 
 /** At-least-once delivery: downstream must deduplicate using the stable eventId key. */
-export async function publishOutboxBatch(pool, { context, workerId = randomUUID(), limit = 25, leaseSeconds = 60, maxAttempts = 12, deliver, now = new Date() }) {
+export async function publishOutboxBatch(pool, { context, workerId = randomUUID(), limit = 25, leaseSeconds = 60, maxAttempts = 12, topics = null, deliver, now = new Date() }) {
   if (typeof deliver !== 'function') throw new TypeError('Se requiere un adaptador de entrega.');
-  const claimed = await claimOutboxBatch(pool, { context, workerId, limit, leaseSeconds, now });
+  const claimed = await claimOutboxBatch(pool, { context, workerId, limit, leaseSeconds, topics, now });
   const results = [];
   for (const item of claimed) {
     try {
@@ -182,7 +184,7 @@ export async function publishOutboxBatch(pool, { context, workerId = randomUUID(
 /** Runs until aborted. Shutdown waits for the active batch and never discards claimed rows. */
 export async function runOutboxWorker(pool, {
   context, deliver, workerId = randomUUID(), limit = 1, leaseSeconds = 60,
-  maxAttempts = 12, pollIntervalMs = 1000, signal,
+  maxAttempts = 12, topics = null, pollIntervalMs = 1000, signal,
   onBatch = () => {}, onError = () => {}
 } = {}) {
   if (typeof deliver !== 'function') throw new TypeError('Se requiere un adaptador de entrega.');
@@ -205,7 +207,7 @@ export async function runOutboxWorker(pool, {
   });
   while (!signal?.aborted) {
     try {
-      const batch = await publishOutboxBatch(pool, { context, deliver, workerId, limit, leaseSeconds, maxAttempts });
+      const batch = await publishOutboxBatch(pool, { context, deliver, workerId, limit, leaseSeconds, maxAttempts, topics });
       batches += 1;
       published += batch.results.filter(item => item.status === 'published').length;
       failed += batch.results.filter(item => item.status === 'retry_scheduled' || item.status === 'dead_lettered' || item.status === 'lease_lost').length;
