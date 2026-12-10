@@ -14,6 +14,7 @@ import { buildBusinessIntelligence } from './domain-intelligence.mjs';
 import { executeCommandIngress, CommandEnvelopeError } from './command-ingress.mjs';
 import { createOrderSubmitHandler } from '../../packages/nodaltra-postgres-command-ledger/src/order-submit.mjs';
 import { createOrderAcceptHandler } from '../../packages/nodaltra-postgres-command-ledger/src/order-accept.mjs';
+import { createKitchenTicketLifecycleHandler } from '../../packages/nodaltra-postgres-command-ledger/src/kitchen-ticket-lifecycle.mjs';
 import { registerDevice, revokeDevice, DeviceRegistryError } from '../../packages/nodaltra-postgres-command-ledger/src/device-registry.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -267,6 +268,34 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
             return sendJson(response, 200, { ok: true, ...result });
           }
         }
+        if (request.method === 'GET' && url.pathname === '/api/kitchen/tickets') {
+          if (!authRequired || !requestAuth) throw new ControlStoreError('KITCHEN_API_AUTH_REQUIRED', 'La consulta de cocina requiere autenticación obligatoria.', 503);
+          if (!commandRuntime?.pool) throw new ControlStoreError('COMMAND_RUNTIME_UNAVAILABLE', 'La persistencia PostgreSQL no está configurada.', 503);
+          const scope = { tenantId: requestAuth.authorization.tenantId, locationId: requestAuth.authorization.locationId };
+          const status = url.searchParams.get('status');
+          const allowed = new Set(['queued','preparing','ready','served','cancelled']);
+          if (status && !allowed.has(status)) throw new ControlStoreError('INVALID_KITCHEN_STATUS', 'Filtro de estado no válido.', 400);
+          const tx = await commandRuntime.pool.connect();
+          try {
+            await tx.query('BEGIN');
+            await tx.query("SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true)", [scope.tenantId, scope.locationId]);
+            const result = await tx.query(`
+              SELECT t.ticket_id AS "ticketId",t.source_order_id AS "orderId",t.status,
+                t.accepted_at AS "acceptedAt",t.created_at AS "createdAt",t.updated_at AS "updatedAt",
+                COALESCE(json_agg(json_build_object('lineNumber',l.line_number,'itemId',l.item_id,'name',l.item_name_snapshot,'quantity',l.quantity) ORDER BY l.line_number) FILTER (WHERE l.line_number IS NOT NULL),'[]'::json) AS lines
+              FROM nodaltra_kitchen_tickets t
+              LEFT JOIN nodaltra_kitchen_ticket_lines l
+                ON l.tenant_id=t.tenant_id AND l.location_id=t.location_id AND l.ticket_id=t.ticket_id
+              WHERE t.tenant_id=$1 AND t.location_id=$2 AND ($3::text IS NULL OR t.status=$3)
+              GROUP BY t.tenant_id,t.location_id,t.ticket_id
+              ORDER BY CASE t.status WHEN 'queued' THEN 0 WHEN 'preparing' THEN 1 WHEN 'ready' THEN 2 ELSE 3 END,t.accepted_at
+              LIMIT 200
+            `, [scope.tenantId, scope.locationId, status]);
+            await tx.query('COMMIT');
+            return sendJson(response, 200, { tickets: result.rows });
+          } catch (error) { try { await tx.query('ROLLBACK'); } catch {} throw error; }
+          finally { tx.release(); }
+        }
         if (request.method === 'POST' && url.pathname === '/api/commands') {
           if (!authRequired || !requestAuth) {
             throw new ControlStoreError('COMMAND_API_AUTH_REQUIRED', 'La recepción de comandos requiere autenticación obligatoria.', 503);
@@ -283,7 +312,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
               userId: requestAuth.session.userId
             },
             body,
-            handlers: { 'order.submit': createOrderSubmitHandler(), 'order.accept': createOrderAcceptHandler(), ...(commandRuntime.handlers || {}) }
+            handlers: { 'order.submit': createOrderSubmitHandler(), 'order.accept': createOrderAcceptHandler(), 'kitchen.ticket.start': createKitchenTicketLifecycleHandler(), 'kitchen.ticket.ready': createKitchenTicketLifecycleHandler(), 'kitchen.ticket.serve': createKitchenTicketLifecycleHandler(), 'kitchen.ticket.cancel': createKitchenTicketLifecycleHandler(), ...(commandRuntime.handlers || {}) }
           });
           return sendJson(response, result.outcome === 'accepted' ? 200 : 409, { ok: true, ...result });
         }
