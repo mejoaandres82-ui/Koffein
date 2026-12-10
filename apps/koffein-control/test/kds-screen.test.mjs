@@ -10,7 +10,7 @@ const read = file => readFile(path.join(root, file), 'utf8');
 test('KDS is a separate authenticated screen, not the local demo board', async () => {
   const html = await read('kds.html');
   const js = await read('kds.js');
-  assert.match(html, /data-control-branch-id="branch-queretaro-demo"/);
+  assert.match(html, /data-control-branch-id="\*"/);
   assert.match(html, /kds\.js/);
   assert.match(js, /initializeAuth/);
   assert.match(js, /\/api\/kitchen\/tickets/);
@@ -30,10 +30,18 @@ test('ticket API returns the version used for optimistic concurrency', async () 
   const server = await read('server.mjs');
   assert.match(server, /COALESCE\(av\.version,0\)::bigint AS "aggregateVersion"/);
   assert.match(server, /av\.aggregate_type='kitchen_ticket'/);
-  assert.match(server, /av\.aggregate_id=t\.ticket_id::text/);\n  assert.match(server, /GROUP BY t\.tenant_id,t\.location_id,t\.ticket_id,av\.version/);
+  assert.match(server, /av\.aggregate_id=t\.ticket_id::text/);
+  assert.match(server, /GROUP BY t\.tenant_id,t\.location_id,t\.ticket_id,av\.version/);
 });
 
-test('KDS scope selection can cover every location authorized to the signed-in user', async () => {\n  const html = await read('kds.html');\n  const auth = await read('auth-ui.mjs');\n  assert.match(html, /data-control-branch-id="\\*"/);\n  assert.match(auth, /branchId === '\\*'/);\n});\n\ntest('KDS has responsive layout and only exposes valid kitchen transitions', async () => {
+test('KDS scope selection can cover every location authorized to the signed-in user', async () => {
+  const html = await read('kds.html');
+  const auth = await read('auth-ui.mjs');
+  assert.match(html, /data-control-branch-id="\*"/);
+  assert.match(auth, /branchId === '\*'/);
+});
+
+test('KDS has responsive layout and only exposes valid kitchen transitions', async () => {
   const css = await read('kds.css');
   const js = await read('kds.js');
   for (const transition of ['kitchen.ticket.start','kitchen.ticket.ready','kitchen.ticket.serve']) assert.ok(js.includes(transition));
