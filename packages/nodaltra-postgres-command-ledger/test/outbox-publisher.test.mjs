@@ -17,8 +17,7 @@ function fakePool({ rows = [{ eventId, topic: 'order.created', payload: { eventI
   return {
     calls,
     pool: {
-      async connect() { return client; },
-      async query(sql, params = []) { calls.push({ scope: 'pool', sql: String(sql), params }); return { rowCount: 1, rows: [] }; }
+      async connect() { return client; }
     }
   };
 }
@@ -38,7 +37,7 @@ test('claims a scoped bounded batch using leases and SKIP LOCKED', async () => {
 test('marks published only with the matching worker lease', async () => {
   const fake = fakePool();
   await markOutboxPublished(fake.pool, { context, eventId, workerId: 'worker-01' });
-  const update = fake.calls.find(c => c.scope === 'pool');
+  const update = fake.calls.find(c => c.sql?.includes('UPDATE nodaltra_outbox SET published_at'));
   assert.ok(update.sql.includes('locked_by=$4'));
   assert.deepEqual(update.params.slice(0, 4), ['tenant-a', 'location-a', eventId, 'worker-01']);
 });
@@ -51,7 +50,7 @@ test('schedules capped exponential retry and stores only a safe error code', asy
   });
   assert.equal(result.delaySeconds, 40);
   assert.equal(result.retryAt.toISOString(), '2026-12-09T12:00:40.000Z');
-  const update = fake.calls.find(c => c.scope === 'pool');
+  const update = fake.calls.find(c => c.sql?.includes('UPDATE nodaltra_outbox SET available_at'));
   assert.equal(update.params[6], 'UPSTREAM_TIMEOUT');
 });
 
