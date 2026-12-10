@@ -109,6 +109,9 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
     throw new ControlStoreError('LOCAL_BIND_REQUIRED', 'Koffein Control MVP solo puede enlazarse a loopback. No se permite exponerlo en una interfaz de red.', 403);
   }
   const controlStore = store || new ControlStore(databasePath || path.join(homedir(), '.koffein-control', 'control.sqlite'));
+  if (!controlStore.db.prepare('SELECT 1 FROM branches WHERE id=?').get('branch-queretaro-demo')) {
+    controlStore.ensureBranch({ id: 'branch-queretaro-demo', name: 'Koffein · Sucursal demo' });
+  }
   ensureIdentityAccessSchema(controlStore.db);
   const authRequired = authConfig.KOFFEIN_REQUIRE_AUTH === 'true';
   const schemaStudio = new SchemaStudio(controlStore);
