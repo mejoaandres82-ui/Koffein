@@ -1,0 +1,61 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+export const MIGRATION_FILES=Object.freeze([
+ '001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql',
+ '004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql',
+ '007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql'
+]);
+const digest=value=>createHash('sha256').update(value).digest('hex');
+
+export async function createPostgresPool({connectionString=process.env.DATABASE_URL,max=10,connectionTimeoutMillis=5000,idleTimeoutMillis=30000}={}){
+ if(typeof connectionString!=='string'||!connectionString.trim())throw new TypeError('DATABASE_URL es obligatorio.');
+ const {Pool}=await import('pg');
+ return new Pool({connectionString,max,connectionTimeoutMillis,idleTimeoutMillis,application_name:'nodaltra-control'});
+}
+
+/** Applies immutable, checksum-tracked SQL migrations under a PostgreSQL advisory lock. */
+export async function runMigrations(pool){
+ if(!pool?.connect)throw new TypeError('Se requiere un pool PostgreSQL.');
+ const client=await pool.connect();const applied=[];
+ try{
+  await client.query("SELECT pg_advisory_lock(hashtext('nodaltra.schema.migrations.v1'))");
+  await client.query(`CREATE TABLE IF NOT EXISTS nodaltra_schema_migrations(
+   version text PRIMARY KEY, checksum char(64) NOT NULL, applied_at timestamptz NOT NULL DEFAULT now()
+  )`);
+  for(const version of MIGRATION_FILES){
+   const sql=await readFile(path.join(ROOT,'migrations',version),'utf8');
+   const checksum=digest(sql);
+   const prior=await client.query('SELECT checksum FROM nodaltra_schema_migrations WHERE version=$1',[version]);
+   if(prior.rowCount){
+    if(prior.rows[0].checksum!==checksum)throw Object.assign(new Error('El checksum de una migración aplicada cambió: '+version),{code:'MIGRATION_CHECKSUM_MISMATCH'});
+    continue;
+   }
+   await client.query('BEGIN');
+   try{
+    await client.query(sql);
+    await client.query('INSERT INTO nodaltra_schema_migrations(version,checksum) VALUES($1,$2)',[version,checksum]);
+    await client.query('COMMIT');applied.push(version);
+   }catch(error){await client.query('ROLLBACK');throw error;}
+  }
+  return {applied,versions:[...MIGRATION_FILES]};
+ }finally{
+  try{await client.query("SELECT pg_advisory_unlock(hashtext('nodaltra.schema.migrations.v1'))");}catch{}
+  client.release();
+ }
+}
+
+export async function assertMigrationsCurrent(pool){
+ const result=await pool.query('SELECT version,checksum FROM nodaltra_schema_migrations');
+ const applied=new Map(result.rows.map(row=>[row.version,row.checksum]));
+ const missing=MIGRATION_FILES.filter(version=>!applied.has(version));
+ if(missing.length)throw Object.assign(new Error('Faltan migraciones PostgreSQL: '+missing.join(', ')+'. Ejecuta npm run migrate en el paquete nodaltra-postgres-command-ledger.'),{code:'DATABASE_MIGRATIONS_PENDING',status:503});
+ for(const version of MIGRATION_FILES){
+  const sql=await readFile(path.join(ROOT,'migrations',version),'utf8');
+  if(applied.get(version)!==digest(sql))throw Object.assign(new Error('El checksum de la migración no coincide: '+version),{code:'MIGRATION_CHECKSUM_MISMATCH',status:503});
+ }
+ return {ready:true,migrations:MIGRATION_FILES.length};
+}
