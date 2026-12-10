@@ -8,7 +8,7 @@ export const MIGRATION_FILES=Object.freeze([
  '001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql',
  '004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql',
  '007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql','009_identity_authorization.sql',
- '010_inventory_ledger.sql','011_membership_invitations.sql'
+ '010_inventory_ledger.sql','011_membership_invitations.sql','012_multi_tenant_dispatcher.sql'
 ]);
 const digest=value=>createHash('sha256').update(value).digest('hex');
 
@@ -47,6 +47,7 @@ export async function runMigrations(pool,{appRole=null}={}){
    const quoteIdent=value=>'"'+String(value).replace(/"/g,'""')+'"';
    const role=quoteIdent(appRole);
    await client.query('GRANT USAGE ON SCHEMA public TO '+role);
+   await client.query('GRANT EXECUTE ON FUNCTION public.nodaltra_list_dispatch_scopes(integer) TO '+role);
    const tables=await client.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND left(tablename,9)='nodaltra_' AND tablename<>'nodaltra_schema_migrations'");
    for(const row of tables.rows)await client.query('GRANT SELECT,INSERT,UPDATE ON TABLE public.'+quoteIdent(row.tablename)+' TO '+role);
    await client.query('REVOKE UPDATE ON TABLE public.nodaltra_domain_events, public.nodaltra_kitchen_ticket_transitions FROM '+role);
