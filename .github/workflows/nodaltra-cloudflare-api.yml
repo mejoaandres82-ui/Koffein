@@ -126,6 +126,40 @@ jobs:
           const body = entries.map(([key, value]) => key + "=" + JSON.stringify(value)).join("\n") + "\n";
           writeFileSync(process.env.RUNNER_TEMP + "/nodaltra-secrets.env", body, { mode: 0o600 });
           NODE
+      - name: Validate Supabase session-pooler URI without exposing credentials
+        env:
+          NODALTRA_MIGRATION_DATABASE_URL: ${{ secrets.SUPABASE_MIGRATION_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          const raw = process.env.NODALTRA_MIGRATION_DATABASE_URL || "";
+          if (!raw) throw new Error("Falta SUPABASE_MIGRATION_DATABASE_URL.");
+          let uri;
+          try { uri = new URL(raw); } catch {
+            throw new Error("SUPABASE_MIGRATION_DATABASE_URL no es una URI PostgreSQL válida. Copia la cadena completa desde Supabase → Connect → Session pooler.");
+          }
+          const projectRef = "upjnqzfwujoebzwekpiw";
+          const username = decodeURIComponent(uri.username);
+          const host = uri.hostname.toLowerCase();
+          const poolerHost = /^[a-z0-9-]+\\.pooler\\.supabase\\.com$/.test(host);
+          const expectedUser = username === `postgres.${projectRef}`;
+          const expectedPort = uri.port === "5432";
+          const hasPassword = Boolean(uri.password);
+          const hasPlaceholder = /YOUR[-_ ]?(DATABASE[-_ ])?PASSWORD|\\[|\\]|PROJECT[-_ ]?REF/i.test(raw);
+          console.log(JSON.stringify({
+            scheme: uri.protocol,
+            endpoint: poolerHost ? "Supabase shared pooler" : host.endsWith(".supabase.co") ? "Supabase direct/dedicated endpoint" : "unrecognized endpoint",
+            port: uri.port || "default",
+            database: uri.pathname.replace(/^\\//, ""),
+            usernameFormat: username === "postgres" ? "postgres (direct connection format)" : username.startsWith("postgres.") ? "postgres.<project-ref>" : "custom/unknown",
+            projectRefMatches: expectedUser,
+            sessionPoolerPort: expectedPort,
+            passwordPresent: hasPassword,
+            placeholderDetected: hasPlaceholder
+          }, null, 2));
+          if (!poolerHost || !expectedUser || !expectedPort || !hasPassword || hasPlaceholder || uri.pathname !== "/postgres") {
+            throw new Error("Formato incompatible con GitHub Actions. Usa exactamente la cadena copiada de Supabase → Connect → Session pooler: host *.pooler.supabase.com, usuario postgres.upjnqzfwujoebzwekpiw, puerto 5432 y base postgres. Sustituye únicamente [YOUR-DATABASE-PASSWORD], codificando caracteres reservados.");
+          }
+          NODE
       - name: Apply versioned PostgreSQL migrations
         env:
           NODALTRA_MIGRATION_DATABASE_URL: ${{ secrets.SUPABASE_MIGRATION_DATABASE_URL }}
