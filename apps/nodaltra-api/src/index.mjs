@@ -352,6 +352,10 @@ app.get("/api/members", async context => {
 app.post("/api/members/:membershipId/suspend", async context => {
   requireOrigin(context, context.env || {});
   const user = await requireUser(context, context.env || {});
+  const membershipId = context.req.param("membershipId");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(membershipId)) {
+    throw new HttpInputError("INVALID_MEMBERSHIP_ID", "El identificador del miembro no es válido.");
+  }
   const result = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "platform.organization.manage", async (client, authorization) => {
     try {
       const suspended = await client.query(
