@@ -74,7 +74,7 @@ function chooseScope(scopes, user, resolve, reject) {
   const branchId = document.body.dataset.controlBranchId || 'branch-queretaro-demo';
   scopes = Array.isArray(scopes) ? scopes.filter(scope => scope.locationId === `location-${branchId}`) : [];
   if (!Array.isArray(scopes) || scopes.length === 0) {
-    const gate = renderGate('Sin sucursales asignadas', 'Tu usuario todavía no tiene una membresía activa con un rol y una ubicación. Un propietario debe asignarte acceso.', '<button class="auth-submit" id="auth-reload" type="button">Actualizar accesos</button>');
+    const gate = renderGate('Sin sucursales asignadas', 'Tu usuario no tiene acceso a la sucursal activa de esta pantalla. Pide a un propietario que asigne un rol en esa ubicación.', '<button class="auth-submit" id="auth-reload" type="button">Actualizar accesos</button>');
     gate.querySelector('#auth-reload').addEventListener('click', () => window.location.reload());
     return;
   }
