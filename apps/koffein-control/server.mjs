@@ -319,7 +319,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
                 AND av.aggregate_type='order' AND av.aggregate_id=o.order_id
               LEFT JOIN nodaltra_order_lines l
                 ON l.tenant_id=o.tenant_id AND l.location_id=o.location_id AND l.order_id=o.order_id
-              WHERE o.tenant_id=$1 AND o.location_id=$2 AND o.status='received'
+              WHERE o.tenant_id=$1 AND o.location_id=$2 AND (o.status='received' OR (o.status='accepted' AND NOT EXISTS (SELECT 1 FROM nodaltra_kitchen_tickets kt WHERE kt.tenant_id=o.tenant_id AND kt.location_id=o.location_id AND kt.source_order_id=o.order_id)))
               GROUP BY o.tenant_id,o.location_id,o.order_id,av.version
               ORDER BY o.created_at ASC
               LIMIT 100
