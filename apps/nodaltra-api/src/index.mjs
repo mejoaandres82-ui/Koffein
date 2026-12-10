@@ -325,7 +325,8 @@ app.post("/api/inventory/items", async context => {
       ingredientId: randomUUID(),
       sku: body.sku,
       name: body.name,
-      baseUnit: body.baseUnit
+      baseUnit: body.baseUnit,
+      reorderPoint: body.reorderPoint ?? '0'
     });
   });
   return context.json({ ok: true, item }, 201);
