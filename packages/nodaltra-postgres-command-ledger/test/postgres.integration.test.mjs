@@ -155,6 +155,8 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       assert.equal(audit.rows[0].actor_id,'user-a');
     } finally { verifyKitchen.release(); }
 
+    await assert.rejects(() => admin.query("UPDATE nodaltra_kitchen_ticket_transitions SET to_status='served' WHERE ticket_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'"), error => error.code === '55000');
+    await assert.rejects(() => admin.query("DELETE FROM nodaltra_kitchen_ticket_transitions WHERE ticket_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'"), error => error.code === '55000');
     await assert.rejects(() => admin.query("UPDATE nodaltra_domain_events SET event_type='tampered' WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
     await assert.rejects(() => admin.query("DELETE FROM nodaltra_domain_events WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
   } finally {
