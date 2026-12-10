@@ -336,6 +336,39 @@ app.get("/api/members/roles", async context => {
   return context.json({ roles });
 });
 
+app.get("/api/members", async context => {
+  const user = await requireUser(context, context.env || {});
+  const members = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "team.manage", async (client, authorization) => {
+    const canManageTenant = authorization.permissions.includes("platform.organization.manage");
+    const result = await client.query(
+      "SELECT * FROM public.nodaltra_list_members($1,$2,$3,$4,$5)",
+      [authorization.tenantId,authorization.locationId,user.userId,canManageTenant,200]
+    );
+    return result.rows;
+  });
+  return context.json({ members });
+});
+
+app.post("/api/members/:membershipId/suspend", async context => {
+  requireOrigin(context, context.env || {});
+  const user = await requireUser(context, context.env || {});
+  const result = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "platform.organization.manage", async (client, authorization) => {
+    try {
+      const suspended = await client.query(
+        "SELECT public.nodaltra_suspend_member($1,$2,$3,$4) AS \"membershipId\"",
+        [authorization.tenantId,authorization.locationId,user.userId,context.req.param("membershipId")]
+      );
+      return suspended.rows[0];
+    } catch (error) {
+      if (error?.code === "P0002") throw new AuthorizationError("MEMBER_NOT_FOUND","El miembro no existe o ya está suspendido.",404);
+      if (error?.code === "23514") throw new AuthorizationError("LAST_OWNER_PROTECTED","No se puede suspender al último propietario activo.",409);
+      if (error?.code === "42501") throw new AuthorizationError("MEMBER_SUSPENSION_DENIED","No se puede suspender esta cuenta.",403);
+      throw error;
+    }
+  });
+  return context.json({ ok: true, ...result });
+});
+
 app.get("/api/members/invitations", async context => {
   const user = await requireUser(context, context.env || {});
   const invitations = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "team.manage", async (client, authorization) => {
