@@ -42,7 +42,7 @@ test('HTTP bootstrap creates the first owner, login issues a host-only session a
     const cookieHeader = boot.headers.get('set-cookie');
     assert.match(cookieHeader, /HttpOnly/);
     assert.match(cookieHeader, /SameSite=Strict/);
-    assert.match(cookieHeader, /Path=\\/api/);
+    assert.ok(cookieHeader.includes('Path=/api'));
     assert.doesNotMatch(cookieHeader, /Domain=/);
     const cookie = cookieHeader.split(';')[0];
 
