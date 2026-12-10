@@ -2,10 +2,11 @@ import { initializeAuth } from './auth-ui.mjs';
 
 const $ = selector => document.querySelector(selector);
 const board = $('#kds-board');
-const state = { filter: 'active', tickets: [], deviceId: '', busy: new Set(), timer: null };
+const state = { filter: 'active', tickets: [], incomingOrders: [], deviceId: '', busy: new Set(), timer: null };
 const labels = { queued: 'EN COLA', preparing: 'PREPARANDO', ready: 'LISTO', served: 'ENTREGADO', cancelled: 'CANCELADO' };
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const time = value => value ? new Intl.DateTimeFormat('es-MX',{hour:'2-digit',minute:'2-digit'}).format(new Date(value)) : '—';
+const money = (minor,currency='MXN') => new Intl.NumberFormat('es-MX',{style:'currency',currency,maximumFractionDigits:2}).format(Number(minor||0)/100);
 const ageMinutes = value => Math.max(0,Math.floor((Date.now()-Date.parse(value))/60000));
 const ageLabel = value => { const n=ageMinutes(value); return n < 1 ? 'AHORA' : n < 60 ? n+' MIN' : Math.floor(n/60)+' H '+String(n%60).padStart(2,'0')+' M'; };
 const toast = (message,error=false) => { const node=$('#kds-toast');node.textContent=message;node.classList.toggle('error',error);node.classList.add('show');window.clearTimeout(toast.timer);toast.timer=window.setTimeout(()=>node.classList.remove('show'),3200); };
@@ -19,7 +20,8 @@ function render(){
   const active=state.tickets.filter(t=>['queued','preparing','ready'].includes(t.status));
   const count=status=>state.tickets.filter(t=>t.status===status).length;
   $('#stat-queued').textContent=count('queued');$('#stat-preparing').textContent=count('preparing');$('#stat-ready').textContent=count('ready');
-  $('#stat-age').textContent=active.length?Math.round(active.reduce((sum,t)=>sum+ageMinutes(t.acceptedAt),0)/active.length)+' min':'—';
+  $('#stat-incoming').textContent=state.incomingOrders.length;
+  $('#kds-incoming-count').textContent=state.incomingOrders.length;
   $('#count-active').textContent=active.length;$('#count-queued').textContent=count('queued');$('#count-preparing').textContent=count('preparing');$('#count-ready').textContent=count('ready');
   const shown=state.tickets.filter(t=>state.filter==='active'?['queued','preparing','ready'].includes(t.status):t.status===state.filter);
   if(!shown.length){board.innerHTML='<div class="kds-empty">No hay tickets en esta vista. La cola se actualizará automáticamente.</div>';return;}
@@ -35,15 +37,29 @@ function render(){
 }
 async function refresh(){
   try{
-    const result=await request('/api/kitchen/tickets');
-    state.tickets=Array.isArray(result.tickets)?result.tickets:[];
+    const results=await Promise.all([request('/api/kitchen/tickets'),request('/api/kitchen/incoming-orders')]);
+    state.tickets=Array.isArray(results[0].tickets)?results[0].tickets:[];
+    state.incomingOrders=Array.isArray(results[1].incomingOrders)?results[1].incomingOrders:[];
     $('#kds-sync').textContent='Sincronizado · '+time(new Date().toISOString());$('#kds-sync').className='kds-sync ok';
-    render();
+    render();renderIncoming();
   }catch(error){
     $('#kds-sync').textContent='Sin conexión';$('#kds-sync').className='kds-sync error';
     if(error.message.includes('AUTHENTICATION_REQUIRED')) { $('#kds-sync').textContent='Sesión expirada'; }
     board.innerHTML='<div class="kds-empty">'+escapeHtml(error.message)+'<br><br>Comprueba la sesión y la conexión PostgreSQL del servidor.</div>';
+    $('#kds-incoming-grid').innerHTML='<div class="kds-empty">Cola de recepción no disponible.</div>'; 
   }
+}
+async function acceptIncomingOrder(orderId){
+  if(!state.deviceId){toast('Vincula primero un dispositivo registrado.',true);return;}
+  const order=state.incomingOrders.find(item=>item.orderId===orderId);if(!order||order.status!=='received')return;
+  const key='order:'+orderId;state.busy.add(key);renderIncoming();
+  const envelope={schemaVersion:1,requestId:crypto.randomUUID(),deviceId:state.deviceId,aggregateType:'order',aggregateId:orderId,expectedVersion:Number(order.aggregateVersion||0),commandType:'order.accept',occurredAt:new Date().toISOString(),payload:{}};
+  try{
+    const result=await request('/api/commands',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(envelope)});
+    if(result.outcome!=='accepted')toast('El pedido cambió de versión. Se actualizó la cola; vuelve a intentar.',true);
+    else toast('Pedido aceptado. Esperando que el worker lo proyecte a cocina.');
+  }catch(error){toast(error.message,true);}
+  finally{state.busy.delete(key);await refresh();}
 }
 async function sendTransition(ticketId,commandType){
   if(!state.deviceId){toast('Vincula primero un dispositivo registrado.',true);return;}
@@ -57,6 +73,9 @@ async function sendTransition(ticketId,commandType){
   }catch(error){toast(error.message,true);}
   finally{state.busy.delete(ticketId);await refresh();}
 }
+$('#kds-incoming-grid').addEventListener('click',event=>{
+  const button=event.target.closest('[data-order-accept]');if(button)acceptIncomingOrder(button.dataset.orderAccept);
+});
 $('#kds-board').addEventListener('click',event=>{
   const button=event.target.closest('[data-ticket-action]');if(button)sendTransition(button.dataset.ticketId,button.dataset.ticketAction);
 });
