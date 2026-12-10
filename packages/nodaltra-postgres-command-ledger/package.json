@@ -1,0 +1,15 @@
+{
+  "name": "@nodaltra/postgres-command-ledger",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/command-ledger.mjs"
+  },
+  "scripts": {
+    "check": "node --check src/command-ledger.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
