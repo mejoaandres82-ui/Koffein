@@ -42,7 +42,7 @@ export async function claimOutboxBatch(pool, { context, workerId = randomUUID(),
   if (typeof workerId !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{2,79}$/.test(workerId)) throw new OutboxDeliveryError('INVALID_WORKER_ID', 'Identificador de worker inválido.');
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new OutboxDeliveryError('INVALID_BATCH_SIZE', 'El lote debe ser de 1 a 100 eventos.');
   if (!Number.isInteger(leaseSeconds) || leaseSeconds < 10 || leaseSeconds > 900) throw new OutboxDeliveryError('INVALID_LEASE', 'El lease debe ser de 10 a 900 segundos.');
-  if (topics !== null && (!Array.isArray(topics) || topics.length < 1 || topics.length > 20 || topics.some(topic => typeof topic !== 'string' || !/^[a-z][a-z0-9]*(\\.[a-z][a-z0-9_]*)+$/.test(topic)))) throw new OutboxDeliveryError('INVALID_TOPICS', 'La lista de topics no es válida.');
+  if (topics !== null && (!Array.isArray(topics) || topics.length < 1 || topics.length > 20 || topics.some(topic => typeof topic !== 'string' || !/^[a-z][a-z0-9]*(\.[a-z][a-z0-9_]*)+$/.test(topic)))) throw new OutboxDeliveryError('INVALID_TOPICS', 'La lista de topics no es válida.');
   const tx = await pool.connect();
   try {
     await tx.query('BEGIN');
