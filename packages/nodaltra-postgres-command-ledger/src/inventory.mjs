@@ -46,6 +46,7 @@ export async function recordInventoryMovement(tx, input) {
     ingredientId: input.ingredientId, movementType: input.movementType,
     quantityDelta: decimal(delta), unitCostMinor: String(input.unitCostMinor ?? 0),
     referenceType: input.referenceType ?? null, referenceId: input.referenceId ?? null,
+    sourceProductId: input.sourceProductId ?? null, sourceRecipeVersion: input.sourceRecipeVersion ?? null,
     actorId: input.actorId, note: input.note ?? null
   };
   const requestHash = hash(request);
@@ -81,8 +82,8 @@ export async function recordInventoryMovement(tx, input) {
   if (!/^\d{1,12}(?:\.\d{1,4})?$/.test(cost)) throw fail('INVALID_UNIT_COST', 'El costo unitario no es válido.');
   const movementId = randomUUID();
   await tx.query(
-    'INSERT INTO nodaltra_inventory_movements(tenant_id,location_id,movement_id,ingredient_id,movement_type,quantity_delta,unit_cost_minor,idempotency_key,request_hash,reference_type,reference_id,actor_id,note) VALUES($1,$2,$3,$4,$5,$6::numeric,$7::numeric,$8,$9,$10,$11,$12,$13)',
-    [input.tenantId,input.locationId,movementId,input.ingredientId,input.movementType,decimal(delta),cost,key,requestHash,input.referenceType ?? null,input.referenceId ?? null,input.actorId,input.note ?? null]
+    'INSERT INTO nodaltra_inventory_movements(tenant_id,location_id,movement_id,ingredient_id,movement_type,quantity_delta,unit_cost_minor,idempotency_key,request_hash,reference_type,reference_id,source_product_id,source_recipe_version,actor_id,note) VALUES($1,$2,$3,$4,$5,$6::numeric,$7::numeric,$8,$9,$10,$11,$12,$13,$14,$15)',
+    [input.tenantId,input.locationId,movementId,input.ingredientId,input.movementType,decimal(delta),cost,key,requestHash,input.referenceType ?? null,input.referenceId ?? null,input.sourceProductId ?? null,input.sourceRecipeVersion ?? null,input.actorId,input.note ?? null]
   );
 
   if (input.direction === 'in' && Number(cost) > 0) {
@@ -108,7 +109,7 @@ export async function consumeOrderInventory(tx, { tenantId, locationId, userId, 
     );
     if (!product.rowCount || !product.rows[0].inventory_tracked) continue;
     const recipe = await tx.query(
-      'SELECT ingredient_id,quantity_per_product FROM nodaltra_product_recipe_lines WHERE tenant_id=$1 AND location_id=$2 AND product_id=$3 ORDER BY ingredient_id',
+      'SELECT l.ingredient_id,l.quantity_per_product,r.recipe_version FROM nodaltra_product_recipe_lines l JOIN nodaltra_product_recipes r USING(tenant_id,location_id,product_id) WHERE l.tenant_id=$1 AND l.location_id=$2 AND l.product_id=$3 ORDER BY l.ingredient_id',
       [tenantId,locationId,line.itemId]
     );
     if (!recipe.rowCount) throw fail('INVENTORY_RECIPE_REQUIRED', 'El producto ' + line.itemName + ' controla inventario, pero no tiene receta configurada.', 409);
@@ -118,7 +119,7 @@ export async function consumeOrderInventory(tx, { tenantId, locationId, userId, 
         tenantId,locationId,actorId:userId,ingredientId:component.ingredient_id,
         movementType:'order_consumption',direction:'out',quantity:decimal(required),
         idempotencyKey:'order:'+orderId+':line:'+line.lineNumber+':ingredient:'+component.ingredient_id,
-        referenceType:'order',referenceId:orderId,note:'Consumo automático por orden aceptada'
+        referenceType:'order',referenceId:orderId,sourceProductId:line.itemId,sourceRecipeVersion:component.recipe_version,note:'Consumo automático por orden aceptada'
       });
     }
   }
