@@ -13,6 +13,7 @@ import { inspectDatabaseHealth } from './database-monitor.mjs';
 import { buildBusinessIntelligence } from './domain-intelligence.mjs';
 import { executeCommandIngress, CommandEnvelopeError } from './command-ingress.mjs';
 import { createOrderSubmitHandler } from '../../packages/nodaltra-postgres-command-ledger/src/order-submit.mjs';
+import { createOrderAcceptHandler } from '../../packages/nodaltra-postgres-command-ledger/src/order-accept.mjs';
 import { registerDevice, revokeDevice, DeviceRegistryError } from '../../packages/nodaltra-postgres-command-ledger/src/device-registry.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -282,7 +283,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
               userId: requestAuth.session.userId
             },
             body,
-            handlers: commandRuntime.handlers || { 'order.submit': createOrderSubmitHandler() }
+            handlers: { 'order.submit': createOrderSubmitHandler(), 'order.accept': createOrderAcceptHandler(), ...(commandRuntime.handlers || {}) }
           });
           return sendJson(response, result.outcome === 'accepted' ? 200 : 409, { ok: true, ...result });
         }
