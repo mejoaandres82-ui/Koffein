@@ -126,12 +126,19 @@ export async function refresh(context, env, refreshToken) {
   return { ok: true, expiresIn: age };
 }
 
-export async function logout(context, env, accessToken) {
-  if (accessToken && env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY) {
+export async function logout(context, env, accessToken, refreshToken = null) {
+  let activeAccessToken = accessToken;
+  if (!activeAccessToken && refreshToken && env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY) {
+    try {
+      const refreshed = await authRequest(env, "/token?grant_type=refresh_token", { refresh_token: refreshToken });
+      activeAccessToken = refreshed.access_token || null;
+    } catch {}
+  }
+  if (activeAccessToken && env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY) {
     try {
       await fetch(authBase(env) + "/logout", {
         method: "POST",
-        headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: "Bearer " + accessToken }
+        headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: "Bearer " + activeAccessToken }
       });
     } catch {}
   }
