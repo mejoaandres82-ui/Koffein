@@ -1,12 +1,12 @@
 -- Cross-tenant dispatcher can discover only active scopes with due order.accept work.
 -- Migration owner must bypass RLS; the runtime role never receives that attribute.
-DO $
+DO $nodaltra$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname=current_user AND rolbypassrls) THEN
     RAISE EXCEPTION 'migration role must have BYPASSRLS to own the bounded dispatcher function'
       USING ERRCODE='42501';
   END IF;
-END $;
+END $nodaltra$;
 -- SECURITY DEFINER is deliberately narrow and returns identifiers, never event payloads.
 CREATE OR REPLACE FUNCTION nodaltra_list_dispatch_scopes(p_limit integer DEFAULT 1000)
 RETURNS TABLE(tenant_id text, location_id text)
