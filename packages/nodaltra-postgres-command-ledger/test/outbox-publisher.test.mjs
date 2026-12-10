@@ -50,7 +50,7 @@ test('schedules capped exponential retry and stores only a safe error code', asy
   });
   assert.equal(result.delaySeconds, 40);
   assert.equal(result.retryAt.toISOString(), '2026-12-09T12:00:40.000Z');
-  const update = fake.calls.find(c => c.sql?.includes('UPDATE nodaltra_outbox SET available_at'));
+  const update = fake.calls.find(c => c.sql?.includes('available_at=CASE'));
   assert.equal(update.params[6], 'UPSTREAM_TIMEOUT');
   assert.equal(update.params[8], 'cccccccc-cccc-4ccc-8ccc-cccccccccccc');
 });
