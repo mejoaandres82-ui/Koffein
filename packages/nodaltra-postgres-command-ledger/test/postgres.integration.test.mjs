@@ -187,6 +187,38 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       assert.equal(consumption.rows[0].source_product_id,'sku-a');
       assert.equal(consumption.rows[0].source_recipe_version,1);
     } finally { inventoryVerify.release(); }
+    // Cancelling a queued kitchen ticket atomically restores the exact consumed recipe quantities.
+    const ticketId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    await admin.query("INSERT INTO nodaltra_kitchen_tickets(tenant_id,location_id,ticket_id,source_order_id,status,accepted_at) VALUES ('tenant-a','location-a',$1,'order-inventory','queued',now())",[ticketId]);
+    const cancelClient = await app.connect();
+    try {
+      await cancelClient.query('BEGIN');
+      await cancelClient.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
+      const { createKitchenTicketLifecycleHandler } = await import('../src/kitchen-ticket-lifecycle.mjs');
+      const cancelled = await createKitchenTicketLifecycleHandler()(cancelClient,{
+        context:inventoryContext,
+        envelope:{aggregateId:ticketId,commandType:'kitchen.ticket.cancel',payload:{},requestId:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'}
+      });
+      assert.equal(cancelled.result.status,'cancelled');
+      assert.equal(cancelled.result.inventoryMovementsReversed,1);
+      await cancelClient.query('COMMIT');
+    } catch(error) { await cancelClient.query('ROLLBACK'); throw error; }
+    finally { cancelClient.release(); }
+    const cancellationVerify = await app.connect();
+    try {
+      await cancellationVerify.query('BEGIN');
+      await cancellationVerify.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
+      const restoredBalance = await cancellationVerify.query("SELECT quantity::text FROM nodaltra_inventory_balances WHERE ingredient_id='beans'");
+      const reversal = await cancellationVerify.query("SELECT quantity_delta::text,source_product_id,source_recipe_version FROM nodaltra_inventory_movements WHERE reference_type='order_cancel' AND reference_id='order-inventory'");
+      const cancelledOrder = await cancellationVerify.query("SELECT status FROM nodaltra_orders WHERE order_id='order-inventory'");
+      await cancellationVerify.query('COMMIT');
+      assert.equal(restoredBalance.rows[0].quantity,'1000.000000');
+      assert.equal(reversal.rowCount,1);
+      assert.equal(reversal.rows[0].quantity_delta,'36.000000');
+      assert.equal(reversal.rows[0].source_product_id,'sku-a');
+      assert.equal(reversal.rows[0].source_recipe_version,1);
+      assert.equal(cancelledOrder.rows[0].status,'cancelled');
+    } finally { cancellationVerify.release(); }
     const { claimOutboxBatch, markOutboxPublished } = await import('../src/outbox-publisher.mjs');
     const workerA = await claimOutboxBatch(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, workerId: 'worker-a', limit: 5, leaseSeconds: 30 });
     assert.equal(workerA.length, 1);
