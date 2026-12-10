@@ -42,6 +42,28 @@ test('credential lifecycle authenticates normalized email and locks repeated fai
   assert.equal(authenticatePassword(db, { email:'owner@example.test', password:'a sufficiently long password' }), null);
 });
 
+test('password changes revoke every active session', t => {
+  const db = fixture();
+  t.after(() => db.close());
+  setUserPassword(db, { userId:'user-1', password:'first sufficiently long password' });
+  const session = createSession(db, { userId:'user-1' });
+  assert.ok(getActiveSession(db, session.token));
+  setUserPassword(db, { userId:'user-1', password:'second sufficiently long password' });
+  assert.equal(getActiveSession(db, session.token), null);
+  const row = db.prepare('SELECT revoked_at FROM auth_sessions').get();
+  assert.ok(row.revoked_at);
+  assert.deepEqual(authenticatePassword(db, { email:'owner@example.test', password:'second sufficiently long password' }), { userId:'user-1' });
+});
+
+test('unknown and suspended accounts do not authenticate', t => {
+  const db = fixture();
+  t.after(() => db.close());
+  setUserPassword(db, { userId:'user-1', password:'a sufficiently long password' });
+  assert.equal(authenticatePassword(db, { email:'missing@example.test', password:'a sufficiently long password' }), null);
+  db.prepare("UPDATE users SET status='suspended' WHERE id='user-1'").run();
+  assert.equal(authenticatePassword(db, { email:'owner@example.test', password:'a sufficiently long password' }), null);
+});
+
 test('sessions store only token digests and can be inspected, expired and revoked', t => {
   const db = fixture();
   t.after(() => db.close());
