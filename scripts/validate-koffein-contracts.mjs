@@ -109,5 +109,6 @@ console.log(JSON.stringify({
   schemaFiles: schemaFiles.length + syncSchemaFiles.length,
   exports: Object.keys(pkg.exports).length,
   domains: ["catalog", "service", "inventory", "procurement", "recipe", "audit"],
-  documentationFilesChecked: 5,\n  syncSchemas: syncSchemaFiles.length,
+  documentationFilesChecked: 5,
+  syncSchemas: syncSchemaFiles.length,
 }, null, 2));
