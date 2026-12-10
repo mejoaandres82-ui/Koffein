@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { consumeOrderInventory, recordInventoryMovement, setProductRecipe } from '../src/inventory.mjs';
+import { consumeOrderInventory, createInventoryItem, recordInventoryMovement, setProductRecipe } from '../src/inventory.mjs';
 
 const scope = { tenantId: 'tenant-a', locationId: 'location-a', userId: 'user-a' };
 
@@ -67,4 +67,15 @@ test('recipe quantities reject excessive decimal precision', async () => {
   await assert.rejects(() => setProductRecipe(tx, {
     ...scope, productId: 'espresso', components: [{ ingredientId: 'beans', quantity: '0.0000001' }]
   }), { code: 'INVALID_QUANTITY' });
+});
+
+
+test('inventory items persist a validated low-stock reorder point',async()=>{
+ const calls=[];
+ const tx={async query(sql,params=[]){calls.push({sql,params});return {rowCount:1,rows:[]};}};
+ const item=await createInventoryItem(tx,{...scope,ingredientId:'beans',sku:'BEANS',name:'Coffee beans',baseUnit:'g',reorderPoint:'250.500000'});
+ assert.equal(item.ingredientId,'beans');
+ const balance=calls.find(call=>call.sql.includes('INSERT INTO nodaltra_inventory_balances'));
+ assert.equal(balance.params[3],'250.5');
+ await assert.rejects(()=>createInventoryItem(tx,{...scope,ingredientId:'salt',sku:'SALT',name:'Salt',baseUnit:'g',reorderPoint:'-1'}),{code:'INVALID_QUANTITY'});
 });
