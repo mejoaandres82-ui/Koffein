@@ -66,7 +66,9 @@ jobs:
         working-directory: apps/nodaltra-api
         run: npm run check:budget
       - name: Validate backup and restore shell scripts
-        run: bash -n apps/nodaltra-api/scripts/backup-postgres-to-r2.sh apps/nodaltra-api/scripts/restore-postgres-from-r2.sh apps/nodaltra-api/scripts/backup-postgres-to-artifact.sh apps/nodaltra-api/scripts/restore-postgres-from-artifact.sh
+        run: |
+          bash -n apps/nodaltra-api/scripts/backup-postgres-to-r2.sh apps/nodaltra-api/scripts/restore-postgres-from-r2.sh apps/nodaltra-api/scripts/backup-postgres-to-artifact.sh apps/nodaltra-api/scripts/restore-postgres-from-artifact.sh apps/nodaltra-api/scripts/test-backup-artifact.sh
+          bash apps/nodaltra-api/scripts/test-backup-artifact.sh
       - name: PostgreSQL ledger and identity/RLS integration
         run: |
           npm --prefix packages/nodaltra-postgres-command-ledger install --no-save --no-package-lock pg@8.16.3
