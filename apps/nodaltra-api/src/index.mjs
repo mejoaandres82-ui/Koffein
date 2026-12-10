@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createPgPool, withTransaction, checkDatabase } from "./db.mjs";
 import { AuthError, login, logout, readAccessToken, readRefreshToken, refresh, requireOrigin, requireUser, verifyAccessToken } from "./auth.mjs";
 import { AuthorizationError, authorizeScope, getUserScopes } from "./authorization.mjs";
-import { HttpInputError, errorResponse, readJson, scopeHeaders } from "./http.mjs";
+import { HttpInputError, errorResponse, readBodyText, readJson, scopeHeaders } from "./http.mjs";
 import { readKitchenOverview } from "./kitchen.mjs";
 import { executeCommandIngress } from "../../../apps/koffein-control/command-ingress.mjs";
 import { createOrderSubmitHandler } from "../../../packages/nodaltra-postgres-command-ledger/src/order-submit.mjs";
@@ -291,8 +291,7 @@ app.post("/api/catalog/sync", async context => {
   if (!tenantId || !locationId || !env.CATALOG_SYNC_SECRET) {
     throw new CatalogSyncError("SYNC_NOT_CONFIGURED", "La sincronización del catálogo no está configurada.", 503);
   }
-  const raw = await context.req.text();
-  if (new TextEncoder().encode(raw).byteLength > 1024 * 1024) throw new HttpInputError("BODY_TOO_LARGE", "El catálogo supera el tamaño permitido.", 413);
+  const raw = await readBodyText(context, 1024 * 1024);
   const result = await applyCatalogSnapshot(getPool(env), {
     tenantId, locationId, rawBody: raw,
     timestamp: context.req.header("x-catalog-timestamp"),
