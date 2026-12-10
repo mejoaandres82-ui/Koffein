@@ -2,7 +2,7 @@ import "./styles.css";
 
 const root=document.querySelector("#app");
 const toastNode=document.querySelector("#toast");
-const state={user:null,scopes:[],scope:null,tab:"overview",deviceId:"",toastTimer:null,pollTimer:null};
+const state={user:null,scopes:[],scope:null,tab:"overview",deviceId:"",inviteUrl:"",toastTimer:null,pollTimer:null};
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -23,6 +23,21 @@ async function api(path,options={},retry=true){
  const body=await response.json().catch(()=>({}));
  if(!response.ok){const e=new Error(body.message||body.error||"No se pudo completar la solicitud.");e.code=body.error;e.status=response.status;throw e;}
  return body;
+}
+
+function pendingInvitation(){
+ const params=new URLSearchParams(location.hash.startsWith("#")?location.hash.slice(1):"");
+ const token=params.get("token"),tenantId=params.get("tenantId"),locationId=params.get("locationId");
+ return token&&tenantId&&locationId?{token,tenantId,locationId}:null;
+}
+
+async function acceptPendingInvitation(){
+ const invitation=pendingInvitation();if(!invitation)return false;
+ const result=await api("/api/members/invitations/accept",{method:"POST",body:JSON.stringify(invitation)},false);
+ state.scopes=result.scopes||[];
+ history.replaceState(null,"",location.pathname+location.search);
+ toast("Invitación aceptada. Ya tienes acceso a la organización.");
+ return true;
 }
 
 function showLogin(message=""){
@@ -47,7 +62,7 @@ function chooseScope(){
 
 function renderShell(){
  const options=state.scopes.map((s,i)=>'<option value="'+i+'" '+(s===state.scope?"selected":"")+'>'+esc(s.tenantName)+" · "+esc(s.locationName)+"</option>").join("");
- const nav=[["overview","◫","Resumen"],["orders","≡","Pedidos"],["kitchen","⌁","Cocina"],["catalog","▦","Catálogo"],["inventory","◈","Inventario"],["devices","⌘","Terminales"]];
+ const nav=[["overview","◫","Resumen"],["orders","≡","Pedidos"],["kitchen","⌁","Cocina"],["catalog","▦","Catálogo"],["inventory","◈","Inventario"],["devices","⌘","Terminales"]];if(state.scope?.permissions?.includes("platform.organization.manage"))nav.push(["team","♙","Equipo"]);
  root.innerHTML='<div class="app-shell"><aside class="sidebar"><a class="brand" href="/"><span class="brand-mark">N.</span><span><strong>NODALTRA</strong><small>OPERATIONS SYSTEM</small></span></a><span class="sidebar-label">ESPACIO DE TRABAJO</span><nav class="side-nav">'+nav.map(n=>'<button data-tab="'+n[0]+'" class="'+(state.tab===n[0]?"active":"")+'"><span>'+n[1]+'</span>'+n[2]+'</button>').join("")+'</nav><div class="sidebar-bottom"><span><i></i> API operativa</span><small>EDGE RUNTIME · POSTGRESQL</small></div></aside><section class="workspace"><header class="topbar"><div class="location"><span class="eyebrow">ORGANIZACIÓN / SUCURSAL</span><select id="scope-select">'+options+'</select></div><div class="user"><div class="avatar">'+esc((state.user.displayName||state.user.email||"N").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase())+'</div><div><strong>'+esc(state.user.displayName||"Usuario")+'</strong><small>'+esc(state.user.email||"")+'</small></div><button data-action="logout" class="logout" title="Cerrar sesión">↗</button></div></header><main id="page" class="page"><div class="loading">Cargando operación…</div></main><footer class="footer"><span>NODALTRA / OPERATIONS</span><span id="updated-at">Sincronizando</span></footer></section></div>';
 }
 
