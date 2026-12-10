@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const databaseUrl = process.env.NODALTRA_TEST_DATABASE_URL;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const migrations = ['001_command_ledger.sql', '002_order_vertical_slice.sql', '003_device_registry_catalog_sync.sql', '004_outbox_delivery.sql', '005_outbox_fencing_and_dead_letter.sql'];
+const migrations = ['001_command_ledger.sql', '002_order_vertical_slice.sql', '003_device_registry_catalog_sync.sql', '004_outbox_delivery.sql', '005_outbox_fencing_and_dead_letter.sql', '006_consumer_inbox.sql'];
 
 test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain events', { skip: !databaseUrl }, async () => {
   const { Pool } = await import('pg');
@@ -24,7 +24,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query('GRANT USAGE ON SCHEMA public TO nodaltra_app');
     await admin.query('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO nodaltra_app');
 
-    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state'];
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
     assert.equal(flags.rowCount, protectedTables.length);
     for (const row of flags.rows) {
@@ -77,6 +77,24 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     assert.notEqual(reclaimed[0].leaseToken, workerA[0].leaseToken, 'reclaim receives a new fencing token even for the same worker id');
     await assert.rejects(() => markOutboxPublished(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, eventId: workerA[0].eventId, workerId: 'worker-a', leaseToken: workerA[0].leaseToken }), { code: 'OUTBOX_LEASE_LOST' });
     await markOutboxPublished(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, eventId: reclaimed[0].eventId, workerId: 'worker-a', leaseToken: reclaimed[0].leaseToken });
+    const { consumeEventOnce } = await import('../src/consumer-inbox.mjs');
+    const inboxEvent = { eventId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', type: 'order.created', data: { orderId: 'order-a' } };
+    const inboxContext = { tenantId: 'tenant-a', locationId: 'location-a' };
+    const applyInboxProjection = async (tx, payload, scope) => {
+      await tx.query(`
+        INSERT INTO nodaltra_aggregate_versions(tenant_id,location_id,aggregate_type,aggregate_id,version)
+        VALUES($1,$2,'order',$3,1)
+        ON CONFLICT(tenant_id,location_id,aggregate_type,aggregate_id)
+        DO UPDATE SET version=nodaltra_aggregate_versions.version+1
+      `, [scope.tenantId, scope.locationId, payload.data.orderId]);
+    };
+    const firstConsume = await consumeEventOnce(app, { context: inboxContext, consumerName: 'order.projection', eventId: inboxEvent.eventId, event: inboxEvent, handle: applyInboxProjection });
+    const duplicateConsume = await consumeEventOnce(app, { context: inboxContext, consumerName: 'order.projection', eventId: inboxEvent.eventId, event: inboxEvent, handle: applyInboxProjection });
+    assert.equal(firstConsume.duplicate, false);
+    assert.equal(duplicateConsume.duplicate, true);
+    const projection = await app.query("SELECT version FROM nodaltra_aggregate_versions WHERE tenant_id='tenant-a' AND location_id='location-a' AND aggregate_type='order' AND aggregate_id='order-a'");
+    assert.equal(projection.rows[0].version, '1', 'duplicate delivery does not repeat transactional projection side effects');
+    await assert.rejects(() => consumeEventOnce(app, { context: inboxContext, consumerName: 'order.projection', eventId: inboxEvent.eventId, event: { ...inboxEvent, data: { orderId: 'tampered' } }, handle: applyInboxProjection }), { code: 'INBOX_EVENT_MISMATCH' });
     await assert.rejects(() => admin.query("UPDATE nodaltra_domain_events SET event_type='tampered' WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
     await assert.rejects(() => admin.query("DELETE FROM nodaltra_domain_events WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
   } finally {
