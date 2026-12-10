@@ -161,13 +161,13 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("UPDATE nodaltra_catalog_items SET inventory_tracked=true WHERE tenant_id='tenant-a' AND location_id='location-a' AND item_id='sku-a'");
     await admin.query("INSERT INTO nodaltra_orders(tenant_id,location_id,order_id,status,currency,subtotal_minor,total_minor,catalog_snapshot,created_by,device_id) VALUES ('tenant-a','location-a','order-inventory','received','MXN',200,200,'{}'::jsonb,$1,'device-a')",[userA]);
     await admin.query("INSERT INTO nodaltra_order_lines(tenant_id,location_id,order_id,line_number,item_id,quantity,item_name_snapshot,unit_price_minor,line_total_minor,currency,catalog_version) VALUES ('tenant-a','location-a','order-inventory',1,'sku-a',2,'Coffee A',100,200,'MXN','0001')");
+    const inventoryContext = { tenantId:'tenant-a', locationId:'location-a', userId:userA };
     const inventoryClient = await app.connect();
     try {
       await inventoryClient.query('BEGIN');
       await inventoryClient.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
       const { createOrderAcceptHandler } = await import('../src/order-accept.mjs');
       const { consumeOrderInventory } = await import('../src/inventory.mjs');
-      const inventoryContext = { tenantId:'tenant-a', locationId:'location-a', userId:userA };
       const accepted = await createOrderAcceptHandler()(inventoryClient,{context:inventoryContext,envelope:{aggregateId:'order-inventory',payload:{}}});
       assert.equal(accepted.result.status,'accepted');
       await consumeOrderInventory(inventoryClient,{...inventoryContext,orderId:'order-inventory',lines:[{lineNumber:1,itemId:'sku-a',quantity:2,itemName:'Coffee A'}]});
