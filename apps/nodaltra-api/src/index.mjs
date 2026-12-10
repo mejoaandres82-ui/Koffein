@@ -14,15 +14,81 @@ import { applyCatalogSnapshot, CatalogSyncError } from "../../../packages/nodalt
 import { publishOutboxBatch } from "../../../packages/nodaltra-postgres-command-ledger/src/outbox-publisher.mjs";
 import { deliverKitchenOutboxEvent } from "../../../packages/nodaltra-postgres-command-ledger/src/kitchen-outbox-worker.mjs";
 
+const SECURITY_HEADERS = {
+  "cache-control": "no-store",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=()"
+};
+
+function rateLimitResponse(context, status, code, message, retryAfter) {
+  return context.json({ error: code, message }, status, {
+    ...SECURITY_HEADERS,
+    ...(retryAfter ? { "retry-after": String(retryAfter) } : {})
+  });
+}
+
+async function enforceEdgeRateLimit(context, bindingName, keyPrefix) {
+  const limiter = context.env?.[bindingName];
+  if (!limiter || typeof limiter.limit !== "function") return null;
+
+  // cf-connecting-ip is supplied by Cloudflare at the edge. Never trust a
+  // client-controlled X-Forwarded-For value for rate-limit identity.
+  const clientIp = context.req.header("cf-connecting-ip") || "unknown-client";
+  try {
+    const decision = await limiter.limit({ key: keyPrefix + ":" + clientIp });
+    if (decision?.success) return null;
+    return rateLimitResponse(
+      context, 429, "RATE_LIMITED",
+      "Demasiados intentos. Espera antes de volver a intentarlo.", 60
+    );
+  } catch {
+    // Fail closed for protected write/auth paths if the configured limiter
+    // cannot be evaluated. Missing bindings are tolerated only for local tests.
+    return rateLimitResponse(
+      context, 503, "RATE_LIMIT_UNAVAILABLE",
+      "La protección temporal no está disponible. Intenta más tarde.", 30
+    );
+  }
+}
+
 export const app = new Hono();
 
 app.use("*", async (context, next) => {
+  const method = context.req.method.toUpperCase();
+  const path = context.req.path;
+  const expectedOrigin = typeof context.env?.APP_ORIGIN === "string"
+    ? context.env.APP_ORIGIN.replace(/\\/+$/, "")
+    : "";
+  const sameOrigin = Boolean(expectedOrigin) && context.req.header("origin") === expectedOrigin;
+
+  if (method === "POST" && sameOrigin) {
+    let bindingName = null;
+    let keyPrefix = null;
+    if (path === "/api/auth/login") {
+      bindingName = "AUTH_LOGIN_LIMITER";
+      keyPrefix = "auth-login";
+    } else if (
+      path === "/api/commands" ||
+      path === "/api/platform/bootstrap" ||
+      path === "/api/devices/register" ||
+      /^\\/api\\/devices\\/[^/]+\\/revoke$/.test(path)
+    ) {
+      bindingName = "MUTATION_LIMITER";
+      keyPrefix = "mutation:" + path;
+    }
+    if (bindingName) {
+      const limited = await enforceEdgeRateLimit(context, bindingName, keyPrefix);
+      if (limited) return limited;
+    }
+  }
+
   await next();
-  context.header("x-content-type-options", "nosniff");
-  context.header("x-frame-options", "DENY");
-  context.header("referrer-policy", "strict-origin-when-cross-origin");
-  context.header("permissions-policy", "camera=(), microphone=(), geolocation=()");
-  if (context.req.path.startsWith("/api/")) context.header("cache-control", "no-store");
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    if (name === "cache-control" && !context.req.path.startsWith("/api/")) continue;
+    context.header(name, value);
+  }
 });
 
 app.onError((error, context) => errorResponse(context, error));
