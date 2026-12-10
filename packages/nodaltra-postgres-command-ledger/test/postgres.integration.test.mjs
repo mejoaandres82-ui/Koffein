@@ -51,7 +51,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       const visibleMemberships = await client.query('SELECT tenant_id,membership_id FROM nodaltra_memberships');
       assert.equal(visibleMemberships.rowCount,1,'membership RLS only exposes the authenticated user');
       assert.equal(visibleMemberships.rows[0].tenant_id,'tenant-a');
-      const { authorizeScope } = await import('../../../../apps/nodaltra-api/src/authorization.mjs');
+      const { authorizeScope } = await import('../../../apps/nodaltra-api/src/authorization.mjs');
       const authorized = await authorizeScope(client,{userId:userA,tenantId:'tenant-a',locationId:'location-a'},'operations.manage');
       assert.equal(authorized.permissions.includes('operations.manage'),true);
       await assert.rejects(
