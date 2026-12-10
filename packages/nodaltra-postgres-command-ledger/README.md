@@ -12,11 +12,11 @@ Use `registerDevice(pool, { tenantId, locationId, deviceId })` and `revokeDevice
 
 ## Migrations
 
-Apply migrations in numeric order: `001_command_ledger.sql`, `002_order_vertical_slice.sql`, `003_device_registry_catalog_sync.sql`, `004_outbox_delivery.sql`, `005_outbox_fencing_and_dead_letter.sql`, `006_consumer_inbox.sql`. Run with a non-superuser application role and verify RLS policies. The runtime must use transaction-local `app.tenant_id` and `app.location_id` settings. The CI integration test starts PostgreSQL 16, applies all migrations, creates a `NOSUPERUSER NOBYPASSRLS` role, verifies RLS/FORCE RLS across protected tables, tests tenant and location isolation, and confirms domain-event UPDATE/DELETE are rejected by the append-only trigger. Run it locally with `NODALTRA_TEST_DATABASE_URL` set and the `pg` package available.
+Apply migrations in numeric order: `001_command_ledger.sql`, `002_order_vertical_slice.sql`, `003_device_registry_catalog_sync.sql`, `004_outbox_delivery.sql`, `005_outbox_fencing_and_dead_letter.sql`, `006_consumer_inbox.sql`, `007_kitchen_tickets.sql` and `008_kitchen_ticket_lifecycle.sql`. Run with a non-superuser application role and verify RLS policies. The runtime must use transaction-local `app.tenant_id` and `app.location_id` settings. The CI integration test starts PostgreSQL 16, applies all migrations, creates a `NOSUPERUSER NOBYPASSRLS` role, verifies RLS/FORCE RLS across protected tables, tests tenant and location isolation, and confirms domain-event UPDATE/DELETE are rejected by the append-only trigger. Run it locally with `NODALTRA_TEST_DATABASE_URL` set and the `pg` package available.
 
 ## Boundaries
 
-No production PostgreSQL pool, WooCommerce credentials, payment, tax/CFDI, inventory consumption, kitchen workflow, delivery transport or deployed outbox worker is configured. Control remains loopback-only. Tests are contract/unit tests unless a separately provisioned PostgreSQL integration suite is added.
+No production PostgreSQL pool, WooCommerce credentials, payment, tax/CFDI, inventory consumption, KDS visual UI, process supervisor, monitoring or production deployment is configured. Control remains loopback-only.
 
 
 ## Transactional outbox publisher
@@ -36,3 +36,15 @@ Delivery is deliberately at-least-once, not exactly-once. A crash after downstre
 `src/consumer-inbox.mjs` exposes `consumeEventOnce(pool, { context, consumerName, eventId, event, handle })`. It inserts a tenant/location/consumer-scoped inbox receipt and executes the consumer handler inside the same PostgreSQL transaction. A duplicate with the same canonical JSON SHA-256 hash is acknowledged without running the handler again; reuse of an eventId with different content is rejected. If the handler fails, both the receipt and its database writes roll back.
 
 The handler receives the transaction client and must perform database-only side effects through that client. Do not make network calls, send email, or call another service from inside it: an external side effect cannot be rolled back. Use a separate outbox for any further external delivery. The inbox migration has FORCE RLS and is included in the PostgreSQL 16 integration suite.
+
+
+## Kitchen display system (KDS) vertical slice
+
+- `order.accept` is the explicit hand-off from a received order to kitchen. The `kitchen.order-accepted` inbox consumer creates one queued ticket per source order and copies immutable item-name/quantity snapshots.
+- `createKitchenTicketLifecycleHandler` supports `kitchen.ticket.start` (queued → preparing), `kitchen.ticket.ready` (preparing → ready), `kitchen.ticket.serve` (ready → served), and `kitchen.ticket.cancel` (queued/preparing → cancelled). Skips, repeated transitions and client-supplied state are rejected.
+- Each transition locks the ticket row and writes actor, request, previous state, next state and server timestamp to `nodaltra_kitchen_ticket_transitions` in the same command transaction. Tenant/location RLS is enabled and forced.
+- Authenticated Control API: `GET /api/kitchen/tickets` (optional `?status=queued|preparing|ready|served|cancelled`) returns at most 200 scoped tickets with line snapshots. Commands use `POST /api/commands` with aggregateType `kitchen_ticket` and the ticket UUID as aggregateId.
+- `runKitchenOutboxWorker` subscribes only to `order.accept` and uses the inbox projection. It requires an explicitly injected PostgreSQL pool and tenant/location scope; it is not started by Control or deployed automatically.
+- Topic-filtered outbox claims ensure the kitchen worker does not consume unrelated topics. Delivery remains at-least-once; the inbox makes the internal database projection duplicate-safe.
+
+The KDS UI, production PostgreSQL configuration, supervised worker deployment, dead-letter alerting/replay, payment/CFDI and inventory consumption remain separate work and are not represented as live functionality.
