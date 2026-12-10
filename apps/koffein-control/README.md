@@ -1,6 +1,6 @@
 # Koffein Control
 
-**Estado:** MVP local 0.1 implementado para pruebas de flujo. No es un sistema conectado a la sucursal ni está aprobado para operar con dinero o inventario real.
+**Estado:** El workspace local 0.1 sigue siendo una demostración y no está aprobado para operar con dinero o inventario real. El KDS conectado es una pantalla separada que solo funciona cuando se configura PostgreSQL, autenticación y dispositivos registrados.
 
 ## KDS conectado a PostgreSQL\n\nLa pantalla independiente `http://localhost:4173/kds.html` consume exclusivamente `GET /api/kitchen/tickets` y envía transiciones autenticadas a `POST /api/commands`. Requiere `KOFFEIN_REQUIRE_AUTH=true`, `DATABASE_URL`, ocho migraciones aplicadas, rol runtime de mínimo privilegio, permisos `operations.read` y `operations.manage`, y un dispositivo activo registrado en la sucursal. El propietario puede registrar el ID de la terminal desde la propia pantalla si su cuenta tiene `platform.organization.manage`; después el ID queda guardado en ese navegador. Los tickets se actualizan cada 8 segundos; las transiciones usan `aggregateVersion`, se rechazan si hay concurrencia y el servidor registra actor y auditoría. La pantalla no crea órdenes ni mezcla los tickets ficticios del tablero local.\n\n## Ejecutar el MVP
 
