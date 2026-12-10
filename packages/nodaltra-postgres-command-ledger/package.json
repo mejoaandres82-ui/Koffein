@@ -11,9 +11,13 @@
     "./kitchen-lifecycle": "./src/kitchen-ticket-lifecycle.mjs"
   },
   "scripts": {
-    "check": "node --check src/command-ledger.mjs && node --check src/order-submit.mjs && node --check src/order-accept.mjs && node --check src/kitchen-ticket-consumer.mjs && node --check src/kitchen-ticket-lifecycle.mjs && node --check src/kitchen-outbox-worker.mjs && node --check src/outbox-publisher.mjs && node --test"
+    "check": "node --check src/command-ledger.mjs && node --check src/order-submit.mjs && node --check src/order-accept.mjs && node --check src/kitchen-ticket-consumer.mjs && node --check src/kitchen-ticket-lifecycle.mjs && node --check src/kitchen-outbox-worker.mjs && node --check src/outbox-publisher.mjs && node --test",
+    "migrate": "node scripts/migrate.mjs"
   },
   "engines": {
     "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
   }
 }
