@@ -300,6 +300,35 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           } catch (error) { try { await tx.query('ROLLBACK'); } catch {} throw error; }
           finally { tx.release(); }
         }
+        if (request.method === 'GET' && url.pathname === '/api/kitchen/incoming-orders') {
+          if (!authRequired || !requestAuth) throw new ControlStoreError('KITCHEN_API_AUTH_REQUIRED', 'La consulta de cocina requiere autenticación obligatoria.', 503);
+          if (!commandRuntime?.pool) throw new ControlStoreError('COMMAND_RUNTIME_UNAVAILABLE', 'La persistencia PostgreSQL no está configurada.', 503);
+          const scope = { tenantId: requestAuth.authorization.tenantId, locationId: requestAuth.authorization.locationId };
+          const tx = await commandRuntime.pool.connect();
+          try {
+            await tx.query('BEGIN');
+            await tx.query("SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true)", [scope.tenantId, scope.locationId]);
+            const result = await tx.query(`
+              SELECT o.order_id AS "orderId",o.status,o.created_at AS "createdAt",
+                o.total_minor AS "totalMinor",o.currency,
+                COALESCE(av.version,0)::bigint AS "aggregateVersion",
+                COALESCE(json_agg(json_build_object('lineNumber',l.line_number,'itemId',l.item_id,'name',l.item_name_snapshot,'quantity',l.quantity) ORDER BY l.line_number) FILTER (WHERE l.line_number IS NOT NULL),'[]'::json) AS lines
+              FROM nodaltra_orders o
+              LEFT JOIN nodaltra_aggregate_versions av
+                ON av.tenant_id=o.tenant_id AND av.location_id=o.location_id
+                AND av.aggregate_type='order' AND av.aggregate_id=o.order_id
+              LEFT JOIN nodaltra_order_lines l
+                ON l.tenant_id=o.tenant_id AND l.location_id=o.location_id AND l.order_id=o.order_id
+              WHERE o.tenant_id=$1 AND o.location_id=$2 AND o.status='received'
+              GROUP BY o.tenant_id,o.location_id,o.order_id,av.version
+              ORDER BY o.created_at ASC
+              LIMIT 100
+            `, [scope.tenantId, scope.locationId]);
+            await tx.query('COMMIT');
+            return sendJson(response, 200, { incomingOrders: result.rows });
+          } catch (error) { try { await tx.query('ROLLBACK'); } catch {} throw error; }
+          finally { tx.release(); }
+        }
         if (request.method === 'POST' && url.pathname === '/api/commands') {
           if (!authRequired || !requestAuth) {
             throw new ControlStoreError('COMMAND_API_AUTH_REQUIRED', 'La recepción de comandos requiere autenticación obligatoria.', 503);
