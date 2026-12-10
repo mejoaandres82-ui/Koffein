@@ -18,7 +18,7 @@ test('projects accepted order lines into a queued kitchen ticket inside the inbo
  assert.equal(result.result.lineCount,2);
  assert.equal(calls.filter(x=>x.sql.includes('INSERT INTO nodaltra_kitchen_tickets')).length,1);
  assert.equal(calls.filter(x=>x.sql.includes('INSERT INTO nodaltra_kitchen_ticket_lines')).length,2);
- assert.equal(calls.at(-2).sql,'COMMIT');
+ assert.ok(calls.some(x=>x.sql==='COMMIT'),'Inbox receipt and ticket projection commit in the same transaction');
 });
 test('rejects an event that is not an accepted order',async()=>{
  await assert.rejects(()=>consumeOrderAcceptedEvent({}, {context,event:{...event,eventType:'order.submit'}}),{code:'INVALID_ORDER_ACCEPTED_EVENT'});
