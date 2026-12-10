@@ -13,16 +13,16 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
   try {
     const { runMigrations, assertMigrationsCurrent, assertRuntimeRoleSafe } = await import('../src/postgres-runtime.mjs');
     const migrationResult = await runMigrations(admin);
-    assert.equal(migrationResult.applied.length, 13);
-    assert.deepEqual(migrationResult.versions, ['001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql','004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql','007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql','009_identity_authorization.sql','010_inventory_ledger.sql','011_membership_invitations.sql','012_multi_tenant_dispatcher.sql','013_member_administration.sql']);
-    assert.deepEqual(await assertMigrationsCurrent(admin), { ready: true, migrations: 13 });
+    assert.equal(migrationResult.applied.length, 14);
+    assert.deepEqual(migrationResult.versions, ['001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql','004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql','007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql','009_identity_authorization.sql','010_inventory_ledger.sql','011_membership_invitations.sql','012_multi_tenant_dispatcher.sql','013_member_administration.sql','014_catalog_management.sql']);
+    assert.deepEqual(await assertMigrationsCurrent(admin), { ready: true, migrations: 14 });
     await admin.query("DROP ROLE IF EXISTS nodaltra_app");
     await admin.query("CREATE ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password' NOSUPERUSER NOBYPASSRLS");
     await runMigrations(admin,{appRole:'nodaltra_app'});
     assert.deepEqual(await assertRuntimeRoleSafe(app), { safe: true, role: 'nodaltra_app' });
     assert.deepEqual(await assertMigrationsCurrent(app), { ready: true, migrations: 13 });
 
-    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations'];
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
     assert.equal(flags.rowCount, protectedTables.length);
     for (const row of flags.rows) {
