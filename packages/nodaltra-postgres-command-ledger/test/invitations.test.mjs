@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { acceptInvitation, createInvitation, revokeInvitation } from '../src/invitations.mjs';
+import { acceptInvitation, createInvitation, listInvitations, revokeInvitation } from '../src/invitations.mjs';
 
 const base = {
   tenantId: 'tenant-a', locationId: 'location-a',
@@ -99,4 +99,23 @@ test('cannot revoke an already used, expired or missing invitation', async () =>
   await assert.rejects(() => revokeInvitation(tx, {
     tenantId: 'tenant-a', invitationId: '55555555-5555-4555-8555-555555555555'
   }), { code: 'INVITATION_NOT_REVOCABLE', status: 409 });
+});
+
+
+test('branch managers can list tenant-wide and current-location invites but cannot revoke tenant-wide invites', async () => {
+  const calls=[];
+  const tx={async query(sql,params=[]){
+    calls.push({sql,params});
+    if(sql.includes('SELECT invitation_id AS'))return {rowCount:1,rows:[]};
+    return {rowCount:0,rows:[]};
+  }};
+  await listInvitations(tx,{tenantId:'tenant-a',locationId:'location-a',canManageTenant:false});
+  assert.match(calls[0].sql,/scope_type='tenant'/);
+  assert.deepEqual(calls[0].params,['tenant-a','location-a',false]);
+  await assert.rejects(()=>revokeInvitation(tx,{
+    tenantId:'tenant-a',locationId:'location-a',canManageTenant:false,
+    invitationId:'55555555-5555-4555-8555-555555555555'
+  }),{code:'INVITATION_NOT_REVOCABLE',status:409});
+  assert.match(calls[1].sql,/scope_type='location' AND scope_id=\$4/);
+  assert.deepEqual(calls[1].params,['tenant-a','55555555-5555-4555-8555-555555555555',false,'location-a']);
 });
