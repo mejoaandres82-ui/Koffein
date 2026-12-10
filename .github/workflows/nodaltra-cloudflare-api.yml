@@ -159,7 +159,7 @@ jobs:
       - name: Create and verify encrypted backup
         if: steps.preflight.outputs.enabled == 'true'
         run: bash apps/nodaltra-api/scripts/backup-postgres-to-artifact.sh
-      - name: Store encrypted backup as a private workflow artifact
+      - name: Store encrypted backup as a repository-accessible workflow artifact
         if: steps.preflight.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
