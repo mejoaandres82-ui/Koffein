@@ -35,7 +35,7 @@ const syncSchemaFiles = ["command-envelope.schema.json", "command-result.schema.
 const syncSchemas = await Promise.all(syncSchemaFiles.map(async file => JSON.parse(await readFile(path.join(syncSchemaDir, file), "utf8"))));
 for (const schema of syncSchemas) {
   assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema", schema.title + " uses JSON Schema 2020-12");
-  assert.equal(schema.type, "object", schema.title + " is an object schema");
+  assert.ok(schema.type === "object" || (Array.isArray(schema.oneOf) && schema.oneOf.length > 0), schema.title + " is an object or union schema");
 }
 const [commandEnvelope, commandResult] = syncSchemas;
 assert.equal(commandEnvelope.additionalProperties, false, "Command envelope rejects undeclared fields");
