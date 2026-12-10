@@ -38,7 +38,23 @@ jobs:
   validate-contracts:
     name: Validate Koffein contracts and architecture docs
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: nodaltra_ci_password
+          POSTGRES_DB: nodaltra_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nodaltra_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      NODALTRA_TEST_DATABASE_URL: postgresql://postgres:nodaltra_ci_password@localhost:5432/nodaltra_test
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -50,7 +66,9 @@ jobs:
         run: node scripts/validate-koffein-contracts.mjs
       - name: Validate offline command protocol
         run: npm --prefix packages/nodaltra-sync-protocol run check
-      - name: Validate PostgreSQL command ledger and order slice
+      - name: Install PostgreSQL integration test driver
+        run: npm --prefix packages/nodaltra-postgres-command-ledger install --no-save --no-package-lock pg@8.16.3
+      - name: Validate PostgreSQL command ledger, order slice and real database RLS
         run: npm --prefix packages/nodaltra-postgres-command-ledger run check
       - name: Validate Control auth and command ingress
         run: npm --prefix apps/koffein-control run check
