@@ -59,7 +59,7 @@ Es una solución sin costo inicial dentro de las cuotas gratuitas, no infraestru
 - El Worker expone auth, bootstrap, commands, dispositivos, KDS reads y catálogo firmado.
 - La proyección programada se configura para un tenant/location piloto; antes de incorporar múltiples negocios se necesita scheduler global seguro.
 - La cuenta Cloudflare conectada actualmente no tiene Hyperdrive; no hay proyecto PostgreSQL ni credenciales proporcionadas. No desplegar el API hasta provisionar DB, aplicar migraciones y verificar roles.
-- Backups, pagos, CFDI/PAC, consumo de stock, alertas y herramientas operativas DLQ quedan fuera de esta entrega.
+- Se incluyen workflow de backup PostgreSQL cifrado a R2 y script de restauración con bloqueo destructivo; están inactivos hasta configurar secretos Supabase/R2 y probar una restauración. Pagos, CFDI/PAC, consumo de stock, alertas y herramientas operativas DLQ quedan fuera de esta entrega.
 
 ## Validación de rendimiento
 
