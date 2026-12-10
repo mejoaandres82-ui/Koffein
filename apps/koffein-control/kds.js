@@ -64,6 +64,19 @@ document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListen
   state.filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(item=>item.classList.toggle('active',item===button));render();
 }));
 $('#kds-refresh').addEventListener('click',refresh);
+$('#kds-use-device').addEventListener('click',()=>{
+  const deviceId=$('#kds-device-id').value.trim();
+  if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(deviceId)){toast('Introduce un ID de dispositivo válido.',true);return;}
+  state.deviceId=deviceId;localStorage.setItem('nodaltra-kds-device-id',deviceId);
+  $('#kds-device-status').textContent='ID configurado. El servidor verificará que la terminal esté registrada y activa al enviar el primer comando.';
+  toast('Terminal configurada; validación de servidor pendiente.');render();
+});
+$('#kds-new-device').addEventListener('click',()=>{
+  const deviceId='kds-'+crypto.randomUUID().slice(0,8);
+  $('#kds-device-id').value=deviceId;state.deviceId='';localStorage.setItem('nodaltra-kds-device-id',deviceId);
+  $('#kds-device-status').textContent='Nuevo ID generado. Regístralo con una cuenta propietaria o usa un ID que ya esté registrado.';
+  render();
+});
 $('#kds-device-form').addEventListener('submit',async event=>{
   event.preventDefault();
   const input=$('#kds-device-id');const deviceId=input.value.trim();const status=$('#kds-device-status');
@@ -81,8 +94,8 @@ try{
   const auth=await request('/api/auth/bootstrap-status');
   if(!auth.authRequired) throw new Error('Autenticación obligatoria no está activada. El KDS conectado permanece bloqueado por seguridad.');
   await initializeAuth();
-  const saved=localStorage.getItem('nodaltra-kds-device-id')||'';
-  state.deviceId=saved;$('#kds-device-id').value=saved;
+  const saved=localStorage.getItem('nodaltra-kds-device-id')||('kds-'+crypto.randomUUID().slice(0,8));
+  state.deviceId='';$('#kds-device-id').value=saved;localStorage.setItem('nodaltra-kds-device-id',saved);
   const identity=await request('/api/auth/me');
   const activeScope=identity.scopes?.find(scope=>scope.tenantId===window.KOFFEIN_AUTH_HEADERS?.['x-tenant-id']&&scope.locationId===window.KOFFEIN_AUTH_HEADERS?.['x-location-id']);
   $('#kds-location-label').textContent=activeScope?.locationName||'Sucursal autenticada';
