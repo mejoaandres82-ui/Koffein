@@ -371,7 +371,7 @@ app.post("/api/inventory/movements", async context => {
       note: typeof body.note === "string" ? body.note.slice(0, 500) : null
     });
   });
-  return context.json({ ok: true, movement }, 201);
+  return context.json({ ok: true, movement }, movement.replayed ? 200 : 201);
 });
 
 app.get("/api/orders/recent", async context => {
