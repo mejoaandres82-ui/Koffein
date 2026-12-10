@@ -100,6 +100,19 @@ export async function rescheduleOutboxFailure(pool, { context, eventId, workerId
     : { eventId, status: 'retry_scheduled', retryAt: new Date(now.getTime() + delay * 1000), delaySeconds: delay };
 }
 
+/** Renews a lease only when both worker identity and per-claim fencing token match. */
+export async function renewOutboxLease(pool, { context, eventId, workerId, leaseToken, leaseSeconds = 60, now = new Date() }) {
+  const [tenantId, locationId] = scopeOf(context);
+  if (!Number.isInteger(leaseSeconds) || leaseSeconds < 10 || leaseSeconds > 900) throw new OutboxDeliveryError('INVALID_LEASE', 'El lease debe ser de 10 a 900 segundos.');
+  const result = await scopedUpdate(pool, tenantId, locationId, `
+    UPDATE nodaltra_outbox SET locked_until=$6 + ($7 * interval '1 second')
+    WHERE tenant_id=$1 AND location_id=$2 AND event_id=$3 AND locked_by=$4 AND lease_token=$5
+      AND published_at IS NULL AND dead_lettered_at IS NULL
+  `, [tenantId, locationId, eventId, workerId, leaseToken, now, leaseSeconds]);
+  if (result.rowCount !== 1) throw new OutboxDeliveryError('OUTBOX_LEASE_LOST', 'No se pudo renovar el lease.', 409);
+  return { eventId, renewed: true };
+}
+
 /** At-least-once delivery: downstream must deduplicate using the stable eventId key. */
 export async function publishOutboxBatch(pool, { context, workerId = randomUUID(), limit = 25, leaseSeconds = 60, maxAttempts = 12, deliver, now = new Date() }) {
   if (typeof deliver !== 'function') throw new TypeError('Se requiere un adaptador de entrega.');
@@ -107,7 +120,24 @@ export async function publishOutboxBatch(pool, { context, workerId = randomUUID(
   const results = [];
   for (const item of claimed) {
     try {
-      await deliver(item.event, { idempotencyKey: item.eventId, eventId: item.eventId, topic: item.topic });
+      let heartbeatBusy = false;
+      let heartbeatFailure = null;
+      let heartbeatPromise = Promise.resolve();
+      const heartbeat = setInterval(() => {
+        if (heartbeatBusy) return;
+        heartbeatBusy = true;
+        heartbeatPromise = renewOutboxLease(pool, { context, eventId: item.eventId, workerId, leaseToken: item.leaseToken, leaseSeconds })
+          .catch(error => { heartbeatFailure = error; })
+          .finally(() => { heartbeatBusy = false; });
+      }, Math.max(1000, Math.floor(leaseSeconds * 1000 / 3)));
+      heartbeat.unref?.();
+      try {
+        await deliver(item.event, { idempotencyKey: item.eventId, eventId: item.eventId, topic: item.topic });
+      } finally {
+        clearInterval(heartbeat);
+        await heartbeatPromise;
+      }
+      if (heartbeatFailure) throw heartbeatFailure;
       await markOutboxPublished(pool, { context, eventId: item.eventId, workerId, leaseToken: item.leaseToken, publishedAt: now });
       results.push({ eventId: item.eventId, status: 'published' });
     } catch (error) {
@@ -124,4 +154,44 @@ export async function publishOutboxBatch(pool, { context, workerId = randomUUID(
     }
   }
   return { workerId, claimed: claimed.length, results };
+}
+
+/** Runs until aborted. Shutdown waits for the active batch and never discards claimed rows. */
+export async function runOutboxWorker(pool, {
+  context, deliver, workerId = randomUUID(), limit = 1, leaseSeconds = 60,
+  maxAttempts = 12, pollIntervalMs = 1000, signal,
+  onBatch = () => {}, onError = () => {}
+} = {}) {
+  if (typeof deliver !== 'function') throw new TypeError('Se requiere un adaptador de entrega.');
+  if (!Number.isInteger(pollIntervalMs) || pollIntervalMs < 100 || pollIntervalMs > 60000) {
+    throw new OutboxDeliveryError('INVALID_POLL_INTERVAL', 'El intervalo debe ser de 100 a 60000 ms.');
+  }
+  if (signal && typeof signal.addEventListener !== 'function') throw new TypeError('AbortSignal inválida.');
+  let batches = 0;
+  let published = 0;
+  let failed = 0;
+  const wait = () => new Promise(resolve => {
+    if (signal?.aborted) return resolve();
+    const timer = setTimeout(done, pollIntervalMs);
+    function done() {
+      signal?.removeEventListener('abort', done);
+      resolve();
+    }
+    signal?.addEventListener('abort', done, { once: true });
+  });
+  while (!signal?.aborted) {
+    try {
+      const batch = await publishOutboxBatch(pool, { context, deliver, workerId, limit, leaseSeconds, maxAttempts });
+      batches += 1;
+      published += batch.results.filter(item => item.status === 'published').length;
+      failed += batch.results.filter(item => item.status === 'retry_scheduled' || item.status === 'dead_lettered' || item.status === 'lease_lost').length;
+      await onBatch({ ...batch, totals: { batches, published, failed } });
+      if (batch.claimed === 0) await wait();
+    } catch (error) {
+      failed += 1;
+      try { await onError(error, { workerId, totals: { batches, published, failed } }); } catch {}
+      await wait();
+    }
+  }
+  return { workerId, stopped: true, totals: { batches, published, failed } };
 }
