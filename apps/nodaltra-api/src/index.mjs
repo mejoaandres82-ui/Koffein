@@ -338,8 +338,8 @@ app.get("/api/members/roles", async context => {
 
 app.get("/api/members/invitations", async context => {
   const user = await requireUser(context, context.env || {});
-  const invitations = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "platform.organization.manage", async (client, authorization) => {
-    return listInvitations(client, authorization);
+  const invitations = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.manage", async (client, authorization) => {
+    return listInvitations(client, { ...authorization, canManageTenant: authorization.permissions.includes("platform.organization.manage") });
   });
   return context.json({ invitations });
 });
@@ -370,9 +370,11 @@ app.post("/api/members/invitations", async context => {
 app.post("/api/members/invitations/:invitationId/revoke", async context => {
   requireOrigin(context, context.env || {});
   const user = await requireUser(context, context.env || {});
-  const result = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "platform.organization.manage", async (client, authorization) => {
+  const result = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.manage", async (client, authorization) => {
     return revokeInvitation(client, {
       tenantId: authorization.tenantId,
+      locationId: authorization.locationId,
+      canManageTenant: authorization.permissions.includes("platform.organization.manage"),
       invitationId: context.req.param("invitationId")
     });
   });
