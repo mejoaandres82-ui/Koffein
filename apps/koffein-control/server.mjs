@@ -123,9 +123,10 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           const users = controlStore.db.prepare('SELECT COUNT(*) AS count FROM users').get().count;
           const tenantId = authConfig.KOFFEIN_BOOTSTRAP_TENANT_ID || DEFAULT_TENANT_ID;
           const locationId = authConfig.KOFFEIN_BOOTSTRAP_LOCATION_ID || '';
+          const locationAvailable = Boolean(locationId && controlStore.db.prepare("SELECT 1 FROM locations WHERE id=? AND tenant_id=? AND status='active'").get(locationId,tenantId));
           const configured = typeof authConfig.KOFFEIN_BOOTSTRAP_TOKEN === 'string'
             && authConfig.KOFFEIN_BOOTSTRAP_TOKEN.length >= 32
-            && Boolean(locationId)
+            && locationAvailable
             && Boolean(controlStore.db.prepare("SELECT 1 FROM roles WHERE tenant_id=? AND code='owner'").get(tenantId));
           return sendJson(response, 200, { required: users === 0, configured, available: users === 0 && configured });
         }
