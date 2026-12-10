@@ -1,0 +1,105 @@
+import { randomUUID } from 'node:crypto';
+
+export class OutboxDeliveryError extends Error {
+  constructor(code, message, status = 500) {
+    super(message); this.name = 'OutboxDeliveryError'; this.code = code; this.status = status;
+  }
+}
+
+const scopeOf = context => {
+  if (!context || typeof context.tenantId !== 'string' || !context.tenantId.trim() ||
+      typeof context.locationId !== 'string' || !context.locationId.trim()) {
+    throw new OutboxDeliveryError('OUTBOX_SCOPE_REQUIRED', 'Se requiere ámbito de tenant y sucursal.', 401);
+  }
+  return [context.tenantId, context.locationId];
+};
+
+const safeErrorCode = error => {
+  const candidate = typeof error?.code === 'string' ? error.code : 'DELIVERY_FAILED';
+  return /^[A-Z0-9_.-]{1,64}$/.test(candidate) ? candidate : 'DELIVERY_FAILED';
+};
+
+/** Claims a bounded batch with SKIP LOCKED; leases allow safe recovery after worker crashes. */
+export async function claimOutboxBatch(pool, { context, workerId = randomUUID(), limit = 25, leaseSeconds = 60, now = new Date() }) {
+  const [tenantId, locationId] = scopeOf(context);
+  if (!pool?.connect) throw new TypeError('Se requiere un pool PostgreSQL.');
+  if (typeof workerId !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{2,79}$/.test(workerId)) throw new OutboxDeliveryError('INVALID_WORKER_ID', 'Identificador de worker inválido.');
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new OutboxDeliveryError('INVALID_BATCH_SIZE', 'El lote debe ser de 1 a 100 eventos.');
+  if (!Number.isInteger(leaseSeconds) || leaseSeconds < 10 || leaseSeconds > 900) throw new OutboxDeliveryError('INVALID_LEASE', 'El lease debe ser de 10 a 900 segundos.');
+  const tx = await pool.connect();
+  try {
+    await tx.query('BEGIN');
+    await tx.query("SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true)", [tenantId, locationId]);
+    const result = await tx.query(`
+      WITH candidates AS (
+        SELECT event_id FROM nodaltra_outbox
+        WHERE tenant_id=$1 AND location_id=$2 AND published_at IS NULL
+          AND available_at <= $3 AND (locked_until IS NULL OR locked_until <= $3)
+        ORDER BY created_at, event_id
+        FOR UPDATE SKIP LOCKED
+        LIMIT $4
+      )
+      UPDATE nodaltra_outbox AS o
+      SET locked_by=$5, locked_until=$3 + ($6 * interval '1 second'), attempts=o.attempts+1
+      FROM candidates c
+      WHERE o.event_id=c.event_id
+      RETURNING o.event_id AS "eventId",o.topic,o.payload,o.attempts,o.locked_until AS "lockedUntil"
+    `, [tenantId, locationId, now, limit, workerId, leaseSeconds]);
+    await tx.query('COMMIT');
+    return result.rows.map(row => ({ ...row, event: row.payload }));
+  } catch (error) {
+    try { await tx.query('ROLLBACK'); } catch {}
+    throw error;
+  } finally { tx.release(); }
+}
+
+/** Marks delivery only after the downstream confirms success; lease ownership is mandatory. */
+export async function markOutboxPublished(pool, { context, eventId, workerId, publishedAt = new Date() }) {
+  const [tenantId, locationId] = scopeOf(context);
+  const result = await pool.query(`
+    UPDATE nodaltra_outbox SET published_at=$5,locked_by=NULL,locked_until=NULL,last_error_code=NULL
+    WHERE tenant_id=$1 AND location_id=$2 AND event_id=$3 AND locked_by=$4 AND published_at IS NULL
+  `, [tenantId, locationId, eventId, workerId, publishedAt]);
+  if (result.rowCount !== 1) throw new OutboxDeliveryError('OUTBOX_LEASE_LOST', 'El lease expiró o el evento ya fue procesado.', 409);
+  return { eventId, published: true };
+}
+
+/** Releases a failed delivery with capped exponential backoff; the event remains durable. */
+export async function rescheduleOutboxFailure(pool, { context, eventId, workerId, attempts, error, now = new Date(), baseDelaySeconds = 5, maxDelaySeconds = 3600 }) {
+  const [tenantId, locationId] = scopeOf(context);
+  if (!Number.isInteger(attempts) || attempts < 1) throw new OutboxDeliveryError('INVALID_ATTEMPTS', 'Contador de intentos inválido.');
+  const delay = Math.min(maxDelaySeconds, baseDelaySeconds * (2 ** Math.min(attempts - 1, 20)));
+  const result = await pool.query(`
+    UPDATE nodaltra_outbox SET available_at=$5 + ($6 * interval '1 second'),
+      locked_by=NULL,locked_until=NULL,last_error_code=$7
+    WHERE tenant_id=$1 AND location_id=$2 AND event_id=$3 AND locked_by=$4 AND published_at IS NULL
+  `, [tenantId, locationId, eventId, workerId, now, delay, safeErrorCode(error)]);
+  if (result.rowCount !== 1) throw new OutboxDeliveryError('OUTBOX_LEASE_LOST', 'No se pudo liberar el lease del evento.', 409);
+  return { eventId, retryAt: new Date(now.getTime() + delay * 1000), delaySeconds: delay };
+}
+
+/** At-least-once delivery: downstream must deduplicate using the stable eventId key. */
+export async function publishOutboxBatch(pool, { context, workerId = randomUUID(), limit = 25, leaseSeconds = 60, deliver, now = new Date() }) {
+  if (typeof deliver !== 'function') throw new TypeError('Se requiere un adaptador de entrega.');
+  const claimed = await claimOutboxBatch(pool, { context, workerId, limit, leaseSeconds, now });
+  const results = [];
+  for (const item of claimed) {
+    try {
+      await deliver(item.event, { idempotencyKey: item.eventId, eventId: item.eventId, topic: item.topic });
+      await markOutboxPublished(pool, { context, eventId: item.eventId, workerId, publishedAt: now });
+      results.push({ eventId: item.eventId, status: 'published' });
+    } catch (error) {
+      if (error instanceof OutboxDeliveryError && error.code === 'OUTBOX_LEASE_LOST') {
+        results.push({ eventId: item.eventId, status: 'lease_lost' });
+        continue;
+      }
+      try {
+        const retry = await rescheduleOutboxFailure(pool, { context, eventId: item.eventId, workerId, attempts: item.attempts, error, now });
+        results.push({ eventId: item.eventId, status: 'retry_scheduled', ...retry });
+      } catch (releaseError) {
+        results.push({ eventId: item.eventId, status: 'lease_lost', errorCode: safeErrorCode(releaseError) });
+      }
+    }
+  }
+  return { workerId, claimed: claimed.length, results };
+}
