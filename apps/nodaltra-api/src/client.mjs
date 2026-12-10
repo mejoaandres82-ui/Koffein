@@ -164,6 +164,10 @@ root.addEventListener("submit",async event=>{
   try{
    const r=await api("/api/auth/login",{method:"POST",body:JSON.stringify({email:form.get("email"),password:form.get("password")})},false);
    state.user=r.user;state.scopes=r.scopes||[];
+   if(pendingInvitation()){
+    try{await acceptPendingInvitation();if(!state.scopes.length)throw new Error("La invitación se aceptó pero no devolvió una sucursal activa.");chooseScope();renderShell();await loadTab();return;}
+    catch(inviteError){showLogin(inviteError.message);return;}
+   }
    const status=await api("/api/auth/bootstrap-status",{},false);
    if(!state.scopes.length&&status.bootstrapRequired&&status.bootstrapAvailable){showBootstrap();return;}
    if(!state.scopes.length){showNoAccess(status.bootstrapRequired);return;}
@@ -260,6 +264,10 @@ async function start(){
  try{
   const identity=await api("/api/auth/me");
   state.user=identity.user;state.scopes=identity.scopes||[];
+  if(pendingInvitation()){
+   try{await acceptPendingInvitation();if(!state.scopes.length)throw new Error("La invitación se aceptó pero no devolvió una sucursal activa.");chooseScope();renderShell();await loadTab();return;}
+   catch(inviteError){showLogin(inviteError.message);return;}
+  }
   if(state.scopes.length){chooseScope();renderShell();await loadTab();return;}
   const status=await api("/api/auth/bootstrap-status",{},false);
   if(status.bootstrapRequired&&status.bootstrapAvailable){showBootstrap();return;}
