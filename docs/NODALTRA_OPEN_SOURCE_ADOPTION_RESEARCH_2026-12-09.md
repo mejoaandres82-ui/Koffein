@@ -46,6 +46,8 @@ Estrellas aproximadas observadas en GitHub al corte de investigación; pueden va
 |---|---:|---|---|---|
 | [frappe/erpnext](https://github.com/frappe/erpnext) | 42k | GPL-3.0 | ERP con contabilidad, órdenes, stock, compras, fabricación, RR. HH. y CRM | **Benchmark funcional prioritario**, no importar como núcleo: Python/Frappe, arquitectura y GPL requieren una decisión legal/técnica explícita |
 | [odoo/odoo](https://github.com/odoo/odoo) | 56k | Community/Enterprise; revisar licencia por módulo y versión | ERP amplio: POS, inventario, compras, contabilidad, manufactura, CRM | **Benchmark funcional**, no copiar módulos ni asumir que todo es libre; el repositorio declara licencia "Other" |
+| [Dolibarr/dolibarr](https://github.com/Dolibarr/dolibarr) | 7.9k | GPL-3+ | ERP/CRM con proveedores, cotizaciones, pedidos, compras, stock, lotes, BOM, manufactura, facturas y POS | **Benchmark de procurement/ERP**, especialmente proveedores y compras; no importar código al core sin análisis GPL y de modelo de datos |
+| [tastyigniter/TastyIgniter](https://github.com/tastyigniter/TastyIgniter) | 3.9k | MIT | Plataforma restaurant-native para pedidos online, menú, reservas y gestión de mesas; Laravel/PHP, 2.4k+ commits y suite de pruebas | **Benchmark prioritario de experiencia y flujos restaurant-native** (menú→pedido→reserva); no importar como núcleo por stack PHP y diferencias de POS/ledger multi-tenant |
 | [medusajs/medusa](https://github.com/medusajs/medusa) | 37.7k | Core MIT; algunos paquetes Enterprise comerciales | Commerce modules, catálogo, carrito, órdenes, pagos, B2B/marketplace extensible; integración tests con PostgreSQL | **Candidato para Commerce B2B futuro**; evaluar módulos de catálogo/precio/órdenes, no reemplazar POS/KDS/ledger |
 | [better-auth/better-auth](https://github.com/better-auth/better-auth) | 31k | MIT | Auth TypeScript; plugin oficial de organizaciones con miembros, invitaciones, equipos y permisos custom; soporta SQLite/PostgreSQL y adaptador Drizzle ([org plugin](https://better-auth.com/docs/plugins/organization), [DB adapters](https://better-auth.com/docs/installation)) | **Candidato preferente para sustituir auth artesanal** después de un spike. Usar autenticación/sesiones; mapear cuidadosamente tenant/membership propios para no duplicar la jerarquía LegalEntity/BusinessUnit/Location |
 | [fastify/fastify](https://github.com/fastify/fastify) | 37.5k | MIT | Framework HTTP Node de bajo overhead, plugins, schemas y ecosistema de producción | **Candidato para API Control**; migración incremental después de cubrir las rutas actuales con tests |
@@ -114,7 +116,8 @@ Estrellas aproximadas observadas en GitHub al corte de investigación; pueden va
 
 ## 4. No integrar como núcleo
 
-- **ERPNext/Odoo:** excelentes referencias de funcionalidad; importar el ERP completo acoplaría NODALTRA a otra arquitectura, otro lenguaje y un modelo de datos que no controlamos. También hay implicaciones de GPL/licencias y módulos Enterprise.
+- **ERPNext/Odoo/Dolibarr:** excelentes referencias de funcionalidad; importar el ERP completo acoplaría NODALTRA a otra arquitectura, otro lenguaje y un modelo de datos que no controlamos. ERPNext y Dolibarr son GPL; Odoo requiere revisar edición/módulo.
+- **TastyIgniter:** benchmark fuerte para ordering y reservas restaurant-native, pero Laravel/PHP y no sustituye el núcleo transaccional TypeScript/PostgreSQL.
 - **Supabase entero:** no reemplazar el diseño portable PostgreSQL ni delegar reglas críticas al API generado.
 - **PostgREST:** no debe permitir que clientes evadan los casos de uso y reglas de dominio.
 - **n8n:** automatizaciones pueden llamar APIs de NODALTRA, pero no deben decidir saldos, capturar pagos ni alterar ledgers por fuera del core.
@@ -154,6 +157,8 @@ No se agrega al stack solo por tener muchas estrellas. El expediente de evaluaci
 
 - https://github.com/frappe/erpnext
 - https://github.com/odoo/odoo
+- https://github.com/Dolibarr/dolibarr
+- https://github.com/tastyigniter/TastyIgniter
 - https://github.com/medusajs/medusa
 - https://github.com/better-auth/better-auth
 - https://github.com/fastify/fastify
