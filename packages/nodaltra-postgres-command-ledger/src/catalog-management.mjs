@@ -41,9 +41,12 @@ export async function createCatalogItem(client,{tenantId,locationId,itemId,input
 export async function updateCatalogItem(client,{tenantId,locationId,itemId,input}){
  if(!ID.test(itemId||''))throw new CatalogManagementError('INVALID_PRODUCT_ID','El identificador del producto no es válido.');
  const revision=await requireManual(client,tenantId,locationId),item=validate(input);
+ const prior=await client.query('SELECT catalog_version FROM nodaltra_catalog_items WHERE tenant_id=$1 AND location_id=$2 AND item_id=$3 FOR UPDATE',[tenantId,locationId,itemId]);
+ if(!prior.rowCount)throw new CatalogManagementError('PRODUCT_NOT_FOUND','El producto no existe en esta sucursal.',404);
+ if(typeof input.expectedCatalogVersion!=='string'||input.expectedCatalogVersion!==prior.rows[0].catalog_version)
+  throw new CatalogManagementError('CATALOG_VERSION_CONFLICT','El producto cambió desde que abriste el editor. Actualiza la vista antes de guardar.',409);
  const version='manual-'+String(revision+1).padStart(12,'0');
- const result=await client.query("UPDATE nodaltra_catalog_items SET name=$4,price_minor=$5,currency=$6,status=$7,catalog_version=$8,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND item_id=$3 RETURNING item_id AS \"productId\",name,price_minor AS \"priceMinor\",currency,status,catalog_version AS \"catalogVersion\"",[tenantId,locationId,itemId,item.name,item.priceMinor,item.currency,item.status,version]);
- if(!result.rowCount)throw new CatalogManagementError('PRODUCT_NOT_FOUND','El producto no existe en esta sucursal.',404);
+ const result=await client.query('UPDATE nodaltra_catalog_items SET name=$4,price_minor=$5,currency=$6,status=$7,catalog_version=$8,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND item_id=$3 RETURNING item_id AS "productId",name,price_minor AS "priceMinor",currency,status,catalog_version AS "catalogVersion"',[tenantId,locationId,itemId,item.name,item.priceMinor,item.currency,item.status,version]);
  await client.query('UPDATE nodaltra_catalog_control SET revision=revision+1,updated_at=now() WHERE tenant_id=$1 AND location_id=$2',[tenantId,locationId]);
  return result.rows[0];
 }
