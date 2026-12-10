@@ -103,6 +103,10 @@ Store se despliega automáticamente desde Workers Builds con root `/apps/koffein
 
 Nunca subas credenciales a GitHub ni las pegues en chat.
 
+## Protocolo de sincronización NODALTRA
+
+`packages/nodaltra-sync-protocol` define el sobre versionado de comandos offline. Es independiente de RxDB y del backend: los clientes envían comandos con idempotencia y versión esperada, mientras el servidor deriva actor/tenant/sucursal de la sesión y valida las reglas de dominio. La validación local del sobre no equivale a autorización ni aceptación. Ver [README del protocolo](packages/nodaltra-sync-protocol/README.md).
+
 ## Contratos compartidos
 
 `packages/koffein-contracts` contiene nueve esquemas iniciales: producto, pedido de servicio, movimiento de inventario, proveedor, artículo de proveedor, orden de compra, recepción, receta versionada y evento de auditoría. Son contratos de diseño validados en CI; aún no están conectados al runtime. Deben versionarse y probarse antes de ser consumidos por Store, Menu o Control.
