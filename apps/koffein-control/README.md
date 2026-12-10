@@ -155,3 +155,19 @@ La cookie es host-only, HttpOnly, SameSite=Strict y Path=/api; el token no se pe
 ### Límite importante de esta entrega
 
 Esta fase implementa y prueba las rutas de identidad y la resolución de contexto, **pero todavía no instala middleware de sesión/permiso sobre las rutas operativas preexistentes**. Esas rutas siguen siendo parte del MVP local de demostración y no deben considerarse protegidas por el simple hecho de que exista login. Mantén Control enlazado a loopback y no lo publiques por Tunnel, proxy o LAN. El siguiente cambio debe proteger cada endpoint con permisos explícitos, sustituir los actor IDs enviados por el cliente por la identidad autenticada y probar el aislamiento tenant/location antes de cualquier piloto.
+
+
+### Middleware de autorización por endpoint
+
+Configura `KOFFEIN_REQUIRE_AUTH=true` para activar el enforcement en la API local. Con esta opción:
+
+- `GET /api/health` permanece público y no revela identidad.
+- Las rutas de bootstrap/login/logout conservan sus controles propios.
+- Cualquier otra ruta API exige sesión activa y los headers `x-tenant-id` y `x-location-id`.
+- El servidor resuelve la membresía y permisos desde SQLite. Los headers solo seleccionan el ámbito solicitado; nunca conceden acceso.
+- Las lecturas operativas requieren `operations.read`; las escrituras requieren `operations.manage`.
+- Las rutas `/api/database/*` requieren `platform.organization.manage`.
+- Las rutas por sucursal comprueban que el branch pertenezca exactamente al tenant y ubicación seleccionados.
+- En `POST /api/operations`, el actor del registro se sustituye por el ID del usuario autenticado; el actor enviado por el navegador se ignora. Las decisiones de aplicar/rechazar propuestas también registran el usuario autenticado.
+
+La opción permanece desactivada por defecto para no romper la demo local existente mientras se integra el login de interfaz. Antes de activarla para usuarios finales, la aplicación cliente debe implementar pantalla de inicio de sesión y selección de tenant/ubicación. Aunque el middleware esté disponible, sigue sin ser una autorización de producción: el backend es SQLite local, las rutas no representan todavía un dominio completo de políticas, y el servicio debe permanecer en loopback.
