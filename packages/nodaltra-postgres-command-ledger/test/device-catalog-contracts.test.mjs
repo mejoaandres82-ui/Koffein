@@ -27,3 +27,21 @@ test('device errors expose stable API-safe codes', () => {
   assert.equal(error.code,'DEVICE_REVOKED');
   assert.equal(error.status,409);
 });
+
+test('catalog snapshot deactivates omitted SKUs before upserting and commits atomically', async () => {
+  const { applyCatalogSnapshot } = await import('../src/catalog-sync.mjs');
+  const calls=[];
+  const client={query:async (sql,args)=>{calls.push({sql:String(sql).trim(),args});if(String(sql).startsWith('SELECT catalog_version'))return {rowCount:0,rows:[]};return {rowCount:1,rows:[]};},release(){}};
+  const pool={connect:async()=>client};
+  const rawBody=JSON.stringify({catalogVersion:'0002',tenantId:'attacker-tenant',locationId:'attacker-location',items:[{itemId:'sku-1',name:'Latte',priceMinor:650,currency:'MXN',status:'active'}]});
+  const timestamp=Date.now(),secret='z'.repeat(40);
+  const signature=createHmac('sha256',secret).update(String(timestamp)).update('.').update(rawBody).digest('hex');
+  const result=await applyCatalogSnapshot(pool,{tenantId:'trusted-tenant',locationId:'trusted-location',rawBody,timestamp,signature,secret});
+  assert.deepEqual(result,{catalogVersion:'0002',itemCount:1});
+  const deactivate=calls.findIndex(c=>c.sql.startsWith('UPDATE nodaltra_catalog_items'));
+  const upsert=calls.findIndex(c=>c.sql.startsWith('INSERT INTO nodaltra_catalog_items'));
+  assert.ok(deactivate>0 && upsert>deactivate);
+  assert.deepEqual(calls[1].args,['trusted-tenant','trusted-location']);
+  assert.deepEqual(calls[deactivate].args,['trusted-tenant','trusted-location','0002']);
+  assert.equal(calls.at(-1).sql,'COMMIT');
+});
