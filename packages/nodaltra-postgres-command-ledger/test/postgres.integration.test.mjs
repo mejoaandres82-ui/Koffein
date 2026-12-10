@@ -17,8 +17,8 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     assert.deepEqual(await assertMigrationsCurrent(admin), { ready: true, migrations: 8 });
     await admin.query("DROP ROLE IF EXISTS nodaltra_app");
     await admin.query("CREATE ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password' NOSUPERUSER NOBYPASSRLS");
-    await admin.query('GRANT USAGE ON SCHEMA public TO nodaltra_app');
-    await admin.query('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO nodaltra_app');
+    await runMigrations(admin,{appRole:'nodaltra_app'});
+    assert.deepEqual(await assertMigrationsCurrent(app), { ready: true, migrations: 8 });
 
     const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
