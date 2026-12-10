@@ -9,9 +9,11 @@ const read = file => readFile(path.join(root, file), 'utf8');
 
 test('KDS is a separate authenticated screen, not the local demo board', async () => {
   const html = await read('kds.html');
+  const index = await read('index.html');
   const js = await read('kds.js');
   assert.match(html, /data-control-branch-id="\*"/);
   assert.match(html, /kds\.js/);
+  assert.match(index, /href="kds\.html"/);
   assert.match(js, /initializeAuth/);
   assert.match(js, /\/api\/kitchen\/tickets/);
   assert.doesNotMatch(js, /koffein-control-local-v1|seedState\(/);
