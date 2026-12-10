@@ -35,6 +35,17 @@ function render(){
     </article>`;
   }).join('');
 }
+function renderIncoming(){
+  const root=$('#kds-incoming-grid');
+  if(!state.incomingOrders.length){root.innerHTML='<div class="kds-empty">No hay pedidos nuevos esperando aceptación o proyección.</div>';return;}
+  root.innerHTML=state.incomingOrders.map(order=>{
+    const waiting=order.status==='accepted';
+    const busy=state.busy.has('order:'+order.orderId);
+    const lines=(order.lines||[]).map(line=>'<div><span>'+escapeHtml(line.quantity)+'×</span><strong>'+escapeHtml(line.name)+'</strong></div>').join('');
+    const footer=waiting?'<span class="kds-waiting">Esperando proyección del evento</span>':'<button type="button" data-order-accept="'+escapeHtml(order.orderId)+'" '+(busy||!state.deviceId?'disabled':'')+'>'+(busy?'Aceptando…':'Aceptar y enviar a cocina')+'</button>';
+    return '<article class="kds-incoming-card"><header><div><strong>'+escapeHtml(order.orderId)+'</strong><small>'+(waiting?'ACEPTADO · ESPERANDO WORKER':'RECIBIDO')+' · '+time(order.createdAt)+'</small></div><b>'+money(order.totalMinor,order.currency||'MXN')+'</b></header><div class="kds-incoming-lines">'+lines+'</div><footer>'+footer+'</footer></article>';
+  }).join('');
+}
 async function refresh(){
   try{
     const results=await Promise.all([request('/api/kitchen/tickets'),request('/api/kitchen/incoming-orders')]);
