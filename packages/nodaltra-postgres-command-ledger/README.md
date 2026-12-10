@@ -44,10 +44,10 @@ The handler receives the transaction client and must perform database-only side 
 - `createKitchenTicketLifecycleHandler` supports `kitchen.ticket.start` (queued → preparing), `kitchen.ticket.ready` (preparing → ready), `kitchen.ticket.serve` (ready → served), and `kitchen.ticket.cancel` (queued/preparing → cancelled). Skips, repeated transitions and client-supplied state are rejected.
 - Each transition locks the ticket row and writes actor, request, previous state, next state and server timestamp to `nodaltra_kitchen_ticket_transitions` in the same command transaction. The transition ledger is append-only (UPDATE/DELETE triggers), with tenant/location RLS enabled and forced.
 - Authenticated Control API: `GET /api/kitchen/tickets` (optional `?status=queued|preparing|ready|served|cancelled`) returns at most 200 scoped tickets with line snapshots. Commands use `POST /api/commands` with aggregateType `kitchen_ticket` and the ticket UUID as aggregateId.
-- `runKitchenOutboxWorker` subscribes only to `order.accept` and uses the inbox projection. It requires an explicitly injected PostgreSQL pool and tenant/location scope; it is not started by Control or deployed automatically.
+- `runKitchenOutboxWorker` subscribes only to `order.accept` and uses the inbox projection. It requires an explicitly injected PostgreSQL pool and tenant/location scope; it is not started by Control or deployed automatically. The separate process entrypoint is `npm run kitchen:worker`; it validates the runtime role and migration checksums, claims only `order.accept`, logs event IDs/statuses without payloads, and handles SIGINT/SIGTERM gracefully. Set `DATABASE_URL`, `NODALTRA_TENANT_ID` and `NODALTRA_LOCATION_ID` in its environment.
 - Topic-filtered outbox claims ensure the kitchen worker does not consume unrelated topics. Delivery remains at-least-once; the inbox makes the internal database projection duplicate-safe.
 
-The KDS UI, production PostgreSQL configuration, supervised worker deployment, dead-letter alerting/replay, payment/CFDI and inventory consumption remain separate work and are not represented as live functionality.
+The KDS visual UI, actual PostgreSQL instance/credentials, process supervisor deployment, dead-letter alerting/replay, payment/CFDI and inventory consumption remain separate work and are not represented as live functionality.
 
 
 ## PostgreSQL runtime setup
