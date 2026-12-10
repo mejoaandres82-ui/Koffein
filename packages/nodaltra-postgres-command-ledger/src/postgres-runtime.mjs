@@ -67,3 +67,11 @@ export async function assertMigrationsCurrent(pool){
  }
  return {ready:true,migrations:MIGRATION_FILES.length};
 }
+
+/** Refuses superuser or BYPASSRLS identities for the application runtime. */
+export async function assertRuntimeRoleSafe(pool){
+ const result=await pool.query(`SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user`);
+ const role=result.rows?.[0];
+ if(!role||role.rolsuper||role.rolbypassrls)throw Object.assign(new Error('El rol PostgreSQL runtime debe ser NOSUPERUSER y NOBYPASSRLS.'),{code:'UNSAFE_DATABASE_ROLE',status:503});
+ return {safe:true,role:role.role};
+}
