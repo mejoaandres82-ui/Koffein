@@ -13,6 +13,7 @@ import { inspectDatabaseHealth } from './database-monitor.mjs';
 import { buildBusinessIntelligence } from './domain-intelligence.mjs';
 import { executeCommandIngress, CommandEnvelopeError } from './command-ingress.mjs';
 import { createOrderSubmitHandler } from '../../packages/nodaltra-postgres-command-ledger/src/order-submit.mjs';
+import { registerDevice, revokeDevice, DeviceRegistryError } from '../../packages/nodaltra-postgres-command-ledger/src/device-registry.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const types = {
@@ -238,6 +239,33 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           requirePermission(authorization, permission);
           requestAuth = { session, authorization };
         }
+        if (url.pathname.startsWith('/api/devices')) {
+          if (!authRequired || !requestAuth) throw new ControlStoreError('DEVICE_API_AUTH_REQUIRED', 'La administración de dispositivos requiere autenticación obligatoria.', 503);
+          requirePermission(requestAuth.authorization, 'platform.organization.manage');
+          if (!commandRuntime?.pool) throw new ControlStoreError('COMMAND_RUNTIME_UNAVAILABLE', 'La persistencia PostgreSQL no está configurada.', 503);
+          const scope = { tenantId: requestAuth.authorization.tenantId, locationId: requestAuth.authorization.locationId };
+          if (request.method === 'GET' && url.pathname === '/api/devices') {
+            const tx = await commandRuntime.pool.connect();
+            try {
+              await tx.query('BEGIN');
+              await tx.query("SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true)", [scope.tenantId, scope.locationId]);
+              const result = await tx.query('SELECT device_id AS "deviceId",status,registered_at AS "registeredAt",revoked_at AS "revokedAt" FROM nodaltra_devices WHERE tenant_id=$1 AND location_id=$2 ORDER BY registered_at DESC LIMIT 200', [scope.tenantId, scope.locationId]);
+              await tx.query('COMMIT');
+              return sendJson(response, 200, { devices: result.rows });
+            } catch (error) { try { await tx.query('ROLLBACK'); } catch {} throw error; }
+            finally { tx.release(); }
+          }
+          if (request.method === 'POST' && url.pathname === '/api/devices/register') {
+            const body = await readJson(request, 8 * 1024);
+            const result = await registerDevice(commandRuntime.pool, { ...scope, deviceId: body?.deviceId });
+            return sendJson(response, result.alreadyRegistered ? 200 : 201, { ok: true, ...result });
+          }
+          const revokeMatch = url.pathname.match(/^\\/api\\/devices\\/([a-zA-Z0-9][a-zA-Z0-9._:-]{2,79})\\/revoke$/);
+          if (request.method === 'POST' && revokeMatch) {
+            const result = await revokeDevice(commandRuntime.pool, { ...scope, deviceId: revokeMatch[1] });
+            return sendJson(response, 200, { ok: true, ...result });
+          }
+        }
         if (request.method === 'POST' && url.pathname === '/api/commands') {
           if (!authRequired || !requestAuth) {
             throw new ControlStoreError('COMMAND_API_AUTH_REQUIRED', 'La recepción de comandos requiere autenticación obligatoria.', 503);
@@ -348,6 +376,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
       else response.end(data);
     } catch (error) {
       if (error instanceof CommandEnvelopeError) return sendJson(response, 400, { error: error.code, message: error.message });
+      if (error instanceof DeviceRegistryError) return sendJson(response, error.status, { error: error.code, message: error.message });
       if (error instanceof ControlStoreError || (error?.code && Number.isInteger(error.status))) {
         return sendJson(response, error.status || 400, { error: error.code, message: error.message });
       }
