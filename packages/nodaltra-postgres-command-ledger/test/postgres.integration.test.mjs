@@ -48,14 +48,18 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       assert.deepEqual(visibleDevices.rows.map(row => row.device_id), ['device-a']);
       const visibleSync = await client.query('SELECT tenant_id FROM nodaltra_catalog_sync_state');
       assert.deepEqual(visibleSync.rows.map(row => row.tenant_id), ['tenant-a']);
+      await client.query('SAVEPOINT tenant_violation');
       await assert.rejects(
         () => client.query("INSERT INTO nodaltra_catalog_items(tenant_id,location_id,item_id,name,price_minor,currency,status,catalog_version) VALUES ('tenant-b','location-b','forbidden','Forbidden',1,'MXN','active','0001')"),
         error => error.code === '42501'
       );
+      await client.query('ROLLBACK TO SAVEPOINT tenant_violation');
+      await client.query('SAVEPOINT location_violation');
       await assert.rejects(
         () => client.query("INSERT INTO nodaltra_devices(tenant_id,device_id,location_id,status) VALUES ('tenant-a','wrong-location','location-a2','active')"),
         error => error.code === '42501'
       );
+      await client.query('ROLLBACK TO SAVEPOINT location_violation');
       await client.query('ROLLBACK');
     } finally { client.release(); }
 
