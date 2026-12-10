@@ -34,6 +34,15 @@ The envelope rejects `tenantId`, `branchId`, `actorId`, `userId` and client-supp
 7. Commit domain ledger/event, aggregate version, idempotency result and transactional outbox in one PostgreSQL transaction.
 8. Return canonical accepted state/version or a structured rejection. Never merge stock/cash/payment quantities using last-write-wins.
 
+## Command result
+
+The server responds with a versioned outcome (`accepted`, `rejected` or `conflict`) defined by `schemas/command-result.schema.json` and validated by `validateCommandResult()`:
+- **accepted** includes canonical aggregate identity and committed version; only this outcome confirms the command took effect.
+- **rejected** includes a stable error code, safe message and retryability flag. A rejection never implies a partial effect.
+- **conflict** includes the current canonical aggregate version and is retryable only after reconciling state and constructing a valid new command.
+
+The result echoes `requestId` to match the durable outbox entry. Structural validation does not authenticate the response; transport integrity and server authentication remain mandatory.
+
 ## RxDB integration boundary
 
 If NODALTRA adopts RxDB, use it first for local read models, cached reference data and a durable local command outbox. Do **not** connect RxDB document replication directly to authoritative order, inventory, cash, payment or procurement aggregates. RxDB's replication protocol resolves document conflicts on the client; NODALTRA's financial and stock conflicts must be decided by server-side domain validation and atomic PostgreSQL transactions. The client submits each pending command through an authenticated command endpoint and receives an accepted/rejected/conflict result. Server-confirmed read models can then be pulled into local collections.
