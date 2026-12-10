@@ -1,6 +1,11 @@
 import { createHash, randomUUID } from 'node:crypto';
 const hash = value => createHash('sha256').update(value).digest('hex');
-const encode = value => JSON.stringify(value);
+const canonicalize = value => {
+ if (Array.isArray(value)) return value.map(canonicalize);
+ if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key,canonicalize(value[key])]));
+ return value;
+};
+const encode = value => JSON.stringify(canonicalize(value));
 
 export class CommandLedgerError extends Error {
  constructor(code,message,status=400){super(message);this.name='CommandLedgerError';this.code=code;this.status=status;}
