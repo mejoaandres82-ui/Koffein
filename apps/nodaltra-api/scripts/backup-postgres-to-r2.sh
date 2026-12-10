@@ -23,6 +23,8 @@ encrypted="$workdir/nodaltra.dump.age"
 
 pg_dump --version
 pg_dump "$SUPABASE_BACKUP_DATABASE_URL" --format=custom --no-owner --no-acl --file="$dump"
+# Validate the custom archive before encrypting or uploading it.
+pg_restore --list "$dump" >/dev/null
 age --recipient "$NODALTRA_BACKUP_AGE_RECIPIENT" --output "$encrypted" "$dump"
 rm -f "$dump"
 
@@ -32,6 +34,16 @@ aws --endpoint-url "$R2_ENDPOINT" s3api put-object \
   --bucket "$NODALTRA_BACKUP_BUCKET" --key "$key" \
   --body "$encrypted" --content-type "application/octet-stream" \
   --metadata "sha256=$checksum,format=pg_dump-custom-age"
+
+# Verify that R2 stored the exact ciphertext size and SHA-256 metadata.
+remote_checksum="$(aws --endpoint-url "$R2_ENDPOINT" s3api head-object \
+  --bucket "$NODALTRA_BACKUP_BUCKET" --key "$key" --query 'Metadata.sha256' --output text)"
+remote_size="$(aws --endpoint-url "$R2_ENDPOINT" s3api head-object \
+  --bucket "$NODALTRA_BACKUP_BUCKET" --key "$key" --query 'ContentLength' --output text)"
+if [[ "$remote_checksum" != "$checksum" || "$remote_size" != "$size" ]]; then
+  echo "R2 backup verification failed: uploaded object metadata or size does not match." >&2
+  exit 1
+fi
 
 printf '{"createdAt":"%s","objectKey":"%s","sha256":"%s","encryptedBytes":%s,"format":"pg_dump-custom+age"}\n' \
   "$timestamp" "$key" "$checksum" "$size" > "$workdir/manifest.json"
