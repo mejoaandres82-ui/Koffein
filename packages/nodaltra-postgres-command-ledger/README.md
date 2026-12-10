@@ -12,11 +12,11 @@ Use `registerDevice(pool, { tenantId, locationId, deviceId })` and `revokeDevice
 
 ## Migrations
 
-Apply migrations in numeric order: `001_command_ledger.sql`, `002_order_vertical_slice.sql`, `003_device_registry_catalog_sync.sql`, `004_outbox_delivery.sql`, `005_outbox_fencing_and_dead_letter.sql`, `006_consumer_inbox.sql`, `007_kitchen_tickets.sql` and `008_kitchen_ticket_lifecycle.sql`. Run with a non-superuser application role and verify RLS policies. The runtime must use transaction-local `app.tenant_id` and `app.location_id` settings. The CI integration test starts PostgreSQL 16, applies all migrations, creates a `NOSUPERUSER NOBYPASSRLS` role, verifies RLS/FORCE RLS across protected tables, tests tenant and location isolation, and confirms domain-event UPDATE/DELETE are rejected by the append-only trigger. Run it locally with `NODALTRA_TEST_DATABASE_URL` set and the `pg` package available.
+Apply migrations with the checksum-tracked runner; it acquires a PostgreSQL advisory lock, applies each SQL file transactionally and refuses checksum drift. Create a dedicated runtime role first, with `NOSUPERUSER NOBYPASSRLS`, then run `NODALTRA_MIGRATION_DATABASE_URL=... NODALTRA_APP_DB_ROLE=nodaltra_app npm run migrate` from this package. The runner grants schema usage, table DML and sequence usage to that role, while revoking writes to migration metadata. Set `DATABASE_URL` in Control to the runtime role's connection string, not the migration owner's URL. The runtime verifies all eight migration checksums before opening command routes. The runtime must use transaction-local `app.tenant_id` and `app.location_id` settings. The CI integration test starts PostgreSQL 16, applies all migrations, creates a `NOSUPERUSER NOBYPASSRLS` role, verifies RLS/FORCE RLS across protected tables, tests tenant and location isolation, and confirms domain-event UPDATE/DELETE are rejected by the append-only trigger. Run it locally with `NODALTRA_TEST_DATABASE_URL` set and the `pg` package available. The same PostgreSQL 16 suite exercises the migration runner and verifies that the runtime role can read migration state while remaining subject to FORCE RLS.
 
 ## Boundaries
 
-No production PostgreSQL pool, WooCommerce credentials, payment, tax/CFDI, inventory consumption, KDS visual UI, process supervisor, monitoring or production deployment is configured. Control remains loopback-only.
+A PostgreSQL runtime can be enabled in Control with `DATABASE_URL` and `KOFFEIN_REQUIRE_AUTH=true`; it fails closed if migrations are missing or checksums differ. The normal local-first demo remains unchanged when `DATABASE_URL` is absent. No production credentials, WooCommerce connector, payment, tax/CFDI, inventory consumption, KDS visual UI, process supervisor, monitoring or production deployment is configured. Control remains loopback-only.
 
 
 ## Transactional outbox publisher
@@ -48,3 +48,14 @@ The handler receives the transaction client and must perform database-only side 
 - Topic-filtered outbox claims ensure the kitchen worker does not consume unrelated topics. Delivery remains at-least-once; the inbox makes the internal database projection duplicate-safe.
 
 The KDS UI, production PostgreSQL configuration, supervised worker deployment, dead-letter alerting/replay, payment/CFDI and inventory consumption remain separate work and are not represented as live functionality.
+
+
+## PostgreSQL runtime setup
+
+1. Provision PostgreSQL 16 and create a dedicated `NOSUPERUSER NOBYPASSRLS` role for Control. Do not use the database owner or a superuser as the runtime identity.
+2. Run the migration CLI with the separate owner connection: `NODALTRA_MIGRATION_DATABASE_URL` and `NODALTRA_APP_DB_ROLE`.
+3. Set `DATABASE_URL` to the runtime role URL and `KOFFEIN_REQUIRE_AUTH=true` in the Control process.
+4. Start Control. Startup checks migration versions and checksums; if any migration is missing or changed, it exits rather than accepting commands.
+5. Keep Control bound to loopback. Do not publish the local Control UI through a public tunnel or Cloudflare Worker.
+
+The migration CLI does not create database roles or invent credentials. A database administrator must provision the role and secrets. The migration-owner URL is used only by the migration command; never set it as Control's runtime `DATABASE_URL`.
