@@ -72,7 +72,7 @@ jobs:
   deploy:
     name: Deploy and verify production Worker
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/nodaltra-cloudflare-edge-runtime' && vars.NODALTRA_ENABLE_DEPLOY == 'true'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/nodaltra-cloudflare-edge-runtime'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: production
@@ -116,7 +116,7 @@ jobs:
           NODE
       - name: Deploy Worker
         working-directory: apps/nodaltra-api
-        run: ./node_modules/.bin/cf deploy --secrets-file "$RUNNER_TEMP/nodaltra-secrets.env" --message "GitHub Actions ${GITHUB_SHA}"
+        run: ./node_modules/.bin/cf deploy --force --secrets-file "$RUNNER_TEMP/nodaltra-secrets.env" --message "GitHub Actions ${GITHUB_SHA}"
       - name: Verify deployed app and PostgreSQL connectivity
         working-directory: apps/nodaltra-api
         run: node scripts/smoke-test-deployment.mjs
