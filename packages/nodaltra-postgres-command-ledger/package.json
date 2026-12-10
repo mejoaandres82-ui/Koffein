@@ -13,7 +13,7 @@
     "./invitations": "./src/invitations.mjs"
   },
   "scripts": {
-    "check": "node --check src/command-ledger.mjs && node --check src/inventory.mjs && node --check src/invitations.mjs && node --check src/order-submit.mjs && node --check src/order-accept.mjs && node --check src/kitchen-ticket-consumer.mjs && node --check src/kitchen-ticket-lifecycle.mjs && node --check src/kitchen-outbox-worker.mjs && node --check src/postgres-runtime.mjs && node --check scripts/migrate.mjs && node --check scripts/kitchen-worker.mjs && node --check src/outbox-publisher.mjs && node --test",
+    "check": "node --check src/command-ledger.mjs && node --check src/inventory.mjs && node --check src/invitations.mjs && node --check src/catalog-management.mjs && node --check src/order-submit.mjs && node --check src/order-accept.mjs && node --check src/kitchen-ticket-consumer.mjs && node --check src/kitchen-ticket-lifecycle.mjs && node --check src/kitchen-outbox-worker.mjs && node --check src/postgres-runtime.mjs && node --check scripts/migrate.mjs && node --check scripts/kitchen-worker.mjs && node --check src/outbox-publisher.mjs && node --test",
     "migrate": "node scripts/migrate.mjs",
     "kitchen:worker": "node scripts/kitchen-worker.mjs"
   },
