@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { consumeOrderInventory, createInventoryItem, recordInventoryMovement, setProductRecipe } from '../src/inventory.mjs';
+import { consumeOrderInventory, createInventoryItem, recordInventoryMovement, reverseOrderInventory, setProductRecipe } from '../src/inventory.mjs';
 
 const scope = { tenantId: 'tenant-a', locationId: 'location-a', userId: 'user-a' };
 
@@ -78,4 +78,29 @@ test('inventory items persist a validated low-stock reorder point',async()=>{
  const balance=calls.find(call=>call.sql.includes('INSERT INTO nodaltra_inventory_balances'));
  assert.equal(balance.params[3],'250.5');
  await assert.rejects(()=>createInventoryItem(tx,{...scope,ingredientId:'salt',sku:'SALT',name:'Salt',baseUnit:'g',reorderPoint:'-1'}),{code:'INVALID_QUANTITY'});
+});
+
+
+test('order cancellation reverses prior recipe consumption exactly once',async()=>{
+ const calls=[];
+ const tx={async query(sql,params=[]){
+  calls.push({sql,params});
+  if(sql.includes('SELECT movement_id AS'))return {rowCount:1,rows:[{
+   movementId:'movement-consume',ingredientId:'beans',quantityDelta:'-3.000000',
+   unitCostMinor:'20.0000',sourceProductId:'espresso',sourceRecipeVersion:4
+  }]};
+  if(sql.includes('SELECT request_hash,movement_id'))return {rowCount:0,rows:[]};
+  if(sql.includes('SELECT quantity,average_unit_cost_minor'))return {rowCount:1,rows:[{quantity:'1.000000',average_unit_cost_minor:'20'}]};
+  return {rowCount:1,rows:[]};
+ }};
+ const result=await reverseOrderInventory(tx,{...scope,orderId:'order-01'});
+ assert.deepEqual(result,{reversed:1});
+ const insert=calls.find(call=>call.sql.includes('INSERT INTO nodaltra_inventory_movements'));
+ assert.ok(insert);
+ assert.equal(insert.params[4],'reversal');
+ assert.equal(insert.params[5],'3');
+ assert.equal(insert.params[7],'order-cancel:order-01:movement:movement-consume');
+ assert.equal(insert.params[12],'espresso');
+ assert.equal(insert.params[13],4);
+ assert.ok(calls.some(call=>call.sql.includes('UPDATE nodaltra_inventory_balances SET average_unit_cost_minor')));
 });
