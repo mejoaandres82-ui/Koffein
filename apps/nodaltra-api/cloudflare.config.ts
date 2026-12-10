@@ -6,10 +6,17 @@ export default defineConfig({
   worker: defineWorker({
     name: "nodaltra-api",
     entrypoint: "./src/index.mjs",
-    assets: { directory: "./dist", binding: "ASSETS", notFoundHandling: "single-page-application", runWorkerFirst: ["/api/*", "/healthz", "/readyz"] },
     compatibilityDate: "2026-12-10",
     compatibilityFlags: ["nodejs_compat"],
-    ...(hyperdriveId ? { env: { HYPERDRIVE: bindings.hyperdrive({ id: hyperdriveId }) } } : {}),
-    triggers: { crons: ["* * * * *"] }
+    assets: {
+      htmlHandling: "none",
+      notFoundHandling: "single-page-application",
+      runWorkerFirst: ["/api/*", "/healthz", "/readyz"]
+    },
+    env: {
+      ASSETS: bindings.assets(),
+      ...(hyperdriveId ? { HYPERDRIVE: bindings.hyperdrive({ id: hyperdriveId }) } : {})
+    },
+    triggers: ["* * * * *"]
   })
 });
