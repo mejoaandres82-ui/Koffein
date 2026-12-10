@@ -1,7 +1,9 @@
+import { initializeAuth } from './auth-ui.mjs';
+await initializeAuth();
 const $=selector=>document.querySelector(selector);
 const escape=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const toast=(message,error=false)=>{const node=document.createElement('div');node.className='toast'+(error?' error':'');node.textContent=message;$('#toast-region').append(node);setTimeout(()=>node.remove(),4200)};
-async function api(path,options={}){const response=await fetch(path,{cache:'no-store',...options,headers:{'content-type':'application/json',...(options.headers||{})}});const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(body.message||body.error||'No se pudo completar la solicitud.');return body}
+async function api(path,options={}){const response=await fetch(path,{cache:'no-store',...options,headers:{'content-type':'application/json',...(window.KOFFEIN_AUTH_HEADERS||{}),...(options.headers||{})}});const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(body.message||body.error||'No se pudo completar la solicitud.');return body}
 let pendingProposal=null;
 function renderDomainCoverage(intelligence){
  const labels={service:'Servicio / POS',catalog:'Catálogo',inventory:'Inventario',purchases:'Compras',recipes:'Recetas',cash:'Caja'};
