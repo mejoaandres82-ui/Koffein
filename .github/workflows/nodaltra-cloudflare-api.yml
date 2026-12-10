@@ -128,10 +128,10 @@ jobs:
           NODE
       - name: Apply versioned PostgreSQL migrations
         env:
-          NODALTRA_MIGRATION_DATABASE_URL: ${{ secrets.SUPABASE_BACKUP_DATABASE_URL }}
+          NODALTRA_MIGRATION_DATABASE_URL: ${{ secrets.SUPABASE_MIGRATION_DATABASE_URL }}
           NODALTRA_APP_DB_ROLE: nodaltra_app
         run: |
-          test -n "$NODALTRA_MIGRATION_DATABASE_URL" || { echo "::error::Falta SUPABASE_BACKUP_DATABASE_URL para aplicar migraciones versionadas."; exit 1; }
+          test -n "$NODALTRA_MIGRATION_DATABASE_URL" || { echo "::error::Falta SUPABASE_MIGRATION_DATABASE_URL (URI PostgreSQL con permisos DDL) para aplicar migraciones versionadas."; exit 1; }
           npm --prefix packages/nodaltra-postgres-command-ledger install --no-audit --no-fund
           npm --prefix packages/nodaltra-postgres-command-ledger run migrate
       - name: Deploy Worker
