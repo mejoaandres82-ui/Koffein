@@ -31,6 +31,12 @@ Before merging a security-sensitive change, verify:
 7. Tests for denied access, revoked membership, cross-tenant access and idempotent retries.
 8. Dependency, secret and static-analysis checks.
 
+## Cloudflare-specific security
+- For Worker changes, follow the Cloudflare Workers Best Practices skill and verify runtime/configuration details against current Cloudflare documentation and the project's installed Wrangler schema.
+- Store credentials only as Worker secrets; use Web Crypto for security-sensitive randomness/comparison; generate binding types; keep request state local to each invocation; enable structured logs and traces with sensitive-field redaction.
+- Cloudflare Tunnel provides connectivity, not application authorization. Any remote Control or private admin surface must use a default-deny Cloudflare Access policy and still enforce application-level authentication, tenant membership and permissions.
+- Do not expose an origin merely because it is behind a Tunnel or Access hostname; test origin bypass, service-token scope, session expiry and denied users.
+
 ## Architecture boundaries
 
 - Koffein is the first tenant and validation environment, not the domain model for the entire platform.
