@@ -53,9 +53,13 @@ export async function createInvitation(tx, {
     [tenantId,invitationId,normalizedEmail,digest(token),roleId,scopeType,scopeId,userId,expiresAt,createdAt]
   );
   const inviteUrl = new URL('/invite', origin);
-  inviteUrl.searchParams.set('tenantId',tenantId);
-  inviteUrl.searchParams.set('locationId',scopeType === 'location' ? scopeId : locationId);
-  inviteUrl.searchParams.set('token',token);
+  // Keep the bearer token in the URL fragment: browsers do not send fragments
+  // in HTTP requests or Referer headers.
+  inviteUrl.hash = new URLSearchParams({
+    tenantId,
+    locationId: scopeType === 'location' ? scopeId : locationId,
+    token
+  }).toString();
   return { invitationId, email: normalizedEmail, scopeType, scopeId, expiresAt: expiresAt.toISOString(), inviteUrl: inviteUrl.toString() };
 }
 
