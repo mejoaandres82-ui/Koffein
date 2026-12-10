@@ -53,3 +53,10 @@ test("rechaza JSON malformado y cuerpos demasiado grandes", async () => {
   }, { APP_ORIGIN: "https://app.example.com" });
   assert.equal(large.status, 413);
 });
+test("las respuestas de error no filtran cache ni pierden headers de seguridad", async () => {
+  const response = await app.request("/api/auth/me", {}, {});
+  assert.equal(response.status, 401);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(response.headers.get("x-frame-options"), "DENY");
+});
