@@ -100,7 +100,7 @@ test('order cancellation reverses prior recipe consumption exactly once',async()
  assert.equal(insert.params[4],'reversal');
  assert.equal(insert.params[5],'3');
  assert.equal(insert.params[7],'order-cancel:order-01:movement:movement-consume');
- assert.equal(insert.params[12],'espresso');
- assert.equal(insert.params[13],4);
+ assert.equal(insert.params[11],'espresso');
+ assert.equal(insert.params[12],4);
  assert.ok(calls.some(call=>call.sql.includes('UPDATE nodaltra_inventory_balances SET average_unit_cost_minor')));
 });
