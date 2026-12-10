@@ -97,6 +97,36 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
 
     await admin.query("INSERT INTO nodaltra_domain_events(event_id,tenant_id,location_id,aggregate_type,aggregate_id,aggregate_version,event_type,actor_id,request_id,payload) VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','tenant-a','location-a','order','order-a',1,'order.created','user-a','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','{}'::jsonb)");
     await admin.query("INSERT INTO nodaltra_outbox(event_id,tenant_id,location_id,topic,payload) VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','tenant-a','location-a','order.created','{}'::jsonb)");
+    // Inventory deduction occurs at explicit order acceptance and is replay-safe.
+    await admin.query("UPDATE nodaltra_catalog_items SET inventory_tracked=true WHERE tenant_id='tenant-a' AND location_id='location-a' AND item_id='sku-a'");
+    await admin.query("INSERT INTO nodaltra_orders(tenant_id,location_id,order_id,status,currency,subtotal_minor,total_minor,catalog_snapshot,created_by,device_id) VALUES ('tenant-a','location-a','order-inventory','received','MXN',200,200,'{}'::jsonb,$1,'device-a')",[userA]);
+    await admin.query("INSERT INTO nodaltra_order_lines(tenant_id,location_id,order_id,line_number,item_id,quantity,item_name_snapshot,unit_price_minor,line_total_minor,currency,catalog_version) VALUES ('tenant-a','location-a','order-inventory',1,'sku-a',2,'Coffee A',100,200,'MXN','0001')");
+    const inventoryClient = await app.connect();
+    try {
+      await inventoryClient.query('BEGIN');
+      await inventoryClient.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
+      const { createOrderAcceptHandler } = await import('../src/order-accept.mjs');
+      const { consumeOrderInventory } = await import('../src/inventory.mjs');
+      const inventoryContext = { tenantId:'tenant-a', locationId:'location-a', userId:userA };
+      const accepted = await createOrderAcceptHandler()(inventoryClient,{context:inventoryContext,envelope:{aggregateId:'order-inventory',payload:{}}});
+      assert.equal(accepted.result.status,'accepted');
+      await consumeOrderInventory(inventoryClient,{...inventoryContext,orderId:'order-inventory',lines:[{lineNumber:1,itemId:'sku-a',quantity:2,itemName:'Coffee A'}]});
+      await inventoryClient.query('COMMIT');
+    } catch(error) { await inventoryClient.query('ROLLBACK'); throw error; }
+    finally { inventoryClient.release(); }
+    const inventoryVerify = await app.connect();
+    try {
+      await inventoryVerify.query('BEGIN');
+      await inventoryVerify.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)");
+      const balance = await inventoryVerify.query("SELECT quantity::text FROM nodaltra_inventory_balances WHERE ingredient_id='beans'");
+      const consumption = await inventoryVerify.query("SELECT quantity_delta::text,source_product_id,source_recipe_version FROM nodaltra_inventory_movements WHERE reference_id='order-inventory' AND movement_type='order_consumption'");
+      await inventoryVerify.query('COMMIT');
+      assert.equal(balance.rows[0].quantity,'964.000000','two accepted products consume 36 grams once');
+      assert.equal(consumption.rowCount,1,'retry does not append a second consumption movement');
+      assert.equal(consumption.rows[0].quantity_delta,'-36.000000');
+      assert.equal(consumption.rows[0].source_product_id,'sku-a');
+      assert.equal(consumption.rows[0].source_recipe_version,1);
+    } finally { inventoryVerify.release(); }
     const { claimOutboxBatch, markOutboxPublished } = await import('../src/outbox-publisher.mjs');
     const workerA = await claimOutboxBatch(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, workerId: 'worker-a', limit: 5, leaseSeconds: 30 });
     assert.equal(workerA.length, 1);
