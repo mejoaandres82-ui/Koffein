@@ -165,7 +165,16 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           if (!identity) throw new ControlStoreError('INVALID_CREDENTIALS','Correo o contraseña incorrectos.',401);
           const session = createSession(controlStore.db,{userId:identity.userId});
           const user = controlStore.db.prepare('SELECT id,email_normalized,display_name FROM users WHERE id=?').get(identity.userId);
-          const scopes = controlStore.db.prepare("SELECT m.tenant_id AS tenantId,l.id AS locationId,l.name AS locationName FROM memberships m JOIN locations l ON l.tenant_id=m.tenant_id WHERE m.user_id=? AND m.status='active' AND l.status='active' ORDER BY m.tenant_id,l.name").all(identity.userId);
+          const scopes = controlStore.db.prepare(`
+            SELECT DISTINCT m.tenant_id AS tenantId,l.id AS locationId,l.name AS locationName
+            FROM memberships m
+            JOIN membership_role_bindings b ON b.tenant_id=m.tenant_id AND b.membership_id=m.id
+            JOIN roles r ON r.tenant_id=b.tenant_id AND r.id=b.role_id
+            JOIN locations l ON l.tenant_id=m.tenant_id
+              AND ((b.scope_type='tenant' AND b.scope_id IS NULL) OR (b.scope_type='location' AND b.scope_id=l.id))
+            WHERE m.user_id=? AND m.status='active' AND l.status='active'
+            ORDER BY m.tenant_id,l.name
+          `).all(identity.userId);
           return sendJson(response,200,{ok:true,user:{id:user.id,email:user.email_normalized,displayName:user.display_name},scopes,expiresAt:session.expiresAt},{'set-cookie':sessionCookie(session.token,session.expiresAt,secureCookie)});
         }
         if (request.method === 'POST' && url.pathname === '/api/auth/logout') {
