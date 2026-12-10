@@ -1,0 +1,29 @@
+name: NODALTRA encrypted PostgreSQL backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install backup tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client age awscli
+      - name: Create, encrypt, upload and prune PostgreSQL backups
+        env:
+          SUPABASE_BACKUP_DATABASE_URL: ${{ secrets.SUPABASE_BACKUP_DATABASE_URL }}
+          NODALTRA_BACKUP_AGE_RECIPIENT: ${{ secrets.NODALTRA_BACKUP_AGE_RECIPIENT }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          NODALTRA_BACKUP_BUCKET: ${{ vars.NODALTRA_BACKUP_BUCKET }}
+        run: bash apps/nodaltra-api/scripts/backup-postgres-to-r2.sh
