@@ -15,6 +15,7 @@ import { publishOutboxBatch } from "../../../packages/nodaltra-postgres-command-
 import { deliverKitchenOutboxEvent } from "../../../packages/nodaltra-postgres-command-ledger/src/kitchen-outbox-worker.mjs";
 import { createInventoryItem, setProductRecipe, recordInventoryMovement, readInventoryOverview } from "../../../packages/nodaltra-postgres-command-ledger/src/inventory.mjs";
 import { createInvitation, listInvitations, revokeInvitation, acceptInvitation } from "../../../packages/nodaltra-postgres-command-ledger/src/invitations.mjs";
+import { readManagedCatalog, setCatalogSourceMode, createCatalogItem, updateCatalogItem } from "../../../packages/nodaltra-postgres-command-ledger/src/catalog-management.mjs";
 
 const SECURITY_HEADERS = {
   "cache-control": "no-store",
@@ -73,6 +74,7 @@ app.use("*", async (context, next) => {
       path === "/api/platform/bootstrap" ||
       path === "/api/devices/register" ||
       path.startsWith("/api/inventory/") ||
+      path.startsWith("/api/catalog/") ||
       path.startsWith("/api/members/invitations") ||
       /^\/api\/devices\/[^/]+\/revoke$/.test(path)
     ) {
@@ -216,8 +218,8 @@ app.post("/api/platform/bootstrap", async context => {
   const roleId = randomUUID();
   const bindingId = randomUUID();
   const roles = [
-    { roleId, code: "owner", name: "Propietario", permissions: ["operations.read", "operations.manage", "team.manage", "platform.organization.manage"] },
-    { roleId: randomUUID(), code: "manager", name: "Gerente", permissions: ["operations.read", "operations.manage", "team.manage"] },
+    { roleId, code: "owner", name: "Propietario", permissions: ["operations.read", "operations.manage", "team.manage", "platform.organization.manage", "catalog.manage"] },
+    { roleId: randomUUID(), code: "manager", name: "Gerente", permissions: ["operations.read", "operations.manage", "team.manage", "catalog.manage"] },
     { roleId: randomUUID(), code: "operator", name: "Operador", permissions: ["operations.read", "operations.manage"] },
     { roleId: randomUUID(), code: "viewer", name: "Solo lectura", permissions: ["operations.read"] }
   ];
@@ -230,6 +232,7 @@ app.post("/api/platform/bootstrap", async context => {
     await client.query("SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true)", [tenantId, locationId]);
     await client.query("INSERT INTO nodaltra_tenants(tenant_id,name,status) VALUES($1,$2,'active')", [tenantId, tenantName]);
     await client.query("INSERT INTO nodaltra_locations(tenant_id,location_id,name,status) VALUES($1,$2,$3,'active')", [tenantId, locationId, locationName]);
+    await client.query("INSERT INTO nodaltra_catalog_control(tenant_id,location_id,source_mode) VALUES($1,$2,'manual')", [tenantId, locationId]);
     await client.query(
       "INSERT INTO nodaltra_memberships(tenant_id,membership_id,user_id,email,display_name,status) VALUES($1,$2,$3,$4,$5,'active')",
       [tenantId, membershipId, user.userId, user.email, user.displayName]
@@ -310,6 +313,35 @@ app.get("/api/kitchen/incoming-orders", async context => {
   return context.json({ incomingOrders: result.incomingOrders });
 });
 
+app.get("/api/catalog/manage", async context => {
+  const user = await requireUser(context, context.env || {});
+  const catalog = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "catalog.manage", async (client, authorization) => readManagedCatalog(client, authorization));
+  return context.json(catalog);
+});
+
+app.post("/api/catalog/source-mode", async context => {
+  requireOrigin(context, context.env || {});
+  const user = await requireUser(context, context.env || {});
+  const body = ensureBodyObject(await readJson(context, 4 * 1024));
+  const result = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "catalog.manage", async (client, authorization) => setCatalogSourceMode(client, { ...authorization, sourceMode: body.sourceMode }));
+  return context.json({ ok: true, ...result });
+});
+
+app.post("/api/catalog/items", async context => {
+  requireOrigin(context, context.env || {});
+  const user = await requireUser(context, context.env || {});
+  const body = ensureBodyObject(await readJson(context, 8 * 1024));
+  const item = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "catalog.manage", async (client, authorization) => createCatalogItem(client, { ...authorization, itemId: randomUUID(), input: body }));
+  return context.json({ ok: true, item }, 201);
+});
+
+app.put("/api/catalog/items/:itemId", async context => {
+  requireOrigin(context, context.env || {});
+  const user = await requireUser(context, context.env || {});
+  const body = ensureBodyObject(await readJson(context, 8 * 1024));
+  const item = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "catalog.manage", async (client, authorization) => updateCatalogItem(client, { ...authorization, itemId: context.req.param("itemId"), input: body }));
+  return context.json({ ok: true, item });
+});
 app.get("/api/catalog/items", async context => {
   const user = await requireUser(context, context.env || {});
   const items = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.read", async (client, authorization) => {
