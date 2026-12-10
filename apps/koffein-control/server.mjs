@@ -137,7 +137,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
           const displayName = typeof body?.displayName === 'string' ? body.displayName.trim() : '';
           const password = body?.password;
-          if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254
             || !displayName || displayName.length > 120
             || typeof password !== 'string' || password.length < 12 || password.length > 128) {
             throw new ControlStoreError('INVALID_BOOTSTRAP_INPUT', 'Revisa correo, nombre y contraseña (12–128 caracteres).');
