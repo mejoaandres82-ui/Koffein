@@ -141,21 +141,32 @@ test("el rate limit de inventario no puede omitirse enviando una solicitud sin O
 });
 
 
-test("la aceptación de invitaciones exige correo confirmado en Supabase Auth", async () => {
+test("la aceptación de invitaciones usa el proyecto y la publishable key de Supabase en el encabezado correcto", async () => {
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async () => new Response(JSON.stringify({
-    email: "staff@example.com",
-    email_confirmed_at: "2026-12-10T12:00:00.000Z"
-  }), { status: 200, headers: { "content-type": "application/json" } });
+  const accessToken = "x".repeat(80);
+  const publishableKey = "sb_publishable_test_key_for_auth_header";
+  let observedUrl = "";
+  let observedHeaders = null;
+  globalThis.fetch = async (url, init = {}) => {
+    observedUrl = String(url);
+    observedHeaders = new Headers(init.headers || {});
+    return new Response(JSON.stringify({
+      email: "staff@example.com",
+      email_confirmed_at: "2026-12-10T12:00:00.000Z"
+    }), { status: 200, headers: { "content-type": "application/json" } });
+  };
   try {
     const context = { req: { raw: new Request("https://app.example.com/api/members/invitations/accept", {
-      headers: { authorization: "Bearer " + "x".repeat(80) }
+      headers: { authorization: "Bearer " + accessToken }
     }) } };
     const email = await requireVerifiedEmail(context, {
-      SUPABASE_URL: "https://project.supabase.co",
-      SUPABASE_PUBLISHABLE_KEY: "public-key"
+      SUPABASE_URL: "https://upjnqzfwujoebzwekpiw.supabase.co",
+      SUPABASE_PUBLISHABLE_KEY: publishableKey
     }, { email: "staff@example.com" });
     assert.equal(email, "staff@example.com");
+    assert.equal(observedUrl, "https://upjnqzfwujoebzwekpiw.supabase.co/auth/v1/user");
+    assert.equal(observedHeaders.get("apikey"), publishableKey);
+    assert.equal(observedHeaders.get("authorization"), "Bearer " + accessToken);
   } finally {
     globalThis.fetch = originalFetch;
   }
