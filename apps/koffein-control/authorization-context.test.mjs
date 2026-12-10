@@ -8,6 +8,7 @@ import { resolveAuthorizationContext, hasPermission, requirePermission } from '.
 function fixture() {
   const db = new DatabaseSync(':memory:');
   db.exec('CREATE TABLE branches(id TEXT PRIMARY KEY,name TEXT NOT NULL,created_at TEXT NOT NULL)');
+  db.prepare('INSERT INTO branches(id,name,created_at) VALUES(?,?,?)').run('branch-queretaro-demo','Querétaro demo','2026-01-01T00:00:00.000Z');
   ensureEnterpriseCoreSchema(db);
   ensureIdentityAccessSchema(db);
   const now = '2026-12-09T12:00:00.000Z';
