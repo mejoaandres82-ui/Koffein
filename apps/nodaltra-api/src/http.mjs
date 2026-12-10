@@ -48,6 +48,11 @@ export function scopeHeaders(context) {
 }
 
 export function errorResponse(context, error) {
+  context.header("x-content-type-options", "nosniff");
+  context.header("x-frame-options", "DENY");
+  context.header("referrer-policy", "strict-origin-when-cross-origin");
+  context.header("permissions-policy", "camera=(), microphone=(), geolocation=()");
+  context.header("cache-control", "no-store");
   const status = Number.isInteger(error?.status) && error.status >= 400 && error.status <= 599 ? error.status : 500;
   const code = typeof error?.code === "string" && /^[A-Z0-9_.-]{1,64}$/.test(error.code) ? error.code : "INTERNAL_ERROR";
   const message = status >= 500 && status !== 503 ? "No se pudo completar la operación." : String(error?.message || "No se pudo completar la solicitud.");
