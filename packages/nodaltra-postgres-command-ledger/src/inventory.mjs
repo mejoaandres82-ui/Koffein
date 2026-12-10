@@ -169,7 +169,7 @@ export async function readInventoryOverview(tx, { tenantId, locationId }) {
       [tenantId,locationId]
     ),
     tx.query(
-      'SELECT movement_id AS "movementId",ingredient_id AS "ingredientId",movement_type AS "movementType",quantity_delta::text AS "quantityDelta",idempotency_key AS "idempotencyKey",reference_type AS "referenceType",reference_id AS "referenceId",occurred_at AS "occurredAt" FROM nodaltra_inventory_movements WHERE tenant_id=$1 AND location_id=$2 ORDER BY occurred_at DESC LIMIT 100',
+      'SELECT m.movement_id AS "movementId",m.ingredient_id AS "ingredientId",i.name AS "ingredientName",m.movement_type AS "movementType",m.quantity_delta::text AS "quantityDelta",m.idempotency_key AS "idempotencyKey",m.reference_type AS "referenceType",m.reference_id AS "referenceId",m.occurred_at AS "occurredAt" FROM nodaltra_inventory_movements m JOIN nodaltra_inventory_items i USING(tenant_id,location_id,ingredient_id) WHERE m.tenant_id=$1 AND m.location_id=$2 ORDER BY m.occurred_at DESC LIMIT 100',
       [tenantId,locationId]
     )
   ]);
