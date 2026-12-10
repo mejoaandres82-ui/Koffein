@@ -112,7 +112,7 @@ Estrellas aproximadas observadas en GitHub al corte de investigación; pueden va
 - **FloCafe** está siendo inspeccionado en un workflow de Windows, pero el repositorio ronda las 206 estrellas y **no supera el umbral**. Ese workflow es una evaluación exploratoria; no califica como candidato adoptable bajo el criterio solicitado.
 - **PowerSync JS** ronda las 741 estrellas en la revisión actual; queda fuera del umbral aunque su sincronización SQLite↔backend sea técnicamente interesante.
 - **RxDB** sí supera el umbral y es el candidato más fuerte encontrado para una capa local-first en TypeScript. Su protocolo permite pull/push y manejo de conflictos, pero exige endpoints backend correctos; su handler por defecto puede preferir el estado maestro. No debe resolver por sí mismo conflictos de comandas, caja, stock o pagos.
-- **CFDI/SAT México:** la búsqueda ampliada no encontró un repositorio oficial o comunitario con más de 2,000 estrellas que cubra timbrado PAC, cancelaciones, complementos y cumplimiento mexicano end-to-end. No rellenar ese vacío con una librería de PDF/XML pequeña: requiere adaptador a PAC autorizado y validación fiscal especializada.
+- **CFDI/SAT México:** la búsqueda ampliada no encontró un repositorio que supere 2,000 estrellas y cubra timbrado PAC, cancelaciones, complementos y cumplimiento end-to-end. Los proyectos identificados son de nicho: `nodecfdi/credentials` ronda 1.7k estrellas y gestiona eFirma/CSD; `nodecfdi/cfdi-to-pdf` ronda 25 estrellas y solo genera PDF desde XML; `FacturAPI/facturapi-node` ronda 34 estrellas y es un SDK MIT para consumir el servicio alojado de FacturAPI (las facturas de prueba no tienen validez fiscal). Son piezas/adaptadores potenciales, no una plataforma fiscal autónoma. Se requiere proveedor PAC, contrato/costo, pruebas reales controladas y validación fiscal especializada.
 
 ## 4. No integrar como núcleo
 
@@ -159,6 +159,9 @@ No se agrega al stack solo por tener muchas estrellas. El expediente de evaluaci
 - https://github.com/odoo/odoo
 - https://github.com/Dolibarr/dolibarr
 - https://github.com/tastyigniter/TastyIgniter
+- https://github.com/nodecfdi/credentials
+- https://github.com/nodecfdi/cfdi-to-pdf
+- https://github.com/FacturAPI/facturapi-node
 - https://github.com/medusajs/medusa
 - https://github.com/better-auth/better-auth
 - https://github.com/fastify/fastify
