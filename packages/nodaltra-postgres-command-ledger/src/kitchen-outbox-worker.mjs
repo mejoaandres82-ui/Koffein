@@ -13,8 +13,7 @@ export async function deliverKitchenOutboxEvent(pool,{context,event,topic}){
 export function runKitchenOutboxWorker(pool,{context,...options}={}){
  if(!context?.tenantId||!context?.locationId)throw new TypeError('El worker requiere tenant y sucursal explícitos.');
  return runOutboxWorker(pool,{
-  context,topics:['order.accept'],
-  deliver:(event,metadata)=>deliverKitchenOutboxEvent(pool,{context,event,topic:metadata.topic}),
-  ...options
+  ...options,context,topics:['order.accept'],
+  deliver:(event,metadata)=>deliverKitchenOutboxEvent(pool,{context,event,topic:metadata.topic})
  });
 }
