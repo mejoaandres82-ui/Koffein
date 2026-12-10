@@ -43,11 +43,14 @@ export async function runMigrations(pool,{appRole=null}={}){
   }
   if(appRole!==null){
    if(typeof appRole!=='string'||! /^[a-z_][a-z0-9_]{0,62}$/.test(appRole))throw new TypeError('NODALTRA_APP_DB_ROLE debe ser un identificador PostgreSQL simple.');
-   const role='"'+appRole+'"';
+   const quoteIdent=value=>'"'+String(value).replace(/"/g,'""')+'"';
+   const role=quoteIdent(appRole);
    await client.query('GRANT USAGE ON SCHEMA public TO '+role);
-   await client.query('GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO '+role);
-   await client.query('REVOKE INSERT,UPDATE,DELETE ON nodaltra_schema_migrations FROM '+role);
-   await client.query('GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO '+role);
+   const tables=await client.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename LIKE 'nodaltra\\_%' ESCAPE '\\\\' AND tablename<>'nodaltra_schema_migrations'");
+   for(const row of tables.rows)await client.query('GRANT SELECT,INSERT,UPDATE,DELETE ON TABLE public.'+quoteIdent(row.tablename)+' TO '+role);
+   await client.query('GRANT SELECT ON TABLE public.nodaltra_schema_migrations TO '+role);
+   const sequences=await client.query("SELECT sequencename FROM pg_sequences WHERE schemaname='public' AND sequencename LIKE 'nodaltra\\_%' ESCAPE '\\\\'");
+   for(const row of sequences.rows)await client.query('GRANT USAGE,SELECT ON SEQUENCE public.'+quoteIdent(row.sequencename)+' TO '+role);
   }
   return {applied,versions:[...MIGRATION_FILES]};
  }finally{
