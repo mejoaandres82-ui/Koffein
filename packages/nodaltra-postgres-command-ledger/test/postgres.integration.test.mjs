@@ -1,0 +1,167 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const databaseUrl = process.env.NODALTRA_TEST_DATABASE_URL;
+
+test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain events', { skip: !databaseUrl }, async () => {
+  const { Pool } = await import('pg');
+  const admin = new Pool({ connectionString: databaseUrl });
+  const appUrl = new URL(databaseUrl);
+  appUrl.username = 'nodaltra_app';
+  appUrl.password = 'nodaltra_app_test_password';
+  const app = new Pool({ connectionString: appUrl.toString() });
+  try {
+    const { runMigrations, assertMigrationsCurrent, assertRuntimeRoleSafe } = await import('../src/postgres-runtime.mjs');
+    const migrationResult = await runMigrations(admin);
+    assert.equal(migrationResult.applied.length, 8);
+    assert.deepEqual(migrationResult.versions, ['001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql','004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql','007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql']);
+    assert.deepEqual(await assertMigrationsCurrent(admin), { ready: true, migrations: 8 });
+    await admin.query("DROP ROLE IF EXISTS nodaltra_app");
+    await admin.query("CREATE ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password' NOSUPERUSER NOBYPASSRLS");
+    await runMigrations(admin,{appRole:'nodaltra_app'});
+    assert.deepEqual(await assertRuntimeRoleSafe(app), { safe: true, role: 'nodaltra_app' });
+    assert.deepEqual(await assertMigrationsCurrent(app), { ready: true, migrations: 8 });
+
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions'];
+    const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
+    assert.equal(flags.rowCount, protectedTables.length);
+    for (const row of flags.rows) {
+      assert.equal(row.relrowsecurity, true, row.relname + ' RLS enabled');
+      assert.equal(row.relforcerowsecurity, true, row.relname + ' FORCE RLS enabled');
+    }
+
+    await admin.query("INSERT INTO nodaltra_devices(tenant_id,device_id,location_id,status) VALUES ('tenant-a','device-a','location-a','active'),('tenant-b','device-b','location-b','active')");
+    await admin.query("INSERT INTO nodaltra_catalog_items(tenant_id,location_id,item_id,name,price_minor,currency,status,catalog_version) VALUES ('tenant-a','location-a','sku-a','A',100,'MXN','active','0001'),('tenant-a','location-a2','sku-a2','A2',200,'MXN','active','0001'),('tenant-b','location-b','sku-b','B',300,'MXN','active','0001')");
+    await admin.query("INSERT INTO nodaltra_catalog_sync_state(tenant_id,location_id,catalog_version,item_count) VALUES ('tenant-a','location-a','0001',1),('tenant-b','location-b','0001',1)");
+
+    const client = await app.connect();
+    try {
+      await client.query('BEGIN');
+      const empty = await client.query('SELECT item_id FROM nodaltra_catalog_items');
+      assert.equal(empty.rowCount, 0, 'unset scope sees no tenant rows');
+      await client.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)");
+      const visible = await client.query('SELECT item_id FROM nodaltra_catalog_items ORDER BY item_id');
+      assert.deepEqual(visible.rows.map(row => row.item_id), ['sku-a']);
+      const visibleDevices = await client.query('SELECT device_id FROM nodaltra_devices');
+      assert.deepEqual(visibleDevices.rows.map(row => row.device_id), ['device-a']);
+      const visibleSync = await client.query('SELECT tenant_id FROM nodaltra_catalog_sync_state');
+      assert.deepEqual(visibleSync.rows.map(row => row.tenant_id), ['tenant-a']);
+      await client.query('SAVEPOINT tenant_violation');
+      await assert.rejects(
+        () => client.query("INSERT INTO nodaltra_catalog_items(tenant_id,location_id,item_id,name,price_minor,currency,status,catalog_version) VALUES ('tenant-b','location-b','forbidden','Forbidden',1,'MXN','active','0001')"),
+        error => error.code === '42501'
+      );
+      await client.query('ROLLBACK TO SAVEPOINT tenant_violation');
+      await client.query('SAVEPOINT location_violation');
+      await assert.rejects(
+        () => client.query("INSERT INTO nodaltra_devices(tenant_id,device_id,location_id,status) VALUES ('tenant-a','wrong-location','location-a2','active')"),
+        error => error.code === '42501'
+      );
+      await client.query('ROLLBACK TO SAVEPOINT location_violation');
+      await client.query('ROLLBACK');
+    } finally { client.release(); }
+
+    await admin.query("INSERT INTO nodaltra_domain_events(event_id,tenant_id,location_id,aggregate_type,aggregate_id,aggregate_version,event_type,actor_id,request_id,payload) VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','tenant-a','location-a','order','order-a',1,'order.created','user-a','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','{}'::jsonb)");
+    await admin.query("INSERT INTO nodaltra_outbox(event_id,tenant_id,location_id,topic,payload) VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','tenant-a','location-a','order.created','{}'::jsonb)");
+    const { claimOutboxBatch, markOutboxPublished } = await import('../src/outbox-publisher.mjs');
+    const workerA = await claimOutboxBatch(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, workerId: 'worker-a', limit: 5, leaseSeconds: 30 });
+    assert.equal(workerA.length, 1);
+    assert.equal(workerA[0].eventId, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    const workerB = await claimOutboxBatch(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, workerId: 'worker-b', limit: 5, leaseSeconds: 30 });
+    assert.equal(workerB.length, 0, 'second worker cannot claim an active lease');
+    await admin.query("UPDATE nodaltra_outbox SET locked_until=now()-interval '1 second' WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'");
+    const reclaimed = await claimOutboxBatch(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, workerId: 'worker-a', limit: 5, leaseSeconds: 30 });
+    assert.equal(reclaimed.length, 1, 'expired lease can be reclaimed');
+    assert.notEqual(reclaimed[0].leaseToken, workerA[0].leaseToken, 'reclaim receives a new fencing token even for the same worker id');
+    await assert.rejects(() => markOutboxPublished(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, eventId: workerA[0].eventId, workerId: 'worker-a', leaseToken: workerA[0].leaseToken }), { code: 'OUTBOX_LEASE_LOST' });
+    await markOutboxPublished(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, eventId: reclaimed[0].eventId, workerId: 'worker-a', leaseToken: reclaimed[0].leaseToken });
+    const { consumeEventOnce } = await import('../src/consumer-inbox.mjs');
+    const inboxEvent = { eventId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', type: 'order.created', data: { orderId: 'order-a' } };
+    const inboxContext = { tenantId: 'tenant-a', locationId: 'location-a' };
+    const applyInboxProjection = async (tx, payload, scope) => {
+      await tx.query(`
+        INSERT INTO nodaltra_aggregate_versions(tenant_id,location_id,aggregate_type,aggregate_id,version)
+        VALUES($1,$2,'order',$3,1)
+        ON CONFLICT(tenant_id,location_id,aggregate_type,aggregate_id)
+        DO UPDATE SET version=nodaltra_aggregate_versions.version+1
+      `, [scope.tenantId, scope.locationId, payload.data.orderId]);
+    };
+    const firstConsume = await consumeEventOnce(app, { context: inboxContext, consumerName: 'order.projection', eventId: inboxEvent.eventId, event: inboxEvent, handle: applyInboxProjection });
+    const duplicateConsume = await consumeEventOnce(app, { context: inboxContext, consumerName: 'order.projection', eventId: inboxEvent.eventId, event: inboxEvent, handle: applyInboxProjection });
+    assert.equal(firstConsume.duplicate, false);
+    assert.equal(duplicateConsume.duplicate, true);
+    const projectionClient = await app.connect();
+    let projection;
+    try {
+      await projectionClient.query('BEGIN');
+      await projectionClient.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)");
+      projection = await projectionClient.query("SELECT version FROM nodaltra_aggregate_versions WHERE tenant_id='tenant-a' AND location_id='location-a' AND aggregate_type='order' AND aggregate_id='order-a'");
+      await projectionClient.query('COMMIT');
+    } finally { projectionClient.release(); }
+    assert.equal(projection.rows[0].version, '1', 'duplicate delivery does not repeat transactional projection side effects');
+    await assert.rejects(() => consumeEventOnce(app, { context: inboxContext, consumerName: 'order.projection', eventId: inboxEvent.eventId, event: { ...inboxEvent, data: { orderId: 'tampered' } }, handle: applyInboxProjection }), { code: 'INBOX_EVENT_MISMATCH' });
+
+    // Accepted order -> KDS ticket projection is atomic and deduplicated on real PostgreSQL.
+    await admin.query("INSERT INTO nodaltra_orders(tenant_id,location_id,order_id,status,currency,subtotal_minor,total_minor,catalog_snapshot,created_by,device_id) VALUES ('tenant-a','location-a','order-kitchen','accepted','MXN',150,150,'{}'::jsonb,'user-a','device-a')");
+    await admin.query("INSERT INTO nodaltra_order_lines(tenant_id,location_id,order_id,line_number,item_id,quantity,item_name_snapshot,unit_price_minor,line_total_minor,currency,catalog_version) VALUES ('tenant-a','location-a','order-kitchen',1,'sku-a',2,'Latte snapshot',75,150,'MXN','0001')");
+    const { consumeOrderAcceptedEvent } = await import('../src/kitchen-ticket-consumer.mjs');
+    const kitchenEvent = {
+      eventId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', tenantId: 'tenant-a', locationId: 'location-a',
+      aggregateType: 'order', aggregateId: 'order-kitchen', aggregateVersion: 2,
+      eventType: 'order.accept', actorId: 'user-a', requestId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      payload: { orderId: 'order-kitchen', status: 'accepted', acceptedAt: '2026-12-10T12:00:00.000Z' }
+    };
+    const kitchenContext = { tenantId: 'tenant-a', locationId: 'location-a' };
+    const projected = await consumeOrderAcceptedEvent(app, { context: kitchenContext, event: kitchenEvent });
+    const duplicateKitchenEvent = await consumeOrderAcceptedEvent(app, { context: kitchenContext, event: kitchenEvent });
+    assert.equal(projected.duplicate, false);
+    assert.equal(projected.result.status, 'queued');
+    assert.equal(duplicateKitchenEvent.duplicate, true);
+    const kitchenClient = await app.connect();
+    try {
+      await kitchenClient.query('BEGIN');
+      await kitchenClient.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)");
+      const tickets = await kitchenClient.query("SELECT ticket_id,status FROM nodaltra_kitchen_tickets WHERE source_order_id='order-kitchen'");
+      const ticketLines = await kitchenClient.query("SELECT item_name_snapshot,quantity FROM nodaltra_kitchen_ticket_lines WHERE ticket_id=$1", [kitchenEvent.eventId]);
+      await kitchenClient.query('COMMIT');
+      assert.equal(tickets.rowCount, 1, 'one kitchen ticket per accepted order');
+      assert.equal(tickets.rows[0].status, 'queued');
+      assert.equal(ticketLines.rowCount, 1);
+      assert.equal(ticketLines.rows[0].item_name_snapshot, 'Latte snapshot');
+      assert.equal(ticketLines.rows[0].quantity, 2);
+    } finally { kitchenClient.release(); }
+
+    const { createKitchenTicketLifecycleHandler } = await import('../src/kitchen-ticket-lifecycle.mjs');
+    const lifecycle = createKitchenTicketLifecycleHandler({now:()=>new Date('2026-12-10T12:05:00.000Z')});
+    const lifecycleClient = await app.connect();
+    try {
+      await lifecycleClient.query('BEGIN');
+      await lifecycleClient.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true),set_config('app.actor_id','user-a',true)");
+      const start = await lifecycle(lifecycleClient,{context:{...kitchenContext,userId:'user-a'},envelope:{aggregateId:kitchenEvent.eventId,commandType:'kitchen.ticket.start',payload:{},requestId:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'}});
+      assert.equal(start.result.status,'preparing');
+      await lifecycleClient.query('COMMIT');
+    } catch(error) { await lifecycleClient.query('ROLLBACK'); throw error; }
+    finally { lifecycleClient.release(); }
+    const verifyKitchen = await app.connect();
+    try {
+      await verifyKitchen.query('BEGIN');
+      await verifyKitchen.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)");
+      const ticket=await verifyKitchen.query("SELECT status FROM nodaltra_kitchen_tickets WHERE ticket_id=$1",[kitchenEvent.eventId]);
+      const audit=await verifyKitchen.query("SELECT from_status,to_status,actor_id FROM nodaltra_kitchen_ticket_transitions WHERE ticket_id=$1",[kitchenEvent.eventId]);
+      await verifyKitchen.query('COMMIT');
+      assert.equal(ticket.rows[0].status,'preparing');
+      assert.equal(audit.rowCount,1);
+      assert.equal(audit.rows[0].from_status,'queued');
+      assert.equal(audit.rows[0].to_status,'preparing');
+      assert.equal(audit.rows[0].actor_id,'user-a');
+    } finally { verifyKitchen.release(); }
+
+    await assert.rejects(() => admin.query("UPDATE nodaltra_kitchen_ticket_transitions SET to_status='served' WHERE ticket_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'"), error => error.code === '55000');
+    await assert.rejects(() => admin.query("DELETE FROM nodaltra_kitchen_ticket_transitions WHERE ticket_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'"), error => error.code === '55000');
+    await assert.rejects(() => admin.query("UPDATE nodaltra_domain_events SET event_type='tampered' WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
+    await assert.rejects(() => admin.query("DELETE FROM nodaltra_domain_events WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
+  } finally {
+    await app.end();
+    await admin.query('DROP ROLE IF EXISTS nodaltra_app').catch(() => {});
+    await admin.end();
+  }
+});

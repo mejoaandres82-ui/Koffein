@@ -1,8 +1,8 @@
 # Koffein Control
 
-**Estado:** MVP local 0.1 implementado para pruebas de flujo. No es un sistema conectado a la sucursal ni está aprobado para operar con dinero o inventario real.
+**Estado:** El workspace local 0.1 sigue siendo una demostración y no está aprobado para operar con dinero o inventario real. El KDS conectado es una pantalla separada que solo funciona cuando se configura PostgreSQL, autenticación y dispositivos registrados.
 
-## Ejecutar el MVP
+## KDS conectado a PostgreSQL\n\nLa pantalla independiente `http://localhost:4173/kds.html` consume `GET /api/kitchen/incoming-orders` y `GET /api/kitchen/tickets`; acepta pedidos `received` mediante `order.accept` y envía transiciones autenticadas a `POST /api/commands`. Los pedidos aceptados permanecen visibles como pendientes de proyección hasta que el worker crea el ticket de cocina. Requiere `KOFFEIN_REQUIRE_AUTH=true`, `DATABASE_URL`, ocho migraciones aplicadas, rol runtime de mínimo privilegio, permisos `operations.read` y `operations.manage`, y un dispositivo activo registrado en la sucursal. El propietario puede registrar el ID de la terminal desde la propia pantalla si su cuenta tiene `platform.organization.manage`; después el ID queda guardado en ese navegador. Los tickets se actualizan cada 8 segundos; las transiciones usan `aggregateVersion`, se rechazan si hay concurrencia y el servidor registra actor y auditoría. La pantalla no crea órdenes ni mezcla los tickets ficticios del tablero local.\n\n## Ejecutar el MVP
 
 Requiere Node.js 22.13+ y no instala dependencias:
 
@@ -25,7 +25,7 @@ En Windows PowerShell también funciona `npm start` desde esta carpeta. La app s
 |---|---|
 | Resumen | Ventas de muestra, órdenes activas, alertas de stock, compras por recibir y actividad reciente. |
 | Servicio / POS | Crear órdenes para mesa, mostrador y para llevar desde un catálogo de productos ficticio. |
-| Barra & cocina | Tablero KDS por cola, preparación y listo; confirmar entrega. |
+| Barra & cocina | Tablero local de demostración por cola, preparación y listo; confirmar entrega. |\n| KDS conectado | Pantalla independiente autenticada; tickets PostgreSQL, terminal registrada, transiciones versionadas y auditoría de servidor. |
 | Inventario | Existencias por unidad base, entradas, mermas y libro de movimientos. |
 | Compras | Directorio de proveedores, órdenes, aprobación y recepción parcial; el stock aumenta solo por la cantidad aceptada. |
 | Recetas & costos | Desglose ilustrativo por porción y estimación de costo de insumos. |
@@ -181,3 +181,18 @@ La pantalla no se activa cuando el enforcement está desactivado; así la demo h
 
 
 El servidor asegura que la sucursal demo `branch-queretaro-demo` y su ubicación existan antes del bootstrap inicial. El cliente Control actual todavía opera una sola sucursal demo; por eso filtra el selector de sesión a la ubicación correspondiente. La selección multi-sucursal completa será parte del workspace multi-branch, no se simula en esta pantalla.
+
+
+## Runtime PostgreSQL opcional (NODALTRA)
+
+El MVP local continúa funcionando sin dependencias PostgreSQL cuando no existe `DATABASE_URL`. Para habilitar el backend de comandos, instala la dependencia del paquete ledger y configura un rol runtime dedicado:
+
+- PostgreSQL 16.
+- Rol de aplicación `NOSUPERUSER NOBYPASSRLS`; no uses el propietario ni un superusuario en Control.
+- Ejecuta primero las migraciones desde `packages/nodaltra-postgres-command-ledger` con `NODALTRA_MIGRATION_DATABASE_URL` y `NODALTRA_APP_DB_ROLE`.
+- Instala dependencias del paquete ledger con `npm install` en esa carpeta.
+- En Control define `DATABASE_URL` con el usuario runtime y `KOFFEIN_REQUIRE_AUTH=true`.
+
+Al iniciar, Control comprueba que el usuario PostgreSQL no sea superusuario ni tenga `BYPASSRLS`, y que las ocho migraciones estén presentes con sus checksums originales. Si alguna condición falla, Control no inicia el runtime de comandos. El proceso continúa enlazado a loopback; no lo expongas mediante túneles públicos. El pool se cierra durante SIGINT/SIGTERM.
+
+La configuración no activa pagos, CFDI, consumo de inventario ni despliega el worker de cocina. Esos flujos permanecen deshabilitados hasta integrar sus fuentes de verdad y supervisión.

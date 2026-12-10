@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101412">
+  <meta name="description" content="NODALTRA Kitchen Display System">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="kds.css">
+  <title>NODALTRA KDS — Cocina</title>
+</head>
+<body data-control-branch-id="*" class="kds-body">
+  <main class="kds-shell">
+    <header class="kds-topbar">
+      <a class="kds-brand" href="/" aria-label="Volver a Control"><span class="kds-mark">N.</span><span><strong>NODALTRA</strong><small>KITCHEN DISPLAY SYSTEM</small></span></a>
+      <div class="kds-location"><span class="kds-live"></span><span id="kds-location-label">Sucursal autenticada</span><small id="kds-clock">--:--</small></div>
+      <div class="topbar-actions"></div>
+    </header>
+    <section class="kds-heading">
+      <div><span class="eyebrow">OPERACIÓN DE COCINA</span><h1>Kitchen display</h1><p>Cola de producción · Tickets aceptados por el servicio</p></div>
+      <div class="kds-heading-actions"><span class="kds-sync" id="kds-sync">Conectando…</span><button class="kds-button secondary" id="kds-refresh" type="button">↻ Actualizar</button></div>
+    </section>
+    <section class="kds-device" id="kds-device">
+      <div><strong>Terminal de cocina</strong><p>Asigna un identificador previamente registrado. Un propietario puede registrar este dispositivo desde aquí.</p></div>
+      <form id="kds-device-form"><label for="kds-device-id">ID de dispositivo</label><input id="kds-device-id" maxlength="128" pattern="[A-Za-z0-9][A-Za-z0-9._:-]*" required><button class="kds-button" type="submit">Registrar (propietario)</button><button class="kds-button secondary" id="kds-use-device" type="button">Usar ID existente</button><button class="kds-button secondary" id="kds-new-device" type="button">Generar ID</button></form>
+      <small id="kds-device-status" role="status"></small>
+    </section>
+    <section class="kds-incoming-section">
+      <div class="kds-section-head"><div><span class="eyebrow">RECEPCIÓN</span><h2>Pedidos por aceptar</h2><p>Los pedidos nuevos se validan antes de enviarse a producción.</p></div><span id="kds-incoming-count" class="kds-section-count">0</span></div>
+      <div id="kds-incoming-grid" class="kds-incoming-grid"><div class="kds-empty">Buscando pedidos nuevos…</div></div>
+    </section>
+    <section class="kds-stats" aria-label="Resumen de cocina">
+      <article><span>En cola</span><strong id="stat-queued">0</strong></article>
+      <article><span>Preparando</span><strong id="stat-preparing">0</strong></article>
+      <article><span>Listos</span><strong id="stat-ready">0</strong></article>
+      <article><span>Por aceptar / proyectar</span><strong id="stat-incoming">0</strong></article>
+    </section>
+    <nav class="kds-filters" aria-label="Filtrar tickets">
+      <button class="active" data-filter="active" type="button">Activos <span id="count-active">0</span></button>
+      <button data-filter="queued" type="button">En cola <span id="count-queued">0</span></button>
+      <button data-filter="preparing" type="button">Preparando <span id="count-preparing">0</span></button>
+      <button data-filter="ready" type="button">Listos <span id="count-ready">0</span></button>
+      <button data-filter="served" type="button">Entregados</button>
+    </nav>
+    <section id="kds-board" class="kds-board" aria-live="polite"><div class="kds-empty">Consultando tickets…</div></section>
+    <footer class="kds-footer"><span>NODALTRA / OPERATIONS</span><span>Los cambios de estado se validan y registran en PostgreSQL.</span></footer>
+  </main>
+  <div id="kds-toast" class="kds-toast" role="status" aria-live="polite"></div>
+  <script type="module" src="kds.js"></script>
+</body>
+</html>

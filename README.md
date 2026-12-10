@@ -106,3 +106,12 @@ Nunca subas credenciales a GitHub ni las pegues en chat.
 ## Contratos compartidos
 
 `packages/koffein-contracts` contiene nueve esquemas iniciales: producto, pedido de servicio, movimiento de inventario, proveedor, artículo de proveedor, orden de compra, recepción, receta versionada y evento de auditoría. Son contratos de diseño validados en CI; aún no están conectados al runtime. Deben versionarse y probarse antes de ser consumidos por Store, Menu o Control.
+
+
+## NODALTRA authenticated command ingress
+
+The Control API now includes an opt-in `POST /api/commands` ingress boundary. It is available only when `KOFFEIN_REQUIRE_AUTH=true` and a PostgreSQL-compatible command runtime is explicitly injected by the host process. The endpoint derives tenant, location and actor from the authenticated session; it rejects identity/scope fields in the client envelope.
+
+The first domain handler is `order.submit`. It reads current active prices from the tenant/location catalog in PostgreSQL, ignores client-supplied price values, writes an immutable catalog snapshot and starts orders in `received` status. It does not mark orders as preparing, paid, or delivered. Catalog ingestion and device registration are separate trusted administrative workflows and are not exposed by this endpoint.
+
+Apply migrations 001 and 002 in order to a dedicated PostgreSQL 16+ database using a controlled migration process. The catalog must be populated by a trusted catalog synchronization process before orders can be accepted. Do not expose Control outside loopback or enable live operations until real PostgreSQL/RLS integration tests, device registration, permission-specific domain policy, catalog reconciliation and operational monitoring are complete.
