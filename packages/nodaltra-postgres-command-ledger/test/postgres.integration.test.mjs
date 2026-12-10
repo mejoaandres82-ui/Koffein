@@ -1,12 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 const databaseUrl = process.env.NODALTRA_TEST_DATABASE_URL;
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const migrations = ['001_command_ledger.sql', '002_order_vertical_slice.sql', '003_device_registry_catalog_sync.sql', '004_outbox_delivery.sql', '005_outbox_fencing_and_dead_letter.sql', '006_consumer_inbox.sql', '007_kitchen_tickets.sql', '008_kitchen_ticket_lifecycle.sql'];
 
 test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain events', { skip: !databaseUrl }, async () => {
   const { Pool } = await import('pg');
@@ -16,9 +10,11 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
   appUrl.password = 'nodaltra_app_test_password';
   const app = new Pool({ connectionString: appUrl.toString() });
   try {
-    for (const migration of migrations) {
-      await admin.query(await readFile(path.join(root, 'migrations', migration), 'utf8'));
-    }
+    const { runMigrations, assertMigrationsCurrent } = await import('../src/postgres-runtime.mjs');
+    const migrationResult = await runMigrations(admin);
+    assert.equal(migrationResult.applied.length, 8);
+    assert.deepEqual(migrationResult.versions, ['001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql','004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql','007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql']);
+    assert.deepEqual(await assertMigrationsCurrent(admin), { ready: true, migrations: 8 });
     await admin.query("DROP ROLE IF EXISTS nodaltra_app");
     await admin.query("CREATE ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password' NOSUPERUSER NOBYPASSRLS");
     await admin.query('GRANT USAGE ON SCHEMA public TO nodaltra_app');
