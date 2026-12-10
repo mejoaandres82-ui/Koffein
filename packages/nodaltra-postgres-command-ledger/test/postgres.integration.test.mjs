@@ -136,8 +136,9 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       await memberAdmin.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
       const memberList = await memberAdmin.query("SELECT * FROM public.nodaltra_list_members($1,$2,$3,true,200)",['tenant-a','location-a',userA]);
       assert.equal(memberList.rowCount,2);
-      assert.ok(memberList.rows.some(row=>row.email==='new@example.com'));
-      const suspended = await memberAdmin.query("SELECT public.nodaltra_suspend_member($1,$2,$3,$4) AS membership_id",['tenant-a','location-a',userA,'66666666-6666-4666-8666-666666666666']);
+      const invitedMember = memberList.rows.find(row=>row.email==='new@example.com');
+      assert.ok(invitedMember);
+      const suspended = await memberAdmin.query("SELECT public.nodaltra_suspend_member($1,$2,$3,$4) AS membership_id",['tenant-a','location-a',userA,invitedMember.membership_id]);
       assert.equal(suspended.rowCount,1);
       await memberAdmin.query('COMMIT');
     } catch(error) { await memberAdmin.query('ROLLBACK'); throw error; }
