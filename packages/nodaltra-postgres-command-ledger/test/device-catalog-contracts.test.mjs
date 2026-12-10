@@ -31,7 +31,7 @@ test('device errors expose stable API-safe codes', () => {
 test('catalog snapshot deactivates omitted SKUs before upserting and commits atomically', async () => {
   const { applyCatalogSnapshot } = await import('../src/catalog-sync.mjs');
   const calls=[];
-  const client={query:async (sql,args)=>{calls.push({sql:String(sql).trim(),args});if(String(sql).startsWith('SELECT catalog_version'))return {rowCount:0,rows:[]};return {rowCount:1,rows:[]};},release(){}};
+  const client={query:async (sql,args)=>{calls.push({sql:String(sql).trim(),args});if(String(sql).startsWith('SELECT catalog_version')||String(sql).includes('SELECT source_mode'))return {rowCount:0,rows:[]};return {rowCount:1,rows:[]};},release(){}};
   const pool={connect:async()=>client};
   const rawBody=JSON.stringify({catalogVersion:'0002',tenantId:'attacker-tenant',locationId:'attacker-location',items:[{itemId:'sku-1',name:'Latte',priceMinor:650,currency:'MXN',status:'active'}]});
   const timestamp=Date.now(),secret='z'.repeat(40);
