@@ -38,7 +38,7 @@ test('consumes recipe stock on acceptance using the same transaction client',asy
   if(sql.includes('SELECT order_id,status')) return {rowCount:1,rows:[{order_id:'order-1',status:'received'}]};
   if(sql.includes('SELECT line_number AS')) return {rowCount:1,rows:[{lineNumber:1,itemId:'latte',quantity:2,itemName:'Latte'}]};
   if(sql.includes('SELECT inventory_tracked')) return {rowCount:1,rows:[{inventory_tracked:true}]};
-  if(sql.includes('SELECT ingredient_id,quantity_per_product')) return {rowCount:1,rows:[{ingredient_id:'milk',quantity_per_product:'0.200000'}]};
+  if(sql.includes('SELECT l.ingredient_id,l.quantity_per_product')) return {rowCount:1,rows:[{ingredient_id:'milk',quantity_per_product:'0.200000',recipe_version:2}]};
   if(sql.includes('SELECT request_hash,movement_id')) return {rowCount:0,rows:[]};
   if(sql.includes('SELECT quantity,average_unit_cost_minor')) return {rowCount:1,rows:[{quantity:'1.000000',average_unit_cost_minor:'0'}]};
   return {rowCount:1,rows:[]};
@@ -48,5 +48,7 @@ test('consumes recipe stock on acceptance using the same transaction client',asy
  const movement=calls.find(call=>call.sql.includes('INSERT INTO nodaltra_inventory_movements'));
  assert.ok(movement);
  assert.equal(movement.params[5],'-0.4');
+ assert.equal(movement.params[11],'latte');
+ assert.equal(movement.params[12],2);
  assert.ok(calls.some(call=>call.sql.includes("SET status='accepted'")));
 });
