@@ -1,0 +1,160 @@
+import { createHash, randomUUID } from 'node:crypto';
+
+const SCALE = 1_000_000n;
+const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+
+function fail(code, message, status = 422) {
+  return Object.assign(new Error(message), { code, status });
+}
+
+function micros(value, field = 'quantity') {
+  const text = typeof value === 'number' && Number.isFinite(value) ? String(value) : value;
+  if (typeof text !== 'string' && typeof text !== 'number') throw fail('INVALID_QUANTITY', field + ' debe ser un decimal positivo.');
+  const match = /^(\d{1,12})(?:\.(\d{1,6}))?$/.exec(String(text));
+  if (!match) throw fail('INVALID_QUANTITY', field + ' admite hasta seis decimales y no puede ser negativo.');
+  const result = BigInt(match[1]) * SCALE + BigInt((match[2] || '').padEnd(6, '0') || '0');
+  if (result <= 0n) throw fail('INVALID_QUANTITY', field + ' debe ser mayor que cero.');
+  return result;
+}
+
+function decimal(value) {
+  const whole = value / SCALE;
+  const fraction = String(value % SCALE).padStart(6, '0').replace(/0+$/, '');
+  return fraction ? whole + '.' + fraction : String(whole);
+}
+
+function multiplyQuantity(quantity, count) {
+  const result = quantity * BigInt(count);
+  if (result > 999999999999999999n) throw fail('QUANTITY_OVERFLOW', 'La cantidad calculada excede el límite permitido.');
+  return result;
+}
+
+/** Appends an immutable stock movement and updates the locked balance atomically. */
+export async function recordInventoryMovement(tx, input) {
+  const quantity = micros(input.quantity, 'quantity');
+  const delta = input.direction === 'out' ? -quantity : quantity;
+  const key = input.idempotencyKey;
+  if (typeof key !== 'string' || key.length < 1 || key.length > 180) throw fail('INVALID_IDEMPOTENCY_KEY', 'Se requiere una clave de idempotencia válida.');
+  const request = {
+    ingredientId: input.ingredientId, movementType: input.movementType,
+    quantityDelta: decimal(delta), unitCostMinor: String(input.unitCostMinor ?? 0),
+    referenceType: input.referenceType ?? null, referenceId: input.referenceId ?? null,
+    actorId: input.actorId, note: input.note ?? null
+  };
+  const requestHash = hash(request);
+  const prior = await tx.query(
+    'SELECT request_hash,movement_id FROM nodaltra_inventory_movements WHERE tenant_id=$1 AND location_id=$2 AND idempotency_key=$3',
+    [input.tenantId, input.locationId, key]
+  );
+  if (prior.rowCount) {
+    if (prior.rows[0].request_hash !== requestHash) throw fail('INVENTORY_IDEMPOTENCY_CONFLICT', 'La clave de movimiento ya fue utilizada con otros datos.', 409);
+    return { movementId: prior.rows[0].movement_id, replayed: true };
+  }
+
+  const balance = await tx.query(
+    'SELECT quantity,average_unit_cost_minor FROM nodaltra_inventory_balances WHERE tenant_id=$1 AND location_id=$2 AND ingredient_id=$3 FOR UPDATE',
+    [input.tenantId, input.locationId, input.ingredientId]
+  );
+  if (!balance.rowCount) throw fail('INVENTORY_ITEM_NOT_FOUND', 'No existe el ingrediente o su saldo inicial.', 404);
+  const current = micros(String(balance.rows[0].quantity), 'stock');
+  const next = current + delta;
+  if (next < 0n) throw fail('INSUFFICIENT_STOCK', 'Existencia insuficiente para completar el movimiento.', 409);
+
+  const cost = String(input.unitCostMinor ?? 0);
+  if (!/^\d{1,12}(?:\.\d{1,4})?$/.test(cost)) throw fail('INVALID_UNIT_COST', 'El costo unitario no es válido.');
+  const movementId = randomUUID();
+  await tx.query(
+    'INSERT INTO nodaltra_inventory_movements(tenant_id,location_id,movement_id,ingredient_id,movement_type,quantity_delta,unit_cost_minor,idempotency_key,request_hash,reference_type,reference_id,actor_id,note) VALUES($1,$2,$3,$4,$5,$6::numeric,$7::numeric,$8,$9,$10,$11,$12,$13)',
+    [input.tenantId,input.locationId,movementId,input.ingredientId,input.movementType,decimal(delta),cost,key,requestHash,input.referenceType ?? null,input.referenceId ?? null,input.actorId,input.note ?? null]
+  );
+
+  if (input.direction === 'in' && Number(cost) > 0) {
+    await tx.query(
+      'UPDATE nodaltra_inventory_balances SET average_unit_cost_minor=CASE WHEN quantity=0 THEN $4::numeric ELSE ((quantity*average_unit_cost_minor)+($3::numeric*$4::numeric))/(quantity+$3::numeric) END,quantity=quantity+$3::numeric,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND ingredient_id=$5',
+      [input.tenantId,input.locationId,decimal(quantity),cost,input.ingredientId]
+    );
+  } else {
+    await tx.query(
+      'UPDATE nodaltra_inventory_balances SET quantity=quantity+$3::numeric,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND ingredient_id=$4',
+      [input.tenantId,input.locationId,decimal(delta),input.ingredientId]
+    );
+  }
+  return { movementId, replayed: false };
+}
+
+/** Consumes configured recipe ingredients inside the exact order-acceptance transaction. */
+export async function consumeOrderInventory(tx, { tenantId, locationId, userId, orderId, lines }) {
+  for (const line of lines) {
+    const product = await tx.query(
+      'SELECT inventory_tracked FROM nodaltra_catalog_items WHERE tenant_id=$1 AND location_id=$2 AND item_id=$3',
+      [tenantId,locationId,line.itemId]
+    );
+    if (!product.rowCount || !product.rows[0].inventory_tracked) continue;
+    const recipe = await tx.query(
+      'SELECT ingredient_id,quantity_per_product FROM nodaltra_product_recipe_lines WHERE tenant_id=$1 AND location_id=$2 AND product_id=$3 ORDER BY ingredient_id',
+      [tenantId,locationId,line.itemId]
+    );
+    if (!recipe.rowCount) throw fail('INVENTORY_RECIPE_REQUIRED', 'El producto ' + line.itemName + ' controla inventario, pero no tiene receta configurada.', 409);
+    for (const component of recipe.rows) {
+      const required = multiplyQuantity(micros(String(component.quantity_per_product), 'recipe quantity'), line.quantity);
+      await recordInventoryMovement(tx, {
+        tenantId,locationId,actorId:userId,ingredientId:component.ingredient_id,
+        movementType:'order_consumption',direction:'out',quantity:decimal(required),
+        idempotencyKey:'order:'+orderId+':line:'+line.lineNumber+':ingredient:'+component.ingredient_id,
+        referenceType:'order',referenceId:orderId,note:'Consumo automático por orden aceptada'
+      });
+    }
+  }
+}
+
+export async function createInventoryItem(tx, { tenantId, locationId, ingredientId, sku, name, baseUnit }) {
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(sku || '') || !['g','ml','unit'].includes(baseUnit) || typeof name !== 'string' || !name.trim() || name.trim().length > 160) {
+    throw fail('INVALID_INVENTORY_ITEM', 'SKU, nombre o unidad base no válidos.');
+  }
+  await tx.query(
+    'INSERT INTO nodaltra_inventory_items(tenant_id,location_id,ingredient_id,sku,name,base_unit) VALUES($1,$2,$3,$4,$5,$6)',
+    [tenantId,locationId,ingredientId,sku,name.trim(),baseUnit]
+  );
+  await tx.query(
+    'INSERT INTO nodaltra_inventory_balances(tenant_id,location_id,ingredient_id,quantity,average_unit_cost_minor) VALUES($1,$2,$3,0,0)',
+    [tenantId,locationId,ingredientId]
+  );
+  return { ingredientId, sku, name: name.trim(), baseUnit, quantity: '0' };
+}
+
+export async function setProductRecipe(tx, { tenantId, locationId, productId, components }) {
+  if (!Array.isArray(components) || components.length < 1 || components.length > 100) throw fail('INVALID_RECIPE', 'La receta debe incluir entre 1 y 100 ingredientes.');
+  const seen = new Set();
+  const normalized = components.map(component => {
+    if (!component || typeof component.ingredientId !== 'string' || seen.has(component.ingredientId)) throw fail('INVALID_RECIPE', 'Cada ingrediente debe ser único.');
+    seen.add(component.ingredientId);
+    return { ingredientId: component.ingredientId, quantity: decimal(micros(component.quantity, 'recipe quantity')) };
+  });
+  await tx.query(
+    'INSERT INTO nodaltra_product_recipes(tenant_id,location_id,product_id,recipe_version) VALUES($1,$2,$3,1) ON CONFLICT(tenant_id,location_id,product_id) DO UPDATE SET recipe_version=nodaltra_product_recipes.recipe_version+1,updated_at=now()',
+    [tenantId,locationId,productId]
+  );
+  await tx.query('DELETE FROM nodaltra_product_recipe_lines WHERE tenant_id=$1 AND location_id=$2 AND product_id=$3',[tenantId,locationId,productId]);
+  for (const component of normalized) {
+    await tx.query(
+      'INSERT INTO nodaltra_product_recipe_lines(tenant_id,location_id,product_id,ingredient_id,quantity_per_product) VALUES($1,$2,$3,$4,$5::numeric)',
+      [tenantId,locationId,productId,component.ingredientId,component.quantity]
+    );
+  }
+  await tx.query('UPDATE nodaltra_catalog_items SET inventory_tracked=true,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND item_id=$3',[tenantId,locationId,productId]);
+  return { productId, ingredientCount: normalized.length };
+}
+
+export async function readInventoryOverview(tx, { tenantId, locationId }) {
+  const [items, movements] = await Promise.all([
+    tx.query(
+      'SELECT i.ingredient_id AS "ingredientId",i.sku,i.name,i.base_unit AS "baseUnit",b.quantity::text AS quantity,b.average_unit_cost_minor::text AS "averageUnitCostMinor",b.updated_at AS "updatedAt" FROM nodaltra_inventory_items i JOIN nodaltra_inventory_balances b USING(tenant_id,location_id,ingredient_id) WHERE i.tenant_id=$1 AND i.location_id=$2 AND i.status=\'active\' ORDER BY i.name LIMIT 500',
+      [tenantId,locationId]
+    ),
+    tx.query(
+      'SELECT movement_id AS "movementId",ingredient_id AS "ingredientId",movement_type AS "movementType",quantity_delta::text AS "quantityDelta",idempotency_key AS "idempotencyKey",reference_type AS "referenceType",reference_id AS "referenceId",occurred_at AS "occurredAt" FROM nodaltra_inventory_movements WHERE tenant_id=$1 AND location_id=$2 ORDER BY occurred_at DESC LIMIT 100',
+      [tenantId,locationId]
+    )
+  ]);
+  return { items: items.rows, recentMovements: movements.rows };
+}
