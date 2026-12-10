@@ -51,16 +51,22 @@ npm run dev
 
 El deploy es fail-closed. Debe existir una conexión Hyperdrive real y valores de configuración de Supabase antes de ejecutar \`npm run deploy\`.
 
-## Backups cifrados en R2
+## Backups PostgreSQL cifrados en GitHub Actions
 
-Se incluye `.github/workflows/nodaltra-postgres-backup.yml` (diario a las 06:17 UTC y manual) y scripts de backup/restore. No está activo hasta agregar estos GitHub Secrets/Variables:
-- Secrets: `SUPABASE_BACKUP_DATABASE_URL`, `NODALTRA_BACKUP_AGE_RECIPIENT`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_R2_ACCESS_KEY_ID`, `CLOUDFLARE_R2_SECRET_ACCESS_KEY`.
-- Variable: `NODALTRA_BACKUP_BUCKET`.
-- Crea previamente un bucket R2 y una clave S3 con permisos de lectura/escritura/listado/borrado solo para ese bucket. La clave de cifrado `age` privada debe permanecer offline; solo su recipient público se configura en GitHub.
-- El script genera formato custom de pg_dump, cifra antes de salir del runner, sube el objeto cifrado y conserva 14 días. El borrado por retención se limita al prefijo `postgresql/` y el proceso falla si no puede completar el listado o si la retención supera 9 GiB. Antes de cifrar valida el archivo con `pg_restore --list`; después de subirlo, consulta `head-object` y compara tamaño y metadata SHA-256 del objeto remoto. Esto verifica el archivo almacenado, pero no sustituye un ensayo de restauración real.
-- Para restaurar: instala `age`, `awscli` y `postgresql-client`; define `NODALTRA_AGE_IDENTITY_FILE` con la clave privada offline, `BACKUP_OBJECT_KEY`, credenciales R2 y una base de datos vacía/desechable como `RESTORE_DATABASE_URL`. Exige `RESTORE_CONFIRMATION=RESTORE_TO_EMPTY_OR_DISPOSABLE_DATABASE`. Después recrea el rol runtime y vuelve a aplicar permisos; no conecta el Worker automáticamente.
+El flujo vigente utiliza GitHub Actions y artefactos cifrados con `age`. No requiere activar R2 ni agregar una tarjeta.
 
-No se ha ejecutado un backup: no existen las credenciales Supabase/R2 en el entorno actual. La inclusión del workflow no equivale a contar con una copia verificada. Antes de datos reales se debe hacer una restauración de ensayo y registrar su resultado.
+Configuración en GitHub → Settings → Secrets and variables → Actions:
+- Secret `SUPABASE_BACKUP_DATABASE_URL`: URI PostgreSQL de Supabase con SSL y permisos de lectura para los esquemas/tablas que deban respaldarse.
+- Variable `NODALTRA_BACKUP_AGE_RECIPIENT`: recipient público `age1...` correspondiente a una identidad privada generada y guardada fuera de GitHub.
+- La identidad privada `age` se conserva offline y solo se usa para restaurar. Si se pierde, los respaldos no podrán descifrarse.
+
+El workflow genera un dump PostgreSQL en formato custom, valida su estructura, cifra antes de subirlo, y verifica SHA-256/tamaño mediante un manifiesto. Los artefactos expiran a los 14 días.
+
+**Aviso de privacidad:** este repositorio es público. Los artefactos de Actions pueden ser accesibles para personas con acceso de lectura al repositorio; por eso solo se sube el ciphertext cifrado, nunca dumps en claro, claves privadas ni credenciales. El nombre, tamaño y manifiesto del respaldo no son confidenciales. Si no se acepta esa exposición de metadatos/ciphertext, no debe ejecutarse este flujo mientras el repositorio siga público.
+
+El schedule diario (06:17 UTC) y `workflow_dispatch` solo pueden ejecutarse cuando el workflow esté disponible en la rama por defecto de GitHub. La rama de desarrollo actual valida scripts y CI, pero no activa el schedule por sí sola. Una ejecución exitosa que suba el artefacto tampoco demuestra recuperación: antes de declarar recuperación validada debe completarse un restore en una base separada y desechable.
+
+Para restaurar, descarga el artefacto completo, extrae el dump cifrado y el manifiesto, y ejecuta `scripts/restore-postgres-from-artifact.sh` con `RESTORE_DATABASE_URL`, `BACKUP_ARTIFACT_DIR`, `NODALTRA_AGE_IDENTITY_FILE` y `RESTORE_CONFIRMATION=RESTORE_TO_EMPTY_OR_DISPOSABLE_DATABASE`. El script verifica manifiesto, nombre, tamaño y SHA-256 antes de descifrar y restaurar.
 
 ## Rate limiting
 
