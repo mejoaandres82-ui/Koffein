@@ -8,6 +8,7 @@ on:
       - "packages/nodaltra-postgres-command-ledger/**"
       - "apps/koffein-control/command-ingress.mjs"
       - "docs/NODALTRA_FREE_STACK_AND_PERFORMANCE.md"
+      - "docs/**"
       - ".github/workflows/nodaltra-cloudflare-api.yml"
   push:
     branches: [feat/nodaltra-cloudflare-edge-runtime]
@@ -16,6 +17,7 @@ on:
       - "packages/nodaltra-postgres-command-ledger/**"
       - "apps/koffein-control/command-ingress.mjs"
       - "docs/NODALTRA_FREE_STACK_AND_PERFORMANCE.md"
+      - "docs/**"
       - ".github/workflows/nodaltra-cloudflare-api.yml"
   schedule:
     - cron: "17 6 * * *"
