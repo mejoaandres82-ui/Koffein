@@ -26,6 +26,12 @@ function requireHttpsOrigin(name, value) {
 requireHttpsOrigin("SUPABASE_URL", process.env.SUPABASE_URL);
 requireHttpsOrigin("APP_ORIGIN", process.env.APP_ORIGIN);
 
+if (!process.env.SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_") ||
+    process.env.SUPABASE_PUBLISHABLE_KEY.length <= "sb_publishable_".length) {
+  process.stderr.write("SUPABASE_PUBLISHABLE_KEY debe ser una clave pública sb_publishable_ válida; no uses sb_secret_, service_role ni una clave JWT antigua.\\n");
+  process.exit(1);
+}
+
 if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(process.env.CLOUDFLARE_HYPERDRIVE_ID)) {
   process.stderr.write("CLOUDFLARE_HYPERDRIVE_ID no parece un UUID Hyperdrive válido.\\n");
   process.exit(1);
