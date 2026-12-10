@@ -18,7 +18,7 @@ function normalizeEmail(value) {
 /** Creates a 256-bit, single-use invitation. Only its SHA-256 digest is persisted. */
 export async function createInvitation(tx, {
   tenantId, locationId, userId, email, roleId, scopeType = 'location',
-  scopeId = locationId, appOrigin, now = () => new Date()
+  scopeId = locationId, appOrigin, permissions = [], now = () => new Date()
 }) {
   const normalizedEmail = normalizeEmail(email);
   if (!uuid(roleId) || !['tenant','location'].includes(scopeType)) throw fail('INVALID_INVITATION', 'El rol o alcance de la invitación no es válido.');
@@ -31,6 +31,14 @@ export async function createInvitation(tx, {
 
   const role = await tx.query('SELECT role_id FROM nodaltra_roles WHERE tenant_id=$1 AND role_id=$2',[tenantId,roleId]);
   if (!role.rowCount) throw fail('INVITATION_ROLE_NOT_FOUND', 'El rol no existe en esta organización.', 404);
+  const targetPermissions = await tx.query(
+    'SELECT permission_code FROM nodaltra_role_permissions WHERE tenant_id=$1 AND role_id=$2',
+    [tenantId,roleId]
+  );
+  const allowed = new Set(Array.isArray(permissions) ? permissions : []);
+  if (targetPermissions.rows.some(row => !allowed.has(row.permission_code))) {
+    throw fail('INVITATION_PERMISSION_ESCALATION', 'No puedes asignar permisos que tu cuenta no posee.', 403);
+  }
   if (scopeType === 'location') {
     const location = await tx.query("SELECT location_id FROM nodaltra_locations WHERE tenant_id=$1 AND location_id=$2 AND status='active'",[tenantId,scopeId]);
     if (!location.rowCount) throw fail('INVITATION_LOCATION_NOT_FOUND', 'La sucursal no existe o está suspendida.', 404);
