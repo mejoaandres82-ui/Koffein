@@ -73,6 +73,7 @@ app.use("*", async (context, next) => {
       path === "/api/platform/bootstrap" ||
       path === "/api/devices/register" ||
       path.startsWith("/api/inventory/") ||
+      path.startsWith("/api/members/invitations") ||
       /^\/api\/devices\/[^/]+\/revoke$/.test(path)
     ) {
       bindingName = "MUTATION_LIMITER";
