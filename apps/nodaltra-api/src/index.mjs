@@ -571,33 +571,39 @@ export async function runScheduledKitchenProjection(env) {
     return result.rows;
   });
   const workerId = "nodaltra-cron-" + randomUUID();
-  const batches = [];
-  let claimed = 0;
-  for (const scope of scopes) {
-    try {
-      const batch = await publishOutboxBatch(pool, {
-        context: scope,
-        workerId,
-        limit: 20,
-        leaseSeconds: 60,
-        maxAttempts: 12,
-        topics: ["order.accept"],
-        deliver: (event, metadata) => deliverKitchenOutboxEvent(pool, {
-          context: scope, event, topic: metadata.topic
-        })
-      });
-      claimed += batch.claimed;
-      batches.push({ tenantId: scope.tenantId, locationId: scope.locationId, ...batch });
-    } catch (error) {
-      batches.push({
-        tenantId: scope.tenantId,
-        locationId: scope.locationId,
-        status: "failed",
-        errorCode: typeof error?.code === "string" ? error.code : "DISPATCH_FAILED"
-      });
+  const totals = { scopes: scopes.length, claimed: 0, published: 0, retryScheduled: 0, deadLettered: 0, leaseLost: 0, failedScopes: 0 };
+  // Bound fan-out: Hyperdrive pools connections, but the Worker must not open
+  // an unbounded number of per-scope PostgreSQL clients at once.
+  const concurrency = 10;
+  for (let offset = 0; offset < scopes.length; offset += concurrency) {
+    const page = scopes.slice(offset, offset + concurrency);
+    const batches = await Promise.all(page.map(async scope => {
+      try {
+        return await publishOutboxBatch(pool, {
+          context: scope,
+          workerId,
+          limit: 20,
+          leaseSeconds: 60,
+          maxAttempts: 12,
+          topics: ["order.accept"],
+          deliver: (event, metadata) => deliverKitchenOutboxEvent(pool, {
+            context: scope, event, topic: metadata.topic
+          })
+        });
+      } catch (error) {
+        return { failed: true, errorCode: typeof error?.code === "string" ? error.code : "DISPATCH_FAILED" };
+      }
+    }));
+    for (const batch of batches) {
+      if (batch.failed) { totals.failedScopes += 1; continue; }
+      totals.claimed += batch.claimed;
+      totals.published += batch.results.filter(item => item.status === "published").length;
+      totals.retryScheduled += batch.results.filter(item => item.status === "retry_scheduled").length;
+      totals.deadLettered += batch.results.filter(item => item.status === "dead_lettered").length;
+      totals.leaseLost += batch.results.filter(item => item.status === "lease_lost").length;
     }
   }
-  return { skipped: false, scopes: scopes.length, claimed, batches };
+  return { skipped: false, ...totals };
 }
 
 export default {
