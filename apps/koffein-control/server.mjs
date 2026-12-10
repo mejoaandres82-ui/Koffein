@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { ensureIdentityAccessSchema, authenticatePassword, createSession, getActiveSession, revokeSession, hashPassword } from './identity-access.mjs';
-import { resolveAuthorizationContext } from './authorization-context.mjs';
+import { resolveAuthorizationContext, requirePermission } from './authorization-context.mjs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -80,6 +80,14 @@ function assertLocalRequest(request, host, port) {
 }
 
 
+function assertBranchScope(db, branchId, authorization) {
+  if (typeof branchId !== 'string' || !branchId) throw new ControlStoreError('BRANCH_REQUIRED', 'Indica branchId.');
+  const branch = db.prepare('SELECT tenant_id,location_id FROM branches WHERE id=?').get(branchId);
+  if (!branch || branch.tenant_id !== authorization.tenantId || branch.location_id !== authorization.locationId) {
+    throw new ControlStoreError('BRANCH_OUT_OF_SCOPE', 'La sucursal no pertenece al ámbito activo.', 404);
+  }
+}
+
 async function performDatabaseAudit(controlStore, schemaStudio) {
   const diagnostics = inspectDatabaseHealth(controlStore,schemaStudio);
   if (diagnostics.status === 'critical') {
@@ -102,6 +110,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
   }
   const controlStore = store || new ControlStore(databasePath || path.join(homedir(), '.koffein-control', 'control.sqlite'));
   ensureIdentityAccessSchema(controlStore.db);
+  const authRequired = authConfig.KOFFEIN_REQUIRE_AUTH === 'true';
   const schemaStudio = new SchemaStudio(controlStore);
   let effectivePort = port;
   const server = http.createServer(async (request, response) => {
@@ -197,6 +206,22 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           const authorization = resolveAuthorizationContext(controlStore.db,{userId:session.userId,tenantId,locationId});
           return sendJson(response,200,{ok:true,user,authorization});
         }
+        let requestAuth = null;
+        if (authRequired && !(request.method === 'GET' && url.pathname === '/api/health')) {
+          const token = readCookie(request, SESSION_COOKIE);
+          const session = token ? getActiveSession(controlStore.db, token) : null;
+          if (!session) throw new ControlStoreError('AUTHENTICATION_REQUIRED', 'Inicia sesión para continuar.', 401);
+          const tenantId = request.headers['x-tenant-id'];
+          const locationId = request.headers['x-location-id'];
+          const authorization = resolveAuthorizationContext(controlStore.db, {
+            userId: session.userId, tenantId, locationId
+          });
+          const permission = url.pathname.startsWith('/api/database/')
+            ? 'platform.organization.manage'
+            : request.method === 'GET' ? 'operations.read' : 'operations.manage';
+          requirePermission(authorization, permission);
+          requestAuth = { session, authorization };
+        }
         if (request.method === 'GET' && url.pathname === '/api/health') {
           return sendJson(response, 200, { ok: true, storage: 'sqlite', aiConfigured: Boolean(process.env.KOFFEIN_AI_ENDPOINT && process.env.KOFFEIN_AI_API_KEY && process.env.KOFFEIN_AI_MODEL), ...controlStore.health() });
         }
@@ -208,6 +233,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
         }
         if (request.method === 'GET' && url.pathname === '/api/database/intelligence') {
           const branchId=url.searchParams.get('branchId')||'branch-queretaro-demo';
+          if (requestAuth) assertBranchScope(controlStore.db,branchId,requestAuth.authorization);
           const workspace=controlStore.getLatestWorkspace(branchId);
           const intelligence=buildBusinessIntelligence({schemaTables:schemaStudio.inspect().tables,eventCounts:controlStore.getDomainEventCounts(branchId),workspace:workspace?.state||null,projectionState:controlStore.getDomainProjectionState(branchId)});
           return sendJson(response,200,{...intelligence,branchId,workspaceVersion:workspace?.version||0});
@@ -219,6 +245,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
         if (request.method === 'GET' && url.pathname === '/api/operations') {
           const branchId = url.searchParams.get('branchId');
           if (!branchId) throw new ControlStoreError('BRANCH_REQUIRED', 'Indica branchId.');
+          if (requestAuth) assertBranchScope(controlStore.db,branchId,requestAuth.authorization);
           const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
           return sendJson(response, 200, controlStore.getOperations(branchId, limit));
         }
@@ -226,14 +253,21 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           const branchId = url.searchParams.get('branchId');
           const branchName = url.searchParams.get('branchName');
           if (!branchId || !branchName) throw new ControlStoreError('BRANCH_REQUIRED', 'Indica branchId y branchName.');
+          if (requestAuth) assertBranchScope(controlStore.db,branchId,requestAuth.authorization);
           return sendJson(response, 200, controlStore.getWorkspace({ branchId, branchName }));
         }
         if (request.method === 'PUT' && url.pathname === '/api/workspace') {
           const body = await readJson(request, 2 * 1024 * 1024 + 16 * 1024);
+          if (requestAuth) assertBranchScope(controlStore.db,body?.branchId,requestAuth.authorization);
           return sendJson(response, 200, { ok:true, ...controlStore.saveWorkspace(body) });
         }
         if (request.method === 'POST' && url.pathname === '/api/operations') {
-          const result = controlStore.appendOperation(await readJson(request));
+          const body = await readJson(request);
+          if (requestAuth) {
+            assertBranchScope(controlStore.db,body?.branchId,requestAuth.authorization);
+            body.actorId = requestAuth.session.userId;
+          }
+          const result = controlStore.appendOperation(body);
           return sendJson(response, result.replayed ? 200 : 201, { ok: true, ...result });
         }
         if (request.method === 'POST' && url.pathname === '/api/database/proposals') {
@@ -247,7 +281,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
         const proposalRoute = url.pathname.match(/^\/api\/database\/proposals\/([a-f0-9-]{36})\/(apply|reject)$/i);
         if (request.method === 'POST' && proposalRoute) {
           const body = await readJson(request);
-          const actor = typeof body?.actor === 'string' && /^[a-zA-Z0-9_-]{2,80}$/.test(body.actor) ? body.actor : 'local-admin';
+          const actor = requestAuth?.session.userId || (typeof body?.actor === 'string' && /^[a-zA-Z0-9_-]{2,80}$/.test(body.actor) ? body.actor : 'local-admin');
           const result = proposalRoute[2] === 'apply'
             ? schemaStudio.applyProposal(proposalRoute[1],actor)
             : schemaStudio.rejectProposal(proposalRoute[1],actor);
