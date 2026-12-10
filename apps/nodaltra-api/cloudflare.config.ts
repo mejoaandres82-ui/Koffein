@@ -3,6 +3,7 @@ import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 const hyperdriveId = process.env.CLOUDFLARE_HYPERDRIVE_ID;
 
 export default defineConfig({
+  accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
   worker: defineWorker({
     name: "nodaltra-api",
     entrypoint: "./src/index.mjs",
@@ -12,6 +13,21 @@ export default defineConfig({
       htmlHandling: "none",
       notFoundHandling: "single-page-application",
       runWorkerFirst: ["/api/*", "/healthz", "/readyz"]
+    },
+    observability: {
+      enabled: true,
+      headSamplingRate: 0.1,
+      redactQueryString: true,
+      logs: {
+        enabled: true,
+        invocationLogs: true,
+        persist: true
+      },
+      traces: {
+        enabled: true,
+        headSamplingRate: 0.05,
+        persist: true
+      }
     },
     env: {
       ASSETS: bindings.assets(),
