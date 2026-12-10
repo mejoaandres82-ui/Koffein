@@ -48,7 +48,8 @@ function sendJson(response, status, body, headers = {}) {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
     'x-content-type-options': 'nosniff',
-    'referrer-policy': 'no-referrer'
+    'referrer-policy': 'no-referrer',
+    ...headers
   });
   response.end(JSON.stringify(body));
 }
