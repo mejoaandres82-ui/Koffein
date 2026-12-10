@@ -11,7 +11,8 @@
     "build": "vite build",
     "test": "node --test",
     "check:deploy": "node scripts/check-deploy-config.mjs",
-    "deploy": "npm run check:deploy && cf deploy"
+    "deploy": "npm run check:deploy && cf deploy",
+    "check:budget": "node scripts/check-bundle-budget.mjs"
   },
   "dependencies": {
     "hono": "4.13.24",
