@@ -16,8 +16,7 @@ CREATE POLICY nodaltra_scope ON nodaltra_catalog_control
 
 -- Existing locations keep their integration-owned catalog; new bootstrap locations are manual.
 INSERT INTO nodaltra_catalog_control(tenant_id,location_id,source_mode)
-SELECT tenant_id,location_id,'external' FROM nodaltra_catalog_items
-GROUP BY tenant_id,location_id
+SELECT tenant_id,location_id,'external' FROM nodaltra_locations
 ON CONFLICT (tenant_id,location_id) DO NOTHING;
 
 -- Catalog editing is deliberately separate from general order operations.
