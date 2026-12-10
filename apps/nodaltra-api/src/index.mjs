@@ -216,8 +216,8 @@ app.post("/api/platform/bootstrap", async context => {
   const roleId = randomUUID();
   const bindingId = randomUUID();
   const roles = [
-    { roleId, code: "owner", name: "Propietario", permissions: ["operations.read", "operations.manage", "platform.organization.manage"] },
-    { roleId: randomUUID(), code: "manager", name: "Gerente", permissions: ["operations.read", "operations.manage"] },
+    { roleId, code: "owner", name: "Propietario", permissions: ["operations.read", "operations.manage", "team.manage", "platform.organization.manage"] },
+    { roleId: randomUUID(), code: "manager", name: "Gerente", permissions: ["operations.read", "operations.manage", "team.manage"] },
     { roleId: randomUUID(), code: "operator", name: "Operador", permissions: ["operations.read", "operations.manage"] },
     { roleId: randomUUID(), code: "viewer", name: "Solo lectura", permissions: ["operations.read"] }
   ];
@@ -324,7 +324,7 @@ app.get("/api/catalog/items", async context => {
 
 app.get("/api/members/roles", async context => {
   const user = await requireUser(context, context.env || {});
-  const roles = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.manage", async (client, authorization) => {
+  const roles = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "team.manage", async (client, authorization) => {
     const result = await client.query(
       "SELECT r.role_id AS \"roleId\",r.code,r.name,COALESCE(array_agg(rp.permission_code) FILTER (WHERE rp.permission_code IS NOT NULL),'{}') AS permissions " +
       "FROM nodaltra_roles r LEFT JOIN nodaltra_role_permissions rp ON rp.tenant_id=r.tenant_id AND rp.role_id=r.role_id " +
@@ -338,7 +338,7 @@ app.get("/api/members/roles", async context => {
 
 app.get("/api/members/invitations", async context => {
   const user = await requireUser(context, context.env || {});
-  const invitations = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.manage", async (client, authorization) => {
+  const invitations = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "team.manage", async (client, authorization) => {
     return listInvitations(client, { ...authorization, canManageTenant: authorization.permissions.includes("platform.organization.manage") });
   });
   return context.json({ invitations });
@@ -348,7 +348,8 @@ app.post("/api/members/invitations", async context => {
   requireOrigin(context, context.env || {});
   const user = await requireUser(context, context.env || {});
   const body = ensureBodyObject(await readJson(context, 8 * 1024));
-  const invitation = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.manage", async (client, authorization) => {
+  const invitation = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "team.manage", async (client, authorization) => {
+    if (body.scopeType && !["tenant","location"].includes(body.scopeType)) throw new HttpInputError("INVALID_INVITATION_SCOPE", "El alcance de invitación no es válido.");
     const scopeType = body.scopeType === "tenant" ? "tenant" : "location";
     if (scopeType === "tenant" && !authorization.permissions.includes("platform.organization.manage")) {
       throw new AuthorizationError("PERMISSION_DENIED", "Solo un administrador de la organización puede invitar a todo el tenant.", 403);
@@ -370,7 +371,7 @@ app.post("/api/members/invitations", async context => {
 app.post("/api/members/invitations/:invitationId/revoke", async context => {
   requireOrigin(context, context.env || {});
   const user = await requireUser(context, context.env || {});
-  const result = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.manage", async (client, authorization) => {
+  const result = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "team.manage", async (client, authorization) => {
     return revokeInvitation(client, {
       tenantId: authorization.tenantId,
       locationId: authorization.locationId,
