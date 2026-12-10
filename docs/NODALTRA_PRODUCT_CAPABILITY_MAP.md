@@ -20,7 +20,7 @@ Principios:
 | Identidad y sesión | Supabase Auth, JWT/JWKS, cookies seguras, refresh/logout | Recorrido E2E con usuario real y correo confirmado |
 | Organización y sucursales | Bootstrap de primer propietario, scopes, RLS | Alta/edición de sucursales y configuración de negocio |
 | Roles y equipo | Propietario/Gerente/Operador/Lectura, invitaciones de un uso, suspensión | Edición granular de roles y flujo de correo transaccional |
-| Catálogo | Lectura de artículos activos; importación de snapshots HMAC | Editor completo, categorías, variantes, modificadores, disponibilidad, imágenes e historial de precio |
+| Catálogo | Lectura activa; alta/edición y activación de productos en modo manual; modo de origen por sucursal (manual/externo); snapshots HMAC bloqueados al tomar control interno; permiso catalog.manage para propietario/gerente | Categorías, variantes, modificadores, imágenes, historial de precio y pruebas E2E de navegador |
 | Pedidos | Alta con precio calculado por servidor, ledger e idempotencia | Estados comerciales completos, notas, descuentos autorizados, impresión/recibo |
 | Cocina/KDS | Recepción, tickets, transición de estado, Outbox/Inbox | Vista de producción validada en dispositivos reales, estaciones y tiempos |
 | Inventario | Ingredientes, ledger append-only, entradas/ajustes/mermas, recetas y consumo/reversión atómica | Proveedores, compras, conteos, alertas y costos históricos completos |
@@ -80,7 +80,7 @@ Principios:
 4. Mantener la UI como cliente de API; no duplicar reglas de negocio en el navegador.
 
 ### Fase C — completar funciones comerciales
-1. Catálogo administrable (categorías, productos, variantes/modificadores, disponibilidad e historial), después de fijar autoridad de datos.
+1. Completar catálogo comercial (categorías, variantes/modificadores, imágenes e historial de precios) sobre el contrato de origen manual/externo ya establecido.
 2. Ventas/POS y caja: turnos, pagos, métodos, cierre y conciliación.
 3. Compras/proveedores y reabastecimiento de inventario.
 4. Reportes operativos y financieros.
