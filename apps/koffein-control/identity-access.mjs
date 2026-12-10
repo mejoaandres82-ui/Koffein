@@ -56,6 +56,8 @@ export function hashPassword(password) {
   return ['scrypt', SCRYPT.N, SCRYPT.r, SCRYPT.p, salt.toString('base64url'), derived.toString('base64url')].join('$');
 }
 
+const DUMMY_PASSWORD_HASH = hashPassword(randomBytes(32).toString('base64url'));
+
 export function verifyPassword(password, encodedHash) {
   if (typeof password !== 'string' || typeof encodedHash !== 'string') return false;
   const parts = encodedHash.split('$');
@@ -85,30 +87,47 @@ export function setUserPassword(db, { userId, password }) {
     throw new IdentityAccessError('USER_NOT_ACTIVE', 'El usuario no existe o no está activo.', 404);
   }
   const changedAt = new Date().toISOString();
-  db.prepare(`
-    INSERT INTO user_credentials(user_id,password_hash,password_changed_at,failed_attempts,locked_until)
-    VALUES(?,?,?,0,NULL)
-    ON CONFLICT(user_id) DO UPDATE SET
-      password_hash=excluded.password_hash,
-      password_changed_at=excluded.password_changed_at,
-      failed_attempts=0,
-      locked_until=NULL
-  `).run(userId, hashPassword(password), changedAt);
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.prepare(`
+      INSERT INTO user_credentials(user_id,password_hash,password_changed_at,failed_attempts,locked_until)
+      VALUES(?,?,?,0,NULL)
+      ON CONFLICT(user_id) DO UPDATE SET
+        password_hash=excluded.password_hash,
+        password_changed_at=excluded.password_changed_at,
+        failed_attempts=0,
+        locked_until=NULL
+    `).run(userId, hashPassword(password), changedAt);
+    db.prepare(`
+      UPDATE auth_sessions SET revoked_at=?
+      WHERE user_id=? AND revoked_at IS NULL
+    `).run(changedAt, userId);
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
   return { userId, passwordChangedAt: changedAt };
 }
 
 export function authenticatePassword(db, { email, password, now = Date.now() }) {
   if (typeof email !== 'string' || typeof password !== 'string') return null;
+  const candidate = password.length <= MAX_PASSWORD_LENGTH ? password : password.slice(0, MAX_PASSWORD_LENGTH);
   const normalizedEmail = email.trim().toLowerCase();
-  if (!normalizedEmail || normalizedEmail.length > 254) return null;
+  if (!normalizedEmail || normalizedEmail.length > 254) {
+    verifyPassword(candidate, DUMMY_PASSWORD_HASH);
+    return null;
+  }
   const row = db.prepare(`
     SELECT u.id AS user_id,u.status,c.password_hash,c.failed_attempts,c.locked_until
     FROM users u JOIN user_credentials c ON c.user_id=u.id
     WHERE u.email_normalized=?
   `).get(normalizedEmail);
-  if (!row || row.status !== 'active') return null;
-  if (row.locked_until && Date.parse(row.locked_until) > now) return null;
-  if (!verifyPassword(password, row.password_hash)) {
+  if (!row || row.status !== 'active' || (row.locked_until && Date.parse(row.locked_until) > now)) {
+    verifyPassword(candidate, DUMMY_PASSWORD_HASH);
+    return null;
+  }
+  if (!verifyPassword(candidate, row.password_hash)) {
     const attempts = row.failed_attempts + 1;
     const lockDuration = attempts >= 5 ? Math.min(15, 2 ** Math.min(attempts - 5, 4)) * 60_000 : 0;
     const lockedUntil = lockDuration ? nowIso(now + lockDuration) : null;
