@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 const databaseUrl = process.env.NODALTRA_TEST_DATABASE_URL;
@@ -12,16 +13,16 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
   try {
     const { runMigrations, assertMigrationsCurrent, assertRuntimeRoleSafe } = await import('../src/postgres-runtime.mjs');
     const migrationResult = await runMigrations(admin);
-    assert.equal(migrationResult.applied.length, 10);
-    assert.deepEqual(migrationResult.versions, ['001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql','004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql','007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql','009_identity_authorization.sql','010_inventory_ledger.sql']);
-    assert.deepEqual(await assertMigrationsCurrent(admin), { ready: true, migrations: 10 });
+    assert.equal(migrationResult.applied.length, 11);
+    assert.deepEqual(migrationResult.versions, ['001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql','004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql','007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql','009_identity_authorization.sql','010_inventory_ledger.sql','011_membership_invitations.sql']);
+    assert.deepEqual(await assertMigrationsCurrent(admin), { ready: true, migrations: 11 });
     await admin.query("DROP ROLE IF EXISTS nodaltra_app");
     await admin.query("CREATE ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password' NOSUPERUSER NOBYPASSRLS");
     await runMigrations(admin,{appRole:'nodaltra_app'});
     assert.deepEqual(await assertRuntimeRoleSafe(app), { safe: true, role: 'nodaltra_app' });
-    assert.deepEqual(await assertMigrationsCurrent(app), { ready: true, migrations: 10 });
+    assert.deepEqual(await assertMigrationsCurrent(app), { ready: true, migrations: 11 });
 
-    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements'];
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
     assert.equal(flags.rowCount, protectedTables.length);
     for (const row of flags.rows) {
@@ -45,6 +46,9 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("INSERT INTO nodaltra_roles(tenant_id,role_id,code,name,is_system) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','owner','Owner',true),('tenant-b','44444444-4444-4444-8444-444444444444','owner','Owner',true)");
     await admin.query("INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','operations.read'),('tenant-a','33333333-3333-4333-8333-333333333333','operations.manage'),('tenant-b','44444444-4444-4444-8444-444444444444','operations.read')");
     await admin.query("INSERT INTO nodaltra_membership_role_bindings(tenant_id,binding_id,membership_id,role_id,scope_type,scope_id) VALUES ('tenant-a','55555555-5555-4555-8555-555555555555','11111111-1111-4111-8111-111111111111','33333333-3333-4333-8333-333333333333','tenant','*'),('tenant-b','66666666-6666-4666-8666-666666666666','22222222-2222-4222-8222-222222222222','44444444-4444-4444-8444-444444444444','tenant','*')");
+    const inviteToken = 'Z'.repeat(43);
+    const inviteTokenHash = createHash('sha256').update(inviteToken).digest('hex');
+    await admin.query("INSERT INTO nodaltra_invitations(tenant_id,invitation_id,email,token_hash,role_id,scope_type,scope_id,invited_by,expires_at) VALUES ('tenant-a','77777777-7777-4777-8777-777777777777','new@example.com',$1,'33333333-3333-4333-8333-333333333333','location','location-a',$2,now()+interval '7 days')",[inviteTokenHash,userA]);
 
 
     const client = await app.connect();
@@ -74,6 +78,8 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       assert.deepEqual(visibleInventory.rows.map(row => row.ingredient_id), ['beans'], 'inventory RLS exposes only the active tenant/location');
       const visibleBalance = await client.query('SELECT quantity::text FROM nodaltra_inventory_balances WHERE ingredient_id=\'beans\'');
       assert.equal(visibleBalance.rows[0].quantity, '1000.000000');
+      const visibleInvitations = await client.query('SELECT email FROM nodaltra_invitations');
+      assert.deepEqual(visibleInvitations.rows.map(row => row.email), ['new@example.com'], 'invitation RLS exposes only the active tenant');
       await client.query('SAVEPOINT tenant_violation');
       await assert.rejects(
         () => client.query("INSERT INTO nodaltra_catalog_items(tenant_id,location_id,item_id,name,price_minor,currency,status,catalog_version) VALUES ('tenant-b','location-b','forbidden','Forbidden',1,'MXN','active','0001')"),
@@ -92,11 +98,59 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
         error => error.code === '42501'
       );
       await client.query('ROLLBACK TO SAVEPOINT inventory_tenant_violation');
+      await client.query('SAVEPOINT invitation_tenant_violation');
+      await assert.rejects(
+        () => client.query("INSERT INTO nodaltra_invitations(tenant_id,invitation_id,email,token_hash,role_id,scope_type,scope_id,invited_by,expires_at) VALUES ('tenant-b','88888888-8888-4888-8888-888888888888','other@example.com','bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb','44444444-4444-4444-8444-444444444444','tenant','*',$1,now()+interval '7 days')",[userA]),
+        error => error.code === '42501'
+      );
+      await client.query('ROLLBACK TO SAVEPOINT invitation_tenant_violation');
       await client.query('ROLLBACK');
     } finally { client.release(); }
 
     await admin.query("INSERT INTO nodaltra_domain_events(event_id,tenant_id,location_id,aggregate_type,aggregate_id,aggregate_version,event_type,actor_id,request_id,payload) VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','tenant-a','location-a','order','order-a',1,'order.created','user-a','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','{}'::jsonb)");
     await admin.query("INSERT INTO nodaltra_outbox(event_id,tenant_id,location_id,topic,payload) VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','tenant-a','location-a','order.created','{}'::jsonb)");
+    // Invitation acceptance is atomic, email-bound, tenant-scoped and single-use.
+    const invitedUser = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    const invitationClient = await app.connect();
+    try {
+      await invitationClient.query('BEGIN');
+      const { acceptInvitation } = await import('../src/invitations.mjs');
+      const acceptedInvite = await acceptInvitation(invitationClient, {
+        tenantId:'tenant-a', locationId:'location-a', userId:invitedUser,
+        email:'new@example.com', displayName:'New teammate', token:inviteToken
+      });
+      assert.equal(acceptedInvite.accepted,true);
+      await invitationClient.query('COMMIT');
+    } catch(error) { await invitationClient.query('ROLLBACK'); throw error; }
+    finally { invitationClient.release(); }
+    const invitationVerify = await app.connect();
+    try {
+      await invitationVerify.query('BEGIN');
+      await invitationVerify.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[invitedUser]);
+      const member = await invitationVerify.query("SELECT membership_id FROM nodaltra_memberships WHERE user_id=$1",[invitedUser]);
+      const binding = await invitationVerify.query("SELECT role_id,scope_type,scope_id FROM nodaltra_membership_role_bindings WHERE membership_id=$1",[member.rows[0].membership_id]);
+      const accepted = await invitationVerify.query("SELECT accepted_at,accepted_by FROM nodaltra_invitations WHERE invitation_id='77777777-7777-4777-8777-777777777777'");
+      await invitationVerify.query('COMMIT');
+      assert.equal(member.rowCount,1);
+      assert.equal(binding.rowCount,1);
+      assert.equal(binding.rows[0].scope_type,'location');
+      assert.equal(binding.rows[0].scope_id,'location-a');
+      assert.ok(accepted.rows[0].accepted_at);
+      assert.equal(accepted.rows[0].accepted_by,invitedUser);
+    } finally { invitationVerify.release(); }
+    await assert.rejects(async () => {
+      const retryClient = await app.connect();
+      try {
+        await retryClient.query('BEGIN');
+        await acceptInvitation(retryClient, {
+          tenantId:'tenant-a',locationId:'location-a',userId:invitedUser,
+          email:'new@example.com',displayName:'New teammate',token:inviteToken
+        });
+        await retryClient.query('COMMIT');
+      } catch(error) { await retryClient.query('ROLLBACK'); throw error; }
+      finally { retryClient.release(); }
+    }, { code:'INVITATION_INVALID_OR_EXPIRED' });
+
     // Inventory deduction occurs at explicit order acceptance and is replay-safe.
     await admin.query("UPDATE nodaltra_catalog_items SET inventory_tracked=true WHERE tenant_id='tenant-a' AND location_id='location-a' AND item_id='sku-a'");
     await admin.query("INSERT INTO nodaltra_orders(tenant_id,location_id,order_id,status,currency,subtotal_minor,total_minor,catalog_snapshot,created_by,device_id) VALUES ('tenant-a','location-a','order-inventory','received','MXN',200,200,'{}'::jsonb,$1,'device-a')",[userA]);
