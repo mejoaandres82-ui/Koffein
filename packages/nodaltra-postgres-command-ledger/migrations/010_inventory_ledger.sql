@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS nodaltra_inventory_balances (
   ingredient_id text NOT NULL,
   quantity numeric(18,6) NOT NULL DEFAULT 0 CHECK(quantity >= 0),
   average_unit_cost_minor numeric(18,4) NOT NULL DEFAULT 0 CHECK(average_unit_cost_minor >= 0),
+  reorder_point numeric(18,6) NOT NULL DEFAULT 0 CHECK(reorder_point >= 0),
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY(tenant_id,location_id,ingredient_id),
   FOREIGN KEY(tenant_id,location_id,ingredient_id)
