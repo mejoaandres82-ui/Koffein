@@ -133,6 +133,31 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       assert.equal(ticketLines.rows[0].quantity, 2);
     } finally { kitchenClient.release(); }
 
+    const { createKitchenTicketLifecycleHandler } = await import('../src/kitchen-ticket-lifecycle.mjs');
+    const lifecycle = createKitchenTicketLifecycleHandler({now:()=>new Date('2026-12-10T12:05:00.000Z')});
+    const lifecycleClient = await app.connect();
+    try {
+      await lifecycleClient.query('BEGIN');
+      await lifecycleClient.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true),set_config('app.actor_id','user-a',true)");
+      const start = await lifecycle(lifecycleClient,{context:{...kitchenContext,userId:'user-a'},envelope:{aggregateId:kitchenEvent.eventId,commandType:'kitchen.ticket.start',payload:{},requestId:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'}});
+      assert.equal(start.result.status,'preparing');
+      await lifecycleClient.query('COMMIT');
+    } catch(error) { await lifecycleClient.query('ROLLBACK'); throw error; }
+    finally { lifecycleClient.release(); }
+    const verifyKitchen = await app.connect();
+    try {
+      await verifyKitchen.query('BEGIN');
+      await verifyKitchen.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)");
+      const ticket=await verifyKitchen.query("SELECT status FROM nodaltra_kitchen_tickets WHERE ticket_id=$1",[kitchenEvent.eventId]);
+      const audit=await verifyKitchen.query("SELECT from_status,to_status,actor_id FROM nodaltra_kitchen_ticket_transitions WHERE ticket_id=$1",[kitchenEvent.eventId]);
+      await verifyKitchen.query('COMMIT');
+      assert.equal(ticket.rows[0].status,'preparing');
+      assert.equal(audit.rowCount,1);
+      assert.equal(audit.rows[0].from_status,'queued');
+      assert.equal(audit.rows[0].to_status,'preparing');
+      assert.equal(audit.rows[0].actor_id,'user-a');
+    } finally { verifyKitchen.release(); }
+
     await assert.rejects(() => admin.query("UPDATE nodaltra_domain_events SET event_type='tampered' WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
     await assert.rejects(() => admin.query("DELETE FROM nodaltra_domain_events WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
   } finally {
