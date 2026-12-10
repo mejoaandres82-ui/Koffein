@@ -1,20 +1,19 @@
-# PostgreSQL command ledger
+# NODALTRA PostgreSQL command ledger
 
-First server-side persistence boundary for NODALTRA. It uses an injected pg-compatible pool and passes the same transaction client to the domain handler.
+This package contains the server-side command receipt/event/outbox transaction, the server-priced order vertical slice, device registry operations and a signed catalog snapshot adapter.
 
-- migrations/001_command_ledger.sql: device registry, aggregate versions, durable idempotency receipts, append-only domain events, transactional outbox and tenant/location RLS.
-- src/command-ledger.mjs: device verification, canonical request hashing, duplicate replay, optimistic concurrency, atomic commit and rollback.
-- migrations/002_order_vertical_slice.sql and src/order-submit.mjs: catalog-backed order creation with immutable line snapshots and initial `received` status.
+## Device registry
 
-The API must validate the envelope, authenticate the HttpOnly session, resolve current membership and permissions, then pass trusted tenantId/locationId/userId as context. Never derive scope or actor from the command payload. Device registration is an authenticated administrative task and is not exposed here.
+Use `registerDevice(pool, { tenantId, locationId, deviceId })` and `revokeDevice(...)` only after resolving the authenticated administrator's authorized scope. Never accept tenant or location identifiers from the device request. Revoked identifiers cannot be reactivated; issue a fresh device ID after re-enrollment. The command ledger checks active status on every command.
 
-The applyDomainCommand handler must enforce command-specific permissions and business invariants, perform canonical domain writes using the supplied transaction client, and throw on invalid transitions. Never open a second connection inside that handler.
+## Catalog synchronization
 
-Target PostgreSQL 16+. Apply migrations through a controlled deployment job, not application startup. Use a non-superuser role that does not own tables and cannot bypass RLS. Set transaction-local tenant/location/actor settings on every transaction. RLS is defense in depth, not authorization.
+`applyCatalogSnapshot` is an integration adapter, not a public browser endpoint. The caller must resolve tenant/location from trusted server-side integration configuration and provide a secret of at least 32 bytes. Signature format is HMAC-SHA256 over `timestamp.rawBody`, with a five-minute clock window. Catalog versions must increase monotonically; use sortable version identifiers (for example padded sequence numbers or ISO timestamps). Payload tenant/location fields are ignored; item IDs, names, integer minor-unit prices, currencies and status are validated. Each snapshot is applied in one transaction. This package does not connect to WooCommerce or store credentials; a deployment-specific adapter must fetch the authoritative WooCommerce catalog and sign/forward the snapshot.
 
-Outbox publishing, domain-specific handlers, production API routing, SQLite migration, multi-device browser sync and live financial/inventory enablement are intentionally not included. The Control server remains loopback-only.
+## Migrations
 
+Apply migrations in numeric order: `001_command_ledger.sql`, `002_order_vertical_slice.sql`, `003_device_registry_catalog_sync.sql`. Run with a non-superuser application role and verify RLS policies. The runtime must use transaction-local `app.tenant_id` and `app.location_id` settings.
 
-## First order command
+## Boundaries
 
-The `order.submit` handler accepts only product IDs and integer quantities. It reads active catalog rows inside the same transaction, computes prices server-side, stores a catalog snapshot, and creates order lines. Client-provided price fields are ignored. The catalog must be populated by a trusted synchronization process before the command can succeed. The handler does not capture payment, decrement stock, create kitchen tickets, or advance delivery status.
+No production PostgreSQL pool, WooCommerce credentials, payment, tax/CFDI, inventory consumption, kitchen workflow, delivery or outbox publisher is configured by this package. Control remains loopback-only. Tests are contract/unit tests unless a separately provisioned PostgreSQL integration suite is added.
