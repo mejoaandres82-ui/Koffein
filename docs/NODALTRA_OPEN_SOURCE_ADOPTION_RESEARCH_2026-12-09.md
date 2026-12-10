@@ -65,7 +65,7 @@ Estrellas aproximadas observadas en GitHub al corte de investigación; pueden va
 | [n8n-io/n8n](https://github.com/n8n-io/n8n) | 213k | Fair-code / Sustainable Use License, no OSI open source | Automatización e integraciones visuales | **Herramienta externa de operaciones**, nunca core transaccional; revisar licencia de uso comercial y despliegue |
 | [microsoft/playwright](https://github.com/microsoft/playwright) | 102k | Apache-2.0 | E2E real en Chromium, Firefox y WebKit | **Adoptar en CI** para recorridos de venta, cocina, inventario, compras y aislamiento multi-tenant |
 | [vitest-dev/vitest](https://github.com/vitest-dev/vitest) | 17.4k | MIT | Unit, component e integration testing para TS/JS | **Evaluar como estándar de tests** si el repo migra de node:test; no cambiar solo por popularidad |
-| [grafana/k6](https://github.com/grafana/k6) | >2k (verificar snapshot actual) | AGPL-3.0 | Load testing con JavaScript para HTTP/WebSocket/gRPC | **Adoptar en fase de pruebas de carga**, revisando licencia y evitando pruebas contra producción sin autorización |
+| [grafana/k6](https://github.com/grafana/k6) | 32.5k | AGPL-3.0 | Load testing con JavaScript para HTTP/WebSocket/gRPC | **Adoptar en fase de pruebas de carga**, revisando licencia y evitando pruebas contra producción sin autorización |
 
 ## 3. Qué sí montaría y en qué orden
 
