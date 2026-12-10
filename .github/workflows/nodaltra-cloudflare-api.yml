@@ -126,6 +126,14 @@ jobs:
           const body = entries.map(([key, value]) => key + "=" + JSON.stringify(value)).join("\n") + "\n";
           writeFileSync(process.env.RUNNER_TEMP + "/nodaltra-secrets.env", body, { mode: 0o600 });
           NODE
+      - name: Apply versioned PostgreSQL migrations
+        env:
+          NODALTRA_MIGRATION_DATABASE_URL: ${{ secrets.SUPABASE_BACKUP_DATABASE_URL }}
+          NODALTRA_APP_DB_ROLE: nodaltra_app
+        run: |
+          test -n "$NODALTRA_MIGRATION_DATABASE_URL" || { echo "::error::Falta SUPABASE_BACKUP_DATABASE_URL para aplicar migraciones versionadas."; exit 1; }
+          npm --prefix packages/nodaltra-postgres-command-ledger install --no-audit --no-fund
+          npm --prefix packages/nodaltra-postgres-command-ledger run migrate
       - name: Deploy Worker
         working-directory: apps/nodaltra-api
         run: ./node_modules/.bin/cf deploy --force --secrets-file "$RUNNER_TEMP/nodaltra-secrets.env" --message "GitHub Actions ${GITHUB_SHA}"
