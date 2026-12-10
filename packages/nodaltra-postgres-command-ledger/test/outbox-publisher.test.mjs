@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { claimOutboxBatch, markOutboxPublished, rescheduleOutboxFailure, publishOutboxBatch, renewOutboxLease, runOutboxWorker } from '../src/outbox-publisher.mjs';
+import { claimOutboxBatch, markOutboxPublished, rescheduleOutboxFailure, publishOutboxBatch, renewOutboxLease, runOutboxWorker, getOutboxHealth } from '../src/outbox-publisher.mjs';
 
 const context = { tenantId: 'tenant-a', locationId: 'location-a' };
 const eventId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-function fakePool({ rows = [{ eventId, topic: 'order.created', payload: { eventId, orderId: 'order-a' }, attempts: 1, leaseToken: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc' }] } = {}) {
+function fakePool({ rows = [{ eventId, topic: 'order.created', payload: { eventId, orderId: 'order-a' }, attempts: 1, leaseToken: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc' }], healthRows = [{ pending: '2', leased: '1', dead_lettered: '3', published: '9', oldest_pending_at: '2026-12-09T10:00:00.000Z' }] } = {}) {
   const calls = [];
   const client = {
     async query(sql, params = []) {
       calls.push({ scope: 'tx', sql: String(sql), params });
-      if (String(sql).includes('RETURNING o.event_id')) return { rowCount: rows.length, rows };
+      if (String(sql).includes('RETURNING o.event_id')) return { rowCount: rows.length, rows };\n      if (String(sql).includes('count(*) FILTER')) return { rowCount: 1, rows: healthRows };
       return { rowCount: 1, rows: [] };
     },
     release() { calls.push({ scope: 'release' }); }
@@ -83,6 +83,19 @@ test('delivery failures release the lease and schedule retry without marking pub
   assert.ok(!JSON.stringify(fake.calls).includes('private detail'));
 });
 
+
+
+test('reports scoped outbox health without returning event payloads', async () => {
+  const fake = fakePool();
+  const health = await getOutboxHealth(fake.pool, { context });
+  assert.deepEqual(health, {
+    pending: 2, leased: 1, deadLettered: 3, published: 9,
+    oldestPendingAt: '2026-12-09T10:00:00.000Z'
+  });
+  const query = fake.calls.find(c => c.sql?.includes('count(*) FILTER'));
+  assert.deepEqual(query.params.slice(0, 2), ['tenant-a', 'location-a']);
+  assert.ok(!query.sql.includes('payload'));
+});
 
 test('fencing token is required to renew and acknowledge a claim', async () => {
   const fake = fakePool();
