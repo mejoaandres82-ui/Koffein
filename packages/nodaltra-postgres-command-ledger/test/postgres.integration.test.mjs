@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const databaseUrl = process.env.NODALTRA_TEST_DATABASE_URL;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const migrations = ['001_command_ledger.sql', '002_order_vertical_slice.sql', '003_device_registry_catalog_sync.sql', '004_outbox_delivery.sql', '005_outbox_fencing_and_dead_letter.sql', '006_consumer_inbox.sql', '007_kitchen_tickets.sql'];
+const migrations = ['001_command_ledger.sql', '002_order_vertical_slice.sql', '003_device_registry_catalog_sync.sql', '004_outbox_delivery.sql', '005_outbox_fencing_and_dead_letter.sql', '006_consumer_inbox.sql', '007_kitchen_tickets.sql', '008_kitchen_ticket_lifecycle.sql'];
 
 test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain events', { skip: !databaseUrl }, async () => {
   const { Pool } = await import('pg');
@@ -24,7 +24,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query('GRANT USAGE ON SCHEMA public TO nodaltra_app');
     await admin.query('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO nodaltra_app');
 
-    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines'];
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
     assert.equal(flags.rowCount, protectedTables.length);
     for (const row of flags.rows) {
