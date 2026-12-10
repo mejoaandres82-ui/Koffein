@@ -25,11 +25,15 @@
       <form id="kds-device-form"><label for="kds-device-id">ID de dispositivo</label><input id="kds-device-id" maxlength="128" pattern="[A-Za-z0-9][A-Za-z0-9._:-]*" required><button class="kds-button" type="submit">Registrar (propietario)</button><button class="kds-button secondary" id="kds-use-device" type="button">Usar ID existente</button><button class="kds-button secondary" id="kds-new-device" type="button">Generar ID</button></form>
       <small id="kds-device-status" role="status"></small>
     </section>
+    <section class="kds-incoming-section">
+      <div class="kds-section-head"><div><span class="eyebrow">RECEPCIÓN</span><h2>Pedidos por aceptar</h2><p>Los pedidos nuevos se validan antes de enviarse a producción.</p></div><span id="kds-incoming-count" class="kds-section-count">0</span></div>
+      <div id="kds-incoming-grid" class="kds-incoming-grid"><div class="kds-empty">Buscando pedidos nuevos…</div></div>
+    </section>
     <section class="kds-stats" aria-label="Resumen de cocina">
       <article><span>En cola</span><strong id="stat-queued">0</strong></article>
       <article><span>Preparando</span><strong id="stat-preparing">0</strong></article>
       <article><span>Listos</span><strong id="stat-ready">0</strong></article>
-      <article><span>Tiempo medio activo</span><strong id="stat-age">—</strong></article>
+      <article><span>Por aceptar / proyectar</span><strong id="stat-incoming">0</strong></article>
     </section>
     <nav class="kds-filters" aria-label="Filtrar tickets">
       <button class="active" data-filter="active" type="button">Activos <span id="count-active">0</span></button>
