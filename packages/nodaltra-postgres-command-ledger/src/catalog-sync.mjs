@@ -58,5 +58,5 @@ export async function applyCatalogSnapshot(pool, { tenantId, locationId, rawBody
     await tx.query('COMMIT');
     return { catalogVersion: payload.catalogVersion, itemCount: payload.items.length };
   } catch (error) { try { await tx.query('ROLLBACK'); } catch {} throw error; }
-  finally { tx.release(); }
+  finally { await tx.release(); }
 }
