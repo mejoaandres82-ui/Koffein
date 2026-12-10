@@ -420,28 +420,52 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const host = process.env.HOST || '127.0.0.1';
-  const port = Number(process.env.PORT || 4173);
-  const databasePath = process.env.KOFFEIN_CONTROL_DB || path.join(homedir(), '.koffein-control', 'control.sqlite');
-  const { server, store } = createControlServer({ host, port, databasePath });
-  const intervalHours = Math.min(168, Math.max(6, Number(process.env.KOFFEIN_DB_AUDIT_INTERVAL_HOURS) || 24));
-  const runScheduledAudit = async () => {
-    if (!process.env.KOFFEIN_AI_ENDPOINT || !process.env.KOFFEIN_AI_API_KEY || !process.env.KOFFEIN_AI_MODEL) return;
-    try {
-      const result = await performDatabaseAudit(store,new SchemaStudio(store));
-      process.stdout.write(`[database-audit] ${result.analysis.summary}; proposal=${result.proposal ? result.proposal.id : 'none'}\\n`);
-    } catch (error) {
-      process.stderr.write(`[database-audit] skipped: ${error.code || 'ERROR'} ${error.message}\\n`);
+  const start = async () => {
+    const host = process.env.HOST || '127.0.0.1';
+    const port = Number(process.env.PORT || 4173);
+    const databasePath = process.env.KOFFEIN_CONTROL_DB || path.join(homedir(), '.koffein-control', 'control.sqlite');
+    let commandPool = null;
+    if (process.env.DATABASE_URL) {
+      if (process.env.KOFFEIN_REQUIRE_AUTH !== 'true') {
+        throw Object.assign(new Error('DATABASE_URL requiere KOFFEIN_REQUIRE_AUTH=true; no se inicia un runtime PostgreSQL sin autenticación obligatoria.'), { code: 'POSTGRES_AUTH_REQUIRED' });
+      }
+      commandPool = await createPostgresPool({ connectionString: process.env.DATABASE_URL });
+      try { await assertMigrationsCurrent(commandPool); }
+      catch (error) { await commandPool.end(); throw error; }
     }
+    const { server, store } = createControlServer({
+      host, port, databasePath,
+      commandRuntime: commandPool ? { pool: commandPool } : null
+    });
+    const intervalHours = Math.min(168, Math.max(6, Number(process.env.KOFFEIN_DB_AUDIT_INTERVAL_HOURS) || 24));
+    const runScheduledAudit = async () => {
+      if (!process.env.KOFFEIN_AI_ENDPOINT || !process.env.KOFFEIN_AI_API_KEY || !process.env.KOFFEIN_AI_MODEL) return;
+      try {
+        const result = await performDatabaseAudit(store,new SchemaStudio(store));
+        process.stdout.write(`[database-audit] ${result.analysis.summary}; proposal=${result.proposal ? result.proposal.id : 'none'}\\n`);
+      } catch (error) {
+        process.stderr.write(`[database-audit] skipped: ${error.code || 'ERROR'} ${error.message}\\n`);
+      }
+    };
+    const initialAudit = setTimeout(runScheduledAudit, 15000);
+    initialAudit.unref();
+    const auditInterval = setInterval(runScheduledAudit, intervalHours * 60 * 60 * 1000);
+    auditInterval.unref();
+    server.listen(port, host, () => {
+      process.stdout.write(`Koffein Control local at http://${host}:${port}\\nSQLite: ${databasePath}\\nPostgreSQL command runtime: ${commandPool ? 'connected' : 'not configured'}\\n`);
+    });
+    const shutdown = () => {
+      server.close(async () => {
+        store.close();
+        if (commandPool) await commandPool.end();
+        process.exit(0);
+      });
+    };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
   };
-  const initialAudit = setTimeout(runScheduledAudit, 15000);
-  initialAudit.unref();
-  const auditInterval = setInterval(runScheduledAudit, intervalHours * 60 * 60 * 1000);
-  auditInterval.unref();
-  server.listen(port, host, () => {
-    process.stdout.write(`Koffein Control local at http://${host}:${port}\\nSQLite: ${databasePath}\\n`);
+  start().catch(error => {
+    process.stderr.write(`[startup] ${error.code || 'ERROR'}: ${error.message}\\n`);
+    process.exitCode = 1;
   });
-  const shutdown = () => { server.close(() => { store.close(); process.exit(0); }); };
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
 }
