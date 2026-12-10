@@ -1,6 +1,6 @@
-# NODALTRA Edge API
+# NODALTRA Edge Application
 
-Worker de API independiente para NODALTRA. No reemplaza Store, Menu ni el Control Node/SQLite local.
+Worker de aplicación de NODALTRA: sirve la SPA mediante Static Assets y expone la API Hono en el mismo origen. No reemplaza Store, Menu ni el Control Node/SQLite local.
 
 ## Runtime
 
@@ -113,8 +113,8 @@ La migración 010 incorpora ingredientes por sucursal, saldos, puntos mínimos d
 Flujo de configuración: crear ingrediente con POST /api/inventory/items (incluye reorderPoint); registrar existencia inicial con POST /api/inventory/movements (movementType: receipt, direction: in, quantity, unitCostMinor, idempotencyKey); asociar receta con POST /api/inventory/recipes (productId, components: [{ingredientId, quantity}]). Las salidas manuales y mermas requieren dirección out. Consultar saldos e historial con GET /api/inventory/overview. Todas las rutas requieren sesión, scope de sucursal y operations.read u operations.manage; las escrituras exigen Origin válido y rate limit de borde.
 ## Velocidad y consistencia
 
-- La carga inicial del navegador debe ser independiente de PostgreSQL; este Worker es solo API y no renderiza la interfaz.
-- Sirve archivos hashados desde la capa Static Assets o los Workers de Store/Menu existentes, no desde rutas Worker-first.
+- La carga inicial del navegador es independiente de PostgreSQL. La shell SPA y sus archivos hashados se sirven desde Static Assets; las rutas `/api/*`, `/healthz` y `/readyz` ejecutan el Worker.
+- `APP_ORIGIN` debe coincidir exactamente con el origen público desde el que se sirve la SPA; en el despliegue inicial es `https://nodaltra-api.koffein.workers.dev`.
 - Hyperdrive pooling reduce el costo de conexiones; no coloca automáticamente el Worker junto a PostgreSQL. Cuando conozcamos región de DB, configurar placement explícito.
 - No cachear permisos, inventario, precios de confirmación, órdenes, caja ni estado de pagos.
 - KDS overview entrega tickets y pedidos entrantes desde una sola sentencia SQL.
@@ -127,3 +127,16 @@ Flujo de configuración: crear ingrediente con POST /api/inventory/items (incluy
 - No incluye captura de pago, CFDI/PAC, consumo de inventario, drivers de periféricos, respaldo automático, alertas ni consola de replay dead-letter.
 - El KDS HTML existente sigue dentro del Control local; este Worker API no lo sirve ni publica Control.
 - Las cuotas gratuitas tienen límites, pausas y sin SLA. Recalcula costos antes de convertir un piloto gratuito en un servicio comercial dependiente.
+
+## CI/CD y despliegue verificado
+
+El workflow `.github/workflows/nodaltra-cloudflare-api.yml` ejecuta automáticamente pruebas unitarias, compilación, presupuesto de assets, validación de scripts y pruebas de integración PostgreSQL/RLS. El job de despliegue solo se habilita cuando la variable de repositorio `NODALTRA_ENABLE_DEPLOY=true`; siempre depende de que `verify` termine correctamente.
+
+Configuración requerida en GitHub → Settings → Secrets and variables → Actions:
+
+- Secrets: `CLOUDFLARE_API_TOKEN`, `SUPABASE_PUBLISHABLE_KEY`; `BOOTSTRAP_SECRET` es opcional y solo se necesita durante el alta inicial del primer propietario.
+- Variables: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_HYPERDRIVE_ID`, `NODALTRA_ENABLE_DEPLOY=true`.
+
+El job despliega con la versión de `cf` fijada en `package.json`, escribe el archivo temporal de secretos fuera del repositorio y ejecuta `scripts/smoke-test-deployment.mjs`. El smoke test exige que la shell SPA responda, que `/healthz` confirme el Worker y que `/readyz` confirme una consulta real a PostgreSQL a través de Hyperdrive. Si cualquiera falla, el job queda en error.
+
+No se debe habilitar el despliegue hasta haber agregado y revisado los Secrets y Variables indicados. Nunca se deben guardar tokens, claves ni archivos `.env` en Git.
