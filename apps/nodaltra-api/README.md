@@ -32,7 +32,7 @@ Sirve \`/api/*\` en el mismo sitio/origen de la aplicación de navegador. Las co
 
 1. Crea el proyecto Supabase Free y elige la región PostgreSQL. Free puede pausar proyectos inactivos y no incluye respaldos diarios automáticos: sirve para desarrollo/piloto, no como garantía de disponibilidad.
 2. Crea Hyperdrive apuntando a PostgreSQL. Protege el origen para aceptar conexiones de Hyperdrive y conserva las credenciales dentro de la configuración de Hyperdrive.
-3. Ejecuta las migraciones 001–010 con una conexión propietaria separada:
+3. Ejecuta las migraciones 001–011 con una conexión propietaria separada:
    \`npm --prefix packages/nodaltra-postgres-command-ledger run migrate\`.
    Usa un rol runtime diferente, NOSUPERUSER, NOBYPASSRLS y sin propiedad de las tablas NODALTRA.
 4. Configura \`CLOUDFLARE_HYPERDRIVE_ID\` para generar la configuración y crea en Cloudflare las variables/secrets de runtime. Usa secretos de Cloudflare para \`SUPABASE_PUBLISHABLE_KEY\`, \`BOOTSTRAP_SECRET\` y la firma de catálogo. La publishable key no es service_role.
@@ -88,6 +88,12 @@ Cloudflare's in-Worker rate limiter is approximate and scoped to each Cloudflare
 
 El cliente no puede enviar tenant, actor, usuario ni permisos en el sobre de comandos. Los headers de tenant/location solo seleccionan el scope; PostgreSQL comprueba que el usuario tenga membership activo y permisos. El actor procede del JWT verificado.
 
+
+## Membresías e invitaciones
+
+La migración 011 agrega invitaciones por organización con token aleatorio de 256 bits; PostgreSQL almacena únicamente SHA-256 del token, nunca el enlace en claro. Cada invitación tiene rol, alcance tenant/sucursal, expiración de siete días, revocación y aceptación de un solo uso. El invitado debe tener una cuenta Supabase Auth y confirmar el mismo correo al que se envió el enlace. El token viaja en el fragmento URL (#), no en query strings ni en solicitudes HTTP/Referer. El panel Equipo permite crear invitaciones, copiar el enlace y revocar pendientes. El envío de correo no está conectado: el propietario comparte manualmente el enlace generado. Los permisos del rol asignado no pueden superar los permisos que posee quien invita.
+
+Endpoints: GET /api/members/roles, GET /api/members/invitations, POST /api/members/invitations, POST /api/members/invitations/:invitationId/revoke y POST /api/members/invitations/accept. La aceptación verifica el correo confirmado consultando Supabase Auth y crea membership + role binding + aceptación de invitación en una sola transacción.
 
 ## Inventario transaccional
 
