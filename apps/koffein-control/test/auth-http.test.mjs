@@ -110,3 +110,74 @@ test('bootstrap and login mutations reject missing or hostile Origin', async () 
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test('authenticated command ingress derives scope from session and prices orders from PostgreSQL catalog', async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'koffein-command-http-'));
+  const store = new ControlStore(path.join(directory, 'control.sqlite'));
+  store.ensureBranch({ id: 'auth-command-branch', name: 'Command test branch' });
+  const calls = [];
+  const client = {
+    async query(sql, params = []) {
+      calls.push({ sql, params });
+      if (sql.includes('SELECT device_id FROM nodaltra_devices')) return { rowCount: 1, rows: [{ device_id: 'device-test' }] };
+      if (sql.includes('INSERT INTO nodaltra_command_receipts')) return { rowCount: 1, rows: [{ request_id: params[2] }] };
+      if (sql.includes('SELECT version FROM nodaltra_aggregate_versions')) return { rowCount: 1, rows: [{ version: 0 }] };
+      if (sql.includes('FROM nodaltra_catalog_items')) return { rowCount: 1, rows: [{ item_id: 'coffee-test', name: 'Café de prueba', price_minor: '4500', currency: 'MXN', catalog_version: 'catalog-v1' }] };
+      return { rowCount: 1, rows: [] };
+    },
+    release() {}
+  };
+  const commandRuntime = { pool: { async connect() { return client; } } };
+  const authConfig = {
+    KOFFEIN_REQUIRE_AUTH: 'true',
+    KOFFEIN_BOOTSTRAP_TOKEN: bootstrapToken,
+    KOFFEIN_BOOTSTRAP_TENANT_ID: 'tenant-koffein-demo',
+    KOFFEIN_BOOTSTRAP_LOCATION_ID: 'location-auth-command-branch'
+  };
+  const { server } = createControlServer({ host: '127.0.0.1', port: 0, store, authConfig, commandRuntime });
+  try {
+    await new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', resolve);
+    });
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const origin = base;
+    const unauthorized = await fetch(`${base}/api/commands`, {
+      method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: '{}'
+    });
+    assert.equal(unauthorized.status, 401);
+
+    const boot = await fetch(`${base}/api/auth/bootstrap`, {
+      method: 'POST', headers: { origin, 'content-type': 'application/json' },
+      body: JSON.stringify({ bootstrapToken, email: 'command-owner@example.com', displayName: 'Command Owner', password: 'A-strong-password-2026!' })
+    });
+    assert.equal(boot.status, 201);
+    const cookie = boot.headers.get('set-cookie').split(';')[0];
+    const response = await fetch(`${base}/api/commands`, {
+      method: 'POST',
+      headers: {
+        origin, cookie, 'content-type': 'application/json',
+        'x-tenant-id': 'tenant-koffein-demo', 'x-location-id': 'location-auth-command-branch'
+      },
+      body: JSON.stringify({
+        schemaVersion: 1, requestId: '22222222-2222-4222-8222-222222222222',
+        deviceId: 'device-test', aggregateType: 'order', aggregateId: 'order-http-1',
+        expectedVersion: 0, commandType: 'order.submit', occurredAt: '2026-12-09T12:00:00.000Z',
+        payload: { items: [{ productId: 'coffee-test', quantity: 2, price: 1 }] }
+      })
+    });
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.equal(result.outcome, 'accepted');
+    assert.equal(result.data.totalMinor, 9000);
+    assert.equal(result.data.status, 'received');
+    assert.ok(calls.some(call => call.sql.includes('INSERT INTO nodaltra_orders')));
+    assert.ok(calls.some(call => call.sql.includes('INSERT INTO nodaltra_outbox')));
+    assert.ok(calls.some(call => call.sql.includes("set_config('app.tenant_id'")));
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    store.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
