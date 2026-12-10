@@ -75,7 +75,7 @@ test('delivery failures release the lease and schedule retry without marking pub
   });
   assert.equal(result.results[0].status, 'retry_scheduled');
   assert.equal(result.results[0].delaySeconds, 5);
-  const update = fake.calls.find(c => c.scope === 'pool');
+  const update = fake.calls.find(c => c.sql?.includes('UPDATE nodaltra_outbox SET available_at'));
   assert.ok(update.sql.includes('available_at='));
   assert.equal(update.params[6], 'BROKER_DOWN');
   assert.ok(!JSON.stringify(fake.calls).includes('private detail'));
