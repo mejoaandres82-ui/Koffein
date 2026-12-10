@@ -59,12 +59,9 @@ export const app = new Hono();
 app.use("*", async (context, next) => {
   const method = context.req.method.toUpperCase();
   const path = context.req.path;
-  const expectedOrigin = typeof context.env?.APP_ORIGIN === "string"
-    ? context.env.APP_ORIGIN.replace(/\/+$/, "")
-    : "";
-  const sameOrigin = Boolean(expectedOrigin) && context.req.header("origin") === expectedOrigin;
-
-  if (method === "POST" && sameOrigin) {
+  // Apply abuse controls independently of Origin: non-browser clients can
+  // omit or forge Origin, so it must never be the rate-limit gate.
+  if (method === "POST") {
     let bindingName = null;
     let keyPrefix = null;
     if (path === "/api/auth/login") {
