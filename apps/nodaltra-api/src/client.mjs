@@ -267,6 +267,11 @@ root.addEventListener("click",async event=>{
  }
  const accept=event.target.closest("[data-accept]");if(accept)await acceptOrder(accept);
  const ticket=event.target.closest("[data-ticket]");if(ticket)await transitionTicket(ticket);
+ const suspendMemberButton=event.target.closest("[data-suspend-member]");
+ if(suspendMemberButton&&confirm("¿Suspender a este miembro en toda la organización? Perderá acceso a todas las sucursales.")){
+  try{await api("/api/members/"+encodeURIComponent(suspendMemberButton.dataset.suspendMember)+"/suspend",{method:"POST"});toast("Miembro suspendido.");await loadTab();}
+  catch(e){toast(e.message,true);}
+ }
  const revokeInvitationButton=event.target.closest("[data-revoke-invitation]");
  if(revokeInvitationButton&&confirm("¿Revocar esta invitación? El enlace dejará de funcionar.")){
   try{await api("/api/members/invitations/"+encodeURIComponent(revokeInvitationButton.dataset.revokeInvitation)+"/revoke",{method:"POST"});toast("Invitación revocada.");await loadTab();}
