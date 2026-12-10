@@ -186,16 +186,17 @@ root.addEventListener("change",async event=>{
 });
 
 async function start(){
+ showLogin();
  try{
+  const identity=await api("/api/auth/me");
+  state.user=identity.user;state.scopes=identity.scopes||[];
+  if(state.scopes.length){chooseScope();renderShell();await loadTab();return;}
   const status=await api("/api/auth/bootstrap-status",{},false);
-  try{
-   const identity=await api("/api/auth/me",{},false);state.user=identity.user;state.scopes=identity.scopes||[];
-   if(!state.scopes.length&&status.bootstrapRequired&&status.bootstrapAvailable){showBootstrap();return;}
-   if(!state.scopes.length){showNoAccess(status.bootstrapRequired);return;}
-   chooseScope();renderShell();await loadTab();
-  }catch{showLogin();}
- }catch(e){
-  root.innerHTML='<main class="no-access"><div class="no-access-card"><span class="eyebrow">SERVICIO NO DISPONIBLE</span><h1>No pudimos conectar con NODALTRA.</h1><p>'+esc(e.message)+'</p><button class="button primary" data-action="retry">Reintentar</button></div></main>';
+  if(status.bootstrapRequired&&status.bootstrapAvailable){showBootstrap();return;}
+  showNoAccess(status.bootstrapRequired);
+ }catch(error){
+  if(error.status===401){showLogin();return;}
+  toast(error.message||"Servicio temporalmente no disponible.",true);
  }
 }
 root.addEventListener("click",event=>{if(event.target.closest('[data-action="retry"]'))start();});
