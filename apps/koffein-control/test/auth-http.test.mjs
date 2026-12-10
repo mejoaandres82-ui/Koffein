@@ -253,6 +253,16 @@ test('device administration is authenticated, permission-gated and scoped to the
     const listed = await fetch(`${base}/api/devices`, { headers });
     assert.equal(listed.status, 200);
     assert.equal((await listed.json()).devices[0].status, 'revoked');
+    const ownerRole = store.db.prepare(`
+      SELECT b.role_id FROM membership_role_bindings b
+      JOIN memberships m ON m.id=b.membership_id
+      WHERE m.user_id=(SELECT id FROM users WHERE email_normalized='device-owner@example.com')
+      LIMIT 1
+    `).get();
+    store.db.prepare("DELETE FROM role_permissions WHERE tenant_id='tenant-koffein-demo' AND role_id=? AND permission_code='platform.organization.manage'").run(ownerRole.role_id);
+    const denied = await fetch(`${base}/api/devices/register`, { method: 'POST', headers, body: JSON.stringify({ deviceId: 'cashier-02' }) });
+    assert.equal(denied.status, 403);
+    assert.equal(devices.has('cashier-02'), false);
   } finally {
     await new Promise(resolve => server.close(resolve));
     store.close();
