@@ -12,7 +12,7 @@ Use `registerDevice(pool, { tenantId, locationId, deviceId })` and `revokeDevice
 
 ## Migrations
 
-Apply migrations in numeric order: `001_command_ledger.sql`, `002_order_vertical_slice.sql`, `003_device_registry_catalog_sync.sql`. Run with a non-superuser application role and verify RLS policies. The runtime must use transaction-local `app.tenant_id` and `app.location_id` settings.
+Apply migrations in numeric order: `001_command_ledger.sql`, `002_order_vertical_slice.sql`, `003_device_registry_catalog_sync.sql`. Run with a non-superuser application role and verify RLS policies. The runtime must use transaction-local `app.tenant_id` and `app.location_id` settings. The CI integration test starts PostgreSQL 16, applies all migrations, creates a `NOSUPERUSER NOBYPASSRLS` role, verifies RLS/FORCE RLS across protected tables, tests tenant and location isolation, and confirms domain-event UPDATE/DELETE are rejected by the append-only trigger. Run it locally with `NODALTRA_TEST_DATABASE_URL` set and the `pg` package available.
 
 ## Boundaries
 
