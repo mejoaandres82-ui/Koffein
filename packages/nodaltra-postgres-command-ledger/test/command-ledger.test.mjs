@@ -19,7 +19,7 @@ test('accepts atomically and writes event plus outbox on same transaction client
  const fake=fakePool();let handlerClient;
  const result=await acceptCommand(fake.pool,{context,envelope,now:()=>new Date('2026-12-09T12:00:00.000Z'),applyDomainCommand:async(tx)=>{handlerClient=tx;return {result:{orderId:'order-a'}};}});
  assert.equal(result.outcome,'accepted');assert.equal(result.aggregate.version,1);assert.equal(result.data.orderId,'order-a');
- assert.equal(handlerClient,undefined); // the injected handler receives the transaction client as its first argument
+ assert.equal(typeof handlerClient.query,'function'); // handler uses the same transaction-scoped client
  assert.ok(fake.calls.some(c=>c.sql.includes('INSERT INTO nodaltra_domain_events')));
  assert.ok(fake.calls.some(c=>c.sql.includes('INSERT INTO nodaltra_outbox')));
  assert.equal(fake.calls.at(-1).sql,'COMMIT');assert.equal(fake.released,true);
