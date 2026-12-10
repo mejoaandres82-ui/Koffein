@@ -92,7 +92,14 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     const duplicateConsume = await consumeEventOnce(app, { context: inboxContext, consumerName: 'order.projection', eventId: inboxEvent.eventId, event: inboxEvent, handle: applyInboxProjection });
     assert.equal(firstConsume.duplicate, false);
     assert.equal(duplicateConsume.duplicate, true);
-    const projection = await app.query("SELECT version FROM nodaltra_aggregate_versions WHERE tenant_id='tenant-a' AND location_id='location-a' AND aggregate_type='order' AND aggregate_id='order-a'");
+    const projectionClient = await app.connect();
+    let projection;
+    try {
+      await projectionClient.query('BEGIN');
+      await projectionClient.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)");
+      projection = await projectionClient.query("SELECT version FROM nodaltra_aggregate_versions WHERE tenant_id='tenant-a' AND location_id='location-a' AND aggregate_type='order' AND aggregate_id='order-a'");
+      await projectionClient.query('COMMIT');
+    } finally { projectionClient.release(); }
     assert.equal(projection.rows[0].version, '1', 'duplicate delivery does not repeat transactional projection side effects');
     await assert.rejects(() => consumeEventOnce(app, { context: inboxContext, consumerName: 'order.projection', eventId: inboxEvent.eventId, event: { ...inboxEvent, data: { orderId: 'tampered' } }, handle: applyInboxProjection }), { code: 'INBOX_EVENT_MISMATCH' });
     await assert.rejects(() => admin.query("UPDATE nodaltra_domain_events SET event_type='tampered' WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
