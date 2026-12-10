@@ -171,3 +171,10 @@ Configura `KOFFEIN_REQUIRE_AUTH=true` para activar el enforcement en la API loca
 - En `POST /api/operations`, el actor del registro se sustituye por el ID del usuario autenticado; el actor enviado por el navegador se ignora. Las decisiones de aplicar/rechazar propuestas también registran el usuario autenticado.
 
 La opción permanece desactivada por defecto para no romper la demo local existente mientras se integra el login de interfaz. Antes de activarla para usuarios finales, la aplicación cliente debe implementar pantalla de inicio de sesión y selección de tenant/ubicación. Aunque el middleware esté disponible, sigue sin ser una autorización de producción: el backend es SQLite local, las rutas no representan todavía un dominio completo de políticas, y el servicio debe permanecer en loopback.
+
+
+### Login de navegador
+
+Cuando `KOFFEIN_REQUIRE_AUTH=true`, Control y Database Studio cargan el módulo local `auth-ui.mjs` antes de inicializar sus vistas. La interfaz presenta el formulario de login o el alta inicial de propietario, conserva únicamente la selección no secreta de tenant/ubicación en sessionStorage y añade los headers de ámbito a las solicitudes locales. Si hay varias sucursales autorizadas, el operador debe elegir una. La cookie de sesión permanece HttpOnly y nunca se expone a JavaScript.
+
+La pantalla no se activa cuando el enforcement está desactivado; así la demo heredada conserva su comportamiento. El selector no concede permisos: el servidor vuelve a validar la membresía, el rol y la sucursal en cada solicitud.
