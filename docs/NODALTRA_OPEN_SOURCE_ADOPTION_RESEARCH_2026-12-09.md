@@ -166,6 +166,13 @@ No se agrega al stack solo por tener muchas estrellas. El expediente de evaluaci
 - https://github.com/dexie/Dexie.js
 - https://github.com/Nozbe/WatermelonDB
 - https://github.com/opensourcepos/opensourcepos
+- https://github.com/opensourcepos/opensourcepos/releases
+- https://rxdb.info/replication.html
+- https://rxdb.info/transactions-conflicts-revisions.html
+- https://rxdb.info/partial-sync.html
+- https://dexie.org/docs/Dexie.js
+- https://watermelondb.dev/docs/Sync/Intro
+- https://github.com/powersync-ja/powersync-js
 - https://github.com/supabase/supabase
 - https://github.com/PostgREST/postgrest
 - https://github.com/grafana/grafana
