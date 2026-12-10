@@ -125,6 +125,32 @@ export async function consumeOrderInventory(tx, { tenantId, locationId, userId, 
   }
 }
 
+/** Reverses every immutable consumption movement when an accepted order is cancelled. */
+export async function reverseOrderInventory(tx, { tenantId, locationId, userId, orderId }) {
+  const consumed = await tx.query(
+    "SELECT movement_id AS \"movementId\",ingredient_id AS \"ingredientId\",quantity_delta::text AS \"quantityDelta\",unit_cost_minor::text AS \"unitCostMinor\",source_product_id AS \"sourceProductId\",source_recipe_version AS \"sourceRecipeVersion\" FROM nodaltra_inventory_movements WHERE tenant_id=$1 AND location_id=$2 AND movement_type='order_consumption' AND reference_type='order' AND reference_id=$3 ORDER BY occurred_at,movement_id FOR UPDATE",
+    [tenantId,locationId,orderId]
+  );
+  let reversed = 0;
+  for (const movement of consumed.rows) {
+    const delta = String(movement.quantityDelta);
+    if (!delta.startsWith('-')) throw fail('INVENTORY_LEDGER_CORRUPT', 'Un consumo de orden tiene una cantidad no negativa.', 409);
+    const quantity = delta.slice(1);
+    await recordInventoryMovement(tx, {
+      tenantId,locationId,actorId:userId,ingredientId:movement.ingredientId,
+      movementType:'reversal',direction:'in',quantity,
+      unitCostMinor:movement.unitCostMinor,
+      idempotencyKey:'order-cancel:'+orderId+':movement:'+movement.movementId,
+      referenceType:'order_cancel',referenceId:orderId,
+      sourceProductId:movement.sourceProductId,
+      sourceRecipeVersion:movement.sourceRecipeVersion,
+      note:'Reversión automática por cancelación de orden'
+    });
+    reversed += 1;
+  }
+  return { reversed };
+}
+
 export async function createInventoryItem(tx, { tenantId, locationId, ingredientId, sku, name, baseUnit, reorderPoint = '0' }) {
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(sku || '') || !['g','ml','unit'].includes(baseUnit) || typeof name !== 'string' || !name.trim() || name.trim().length > 160) {
     throw fail('INVALID_INVENTORY_ITEM', 'SKU, nombre o unidad base no válidos.');
