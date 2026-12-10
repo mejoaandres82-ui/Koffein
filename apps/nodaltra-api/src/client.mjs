@@ -226,6 +226,13 @@ root.addEventListener("click",async event=>{
 });
 
 root.addEventListener("change",async event=>{
+ if(event.target.closest("#inventory-movement-form")){
+  const form=event.target.closest("#inventory-movement-form"),type=form.elements.movementType.value;
+  if(event.target.name==="movementType"||event.target.name==="direction"){
+   if(type==="receipt")form.elements.direction.value="in";
+   else if(type==="waste")form.elements.direction.value="out";
+  }
+ }
  if(event.target.id==="scope-select"){
   state.scope=state.scopes[Number(event.target.value)];
   localStorage.setItem("nodaltra-active-scope",JSON.stringify({tenantId:state.scope.tenantId,locationId:state.scope.locationId}));
