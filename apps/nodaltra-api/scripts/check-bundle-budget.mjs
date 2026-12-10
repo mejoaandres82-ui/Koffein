@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dist = path.join(root, "dist");
+const dist = path.join(root, ".cloudflare", "output", "v1", "workers", "default", "assets");
 const htmlPath = path.join(dist, "index.html");
 const html = await readFile(htmlPath, "utf8");
 
