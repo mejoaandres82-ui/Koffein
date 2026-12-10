@@ -18,9 +18,11 @@ function micros(value, field = 'quantity', allowZero = false) {
 }
 
 function decimal(value) {
-  const whole = value / SCALE;
-  const fraction = String(value % SCALE).padStart(6, '0').replace(/0+$/, '');
-  return fraction ? whole + '.' + fraction : String(whole);
+  const negative = value < 0n;
+  const absolute = negative ? -value : value;
+  const whole = absolute / SCALE;
+  const fraction = String(absolute % SCALE).padStart(6, '0').replace(/0+$/, '');
+  return (negative ? '-' : '') + (fraction ? whole + '.' + fraction : String(whole));
 }
 
 function multiplyQuantity(quantity, count) {
