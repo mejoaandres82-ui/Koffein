@@ -169,7 +169,7 @@ async function transitionTicket(button){
 async function logout(){
  if(state.pollTimer)clearInterval(state.pollTimer);
  try{await api("/api/auth/logout",{method:"POST"},false);}catch{}
- state.user=null;state.scopes=[];state.scope=null;localStorage.removeItem("nodaltra-active-scope");showLogin();
+ state.user=null;state.scopes=[];state.scope=null;state.inviteUrl="";localStorage.removeItem("nodaltra-active-scope");showLogin();
 }
 
 root.addEventListener("submit",async event=>{
@@ -283,7 +283,7 @@ root.addEventListener("change",async event=>{
   }
  }
  if(event.target.id==="scope-select"){
-  state.scope=state.scopes[Number(event.target.value)];
+  state.scope=state.scopes[Number(event.target.value)];state.inviteUrl="";
   localStorage.setItem("nodaltra-active-scope",JSON.stringify({tenantId:state.scope.tenantId,locationId:state.scope.locationId}));
   await loadTab();
  }
