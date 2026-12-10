@@ -14,6 +14,7 @@ import { applyCatalogSnapshot, CatalogSyncError } from "../../../packages/nodalt
 import { publishOutboxBatch } from "../../../packages/nodaltra-postgres-command-ledger/src/outbox-publisher.mjs";
 import { deliverKitchenOutboxEvent } from "../../../packages/nodaltra-postgres-command-ledger/src/kitchen-outbox-worker.mjs";
 import { createInventoryItem, setProductRecipe, recordInventoryMovement, readInventoryOverview } from "../../../packages/nodaltra-postgres-command-ledger/src/inventory.mjs";
+import { createInvitation, listInvitations, revokeInvitation, acceptInvitation } from "../../../packages/nodaltra-postgres-command-ledger/src/invitations.mjs";
 
 const SECURITY_HEADERS = {
   "cache-control": "no-store",
@@ -305,6 +306,69 @@ app.get("/api/catalog/items", async context => {
     return result.rows;
   });
   return context.json({ items });
+});
+
+app.get("/api/members/invitations", async context => {
+  const user = await requireUser(context, context.env || {});
+  const invitations = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "platform.organization.manage", async (client, authorization) => {
+    return listInvitations(client, authorization);
+  });
+  return context.json({ invitations });
+});
+
+app.post("/api/members/invitations", async context => {
+  requireOrigin(context, context.env || {});
+  const user = await requireUser(context, context.env || {});
+  const body = ensureBodyObject(await readJson(context, 8 * 1024));
+  const invitation = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.manage", async (client, authorization) => {
+    const scopeType = body.scopeType === "tenant" ? "tenant" : "location";
+    if (scopeType === "tenant" && !authorization.permissions.includes("platform.organization.manage")) {
+      throw new AuthorizationError("PERMISSION_DENIED", "Solo un administrador de la organización puede invitar a todo el tenant.", 403);
+    }
+    return createInvitation(client, {
+      ...authorization,
+      userId: user.userId,
+      email: body.email,
+      roleId: body.roleId,
+      scopeType,
+      scopeId: scopeType === "tenant" ? "*" : authorization.locationId,
+      appOrigin: context.env?.APP_ORIGIN,
+      permissions: authorization.permissions
+    });
+  });
+  return context.json({ ok: true, invitation }, 201);
+});
+
+app.post("/api/members/invitations/:invitationId/revoke", async context => {
+  requireOrigin(context, context.env || {});
+  const user = await requireUser(context, context.env || {});
+  const result = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "platform.organization.manage", async (client, authorization) => {
+    return revokeInvitation(client, {
+      tenantId: authorization.tenantId,
+      invitationId: context.req.param("invitationId")
+    });
+  });
+  return context.json({ ok: true, ...result });
+});
+
+app.post("/api/members/invitations/accept", async context => {
+  requireOrigin(context, context.env || {});
+  const user = await requireUser(context, context.env || {});
+  const body = ensureBodyObject(await readJson(context, 8 * 1024));
+  if (typeof body.tenantId !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/.test(body.tenantId) ||
+      typeof body.locationId !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/.test(body.locationId)) {
+    throw new HttpInputError("INVALID_INVITATION_SCOPE", "La organización o sucursal del enlace no es válida.");
+  }
+  const accepted = await withTransaction(getPool(context.env || {}), client => acceptInvitation(client, {
+    tenantId: body.tenantId,
+    locationId: body.locationId,
+    userId: user.userId,
+    email: user.email,
+    displayName: user.displayName,
+    token: body.token
+  }));
+  const scopes = await withTransaction(getPool(context.env || {}), client => getUserScopes(client, user.userId));
+  return context.json({ ok: true, ...accepted, scopes });
 });
 
 app.get("/api/inventory/overview", async context => {
