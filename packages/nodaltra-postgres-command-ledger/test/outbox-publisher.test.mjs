@@ -35,6 +35,15 @@ test('claims a scoped bounded batch using leases and SKIP LOCKED', async () => {
   assert.equal(fake.calls.at(-2).sql, 'COMMIT');
 });
 
+test('claims only explicitly subscribed topics and rejects malformed topic filters', async () => {
+ const fake=fakePool();
+ await claimOutboxBatch(fake.pool,{context,workerId:'worker-01',topics:['order.accept']});
+ const claim=fake.calls.find(c=>c.sql.includes('FOR UPDATE SKIP LOCKED'));
+ assert.ok(claim.sql.includes('topic=ANY($7)'));
+ assert.deepEqual(claim.params[6],['order.accept']);
+ await assert.rejects(()=>claimOutboxBatch(fake.pool,{context,topics:['not a topic']}),{code:'INVALID_TOPICS'});
+});
+
 test('marks published only with the matching worker lease', async () => {
   const fake = fakePool();
   await markOutboxPublished(fake.pool, { context, eventId, workerId: 'worker-01', leaseToken: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc' });
