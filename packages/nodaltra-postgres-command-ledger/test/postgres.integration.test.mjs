@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const databaseUrl = process.env.NODALTRA_TEST_DATABASE_URL;
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const migrations = ['001_command_ledger.sql', '002_order_vertical_slice.sql', '003_device_registry_catalog_sync.sql'];
+
+test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain events', { skip: !databaseUrl }, async () => {
+  const { Pool } = await import('pg');
+  const admin = new Pool({ connectionString: databaseUrl });
+  const appUrl = new URL(databaseUrl);
+  appUrl.username = 'nodaltra_app';
+  appUrl.password = 'nodaltra_app_test_password';
+  const app = new Pool({ connectionString: appUrl.toString() });
+  try {
+    for (const migration of migrations) {
+      await admin.query(await readFile(path.join(root, 'migrations', migration), 'utf8'));
+    }
+    await admin.query("DROP ROLE IF EXISTS nodaltra_app");
+    await admin.query("CREATE ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password' NOSUPERUSER NOBYPASSRLS");
+    await admin.query('GRANT USAGE ON SCHEMA public TO nodaltra_app');
+    await admin.query('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO nodaltra_app');
+
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state'];
+    const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
+    assert.equal(flags.rowCount, protectedTables.length);
+    for (const row of flags.rows) {
+      assert.equal(row.relrowsecurity, true, row.relname + ' RLS enabled');
+      assert.equal(row.relforcerowsecurity, true, row.relname + ' FORCE RLS enabled');
+    }
+
+    await admin.query("INSERT INTO nodaltra_devices(tenant_id,device_id,location_id,status) VALUES ('tenant-a','device-a','location-a','active'),('tenant-b','device-b','location-b','active')");
+    await admin.query("INSERT INTO nodaltra_catalog_items(tenant_id,location_id,item_id,name,price_minor,currency,status,catalog_version) VALUES ('tenant-a','location-a','sku-a','A',100,'MXN','active','0001'),('tenant-a','location-a2','sku-a2','A2',200,'MXN','active','0001'),('tenant-b','location-b','sku-b','B',300,'MXN','active','0001')");
+    await admin.query("INSERT INTO nodaltra_catalog_sync_state(tenant_id,location_id,catalog_version,item_count) VALUES ('tenant-a','location-a','0001',1),('tenant-b','location-b','0001',1)");
+
+    const client = await app.connect();
+    try {
+      await client.query('BEGIN');
+      const empty = await client.query('SELECT item_id FROM nodaltra_catalog_items');
+      assert.equal(empty.rowCount, 0, 'unset scope sees no tenant rows');
+      await client.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)");
+      const visible = await client.query('SELECT item_id FROM nodaltra_catalog_items ORDER BY item_id');
+      assert.deepEqual(visible.rows.map(row => row.item_id), ['sku-a']);
+      const visibleDevices = await client.query('SELECT device_id FROM nodaltra_devices');
+      assert.deepEqual(visibleDevices.rows.map(row => row.device_id), ['device-a']);
+      const visibleSync = await client.query('SELECT tenant_id FROM nodaltra_catalog_sync_state');
+      assert.deepEqual(visibleSync.rows.map(row => row.tenant_id), ['tenant-a']);
+      await assert.rejects(
+        () => client.query("INSERT INTO nodaltra_catalog_items(tenant_id,location_id,item_id,name,price_minor,currency,status,catalog_version) VALUES ('tenant-b','location-b','forbidden','Forbidden',1,'MXN','active','0001')"),
+        error => error.code === '42501'
+      );
+      await assert.rejects(
+        () => client.query("INSERT INTO nodaltra_devices(tenant_id,device_id,location_id,status) VALUES ('tenant-a','wrong-location','location-a2','active')"),
+        error => error.code === '42501'
+      );
+      await client.query('ROLLBACK');
+    } finally { client.release(); }
+
+    await admin.query("INSERT INTO nodaltra_domain_events(event_id,tenant_id,location_id,aggregate_type,aggregate_id,aggregate_version,event_type,actor_id,request_id,payload) VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','tenant-a','location-a','order','order-a',1,'order.created','user-a','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','{}'::jsonb)");
+    await assert.rejects(() => admin.query("UPDATE nodaltra_domain_events SET event_type='tampered' WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
+    await assert.rejects(() => admin.query("DELETE FROM nodaltra_domain_events WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
+  } finally {
+    await app.end();
+    await admin.query('DROP ROLE IF EXISTS nodaltra_app').catch(() => {});
+    await admin.end();
+  }
+});
