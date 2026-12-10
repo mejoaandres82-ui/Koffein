@@ -122,3 +122,19 @@ test("las mutaciones de terminal se limitan antes de autenticación y validan la
   assert.equal(response.status, 429);
   assert.deepEqual(keys, ["mutations:203.0.113.12"]);
 });
+
+
+test("el rate limit de inventario no puede omitirse enviando una solicitud sin Origin", async () => {
+  const keys = [];
+  const response = await app.request("/api/inventory/movements", {
+    method: "POST",
+    headers: { "cf-connecting-ip": "203.0.113.13", "content-type": "application/json" },
+    body: JSON.stringify({})
+  }, {
+    MUTATION_LIMITER: {
+      limit: async ({ key }) => { keys.push(key); return { success: false }; }
+    }
+  });
+  assert.equal(response.status, 429);
+  assert.deepEqual(keys, ["mutations:203.0.113.13"]);
+});
