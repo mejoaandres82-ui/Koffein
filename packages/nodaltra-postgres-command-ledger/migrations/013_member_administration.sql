@@ -42,7 +42,7 @@ BEGIN
     JOIN public.nodaltra_role_permissions rp ON rp.tenant_id=b.tenant_id AND rp.role_id=b.role_id
     WHERE actor.tenant_id=p_tenant_id AND actor.user_id=p_user_id AND actor.status='active'
       AND rp.permission_code='platform.organization.manage'
-      AND (b.scope_type='tenant' OR b.scope_id=p_location_id)
+      AND b.scope_type='tenant' AND b.scope_id='*'
   ) THEN
     RAISE EXCEPTION 'tenant-wide member visibility requires organization permission' USING ERRCODE='42501';
   END IF;
@@ -90,7 +90,7 @@ BEGIN
     JOIN public.nodaltra_role_permissions rp ON rp.tenant_id=b.tenant_id AND rp.role_id=b.role_id
     WHERE actor.tenant_id=p_tenant_id AND actor.user_id=p_actor_user_id AND actor.status='active'
       AND rp.permission_code='platform.organization.manage'
-      AND (b.scope_type='tenant' OR b.scope_id=p_location_id)
+      AND b.scope_type='tenant' AND b.scope_id='*'
   ) THEN
     RAISE EXCEPTION 'organization management permission required' USING ERRCODE='42501';
   END IF;
