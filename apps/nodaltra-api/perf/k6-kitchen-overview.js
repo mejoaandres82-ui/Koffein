@@ -1,7 +1,7 @@
 import http from "k6/http";
 import { check, sleep } from "k6";
 
-const base = (__ENV.NODALTRA_BASE_URL || "").replace(/\\/$/, "");
+const base = (__ENV.NODALTRA_BASE_URL || "").replace(/\/$/, "");
 const token = __ENV.NODALTRA_ACCESS_TOKEN || "";
 const tenant = __ENV.NODALTRA_TENANT_ID || "";
 const location = __ENV.NODALTRA_LOCATION_ID || "";
