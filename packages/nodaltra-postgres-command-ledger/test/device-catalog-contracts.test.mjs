@@ -45,3 +45,17 @@ test('catalog snapshot deactivates omitted SKUs before upserting and commits ato
   assert.deepEqual(calls[deactivate].args,['trusted-tenant','trusted-location','0002']);
   assert.equal(calls.at(-1).sql,'COMMIT');
 });
+
+test('manual catalog ownership rejects external snapshots before any catalog mutation', async () => {
+  const { applyCatalogSnapshot } = await import('../src/catalog-sync.mjs');
+  const calls=[];
+  const client={query:async(sql,args)=>{calls.push(String(sql).trim());if(String(sql).includes('SELECT source_mode'))return {rowCount:1,rows:[{source_mode:'manual'}]};return {rowCount:1,rows:[]};},release(){}};
+  const pool={connect:async()=>client};
+  const rawBody=JSON.stringify({catalogVersion:'0002',items:[]});
+  const timestamp=Date.now(),secret='m'.repeat(40);
+  const signature=createHmac('sha256',secret).update(String(timestamp)).update('.').update(rawBody).digest('hex');
+  await assert.rejects(()=>applyCatalogSnapshot(pool,{tenantId:'tenant-a',locationId:'location-a',rawBody,timestamp,signature,secret}),{code:'CATALOG_SOURCE_MANUAL',status:409});
+  assert.equal(calls.some(sql=>sql.startsWith('UPDATE nodaltra_catalog_items')),false);
+  assert.equal(calls.some(sql=>sql==='COMMIT'),false);
+  assert.equal(calls.at(-1),'ROLLBACK');
+});
