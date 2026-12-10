@@ -34,6 +34,10 @@ The envelope rejects `tenantId`, `branchId`, `actorId`, `userId` and client-supp
 7. Commit domain ledger/event, aggregate version, idempotency result and transactional outbox in one PostgreSQL transaction.
 8. Return canonical accepted state/version or a structured rejection. Never merge stock/cash/payment quantities using last-write-wins.
 
+## RxDB integration boundary
+
+If NODALTRA adopts RxDB, use it first for local read models, cached reference data and a durable local command outbox. Do **not** connect RxDB document replication directly to authoritative order, inventory, cash, payment or procurement aggregates. RxDB's replication protocol resolves document conflicts on the client; NODALTRA's financial and stock conflicts must be decided by server-side domain validation and atomic PostgreSQL transactions. The client submits each pending command through an authenticated command endpoint and receives an accepted/rejected/conflict result. Server-confirmed read models can then be pulled into local collections.
+
 ## Important limitation
 
 `validateCommandEnvelope()` is only structural validation. It does not authenticate users, authorize a tenant, guarantee idempotency, validate a business operation, persist a command, or provide synchronization. Do not interpret a locally valid command as accepted by NODALTRA.
