@@ -37,19 +37,25 @@ The identity, authorization and cookie modules in the open PR chain are not equi
 
 ## 4. Security control layers
 
-### Source and supply chain
-- **CodeQL:** semantic static analysis for JavaScript/TypeScript.
-- **Gitleaks:** detect credentials and secrets in commits and repository content.
-- **OSV-Scanner:** identify known vulnerable dependencies and packages.
-- **Dependabot:** weekly updates for GitHub Actions and npm/pnpm projects.
-- **OpenSSF Scorecard:** assess repository workflow and supply-chain hygiene.
-- **SLSA / GitHub artifact attestations / Sigstore:** introduce provenance and signing when release artifacts become stable.
+### Source and supply chain — adopted now
+- **[GitHub CodeQL](https://github.com/github/codeql-action):** semantic SAST for JavaScript/TypeScript, using the security-extended query suite.
+- **[Gitleaks](https://github.com/gitleaks/gitleaks) + [Gitleaks Action](https://github.com/gitleaks/gitleaks-action):** detect hardcoded credentials and tokens in repository history and incoming changes.
+- **[Google OSV-Scanner](https://github.com/google/osv-scanner) + [OSV Scanner Action](https://github.com/google/osv-scanner-action):** identify known vulnerable dependencies using the OSV advisory database.
+- **[Dependabot](https://github.com/dependabot):** weekly updates for GitHub Actions and npm/pnpm projects, including full-SHA action references.
+- **[OpenSSF Scorecard](https://github.com/ossf/scorecard) + [Scorecard Action](https://github.com/ossf/scorecard-action):** measure repository and CI supply-chain hygiene.
+- **Why this set:** it covers code, secrets, dependencies and repository pipeline hygiene without adding a second overlapping SAST scanner or container scanner to a project that currently has no container deployment.
 
-### Application and API
-- Adopt OWASP ASVS as the application security verification checklist; map requirements to tests and evidence rather than claiming blanket compliance.
-- Use OWASP API Security Top 10 as a threat checklist, especially Broken Object Level Authorization, Broken Authentication, Broken Object Property Level Authorization, Unrestricted Resource Consumption and Security Misconfiguration.
-- Add DAST with OWASP ZAP only against an isolated staging target that the project owns and is authorized to test. Never run active scans against production or third-party endpoints without explicit authorization.
-- Add OpenAPI contract testing and Schemathesis when the API contract is stable. Fuzz parsers and state-transition boundaries.
+### Application and API — next controls
+- **[OWASP ASVS](https://github.com/OWASP/ASVS):** application security verification checklist; map applicable requirements to tests and evidence rather than claiming blanket compliance.
+- **[OWASP API Security Top 10](https://owasp.org/www-project-api-security/):** threat checklist, especially Broken Object Level Authorization, Broken Authentication, Broken Object Property Level Authorization, Unrestricted Resource Consumption and Security Misconfiguration.
+- **[OWASP ZAP](https://github.com/zaproxy/zaproxy) + [ZAP Full Scan Action](https://github.com/zaproxy/action-full-scan):** DAST only against an isolated staging target that the project owns and is authorized to test. The full scan performs active attacks; never point it at production or third-party endpoints without explicit authorization.
+- **[Schemathesis](https://github.com/schemathesis/schemathesis):** API property-based testing once OpenAPI contracts are stable. Fuzz parsers, validation and state-transition boundaries.
+- **[OWASP Threat Dragon](https://github.com/OWASP/threat-dragon):** structured threat modeling for tenant, payment, procurement, supplier and AI-agent domains.
+
+### Supply-chain maturity — later
+- **[Syft](https://github.com/anchore/syft):** generate SBOMs when release artifacts and deployable bundles become stable.
+- **[Sigstore Cosign](https://github.com/sigstore/cosign) + [SLSA](https://github.com/slsa-framework/slsa):** sign release artifacts and attach verifiable build provenance when NODALTRA begins distributing versioned production releases.
+- **Trivy** is intentionally deferred until container images, infrastructure-as-code or deployable OS packages exist; scanning an absent artifact class would add noise.
 
 ### Cloudflare
 - Use Worker secret bindings; never hardcode credentials in wrangler.toml, source or build output.
@@ -80,6 +86,7 @@ After the first full scan:
 - Derive tenant/location from the session and active membership.
 - Enforce permission checks on every API route and data query.
 - Add CSRF defense and strict Origin validation for cookie-authenticated mutations.
+- Convert password derivation to an asynchronous KDF path before enabling concurrent HTTP login traffic; the current scryptSync primitive blocks the Node event loop and is not the production HTTP implementation.
 - Add login rate limiting, session rotation/revocation, secure cookie behavior and safe error responses.
 - Test cross-tenant and cross-location denial cases.
 - Add audit actor identity from the session; never accept actor identity from request bodies.
