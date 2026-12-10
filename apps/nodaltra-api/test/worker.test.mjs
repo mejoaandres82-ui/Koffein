@@ -179,3 +179,19 @@ test("rechaza invitación cuando el correo de Supabase no está confirmado o no 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("las invitaciones también están limitadas en el borde antes de validar Origin o sesión", async () => {
+  const keys = [];
+  const response = await app.request("/api/members/invitations/accept", {
+    method: "POST",
+    headers: { "cf-connecting-ip": "203.0.113.14", "content-type": "application/json" },
+    body: JSON.stringify({})
+  }, {
+    MUTATION_LIMITER: {
+      limit: async ({ key }) => { keys.push(key); return { success: false }; }
+    }
+  });
+  assert.equal(response.status, 429);
+  assert.deepEqual(keys, ["mutations:203.0.113.14"]);
+});
