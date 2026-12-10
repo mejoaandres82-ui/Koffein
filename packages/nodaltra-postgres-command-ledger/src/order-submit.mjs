@@ -1,3 +1,4 @@
+import { consumeOrderInventory } from "./inventory.mjs";
 import { randomUUID } from 'node:crypto';
 
 function invalid(message,code='INVALID_ORDER',status=422){
@@ -35,6 +36,12 @@ export function createOrderSubmitHandler({ now=()=>new Date() }={}){
   for(const line of lines){
    await tx.query('INSERT INTO nodaltra_order_lines(tenant_id,location_id,order_id,line_number,item_id,quantity,item_name_snapshot,unit_price_minor,line_total_minor,currency,catalog_version) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',[context.tenantId,context.locationId,envelope.aggregateId,line.lineNumber,line.itemId,line.quantity,line.itemName,line.unitPriceMinor,line.lineTotalMinor,line.currency,line.catalogVersion]);
   }
+  // Inventory deduction shares the command ledger transaction. Insufficient
+  // stock or a missing recipe aborts the order, event, receipt and outbox.
+  await consumeOrderInventory(tx, {
+   tenantId: context.tenantId, locationId: context.locationId,
+   userId: context.userId, orderId: envelope.aggregateId, lines
+  });
   return {result:{orderId:envelope.aggregateId,status:'received',currency,subtotalMinor:total,totalMinor:total,lineCount:lines.length},eventPayload:{orderId:envelope.aggregateId,status:'received',currency,totalMinor:total,snapshot}};
  };
 }
