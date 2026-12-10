@@ -63,19 +63,19 @@ export async function createInvitation(tx, {
   return { invitationId, email: normalizedEmail, scopeType, scopeId, expiresAt: expiresAt.toISOString(), inviteUrl: inviteUrl.toString() };
 }
 
-export async function listInvitations(tx, { tenantId }) {
+export async function listInvitations(tx, { tenantId, locationId, canManageTenant = false }) {
   const result = await tx.query(
-    'SELECT invitation_id AS "invitationId",email,role_id AS "roleId",scope_type AS "scopeType",scope_id AS "scopeId",expires_at AS "expiresAt",accepted_at AS "acceptedAt",revoked_at AS "revokedAt",created_at AS "createdAt" FROM nodaltra_invitations WHERE tenant_id=$1 ORDER BY created_at DESC LIMIT 100',
-    [tenantId]
+    'SELECT invitation_id AS "invitationId",email,role_id AS "roleId",scope_type AS "scopeType",scope_id AS "scopeId",expires_at AS "expiresAt",accepted_at AS "acceptedAt",revoked_at AS "revokedAt",created_at AS "createdAt" FROM nodaltra_invitations WHERE tenant_id=$1 AND ($3::boolean OR scope_type=\'tenant\' OR (scope_type=\'location\' AND scope_id=$2)) ORDER BY created_at DESC LIMIT 100',
+    [tenantId,locationId,canManageTenant]
   );
   return result.rows;
 }
 
-export async function revokeInvitation(tx, { tenantId, invitationId }) {
+export async function revokeInvitation(tx, { tenantId, invitationId, locationId, canManageTenant = false }) {
   if (!uuid(invitationId)) throw fail('INVALID_INVITATION_ID', 'El identificador de invitación no es válido.');
   const result = await tx.query(
-    'UPDATE nodaltra_invitations SET revoked_at=now() WHERE tenant_id=$1 AND invitation_id=$2 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at>now() RETURNING invitation_id',
-    [tenantId,invitationId]
+    'UPDATE nodaltra_invitations SET revoked_at=now() WHERE tenant_id=$1 AND invitation_id=$2 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at>now() AND ($3::boolean OR (scope_type=\'location\' AND scope_id=$4)) RETURNING invitation_id',
+    [tenantId,invitationId,canManageTenant,locationId]
   );
   if (!result.rowCount) throw fail('INVITATION_NOT_REVOCABLE', 'La invitación no existe, expiró o ya fue utilizada.', 409);
   return { invitationId, revoked: true };
