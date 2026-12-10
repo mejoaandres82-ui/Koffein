@@ -4,7 +4,7 @@
 
 ## Ejecutar el MVP
 
-Requiere Node.js 20+ y no instala dependencias:
+Requiere Node.js 22.13+ y no instala dependencias:
 
 ```bash
 cd apps/koffein-control
@@ -129,3 +129,29 @@ La base SQLite local incorpora la primera proyección del núcleo empresarial:
 **Límite de seguridad:** esta entrega crea el modelo relacional y valida integridad entre tenants; todavía no implementa inicio de sesión, gestión de sesiones, autenticación de empleados ni middleware de autorización. El API continúa siendo local y no debe exponerse a Internet. Los roles sembrados son datos de referencia, no controles activos sobre las acciones del POS. No es todavía multi-tenancy de producción.
 
 La migración conserva las sucursales y workspaces existentes. Cada sucursal heredada se asigna explícitamente al tenant koffein-demo; no se inventan usuarios ni membresías. Las nuevas sucursales creadas por el runtime local también quedan asociadas al entorno demo hasta que exista el flujo autenticado de alta de organizaciones.
+
+
+## Identity & Access · HTTP foundation
+
+La rama de autenticación incorpora rutas locales para completar el primer ciclo de identidad:
+
+- `GET /api/auth/bootstrap-status`: indica si falta crear el primer usuario y si el servidor tiene configurada la credencial de bootstrap y la sucursal.
+- `POST /api/auth/bootstrap`: crea **una sola vez** al primer propietario, su membresía activa, el rol owner y la credencial scrypt dentro de una transacción. El secreto de bootstrap nunca se devuelve.
+- `POST /api/auth/login`: verifica correo y contraseña, aplica el bloqueo incremental ya definido por Identity Access y emite una sesión opaca.
+- `GET /api/auth/me`: valida la cookie de sesión; opcionalmente recibe `tenantId` y `locationId` para resolver la membresía y permisos del lado servidor.
+- `POST /api/auth/logout`: revoca la sesión y expira la cookie.
+
+### Configuración de primer arranque
+
+Configura estas variables **solo en el entorno local del servidor**, antes de arrancarlo:
+
+- `KOFFEIN_BOOTSTRAP_TOKEN`: secreto aleatorio de al menos 32 caracteres; se usa una sola vez.
+- `KOFFEIN_BOOTSTRAP_LOCATION_ID`: ID de una ubicación activa existente en el tenant elegido.
+- `KOFFEIN_BOOTSTRAP_TENANT_ID`: opcional; por defecto `tenant-koffein-demo`.
+- `KOFFEIN_COOKIE_SECURE=true`: activa el atributo Secure cuando se sirve detrás de HTTPS. En localhost HTTP se omite para permitir desarrollo.
+
+La cookie es host-only, HttpOnly, SameSite=Strict y Path=/api; el token no se persiste en claro. El bootstrap exige Origin local y compara el secreto en tiempo constante. El usuario inicial recibe el rol owner del tenant configurado. No envíes el secreto de bootstrap desde una página pública ni lo guardes en el repositorio.
+
+### Límite importante de esta entrega
+
+Esta fase implementa y prueba las rutas de identidad y la resolución de contexto, **pero todavía no instala middleware de sesión/permiso sobre las rutas operativas preexistentes**. Esas rutas siguen siendo parte del MVP local de demostración y no deben considerarse protegidas por el simple hecho de que exista login. Mantén Control enlazado a loopback y no lo publiques por Tunnel, proxy o LAN. El siguiente cambio debe proteger cada endpoint con permisos explícitos, sustituir los actor IDs enviados por el cliente por la identidad autenticada y probar el aislamiento tenant/location antes de cualquier piloto.
