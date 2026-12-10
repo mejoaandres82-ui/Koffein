@@ -22,6 +22,7 @@ Koffein se desarrolla como tres aplicaciones conectadas, no como una única inte
 ## Investigación y arquitectura
 
 - [NODALTRA Enterprise Architecture Blueprint](docs/NODALTRA_ENTERPRISE_ARCHITECTURE_BLUEPRINT.md) — arquitectura objetivo multiempresa, dominios, modelo de datos, integridad, seguridad, infraestructura, operación offline, fases y criterios de aceptación.
+- [NODALTRA Open Source Adoption Research](docs/NODALTRA_OPEN_SOURCE_ADOPTION_RESEARCH_2026-12-09.md) — gaps verificados, repositorios calificados con más de 2,000 estrellas, licencias, decisiones de adopción y roadmap.
 
 - [Perfil comercial de Koffein y catálogo inicial de cafés](docs/KOFFEIN_BUSINESS_PROFILE.md)
 - [Investigación de repositorios GitHub, estrellas y licencias](docs/GITHUB_REPOSITORY_RESEARCH_2026-12-09.md)
