@@ -9,7 +9,7 @@
     "./consumer-inbox": "./src/consumer-inbox.mjs"
   },
   "scripts": {
-    "check": "node --check src/command-ledger.mjs && node --check src/order-submit.mjs && node --check src/order-accept.mjs && node --check src/kitchen-ticket-consumer.mjs && node --check src/outbox-publisher.mjs && node --test"
+    "check": "node --check src/command-ledger.mjs && node --check src/order-submit.mjs && node --check src/order-accept.mjs && node --check src/kitchen-ticket-consumer.mjs && node --check src/kitchen-ticket-lifecycle.mjs && node --check src/outbox-publisher.mjs && node --test"
   },
   "engines": {
     "node": ">=22.13.0"
