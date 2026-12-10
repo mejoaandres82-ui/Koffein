@@ -114,6 +114,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     const dispatchScopes = await app.query("SELECT tenant_id,location_id FROM nodaltra_list_dispatch_scopes(1000)");
     assert.deepEqual(dispatchScopes.rows,[{tenant_id:'tenant-a',location_id:'location-a'}],'runtime dispatcher sees only active scopes with due order.accept events');
     await assert.rejects(() => app.query("SELECT * FROM nodaltra_list_dispatch_scopes(5001)"), error => error.code === '22023');
+    await admin.query("UPDATE nodaltra_outbox SET published_at=now() WHERE event_id='99999999-9999-4999-8999-999999999999'");
     // Invitation acceptance is atomic, email-bound, tenant-scoped and single-use.
     const invitedUser = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
     const { acceptInvitation } = await import('../src/invitations.mjs');
