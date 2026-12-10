@@ -60,3 +60,65 @@ test("las respuestas de error no filtran cache ni pierden headers de seguridad",
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.equal(response.headers.get("x-frame-options"), "DENY");
 });
+
+
+test("el login aplica rate limit de Cloudflare por IP antes de contactar Supabase", async () => {
+  const keys = [];
+  const response = await app.request("/api/auth/login", {
+    method: "POST",
+    headers: {
+      origin: "https://app.example.com",
+      "cf-connecting-ip": "203.0.113.10",
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({ email: "owner@example.com", password: "not-a-real-password" })
+  }, {
+    APP_ORIGIN: "https://app.example.com",
+    AUTH_LOGIN_LIMITER: {
+      limit: async ({ key }) => { keys.push(key); return { success: false }; }
+    }
+  });
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("retry-after"), "60");
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.deepEqual(keys, ["auth-login:203.0.113.10"]);
+  assert.equal((await response.json()).error, "RATE_LIMITED");
+});
+
+test("la indisponibilidad del rate limiter bloquea el login de forma segura", async () => {
+  const response = await app.request("/api/auth/login", {
+    method: "POST",
+    headers: {
+      origin: "https://app.example.com",
+      "cf-connecting-ip": "203.0.113.11",
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({ email: "owner@example.com", password: "not-a-real-password" })
+  }, {
+    APP_ORIGIN: "https://app.example.com",
+    AUTH_LOGIN_LIMITER: {
+      limit: async () => { throw new Error("rate limiter unavailable"); }
+    }
+  });
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get("retry-after"), "30");
+  assert.equal((await response.json()).error, "RATE_LIMIT_UNAVAILABLE");
+});
+
+test("las mutaciones de terminal se limitan antes de autenticación y validan la ruta", async () => {
+  const keys = [];
+  const response = await app.request("/api/devices/terminal-01/revoke", {
+    method: "POST",
+    headers: {
+      origin: "https://app.example.com",
+      "cf-connecting-ip": "203.0.113.12"
+    }
+  }, {
+    APP_ORIGIN: "https://app.example.com",
+    MUTATION_LIMITER: {
+      limit: async ({ key }) => { keys.push(key); return { success: false }; }
+    }
+  });
+  assert.equal(response.status, 429);
+  assert.deepEqual(keys, ["mutation:/api/devices/terminal-01/revoke:203.0.113.12"]);
+});
