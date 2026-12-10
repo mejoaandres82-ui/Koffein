@@ -18,7 +18,7 @@ export async function createPostgresPool({connectionString=process.env.DATABASE_
 }
 
 /** Applies immutable, checksum-tracked SQL migrations under a PostgreSQL advisory lock. */
-export async function runMigrations(pool){
+export async function runMigrations(pool,{appRole=null}={}){
  if(!pool?.connect)throw new TypeError('Se requiere un pool PostgreSQL.');
  const client=await pool.connect();const applied=[];
  try{
@@ -40,6 +40,14 @@ export async function runMigrations(pool){
     await client.query('INSERT INTO nodaltra_schema_migrations(version,checksum) VALUES($1,$2)',[version,checksum]);
     await client.query('COMMIT');applied.push(version);
    }catch(error){await client.query('ROLLBACK');throw error;}
+  }
+  if(appRole!==null){
+   if(typeof appRole!=='string'||! /^[a-z_][a-z0-9_]{0,62}$/.test(appRole))throw new TypeError('NODALTRA_APP_DB_ROLE debe ser un identificador PostgreSQL simple.');
+   const role='"'+appRole+'"';
+   await client.query('GRANT USAGE ON SCHEMA public TO '+role);
+   await client.query('GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO '+role);
+   await client.query('REVOKE INSERT,UPDATE,DELETE ON nodaltra_schema_migrations FROM '+role);
+   await client.query('GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO '+role);
   }
   return {applied,versions:[...MIGRATION_FILES]};
  }finally{
