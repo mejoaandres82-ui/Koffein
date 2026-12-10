@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { app } from "../src/index.mjs";
+import { requireVerifiedEmail } from "../src/auth.mjs";
 
 test("healthz responde sin inicializar PostgreSQL ni autenticación", async () => {
   const response = await app.request("/healthz", {}, {});
@@ -137,4 +138,44 @@ test("el rate limit de inventario no puede omitirse enviando una solicitud sin O
   });
   assert.equal(response.status, 429);
   assert.deepEqual(keys, ["mutations:203.0.113.13"]);
+});
+
+
+test("la aceptación de invitaciones exige correo confirmado en Supabase Auth", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    email: "staff@example.com",
+    email_confirmed_at: "2026-12-10T12:00:00.000Z"
+  }), { status: 200, headers: { "content-type": "application/json" } });
+  try {
+    const context = { req: { raw: new Request("https://app.example.com/api/members/invitations/accept", {
+      headers: { authorization: "Bearer " + "x".repeat(80) }
+    }) } };
+    const email = await requireVerifiedEmail(context, {
+      SUPABASE_URL: "https://project.supabase.co",
+      SUPABASE_PUBLISHABLE_KEY: "public-key"
+    }, { email: "staff@example.com" });
+    assert.equal(email, "staff@example.com");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("rechaza invitación cuando el correo de Supabase no está confirmado o no coincide", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    email: "staff@example.com",
+    email_confirmed_at: null
+  }), { status: 200, headers: { "content-type": "application/json" } });
+  try {
+    const context = { req: { raw: new Request("https://app.example.com/api/members/invitations/accept", {
+      headers: { authorization: "Bearer " + "x".repeat(80) }
+    }) } };
+    await assert.rejects(() => requireVerifiedEmail(context, {
+      SUPABASE_URL: "https://project.supabase.co",
+      SUPABASE_PUBLISHABLE_KEY: "public-key"
+    }, { email: "staff@example.com" }), { code: "EMAIL_NOT_VERIFIED", status: 403 });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
