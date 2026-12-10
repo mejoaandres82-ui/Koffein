@@ -31,7 +31,7 @@ Sirve \`/api/*\` en el mismo sitio/origen de la aplicación de navegador. Las co
 
 1. Crea el proyecto Supabase Free y elige la región PostgreSQL. Free puede pausar proyectos inactivos y no incluye respaldos diarios automáticos: sirve para desarrollo/piloto, no como garantía de disponibilidad.
 2. Crea Hyperdrive apuntando a PostgreSQL. Protege el origen para aceptar conexiones de Hyperdrive y conserva las credenciales dentro de la configuración de Hyperdrive.
-3. Ejecuta las migraciones 001–012 con una conexión propietaria separada:
+3. Ejecuta las migraciones 001–013 con una conexión propietaria separada:
    \`npm --prefix packages/nodaltra-postgres-command-ledger run migrate\`.
    Usa un rol runtime diferente, NOSUPERUSER, NOBYPASSRLS y sin propiedad de las tablas NODALTRA.
 4. Configura \`CLOUDFLARE_HYPERDRIVE_ID\` para generar la configuración y crea en Cloudflare las variables/secrets de runtime. Usa secretos de Cloudflare para \`SUPABASE_PUBLISHABLE_KEY\`, \`BOOTSTRAP_SECRET\` y la firma de catálogo. La publishable key no es service_role.
@@ -88,6 +88,10 @@ Cloudflare's in-Worker rate limiter is approximate and scoped to each Cloudflare
 
 El cliente no puede enviar tenant, actor, usuario ni permisos en el sobre de comandos. Los headers de tenant/location solo seleccionan el scope; PostgreSQL comprueba que el usuario tenga membership activo y permisos. El actor procede del JWT verificado.
 
+
+## Administración de miembros
+
+La migración 013 añade funciones SQL SECURITY DEFINER para listar miembros por alcance y suspender membresías. La lista exige team.manage y limita a Gerente a su sucursal (más miembros con alcance tenant); el Propietario puede ver toda la organización. La suspensión exige platform.organization.manage con binding tenant-wide, no permite suspender la propia sesión y protege al último propietario activo. El runtime recibe EXECUTE únicamente, nunca BYPASSRLS ni propiedad de tablas.
 
 ## Dispatcher multiempresa de eventos
 
