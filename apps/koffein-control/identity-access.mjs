@@ -1,4 +1,7 @@
-import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
+
+const scryptAsync = promisify(scrypt);
 
 const SCRYPT = Object.freeze({ N: 16384, r: 8, p: 1, keyLength: 64, maxmem: 64 * 1024 * 1024 });
 const SESSION_BYTES = 32;
@@ -47,10 +50,10 @@ function validatePassword(password) {
   }
 }
 
-export function hashPassword(password) {
+export async function hashPassword(password) {
   validatePassword(password);
   const salt = randomBytes(16);
-  const derived = scryptSync(password, salt, SCRYPT.keyLength, {
+  const derived = await scryptAsync(password, salt, SCRYPT.keyLength, {
     N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p, maxmem: SCRYPT.maxmem
   });
   return ['scrypt', SCRYPT.N, SCRYPT.r, SCRYPT.p, salt.toString('base64url'), derived.toString('base64url')].join('$');
@@ -58,7 +61,7 @@ export function hashPassword(password) {
 
 const DUMMY_PASSWORD_HASH = hashPassword(randomBytes(32).toString('base64url'));
 
-export function verifyPassword(password, encodedHash) {
+export async function verifyPassword(password, encodedHash) {
   if (typeof password !== 'string' || typeof encodedHash !== 'string') return false;
   const parts = encodedHash.split('$');
   if (parts.length !== 6 || parts[0] !== 'scrypt') return false;
@@ -68,7 +71,7 @@ export function verifyPassword(password, encodedHash) {
     const salt = Buffer.from(saltText, 'base64url');
     const expected = Buffer.from(expectedText, 'base64url');
     if (salt.length !== 16 || expected.length !== SCRYPT.keyLength) return false;
-    const actual = scryptSync(password, salt, SCRYPT.keyLength, {
+    const actual = await scryptAsync(password, salt, SCRYPT.keyLength, {
       N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p, maxmem: SCRYPT.maxmem
     });
     return timingSafeEqual(actual, expected);
@@ -77,7 +80,7 @@ export function verifyPassword(password, encodedHash) {
   }
 }
 
-export function setUserPassword(db, { userId, password }) {
+export async function setUserPassword(db, { userId, password }) {
   if (typeof userId !== 'string' || !userId.trim()) {
     throw new IdentityAccessError('INVALID_USER', 'Se requiere un usuario válido.');
   }
@@ -86,6 +89,7 @@ export function setUserPassword(db, { userId, password }) {
   if (!user || user.status !== 'active') {
     throw new IdentityAccessError('USER_NOT_ACTIVE', 'El usuario no existe o no está activo.', 404);
   }
+  const passwordHash = await hashPassword(password);
   const changedAt = new Date().toISOString();
   db.exec('BEGIN IMMEDIATE');
   try {
@@ -97,7 +101,7 @@ export function setUserPassword(db, { userId, password }) {
         password_changed_at=excluded.password_changed_at,
         failed_attempts=0,
         locked_until=NULL
-    `).run(userId, hashPassword(password), changedAt);
+    `).run(userId, passwordHash, changedAt);
     db.prepare(`
       UPDATE auth_sessions SET revoked_at=?
       WHERE user_id=? AND revoked_at IS NULL
@@ -110,12 +114,12 @@ export function setUserPassword(db, { userId, password }) {
   return { userId, passwordChangedAt: changedAt };
 }
 
-export function authenticatePassword(db, { email, password, now = Date.now() }) {
+export async function authenticatePassword(db, { email, password, now = Date.now() }) {
   if (typeof email !== 'string' || typeof password !== 'string') return null;
   const candidate = password.length <= MAX_PASSWORD_LENGTH ? password : password.slice(0, MAX_PASSWORD_LENGTH);
   const normalizedEmail = email.trim().toLowerCase();
   if (!normalizedEmail || normalizedEmail.length > 254) {
-    verifyPassword(candidate, DUMMY_PASSWORD_HASH);
+    await verifyPassword(candidate, await DUMMY_PASSWORD_HASH);
     return null;
   }
   const row = db.prepare(`
@@ -124,10 +128,10 @@ export function authenticatePassword(db, { email, password, now = Date.now() }) 
     WHERE u.email_normalized=?
   `).get(normalizedEmail);
   if (!row || row.status !== 'active' || (row.locked_until && Date.parse(row.locked_until) > now)) {
-    verifyPassword(candidate, DUMMY_PASSWORD_HASH);
+    await verifyPassword(candidate, await DUMMY_PASSWORD_HASH);
     return null;
   }
-  if (!verifyPassword(candidate, row.password_hash)) {
+  if (!await verifyPassword(candidate, row.password_hash)) {
     const attempts = row.failed_attempts + 1;
     const lockDuration = attempts >= 5 ? Math.min(15, 2 ** Math.min(attempts - 5, 4)) * 60_000 : 0;
     const lockedUntil = lockDuration ? nowIso(now + lockDuration) : null;
