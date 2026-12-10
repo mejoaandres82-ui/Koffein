@@ -100,6 +100,29 @@ export async function rescheduleOutboxFailure(pool, { context, eventId, workerId
     : { eventId, status: 'retry_scheduled', retryAt: new Date(now.getTime() + delay * 1000), delaySeconds: delay };
 }
 
+/** Returns tenant/location-scoped operational counts without exposing event payloads. */
+export async function getOutboxHealth(pool, { context, now = new Date() }) {
+  const [tenantId, locationId] = scopeOf(context);
+  const result = await scopedUpdate(pool, tenantId, locationId, `
+    SELECT
+      count(*) FILTER (WHERE published_at IS NULL AND dead_lettered_at IS NULL)::integer AS pending,
+      count(*) FILTER (WHERE published_at IS NULL AND dead_lettered_at IS NULL AND locked_until > $3)::integer AS leased,
+      count(*) FILTER (WHERE dead_lettered_at IS NOT NULL)::integer AS dead_lettered,
+      count(*) FILTER (WHERE published_at IS NOT NULL)::integer AS published,
+      min(created_at) FILTER (WHERE published_at IS NULL AND dead_lettered_at IS NULL) AS oldest_pending_at
+    FROM nodaltra_outbox
+    WHERE tenant_id=$1 AND location_id=$2
+  `, [tenantId, locationId, now]);
+  const row = result.rows?.[0] ?? {};
+  return {
+    pending: Number(row.pending ?? 0),
+    leased: Number(row.leased ?? 0),
+    deadLettered: Number(row.dead_lettered ?? 0),
+    published: Number(row.published ?? 0),
+    oldestPendingAt: row.oldest_pending_at ?? null
+  };
+}
+
 /** Renews a lease only when both worker identity and per-claim fencing token match. */
 export async function renewOutboxLease(pool, { context, eventId, workerId, leaseToken, leaseSeconds = 60, now = new Date() }) {
   const [tenantId, locationId] = scopeOf(context);
