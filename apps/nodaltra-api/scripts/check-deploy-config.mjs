@@ -2,8 +2,7 @@ const required = [
   "CLOUDFLARE_HYPERDRIVE_ID",
   "SUPABASE_URL",
   "SUPABASE_PUBLISHABLE_KEY",
-  "APP_ORIGIN",
-  "BOOTSTRAP_SECRET"
+  "APP_ORIGIN"
 ];
 const missing = required.filter(name => !process.env[name]?.trim());
 if (missing.length) {
@@ -31,8 +30,8 @@ if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
   process.stderr.write("CLOUDFLARE_HYPERDRIVE_ID no parece un UUID Hyperdrive válido.\\n");
   process.exit(1);
 }
-if (new TextEncoder().encode(process.env.BOOTSTRAP_SECRET).byteLength < 32) {
-  process.stderr.write("BOOTSTRAP_SECRET debe tener al menos 32 bytes.\\n");
+if (process.env.BOOTSTRAP_SECRET && new TextEncoder().encode(process.env.BOOTSTRAP_SECRET).byteLength < 32) {
+  process.stderr.write("BOOTSTRAP_SECRET, cuando esté configurado, debe tener al menos 32 bytes.\\n");
   process.exit(1);
 }
-process.stdout.write("Preflight de configuración correcto. Confirma migraciones 001–009, rol runtime y disponibilidad PostgreSQL antes de desplegar.\\n");
+process.stdout.write("Preflight correcto. Si el primer propietario aún no fue creado, configura BOOTSTRAP_SECRET (>=32 bytes) antes de habilitar el bootstrap. Verifica migraciones 001–009, rol runtime y conexión PostgreSQL.\\n");
