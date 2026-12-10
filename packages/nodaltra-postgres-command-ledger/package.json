@@ -7,7 +7,7 @@
     ".": "./src/command-ledger.mjs"
   },
   "scripts": {
-    "check": "node --check src/command-ledger.mjs && node --test"
+    "check": "node --check src/command-ledger.mjs && node --check src/order-submit.mjs && node --test"
   },
   "engines": {
     "node": ">=22.13.0"
