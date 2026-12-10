@@ -174,6 +174,7 @@ export async function runOutboxWorker(pool, {
     if (signal?.aborted) return resolve();
     const timer = setTimeout(done, pollIntervalMs);
     function done() {
+      clearTimeout(timer);
       signal?.removeEventListener('abort', done);
       resolve();
     }
