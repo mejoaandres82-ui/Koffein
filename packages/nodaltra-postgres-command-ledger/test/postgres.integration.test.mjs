@@ -102,6 +102,37 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     } finally { projectionClient.release(); }
     assert.equal(projection.rows[0].version, '1', 'duplicate delivery does not repeat transactional projection side effects');
     await assert.rejects(() => consumeEventOnce(app, { context: inboxContext, consumerName: 'order.projection', eventId: inboxEvent.eventId, event: { ...inboxEvent, data: { orderId: 'tampered' } }, handle: applyInboxProjection }), { code: 'INBOX_EVENT_MISMATCH' });
+
+    // Accepted order -> KDS ticket projection is atomic and deduplicated on real PostgreSQL.
+    await admin.query("INSERT INTO nodaltra_orders(tenant_id,location_id,order_id,status,currency,subtotal_minor,total_minor,catalog_snapshot,created_by,device_id) VALUES ('tenant-a','location-a','order-kitchen','accepted','MXN',150,150,'{}'::jsonb,'user-a','device-a')");
+    await admin.query("INSERT INTO nodaltra_order_lines(tenant_id,location_id,order_id,line_number,item_id,quantity,item_name_snapshot,unit_price_minor,line_total_minor,currency,catalog_version) VALUES ('tenant-a','location-a','order-kitchen',1,'sku-a',2,'Latte snapshot',75,150,'MXN','0001')");
+    const { consumeOrderAcceptedEvent } = await import('../src/kitchen-ticket-consumer.mjs');
+    const kitchenEvent = {
+      eventId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', tenantId: 'tenant-a', locationId: 'location-a',
+      aggregateType: 'order', aggregateId: 'order-kitchen', aggregateVersion: 2,
+      eventType: 'order.accept', actorId: 'user-a', requestId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      payload: { orderId: 'order-kitchen', status: 'accepted', acceptedAt: '2026-12-10T12:00:00.000Z' }
+    };
+    const kitchenContext = { tenantId: 'tenant-a', locationId: 'location-a' };
+    const projected = await consumeOrderAcceptedEvent(app, { context: kitchenContext, event: kitchenEvent });
+    const duplicateKitchenEvent = await consumeOrderAcceptedEvent(app, { context: kitchenContext, event: kitchenEvent });
+    assert.equal(projected.duplicate, false);
+    assert.equal(projected.result.status, 'queued');
+    assert.equal(duplicateKitchenEvent.duplicate, true);
+    const kitchenClient = await app.connect();
+    try {
+      await kitchenClient.query('BEGIN');
+      await kitchenClient.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)");
+      const tickets = await kitchenClient.query("SELECT ticket_id,status FROM nodaltra_kitchen_tickets WHERE source_order_id='order-kitchen'");
+      const ticketLines = await kitchenClient.query("SELECT item_name_snapshot,quantity FROM nodaltra_kitchen_ticket_lines WHERE ticket_id=$1", [kitchenEvent.eventId]);
+      await kitchenClient.query('COMMIT');
+      assert.equal(tickets.rowCount, 1, 'one kitchen ticket per accepted order');
+      assert.equal(tickets.rows[0].status, 'queued');
+      assert.equal(ticketLines.rowCount, 1);
+      assert.equal(ticketLines.rows[0].item_name_snapshot, 'Latte snapshot');
+      assert.equal(ticketLines.rows[0].quantity, 2);
+    } finally { kitchenClient.release(); }
+
     await assert.rejects(() => admin.query("UPDATE nodaltra_domain_events SET event_type='tampered' WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
     await assert.rejects(() => admin.query("DELETE FROM nodaltra_domain_events WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
   } finally {
