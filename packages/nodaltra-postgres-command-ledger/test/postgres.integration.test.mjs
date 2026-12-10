@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const databaseUrl = process.env.NODALTRA_TEST_DATABASE_URL;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const migrations = ['001_command_ledger.sql', '002_order_vertical_slice.sql', '003_device_registry_catalog_sync.sql'];
+const migrations = ['001_command_ledger.sql', '002_order_vertical_slice.sql', '003_device_registry_catalog_sync.sql', '004_outbox_delivery.sql'];
 
 test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain events', { skip: !databaseUrl }, async () => {
   const { Pool } = await import('pg');
@@ -64,6 +64,15 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     } finally { client.release(); }
 
     await admin.query("INSERT INTO nodaltra_domain_events(event_id,tenant_id,location_id,aggregate_type,aggregate_id,aggregate_version,event_type,actor_id,request_id,payload) VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','tenant-a','location-a','order','order-a',1,'order.created','user-a','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','{}'::jsonb)");
+    await admin.query("INSERT INTO nodaltra_outbox(event_id,tenant_id,location_id,topic,payload) VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','tenant-a','location-a','order.created','{}'::jsonb)");
+    const { claimOutboxBatch, markOutboxPublished } = await import('../src/outbox-publisher.mjs');
+    const workerA = await claimOutboxBatch(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, workerId: 'worker-a', limit: 5, leaseSeconds: 30 });
+    assert.equal(workerA.length, 1);
+    assert.equal(workerA[0].eventId, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    const workerB = await claimOutboxBatch(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, workerId: 'worker-b', limit: 5, leaseSeconds: 30 });
+    assert.equal(workerB.length, 0, 'second worker cannot claim an active lease');
+    await markOutboxPublished(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, eventId: workerA[0].eventId, workerId: 'worker-a' });
+    await assert.rejects(() => markOutboxPublished(app, { context: { tenantId: 'tenant-a', locationId: 'location-a' }, eventId: workerA[0].eventId, workerId: 'worker-b' }), { code: 'OUTBOX_LEASE_LOST' });
     await assert.rejects(() => admin.query("UPDATE nodaltra_domain_events SET event_type='tampered' WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
     await assert.rejects(() => admin.query("DELETE FROM nodaltra_domain_events WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');
   } finally {
