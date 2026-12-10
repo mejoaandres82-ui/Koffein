@@ -73,8 +73,8 @@ export async function assertMigrationsCurrent(pool){
 
 /** Refuses superuser or BYPASSRLS identities for the application runtime. */
 export async function assertRuntimeRoleSafe(pool){
- const result=await pool.query(`SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user`);
+ const result=await pool.query(`SELECT r.rolname AS role,r.rolsuper,r.rolbypassrls,EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND left(c.relname,9)='nodaltra_' AND c.relkind IN ('r','p') AND c.relowner=r.oid) AS owns_protected_objects FROM pg_roles r WHERE r.rolname=current_user`);
  const role=result.rows?.[0];
- if(!role||role.rolsuper||role.rolbypassrls)throw Object.assign(new Error('El rol PostgreSQL runtime debe ser NOSUPERUSER y NOBYPASSRLS.'),{code:'UNSAFE_DATABASE_ROLE',status:503});
+ if(!role||role.rolsuper||role.rolbypassrls||role.owns_protected_objects)throw Object.assign(new Error('El rol runtime debe ser NOSUPERUSER, NOBYPASSRLS y no ser propietario de las tablas NODALTRA.'),{code:'UNSAFE_DATABASE_ROLE',status:503});
  return {safe:true,role:role.role};
 }
