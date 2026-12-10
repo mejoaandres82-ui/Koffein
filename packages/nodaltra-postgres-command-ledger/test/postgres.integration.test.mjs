@@ -111,11 +111,11 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("INSERT INTO nodaltra_outbox(event_id,tenant_id,location_id,topic,payload) VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','tenant-a','location-a','order.created','{}'::jsonb)");
     // Invitation acceptance is atomic, email-bound, tenant-scoped and single-use.
     const invitedUser = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    const { acceptInvitation } = await import('../src/invitations.mjs');
     const invitationClient = await app.connect();
     try {
       await invitationClient.query('BEGIN');
-      const { acceptInvitation } = await import('../src/invitations.mjs');
-      const acceptedInvite = await acceptInvitation(invitationClient, {
+            const acceptedInvite = await acceptInvitation(invitationClient, {
         tenantId:'tenant-a', locationId:'location-a', userId:invitedUser,
         email:'new@example.com', displayName:'New teammate', token:inviteToken
       });
