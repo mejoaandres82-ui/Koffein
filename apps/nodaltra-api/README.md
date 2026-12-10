@@ -10,7 +10,7 @@ Worker de API independiente para NODALTRA. No reemplaza Store, Menu ni el Contro
 - Supabase Auth verifica contraseñas y rota refresh tokens. El Worker valida JWT asimétricos localmente mediante JWKS. No utiliza service_role.
 - PostgreSQL RLS, memberships, roles, scope bindings y permisos autorizan tenant y location.
 - Commands reutiliza envelope, ledger de idempotencia, precios calculados en servidor, eventos append-only y Outbox.
-- Cron proyecta \`order.accept\` al KDS mediante la Consumer Inbox. El primer adaptador procesa una ubicación piloto configurada; antes de muchos tenants se debe implementar un dispatcher global limitado.
+- Cron ejecuta un dispatcher multiempresa que descubre scopes activos con `order.accept` pendiente mediante una función SQL de metadatos mínimos y proyecta a KDS mediante Consumer Inbox.
 - El Control SQLite existente permanece en loopback y no se empaqueta en este Worker.
 
 ## Dependencias externas
@@ -24,7 +24,6 @@ Variables y bindings:
 - \`APP_ORIGIN\`: origen HTTPS exacto del navegador.
 - \`BOOTSTRAP_SECRET\`: secreto de un solo uso de al menos 32 bytes.
 - \`CATALOG_SYNC_SECRET\`, \`CATALOG_SYNC_TENANT_ID\`, \`CATALOG_SYNC_LOCATION_ID\`: opcionales para sincronización firmada del catálogo.
-- \`NODALTRA_TENANT_ID\`, \`NODALTRA_LOCATION_ID\`: alcance del primer Cron del KDS.
 
 Sirve \`/api/*\` en el mismo sitio/origen de la aplicación de navegador. Las cookies son HttpOnly, Secure y SameSite=Strict. No expongas secrets en Git, en Vite ni en el bundle del navegador.
 
@@ -94,7 +93,6 @@ El cliente no puede enviar tenant, actor, usuario ni permisos en el sobre de com
 
 La migración 012 instala la función PostgreSQL nodaltra_list_dispatch_scopes. Es SECURITY DEFINER, fija search_path, fuerza row_security=off y devuelve únicamente tenant/location IDs activos que tienen eventos order.accept vencidos en Outbox; nunca devuelve payloads. PUBLIC no puede ejecutarla; el runner concede EXECUTE al rol runtime. El rol de migración debe ser propietario/BYPASSRLS para crear esta función; el rol runtime sigue siendo NOSUPERUSER/NOBYPASSRLS y no propietario de tablas.
 
-El Cron ya no depende de NODALTRA_TENANT_ID/NODALTRA_LOCATION_ID. Descubre scopes pendientes en lotes de hasta 1000 y procesa hasta 10 scopes en paralelo, con lotes de 20 eventos por scope, Outbox durable, lease/fencing, reintentos y dead-letter. Cada entrega vuelve a establecer tenant/location y opera bajo RLS. La lista de scopes solo incluye trabajo elegible; scopes sin eventos pendientes no generan consultas de proyección.
 
 ## Membresías e invitaciones
 
