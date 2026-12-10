@@ -12,11 +12,11 @@ Use `registerDevice(pool, { tenantId, locationId, deviceId })` and `revokeDevice
 
 ## Migrations
 
-Apply migrations in numeric order: `001_command_ledger.sql`, `002_order_vertical_slice.sql`, `003_device_registry_catalog_sync.sql`, `004_outbox_delivery.sql`. Run with a non-superuser application role and verify RLS policies. The runtime must use transaction-local `app.tenant_id` and `app.location_id` settings. The CI integration test starts PostgreSQL 16, applies all migrations, creates a `NOSUPERUSER NOBYPASSRLS` role, verifies RLS/FORCE RLS across protected tables, tests tenant and location isolation, and confirms domain-event UPDATE/DELETE are rejected by the append-only trigger. Run it locally with `NODALTRA_TEST_DATABASE_URL` set and the `pg` package available.
+Apply migrations in numeric order: `001_command_ledger.sql`, `002_order_vertical_slice.sql`, `003_device_registry_catalog_sync.sql`, `004_outbox_delivery.sql`, `005_outbox_fencing_and_dead_letter.sql`. Run with a non-superuser application role and verify RLS policies. The runtime must use transaction-local `app.tenant_id` and `app.location_id` settings. The CI integration test starts PostgreSQL 16, applies all migrations, creates a `NOSUPERUSER NOBYPASSRLS` role, verifies RLS/FORCE RLS across protected tables, tests tenant and location isolation, and confirms domain-event UPDATE/DELETE are rejected by the append-only trigger. Run it locally with `NODALTRA_TEST_DATABASE_URL` set and the `pg` package available.
 
 ## Boundaries
 
-No production PostgreSQL pool, WooCommerce credentials, payment, tax/CFDI, inventory consumption, kitchen workflow, delivery or outbox publisher is configured by this package. Control remains loopback-only. Tests are contract/unit tests unless a separately provisioned PostgreSQL integration suite is added.
+No production PostgreSQL pool, WooCommerce credentials, payment, tax/CFDI, inventory consumption, kitchen workflow, delivery transport or deployed outbox worker is configured. Control remains loopback-only. Tests are contract/unit tests unless a separately provisioned PostgreSQL integration suite is added.
 
 
 ## Transactional outbox publisher
@@ -26,6 +26,6 @@ No production PostgreSQL pool, WooCommerce credentials, payment, tax/CFDI, inven
 - Calls a deployment-supplied `deliver(event, { idempotencyKey: eventId })` adapter outside the database transaction.
 - Marks published only when the same worker still owns the lease.
 - On failure, releases the lease and schedules capped exponential backoff; only a validated error code is persisted, never raw error messages or secrets.
-- A crashed worker's lease expires and another worker can reclaim the event.
+- Each claim receives a unique fencing token, so an old invocation cannot acknowledge a later reclaim even if it reuses the same worker ID. Long deliveries renew their lease while the callback is active.\n- A crashed worker's lease expires and another worker can reclaim the event.\n- Failed events use capped exponential backoff and move to a dead-letter state after the configured maximum attempts (default 12); dead-lettered events are not automatically retried.\n- `runOutboxWorker` supplies a polling lifecycle and graceful AbortSignal shutdown. It defaults to one event per batch, waits when idle, and exposes batch/error callbacks for deployment-specific metrics and logging.
 
-Delivery is deliberately at-least-once, not exactly-once. A crash after downstream acceptance but before the database acknowledgement can redeliver the event. Every downstream adapter MUST deduplicate using the stable `eventId` idempotency key. No broker, email, webhook or external consumer is configured by default.
+Delivery is deliberately at-least-once, not exactly-once. A crash after downstream acceptance but before the database acknowledgement can redeliver the event. Every downstream adapter MUST deduplicate using the stable `eventId` idempotency key. No broker, email, webhook or external consumer is configured by default. Deployments must provide the PostgreSQL pool, a durable process supervisor, a delivery adapter, alerting for dead-lettered events and an operator workflow for controlled replay.
