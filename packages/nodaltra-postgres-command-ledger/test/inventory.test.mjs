@@ -4,14 +4,14 @@ import { consumeOrderInventory, recordInventoryMovement, setProductRecipe } from
 
 const scope = { tenantId: 'tenant-a', locationId: 'location-a', userId: 'user-a' };
 
-function inventoryClient({ tracked = true, recipe = [{ ingredient_id: 'beans', quantity_per_product: '1.500000' }], stock = '4.000000', prior = null } = {}) {
+function inventoryClient({ tracked = true, recipe = [{ ingredient_id: 'beans', quantity_per_product: '1.500000', recipe_version: 3 }], stock = '4.000000', prior = null } = {}) {
   const calls = [];
   return {
     calls,
     async query(sql, params = []) {
       calls.push({ sql, params });
       if (sql.includes('SELECT inventory_tracked')) return { rowCount: 1, rows: [{ inventory_tracked: tracked }] };
-      if (sql.includes('SELECT ingredient_id,quantity_per_product')) return { rowCount: recipe.length, rows: recipe };
+      if (sql.includes('SELECT l.ingredient_id,l.quantity_per_product')) return { rowCount: recipe.length, rows: recipe };
       if (sql.includes('SELECT request_hash,movement_id')) return prior ? { rowCount: 1, rows: [prior] } : { rowCount: 0, rows: [] };
       if (sql.includes('SELECT quantity,average_unit_cost_minor')) return { rowCount: 1, rows: [{ quantity: stock, average_unit_cost_minor: '0' }] };
       return { rowCount: 1, rows: [] };
@@ -31,6 +31,8 @@ test('order consumption calculates decimal recipe quantities and writes a negati
   const update = tx.calls.find(call => call.sql.includes('UPDATE nodaltra_inventory_balances SET quantity=quantity+$3'));
   assert.equal(update.params[2], '-3');
   assert.equal(insert.params[7], 'order:order-01:line:1:ingredient:beans');
+  assert.equal(insert.params[11], 'espresso');
+  assert.equal(insert.params[12], 3);
 });
 
 test('untracked products do not touch stock', async () => {
