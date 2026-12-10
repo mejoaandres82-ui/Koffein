@@ -430,7 +430,7 @@ if (isMain) {
         throw Object.assign(new Error('DATABASE_URL requiere KOFFEIN_REQUIRE_AUTH=true; no se inicia un runtime PostgreSQL sin autenticación obligatoria.'), { code: 'POSTGRES_AUTH_REQUIRED' });
       }
       commandPool = await createPostgresPool({ connectionString: process.env.DATABASE_URL });
-      try { await assertMigrationsCurrent(commandPool); }
+      try { await assertRuntimeRoleSafe(commandPool); await assertMigrationsCurrent(commandPool); }
       catch (error) { await commandPool.end(); throw error; }
     }
     const { server, store } = createControlServer({
