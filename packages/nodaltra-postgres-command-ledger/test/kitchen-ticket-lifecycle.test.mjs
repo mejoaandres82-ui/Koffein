@@ -6,7 +6,9 @@ const context={tenantId:'tenant-a',locationId:'location-a',userId:'user-a'};
 const base={aggregateId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',payload:{},requestId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'};
 function txFor(status='queued',exists=true){
  const calls=[];return {calls,async query(sql,params=[]){calls.push({sql,params});
-  if(sql.includes('SELECT ticket_id,status'))return {rowCount:exists?1:0,rows:exists?[{ticket_id:base.aggregateId,status}]:[]};
+  if(sql.includes('SELECT ticket_id,status'))return {rowCount:exists?1:0,rows:exists?[{ticket_id:base.aggregateId,status,source_order_id:'order-1'}]:[]};
+  if(sql.includes('SELECT status FROM nodaltra_orders'))return {rowCount:1,rows:[{status:'accepted'}]};
+  if(sql.includes('SELECT movement_id AS'))return {rowCount:0,rows:[]};
   return {rowCount:1,rows:[]};
  }};
 }
@@ -19,7 +21,14 @@ test('enforces the complete queued → preparing → ready → served lifecycle'
 });
 test('allows cancellation only before ready',async()=>{
  const handler=createKitchenTicketLifecycleHandler();
- for(const status of ['queued','preparing'])assert.equal((await handler(txFor(status),{context,envelope:{...base,commandType:'kitchen.ticket.cancel'}})).result.status,'cancelled');
+ for(const status of ['queued','preparing']){
+  const tx=txFor(status);
+  const result=await handler(tx,{context,envelope:{...base,commandType:'kitchen.ticket.cancel'}});
+  assert.equal(result.result.status,'cancelled');
+  assert.equal(result.result.orderId,'order-1');
+  assert.equal(result.result.inventoryMovementsReversed,0);
+  assert.ok(tx.calls.some(call=>call.sql.includes("UPDATE nodaltra_orders SET status='cancelled'")));
+ }
  await assert.rejects(()=>handler(txFor('ready'),{context,envelope:{...base,commandType:'kitchen.ticket.cancel'}}),{code:'KITCHEN_TRANSITION_INVALID'});
 });
 test('rejects skipped, repeated and client-controlled transitions',async()=>{
