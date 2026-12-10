@@ -164,6 +164,30 @@ root.addEventListener("submit",async event=>{
    chooseScope();renderShell();await loadTab();toast("Organización inicializada.");
   }catch(e){toast(e.message,true);}
  }
+ if(event.target.id==="inventory-item-form"){
+  event.preventDefault();const body=Object.fromEntries(new FormData(event.target).entries());
+  try{await api("/api/inventory/items",{method:"POST",body:JSON.stringify(body)});toast("Ingrediente creado.");await loadTab();}
+  catch(e){toast(e.message,true);}
+ }
+ if(event.target.id==="inventory-movement-form"){
+  event.preventDefault();const form=event.target,values=Object.fromEntries(new FormData(form).entries());
+  try{
+   const result=await api("/api/inventory/movements",{method:"POST",body:JSON.stringify(values)});
+   toast(result.movement?.replayed?"Movimiento ya registrado; no se duplicó.":"Movimiento guardado.");
+   form.reset();form.elements.idempotencyKey.value=crypto.randomUUID();await loadTab();
+  }catch(e){toast(e.message,true);}
+ }
+ if(event.target.id==="inventory-recipe-form"){
+  event.preventDefault();const form=event.target;
+  const components=[...form.querySelectorAll("[data-recipe-line]")].map(row=>({
+   ingredientId:row.querySelector("[data-recipe-ingredient]").value,
+   quantity:row.querySelector("[data-recipe-quantity]").value.trim()
+  })).filter(x=>x.ingredientId&&x.quantity);
+  try{
+   await api("/api/inventory/recipes",{method:"POST",body:JSON.stringify({productId:form.elements.productId.value,components})});
+   toast("Receta guardada. El consumo se aplicará al aceptar pedidos.");await loadTab();
+  }catch(e){toast(e.message,true);}
+ }
 });
 
 root.addEventListener("click",async event=>{
@@ -173,6 +197,11 @@ root.addEventListener("click",async event=>{
  if(action){
   if(action.dataset.action==="logout")await logout();
   else if(action.dataset.action==="refresh")await loadTab();
+  else if(action.dataset.action==="add-recipe-line"){
+   const lines=$("#recipe-lines"),first=lines?.querySelector("[data-recipe-line]");
+   if(lines&&first&&lines.children.length<100){const clone=first.cloneNode(true);clone.querySelector("select").value="";clone.querySelector("input").value="";lines.append(clone);}
+   else toast("La receta admite hasta 100 ingredientes.",true);
+  }
   else if(action.dataset.action==="submit-order")await submitOrder();
   else if(action.dataset.action==="use-device"){
    const id=$("#device-id")?.value.trim()||"";
