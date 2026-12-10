@@ -59,7 +59,7 @@ app.use("*", async (context, next) => {
   const method = context.req.method.toUpperCase();
   const path = context.req.path;
   const expectedOrigin = typeof context.env?.APP_ORIGIN === "string"
-    ? context.env.APP_ORIGIN.replace(/\\/+$/, "")
+    ? context.env.APP_ORIGIN.replace(/\/+$/, "")
     : "";
   const sameOrigin = Boolean(expectedOrigin) && context.req.header("origin") === expectedOrigin;
 
@@ -73,7 +73,7 @@ app.use("*", async (context, next) => {
       path === "/api/commands" ||
       path === "/api/platform/bootstrap" ||
       path === "/api/devices/register" ||
-      /^\\/api\\/devices\\/[^/]+\\/revoke$/.test(path)
+      /^\/api\/devices\/[^/]+\/revoke$/.test(path)
     ) {
       bindingName = "MUTATION_LIMITER";
       keyPrefix = "mutation:" + path;
