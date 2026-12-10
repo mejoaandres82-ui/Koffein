@@ -19,7 +19,7 @@ La inspección de `main` confirma que el repositorio ya tiene tres experiencias 
 | Multi-tenant | Jerarquía lógica y tablas base | Todas las tablas de negocio con tenant_id, constraints, RLS, tenant context transaccional, aislamiento en caché/archivos/jobs |
 | Contratos | Nueve JSON Schemas validados en CI | Conectar esquemas a cada entrada/salida runtime, OpenAPI, compatibilidad y versionado de eventos |
 | Eventos | Operaciones y domain events locales | Transactional outbox/inbox, consumidores idempotentes, reintentos, DLQ y trazabilidad |
-| Offline | PWA/IndexedDB y SQLite local; comportamiento offline de interfaz | Nodo/dispositivo registrado, outbox local duradero, sincronización real, resolución de conflictos, cursor/ack, revocación de dispositivos |
+| Offline | PWA/IndexedDB y SQLite local; comportamiento offline de interfaz | Nodo/dispositivo registrado, outbox local duradero, sincronización real, resolución de conflictos, cursor/ack, revocación de dispositivos. RxDB aparece como candidato técnico >2k estrellas; falta spike con comandos de dominio y conflictos de inventario/caja |
 | Inventario | Ledger/proyección inicial y flujos demo | Almacenes/ubicaciones, lotes/caducidad, reservas, conteos, transferencias, valoración FIFO/promedio, reversas |
 | Compras/proveedores | Contratos y prototipos locales | Alta/validación proveedor, artículos y listas de precio, RFQ, comparación, aprobación, PO real, recepción, devoluciones, factura y AP |
 | Producción | Recetas versionadas y consumo básico | BOM/semielaborados, órdenes de producción, lotes, rendimiento, calidad, genealogía y costo real |
@@ -34,7 +34,7 @@ La inspección de `main` confirma que el repositorio ya tiene tres experiencias 
 | Calidad | CI de contratos/Control/Windows spike | E2E navegador, contract tests runtime, carga, caos/recuperación y pruebas multi-tenant |
 | Plataforma comercial | No hay SaaS comercial completo | Planes, entitlements, límites, billing de suscripción, provisioning, onboarding y soporte |
 
-**Hallazgo crítico:** el `server.mjs` de Control valida Host y Origin de forma local, pero las rutas API no exigen sesión ni autorización. Los IDs de sucursal/actor llegan desde el cliente en varias operaciones. Esto es aceptable únicamente como entorno local de desarrollo; no debe publicarse.
+**Hallazgo crítico:** el `server.mjs` de Control valida Host y Origin, pero las rutas API todavía no exigen sesión ni autorización. PR #70 añade primitivas de identidad/sesión, autorización y una barrera de arranque que impide enlazar Control a interfaces no loopback; aún no integra login/logout ni middleware por endpoint. Los IDs de sucursal/actor llegan desde el cliente en varias operaciones. Esto es aceptable únicamente como entorno local de desarrollo; no debe publicarse.
 
 **Otro límite crítico:** el contrato compartido aún no gobierna el runtime. El README lo declara expresamente. No debemos dar por terminada una capacidad porque exista un JSON Schema o una tabla.
 
@@ -54,6 +54,10 @@ Estrellas aproximadas observadas en GitHub al corte de investigación; pueden va
 | [temporalio/temporal](https://github.com/temporalio/temporal) | 25k | MIT | Workflows durables, reintentos, timers, compensaciones y recuperación de procesos | **Fase de escala** para onboarding, abastecimiento, pagos, facturas y sincronización de larga duración; demasiado operativo para el MVP |
 | [taskforcesh/bullmq](https://github.com/taskforcesh/bullmq) | 9.7k | MIT | Colas y procesamiento de jobs para Node, principalmente con Redis | **Candidato para workers** si se acepta operar Redis; primero implementar outbox y jobs simples. No usar como fuente de verdad |
 | [electric-sql/electric](https://github.com/electric-sql/electric) | 10.4k | Apache-2.0 | Sincroniza datos desde PostgreSQL mediante Shapes y protocolo HTTP | **Spike de sincronización de lectura**; no asumir que resuelve escritura offline bidireccional o conflictos de inventario |
+| [pubkey/rxdb](https://github.com/pubkey/rxdb) | 23.5k | Apache-2.0; algunos plugins premium | Base local-first reactiva para JS, storages IndexedDB/OPFS/SQLite y Sync Engine con pull/push/checkpoints/conflict handlers | **Candidato principal para spike offline** en PWA/desktop; usar como réplica/proyección local y outbox de comandos, nunca como autoridad de inventario, pagos o ledger. Conflictos deben resolverse con reglas de dominio en servidor |
+| [dexie/Dexie.js](https://github.com/dexie/Dexie.js) | 14.7k | Apache-2.0; Dexie Cloud es servicio separado | Capa madura sobre IndexedDB, schema migrations y consultas reactivas; sincronización comercial separada en Dexie Cloud | **Alternativa para almacenamiento local web**, no motor de sync abierto completo por sí solo |
+| [Nozbe/WatermelonDB](https://github.com/Nozbe/WatermelonDB) | 11.8k | MIT | Base reactiva/asíncrona para React Native/React con protocolo de sincronización y backend propio | **No priorizar**: encaje menor con la PWA actual y requiere implementar backend sync; útil como referencia del protocolo |
+| [opensourcepos/opensourcepos](https://github.com/opensourcepos/opensourcepos) | 4.5k | MIT | POS web funcional con ventas, inventario, recibos, clientes, reportes, migraciones y releases; PHP/CodeIgniter/MySQL | **Benchmark de POS/retail**, no importar como núcleo: no es restaurant-native y no comparte stack TypeScript/PostgreSQL. Extraer patrones funcionales y de operación, no código sin análisis de arquitectura |
 | [supabase/supabase](https://github.com/supabase/supabase) | 116k | Apache-2.0 para el repositorio principal; revisar componentes | Plataforma Postgres con Auth, Realtime, Storage y APIs | **Referencia/posible proveedor**, no adoptar toda la plataforma ni acoplar el dominio a Supabase; PostgreSQL debe seguir siendo portable |
 | [postgrest/postgrest](https://github.com/PostgREST/postgrest) | 27.7k | MIT | API REST generada desde PostgreSQL, OpenAPI, constraints e idempotencia | **No como API principal**: NODALTRA requiere casos de uso, permisos, snapshots y reglas de negocio en aplicación. Puede servir para lectura interna limitada |
 | [grafana/grafana](https://github.com/grafana/grafana) | 78.6k | AGPL-3.0 y oferta comercial | Dashboards, métricas y observabilidad | **Herramienta de observabilidad futura**; no instalar el stack completo en el primer piloto |
@@ -89,7 +93,7 @@ Estrellas aproximadas observadas en GitHub al corte de investigación; pueden va
 5. Completar pagos/refunds/conciliación y libro mayor de doble partida.
 6. Outbox/inbox, idempotencia, workers y observabilidad OTel.
 7. Backups cifrados y restauración ensayada; métricas, alertas y SLO básicos.
-8. Spike de sincronización offline: comparar PowerSync/Electric y validar la semántica de comandos de inventario, caja y pedidos antes de elegir.
+8. Spike de sincronización offline con RxDB como candidato que sí supera 2k estrellas; comparar su protocolo con Electric (lectura desde PostgreSQL) y no confundir replicación de documentos con aceptación de comandos financieros/de inventario. PowerSync JS tiene menos de 2k estrellas en la revisión actual y queda fuera del filtro solicitado.
 
 ### P2 — plataforma de comercio gastronómico
 
@@ -100,6 +104,13 @@ Estrellas aproximadas observadas en GitHub al corte de investigación; pueden va
 5. Metabase para analítica interna; Grafana/OTel para observabilidad de plataforma.
 6. Adaptadores de pagos mexicanos, PAC/CFDI/SAT, facturas y conciliación.
 7. Workforce, CRM, fidelización, forecasting, recomendaciones y agentes con permisos y aprobaciones.
+
+### Hallazgos adicionales del filtro de popularidad
+
+- **FloCafe** está siendo inspeccionado en un workflow de Windows, pero el repositorio ronda las 206 estrellas y **no supera el umbral**. Ese workflow es una evaluación exploratoria; no califica como candidato adoptable bajo el criterio solicitado.
+- **PowerSync JS** ronda las 741 estrellas en la revisión actual; queda fuera del umbral aunque su sincronización SQLite↔backend sea técnicamente interesante.
+- **RxDB** sí supera el umbral y es el candidato más fuerte encontrado para una capa local-first en TypeScript. Su protocolo permite pull/push y manejo de conflictos, pero exige endpoints backend correctos; su handler por defecto puede preferir el estado maestro. No debe resolver por sí mismo conflictos de comandas, caja, stock o pagos.
+- **CFDI/SAT México:** la búsqueda ampliada no encontró un repositorio oficial o comunitario con más de 2,000 estrellas que cubra timbrado PAC, cancelaciones, complementos y cumplimiento mexicano end-to-end. No rellenar ese vacío con una librería de PDF/XML pequeña: requiere adaptador a PAC autorizado y validación fiscal especializada.
 
 ## 4. No integrar como núcleo
 
@@ -151,6 +162,10 @@ No se agrega al stack solo por tener muchas estrellas. El expediente de evaluaci
 - https://github.com/temporalio/temporal
 - https://github.com/taskforcesh/bullmq
 - https://github.com/electric-sql/electric
+- https://github.com/pubkey/rxdb
+- https://github.com/dexie/Dexie.js
+- https://github.com/Nozbe/WatermelonDB
+- https://github.com/opensourcepos/opensourcepos
 - https://github.com/supabase/supabase
 - https://github.com/PostgREST/postgrest
 - https://github.com/grafana/grafana
