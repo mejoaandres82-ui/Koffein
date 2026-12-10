@@ -9,7 +9,8 @@ function fakePool({ rows = [{ eventId, topic: 'order.created', payload: { eventI
   const client = {
     async query(sql, params = []) {
       calls.push({ scope: 'tx', sql: String(sql), params });
-      if (String(sql).includes('RETURNING o.event_id')) return { rowCount: rows.length, rows };\n      if (String(sql).includes('count(*) FILTER')) return { rowCount: 1, rows: healthRows };
+      if (String(sql).includes('RETURNING o.event_id')) return { rowCount: rows.length, rows };
+      if (String(sql).includes('count(*) FILTER')) return { rowCount: 1, rows: healthRows };
       return { rowCount: 1, rows: [] };
     },
     release() { calls.push({ scope: 'release' }); }
