@@ -26,7 +26,7 @@ test('HTTP bootstrap creates the first owner, login issues a host-only session a
     const base = `http://127.0.0.1:${server.address().port}`;
     const origin = base;
     const status = await fetch(`${base}/api/auth/bootstrap-status`);
-    assert.deepEqual(await status.json(), { required: true, configured: true, available: true });
+    assert.deepEqual(await status.json(), { authRequired: false, required: true, configured: true, available: true });
 
     const boot = await fetch(`${base}/api/auth/bootstrap`, {
       method: 'POST', headers: { origin, 'content-type': 'application/json' },
