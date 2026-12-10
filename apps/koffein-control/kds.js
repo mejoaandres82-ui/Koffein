@@ -1,0 +1,96 @@
+import { initializeAuth } from './auth-ui.mjs';
+
+const $ = selector => document.querySelector(selector);
+const board = $('#kds-board');
+const state = { filter: 'active', tickets: [], deviceId: '', busy: new Set(), timer: null };
+const labels = { queued: 'EN COLA', preparing: 'PREPARANDO', ready: 'LISTO', served: 'ENTREGADO', cancelled: 'CANCELADO' };
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const time = value => value ? new Intl.DateTimeFormat('es-MX',{hour:'2-digit',minute:'2-digit'}).format(new Date(value)) : '—';
+const ageMinutes = value => Math.max(0,Math.floor((Date.now()-Date.parse(value))/60000));
+const ageLabel = value => { const n=ageMinutes(value); return n < 1 ? 'AHORA' : n < 60 ? n+' MIN' : Math.floor(n/60)+' H '+String(n%60).padStart(2,'0')+' M'; };
+const toast = (message,error=false) => { const node=$('#kds-toast');node.textContent=message;node.classList.toggle('error',error);node.classList.add('show');window.clearTimeout(toast.timer);toast.timer=window.setTimeout(()=>node.classList.remove('show'),3200); };
+const request = async (url,options={}) => {
+  const response = await fetch(url,{credentials:'same-origin',cache:'no-store',...options,headers:{...(window.KOFFEIN_AUTH_HEADERS||{}),...(options.headers||{})}});
+  const body = await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(body.message||body.error||'No se pudo completar la solicitud.');
+  return body;
+};
+function render(){
+  const active=state.tickets.filter(t=>['queued','preparing','ready'].includes(t.status));
+  const count=status=>state.tickets.filter(t=>t.status===status).length;
+  $('#stat-queued').textContent=count('queued');$('#stat-preparing').textContent=count('preparing');$('#stat-ready').textContent=count('ready');
+  $('#stat-age').textContent=active.length?Math.round(active.reduce((sum,t)=>sum+ageMinutes(t.acceptedAt),0)/active.length)+' min':'—';
+  $('#count-active').textContent=active.length;$('#count-queued').textContent=count('queued');$('#count-preparing').textContent=count('preparing');$('#count-ready').textContent=count('ready');
+  const shown=state.tickets.filter(t=>state.filter==='active'?['queued','preparing','ready'].includes(t.status):t.status===state.filter);
+  if(!shown.length){board.innerHTML='<div class="kds-empty">No hay tickets en esta vista. La cola se actualizará automáticamente.</div>';return;}
+  board.innerHTML=shown.map(ticket=>{
+    const busy=state.busy.has(ticket.ticketId);
+    const action=ticket.status==='queued'?['kitchen.ticket.start','Iniciar preparación']:ticket.status==='preparing'?['kitchen.ticket.ready','Marcar listo']:ticket.status==='ready'?['kitchen.ticket.serve','Confirmar entrega']:null;
+    return `<article class="kds-ticket" data-status="${escapeHtml(ticket.status)}">
+      <header class="kds-ticket-head"><div><strong>${escapeHtml(ticket.orderId)}</strong><small>ACEPTADO ${time(ticket.acceptedAt)} · ${escapeHtml(ticket.ticketId.slice(0,8))}</small></div><span class="kds-age">${ageLabel(ticket.acceptedAt)}</span></header>
+      <div class="kds-ticket-lines">${(ticket.lines||[]).map(line=>`<div class="kds-line"><span class="kds-qty">${escapeHtml(line.quantity)}×</span><div><strong>${escapeHtml(line.name)}</strong><small>Partida ${escapeHtml(line.lineNumber)}</small></div></div>`).join('')}</div>
+      <footer class="kds-ticket-foot"><span class="kds-state">${labels[ticket.status]||escapeHtml(ticket.status)}</span>${action?`<button type="button" data-ticket-action="${action[0]}" data-ticket-id="${escapeHtml(ticket.ticketId)}" ${busy||!state.deviceId?'disabled':''}>${busy?'Guardando…':action[1]}</button>`:''}</footer>
+    </article>`;
+  }).join('');
+}
+async function refresh(){
+  try{
+    const result=await request('/api/kitchen/tickets');
+    state.tickets=Array.isArray(result.tickets)?result.tickets:[];
+    $('#kds-sync').textContent='Sincronizado · '+time(new Date().toISOString());$('#kds-sync').className='kds-sync ok';
+    render();
+  }catch(error){
+    $('#kds-sync').textContent='Sin conexión';$('#kds-sync').className='kds-sync error';
+    if(error.message.includes('AUTHENTICATION_REQUIRED')) { $('#kds-sync').textContent='Sesión expirada'; }
+    board.innerHTML='<div class="kds-empty">'+escapeHtml(error.message)+'<br><br>Comprueba la sesión y la conexión PostgreSQL del servidor.</div>';
+  }
+}
+async function sendTransition(ticketId,commandType){
+  if(!state.deviceId){toast('Vincula primero un dispositivo registrado.',true);return;}
+  const ticket=state.tickets.find(item=>item.ticketId===ticketId);if(!ticket)return;
+  state.busy.add(ticketId);render();
+  const envelope={schemaVersion:1,requestId:crypto.randomUUID(),deviceId:state.deviceId,aggregateType:'kitchen_ticket',aggregateId:ticket.ticketId,expectedVersion:Number(ticket.aggregateVersion||0),commandType,occurredAt:new Date().toISOString(),payload:{}};
+  try{
+    const result=await request('/api/commands',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(envelope)});
+    if(result.outcome!=='accepted'){toast('Conflicto de versión. Se actualizó la cola; vuelve a intentar.',true);}
+    else toast(labels[result.data?.status]||'Estado actualizado.');
+  }catch(error){toast(error.message,true);}
+  finally{state.busy.delete(ticketId);await refresh();}
+}
+$('#kds-board').addEventListener('click',event=>{
+  const button=event.target.closest('[data-ticket-action]');if(button)sendTransition(button.dataset.ticketId,button.dataset.ticketAction);
+});
+document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
+  state.filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(item=>item.classList.toggle('active',item===button));render();
+}));
+$('#kds-refresh').addEventListener('click',refresh);
+$('#kds-device-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const input=$('#kds-device-id');const deviceId=input.value.trim();const status=$('#kds-device-status');
+  if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(deviceId)){status.textContent='Formato de ID inválido.';return;}
+  try{
+    const result=await request('/api/devices/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({deviceId})});
+    state.deviceId=deviceId;localStorage.setItem('nodaltra-kds-device-id',deviceId);
+    status.textContent=result.alreadyRegistered?'Terminal existente vinculado.':'Terminal registrado y vinculado.';
+    toast('Terminal listo para enviar comandos.');
+    render();
+  }catch(error){status.textContent=error.message+' Si tu rol no administra dispositivos, solicita al propietario que lo registre.';toast(error.message,true);}
+});
+function tick(){ $('#kds-clock').textContent=new Intl.DateTimeFormat('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date()); }
+try{
+  const auth=await request('/api/auth/bootstrap-status');
+  if(!auth.authRequired) throw new Error('Autenticación obligatoria no está activada. El KDS conectado permanece bloqueado por seguridad.');
+  await initializeAuth();
+  const saved=localStorage.getItem('nodaltra-kds-device-id')||'';
+  state.deviceId=saved;$('#kds-device-id').value=saved;
+  const identity=await request('/api/auth/me');
+  const activeScope=identity.scopes?.find(scope=>scope.tenantId===window.KOFFEIN_AUTH_HEADERS?.['x-tenant-id']&&scope.locationId===window.KOFFEIN_AUTH_HEADERS?.['x-location-id']);
+  $('#kds-location-label').textContent=activeScope?.locationName||'Sucursal autenticada';
+  await refresh();
+  state.timer=window.setInterval(refresh,8000);
+}catch(error){
+  $('#kds-sync').textContent='Bloqueado';$('#kds-sync').className='kds-sync error';
+  board.innerHTML='<div class="kds-empty">'+escapeHtml(error.message)+'</div>';
+}
+tick();window.setInterval(tick,1000);
+window.addEventListener('beforeunload',()=>window.clearInterval(state.timer));
