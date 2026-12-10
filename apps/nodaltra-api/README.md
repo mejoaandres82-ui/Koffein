@@ -15,7 +15,7 @@ Worker de aplicación de NODALTRA: sirve la SPA mediante Static Assets y expone 
 
 ## Dependencias externas
 
-No hay proyecto PostgreSQL ni credenciales suministradas en esta sesión. Crea un proyecto Supabase Free, selecciona su región y configura un Hyperdrive en Cloudflare apuntando a PostgreSQL.
+Proyecto Supabase conectado: `https://upjnqzfwujoebzwekpiw.supabase.co`. Hyperdrive `nodaltra-postgres` ya está creado en Cloudflare y apunta al PostgreSQL de ese proyecto. No recrees estos recursos; conserva el ID configurado en GitHub Actions.
 
 Variables y bindings:
 - \`HYPERDRIVE\`: binding de Hyperdrive.
@@ -30,13 +30,12 @@ El proyecto Supabase y el tipo de clave publishable ya están identificados. Con
 Sirve \`/api/*\` en el mismo sitio/origen de la aplicación de navegador. Las cookies son HttpOnly, Secure y SameSite=Strict. No expongas credenciales administrativas, claves \`sb_secret_\`, contraseñas PostgreSQL ni secretos de bootstrap en Git, Vite ni el bundle del navegador.
 ## Configuración inicial
 
-1. Crea el proyecto Supabase Free y elige la región PostgreSQL. Free puede pausar proyectos inactivos y no incluye respaldos diarios automáticos: sirve para desarrollo/piloto, no como garantía de disponibilidad.
-2. Crea Hyperdrive apuntando a PostgreSQL. Protege el origen para aceptar conexiones de Hyperdrive y conserva las credenciales dentro de la configuración de Hyperdrive.
-3. Ejecuta las migraciones 001–013 con una conexión propietaria separada:
+1. El proyecto Supabase y Hyperdrive ya existen; verifica su estado antes de realizar cambios de infraestructura.
+2. Las migraciones 001–013 ya se aplicaron. Para futuras migraciones, usa una conexión propietaria separada:
    \`npm --prefix packages/nodaltra-postgres-command-ledger run migrate\`.
    Usa un rol runtime diferente, NOSUPERUSER, NOBYPASSRLS y sin propiedad de las tablas NODALTRA.
 4. Configura \`CLOUDFLARE_HYPERDRIVE_ID\` para generar la configuración y crea en Cloudflare las variables/secrets de runtime. Usa secretos de Cloudflare para \`SUPABASE_PUBLISHABLE_KEY\`, \`BOOTSTRAP_SECRET\` y la firma de catálogo. La publishable key no es service_role.
-5. Invita o crea el primer usuario desde Supabase Auth Dashboard. Inicia sesión en la aplicación y llama autenticado a \`POST /api/platform/bootstrap\` con \`bootstrapToken\`, \`tenantName\` y \`locationName\`. El endpoint crea tenant, sucursal, membership, rol owner y permisos en una transacción. Retira \`BOOTSTRAP_SECRET\` inmediatamente después.
+4. Invita o crea el primer usuario desde Supabase Auth Dashboard. Inicia sesión en la aplicación y llama autenticado a \`POST /api/platform/bootstrap\` con \`bootstrapToken\`, \`tenantName\` y \`locationName\`. El endpoint crea tenant, sucursal, membership, rol owner y permisos en una transacción. Retira \`BOOTSTRAP_SECRET\` inmediatamente después.
 6. Verifica \`/healthz\`, \`/readyz\`, \`/api/auth/me\`, registro de terminal, orden aceptada, ticket KDS, y pruebas de aislamiento antes de activar operaciones reales.
 
 ## Comandos
@@ -130,12 +129,12 @@ Flujo de configuración: crear ingrediente con POST /api/inventory/items (incluy
 
 ## CI/CD y despliegue verificado
 
-El workflow `.github/workflows/nodaltra-cloudflare-api.yml` ejecuta automáticamente pruebas unitarias, compilación, presupuesto de assets, validación de scripts y pruebas de integración PostgreSQL/RLS. El job de despliegue solo se habilita cuando la variable de repositorio `NODALTRA_ENABLE_DEPLOY=true`; siempre depende de que `verify` termine correctamente.
+El workflow `.github/workflows/nodaltra-cloudflare-api.yml` ejecuta automáticamente pruebas unitarias, compilación, presupuesto de assets, validación de scripts y pruebas de integración PostgreSQL/RLS. El job de despliegue se ejecuta en pushes a la rama de infraestructura y siempre depende de que `verify` termine correctamente.
 
 Configuración requerida en GitHub → Settings → Secrets and variables → Actions:
 
 - Secrets: `CLOUDFLARE_API_TOKEN`, `SUPABASE_PUBLISHABLE_KEY`; `BOOTSTRAP_SECRET` es opcional y solo se necesita durante el alta inicial del primer propietario.
-- Variables: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_HYPERDRIVE_ID`, `NODALTRA_ENABLE_DEPLOY=true`.
+- Variables: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_HYPERDRIVE_ID`.
 
 El job despliega con la versión de `cf` fijada en `package.json`, escribe el archivo temporal de secretos fuera del repositorio y ejecuta `scripts/smoke-test-deployment.mjs`. El smoke test exige que la shell SPA responda, que `/healthz` confirme el Worker y que `/readyz` confirme una consulta real a PostgreSQL a través de Hyperdrive. Si cualquiera falla, el job queda en error.
 
