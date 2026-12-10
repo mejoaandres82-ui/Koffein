@@ -150,6 +150,30 @@ export async function requireUser(context, env) {
   return verifyAccessToken(readAccessToken(context.req.raw), env);
 }
 
+/** Verify email ownership against Supabase Auth before accepting email-bound invitations. */
+export async function requireVerifiedEmail(context, env, identity) {
+  const token = readAccessToken(context.req.raw);
+  if (!token || !env?.SUPABASE_URL || !env?.SUPABASE_PUBLISHABLE_KEY) {
+    throw new AuthError("EMAIL_VERIFICATION_UNAVAILABLE", "No se pudo verificar el correo de la sesión.", 503);
+  }
+  let response;
+  try {
+    response = await fetch(authBase(env) + "/user", {
+      method: "GET",
+      headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: "Bearer " + token }
+    });
+  } catch {
+    throw new AuthError("EMAIL_VERIFICATION_UNAVAILABLE", "No se pudo verificar el correo con el proveedor de identidad.", 503);
+  }
+  if (!response.ok) throw new AuthError("EMAIL_VERIFICATION_UNAVAILABLE", "No se pudo verificar el correo con el proveedor de identidad.", 503);
+  const profile = await response.json().catch(() => ({}));
+  const verifiedEmail = typeof profile.email === "string" ? profile.email.trim().toLowerCase() : "";
+  if (!profile.email_confirmed_at || !verifiedEmail || verifiedEmail !== String(identity?.email || "").trim().toLowerCase()) {
+    throw new AuthError("EMAIL_NOT_VERIFIED", "Confirma el correo de la cuenta que recibió la invitación antes de aceptarla.", 403);
+  }
+  return verifiedEmail;
+}
+
 export function requireOrigin(context, env) {
   const expected = typeof env.APP_ORIGIN === "string" ? env.APP_ORIGIN.replace(/\/+$/, "") : "";
   if (!expected) throw new AuthError("ORIGIN_NOT_CONFIGURED", "APP_ORIGIN no está configurado.", 503);
