@@ -2,7 +2,7 @@ import "./styles.css";
 
 const root=document.querySelector("#app");
 const toastNode=document.querySelector("#toast");
-const state={user:null,scopes:[],scope:null,tab:"overview",deviceId:"",toastTimer:null};
+const state={user:null,scopes:[],scope:null,tab:"overview",deviceId:"",toastTimer:null,pollTimer:null};
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -90,6 +90,12 @@ async function loadTab(){
    page.innerHTML=heading("EQUIPO","Terminales","Autoriza las terminales que pueden enviar comandos.")+'<section class="columns"><div class="panel"><header><div><span class="eyebrow">ESTE DISPOSITIVO</span><h2>Identidad de terminal</h2></div></header><div class="device-form"><label>Identificador<input id="device-id" maxlength="80" value="'+esc(state.deviceId)+'"></label><button class="button primary" data-action="register-device">Registrar terminal</button><p class="muted">El identificador no concede permisos por sí solo. El servidor valida su estado en cada comando.</p></div></div><div class="panel"><header><div><span class="eyebrow">REGISTRO DE SUCURSAL</span><h2>Terminales autorizadas</h2></div><b>'+devices.length+'</b></header><div class="panel-list">'+(devices.map(d=>'<div class="device-row"><div><strong>'+esc(d.deviceId)+'</strong><small>Alta '+date(d.registeredAt)+'</small></div><span class="status '+(d.status==="active"?"ready":"cancelled")+'">'+(d.status==="active"?"Activo":"Revocado")+'</span>'+(d.status==="active"?'<button class="text-link danger" data-revoke="'+esc(d.deviceId)+'">Revocar</button>':"")+'</div>').join("")||'<p class="empty">No hay terminales.</p>')+'</div></div></section>';
   }
  }catch(error){page.innerHTML='<div class="error-panel"><span class="eyebrow">NO SE PUDO CARGAR</span><h2>'+esc(error.message)+'</h2><button class="button secondary" data-action="refresh">Reintentar</button></div>';}
+ finally {
+  if(state.pollTimer)clearInterval(state.pollTimer);
+  if(state.tab==="overview"||state.tab==="kitchen"){
+   state.pollTimer=setInterval(()=>{if(document.visibilityState==="visible")void loadTab();},8000);
+  }
+ }
 }
 
 async function submitOrder(){
@@ -119,6 +125,7 @@ async function transitionTicket(button){
 }
 
 async function logout(){
+ if(state.pollTimer)clearInterval(state.pollTimer);
  try{await api("/api/auth/logout",{method:"POST"},false);}catch{}
  state.user=null;state.scopes=[];state.scope=null;localStorage.removeItem("nodaltra-active-scope");showLogin();
 }
@@ -139,7 +146,7 @@ root.addEventListener("submit",async event=>{
   event.preventDefault();const body=Object.fromEntries(new FormData(event.target).entries());
   try{
    await api("/api/platform/bootstrap",{method:"POST",body:JSON.stringify(body)});
-   const identity=await api("/api/auth/me",{},false);state.user=identity.user;state.scopes=identity.scopes||[];
+   const identity=await api("/api/auth/me");state.user=identity.user;state.scopes=identity.scopes||[];
    if(!state.scopes.length)throw new Error("La inicialización terminó pero no devolvió una sucursal autorizada.");
    chooseScope();renderShell();await loadTab();toast("Organización inicializada.");
   }catch(e){toast(e.message,true);}
