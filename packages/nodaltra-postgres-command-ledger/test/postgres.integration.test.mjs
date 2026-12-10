@@ -10,7 +10,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
   appUrl.password = 'nodaltra_app_test_password';
   const app = new Pool({ connectionString: appUrl.toString() });
   try {
-    const { runMigrations, assertMigrationsCurrent } = await import('../src/postgres-runtime.mjs');
+    const { runMigrations, assertMigrationsCurrent, assertRuntimeRoleSafe } = await import('../src/postgres-runtime.mjs');
     const migrationResult = await runMigrations(admin);
     assert.equal(migrationResult.applied.length, 8);
     assert.deepEqual(migrationResult.versions, ['001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql','004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql','007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql']);
@@ -18,6 +18,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("DROP ROLE IF EXISTS nodaltra_app");
     await admin.query("CREATE ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password' NOSUPERUSER NOBYPASSRLS");
     await runMigrations(admin,{appRole:'nodaltra_app'});
+    assert.deepEqual(await assertRuntimeRoleSafe(app), { safe: true, role: 'nodaltra_app' });
     assert.deepEqual(await assertMigrationsCurrent(app), { ready: true, migrations: 8 });
 
     const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions'];
