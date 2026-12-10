@@ -73,7 +73,7 @@ export async function claimOutboxBatch(pool, { context, workerId = randomUUID(),
 export async function markOutboxPublished(pool, { context, eventId, workerId, leaseToken, publishedAt = new Date() }) {
   const [tenantId, locationId] = scopeOf(context);
   const result = await scopedUpdate(pool, tenantId, locationId, `
-    UPDATE nodaltra_outbox SET published_at=$5,locked_by=NULL,locked_until=NULL,last_error_code=NULL
+    UPDATE nodaltra_outbox SET published_at=$6,locked_by=NULL,locked_until=NULL,last_error_code=NULL
     WHERE tenant_id=$1 AND location_id=$2 AND event_id=$3 AND locked_by=$4 AND lease_token=$5 AND published_at IS NULL
   `, [tenantId, locationId, eventId, workerId, leaseToken, publishedAt]);
   if (result.rowCount !== 1) throw new OutboxDeliveryError('OUTBOX_LEASE_LOST', 'El lease expiró o el evento ya fue procesado.', 409);
