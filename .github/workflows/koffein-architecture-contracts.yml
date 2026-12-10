@@ -18,6 +18,7 @@ on:
     branches: [main]
     paths:
       - "packages/koffein-contracts/**"
+      - "packages/nodaltra-postgres-command-ledger/**"
       - "apps/koffein-store/**"
       - "apps/koffein-control/**"
       - "docs/GITHUB_REPOSITORY_RESEARCH_2026-12-09.md"
