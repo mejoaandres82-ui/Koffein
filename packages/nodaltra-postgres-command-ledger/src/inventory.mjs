@@ -7,13 +7,13 @@ function fail(code, message, status = 422) {
   return Object.assign(new Error(message), { code, status });
 }
 
-function micros(value, field = 'quantity') {
+function micros(value, field = 'quantity', allowZero = false) {
   const text = typeof value === 'number' && Number.isFinite(value) ? String(value) : value;
   if (typeof text !== 'string' && typeof text !== 'number') throw fail('INVALID_QUANTITY', field + ' debe ser un decimal positivo.');
   const match = /^(\d{1,12})(?:\.(\d{1,6}))?$/.exec(String(text));
   if (!match) throw fail('INVALID_QUANTITY', field + ' admite hasta seis decimales y no puede ser negativo.');
   const result = BigInt(match[1]) * SCALE + BigInt((match[2] || '').padEnd(6, '0') || '0');
-  if (result <= 0n) throw fail('INVALID_QUANTITY', field + ' debe ser mayor que cero.');
+  if (allowZero ? result < 0n : result <= 0n) throw fail('INVALID_QUANTITY', field + (allowZero ? ' no puede ser negativo.' : ' debe ser mayor que cero.'));
   return result;
 }
 
@@ -56,7 +56,7 @@ export async function recordInventoryMovement(tx, input) {
     [input.tenantId, input.locationId, input.ingredientId]
   );
   if (!balance.rowCount) throw fail('INVENTORY_ITEM_NOT_FOUND', 'No existe el ingrediente o su saldo inicial.', 404);
-  const current = micros(String(balance.rows[0].quantity), 'stock');
+  const current = micros(String(balance.rows[0].quantity), 'stock', true);
   const next = current + delta;
   if (next < 0n) throw fail('INSUFFICIENT_STOCK', 'Existencia insuficiente para completar el movimiento.', 409);
 
