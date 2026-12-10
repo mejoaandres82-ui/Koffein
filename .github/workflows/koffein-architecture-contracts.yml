@@ -45,4 +45,4 @@ jobs:
       - name: Validate schemas, exports and architecture docs
         run: node scripts/validate-koffein-contracts.mjs
       - name: Check PostgreSQL command ledger
-        run: node --check packages/nodaltra-postgres-command-ledger/src/command-ledger.mjs
+        run: npm --prefix packages/nodaltra-postgres-command-ledger run check
