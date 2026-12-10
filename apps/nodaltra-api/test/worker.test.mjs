@@ -120,5 +120,5 @@ test("las mutaciones de terminal se limitan antes de autenticación y validan la
     }
   });
   assert.equal(response.status, 429);
-  assert.deepEqual(keys, ["mutation:/api/devices/terminal-01/revoke:203.0.113.12"]);
+  assert.deepEqual(keys, ["mutations:203.0.113.12"]);
 });
