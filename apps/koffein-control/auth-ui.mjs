@@ -72,8 +72,8 @@ function activateScope(scope, user) {
 
 function chooseScope(scopes, user, resolve, reject) {
   if (!Array.isArray(scopes) || scopes.length === 0) {
-    renderGate('Sin sucursales asignadas', 'Tu usuario todavía no tiene una membresía activa con un rol y una ubicación. Un propietario debe asignarte acceso.');
-    reject(new Error('El usuario no tiene ubicaciones autorizadas.'));
+    const gate = renderGate('Sin sucursales asignadas', 'Tu usuario todavía no tiene una membresía activa con un rol y una ubicación. Un propietario debe asignarte acceso.', '<button class="auth-submit" id="auth-reload" type="button">Actualizar accesos</button>');
+    gate.querySelector('#auth-reload').addEventListener('click', () => window.location.reload());
     return;
   }
   let saved = null;
@@ -168,8 +168,8 @@ export async function initializeAuth() {
         } catch (error) { showError(error.message); button.disabled = false; }
       });
     } else if (status.required && !status.configured) {
-      renderGate('Falta configurar el alta', 'El servidor no tiene un secreto de bootstrap válido o una sucursal activa configurada. Define KOFFEIN_BOOTSTRAP_TOKEN y KOFFEIN_BOOTSTRAP_LOCATION_ID en el entorno local del servidor y vuelve a cargar.');
-      reject(new Error('Bootstrap del propietario no configurado.'));
+      const gate = renderGate('Falta configurar el alta', 'El servidor no tiene un secreto de bootstrap válido o una sucursal activa configurada. Define KOFFEIN_BOOTSTRAP_TOKEN y KOFFEIN_BOOTSTRAP_LOCATION_ID en el entorno local del servidor y vuelve a cargar.', '<button class="auth-submit" id="auth-reload" type="button">Volver a comprobar</button>');
+      gate.querySelector('#auth-reload').addEventListener('click', () => window.location.reload());
     } else {
       showLogin();
     }
