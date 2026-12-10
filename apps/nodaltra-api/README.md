@@ -68,7 +68,7 @@ No se ha ejecutado un backup: no existen las credenciales Supabase/R2 en el ento
 The Worker declares two native Cloudflare Rate Limiting bindings:
 
 - `AUTH_LOGIN_LIMITER`: 10 login attempts per 60 seconds per Cloudflare client IP.
-- `MUTATION_LIMITER`: 60 sensitive POST operations per 60 seconds per Cloudflare client IP, sharing one bucket across commands, bootstrap and terminal administration.
+- `MUTATION_LIMITER`: 60 sensitive POST operations per 60 seconds per Cloudflare client IP, sharing one bucket across commands, bootstrap, terminal administration and inventory writes.
 
 The middleware uses `cf-connecting-ip` supplied by Cloudflare and does not trust client-provided `X-Forwarded-For`. Requests over the threshold receive HTTP 429 with `Retry-After`. If a configured limiter fails, protected login/write paths fail closed with HTTP 503.
 
@@ -90,7 +90,7 @@ El cliente no puede enviar tenant, actor, usuario ni permisos en el sobre de com
 
 ## Inventario transaccional
 
-La migración 010 incorpora ingredientes por sucursal, saldos, recetas versionadas y un ledger append-only de movimientos. Las cantidades se guardan con seis decimales en unidades base (g, ml, unit); las conversiones deben realizarse antes de registrar movimientos. Las recetas marcan explícitamente los productos del catálogo como inventario-controlado. Una orden de un producto controlado exige receta y descuenta sus ingredientes dentro de la misma transacción que guarda orden, receipt, evento y outbox; receta ausente o stock insuficiente revierte la orden completa. Las claves de idempotencia de movimientos son únicas por tenant/sucursal y se revalidan después de bloquear el saldo para cubrir reintentos concurrentes.
+La migración 010 incorpora ingredientes por sucursal, saldos, recetas versionadas y un ledger append-only de movimientos. Las cantidades se guardan con seis decimales en unidades base (g, ml, unit); las conversiones deben realizarse antes de registrar movimientos. Las recetas marcan explícitamente los productos del catálogo como inventario-controlado. Al aceptar una orden de un producto controlado, exige receta y descuenta sus ingredientes dentro de la misma transacción que cambia su estado, guarda receipt, evento y outbox; receta ausente o stock insuficiente revierte la aceptación completa. La orden puede permanecer en estado received mientras se verifica disponibilidad. Las claves de idempotencia de movimientos son únicas por tenant/sucursal y se revalidan después de bloquear el saldo para cubrir reintentos concurrentes.
 
 Flujo de configuración: crear ingrediente con POST /api/inventory/items; registrar existencia inicial con POST /api/inventory/movements (movementType: receipt, direction: in, quantity, unitCostMinor, idempotencyKey); asociar receta con POST /api/inventory/recipes (productId, components: [{ingredientId, quantity}]). Las salidas manuales y mermas requieren dirección out. Consultar saldos e historial con GET /api/inventory/overview. Todas las rutas requieren sesión, scope de sucursal y operations.read u operations.manage; las escrituras exigen Origin válido y rate limit de borde.
 ## Velocidad y consistencia
