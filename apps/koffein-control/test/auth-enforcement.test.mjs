@@ -62,9 +62,10 @@ test('enforced API requires a session, permission and exact tenant/location bran
     });
     assert.equal(write.status, 201);
     const writeBody = await write.json();
-    assert.equal(writeBody.operation.actorId, (await fetch(`${base}/api/auth/me`, { headers })).status === 200
-      ? (await (await fetch(`${base}/api/auth/me`, { headers })).json()).user.id
-      : null);
+    const identity = await fetch(`${base}/api/auth/me`, { headers });
+    assert.equal(identity.status, 200);
+    assert.equal(writeBody.operation.actorId, (await identity.json()).user.id);
+    assert.notEqual(writeBody.operation.actorId, 'attacker-controlled');
   } finally {
     await new Promise(resolve => server.close(resolve));
     store.close();
