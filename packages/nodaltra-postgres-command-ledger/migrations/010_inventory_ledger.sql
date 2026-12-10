@@ -64,6 +64,8 @@ CREATE TABLE IF NOT EXISTS nodaltra_inventory_movements (
   request_hash char(64) NOT NULL CHECK(request_hash ~ '^[a-f0-9]{64}$'),
   reference_type text,
   reference_id text,
+  source_product_id text,
+  source_recipe_version integer CHECK(source_recipe_version IS NULL OR source_recipe_version > 0),
   actor_id text NOT NULL,
   note text,
   occurred_at timestamptz NOT NULL DEFAULT now(),
