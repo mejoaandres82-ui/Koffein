@@ -13,10 +13,11 @@ The private identity is required only for restore. Keep at least one offline cop
 
 ## Execution
 
-- Schedule: daily at 06:17 UTC.
-- Manual execution: Actions → NODALTRA Cloudflare Edge API → Run workflow.
+- Schedule: daily at 06:17 UTC, once this workflow is merged into the repository's default branch (GitHub only runs scheduled workflows from the default branch).
+- Manual execution: Actions → NODALTRA Cloudflare Edge API → Run workflow, once the workflow file exists on the default branch. The current feature branch cannot activate the schedule by itself.
 - The workflow creates a PostgreSQL custom-format dump, validates its archive structure, encrypts it with age, computes SHA-256, and uploads the ciphertext plus manifest as a private GitHub Actions artifact.
 - Artifact retention: 14 days. This is a short-term recovery layer, not permanent independent disaster recovery.
+- The repository is currently public. Anyone with repository read access may be able to download workflow artifacts; only encrypted ciphertext is uploaded, but the artifact's existence, size, and manifest metadata are not confidential. Do not upload plaintext dumps, private keys, or credentials. If public ciphertext artifacts are unacceptable, the repository must become private or a private storage provider must be configured.
 - If either required GitHub setting is missing, the scheduled job reports a notice and skips backup creation. It does not fail API deployment.
 
 ## Restore
