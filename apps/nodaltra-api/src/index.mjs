@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { randomUUID } from "node:crypto";
 import { createPgPool, withTransaction, checkDatabase } from "./db.mjs";
-import { AuthError, login, logout, readAccessToken, readRefreshToken, refresh, requireOrigin, requireUser, verifyAccessToken } from "./auth.mjs";
+import { AuthError, login, logout, readAccessToken, readRefreshToken, refresh, requireOrigin, requireUser, requireVerifiedEmail, verifyAccessToken } from "./auth.mjs";
 import { AuthorizationError, authorizeScope, getUserScopes } from "./authorization.mjs";
 import { HttpInputError, errorResponse, readBodyText, readJson, scopeHeaders } from "./http.mjs";
 import { readKitchenOverview } from "./kitchen.mjs";
@@ -359,6 +359,7 @@ app.post("/api/members/invitations/accept", async context => {
       typeof body.locationId !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/.test(body.locationId)) {
     throw new HttpInputError("INVALID_INVITATION_SCOPE", "La organización o sucursal del enlace no es válida.");
   }
+  await requireVerifiedEmail(context, context.env || {}, user);
   const accepted = await withTransaction(getPool(context.env || {}), client => acceptInvitation(client, {
     tenantId: body.tenantId,
     locationId: body.locationId,
