@@ -17,7 +17,7 @@ on:
       - "scripts/validate-koffein-contracts.mjs"
       - ".github/workflows/koffein-architecture-contracts.yml"
   pull_request:
-    branches: [main]
+    branches: [main, feat/nodaltra-auth-foundation-v2]
     paths:
       - "packages/koffein-contracts/**"
       - "packages/nodaltra-sync-protocol/**"
