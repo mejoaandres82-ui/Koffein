@@ -115,7 +115,7 @@ app.post("/api/auth/logout", async context => {
   if (token) {
     try { await verifyAccessToken(token, context.env || {}); } catch { accessToken = null; }
   }
-  return context.json(await logout(context, context.env || {}, accessToken));
+  return context.json(await logout(context, context.env || {}, accessToken, readRefreshToken(context.req.raw)));
 });
 
 app.get("/api/auth/me", async context => {
