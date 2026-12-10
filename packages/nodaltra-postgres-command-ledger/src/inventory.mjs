@@ -56,6 +56,16 @@ export async function recordInventoryMovement(tx, input) {
     [input.tenantId, input.locationId, input.ingredientId]
   );
   if (!balance.rowCount) throw fail('INVENTORY_ITEM_NOT_FOUND', 'No existe el ingrediente o su saldo inicial.', 404);
+  // Recheck after acquiring the balance lock: concurrent retries may have
+  // committed the same idempotency key while this transaction was waiting.
+  const concurrentPrior = await tx.query(
+    'SELECT request_hash,movement_id FROM nodaltra_inventory_movements WHERE tenant_id=$1 AND location_id=$2 AND idempotency_key=$3',
+    [input.tenantId, input.locationId, key]
+  );
+  if (concurrentPrior.rowCount) {
+    if (concurrentPrior.rows[0].request_hash !== requestHash) throw fail('INVENTORY_IDEMPOTENCY_CONFLICT', 'La clave de movimiento ya fue utilizada con otros datos.', 409);
+    return { movementId: concurrentPrior.rows[0].movement_id, replayed: true };
+  }
   const current = micros(String(balance.rows[0].quantity), 'stock', true);
   const next = current + delta;
   if (next < 0n) throw fail('INSUFFICIENT_STOCK', 'Existencia insuficiente para completar el movimiento.', 409);
