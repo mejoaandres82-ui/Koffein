@@ -116,7 +116,11 @@ export async function setUserPassword(db, { userId, password }) {
 
 export async function authenticatePassword(db, { email, password, now = Date.now() }) {
   if (typeof email !== 'string' || typeof password !== 'string') return null;
-  const candidate = password.length <= MAX_PASSWORD_LENGTH ? password : password.slice(0, MAX_PASSWORD_LENGTH);
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    await verifyPassword(password.slice(0, MAX_PASSWORD_LENGTH), await DUMMY_PASSWORD_HASH);
+    return null;
+  }
+  const candidate = password;
   const normalizedEmail = email.trim().toLowerCase();
   if (!normalizedEmail || normalizedEmail.length > 254) {
     await verifyPassword(candidate, await DUMMY_PASSWORD_HASH);
@@ -132,7 +136,7 @@ export async function authenticatePassword(db, { email, password, now = Date.now
     return null;
   }
   if (!await verifyPassword(candidate, row.password_hash)) {
-    const attempts = row.failed_attempts + 1;
+    const attempts = Math.min(row.failed_attempts + 1, 255);
     const lockDuration = attempts >= 5 ? Math.min(15, 2 ** Math.min(attempts - 5, 4)) * 60_000 : 0;
     const lockedUntil = lockDuration ? nowIso(now + lockDuration) : null;
     db.prepare('UPDATE user_credentials SET failed_attempts=?,locked_until=? WHERE user_id=?')
