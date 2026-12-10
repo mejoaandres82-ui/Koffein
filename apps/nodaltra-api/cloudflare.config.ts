@@ -15,7 +15,15 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
-      ...(hyperdriveId ? { HYPERDRIVE: bindings.hyperdrive({ id: hyperdriveId }) } : {})
+      ...(hyperdriveId ? { HYPERDRIVE: bindings.hyperdrive({ id: hyperdriveId }) } : {}),
+      AUTH_LOGIN_LIMITER: bindings.rateLimit({
+        namespace: "1206101001",
+        simple: { limit: 10, period: 60 }
+      }),
+      MUTATION_LIMITER: bindings.rateLimit({
+        namespace: "1206101002",
+        simple: { limit: 60, period: 60 }
+      })
     },
     triggers: [triggers.scheduled({ schedule: "* * * * *" })]
   })
