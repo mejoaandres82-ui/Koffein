@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/command-ledger.mjs"
+    ".": "./src/command-ledger.mjs",
+    "./outbox": "./src/outbox-publisher.mjs"
   },
   "scripts": {
     "check": "node --check src/command-ledger.mjs && node --check src/order-submit.mjs && node --check src/outbox-publisher.mjs && node --test"
