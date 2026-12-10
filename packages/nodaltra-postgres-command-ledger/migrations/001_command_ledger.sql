@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS nodaltra_domain_events (
  aggregate_version bigint NOT NULL CHECK(aggregate_version>0),
  event_type text NOT NULL, actor_id text NOT NULL, request_id uuid NOT NULL,
  payload jsonb NOT NULL, occurred_at timestamptz NOT NULL DEFAULT now(),
- UNIQUE(tenant_id,location_id,aggregate_type,aggregate_id,aggregate_version),
+ UNIQUE(tenant_id,location_id,aggregate_type,aggregate_id,aggregate_version)
  );
 CREATE TABLE IF NOT EXISTS nodaltra_outbox (
  event_id uuid PRIMARY KEY REFERENCES nodaltra_domain_events(event_id),
@@ -50,3 +50,13 @@ BEGIN
   EXECUTE format('CREATE POLICY nodaltra_scope ON %I USING (tenant_id=current_setting(''app.tenant_id'',true) AND location_id=current_setting(''app.location_id'',true)) WITH CHECK (tenant_id=current_setting(''app.tenant_id'',true) AND location_id=current_setting(''app.location_id'',true))',t);
  END LOOP;
 END $$;
+
+CREATE OR REPLACE FUNCTION nodaltra_reject_event_mutation() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+ RAISE EXCEPTION 'nodaltra_domain_events is append-only' USING ERRCODE='55000';
+END $$;
+DROP TRIGGER IF EXISTS nodaltra_domain_events_immutable ON nodaltra_domain_events;
+CREATE TRIGGER nodaltra_domain_events_immutable
+ BEFORE UPDATE OR DELETE ON nodaltra_domain_events
+ FOR EACH ROW EXECUTE FUNCTION nodaltra_reject_event_mutation();
