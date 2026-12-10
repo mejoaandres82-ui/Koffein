@@ -32,7 +32,7 @@ Sirve \`/api/*\` en el mismo sitio/origen de la aplicación de navegador. Las co
 
 1. Crea el proyecto Supabase Free y elige la región PostgreSQL. Free puede pausar proyectos inactivos y no incluye respaldos diarios automáticos: sirve para desarrollo/piloto, no como garantía de disponibilidad.
 2. Crea Hyperdrive apuntando a PostgreSQL. Protege el origen para aceptar conexiones de Hyperdrive y conserva las credenciales dentro de la configuración de Hyperdrive.
-3. Ejecuta las migraciones 001–011 con una conexión propietaria separada:
+3. Ejecuta las migraciones 001–012 con una conexión propietaria separada:
    \`npm --prefix packages/nodaltra-postgres-command-ledger run migrate\`.
    Usa un rol runtime diferente, NOSUPERUSER, NOBYPASSRLS y sin propiedad de las tablas NODALTRA.
 4. Configura \`CLOUDFLARE_HYPERDRIVE_ID\` para generar la configuración y crea en Cloudflare las variables/secrets de runtime. Usa secretos de Cloudflare para \`SUPABASE_PUBLISHABLE_KEY\`, \`BOOTSTRAP_SECRET\` y la firma de catálogo. La publishable key no es service_role.
@@ -89,6 +89,12 @@ Cloudflare's in-Worker rate limiter is approximate and scoped to each Cloudflare
 
 El cliente no puede enviar tenant, actor, usuario ni permisos en el sobre de comandos. Los headers de tenant/location solo seleccionan el scope; PostgreSQL comprueba que el usuario tenga membership activo y permisos. El actor procede del JWT verificado.
 
+
+## Dispatcher multiempresa de eventos
+
+La migración 012 instala la función PostgreSQL nodaltra_list_dispatch_scopes. Es SECURITY DEFINER, fija search_path, fuerza row_security=off y devuelve únicamente tenant/location IDs activos que tienen eventos order.accept vencidos en Outbox; nunca devuelve payloads. PUBLIC no puede ejecutarla; el runner concede EXECUTE al rol runtime. El rol de migración debe ser propietario/BYPASSRLS para crear esta función; el rol runtime sigue siendo NOSUPERUSER/NOBYPASSRLS y no propietario de tablas.
+
+El Cron ya no depende de NODALTRA_TENANT_ID/NODALTRA_LOCATION_ID. Descubre scopes pendientes en lotes de hasta 1000 y procesa hasta 10 scopes en paralelo, con lotes de 20 eventos por scope, Outbox durable, lease/fencing, reintentos y dead-letter. Cada entrega vuelve a establecer tenant/location y opera bajo RLS. La lista de scopes solo incluye trabajo elegible; scopes sin eventos pendientes no generan consultas de proyección.
 
 ## Membresías e invitaciones
 
