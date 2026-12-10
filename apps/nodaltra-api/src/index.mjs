@@ -230,6 +230,32 @@ app.get("/api/kitchen/incoming-orders", async context => {
   return context.json({ incomingOrders: result.incomingOrders });
 });
 
+app.get("/api/catalog/items", async context => {
+  const user = await requireUser(context, context.env || {});
+  const items = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.read", async (client, authorization) => {
+    const result = await client.query(
+      "SELECT item_id AS \"productId\",name,price_minor AS \"priceMinor\",currency,catalog_version AS \"catalogVersion\" FROM nodaltra_catalog_items WHERE tenant_id=$1 AND location_id=$2 AND status='active' ORDER BY name LIMIT 500",
+      [authorization.tenantId, authorization.locationId]
+    );
+    return result.rows;
+  });
+  return context.json({ items });
+});
+
+app.get("/api/orders/recent", async context => {
+  const user = await requireUser(context, context.env || {});
+  const orders = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.read", async (client, authorization) => {
+    const result = await client.query(
+      "SELECT o.order_id AS \"orderId\",o.status,o.created_at AS \"createdAt\",o.total_minor AS \"totalMinor\",o.currency," +
+      "COALESCE((SELECT json_agg(json_build_object('lineNumber',l.line_number,'productId',l.item_id,'name',l.item_name_snapshot,'quantity',l.quantity,'unitPriceMinor',l.unit_price_minor) ORDER BY l.line_number) FROM nodaltra_order_lines l WHERE l.tenant_id=o.tenant_id AND l.location_id=o.location_id AND l.order_id=o.order_id),'[]'::json) AS lines " +
+      "FROM nodaltra_orders o WHERE o.tenant_id=$1 AND o.location_id=$2 ORDER BY o.created_at DESC LIMIT 100",
+      [authorization.tenantId, authorization.locationId]
+    );
+    return result.rows;
+  });
+  return context.json({ orders });
+});
+
 app.get("/api/devices", async context => {
   const user = await requireUser(context, context.env || {});
   const devices = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "platform.organization.manage", async (client, authorization) => {
@@ -321,7 +347,14 @@ export async function runScheduledKitchenProjection(env) {
 }
 
 export default {
-  fetch: app.fetch,
+  async fetch(request, env, executionContext) {
+    const pathname = new URL(request.url).pathname;
+    if (pathname.startsWith("/api/") || pathname === "/healthz" || pathname === "/readyz") {
+      return app.fetch(request, env, executionContext);
+    }
+    if (env?.ASSETS) return env.ASSETS.fetch(request);
+    return new Response("Not Found", { status: 404, headers: { "cache-control": "no-store" } });
+  },
   scheduled(_controller, env, executionContext) {
     executionContext.waitUntil(runScheduledKitchenProjection(env).catch(error => {
       console.error(JSON.stringify({ event: "kitchen_projection_failed", code: error?.code || "ERROR" }));
