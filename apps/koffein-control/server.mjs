@@ -12,6 +12,7 @@ import { requestSchemaPlan } from './ai-schema-agent.mjs';
 import { inspectDatabaseHealth } from './database-monitor.mjs';
 import { buildBusinessIntelligence } from './domain-intelligence.mjs';
 import { executeCommandIngress, CommandEnvelopeError } from './command-ingress.mjs';
+import { createOrderSubmitHandler } from '../../packages/nodaltra-postgres-command-ledger/src/order-submit.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const types = {
@@ -241,7 +242,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           if (!authRequired || !requestAuth) {
             throw new ControlStoreError('COMMAND_API_AUTH_REQUIRED', 'La recepción de comandos requiere autenticación obligatoria.', 503);
           }
-          if (!commandRuntime?.pool || !commandRuntime?.handlers) {
+          if (!commandRuntime?.pool) {
             throw new ControlStoreError('COMMAND_RUNTIME_UNAVAILABLE', 'La persistencia PostgreSQL o los handlers de dominio no están configurados.', 503);
           }
           const body = await readJson(request);
@@ -253,7 +254,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
               userId: requestAuth.session.userId
             },
             body,
-            handlers: commandRuntime.handlers
+            handlers: commandRuntime.handlers || { 'order.submit': createOrderSubmitHandler() }
           });
           return sendJson(response, result.outcome === 'accepted' ? 200 : 409, { ok: true, ...result });
         }
