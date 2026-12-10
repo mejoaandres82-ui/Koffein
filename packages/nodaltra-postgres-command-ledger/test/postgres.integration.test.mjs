@@ -13,14 +13,14 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
   try {
     const { runMigrations, assertMigrationsCurrent, assertRuntimeRoleSafe } = await import('../src/postgres-runtime.mjs');
     const migrationResult = await runMigrations(admin);
-    assert.equal(migrationResult.applied.length, 12);
-    assert.deepEqual(migrationResult.versions, ['001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql','004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql','007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql','009_identity_authorization.sql','010_inventory_ledger.sql','011_membership_invitations.sql','012_multi_tenant_dispatcher.sql']);
-    assert.deepEqual(await assertMigrationsCurrent(admin), { ready: true, migrations: 12 });
+    assert.equal(migrationResult.applied.length, 13);
+    assert.deepEqual(migrationResult.versions, ['001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql','004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql','007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql','009_identity_authorization.sql','010_inventory_ledger.sql','011_membership_invitations.sql','012_multi_tenant_dispatcher.sql','013_member_administration.sql']);
+    assert.deepEqual(await assertMigrationsCurrent(admin), { ready: true, migrations: 13 });
     await admin.query("DROP ROLE IF EXISTS nodaltra_app");
     await admin.query("CREATE ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password' NOSUPERUSER NOBYPASSRLS");
     await runMigrations(admin,{appRole:'nodaltra_app'});
     assert.deepEqual(await assertRuntimeRoleSafe(app), { safe: true, role: 'nodaltra_app' });
-    assert.deepEqual(await assertMigrationsCurrent(app), { ready: true, migrations: 12 });
+    assert.deepEqual(await assertMigrationsCurrent(app), { ready: true, migrations: 13 });
 
     const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
@@ -44,7 +44,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("INSERT INTO nodaltra_locations(tenant_id,location_id,name) VALUES ('tenant-a','location-a','Location A'),('tenant-a','location-a2','Location A2'),('tenant-b','location-b','Location B')");
     await admin.query("INSERT INTO nodaltra_memberships(tenant_id,membership_id,user_id,email,display_name) VALUES ('tenant-a','11111111-1111-4111-8111-111111111111',$1,'a@example.com','User A'),('tenant-b','22222222-2222-4222-8222-222222222222',$2,'b@example.com','User B')",[userA,userB]);
     await admin.query("INSERT INTO nodaltra_roles(tenant_id,role_id,code,name,is_system) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','owner','Owner',true),('tenant-b','44444444-4444-4444-8444-444444444444','owner','Owner',true)");
-    await admin.query("INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','operations.read'),('tenant-a','33333333-3333-4333-8333-333333333333','operations.manage'),('tenant-b','44444444-4444-4444-8444-444444444444','operations.read')");
+    await admin.query("INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','operations.read'),('tenant-a','33333333-3333-4333-8333-333333333333','operations.manage'),('tenant-a','33333333-3333-4333-8333-333333333333','team.manage'),('tenant-a','33333333-3333-4333-8333-333333333333','platform.organization.manage'),('tenant-b','44444444-4444-4444-8444-444444444444','operations.read')");
     await admin.query("INSERT INTO nodaltra_membership_role_bindings(tenant_id,binding_id,membership_id,role_id,scope_type,scope_id) VALUES ('tenant-a','55555555-5555-4555-8555-555555555555','11111111-1111-4111-8111-111111111111','33333333-3333-4333-8333-333333333333','tenant','*'),('tenant-b','66666666-6666-4666-8666-666666666666','22222222-2222-4222-8222-222222222222','44444444-4444-4444-8444-444444444444','tenant','*')");
     const inviteToken = 'Z'.repeat(43);
     const inviteTokenHash = createHash('sha256').update(inviteToken).digest('hex');
@@ -129,6 +129,19 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       await invitationClient.query('COMMIT');
     } catch(error) { await invitationClient.query('ROLLBACK'); throw error; }
     finally { invitationClient.release(); }
+    // Tenant-scoped member listing and owner-only suspension use narrow SQL functions.
+    const memberAdmin = await app.connect();
+    try {
+      await memberAdmin.query('BEGIN');
+      await memberAdmin.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
+      const memberList = await memberAdmin.query("SELECT * FROM public.nodaltra_list_members($1,$2,$3,true,200)",['tenant-a','location-a',userA]);
+      assert.equal(memberList.rowCount,2);
+      assert.ok(memberList.rows.some(row=>row.email==='new@example.com'));
+      const suspended = await memberAdmin.query("SELECT public.nodaltra_suspend_member($1,$2,$3,$4) AS membership_id",['tenant-a','location-a',userA,'66666666-6666-4666-8666-666666666666']);
+      assert.equal(suspended.rowCount,1);
+      await memberAdmin.query('COMMIT');
+    } catch(error) { await memberAdmin.query('ROLLBACK'); throw error; }
+    finally { memberAdmin.release(); }
     const invitationVerify = await app.connect();
     try {
       await invitationVerify.query('BEGIN');
