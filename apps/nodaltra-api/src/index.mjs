@@ -76,7 +76,7 @@ app.use("*", async (context, next) => {
       /^\/api\/devices\/[^/]+\/revoke$/.test(path)
     ) {
       bindingName = "MUTATION_LIMITER";
-      keyPrefix = "mutation:" + path;
+      keyPrefix = "mutations";
     }
     if (bindingName) {
       const limited = await enforceEdgeRateLimit(context, bindingName, keyPrefix);
