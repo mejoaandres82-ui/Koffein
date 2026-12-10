@@ -19,14 +19,15 @@ No hay proyecto PostgreSQL ni credenciales suministradas en esta sesión. Crea u
 
 Variables y bindings:
 - \`HYPERDRIVE\`: binding de Hyperdrive.
-- \`SUPABASE_URL\`: URL del proyecto Supabase.
-- \`SUPABASE_PUBLISHABLE_KEY\`: publishable key, nunca service_role.
+- \`SUPABASE_URL\`: \`https://upjnqzfwujoebzwekpiw.supabase.co\` (proyecto conectado para NODALTRA).
+- \`SUPABASE_PUBLISHABLE_KEY\`: la clave \`sb_publishable_...\` de ese proyecto. Se envía únicamente en el encabezado \`apikey\`; el JWT del usuario viaja por separado en \`Authorization: Bearer\`. Nunca sustituyas esta clave por \`sb_secret_\` ni por \`service_role\`.
 - \`APP_ORIGIN\`: origen HTTPS exacto del navegador.
 - \`BOOTSTRAP_SECRET\`: secreto de un solo uso de al menos 32 bytes.
 - \`CATALOG_SYNC_SECRET\`, \`CATALOG_SYNC_TENANT_ID\`, \`CATALOG_SYNC_LOCATION_ID\`: opcionales para sincronización firmada del catálogo.
 
-Sirve \`/api/*\` en el mismo sitio/origen de la aplicación de navegador. Las cookies son HttpOnly, Secure y SameSite=Strict. No expongas secrets en Git, en Vite ni en el bundle del navegador.
+El proyecto Supabase y el tipo de clave publishable ya están identificados. Configura ambos valores en el entorno del Worker; la clave publishable no concede privilegios de administrador, pero se mantiene fuera del repositorio para que la configuración sea reproducible por entorno. El preflight de deploy ahora rechaza claves que no comiencen con \`sb_publishable_\`.
 
+Sirve \`/api/*\` en el mismo sitio/origen de la aplicación de navegador. Las cookies son HttpOnly, Secure y SameSite=Strict. No expongas credenciales administrativas, claves \`sb_secret_\`, contraseñas PostgreSQL ni secretos de bootstrap en Git, Vite ni el bundle del navegador.
 ## Configuración inicial
 
 1. Crea el proyecto Supabase Free y elige la región PostgreSQL. Free puede pausar proyectos inactivos y no incluye respaldos diarios automáticos: sirve para desarrollo/piloto, no como garantía de disponibilidad.
