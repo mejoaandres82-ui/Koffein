@@ -38,6 +38,10 @@ The envelope rejects `tenantId`, `branchId`, `actorId`, `userId` and client-supp
 
 If NODALTRA adopts RxDB, use it first for local read models, cached reference data and a durable local command outbox. Do **not** connect RxDB document replication directly to authoritative order, inventory, cash, payment or procurement aggregates. RxDB's replication protocol resolves document conflicts on the client; NODALTRA's financial and stock conflicts must be decided by server-side domain validation and atomic PostgreSQL transactions. The client submits each pending command through an authenticated command endpoint and receives an accepted/rejected/conflict result. Server-confirmed read models can then be pulled into local collections.
 
+### Storage and licensing check
+
+RxDB's current installation guide lists the Dexie storage plugin under `rxdb/plugins/storage-dexie`, while IndexedDB, OPFS and SQLite storage plugins are listed under `rxdb-premium/plugins/*`. Before choosing RxDB, compare the open-source Dexie-backed storage against the premium storage options, their current terms, browser support, performance and operational cost. The 23k+ repository stars do not imply every storage adapter is free.
+
 ## Important limitation
 
 `validateCommandEnvelope()` is only structural validation. It does not authenticate users, authorize a tenant, guarantee idempotency, validate a business operation, persist a command, or provide synchronization. Do not interpret a locally valid command as accepted by NODALTRA.
