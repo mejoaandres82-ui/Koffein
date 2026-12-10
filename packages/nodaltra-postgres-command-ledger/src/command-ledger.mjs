@@ -52,5 +52,5 @@ export async function acceptCommand(pool,{context,envelope,applyDomainCommand,au
   await tx.query("UPDATE nodaltra_command_receipts SET status='accepted',result=$4::jsonb,completed_at=$5 WHERE tenant_id=$1 AND device_id=$2 AND request_id=$3",[context.tenantId,envelope.deviceId,envelope.requestId,encode(result),occurredAt]);
   await tx.query('COMMIT');open=false;return {...result,replayed:false};
  }catch(error){if(open){try{await tx.query('ROLLBACK');}catch{}}throw error;}
- finally{tx.release();}
+ finally{await tx.release();}
 }
