@@ -37,3 +37,10 @@ test("deploy preflight rejects legacy or malformed API-key values for this deplo
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /sb_publishable_/);
 });
+test("deploy preflight normalizes a trailing slash on HTTPS origins", () => {
+  const result = run({
+    SUPABASE_URL: baseEnv.SUPABASE_URL + "/",
+    APP_ORIGIN: baseEnv.APP_ORIGIN + "/"
+  });
+  assert.equal(result.status, 0, result.stderr);
+});
