@@ -141,7 +141,7 @@ const DEFAULT_SETTINGS = Object.freeze({
 });
 
 const clone = value => JSON.parse(JSON.stringify(value));
-const fail = (code, message) => Object.assign(new Error(message), { code, status: 400 });
+const fail = (code, message, status = 400) => Object.assign(new Error(message), { code, status });
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 
 export function listBusinessModels() {
@@ -153,6 +153,21 @@ export function listBusinessModels() {
     })),
     organizationStructures: Object.values(ORGANIZATION_STRUCTURES).map(clone)
   }));
+}
+
+export function assertBusinessModelModule(profile, moduleCode) {
+  if (!isRecord(profile) || !Array.isArray(profile.enabledModules)) {
+    throw fail("BUSINESS_MODEL_NOT_CONFIGURED", "El propietario debe configurar el modelo de negocio antes de operar.", 409);
+  }
+  const module = MODULES[moduleCode];
+  if (!module) throw fail("UNKNOWN_MODULE", "El módulo solicitado no existe.");
+  if (module.status === "planned") {
+    throw fail("MODULE_NOT_IMPLEMENTED", "El módulo " + moduleCode + " aún no está disponible.", 403);
+  }
+  if (!profile.enabledModules.includes(moduleCode)) {
+    throw fail("MODULE_NOT_ENABLED", "Este módulo no está habilitado para el modelo de negocio de la organización.", 403);
+  }
+  return true;
 }
 
 export function getBusinessModel(industryCode) {
