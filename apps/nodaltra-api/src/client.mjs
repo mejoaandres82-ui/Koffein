@@ -90,6 +90,15 @@ function updateBusinessModelModulePreview(){
  const description=$("#business-model-description");
  if(preview)preview.innerHTML=businessModelModuleMarkup(model);
  if(description)description.textContent=model?.description||"Selecciona un giro para ver la configuración base.";
+ if(model?.defaultSettings){
+  const channelSelect=$("#business-model-channels");
+  if(channelSelect){
+   const defaults=new Set(model.defaultSettings.channels||[]);
+   [...channelSelect.options].forEach(option=>{option.selected=defaults.has(option.value);});
+  }
+  const inventorySelect=$("#business-model-inventory-mode");
+  if(inventorySelect)inventorySelect.value=model.defaultSettings.inventoryMode||"none";
+ }
 }
 
 function heading(kicker,title,description,action=""){return '<div class="page-heading"><div><span class="eyebrow">'+kicker+'</span><h1>'+title+'</h1><p>'+description+'</p></div>'+action+'</div>';}
@@ -191,7 +200,7 @@ async function loadTab(){
     '<div class="form-grid"><label>Giro del negocio<select id="business-model-industry" name="industryCode" required><option value="">Selecciona un giro</option>'+industryOptions+'</select></label><label>Estructura organizacional<select name="organizationStructure" required>'+structureOptions+'</select></label></div>'+
     '<p id="business-model-description" class="muted">'+esc(state.businessModels.find(model=>model.code===current?.industryCode)?.description||"Selecciona un giro para ver la configuración base.")+'</p>'+
     '<div class="form-grid"><label>Moneda ISO<input name="currencyCode" value="'+esc(settings.currencyCode||"MXN")+'" maxlength="3" pattern="[A-Z]{3}" required></label><label>Zona horaria<input name="timeZone" value="'+esc(settings.timeZone||"America/Mexico_City")+'" maxlength="80" required></label></div>'+
-    '<div class="form-grid"><label>Canales comerciales<select name="channels" multiple size="5" required>'+channelOptions+'</select><small class="muted">Puedes seleccionar más de un canal con Ctrl o Cmd.</small></label><label>Tipo de inventario<select name="inventoryMode"><option value="ingredients" '+(settings.inventoryMode==="ingredients"?"selected":"")+'>Ingredientes / insumos</option><option value="goods" disabled>Mercancía · Próximamente</option><option value="mixed" disabled>Mixto · Próximamente</option></select><small class="muted">El control actual cubre ingredientes y recetas. Mercancía y operación mixta se habilitarán cuando sus ledgers estén implementados.</small></label></div>'+
+    '<div class="form-grid"><label>Canales comerciales<select id="business-model-channels" name="channels" multiple size="5" required>'+channelOptions+'</select><small class="muted">Puedes seleccionar más de un canal con Ctrl o Cmd.</small></label><label>Tipo de inventario<select id="business-model-inventory-mode" name="inventoryMode"><option value="ingredients" '+(settings.inventoryMode==="ingredients"?"selected":"")+'>Ingredientes / insumos</option><option value="none" '+(settings.inventoryMode==="none"?"selected":"")+'>Sin inventario operativo</option><option value="goods" disabled>Mercancía · Próximamente</option><option value="mixed" disabled>Mixto · Próximamente</option></select><small class="muted">El control actual cubre ingredientes y recetas. Mercancía y operación mixta se habilitarán cuando sus ledgers estén implementados.</small></label></div>'+
     '<div class="device-actions"><button class="button primary" type="submit">Guardar modelo · Crear revisión</button><span class="muted">Revisión esperada: '+Number(data.revision)+'</span></div></form></section>'+
     '<section class="panel"><header><div><span class="eyebrow">CAPACIDADES Y DISPONIBILIDAD</span><h2>Módulos del perfil seleccionado</h2></div></header><div id="business-model-module-preview">'+businessModelModuleMarkup(state.businessModels.find(model=>model.code===current?.industryCode))+'</div>'+
     '<p class="muted">Los módulos planeados se muestran como roadmap, pero el servidor rechaza su activación hasta que su API, permisos, persistencia y pruebas estén implementados. Franquicias y grupos multiempresa aún no se habilitan.</p></section>';
