@@ -257,13 +257,13 @@ root.addEventListener("submit",async event=>{
    const r=await api("/api/auth/login",{method:"POST",body:JSON.stringify({email:form.get("email"),password:form.get("password")})},false);
    state.user=r.user;state.scopes=r.scopes||[];
    if(pendingInvitation()){
-    try{await acceptPendingInvitation();if(!state.scopes.length)throw new Error("La invitación se aceptó pero no devolvió una sucursal activa.");chooseScope();renderShell();await loadTab();return;}
+    try{await acceptPendingInvitation();if(!state.scopes.length)throw new Error("La invitación se aceptó pero no devolvió una sucursal activa.");await enterWorkspace();return;}
     catch(inviteError){showLogin(inviteError.message);return;}
    }
    const status=await api("/api/auth/bootstrap-status",{},false);
    if(!state.scopes.length&&status.bootstrapRequired&&status.bootstrapAvailable){showBootstrap();return;}
    if(!state.scopes.length){showNoAccess(status.bootstrapRequired);return;}
-   chooseScope();renderShell();await loadTab();
+   await enterWorkspace();
   }catch(e){showLogin(e.message);}
  }
  if(event.target.id==="bootstrap-form"){
@@ -291,7 +291,7 @@ root.addEventListener("submit",async event=>{
    try{
     const result=await api("/api/platform/business-model-profile",{method:"POST",body:JSON.stringify(body)});
     toast("Modelo guardado · revisión "+result.revision+".");
-    await loadTab();
+    await enterWorkspace("organization");
    }catch(e){toast(e.message,true);if(e.status===409)await loadTab();}
   }
   if(event.target.id==="catalog-item-form"){
@@ -411,7 +411,7 @@ root.addEventListener("change",async event=>{
  if(event.target.id==="scope-select"){
   state.scope=state.scopes[Number(event.target.value)];state.inviteUrl="";
   localStorage.setItem("nodaltra-active-scope",JSON.stringify({tenantId:state.scope.tenantId,locationId:state.scope.locationId}));
-  await loadTab();
+  await enterWorkspace(state.tab);
  }
 });
 
