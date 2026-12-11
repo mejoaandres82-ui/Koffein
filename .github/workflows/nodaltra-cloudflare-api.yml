@@ -16,6 +16,7 @@ on:
     paths:
       - "apps/nodaltra-api/**"
       - "packages/nodaltra-postgres-command-ledger/**"
+      - "packages/nodaltra-business-models/**"
       - "apps/koffein-control/command-ingress.mjs"
       - "docs/NODALTRA_FREE_STACK_AND_PERFORMANCE.md"
       - "docs/**"
