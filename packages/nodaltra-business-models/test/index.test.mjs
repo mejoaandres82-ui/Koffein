@@ -19,6 +19,8 @@ test("publica perfiles por giro sin afirmar capacidades que siguen planeadas", (
   ]);
   const supplier = getBusinessModel("supplier_distributor");
   assert.ok(supplier.modules.some(module => module.code === "b2b_network" && module.status === "planned"));
+  assert.ok(supplier.modules.some(module => module.code === "inventory_goods_ledger" && module.status === "planned"));
+  assert.equal(supplier.defaultModules.includes("inventory_ingredient_ledger"), false);
 });
 
 test("resuelve un modelo de cafetería con configuración normalizada", () => {
@@ -98,5 +100,16 @@ test("el servidor solo permite módulos implementados que estén habilitados en 
   assert.throws(
     () => assertBusinessModelModule(null, "catalog_basic"),
     { code: "BUSINESS_MODEL_NOT_CONFIGURED", status: 409 }
+  );
+});
+
+test("rechaza inventario de mercancía o mixto mientras solo existe el ledger de ingredientes", () => {
+  assert.throws(
+    () => resolveBusinessModel({ industryCode: "supplier_distributor", settings: { inventoryMode: "goods" } }),
+    { code: "INVENTORY_MODE_NOT_IMPLEMENTED", status: 403 }
+  );
+  assert.throws(
+    () => resolveBusinessModel({ industryCode: "restaurant", settings: { inventoryMode: "mixed" } }),
+    { code: "INVENTORY_MODE_NOT_IMPLEMENTED", status: 403 }
   );
 });
