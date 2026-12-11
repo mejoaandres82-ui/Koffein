@@ -206,3 +206,44 @@ test("las invitaciones también están limitadas en el borde antes de validar Or
   assert.equal(response.status, 429);
   assert.deepEqual(keys, ["mutations:203.0.113.14"]);
 });
+
+
+test("el catálogo de modelos de negocio exige una sesión autenticada", async () => {
+  const response = await app.request("/api/platform/business-model-profile", {}, {});
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).error, "AUTH_REQUIRED");
+});
+
+test("los cambios del modelo empresarial se limitan en el borde antes de autenticación", async () => {
+  const keys = [];
+  const response = await app.request("/api/platform/business-model-profile", {
+    method: "POST",
+    headers: {
+      origin: "https://app.example.com",
+      "cf-connecting-ip": "203.0.113.31",
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({ expectedRevision: 0, industryCode: "restaurant" })
+  }, {
+    APP_ORIGIN: "https://app.example.com",
+    MUTATION_LIMITER: {
+      limit: async ({ key }) => { keys.push(key); return { success: false }; }
+    }
+  });
+  assert.equal(response.status, 429);
+  assert.deepEqual(keys, ["mutations:203.0.113.31"]);
+  assert.equal((await response.json()).error, "RATE_LIMITED");
+});
+
+test("la actualización del perfil rechaza un Origin ajeno antes de consultar la sesión", async () => {
+  const response = await app.request("/api/platform/business-model-profile", {
+    method: "POST",
+    headers: {
+      origin: "https://attacker.invalid",
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({ expectedRevision: 0, industryCode: "restaurant" })
+  }, { APP_ORIGIN: "https://app.example.com" });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, "ORIGIN_REJECTED");
+});
