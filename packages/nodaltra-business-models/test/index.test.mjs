@@ -77,3 +77,26 @@ test("valida zona horaria, moneda, canales y modo de inventario", () => {
   assert.throws(() => resolveBusinessModel({ industryCode: "cafe", settings: { channels: ["counter", "counter"] } }), { code: "INVALID_CHANNELS" });
   assert.throws(() => resolveBusinessModel({ industryCode: "cafe", settings: { inventoryMode: "guess" } }), { code: "INVALID_INVENTORY_MODE" });
 });
+
+
+test("el servidor solo permite módulos implementados que estén habilitados en el perfil", async () => {
+  const { assertBusinessModelModule } = await import("../src/index.mjs");
+  const profile = resolveBusinessModel({ industryCode: "restaurant" });
+  assert.equal(assertBusinessModelModule(profile, "catalog_basic"), true);
+  assert.throws(
+    () => assertBusinessModelModule(profile, "procurement"),
+    { code: "MODULE_NOT_IMPLEMENTED", status: 403 }
+  );
+  assert.throws(
+    () => assertBusinessModelModule(profile, "b2b_network"),
+    { code: "MODULE_NOT_IMPLEMENTED", status: 403 }
+  );
+  assert.throws(
+    () => assertBusinessModelModule({ ...profile, enabledModules: ["identity_access"] }, "catalog_basic"),
+    { code: "MODULE_NOT_ENABLED", status: 403 }
+  );
+  assert.throws(
+    () => assertBusinessModelModule(null, "catalog_basic"),
+    { code: "BUSINESS_MODEL_NOT_CONFIGURED", status: 409 }
+  );
+});
