@@ -95,7 +95,6 @@ jobs:
       SUPABASE_URL: https://upjnqzfwujoebzwekpiw.supabase.co
       SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
       APP_ORIGIN: https://nodaltra-api.koffein.workers.dev
-      BOOTSTRAP_SECRET: ${{ secrets.BOOTSTRAP_SECRET }}
       WORKER_URL: https://nodaltra-api.koffein.workers.dev
     steps:
       - uses: actions/checkout@v4
@@ -122,7 +121,6 @@ jobs:
             throw new Error("Falta SUPABASE_PUBLISHABLE_KEY válida en GitHub Secrets.");
           }
           const entries = [["SUPABASE_PUBLISHABLE_KEY", required]];
-          if (process.env.BOOTSTRAP_SECRET) entries.push(["BOOTSTRAP_SECRET", process.env.BOOTSTRAP_SECRET]);
           const body = entries.map(([key, value]) => key + "=" + JSON.stringify(value)).join("\n") + "\n";
           writeFileSync(process.env.RUNNER_TEMP + "/nodaltra-secrets.env", body, { mode: 0o600 });
           NODE
