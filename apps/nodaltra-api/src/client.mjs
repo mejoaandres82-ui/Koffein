@@ -429,7 +429,7 @@ async function enterWorkspace(preferredTab=null){
  chooseScope();
  const data=await api("/api/platform/business-model-profile");
  state.businessModels=data.models||[];
- state.businessProfile=data.profile?.profile||null;
+ state.businessProfile=data.profile?.profile?{...data.profile.profile,revision:Number(data.revision)}:null;
  state.enabledModules=state.businessProfile?.enabledModules||[];
  const canManage=state.scope?.permissions?.includes("platform.organization.manage");
  if(!data.configured){
