@@ -158,7 +158,10 @@ function dashboardProgress(stages){
 }
 function moduleRows(modules,enabled){
  const active=new Set(enabled||[]);
- return modules.filter(module=>active.has(module.code)).map(module=>'<article class="device-row"><div><strong>'+esc(module.name)+'</strong><small>'+esc(module.limitation||"Capacidad habilitada para este perfil.")+'</small></div><span class="status ready">Activo</span></article>').join("")||'<p class="empty">No hay módulos activos en esta categoría.</p>';
+ return modules.filter(module=>active.has(module.code)).map(module=>{
+  const partial=module.status==="partial";
+  return '<article class="device-row"><div><strong>'+esc(module.name)+'</strong><small>'+esc(module.limitation||"Capacidad habilitada para este perfil.")+'</small></div><span class="status '+(partial?"received":"ready")+'">'+(partial?"Parcial":"Disponible")+'</span></article>';
+ }).join("")||'<p class="empty">No hay módulos habilitados en esta categoría.</p>';
 }
 function renderProfileDashboard(){
  const profile=state.businessProfile,all=profile?.modules||[],enabled=profile?.enabledModules||[];
@@ -172,7 +175,7 @@ function renderProfileDashboard(){
   '<section class="dash-stats">'+dashboardStat("Módulos activos",active,"Capacidades disponibles","◈")+dashboardStat("Implementación parcial",partial,"Capacidades con alcance limitado","◒")+dashboardStat("En roadmap",planned.length,"Pendientes de implementación","↗")+dashboardStat("Revisión actual","R"+Number(profile?.revision||1),"Versión del perfil empresarial","▦")+'</section>'+
   dashboardChart("Capability distribution","Estado actual del registro de capacidades; no representa una serie histórica.",stages)+
   '<section class="dashboard-bottom">'+
-   '<article class="dashboard-panel"><header><div><span class="eyebrow">01 / ACTIVE MODULES</span><h2>Capacidades activas</h2></div><span class="panel-total">'+enabled.length+'</span></header><div class="panel-list">'+moduleRows(all,enabled)+'</div></article>'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">01 / ENABLED MODULES</span><h2>Módulos habilitados</h2></div><span class="panel-total">'+enabled.length+'</span></header><div class="panel-list">'+moduleRows(all,enabled)+'</div></article>'+
    '<article class="dashboard-panel"><header><div><span class="eyebrow">02 / NEXT EVOLUTION</span><h2>Product roadmap</h2></div><span class="panel-total">'+planned.length+'</span></header><div class="roadmap-list">'+(planned.map((item,index)=>'<div class="roadmap-row"><span>'+String(index+1).padStart(2,"0")+'</span><strong>'+esc(item)+'</strong><i>Planeado</i></div>').join("")||'<p class="empty">No hay capacidades en roadmap para este perfil.</p>')+'</div></article>'+
    '<article class="dashboard-panel"><header><div><span class="eyebrow">03 / BUSINESS PROFILE</span><h2>Configuración</h2></div><span class="panel-total">R'+Number(profile?.revision||1)+'</span></header><div class="profile-facts"><div><span>Giro</span><strong>'+esc(profile?.industryName||profile?.industryCode||"—")+'</strong></div><div><span>Estructura</span><strong>'+esc(profile?.organizationStructure||"—")+'</strong></div><div><span>Canales</span><strong>'+esc(channels.join(" · ")||"Sin configurar")+'</strong></div><div><span>Inventario</span><strong>'+esc(inventoryMode)+'</strong></div><div><span>Moneda / zona</span><strong>'+esc((settings.currencyCode||"MXN")+" · "+(settings.timeZone||"America/Mexico_City"))+'</strong></div></div><div class="profile-donut">'+dashboardDonut(active,partial,planned.length)+'</div></article>'+
   '</section>';
