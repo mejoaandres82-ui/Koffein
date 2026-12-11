@@ -49,6 +49,28 @@ test("permite clasificar un grupo multi-sucursal y expone sus limitaciones", () 
   assert.match(result.structureLimitation, /administración integral/);
 });
 
+test("aplica canales y modo de inventario por giro", () => {
+  const restaurant = resolveBusinessModel({ industryCode: "restaurant" });
+  assert.deepEqual(restaurant.settings.channels, ["counter","delivery","pickup","table_service"]);
+  assert.equal(restaurant.settings.inventoryMode, "ingredients");
+
+  const supplier = resolveBusinessModel({ industryCode: "supplier_distributor" });
+  assert.deepEqual(supplier.settings.channels, ["wholesale"]);
+  assert.equal(supplier.settings.inventoryMode, "none");
+  assert.equal(supplier.enabledModules.includes("inventory_ingredient_ledger"), false);
+});
+
+test("impide ajustes de inventario incompatibles con los módulos del perfil", () => {
+  assert.throws(
+    () => resolveBusinessModel({ industryCode: "supplier_distributor", settings: { inventoryMode: "ingredients" } }),
+    { code: "INVENTORY_MODULE_REQUIRED" }
+  );
+  assert.throws(
+    () => resolveBusinessModel({ industryCode: "restaurant", settings: { inventoryMode: "none" } }),
+    { code: "INVENTORY_MODE_CONFLICT" }
+  );
+});
+
 test("no permite activar módulos B2B que todavía no están implementados", () => {
   assert.throws(
     () => resolveBusinessModel({
