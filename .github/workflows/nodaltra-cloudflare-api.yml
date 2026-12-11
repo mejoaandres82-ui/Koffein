@@ -84,7 +84,7 @@ jobs:
   deploy:
     name: Deploy and verify production Worker
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/nodaltra-cloudflare-edge-runtime'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/nodaltra-cloudflare-edge-runtime'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: production
