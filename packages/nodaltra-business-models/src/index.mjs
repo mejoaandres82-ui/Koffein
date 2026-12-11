@@ -24,6 +24,16 @@ const MODULES = Object.freeze({
     name: "Inventario por ledger de ingredientes",
     limitation: "Almacenes, lotes, caducidades, transferencias, conteos y valoración avanzada siguen pendientes."
   },
+  inventory_goods_ledger: {
+    status: "planned",
+    name: "Inventario de mercancía y producto terminado",
+    limitation: "El ledger actual opera sobre ingredientes y recetas; el inventario de mercancía/stock comercial todavía no está implementado."
+  },
+  inventory_mixed_ledger: {
+    status: "planned",
+    name: "Inventario mixto",
+    limitation: "La conciliación entre insumos, producto terminado y mercancía no está implementada."
+  },
   multi_location_scope: {
     status: "partial",
     name: "Alcance multi-sucursal",
@@ -67,7 +77,7 @@ const INDUSTRIES = Object.freeze({
     name: "Cafetería / tostador",
     description: "Barra, bebidas, catálogo, pedidos, inventario base y flujo de preparación.",
     defaultModules: ["identity_access", "catalog_basic", "orders_basic", "kitchen_kds", "inventory_ingredient_ledger"],
-    plannedModules: ["procurement", "finance_cash_payments", "analytics_advanced", "workforce"]
+    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "procurement", "finance_cash_payments", "analytics_advanced", "workforce"]
   },
   restaurant: {
     code: "restaurant",
@@ -86,16 +96,16 @@ const INDUSTRIES = Object.freeze({
   supplier_distributor: {
     code: "supplier_distributor",
     name: "Proveedor / distribuidor",
-    description: "Catálogo comercial e inventario base, con evolución a compras, cotizaciones y ventas B2B.",
-    defaultModules: ["identity_access", "catalog_basic", "inventory_ingredient_ledger"],
-    plannedModules: ["procurement", "b2b_network", "finance_cash_payments", "analytics_advanced"]
+    description: "Catálogo comercial para distribución; el control de existencias de mercancía y el portal B2B requieren módulos todavía en desarrollo.",
+    defaultModules: ["identity_access", "catalog_basic"],
+    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "procurement", "b2b_network", "finance_cash_payments", "analytics_advanced"]
   },
   producer_manufacturer: {
     code: "producer_manufacturer",
     name: "Productor / fabricante",
-    description: "Catálogo e inventario base, con evolución a producción, lotes, calidad y trazabilidad.",
+    description: "Catálogo e inventario de insumos; producción, inventario de producto terminado, calidad y trazabilidad siguen en desarrollo.",
     defaultModules: ["identity_access", "catalog_basic", "inventory_ingredient_ledger"],
-    plannedModules: ["production_bom", "procurement", "b2b_network", "finance_cash_payments", "analytics_advanced"]
+    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "production_bom", "procurement", "b2b_network", "finance_cash_payments", "analytics_advanced"]
   },
   hybrid_food_network: {
     code: "hybrid_food_network",
@@ -251,6 +261,9 @@ function validateSettings(settings) {
   const inventoryMode = settings.inventoryMode ?? DEFAULT_SETTINGS.inventoryMode;
   if (!new Set(["ingredients", "goods", "mixed"]).has(inventoryMode)) {
     throw fail("INVALID_INVENTORY_MODE", "El modo de inventario no es válido.");
+  }
+  if (inventoryMode !== "ingredients") {
+    throw fail("INVENTORY_MODE_NOT_IMPLEMENTED", "El ledger disponible actualmente controla ingredientes y recetas. Mercancía y operación mixta siguen en desarrollo.", 403);
   }
 
   return { currencyCode, timeZone, channels: [...channels].sort(), inventoryMode };
