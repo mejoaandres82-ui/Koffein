@@ -400,13 +400,13 @@ app.post("/api/commands", async context => {
     context: { userId: user.userId, tenantId: scope.tenantId, locationId: scope.locationId },
     body,
     handlers,
-    authorizeCommand: async (client, commandContext) => {
+    authorizeCommand: async (client, commandContext, envelope) => {
       await authorizeScope(client, {
         userId: commandContext.userId,
         tenantId: commandContext.tenantId,
         locationId: commandContext.locationId
       }, "operations.manage");
-      const commandType = body.commandType;
+      const commandType = envelope.commandType;
       const requiredModule = typeof commandType === "string" && commandType.startsWith("kitchen.ticket.")
         ? "kitchen_kds"
         : "orders_basic";
