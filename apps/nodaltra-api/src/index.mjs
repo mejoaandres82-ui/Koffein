@@ -16,7 +16,7 @@ import { deliverKitchenOutboxEvent } from "../../../packages/nodaltra-postgres-c
 import { createInventoryItem, setProductRecipe, recordInventoryMovement, readInventoryOverview } from "../../../packages/nodaltra-postgres-command-ledger/src/inventory.mjs";
 import { createInvitation, listInvitations, revokeInvitation, acceptInvitation } from "../../../packages/nodaltra-postgres-command-ledger/src/invitations.mjs";
 import { readManagedCatalog, setCatalogSourceMode, createCatalogItem, updateCatalogItem } from "../../../packages/nodaltra-postgres-command-ledger/src/catalog-management.mjs";
-import { listBusinessModels, resolveBusinessModel } from "../../../packages/nodaltra-business-models/src/index.mjs";
+import { assertBusinessModelModule, listBusinessModels, resolveBusinessModel } from "../../../packages/nodaltra-business-models/src/index.mjs";
 
 const SECURITY_HEADERS = {
   "cache-control": "no-store",
@@ -135,7 +135,15 @@ app.onError((error, context) => errorResponse(context, error));
 
 const getPool = env => createPgPool(env);
 
-async function withAuthorizedScope(env, user, scope, permission, handler) {
+async function assertTenantModule(client, tenantId, moduleCode) {
+  const result = await client.query(
+    "SELECT profile_json FROM nodaltra_business_model_profiles WHERE tenant_id=$1",
+    [tenantId]
+  );
+  return assertBusinessModelModule(result.rows[0]?.profile_json ?? null, moduleCode);
+}
+
+async function withAuthorizedScope(env, user, scope, permission, handler, requiredModule = null) {
   if (!scope.tenantId || !scope.locationId) {
     throw new AuthorizationError("SCOPE_REQUIRED", "Selecciona una organización y sucursal antes de continuar.", 400);
   }
@@ -143,6 +151,7 @@ async function withAuthorizedScope(env, user, scope, permission, handler) {
     const authorization = await authorizeScope(client, {
       userId: user.userId, tenantId: scope.tenantId, locationId: scope.locationId
     }, permission);
+    if (requiredModule) await assertTenantModule(client, authorization.tenantId, requiredModule);
     return handler(client, authorization);
   });
 }
@@ -397,6 +406,14 @@ app.post("/api/commands", async context => {
         tenantId: commandContext.tenantId,
         locationId: commandContext.locationId
       }, "operations.manage");
+      const commandType = body.commandType;
+      const requiredModule = typeof commandType === "string" && commandType.startsWith("kitchen.ticket.")
+        ? "kitchen_kds"
+        : "orders_basic";
+      await assertTenantModule(client, commandContext.tenantId, requiredModule);
+      if (commandType === "order.accept") {
+        await assertTenantModule(client, commandContext.tenantId, "inventory_ingredient_ledger");
+      }
     }
   });
   return context.json({ ok: true, ...result }, result.outcome === "accepted" ? 200 : 409);
@@ -410,7 +427,7 @@ async function kitchen(context, requestedStatus = null) {
       locationId: authorization.locationId,
       ticketStatus: requestedStatus
     });
-  });
+  }, "kitchen_kds");
 }
 
 app.get("/api/kitchen/overview", async context => context.json(await kitchen(context)));
@@ -430,7 +447,7 @@ app.get("/api/kitchen/incoming-orders", async context => {
 
 app.get("/api/catalog/manage", async context => {
   const user = await requireUser(context, context.env || {});
-  const catalog = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "catalog.manage", async (client, authorization) => readManagedCatalog(client, authorization));
+  const catalog = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "catalog.manage", async (client, authorization) => readManagedCatalog(client, authorization), "catalog_basic");
   return context.json(catalog);
 });
 
@@ -438,7 +455,7 @@ app.post("/api/catalog/source-mode", async context => {
   requireOrigin(context, context.env || {});
   const user = await requireUser(context, context.env || {});
   const body = ensureBodyObject(await readJson(context, 4 * 1024));
-  const result = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "catalog.manage", async (client, authorization) => setCatalogSourceMode(client, { ...authorization, sourceMode: body.sourceMode }));
+  const result = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "catalog.manage", async (client, authorization) => setCatalogSourceMode(client, { ...authorization, sourceMode: body.sourceMode }), "catalog_basic");
   return context.json({ ok: true, ...result });
 });
 
@@ -446,7 +463,7 @@ app.post("/api/catalog/items", async context => {
   requireOrigin(context, context.env || {});
   const user = await requireUser(context, context.env || {});
   const body = ensureBodyObject(await readJson(context, 8 * 1024));
-  const item = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "catalog.manage", async (client, authorization) => createCatalogItem(client, { ...authorization, itemId: randomUUID(), input: body }));
+  const item = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "catalog.manage", async (client, authorization) => createCatalogItem(client, { ...authorization, itemId: randomUUID(), input: body }), "catalog_basic");
   return context.json({ ok: true, item }, 201);
 });
 
@@ -454,7 +471,7 @@ app.put("/api/catalog/items/:itemId", async context => {
   requireOrigin(context, context.env || {});
   const user = await requireUser(context, context.env || {});
   const body = ensureBodyObject(await readJson(context, 8 * 1024));
-  const item = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "catalog.manage", async (client, authorization) => updateCatalogItem(client, { ...authorization, itemId: context.req.param("itemId"), input: body }));
+  const item = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "catalog.manage", async (client, authorization) => updateCatalogItem(client, { ...authorization, itemId: context.req.param("itemId"), input: body }), "catalog_basic");
   return context.json({ ok: true, item });
 });
 app.get("/api/catalog/items", async context => {
@@ -465,7 +482,7 @@ app.get("/api/catalog/items", async context => {
       [authorization.tenantId, authorization.locationId]
     );
     return result.rows;
-  });
+  }, "catalog_basic");
   return context.json({ items });
 });
 
@@ -591,7 +608,7 @@ app.get("/api/inventory/overview", async context => {
   const user = await requireUser(context, context.env || {});
   const inventory = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.read", async (client, authorization) => {
     return readInventoryOverview(client, authorization);
-  });
+  }, "inventory_ingredient_ledger");
   return context.json(inventory);
 });
 
@@ -608,7 +625,7 @@ app.post("/api/inventory/items", async context => {
       baseUnit: body.baseUnit,
       reorderPoint: body.reorderPoint ?? '0'
     });
-  });
+  }, "inventory_ingredient_ledger");
   return context.json({ ok: true, item }, 201);
 });
 
@@ -623,7 +640,7 @@ app.post("/api/inventory/recipes", async context => {
       productId: body.productId,
       components: body.components
     });
-  });
+  }, "inventory_ingredient_ledger");
   return context.json({ ok: true, recipe });
 });
 
@@ -651,7 +668,7 @@ app.post("/api/inventory/movements", async context => {
       referenceId: body.referenceId ?? null,
       note: typeof body.note === "string" ? body.note.slice(0, 500) : null
     });
-  });
+  }, "inventory_ingredient_ledger");
   return context.json({ ok: true, movement }, movement.replayed ? 200 : 201);
 });
 
@@ -665,7 +682,7 @@ app.get("/api/orders/recent", async context => {
       [authorization.tenantId, authorization.locationId]
     );
     return result.rows;
-  });
+  }, "orders_basic");
   return context.json({ orders });
 });
 
