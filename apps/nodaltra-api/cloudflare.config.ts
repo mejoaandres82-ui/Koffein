@@ -35,7 +35,6 @@ export default defineConfig({
       SUPABASE_URL: bindings.text("https://upjnqzfwujoebzwekpiw.supabase.co"),
       APP_ORIGIN: bindings.text("https://nodaltra-api.koffein.workers.dev"),
       SUPABASE_PUBLISHABLE_KEY: bindings.secret(),
-      ...(process.env.BOOTSTRAP_SECRET ? { BOOTSTRAP_SECRET: bindings.secret() } : {}),
       AUTH_LOGIN_LIMITER: bindings.rateLimit({
         namespace: "1206101001",
         simple: { limit: 10, period: 60 }
