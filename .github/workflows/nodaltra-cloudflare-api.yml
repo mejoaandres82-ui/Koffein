@@ -6,6 +6,7 @@ on:
     paths:
       - "apps/nodaltra-api/**"
       - "packages/nodaltra-postgres-command-ledger/**"
+      - "packages/nodaltra-business-models/**"
       - "apps/koffein-control/command-ingress.mjs"
       - "docs/NODALTRA_FREE_STACK_AND_PERFORMANCE.md"
       - "docs/**"
@@ -61,6 +62,8 @@ jobs:
       - name: API tests
         working-directory: apps/nodaltra-api
         run: npm test
+      - name: Business model registry tests
+        run: npm --prefix packages/nodaltra-business-models run check
       - name: Worker build
         working-directory: apps/nodaltra-api
         run: npm run build
