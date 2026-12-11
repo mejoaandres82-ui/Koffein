@@ -53,14 +53,34 @@ Es una solución sin costo inicial dentro de las cuotas gratuitas, no infraestru
 - Catálogo: HMAC timestamped, ámbito desde configuración, snapshot completo y transaccional.
 - Control local SQLite permanece loopback-only.
 
-## Bloqueos de despliegue
+## Estado real verificado — auditoría del 10 de diciembre de 2026
 
-- Migraciones 001–009 preparan el modelo de acceso de la base.
-- El Worker expone auth, bootstrap, commands, dispositivos, KDS reads y catálogo firmado.
-- La proyección programada se configura para un tenant/location piloto; antes de incorporar múltiples negocios se necesita scheduler global seguro.
-- La cuenta Cloudflare conectada actualmente no tiene Hyperdrive; no hay proyecto PostgreSQL ni credenciales proporcionadas. No desplegar el API hasta provisionar DB, aplicar migraciones y verificar roles.
-- Se incluyen workflow de backup PostgreSQL cifrado a R2 y script de restauración con bloqueo destructivo; están inactivos hasta configurar secretos Supabase/R2 y probar una restauración. Pagos, CFDI/PAC, consumo de stock, alertas y herramientas operativas DLQ quedan fuera de esta entrega.
+- Existe un Worker NODALTRA en Cloudflare y una configuración Hyperdrive. Esto sustituye el supuesto histórico de que la cuenta no tenía Hyperdrive, pero no prueba conectividad con PostgreSQL.
+- PR #76 está abierto en borrador y apilado sobre #75; #75 depende de #70. Ninguno se fusionó a main durante esta auditoría.
+- HEAD inspeccionado: 79b782e4bbd503f0b2dc57216060f5993fc1d7b6. CI 48699456160 y verificación PR 48699462893 aprobaron build, API, perfiles, assets, scripts y PostgreSQL 16/RLS.
+- La versión activa observada del Worker era la 13, desplegada con el commit 7d346263c1e4d9bfced712c4655df82ff5d21f3c a las 02:01 UTC del 11 de diciembre. El HEAD inspeccionado pasó CI alrededor de las 02:36 UTC. El despliegue observado, por tanto, no coincide con el HEAD auditado.
+- Hyperdrive reportó un límite de cinco conexiones al origen y caché desactivada. Logs y traces están configurados; eso no demuestra alertas ni correlación operativa.
+- El workflow de producción se ejecuta solo mediante workflow_dispatch, aplica migraciones y tiene smoke test de /healthz, shell SPA y /readyz. En el CI auditado el despliegue fue omitido.
+- La rama contiene 15 migraciones (001–015), probadas en PostgreSQL 16 efímero con RLS/FORCE RLS y aislamiento tenant/location. No se comprobó el estado de la base productiva.
+- El backup del workflow principal usa age y artefactos Actions con retención de 14 días. El job fue omitido en el run auditado. La ruta R2 adicional solo existe en la rama de desarrollo y debe ser opcional/manual.
+
+## Bloqueos de despliegue y rendimiento
+
+1. Crear staging aislado para Supabase/PostgreSQL, Worker, Hyperdrive, Auth y secretos.
+2. Aplicar 001–015 con el runner; verificar checksums, rol runtime NOSUPERUSER/NOBYPASSRLS/no propietario y /readyz.
+3. Desplegar a staging el mismo commit aprobado por CI y registrar SHA y versión del Worker.
+4. Ejecutar Playwright con usuarios de prueba: Auth, membresías, scopes, perfil de giro, catálogo, pedido, aceptación, consumo/reversión y KDS, incluyendo aislamiento cruzado.
+5. Crear backup real y restaurarlo en una DB desechable; medir RPO/RTO. Un artefacto cifrado no demuestra recuperación.
+6. Correlacionar requestId/traceId entre API, DB y Outbox/Inbox; alertar fallos, retraso, scopes, DLQ y backup.
+7. Medir región PostgreSQL, latencia desde Querétaro y presión del límite de cinco conexiones Hyperdrive; el dispatcher admite diez scopes concurrentes.
+8. No declarar objetivos sin mediciones p50/p95/p99 y error rate. Objetivos: lectura p95 <200 ms y operación API crítica p95 <300 ms desde Querétaro.
+
+## Alcance fuera de la primera entrega
+
+Pagos/caja, conciliación, CFDI/PAC, compras/proveedores, inventario de mercancía/producto terminado, lotes, workforce, logística, CRM/WhatsApp, marketplace B2B, analítica predictiva y agentes IA no deben presentarse como operativos. Los perfiles de negocio no equivalen a esos módulos.
+
+apps/koffein-control mantiene un recorrido local separado; no se debe asumir que está conectado al Worker NODALTRA ni que su modo offline resuelve sincronización distribuida. Replay, idempotencia y conflictos multi-dispositivo requieren pruebas E2E.
 
 ## Validación de rendimiento
 
-Medir desde Querétaro con conexiones frías y calientes, escritorio y red móvil: TTFB, LCP, INP, CLS, CPU Worker, tiempo Hyperdrive y consultas SQL. Playwright se ejecuta contra el origen real. k6 solo en entorno de pruebas con datos sintéticos. Registrar p50/p95/p99 y error rate. No declarar objetivos alcanzados sin métricas adjuntas al PR.
+Medir desde Querétaro TTFB, LCP, INP, CLS, CPU Worker, Hyperdrive y SQL con conexiones frías/calientes. Playwright debe correr contra staging y k6 con datos sintéticos. Registrar p50/p95/p99, error rate, concurrencia y SHA desplegado.

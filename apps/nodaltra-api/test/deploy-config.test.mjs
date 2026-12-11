@@ -23,6 +23,7 @@ test("deploy preflight accepts the configured Supabase project and publishable k
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Preflight correcto/);
+  assert.match(result.stdout, /15 migraciones versionadas \(001–015\)/);
   assert.equal(result.stdout.includes(baseEnv.SUPABASE_PUBLISHABLE_KEY), false);
 });
 

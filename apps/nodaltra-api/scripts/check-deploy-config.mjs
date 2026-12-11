@@ -1,3 +1,5 @@
+import { MIGRATION_FILES } from "../../../packages/nodaltra-postgres-command-ledger/src/postgres-runtime.mjs";
+
 const required = [
   "CLOUDFLARE_HYPERDRIVE_ID",
   "SUPABASE_URL",
@@ -40,4 +42,11 @@ if (process.env.BOOTSTRAP_SECRET && new TextEncoder().encode(process.env.BOOTSTR
   process.stderr.write("BOOTSTRAP_SECRET, cuando esté configurado, debe tener al menos 32 bytes.\n");
   process.exit(1);
 }
-process.stdout.write("Preflight correcto. El bootstrap inicial no forma parte de los despliegues rutinarios. Verifica migraciones 001–014, rol runtime y conexión PostgreSQL.\n");
+const migrationCount = MIGRATION_FILES.length;
+const firstMigration = MIGRATION_FILES[0]?.slice(0, 3) || "n/a";
+const lastMigration = MIGRATION_FILES.at(-1)?.slice(0, 3) || "n/a";
+process.stdout.write(
+  `Preflight correcto. ${migrationCount} migraciones versionadas (${firstMigration}–${lastMigration}) disponibles. ` +
+  "El workflow debe aplicar las pendientes y verificar checksums/conectividad contra PostgreSQL antes de publicar. " +
+  "El bootstrap inicial no forma parte de los despliegues rutinarios.\n"
+);
