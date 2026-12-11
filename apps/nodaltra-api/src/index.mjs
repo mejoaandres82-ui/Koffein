@@ -16,6 +16,7 @@ import { deliverKitchenOutboxEvent } from "../../../packages/nodaltra-postgres-c
 import { createInventoryItem, setProductRecipe, recordInventoryMovement, readInventoryOverview } from "../../../packages/nodaltra-postgres-command-ledger/src/inventory.mjs";
 import { createInvitation, listInvitations, revokeInvitation, acceptInvitation } from "../../../packages/nodaltra-postgres-command-ledger/src/invitations.mjs";
 import { readManagedCatalog, setCatalogSourceMode, createCatalogItem, updateCatalogItem } from "../../../packages/nodaltra-postgres-command-ledger/src/catalog-management.mjs";
+import { listBusinessModels, resolveBusinessModel } from "../../../packages/nodaltra-business-models/src/index.mjs";
 
 const SECURITY_HEADERS = {
   "cache-control": "no-store",
@@ -72,6 +73,7 @@ app.use("*", async (context, next) => {
     } else if (
       path === "/api/commands" ||
       path === "/api/platform/bootstrap" ||
+      path === "/api/platform/business-model-profile" ||
       path === "/api/devices/register" ||
       path.startsWith("/api/inventory/") ||
       path.startsWith("/api/catalog/") ||
@@ -197,6 +199,84 @@ app.get("/api/auth/scopes", async context => {
   const user = await requireUser(context, context.env || {});
   const scopes = await withTransaction(getPool(context.env || {}), client => getUserScopes(client, user.userId));
   return context.json({ scopes });
+});
+
+app.get("/api/platform/business-model-profile", async context => {
+  const user = await requireUser(context, context.env || {});
+  const result = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "operations.read", async (client, authorization) => {
+    const profile = await client.query(
+      "SELECT schema_version AS \"schemaVersion\",industry_code AS \"industryCode\",organization_structure AS \"organizationStructure\",revision,profile_json AS profile,\"updated_by\" AS \"updatedBy\",updated_at AS \"updatedAt\" FROM nodaltra_business_model_profiles WHERE tenant_id=$1",
+      [authorization.tenantId]
+    );
+    const row = profile.rows[0] || null;
+    return {
+      configured: Boolean(row),
+      revision: row ? Number(row.revision) : 0,
+      profile: row ? {
+        schemaVersion: row.schemaVersion,
+        industryCode: row.industryCode,
+        organizationStructure: row.organizationStructure,
+        revision: Number(row.revision),
+        profile: row.profile,
+        updatedBy: row.updatedBy,
+        updatedAt: row.updatedAt
+      } : null
+    };
+  });
+  return context.json({ ...result, models: listBusinessModels() });
+});
+
+app.post("/api/platform/business-model-profile", async context => {
+  requireOrigin(context, context.env || {});
+  const user = await requireUser(context, context.env || {});
+  const body = ensureBodyObject(await readJson(context, 8 * 1024));
+  if (!Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0) {
+    throw new HttpInputError("INVALID_PROFILE_REVISION", "Se requiere la revisión actual del modelo de negocio.");
+  }
+
+  const resolved = resolveBusinessModel({
+    industryCode: body.industryCode,
+    organizationStructure: body.organizationStructure,
+    enabledModules: body.enabledModules,
+    settings: body.settings
+  });
+
+  const result = await withAuthorizedScope(context.env || {}, user, scopeHeaders(context), "platform.organization.manage", async (client, authorization) => {
+    const prior = await client.query(
+      "SELECT revision FROM nodaltra_business_model_profiles WHERE tenant_id=$1 FOR UPDATE",
+      [authorization.tenantId]
+    );
+    let revision = body.expectedRevision + 1;
+
+    if (prior.rowCount) {
+      const currentRevision = Number(prior.rows[0].revision);
+      if (!Number.isSafeInteger(currentRevision) || currentRevision !== body.expectedRevision) {
+        throw new HttpInputError("PROFILE_VERSION_CONFLICT", "El modelo cambió desde que abriste esta configuración. Actualiza los datos antes de guardar.", 409);
+      }
+      const updated = await client.query(
+        "UPDATE nodaltra_business_model_profiles SET schema_version=$2,industry_code=$3,organization_structure=$4,revision=$5,profile_json=$6::jsonb,updated_by=$7,updated_at=now() WHERE tenant_id=$1 AND revision=$8 RETURNING revision",
+        [authorization.tenantId,resolved.schemaVersion,resolved.industryCode,resolved.organizationStructure,revision,JSON.stringify(resolved),user.userId,currentRevision]
+      );
+      if (!updated.rowCount) throw new HttpInputError("PROFILE_VERSION_CONFLICT", "El modelo cambió en otra sesión. Actualiza antes de guardar.", 409);
+    } else {
+      if (body.expectedRevision !== 0) {
+        throw new HttpInputError("PROFILE_VERSION_CONFLICT", "El modelo todavía no existe o fue creado en otra sesión. Actualiza antes de guardar.", 409);
+      }
+      const inserted = await client.query(
+        "INSERT INTO nodaltra_business_model_profiles(tenant_id,schema_version,industry_code,organization_structure,revision,profile_json,updated_by) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7) ON CONFLICT(tenant_id) DO NOTHING RETURNING revision",
+        [authorization.tenantId,resolved.schemaVersion,resolved.industryCode,resolved.organizationStructure,revision,JSON.stringify(resolved),user.userId]
+      );
+      if (!inserted.rowCount) throw new HttpInputError("PROFILE_VERSION_CONFLICT", "El modelo fue creado en otra sesión. Actualiza antes de guardar.", 409);
+    }
+
+    await client.query(
+      "INSERT INTO nodaltra_business_model_profile_revisions(tenant_id,revision,schema_version,profile_json,changed_by) VALUES($1,$2,$3,$4::jsonb,$5)",
+      [authorization.tenantId,revision,resolved.schemaVersion,JSON.stringify(resolved),user.userId]
+    );
+    return { revision, profile: resolved };
+  });
+
+  return context.json({ ok: true, ...result });
 });
 
 app.post("/api/platform/bootstrap", async context => {
