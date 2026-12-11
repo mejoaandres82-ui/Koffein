@@ -75,44 +75,50 @@ const INDUSTRIES = Object.freeze({
   cafe: {
     code: "cafe",
     name: "Cafetería / tostador",
-    description: "Barra, bebidas, catálogo, pedidos, inventario base y flujo de preparación.",
+    description: "Barra, bebidas, catálogo, pedidos, inventario de ingredientes y flujo de preparación.",
     defaultModules: ["identity_access", "catalog_basic", "orders_basic", "kitchen_kds", "inventory_ingredient_ledger"],
-    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "procurement", "finance_cash_payments", "analytics_advanced", "workforce"]
+    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "procurement", "finance_cash_payments", "analytics_advanced", "workforce"],
+    defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["counter","pickup"], inventoryMode: "ingredients" }
   },
   restaurant: {
     code: "restaurant",
     name: "Restaurante",
-    description: "Servicio, catálogo, pedidos, cocina e inventario base.",
+    description: "Servicio, catálogo, pedidos, cocina e inventario de ingredientes.",
     defaultModules: ["identity_access", "catalog_basic", "orders_basic", "kitchen_kds", "inventory_ingredient_ledger"],
-    plannedModules: ["procurement", "finance_cash_payments", "analytics_advanced", "workforce"]
+    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "procurement", "finance_cash_payments", "analytics_advanced", "workforce"],
+    defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["counter","table_service","pickup","delivery"], inventoryMode: "ingredients" }
   },
   bakery: {
     code: "bakery",
     name: "Panadería / obrador",
-    description: "Venta de producto, inventario de ingredientes y futura operación de lotes y producción.",
+    description: "Venta de producto e inventario de ingredientes; lotes y producción requieren módulos futuros.",
     defaultModules: ["identity_access", "catalog_basic", "orders_basic", "inventory_ingredient_ledger"],
-    plannedModules: ["production_bom", "procurement", "finance_cash_payments", "analytics_advanced"]
+    plannedModules: ["inventory_goods_ledger", "production_bom", "procurement", "finance_cash_payments", "analytics_advanced"],
+    defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["counter","pickup"], inventoryMode: "ingredients" }
   },
   supplier_distributor: {
     code: "supplier_distributor",
     name: "Proveedor / distribuidor",
-    description: "Catálogo comercial para distribución; el control de existencias de mercancía y el portal B2B requieren módulos todavía en desarrollo.",
+    description: "Catálogo comercial y canal mayorista; control de existencias, compras y ventas B2B siguen en desarrollo.",
     defaultModules: ["identity_access", "catalog_basic"],
-    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "procurement", "b2b_network", "finance_cash_payments", "analytics_advanced"]
+    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "procurement", "b2b_network", "finance_cash_payments", "analytics_advanced"],
+    defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["wholesale"], inventoryMode: "none" }
   },
   producer_manufacturer: {
     code: "producer_manufacturer",
     name: "Productor / fabricante",
-    description: "Catálogo e inventario de insumos; producción, inventario de producto terminado, calidad y trazabilidad siguen en desarrollo.",
+    description: "Catálogo e inventario de insumos; producción, producto terminado, calidad y trazabilidad siguen en desarrollo.",
     defaultModules: ["identity_access", "catalog_basic", "inventory_ingredient_ledger"],
-    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "production_bom", "procurement", "b2b_network", "finance_cash_payments", "analytics_advanced"]
+    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "production_bom", "procurement", "b2b_network", "finance_cash_payments", "analytics_advanced"],
+    defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["wholesale"], inventoryMode: "ingredients" }
   },
   hybrid_food_network: {
     code: "hybrid_food_network",
     name: "Operación híbrida / red alimentaria",
     description: "Combina servicio, distribución y producción bajo una organización o grupo.",
     defaultModules: ["identity_access", "catalog_basic", "orders_basic", "inventory_ingredient_ledger"],
-    plannedModules: ["kitchen_kds", "procurement", "production_bom", "finance_cash_payments", "b2b_network", "analytics_advanced", "workforce"]
+    plannedModules: ["kitchen_kds", "inventory_goods_ledger", "inventory_mixed_ledger", "procurement", "production_bom", "finance_cash_payments", "b2b_network", "analytics_advanced", "workforce"],
+    defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["counter","wholesale"], inventoryMode: "ingredients" }
   }
 });
 
@@ -216,7 +222,7 @@ export function resolveBusinessModel(input) {
     }
   }
 
-  const settings = validateSettings(input.settings ?? {});
+  const settings = validateSettings({ ...industry.defaultSettings, ...(input.settings ?? {}) }, selected);
   const selectedModules = [...selected].sort();
   const partialModules = selectedModules.filter(code => MODULES[code].status === "partial");
   return {
@@ -234,7 +240,7 @@ export function resolveBusinessModel(input) {
   };
 }
 
-function validateSettings(settings) {
+function validateSettings(settings, selectedModules) {
   if (!isRecord(settings)) throw fail("INVALID_MODEL_SETTINGS", "Los ajustes del modelo deben ser un objeto.");
   const allowed = new Set(["currencyCode", "timeZone", "channels", "inventoryMode"]);
   const unknown = Object.keys(settings).filter(key => !allowed.has(key));
@@ -259,10 +265,16 @@ function validateSettings(settings) {
   }
 
   const inventoryMode = settings.inventoryMode ?? DEFAULT_SETTINGS.inventoryMode;
-  if (!new Set(["ingredients", "goods", "mixed"]).has(inventoryMode)) {
+  if (!new Set(["ingredients", "none", "goods", "mixed"]).has(inventoryMode)) {
     throw fail("INVALID_INVENTORY_MODE", "El modo de inventario no es válido.");
   }
-  if (inventoryMode !== "ingredients") {
+  if (inventoryMode === "ingredients" && !selectedModules.has("inventory_ingredient_ledger")) {
+    throw fail("INVENTORY_MODULE_REQUIRED", "El modo de ingredientes requiere habilitar el ledger de insumos.");
+  }
+  if (inventoryMode === "none" && selectedModules.has("inventory_ingredient_ledger")) {
+    throw fail("INVENTORY_MODE_CONFLICT", "Este perfil tiene activo el ledger de ingredientes; no puede declarar inventario desactivado.");
+  }
+  if (inventoryMode === "goods" || inventoryMode === "mixed") {
     throw fail("INVENTORY_MODE_NOT_IMPLEMENTED", "El ledger disponible actualmente controla ingredientes y recetas. Mercancía y operación mixta siguen en desarrollo.", 403);
   }
 
