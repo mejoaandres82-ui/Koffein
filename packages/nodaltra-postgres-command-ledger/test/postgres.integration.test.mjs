@@ -114,7 +114,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       await client.query('SAVEPOINT profile_history_immutable');
       await assert.rejects(
         () => client.query("UPDATE nodaltra_business_model_profile_revisions SET profile_json='{}'::jsonb WHERE tenant_id='tenant-a' AND revision=1"),
-        error => error.code === '55000'
+        error => error.code === '42501'
       );
       await client.query('ROLLBACK TO SAVEPOINT profile_history_immutable');
       await client.query('SAVEPOINT profile_tenant_violation');
@@ -125,6 +125,12 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       await client.query('ROLLBACK TO SAVEPOINT profile_tenant_violation');
       await client.query('ROLLBACK');
     } finally { client.release(); }
+
+    // Even the privileged migration owner cannot rewrite historical profile snapshots.
+    await assert.rejects(
+      () => admin.query("UPDATE nodaltra_business_model_profile_revisions SET profile_json='{}'::jsonb WHERE tenant_id='tenant-a' AND revision=1"),
+      error => error.code === '55000'
+    );
 
     await admin.query("INSERT INTO nodaltra_domain_events(event_id,tenant_id,location_id,aggregate_type,aggregate_id,aggregate_version,event_type,actor_id,request_id,payload) VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','tenant-a','location-a','order','order-a',1,'order.created','user-a','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','{}'::jsonb)");
     await admin.query("INSERT INTO nodaltra_domain_events(event_id,tenant_id,location_id,aggregate_type,aggregate_id,aggregate_version,event_type,actor_id,request_id,payload) VALUES ('99999999-9999-4999-8999-999999999999','tenant-a','location-a','order','order-b',1,'order.accept','user-a','cccccccc-cccc-4ccc-8ccc-cccccccccccc','{}'::jsonb)");
