@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { getMigrationChecksum, isMigrationChecksumCompatible } from './migration-checksum.mjs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,9 +7,9 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 export const MIGRATION_FILES=Object.freeze([
  '001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql',
  '004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql',
- '007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql'
+ '007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql','009_identity_authorization.sql',
+ '010_inventory_ledger.sql','011_membership_invitations.sql','012_multi_tenant_dispatcher.sql','013_member_administration.sql','014_catalog_management.sql','015_business_model_profiles.sql','016_operational_catalog_and_public_menu.sql'
 ]);
-const digest=value=>createHash('sha256').update(value).digest('hex');
 
 export async function createPostgresPool({connectionString=process.env.DATABASE_URL,max=10,connectionTimeoutMillis=5000,idleTimeoutMillis=30000}={}){
  if(typeof connectionString!=='string'||!connectionString.trim())throw new TypeError('DATABASE_URL es obligatorio.');
@@ -28,10 +28,10 @@ export async function runMigrations(pool,{appRole=null}={}){
   )`);
   for(const version of MIGRATION_FILES){
    const sql=await readFile(path.join(ROOT,'migrations',version),'utf8');
-   const checksum=digest(sql);
+   const checksum=getMigrationChecksum(sql);
    const prior=await client.query('SELECT checksum FROM nodaltra_schema_migrations WHERE version=$1',[version]);
    if(prior.rowCount){
-    if(prior.rows[0].checksum!==checksum)throw Object.assign(new Error('El checksum de una migración aplicada cambió: '+version),{code:'MIGRATION_CHECKSUM_MISMATCH'});
+    if(!isMigrationChecksumCompatible(prior.rows[0].checksum,sql))throw Object.assign(new Error('El checksum de una migración aplicada cambió: '+version),{code:'MIGRATION_CHECKSUM_MISMATCH'});
     continue;
    }
    await client.query('BEGIN');
@@ -46,9 +46,12 @@ export async function runMigrations(pool,{appRole=null}={}){
    const quoteIdent=value=>'"'+String(value).replace(/"/g,'""')+'"';
    const role=quoteIdent(appRole);
    await client.query('GRANT USAGE ON SCHEMA public TO '+role);
+   await client.query('GRANT EXECUTE ON FUNCTION public.nodaltra_list_dispatch_scopes(integer) TO '+role);
+   await client.query('GRANT EXECUTE ON FUNCTION public.nodaltra_list_members(text,text,uuid,boolean,integer) TO '+role);
+   await client.query('GRANT EXECUTE ON FUNCTION public.nodaltra_suspend_member(text,text,uuid,uuid) TO '+role);
    const tables=await client.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND left(tablename,9)='nodaltra_' AND tablename<>'nodaltra_schema_migrations'");
    for(const row of tables.rows)await client.query('GRANT SELECT,INSERT,UPDATE ON TABLE public.'+quoteIdent(row.tablename)+' TO '+role);
-   await client.query('REVOKE UPDATE ON TABLE public.nodaltra_domain_events, public.nodaltra_kitchen_ticket_transitions FROM '+role);
+   await client.query('REVOKE UPDATE ON TABLE public.nodaltra_domain_events, public.nodaltra_kitchen_ticket_transitions, public.nodaltra_business_model_profile_revisions FROM '+role);
    await client.query('GRANT SELECT ON TABLE public.nodaltra_schema_migrations TO '+role);
    const sequences=await client.query("SELECT sequencename FROM pg_sequences WHERE schemaname='public' AND left(sequencename,9)='nodaltra_'");
    for(const row of sequences.rows)await client.query('GRANT USAGE,SELECT ON SEQUENCE public.'+quoteIdent(row.sequencename)+' TO '+role);
@@ -67,7 +70,7 @@ export async function assertMigrationsCurrent(pool){
  if(missing.length)throw Object.assign(new Error('Faltan migraciones PostgreSQL: '+missing.join(', ')+'. Ejecuta npm run migrate en el paquete nodaltra-postgres-command-ledger.'),{code:'DATABASE_MIGRATIONS_PENDING',status:503});
  for(const version of MIGRATION_FILES){
   const sql=await readFile(path.join(ROOT,'migrations',version),'utf8');
-  if(applied.get(version)!==digest(sql))throw Object.assign(new Error('El checksum de la migración no coincide: '+version),{code:'MIGRATION_CHECKSUM_MISMATCH',status:503});
+  if(!isMigrationChecksumCompatible(applied.get(version),sql))throw Object.assign(new Error('El checksum de la migración no coincide: '+version),{code:'MIGRATION_CHECKSUM_MISMATCH',status:503});
  }
  return {ready:true,migrations:MIGRATION_FILES.length};
 }

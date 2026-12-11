@@ -1,0 +1,51 @@
+name: NODALTRA optional PostgreSQL backup to R2 (manual only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check optional R2 credentials
+        id: preflight
+        shell: bash
+        env:
+          SUPABASE_BACKUP_DATABASE_URL: ${{ secrets.SUPABASE_BACKUP_DATABASE_URL }}
+          NODALTRA_BACKUP_AGE_RECIPIENT: ${{ secrets.NODALTRA_BACKUP_AGE_RECIPIENT }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          NODALTRA_BACKUP_BUCKET: ${{ vars.NODALTRA_BACKUP_BUCKET }}
+        run: |
+          required=(SUPABASE_BACKUP_DATABASE_URL NODALTRA_BACKUP_AGE_RECIPIENT CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_R2_ACCESS_KEY_ID CLOUDFLARE_R2_SECRET_ACCESS_KEY NODALTRA_BACKUP_BUCKET)
+          missing=()
+          for name in "${required[@]}"; do
+            if [[ -z "${!name:-}" ]]; then missing+=("$name"); fi
+          done
+          if (( ${#missing[@]} )); then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::R2 backup omitido; faltan secretos/variables opcionales: ${missing[*]}."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install backup tools
+        if: steps.preflight.outputs.enabled == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client age awscli
+      - name: Create, encrypt, upload and prune PostgreSQL backups
+        if: steps.preflight.outputs.enabled == 'true'
+        env:
+          SUPABASE_BACKUP_DATABASE_URL: ${{ secrets.SUPABASE_BACKUP_DATABASE_URL }}
+          NODALTRA_BACKUP_AGE_RECIPIENT: ${{ secrets.NODALTRA_BACKUP_AGE_RECIPIENT }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          NODALTRA_BACKUP_BUCKET: ${{ vars.NODALTRA_BACKUP_BUCKET }}
+        run: bash apps/nodaltra-api/scripts/backup-postgres-to-r2.sh

@@ -1,0 +1,558 @@
+import "./styles.css";
+
+const root=document.querySelector("#app");
+const toastNode=document.querySelector("#toast");
+const state={user:null,scopes:[],scope:null,tab:"overview",deviceId:"",inviteUrl:"",businessModels:[],businessProfile:null,enabledModules:[],toastTimer:null,pollTimer:null};
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=(n,c="MXN")=>new Intl.NumberFormat("es-MX",{style:"currency",currency:c,maximumFractionDigits:2}).format(Number(n||0)/100);
+const date=v=>v?new Intl.DateTimeFormat("es-MX",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(v)):"—";
+const statusLabel=v=>({received:"Recibido",accepted:"Aceptado",queued:"En cola",preparing:"Preparando",ready:"Listo",served:"Entregado",cancelled:"Cancelado"}[v]||v);
+const toast=(msg,error=false)=>{toastNode.textContent=msg;toastNode.classList.toggle("is-error",error);toastNode.classList.add("is-visible");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>toastNode.classList.remove("is-visible"),3300);};
+
+async function api(path,options={},retry=true){
+ const headers=new Headers(options.headers||{});
+ if(state.scope){headers.set("x-nodaltra-tenant-id",state.scope.tenantId);headers.set("x-nodaltra-location-id",state.scope.locationId);}
+ if(options.body&&!headers.has("content-type"))headers.set("content-type","application/json");
+ let response=await fetch(path,{...options,headers,credentials:"same-origin",cache:"no-store"});
+ if(response.status===401&&retry&&path!=="/api/auth/refresh"&&path!=="/api/auth/login"){
+  const refreshed=await fetch("/api/auth/refresh",{method:"POST",credentials:"same-origin",cache:"no-store"});
+  if(refreshed.ok)response=await fetch(path,{...options,headers,credentials:"same-origin",cache:"no-store"});
+ }
+ const body=await response.json().catch(()=>({}));
+ if(!response.ok){const e=new Error(body.message||body.error||"No se pudo completar la solicitud.");e.code=body.error;e.status=response.status;throw e;}
+ return body;
+}
+
+function pendingInvitation(){
+ const params=new URLSearchParams(location.hash.startsWith("#")?location.hash.slice(1):"");
+ const token=params.get("token"),tenantId=params.get("tenantId"),locationId=params.get("locationId");
+ return token&&tenantId&&locationId?{token,tenantId,locationId}:null;
+}
+
+async function acceptPendingInvitation(){
+ const invitation=pendingInvitation();if(!invitation)return false;
+ const result=await api("/api/members/invitations/accept",{method:"POST",body:JSON.stringify(invitation)},false);
+ state.scopes=result.scopes||[];
+ history.replaceState(null,"",location.pathname+location.search);
+ toast("Invitación aceptada. Ya tienes acceso a la organización.");
+ return true;
+}
+
+function showLogin(message=""){
+ root.innerHTML='<main class="auth-layout"><section class="auth-aside"><div class="brand brand-large"><span class="brand-mark">N.</span><span><strong>NODALTRA</strong><small>OPERATIONS SYSTEM</small></span></div><div class="auth-copy"><span class="eyebrow">SISTEMAS QUE TRABAJAN CONTIGO</span><h1>La operación,<br><em>bajo control.</em></h1><p>Una sola vista para pedidos, cocina, catálogo y operación diaria.</p></div><small class="auth-foot">QUERÉTARO · MÉXICO</small></section><section class="auth-main"><form id="login-form" class="auth-card"><span class="eyebrow">ACCESO SEGURO</span><h2>Iniciar sesión</h2><p class="muted">'+(pendingInvitation()?"Has recibido una invitación. Inicia sesión con el correo invitado confirmado.":"Ingresa con la cuenta de tu organización.")+'</p>'+(message?'<p class="form-error">'+esc(message)+'</p>':'')+'<label>Correo electrónico<input name="email" type="email" autocomplete="username" maxlength="254" required></label><label>Contraseña<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label><button class="button primary full" type="submit">Entrar <span>→</span></button><small class="form-note">Cookies HttpOnly · Permisos validados en PostgreSQL</small></form></section></main>';
+}
+
+function showBootstrap(){
+ root.innerHTML='<main class="setup-layout"><div class="brand brand-large"><span class="brand-mark">N.</span><span><strong>NODALTRA</strong><small>FIRST ORGANIZATION SETUP</small></span></div><form id="bootstrap-form" class="setup-card"><span class="eyebrow">CONFIGURACIÓN DE UNA SOLA VEZ</span><h1>Crear el primer espacio</h1><p class="muted">La cuenta actual será el propietario inicial. Este secreto no se almacena en el navegador.</p><label>Secreto de inicialización<input name="bootstrapToken" type="password" autocomplete="off" required></label><label>Organización<input name="tenantName" maxlength="160" placeholder="Nombre del negocio" required></label><label>Primera sucursal<input name="locationName" maxlength="160" placeholder="Sucursal principal" required></label><button class="button primary full" type="submit">Inicializar organización</button></form></main>';
+}
+
+function showNoAccess(bootstrapRequired){
+ root.innerHTML='<main class="no-access"><div class="no-access-card"><span class="eyebrow">ACCESO PENDIENTE</span><h1>'+(bootstrapRequired?"Falta inicializar la organización.":"No tienes una sucursal asignada.")+'</h1><p>'+(bootstrapRequired?"La cuenta inició sesión, pero no hay propietario inicial o falta el secreto de bootstrap.":"Solicita al propietario que asigne una membresía y permisos para una sucursal.")+'</p><button class="button secondary" data-action="logout">Cerrar sesión</button></div></main>';
+}
+
+function chooseScope(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem("nodaltra-active-scope")||"null");}catch{}
+ state.scope=state.scopes.find(s=>s.tenantId===saved?.tenantId&&s.locationId===saved?.locationId)||state.scopes[0]||null;
+ if(state.scope)localStorage.setItem("nodaltra-active-scope",JSON.stringify({tenantId:state.scope.tenantId,locationId:state.scope.locationId}));
+ state.deviceId=localStorage.getItem("nodaltra-device-id")||("kds-"+crypto.randomUUID().slice(0,8));
+ localStorage.setItem("nodaltra-device-id",state.deviceId);
+}
+
+function renderShell(){
+ const options=state.scopes.map((s,i)=>'<option value="'+i+'" '+(s===state.scope?"selected":"")+'>'+esc(s.tenantName)+" · "+esc(s.locationName)+'</option>').join("");
+ const enabled=new Set(state.enabledModules||[]);
+ const groups=[
+  {label:"DASHBOARDS",items:[["overview","◫","Analytics"]]},
+  {label:"TEAMS & INSIGHTS",items:[...(enabled.has("orders_basic")?[["orders","▤","Orders"]]:[]),...(enabled.has("kitchen_kds")?[["kitchen","⌁","Kitchen"]]:[]),...(enabled.has("catalog_basic")?[["catalog","▦","Catalog"]]:[]),...(enabled.has("inventory_ingredient_ledger")?[["inventory","◈","Inventory"]]:[]),...(enabled.has("identity_access")?[["devices","⌘","Terminals"]]:[])]},
+  {label:"SETTINGS",items:[...(state.scope?.permissions?.includes("team.manage")&&enabled.has("identity_access")?[["team","♙","People & culture"]]:[]),...(state.scope?.permissions?.includes("platform.organization.manage")?[["organization","⚙","Organization"]]:[])]}
+ ];
+ if(!groups.some(group=>group.items.some(item=>item[0]===state.tab)))state.tab="overview";
+ const navMarkup=groups.filter(group=>group.items.length).map(group=>'<section class="nav-group"><span class="sidebar-label">'+group.label+'</span><div class="side-nav">'+group.items.map(item=>'<button class="nav-entry '+(state.tab===item[0]?"active":"")+'" data-tab="'+item[0]+'" type="button"><span class="nav-icon">'+item[1]+'</span><span class="nav-copy">'+item[2]+'</span></button>').join("")+'</div></section>').join("");
+ const tabs=[["overview","Overview"]];
+ if(enabled.has("orders_basic"))tabs.push(["orders","Orders"]);
+ if(enabled.has("inventory_ingredient_ledger")||enabled.has("catalog_basic"))tabs.push([enabled.has("inventory_ingredient_ledger")?"inventory":"catalog","Performance"]);
+ const tabMarkup=tabs.map(item=>'<button class="top-tab '+(state.tab===item[0]?"active":"")+'" data-tab="'+item[0]+'" type="button">'+item[1]+'</button>').join("");
+ const initials=(state.user.displayName||state.user.email||"N").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+ root.innerHTML=`<div class="app-shell"><aside class="sidebar">
+  <a class="brand" href="/" aria-label="NODALTRA inicio"><span class="brand-mark">N.</span><span><strong>NODALTRA</strong><small>OPERATIONS SYSTEM</small></span></a>
+  <div class="workspace-switch"><span class="eyebrow">WORKSPACE</span><strong>${esc(state.scope?.tenantName||"Organización")}</strong><small><i></i>${esc(state.scope?.locationName||"Sucursal")}</small></div>
+  <nav class="nav-groups" aria-label="Navegación principal">${navMarkup}</nav>
+  <div class="sidebar-bottom"><div class="runtime-state"><i></i><span><strong>Edge runtime</strong><small>POSTGRESQL · LIVE</small></span></div>
+   <div class="sidebar-profile"><span class="avatar">${esc(initials)}</span><span><strong>${esc(state.user.displayName||"Usuario")}</strong><small>${esc(state.user.email||"")}</small></span><button data-action="logout" title="Cerrar sesión" aria-label="Cerrar sesión">↗</button></div>
+  </div></aside>
+  <section class="workspace"><header class="topbar"><div class="topbar-left">
+   <div class="breadcrumbs"><span>Dashboards</span><b>›</b><span>Analytics</span><b>›</b><strong id="breadcrumb-current">${state.tab==="overview"?"Overview":state.tab[0].toUpperCase()+state.tab.slice(1)}</strong></div>
+   <nav class="top-tabs" aria-label="Vistas">${tabMarkup}</nav></div>
+   <div class="topbar-actions"><label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Global search…" aria-label="Buscar módulos"><kbd>⌘ K</kbd></label>
+    <label class="scope-control"><span>LOCATION</span><select id="scope-select" aria-label="Organización y sucursal">${options}</select></label>
+    <button class="utility-button" data-action="refresh" type="button" title="Actualizar datos" aria-label="Actualizar datos">↻</button>
+    <div class="user"><div class="avatar">${esc(initials)}</div><div><strong>${esc(state.user.displayName||"Usuario")}</strong><small>${esc(state.user.email||"")}</small></div><button data-action="logout" class="logout" title="Cerrar sesión" aria-label="Cerrar sesión">↗</button></div>
+   </div></header><main id="page" class="page"><div class="loading"><span class="spinner"></span> Cargando espacio operativo…</div></main>
+   <footer class="footer"><span>NODALTRA / OPERATIONS</span><span id="updated-at">Sincronizando</span></footer></section></div>`;
+}
+
+function businessModelModuleMarkup(model){
+ if(!model)return '<p class="empty">Selecciona un giro para revisar sus módulos.</p>';
+ return '<div class="panel-list">'+model.modules.map(module=>{
+  const status=module.status==="implemented"?"ready":module.status==="partial"?"received":"cancelled";
+  const label=module.status==="implemented"?"Disponible":module.status==="partial"?"Parcial":"Planeado";
+  return '<article class="device-row"><div><strong>'+esc(module.name)+'</strong><small>'+esc(module.limitation||"Disponible en el perfil seleccionado.")+'</small></div><span class="status '+status+'">'+label+'</span></article>';
+ }).join("")+'</div>';
+}
+function updateBusinessModelModulePreview(){
+ const industry=$("#business-model-industry")?.value;
+ const model=state.businessModels.find(item=>item.code===industry);
+ const preview=$("#business-model-module-preview");
+ const description=$("#business-model-description");
+ if(preview)preview.innerHTML=businessModelModuleMarkup(model);
+ if(description)description.textContent=model?.description||"Selecciona un giro para ver la configuración base.";
+ if(model?.defaultSettings){
+  const channelSelect=$("#business-model-channels");
+  if(channelSelect){
+   const defaults=new Set(model.defaultSettings.channels||[]);
+   [...channelSelect.options].forEach(option=>{option.selected=defaults.has(option.value);});
+  }
+  const inventorySelect=$("#business-model-inventory-mode");
+  if(inventorySelect)inventorySelect.value=model.defaultSettings.inventoryMode||"none";
+ }
+}
+
+function heading(kicker,title,description,action=""){return '<div class="page-heading"><div><span class="eyebrow">'+kicker+'</span><h1>'+title+'</h1><p>'+description+'</p></div>'+action+'</div>';}
+function stat(label,value,detail,glyph){return '<article class="stat"><div><span>'+label+'</span><b>'+glyph+'</b></div><strong>'+value+'</strong><small>'+detail+'</small></article>';}
+function linesHtml(lines){return '<div class="lines">'+(lines||[]).map(l=>'<div><span>'+Number(l.quantity)+'×</span><strong>'+esc(l.name)+'</strong></div>').join("")+'</div>';}
+
+function orderCard(o,incoming=false){
+ const button=incoming&&o.status==="received"?'<button class="button primary small" data-accept="'+esc(o.orderId)+'" data-version="'+Number(o.aggregateVersion||0)+'">Aceptar pedido</button>':"";
+ return '<article class="order-card"><header><div><strong>'+esc(o.orderId)+'</strong><small>'+date(o.createdAt)+'</small></div><span class="status '+esc(o.status)+'">'+statusLabel(o.status)+'</span></header>'+linesHtml(o.lines)+'<footer><strong>'+(o.totalMinor!==undefined?money(o.totalMinor,o.currency):"")+'</strong>'+button+'</footer></article>';
+}
+
+function ticketCard(t){
+ const act=t.status==="queued"?["kitchen.ticket.start","Iniciar"]:t.status==="preparing"?["kitchen.ticket.ready","Marcar listo"]:t.status==="ready"?["kitchen.ticket.serve","Entregar"]:null;
+ const button=act?'<button class="button secondary small" data-ticket="'+esc(t.ticketId)+'" data-command="'+act[0]+'" data-version="'+Number(t.aggregateVersion||0)+'">'+act[1]+' →</button>':"";
+ return '<article class="ticket-card"><header><div><span class="eyebrow">ORDEN</span><strong>'+esc(t.orderId)+'</strong></div><span class="status '+esc(t.status)+'">'+statusLabel(t.status)+'</span></header>'+linesHtml(t.lines)+'<footer><small>Recibido '+date(t.acceptedAt)+'</small>'+button+'</footer></article>';
+}
+
+
+function dashboardStat(label,value,detail,glyph){
+ return '<article class="dash-stat"><div><span>'+esc(label)+'</span><b>'+glyph+'</b></div><strong>'+esc(value)+'</strong><small><i></i>'+esc(detail)+'</small></article>';
+}
+function dashboardChart(title,description,stages){
+ const values=stages.map(item=>Math.max(0,Number(item.value)||0)),maximum=Math.max(1,...values);
+ const left=44,top=18,width=820,height=202,xStep=stages.length>1?width/(stages.length-1):0;
+ const points=values.map((value,index)=>({x:left+index*xStep,y:top+height-(value/maximum)*height,value}));
+ const line=points.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+ const area=line+" L "+(left+width)+" "+(top+height)+" L "+left+" "+(top+height)+" Z";
+ const grid=[0,1,2,3,4].map(index=>{const y=top+(height/4)*index,tick=Math.round(maximum*(1-index/4));return '<line x1="'+left+'" y1="'+y+'" x2="'+(left+width)+'" y2="'+y+'" class="chart-grid"/><text x="0" y="'+(y+4)+'" class="chart-tick">'+tick+'</text>';}).join("");
+ const labels=stages.map((item,index)=>{const p=points[index];return '<text x="'+p.x+'" y="'+(top+height+28)+'" class="chart-label">'+esc(item.label)+'</text><circle cx="'+p.x+'" cy="'+p.y+'" r="4.5" class="chart-point"/><text x="'+p.x+'" y="'+(p.y-12)+'" class="chart-value">'+p.value+'</text>';}).join("");
+ return '<section class="analysis-panel"><div class="analysis-head"><div><span class="eyebrow">LIVE ANALYSIS</span><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p></div><span class="period-pill"><i></i> Estado actual</span></div><div class="analysis-legend"><span><i class="legend-primary"></i> Volumen registrado</span><span><i class="legend-secondary"></i> Por etapa</span></div><div class="chart-wrap"><svg class="analysis-chart" viewBox="0 0 900 280" role="img" aria-label="'+esc(title)+'">'+grid+'<defs><linearGradient id="analysis-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#c18f7c" stop-opacity=".3"/><stop offset="100%" stop-color="#c18f7c" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" class="chart-area"/><path d="'+line+'" class="chart-line"/>'+labels+'</svg></div></section>';
+}
+function dashboardDonut(active,partial,planned){
+ const total=active+partial+planned||1,activeStop=active/total*100,partialStop=(active+partial)/total*100;
+ return '<div class="donut-layout"><div class="donut-chart" style="--active-stop:'+activeStop+'%;--partial-stop:'+partialStop+'%"><div><strong>'+(active+partial+planned)+'</strong><small>módulos</small></div></div><div class="donut-legend"><div><i class="legend-primary"></i><span>Disponibles</span><strong>'+active+'</strong></div><div><i class="legend-partial"></i><span>Parciales</span><strong>'+partial+'</strong></div><div><i class="legend-muted"></i><span>Planeados</span><strong>'+planned+'</strong></div></div></div>';
+}
+function dashboardProgress(stages){
+ const maximum=Math.max(1,...stages.map(item=>Number(item.value)||0));
+ return '<div class="dashboard-progress">'+stages.map(item=>{const value=Math.max(0,Number(item.value)||0);return '<div class="progress-row"><div><span>'+esc(item.label)+'</span><strong>'+value+'</strong></div><div class="progress-track"><i style="width:'+Math.round(value/maximum*100)+'%"></i></div></div>';}).join("")+'</div>';
+}
+function moduleRows(modules,enabled){
+ const active=new Set(enabled||[]);
+ return modules.filter(module=>active.has(module.code)).map(module=>{
+  const partial=module.status==="partial";
+  return '<article class="device-row"><div><strong>'+esc(module.name)+'</strong><small>'+esc(module.limitation||"Capacidad habilitada para este perfil.")+'</small></div><span class="status '+(partial?"received":"ready")+'">'+(partial?"Parcial":"Disponible")+'</span></article>';
+ }).join("")||'<p class="empty">No hay módulos habilitados en esta categoría.</p>';
+}
+function renderProfileDashboard(){
+ const profile=state.businessProfile,all=profile?.modules||[],enabled=profile?.enabledModules||[];
+ const active=all.filter(module=>enabled.includes(module.code)&&module.status==="implemented").length;
+ const partial=all.filter(module=>enabled.includes(module.code)&&module.status==="partial").length;
+ const planned=profile?.plannedModules||[],settings=profile?.settings||{};
+ const stages=[{label:"Disponibles",value:active},{label:"Parciales",value:partial},{label:"Roadmap",value:planned.length}];
+ const channels=(settings.channels||[]).map(value=>({counter:"Mostrador",table_service:"Servicio en mesa",pickup:"Recoger",delivery:"Entrega",wholesale:"Mayoreo"}[value]||value));
+ const inventoryMode={ingredients:"Ingredientes / insumos",none:"Sin inventario operativo",goods:"Mercancía",mixed:"Mixto"}[settings.inventoryMode]||settings.inventoryMode||"Sin definir";
+ return heading("DASHBOARDS / ANALYTICS","Business overview","Indicadores reales del perfil y las capacidades habilitadas para esta organización.",'<button class="button secondary" data-action="refresh">↻ Actualizar</button>')+
+  '<section class="dash-stats">'+dashboardStat("Módulos activos",active,"Capacidades disponibles","◈")+dashboardStat("Implementación parcial",partial,"Capacidades con alcance limitado","◒")+dashboardStat("En roadmap",planned.length,"Pendientes de implementación","↗")+dashboardStat("Revisión actual","R"+Number(profile?.revision||1),"Versión del perfil empresarial","▦")+'</section>'+
+  dashboardChart("Capability distribution","Estado actual del registro de capacidades; no representa una serie histórica.",stages)+
+  '<section class="dashboard-bottom">'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">01 / ENABLED MODULES</span><h2>Módulos habilitados</h2></div><span class="panel-total">'+enabled.length+'</span></header><div class="panel-list">'+moduleRows(all,enabled)+'</div></article>'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">02 / NEXT EVOLUTION</span><h2>Product roadmap</h2></div><span class="panel-total">'+planned.length+'</span></header><div class="roadmap-list">'+(planned.map((item,index)=>'<div class="roadmap-row"><span>'+String(index+1).padStart(2,"0")+'</span><strong>'+esc(item)+'</strong><i>Planeado</i></div>').join("")||'<p class="empty">No hay capacidades en roadmap para este perfil.</p>')+'</div></article>'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">03 / BUSINESS PROFILE</span><h2>Configuración</h2></div><span class="panel-total">R'+Number(profile?.revision||1)+'</span></header><div class="profile-facts"><div><span>Giro</span><strong>'+esc(profile?.industryName||profile?.industryCode||"—")+'</strong></div><div><span>Estructura</span><strong>'+esc(profile?.organizationStructure||"—")+'</strong></div><div><span>Canales</span><strong>'+esc(channels.join(" · ")||"Sin configurar")+'</strong></div><div><span>Inventario</span><strong>'+esc(inventoryMode)+'</strong></div><div><span>Moneda / zona</span><strong>'+esc((settings.currencyCode||"MXN")+" · "+(settings.timeZone||"America/Mexico_City"))+'</strong></div></div><div class="profile-donut">'+dashboardDonut(active,partial,planned.length)+'</div></article>'+
+  '</section>';
+}
+function renderOperationsDashboard(data){
+ const tickets=data.tickets||[],incoming=data.incomingOrders||[];
+ const queued=tickets.filter(item=>item.status==="queued").length,preparing=tickets.filter(item=>item.status==="preparing").length,ready=tickets.filter(item=>item.status==="ready").length;
+ const waiting=incoming.filter(item=>item.status==="received").length,accepted=incoming.filter(item=>item.status==="accepted").length;
+ const stages=[{label:"Por aceptar",value:waiting},{label:"En cola",value:queued},{label:"Preparando",value:preparing},{label:"Listos",value:ready}];
+ const profile=state.businessProfile,enabled=profile?.enabledModules||[],modules=profile?.modules||[];
+ const active=modules.filter(module=>enabled.includes(module.code)&&module.status==="implemented").length;
+ const partial=modules.filter(module=>enabled.includes(module.code)&&module.status==="partial").length,planned=(profile?.plannedModules||[]).length;
+ const shortcuts=[...(enabled.includes("catalog_basic")?[["catalog","Catálogo"]]:[]),...(enabled.includes("inventory_ingredient_ledger")?[["inventory","Inventario"]]:[])].map(item=>'<button data-tab="'+item[0]+'">'+item[1]+' <span>↗</span></button>').join("");
+ $("#updated-at").textContent="Actualizado "+date(new Date().toISOString());
+ return heading("DASHBOARDS / ANALYTICS","Operational overview","Pedidos y producción de esta sucursal · datos recibidos desde el runtime.",'<button class="button secondary" data-action="refresh">↻ Actualizar</button>')+
+  '<section class="dash-stats">'+dashboardStat("Por aceptar",waiting,"Pedidos recibidos","＋")+dashboardStat("En cola",queued,"Esperando preparación","◷")+dashboardStat("Preparando",preparing,"Tickets en producción","⌁")+dashboardStat("Listos",ready,"Pendientes de entrega","✓")+'</section>'+
+  dashboardChart("Order flow analysis","Carga actual por etapa de recepción y cocina; se actualiza automáticamente.",stages)+
+  '<section class="dashboard-bottom">'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">01 / INCOMING</span><h2>Pedidos entrantes</h2></div><button class="text-link" data-tab="orders">Ver pedidos →</button></header><div class="panel-list">'+(incoming.slice(0,4).map(item=>orderCard(item,true)).join("")||'<p class="empty">No hay pedidos pendientes.</p>')+'</div></article>'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">02 / PRODUCTION</span><h2>Flujo de cocina</h2></div><button class="text-link" data-tab="kitchen">Abrir cocina →</button></header><div class="flow-summary"><div class="flow-total"><strong>'+tickets.length+'</strong><span>tickets registrados</span></div>'+dashboardProgress([{label:"En cola",value:queued},{label:"Preparando",value:preparing},{label:"Listos",value:ready}])+'<div class="flow-foot"><span>Entrantes aceptados</span><strong>'+accepted+'</strong></div></div></article>'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">03 / PLATFORM HEALTH</span><h2>Modelo operativo</h2></div><span class="live-pill"><i></i> Live</span></header><div class="module-summary">'+dashboardDonut(active,partial,planned)+'</div><div class="module-shortcuts">'+shortcuts+'</div></article>'+
+  '</section>';
+}
+
+async function loadTab(){
+ const page=$("#page");if(!page)return;page.innerHTML='<div class="loading"><span class="spinner"></span> Actualizando datos…</div>';
+ try{
+  if(!state.businessProfile&&state.tab!=="organization"){
+   page.innerHTML=heading("CONFIGURACIÓN PENDIENTE","Tu espacio necesita un perfil","El propietario de la organización debe seleccionar el giro y la estructura operativa.")+'<section class="panel"><p class="muted">Hasta que exista un modelo de negocio configurado, NODALTRA mantendrá bloqueadas las funciones operativas.</p>'+(state.scope?.permissions?.includes("platform.organization.manage")?'<button class="button primary" data-tab="organization">Configurar organización →</button>':'<p class="empty">Solicita al propietario que complete la configuración de Organización.</p>')+'</section>';
+   return;
+  }
+  if(state.tab==="overview"&&!state.enabledModules.includes("kitchen_kds")){
+   page.innerHTML=renderProfileDashboard();
+   $("#updated-at").textContent="Perfil sincronizado · revisión R"+Number(state.businessProfile?.revision||1);
+   return;
+  }
+  if(state.tab==="kitchen"&&!state.enabledModules.includes("kitchen_kds")){
+   page.innerHTML=heading("MÓDULO NO DISPONIBLE","Cocina y KDS","Este perfil de negocio no tiene habilitada la operación de cocina.")+'<section class="panel"><p class="muted">Cambia el modelo de negocio desde Organización o selecciona un perfil que incluya cocina.</p></section>';
+   return;
+  }
+  if(state.tab==="overview"||state.tab==="kitchen"){
+   const data=await api("/api/kitchen/overview"),tickets=data.tickets||[],incoming=data.incomingOrders||[];
+   $("#updated-at").textContent="Actualizado "+date(new Date().toISOString());
+   if(state.tab==="overview"){
+    page.innerHTML=renderOperationsDashboard(data);
+   }else{
+    page.innerHTML=heading("PRODUCCIÓN","Cocina","Acepta órdenes y avanza los tickets con trazabilidad.",'<button class="button secondary" data-action="refresh">↻ Actualizar</button>')+'<section class="columns kitchen"><div><header class="section-head"><div><span class="eyebrow">01 / RECEPCIÓN</span><h2>Por aceptar</h2></div><b>'+incoming.length+'</b></header><div class="panel-list">'+(incoming.map(x=>orderCard(x,true)).join("")||'<p class="empty">Bandeja vacía.</p>')+'</div></div><div><header class="section-head"><div><span class="eyebrow">02 / PRODUCCIÓN</span><h2>Tickets</h2></div><b>'+tickets.length+'</b></header><div class="panel-list">'+(tickets.map(ticketCard).join("")||'<p class="empty">No hay tickets.</p>')+'</div></div></section>';
+   }
+  }else if(state.tab==="orders"){
+   const data=await Promise.all([api("/api/orders/recent"),api("/api/catalog/items")]),orders=data[0].orders||[],items=data[1].items||[];
+   page.innerHTML=heading("VENTA Y RECEPCIÓN","Pedidos","El servidor calcula importes con el catálogo activo.")+'<section class="columns"><div class="panel"><header><div><span class="eyebrow">NUEVA ORDEN</span><h2>Agregar productos</h2></div><span class="pill">Precio de servidor</span></header><div class="product-picks">'+(items.map(i=>'<label><span><strong>'+esc(i.name)+'</strong><small>'+money(i.priceMinor,i.currency)+'</small></span><input data-qty="'+esc(i.productId)+'" type="number" min="0" max="99" value="0"></label>').join("")||'<p class="empty">No hay productos sincronizados.</p>')+'</div><footer><button class="button primary" data-action="submit-order" '+(!items.length?"disabled":"")+'>Crear orden →</button></footer></div><div class="panel"><header><div><span class="eyebrow">HISTORIAL</span><h2>Órdenes recientes</h2></div><b>'+orders.length+'</b></header><div class="panel-list">'+(orders.slice(0,35).map(x=>orderCard(x,false)).join("")||'<p class="empty">Aún no hay órdenes.</p>')+'</div></div></section>';
+  }else if(state.tab==="inventory"){
+   const [inventory,catalog]=await Promise.all([api("/api/inventory/overview"),api("/api/catalog/items")]);
+   const items=inventory.items||[],movements=inventory.recentMovements||[],products=catalog.items||[];
+   const ingredientOptions=items.map(i=>'<option value="'+esc(i.ingredientId)+'">'+esc(i.name)+' · '+esc(i.baseUnit)+'</option>').join("");
+   const productOptions=products.map(i=>'<option value="'+esc(i.productId)+'">'+esc(i.name)+'</option>').join("");
+   const rows=items.map(i=>'<tr><td><strong>'+esc(i.name)+'</strong><small>'+esc(i.sku)+'</small></td><td>'+esc(i.quantity)+' '+esc(i.baseUnit)+(i.lowStock?' <span class="status cancelled">Reponer</span>':'')+'</td><td>'+money(i.averageUnitCostMinor||0)+'</td><td>'+date(i.updatedAt)+'</td></tr>').join("");
+   const movementRows=movements.map(m=>'<tr><td>'+esc(({receipt:"Recepción",adjustment:"Ajuste",waste:"Merma",order_consumption:"Consumo por orden",reversal:"Reversión"}[m.movementType]||m.movementType))+'</td><td>'+esc(m.ingredientName||m.ingredientId)+'</td><td class="'+(String(m.quantityDelta).startsWith("-")?"danger-text":"")+'">'+esc(m.quantityDelta)+'</td><td>'+date(m.occurredAt)+'</td></tr>').join("");
+   page.innerHTML=heading("CONTROL DE EXISTENCIAS","Inventario","Existencias, recetas y consumo automático al aceptar pedidos.",'<button class="button secondary" data-action="refresh">↻ Actualizar</button>')+
+    '<section class="stats">'+stat("Ingredientes",items.length,"Insumos registrados","◈")+stat("Por reponer",items.filter(i=>i.lowStock).length,"Debajo del punto mínimo","!")+stat("Movimientos",movements.length,"Últimos registros","↕")+'</section>'+
+    '<section class="columns"><div class="panel"><header><div><span class="eyebrow">01 / INSUMOS</span><h2>Registrar ingrediente</h2></div></header><form id="inventory-item-form" class="device-form"><label>SKU<input name="sku" maxlength="80" placeholder="CAFE-ARABICA" required></label><label>Nombre<input name="name" maxlength="160" placeholder="Café en grano" required></label><label>Unidad base<select name="baseUnit"><option value="g">Gramos (g)</option><option value="ml">Mililitros (ml)</option><option value="unit">Piezas (unit)</option></select></label><label>Punto de reposición<input name="reorderPoint" inputmode="decimal" value="0" placeholder="Cantidad mínima"></label><button class="button primary" type="submit">Crear ingrediente</button></form></div>'+
+    '<div class="panel"><header><div><span class="eyebrow">02 / ENTRADAS Y AJUSTES</span><h2>Registrar movimiento</h2></div></header><form id="inventory-movement-form" class="device-form"><label>Ingrediente<select name="ingredientId" required>'+(ingredientOptions||'<option value="">Primero crea un ingrediente</option>')+'</select></label><div class="form-grid"><label>Tipo<select name="movementType"><option value="receipt">Recepción</option><option value="adjustment">Ajuste</option><option value="waste">Merma</option></select></label><label>Dirección<select name="direction"><option value="in">Entrada</option><option value="out">Salida</option></select></label></div><div class="form-grid"><label>Cantidad<input name="quantity" inputmode="decimal" placeholder="1000" required></label><label>Costo unitario (centavos MXN)<input name="unitCostMinor" inputmode="decimal" value="0"></label></div><label>Nota<input name="note" maxlength="500" placeholder="Compra, conteo físico…"></label><input type="hidden" name="idempotencyKey" value="'+crypto.randomUUID()+'"><button class="button primary" type="submit" '+(!items.length?"disabled":"")+' >Guardar movimiento</button></form></div></section>'+
+    '<section class="panel"><header><div><span class="eyebrow">03 / RECETAS</span><h2>Consumo por producto</h2></div></header><form id="inventory-recipe-form" class="device-form"><label>Producto del catálogo<select name="productId" required>'+(productOptions||'<option value="">No hay productos en catálogo</option>')+'</select></label><div id="recipe-lines"><div class="form-grid" data-recipe-line><label>Ingrediente<select data-recipe-ingredient required>'+(ingredientOptions||'<option value="">No hay ingredientes</option>')+'</select></label><label>Cantidad por producto<input data-recipe-quantity inputmode="decimal" placeholder="18" required></label></div></div><div class="device-actions"><button class="button secondary" type="button" data-action="add-recipe-line" '+(!items.length?"disabled":"")+' >＋ Agregar ingrediente</button><button class="button primary" type="submit" '+(!items.length||!products.length?"disabled":"")+' >Guardar receta</button></div><p class="muted">Al aceptar una orden, el sistema descuenta estas cantidades de forma atómica. Usa siempre la unidad base del ingrediente.</p></form></section>'+
+    '<section class="columns"><div class="panel"><header><div><span class="eyebrow">SALDOS ACTUALES</span><h2>Existencias</h2></div><b>'+items.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Ingrediente</th><th>Saldo</th><th>Costo unitario</th><th>Actualizado</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="empty">Todavía no hay ingredientes.</td></tr>')+'</tbody></table></div></div><div class="panel"><header><div><span class="eyebrow">TRAZABILIDAD</span><h2>Movimientos recientes</h2></div><b>'+movements.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Ingrediente</th><th>Cantidad</th><th>Fecha</th></tr></thead><tbody>'+(movementRows||'<tr><td colspan="4" class="empty">Sin movimientos.</td></tr>')+'</tbody></table></div></div></section>';
+  }else if(state.tab==="team"){
+   const [roleData,inviteData,memberData]=await Promise.all([api("/api/members/roles"),api("/api/members/invitations"),api("/api/members")]);
+   const roles=roleData.roles||[],invitations=inviteData.invitations||[],members=memberData.members||[];
+   const canManageTenant=state.scope?.permissions?.includes("platform.organization.manage");
+   const scopeOptions='<option value="location">Solo esta sucursal</option>'+(canManageTenant?'<option value="tenant">Toda la organización</option>':"");
+   const roleOptions=roles.map(r=>'<option value="'+esc(r.roleId)+'">'+esc(r.name)+' · '+esc(r.code)+'</option>').join("");
+   const memberRows=members.map(m=>'<tr><td><strong>'+esc(m.display_name||m.email||m.user_id)+'</strong><small>'+esc(m.email||"")+' · '+esc((m.roles||[]).join(", "))+'</small></td><td><span class="status '+(m.status==="active"?"ready":"cancelled")+'">'+(m.status==="active"?"Activo":"Suspendido")+'</span></td><td>'+(canManageTenant&&m.status==="active"&&m.user_id!==state.user.userId?'<button class="text-link danger" data-suspend-member="'+esc(m.membership_id)+'">Suspender</button>':"")+'</td></tr>').join("");
+   const now=Date.now();
+   const inviteRows=invitations.map(i=>{
+    const status=i.acceptedAt?"Aceptada":i.revokedAt?"Revocada":new Date(i.expiresAt).getTime()<=now?"Expirada":"Pendiente";
+    const active=status==="Pendiente";
+    const role=roles.find(r=>r.roleId===i.roleId);
+    const canRevoke=active&&(canManageTenant||(i.scopeType==="location"&&i.scopeId===state.scope.locationId));
+    return '<tr><td><strong>'+esc(i.email)+'</strong><small>'+esc(role?.name||i.roleId)+'</small></td><td>'+esc(i.scopeType==="tenant"?"Toda la organización":"Sucursal: "+i.scopeId)+'</td><td><span class="status '+(active?"received":status==="Aceptada"?"ready":"cancelled")+'">'+status+'</span></td><td>'+date(i.expiresAt)+'</td><td>'+(canRevoke?'<button class="text-link danger" data-revoke-invitation="'+esc(i.invitationId)+'">Revocar</button>':"")+'</td></tr>';
+   }).join("");
+   page.innerHTML=heading("ACCESO Y COLABORACIÓN","Equipo","Invita usuarios con permisos limitados y alcance definido.")+
+    '<section class="columns"><div class="panel"><header><div><span class="eyebrow">NUEVA INVITACIÓN</span><h2>Agregar colaborador</h2></div></header><form id="invitation-form" class="device-form"><label>Correo electrónico<input name="email" type="email" maxlength="254" placeholder="persona@negocio.com" required></label><label>Rol<select name="roleId" required>'+(roleOptions||'<option value="">No hay roles configurados</option>')+'</select></label><label>Alcance<select name="scopeType">'+scopeOptions+'</select></label><button class="button primary" type="submit" '+(!roles.length?"disabled":"")+' >Crear invitación →</button><p class="muted">La invitación dura 7 días, solo puede usarse una vez y exige iniciar sesión con el correo invitado confirmado.</p></form></div><div class="panel"><header><div><span class="eyebrow">COMPARTIR ENLACE</span><h2>Invitación generada</h2></div></header><div class="device-form">'+(state.inviteUrl?'<label>Enlace de un solo uso<input id="invite-url" readonly value="'+esc(state.inviteUrl)+'"></label><button class="button secondary" data-action="copy-invitation" type="button">Copiar enlace</button>':'<p class="empty">Todavía no has generado una invitación.</p>')+'</div></div></section>'+
+    '<section class="panel"><header><div><span class="eyebrow">PERSONAL CON ACCESO</span><h2>Miembros</h2></div><b>'+members.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Cuenta / Roles</th><th>Estado</th><th></th></tr></thead><tbody>'+(memberRows||'<tr><td colspan="3" class="empty">Todavía no hay miembros.</td></tr>')+'</tbody></table></div><p class="muted">Suspender bloquea el acceso a toda la organización. Solo el propietario puede hacerlo; el último propietario activo está protegido.</p></section>'+
+    '<section class="panel"><header><div><span class="eyebrow">CONTROL DE ACCESO</span><h2>Invitaciones</h2></div><b>'+invitations.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Persona / Rol</th><th>Alcance</th><th>Estado</th><th>Vence</th><th></th></tr></thead><tbody>'+(inviteRows||'<tr><td colspan="5" class="empty">No hay invitaciones.</td></tr>')+'</tbody></table></div></section>';
+  }else if(state.tab==="organization"){
+   const data=await api("/api/platform/business-model-profile");
+   state.businessModels=data.models||[];
+   const current=data.profile?.profile||null;
+   const settings=current?.settings||{currencyCode:"MXN",timeZone:"America/Mexico_City",channels:["counter","pickup"],inventoryMode:"ingredients"};
+   const industryOptions=state.businessModels.map(model=>'<option value="'+esc(model.code)+'" '+(current?.industryCode===model.code?"selected":"")+'>'+esc(model.name)+'</option>').join("");
+   const structures=state.businessModels[0]?.organizationStructures||[];
+   const structureOptions=structures.map(structure=>'<option value="'+esc(structure.code)+'" '+((current?.organizationStructure||"single_location")===structure.code?"selected":"")+' '+(structure.status==="planned"?"disabled":"")+'>'+esc(structure.name)+(structure.status==="partial"?" · Parcial":structure.status==="planned"?" · Próximamente":"")+'</option>').join("");
+   const channels=[["counter","Mostrador"],["table_service","Servicio en mesa"],["pickup","Recoger"],["delivery","Entrega"],["wholesale","Mayoreo"]];
+   const channelOptions=channels.map(([code,label])=>'<option value="'+code+'" '+((settings.channels||[]).includes(code)?"selected":"")+'>'+label+'</option>').join("");
+   const profileStatus=data.configured?'<span class="pill">Configurado · revisión '+Number(data.revision)+'</span>':'<span class="pill">Pendiente de configurar</span>';
+   page.innerHTML=heading("PLATAFORMA / CONFIGURACIÓN","Modelo de negocio","Define el giro y el alcance operativo de esta organización.",'<button class="button secondary" data-action="refresh">↻ Actualizar</button>')+
+    '<section class="panel"><header><div><span class="eyebrow">PERFIL DE OPERACIÓN</span><h2>Configuración empresarial</h2></div>'+profileStatus+'</header>'+
+    (!data.configured?'<p class="muted">Esta organización todavía no tiene un perfil asignado. La selección no modifica pedidos históricos ni crea tablas específicas: define una configuración versionada para habilitar la evolución modular.</p>':'<p class="muted">Último cambio: '+date(data.profile.updatedAt)+'. Cada actualización crea una revisión auditable.</p>')+
+    '<form id="business-model-form" class="device-form"><input type="hidden" name="expectedRevision" value="'+Number(data.revision)+'">'+
+    '<div class="form-grid"><label>Giro del negocio<select id="business-model-industry" name="industryCode" required><option value="">Selecciona un giro</option>'+industryOptions+'</select></label><label>Estructura organizacional<select name="organizationStructure" required>'+structureOptions+'</select></label></div>'+
+    '<p id="business-model-description" class="muted">'+esc(state.businessModels.find(model=>model.code===current?.industryCode)?.description||"Selecciona un giro para ver la configuración base.")+'</p>'+
+    '<div class="form-grid"><label>Moneda ISO<input name="currencyCode" value="'+esc(settings.currencyCode||"MXN")+'" maxlength="3" pattern="[A-Z]{3}" required></label><label>Zona horaria<input name="timeZone" value="'+esc(settings.timeZone||"America/Mexico_City")+'" maxlength="80" required></label></div>'+
+    '<div class="form-grid"><label>Canales comerciales<select id="business-model-channels" name="channels" multiple size="5" required>'+channelOptions+'</select><small class="muted">Puedes seleccionar más de un canal con Ctrl o Cmd.</small></label><label>Tipo de inventario<select id="business-model-inventory-mode" name="inventoryMode"><option value="ingredients" '+(settings.inventoryMode==="ingredients"?"selected":"")+'>Ingredientes / insumos</option><option value="none" '+(settings.inventoryMode==="none"?"selected":"")+'>Sin inventario operativo</option><option value="goods" disabled>Mercancía · Próximamente</option><option value="mixed" disabled>Mixto · Próximamente</option></select><small class="muted">El control actual cubre ingredientes y recetas. Mercancía y operación mixta se habilitarán cuando sus ledgers estén implementados.</small></label></div>'+
+    '<div class="device-actions"><button class="button primary" type="submit">Guardar modelo · Crear revisión</button><span class="muted">Revisión esperada: '+Number(data.revision)+'</span></div></form></section>'+
+    '<section class="panel"><header><div><span class="eyebrow">CAPACIDADES Y DISPONIBILIDAD</span><h2>Módulos del perfil seleccionado</h2></div></header><div id="business-model-module-preview">'+businessModelModuleMarkup(state.businessModels.find(model=>model.code===current?.industryCode))+'</div>'+
+    '<p class="muted">Los módulos planeados se muestran como roadmap, pero el servidor rechaza su activación hasta que su API, permisos, persistencia y pruebas estén implementados. Franquicias y grupos multiempresa aún no se habilitan.</p></section>';
+}else if(state.tab==="catalog"){
+   const canManage=state.scope?.permissions?.includes("catalog.manage");
+   const data=canManage?await api("/api/catalog/manage"):await api("/api/catalog/items");
+   const items=data.items||[],mode=data.sourceMode||"external";
+   const sourceLabel=mode==="manual"?"Administrado en NODALTRA":"Sincronizado desde integración";
+   const editor=canManage?(mode==="manual"?
+    '<section class="panel"><header><div><span class="eyebrow">ALTA DE PRODUCTO</span><h2>Agregar al catálogo</h2></div><span class="pill">Origen interno</span></header><form id="catalog-item-form" class="device-form"><div class="form-grid"><label>Nombre<input name="name" maxlength="180" required placeholder="Ej. Espresso doble"></label><label>Precio en pesos<input name="price" type="number" min="0" max="90000000000" step="0.01" required placeholder="48.00"></label><label>Moneda<select name="currency"><option value="MXN">MXN</option><option value="USD">USD</option></select></label><label>Disponibilidad<select name="status"><option value="active">Activo</option><option value="inactive">Inactivo</option></select></label></div><button class="button primary" type="submit">Guardar producto →</button></form></section>'
+    :'<section class="panel"><header><div><span class="eyebrow">CONTROL DE ORIGEN</span><h2>Integración externa activa</h2></div></header><div class="device-form"><p>Los productos y precios llegan desde el sistema conectado. Al cambiar a administración interna, las nuevas sincronizaciones externas quedarán bloqueadas para esta sucursal.</p><button class="button primary" data-action="catalog-takeover">Administrar catálogo en NODALTRA</button></div></section>'):"";
+   const rows=items.map(i=>'<tr><td><strong>'+esc(i.name)+'</strong><small>'+esc(i.productId)+'</small></td><td>'+money(i.priceMinor,i.currency)+'</td><td><span class="status '+(i.status==="active"?"ready":"cancelled")+'">'+(i.status==="active"?"Activo":"Inactivo")+'</span></td><td>'+esc(i.catalogVersion)+'</td><td>'+(canManage&&mode==="manual"?'<button class="text-link" data-catalog-edit="'+esc(i.productId)+'" data-name="'+esc(i.name)+'" data-price="'+Number(i.priceMinor)+'" data-currency="'+esc(i.currency)+'" data-status="'+esc(i.status)+'" data-catalog-version="'+esc(i.catalogVersion)+'">Editar</button>':"")+'</td></tr>').join("");
+   page.innerHTML=heading("PRODUCTOS","Catálogo","Productos, precios y disponibilidad · "+sourceLabel)+(editor)+'<section class="panel"><header><div><span class="eyebrow">CATÁLOGO DE LA SUCURSAL</span><h2>Productos registrados</h2></div><b>'+items.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Estado</th><th>Versión</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="empty">Todavía no hay productos.</td></tr>')+'</tbody></table></div></section>';
+  }else{
+   const data=await api("/api/devices"),devices=data.devices||[];
+   page.innerHTML=heading("EQUIPO","Terminales","Autoriza las terminales que pueden enviar comandos.")+'<section class="columns"><div class="panel"><header><div><span class="eyebrow">ESTE DISPOSITIVO</span><h2>Identidad de terminal</h2></div></header><div class="device-form"><label>Identificador<input id="device-id" maxlength="80" value="'+esc(state.deviceId)+'"></label><div class="device-actions"><button class="button primary" data-action="register-device">Registrar nueva</button><button class="button secondary" data-action="use-device">Usar terminal autorizada</button></div><p class="muted">El identificador no concede permisos por sí solo. El servidor valida su estado en cada comando.</p></div></div><div class="panel"><header><div><span class="eyebrow">REGISTRO DE SUCURSAL</span><h2>Terminales autorizadas</h2></div><b>'+devices.length+'</b></header><div class="panel-list">'+(devices.map(d=>'<div class="device-row"><div><strong>'+esc(d.deviceId)+'</strong><small>Alta '+date(d.registeredAt)+'</small></div><span class="status '+(d.status==="active"?"ready":"cancelled")+'">'+(d.status==="active"?"Activo":"Revocado")+'</span>'+(d.status==="active"?'<button class="text-link danger" data-revoke="'+esc(d.deviceId)+'">Revocar</button>':"")+'</div>').join("")||'<p class="empty">No hay terminales.</p>')+'</div></div></section>';
+  }
+ }catch(error){page.innerHTML='<div class="error-panel"><span class="eyebrow">NO SE PUDO CARGAR</span><h2>'+esc(error.message)+'</h2><button class="button secondary" data-action="refresh">Reintentar</button></div>';}
+ finally {
+  if(state.pollTimer)clearInterval(state.pollTimer);
+  if(state.tab==="overview"||state.tab==="kitchen"){
+   state.pollTimer=setInterval(()=>{if(document.visibilityState==="visible")void loadTab();},8000);
+  }
+ }
+}
+
+async function submitOrder(){
+ const items=$$("[data-qty]").map(input=>({productId:input.dataset.qty,quantity:Number(input.value)})).filter(i=>Number.isInteger(i.quantity)&&i.quantity>0);
+ if(!items.length){toast("Selecciona al menos un producto.",true);return;}
+ if(!state.deviceId){toast("Registra primero esta terminal.",true);state.tab="devices";renderShell();await loadTab();return;}
+ try{
+  const r=await api("/api/commands",{method:"POST",body:JSON.stringify({schemaVersion:1,requestId:crypto.randomUUID(),deviceId:state.deviceId,aggregateType:"order",aggregateId:crypto.randomUUID(),expectedVersion:0,commandType:"order.submit",occurredAt:new Date().toISOString(),payload:{items}})});
+  toast("Orden registrada · "+money(r.data?.totalMinor,r.data?.currency||"MXN"));await loadTab();
+ }catch(e){toast(e.message,true);}
+}
+
+async function acceptOrder(button){
+ button.disabled=true;
+ try{
+  const r=await api("/api/commands",{method:"POST",body:JSON.stringify({schemaVersion:1,requestId:crypto.randomUUID(),deviceId:state.deviceId,aggregateType:"order",aggregateId:button.dataset.accept,expectedVersion:Number(button.dataset.version),commandType:"order.accept",occurredAt:new Date().toISOString(),payload:{}})});
+  toast(r.outcome==="accepted"?"Pedido aceptado; esperando su proyección a cocina.":"El pedido cambió de versión.");await loadTab();
+ }catch(e){toast(e.message,true);button.disabled=false;}
+}
+
+async function transitionTicket(button){
+ button.disabled=true;
+ try{
+  const r=await api("/api/commands",{method:"POST",body:JSON.stringify({schemaVersion:1,requestId:crypto.randomUUID(),deviceId:state.deviceId,aggregateType:"kitchen_ticket",aggregateId:button.dataset.ticket,expectedVersion:Number(button.dataset.version),commandType:button.dataset.command,occurredAt:new Date().toISOString(),payload:{}})});
+  toast(r.outcome==="accepted"?"Estado actualizado.":"Conflicto de versión.");await loadTab();
+ }catch(e){toast(e.message,true);button.disabled=false;}
+}
+
+async function logout(){
+ if(state.pollTimer)clearInterval(state.pollTimer);
+ try{await api("/api/auth/logout",{method:"POST"},false);}catch{}
+ state.user=null;state.scopes=[];state.scope=null;state.inviteUrl="";localStorage.removeItem("nodaltra-active-scope");showLogin();
+}
+
+root.addEventListener("submit",async event=>{
+ if(event.target.id==="login-form"){
+  event.preventDefault();const form=new FormData(event.target);
+  try{
+   const r=await api("/api/auth/login",{method:"POST",body:JSON.stringify({email:form.get("email"),password:form.get("password")})},false);
+   state.user=r.user;state.scopes=r.scopes||[];
+   if(pendingInvitation()){
+    try{await acceptPendingInvitation();if(!state.scopes.length)throw new Error("La invitación se aceptó pero no devolvió una sucursal activa.");await enterWorkspace();return;}
+    catch(inviteError){showLogin(inviteError.message);return;}
+   }
+   const status=await api("/api/auth/bootstrap-status",{},false);
+   if(!state.scopes.length&&status.bootstrapRequired&&status.bootstrapAvailable){showBootstrap();return;}
+   if(!state.scopes.length){showNoAccess(status.bootstrapRequired);return;}
+   await enterWorkspace();
+  }catch(e){showLogin(e.message);}
+ }
+ if(event.target.id==="bootstrap-form"){
+  event.preventDefault();const body=Object.fromEntries(new FormData(event.target).entries());
+  try{
+   await api("/api/platform/bootstrap",{method:"POST",body:JSON.stringify(body)});
+   const identity=await api("/api/auth/me");state.user=identity.user;state.scopes=identity.scopes||[];
+   if(!state.scopes.length)throw new Error("La inicialización terminó pero no devolvió una sucursal autorizada.");
+   await enterWorkspace("organization");toast("Organización inicializada.");
+  }catch(e){toast(e.message,true);}
+ }
+ if(event.target.id==="business-model-form"){
+   event.preventDefault();const form=event.target,values=new FormData(form);
+   const body={
+    expectedRevision:Number(values.get("expectedRevision")),
+    industryCode:values.get("industryCode"),
+    organizationStructure:values.get("organizationStructure"),
+    settings:{
+     currencyCode:String(values.get("currencyCode")||"").trim().toUpperCase(),
+     timeZone:String(values.get("timeZone")||"").trim(),
+     channels:values.getAll("channels"),
+     inventoryMode:values.get("inventoryMode")
+    }
+   };
+   try{
+    const result=await api("/api/platform/business-model-profile",{method:"POST",body:JSON.stringify(body)});
+    toast("Modelo guardado · revisión "+result.revision+".");
+    await enterWorkspace("organization");
+   }catch(e){toast(e.message,true);if(e.status===409)await loadTab();}
+  }
+  if(event.target.id==="catalog-item-form"){
+  event.preventDefault();const values=Object.fromEntries(new FormData(event.target).entries());
+  const price=Number(values.price);
+  if(!Number.isFinite(price)||price<0||Math.round(price*100)>Number.MAX_SAFE_INTEGER){toast("Precio inválido.",true);return;}
+  try{await api("/api/catalog/items",{method:"POST",body:JSON.stringify({name:values.name,priceMinor:Math.round(price*100),currency:values.currency,status:values.status})});toast("Producto guardado.");await loadTab();}
+  catch(e){toast(e.message,true);}
+ }
+ if(event.target.id==="invitation-form"){
+  event.preventDefault();const body=Object.fromEntries(new FormData(event.target).entries());
+  try{
+   const result=await api("/api/members/invitations",{method:"POST",body:JSON.stringify(body)});
+   state.inviteUrl=result.invitation.inviteUrl;toast("Invitación creada. Comparte el enlace de un solo uso.");await loadTab();
+  }catch(e){toast(e.message,true);}
+ }
+ if(event.target.id==="inventory-item-form"){
+  event.preventDefault();const body=Object.fromEntries(new FormData(event.target).entries());
+  try{await api("/api/inventory/items",{method:"POST",body:JSON.stringify(body)});toast("Ingrediente creado.");await loadTab();}
+  catch(e){toast(e.message,true);}
+ }
+ if(event.target.id==="inventory-movement-form"){
+  event.preventDefault();const form=event.target,values=Object.fromEntries(new FormData(form).entries());
+  try{
+   const result=await api("/api/inventory/movements",{method:"POST",body:JSON.stringify(values)});
+   toast(result.movement?.replayed?"Movimiento ya registrado; no se duplicó.":"Movimiento guardado.");
+   form.reset();form.elements.idempotencyKey.value=crypto.randomUUID();await loadTab();
+  }catch(e){toast(e.message,true);}
+ }
+ if(event.target.id==="inventory-recipe-form"){
+  event.preventDefault();const form=event.target;
+  const components=[...form.querySelectorAll("[data-recipe-line]")].map(row=>({
+   ingredientId:row.querySelector("[data-recipe-ingredient]").value,
+   quantity:row.querySelector("[data-recipe-quantity]").value.trim()
+  })).filter(x=>x.ingredientId&&x.quantity);
+  try{
+   await api("/api/inventory/recipes",{method:"POST",body:JSON.stringify({productId:form.elements.productId.value,components})});
+   toast("Receta guardada. El consumo se aplicará al aceptar pedidos.");await loadTab();
+  }catch(e){toast(e.message,true);}
+ }
+});
+
+root.addEventListener("click",async event=>{
+ const tab=event.target.closest("[data-tab]");
+ if(tab){state.tab=tab.dataset.tab;$("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===state.tab));const crumb=$("#breadcrumb-current");if(crumb)crumb.textContent=tab.textContent.trim();await loadTab();return;}
+ const action=event.target.closest("[data-action]");
+ if(action){
+  if(action.dataset.action==="logout")await logout();
+  else if(action.dataset.action==="refresh")await loadTab();
+  else if(action.dataset.action==="copy-invitation"){
+   try{await navigator.clipboard.writeText(state.inviteUrl);toast("Enlace copiado.");}
+   catch{const field=$("#invite-url");if(field){field.select();document.execCommand("copy");toast("Enlace copiado.");}else toast("No se pudo copiar el enlace.",true);}
+  }
+  else if(action.dataset.action==="add-recipe-line"){
+   const lines=$("#recipe-lines"),first=lines?.querySelector("[data-recipe-line]");
+   if(lines&&first&&lines.children.length<100){const clone=first.cloneNode(true);clone.querySelector("select").value="";clone.querySelector("input").value="";lines.append(clone);}
+   else toast("La receta admite hasta 100 ingredientes.",true);
+  }
+  else if(action.dataset.action==="catalog-takeover"){
+   if(confirm("¿Tomar control de este catálogo? Las sincronizaciones externas quedarán bloqueadas para esta sucursal.")){
+    try{await api("/api/catalog/source-mode",{method:"POST",body:JSON.stringify({sourceMode:"manual"})});toast("Catálogo bajo administración de NODALTRA.");await loadTab();}
+    catch(e){toast(e.message,true);}
+   }
+  }
+  else if(action.dataset.action==="submit-order")await submitOrder();
+  else if(action.dataset.action==="use-device"){
+   const id=$("#device-id")?.value.trim()||"";
+   if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{2,79}$/.test(id)){toast("ID de terminal inválido.",true);return;}
+   state.deviceId=id;localStorage.setItem("nodaltra-device-id",id);
+   toast("Se usará esta terminal. El servidor verificará que esté autorizada.");
+  }
+  else if(action.dataset.action==="register-device"){
+   const id=$("#device-id")?.value.trim()||"";
+   if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{2,79}$/.test(id)){toast("ID de terminal inválido.",true);return;}
+   try{await api("/api/devices/register",{method:"POST",body:JSON.stringify({deviceId:id})});state.deviceId=id;localStorage.setItem("nodaltra-device-id",id);toast("Terminal registrada.");await loadTab();}
+   catch(e){toast(e.message,true);}
+  }
+ }
+ const editCatalog=event.target.closest("[data-catalog-edit]");
+ if(editCatalog){
+  const name=prompt("Nombre del producto",editCatalog.dataset.name);if(name===null)return;
+  const priceText=prompt("Precio en pesos",String(Number(editCatalog.dataset.price)/100));if(priceText===null)return;
+  const price=Number(priceText);
+  if(!name.trim()||!Number.isFinite(price)||price<0||Math.round(price*100)>Number.MAX_SAFE_INTEGER){toast("Nombre o precio inválido.",true);return;}
+  const status=confirm("¿Mantener el producto activo? Aceptar = activo; Cancelar = inactivo.")?"active":"inactive";
+  try{await api("/api/catalog/items/"+encodeURIComponent(editCatalog.dataset.catalogEdit),{method:"PUT",body:JSON.stringify({name:name.trim(),priceMinor:Math.round(price*100),currency:editCatalog.dataset.currency,status,expectedCatalogVersion:editCatalog.dataset.catalogVersion})});toast("Producto actualizado.");await loadTab();}
+  catch(e){toast(e.message,true);}
+ }
+ const accept=event.target.closest("[data-accept]");if(accept)await acceptOrder(accept);
+ const ticket=event.target.closest("[data-ticket]");if(ticket)await transitionTicket(ticket);
+ const suspendMemberButton=event.target.closest("[data-suspend-member]");
+ if(suspendMemberButton&&confirm("¿Suspender a este miembro en toda la organización? Perderá acceso a todas las sucursales.")){
+  try{await api("/api/members/"+encodeURIComponent(suspendMemberButton.dataset.suspendMember)+"/suspend",{method:"POST"});toast("Miembro suspendido.");await loadTab();}
+  catch(e){toast(e.message,true);}
+ }
+ const revokeInvitationButton=event.target.closest("[data-revoke-invitation]");
+ if(revokeInvitationButton&&confirm("¿Revocar esta invitación? El enlace dejará de funcionar.")){
+  try{await api("/api/members/invitations/"+encodeURIComponent(revokeInvitationButton.dataset.revokeInvitation)+"/revoke",{method:"POST"});toast("Invitación revocada.");await loadTab();}
+  catch(e){toast(e.message,true);}
+ }
+ const revoke=event.target.closest("[data-revoke]");
+ if(revoke&&confirm("¿Revocar esta terminal?")){
+  try{await api("/api/devices/"+encodeURIComponent(revoke.dataset.revoke)+"/revoke",{method:"POST"});toast("Terminal revocada.");await loadTab();}
+  catch(e){toast(e.message,true);}
+ }
+});
+
+
+root.addEventListener("input",event=>{
+ if(event.target.id!=="global-search")return;
+ const query=event.target.value.trim().toLocaleLowerCase("es-MX");
+ $(".nav-entry").forEach(item=>{item.hidden=Boolean(query)&&!item.textContent.toLocaleLowerCase("es-MX").includes(query);});
+ $(".nav-group").forEach(group=>{group.hidden=!group.querySelector(".nav-entry:not([hidden])");});
+});
+document.addEventListener("keydown",event=>{
+ if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();$("#global-search")?.focus();}
+ if(event.key==="Escape"&&document.activeElement?.id==="global-search"){
+  const input=$("#global-search");input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));input.blur();
+ }
+});
+root.addEventListener("change",async event=>{
+ if(event.target.id==="business-model-industry")updateBusinessModelModulePreview();
+ if(event.target.closest("#inventory-movement-form")){
+  const form=event.target.closest("#inventory-movement-form"),type=form.elements.movementType.value;
+  if(event.target.name==="movementType"||event.target.name==="direction"){
+   if(type==="receipt")form.elements.direction.value="in";
+   else if(type==="waste")form.elements.direction.value="out";
+  }
+ }
+ if(event.target.id==="scope-select"){
+  state.scope=state.scopes[Number(event.target.value)];state.inviteUrl="";
+  localStorage.setItem("nodaltra-active-scope",JSON.stringify({tenantId:state.scope.tenantId,locationId:state.scope.locationId}));
+  await enterWorkspace(state.tab);
+ }
+});
+
+async function enterWorkspace(preferredTab=null){
+ if(!state.scopes.length){showNoAccess(false);return;}
+ chooseScope();
+ const data=await api("/api/platform/business-model-profile");
+ state.businessModels=data.models||[];
+ state.businessProfile=data.profile?.profile?{...data.profile.profile,revision:Number(data.revision)}:null;
+ state.enabledModules=state.businessProfile?.enabledModules||[];
+ const canManage=state.scope?.permissions?.includes("platform.organization.manage");
+ if(!data.configured){
+  state.tab=canManage?"organization":"overview";
+ }else{
+  state.tab=preferredTab||state.tab||"overview";
+  const needed={orders:"orders_basic",kitchen:"kitchen_kds",catalog:"catalog_basic",inventory:"inventory_ingredient_ledger"};
+  const required=needed[state.tab];
+  if(required&&!state.enabledModules.includes(required))state.tab="overview";
+  if(state.tab==="team"&&!state.scope?.permissions?.includes("team.manage"))state.tab="overview";
+  if(state.tab==="organization"&&!canManage)state.tab="overview";
+ }
+ renderShell();
+ await loadTab();
+}
+
+async function start(){
+ showLogin();
+ try{
+  const identity=await api("/api/auth/me");
+  state.user=identity.user;state.scopes=identity.scopes||[];
+  if(pendingInvitation()){
+   try{await acceptPendingInvitation();if(!state.scopes.length)throw new Error("La invitación se aceptó pero no devolvió una sucursal activa.");await enterWorkspace();return;}
+   catch(inviteError){showLogin(inviteError.message);return;}
+  }
+  if(state.scopes.length){await enterWorkspace();return;}
+  const status=await api("/api/auth/bootstrap-status",{},false);
+  if(status.bootstrapRequired&&status.bootstrapAvailable){showBootstrap();return;}
+  showNoAccess(status.bootstrapRequired);
+ }catch(error){
+  if(error.status===401){showLogin();return;}
+  toast(error.message||"Servicio temporalmente no disponible.",true);
+ }
+}
+root.addEventListener("click",event=>{if(event.target.closest('[data-action="retry"]'))start();});
+void start();

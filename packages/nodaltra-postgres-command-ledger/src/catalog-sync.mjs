@@ -41,6 +41,8 @@ export async function applyCatalogSnapshot(pool, { tenantId, locationId, rawBody
   try {
     await tx.query('BEGIN');
     await tx.query("SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true)", [tenantId, locationId]);
+    const ownership = await tx.query('SELECT source_mode FROM nodaltra_catalog_control WHERE tenant_id=$1 AND location_id=$2 FOR UPDATE', [tenantId, locationId]);
+    if (ownership.rowCount && ownership.rows[0].source_mode !== 'external') throw new CatalogSyncError('CATALOG_SOURCE_MANUAL', 'La sucursal administra su catálogo en NODALTRA; la sincronización externa está deshabilitada.', 409);
     const current = await tx.query('SELECT catalog_version FROM nodaltra_catalog_sync_state WHERE tenant_id=$1 AND location_id=$2 FOR UPDATE', [tenantId, locationId]);
     if (current.rowCount && current.rows[0].catalog_version >= payload.catalogVersion)
       throw new CatalogSyncError('STALE_CATALOG_VERSION', 'La versión recibida no es posterior a la versión aplicada.', 409);
@@ -58,5 +60,5 @@ export async function applyCatalogSnapshot(pool, { tenantId, locationId, rawBody
     await tx.query('COMMIT');
     return { catalogVersion: payload.catalogVersion, itemCount: payload.items.length };
   } catch (error) { try { await tx.query('ROLLBACK'); } catch {} throw error; }
-  finally { tx.release(); }
+  finally { await tx.release(); }
 }

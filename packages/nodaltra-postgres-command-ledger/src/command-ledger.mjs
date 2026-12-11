@@ -12,14 +12,15 @@ export class CommandLedgerError extends Error {
 }
 
 /** Atomic command receipt + aggregate version + event + outbox transaction. */
-export async function acceptCommand(pool,{context,envelope,applyDomainCommand,now=()=>new Date()}){
+export async function acceptCommand(pool,{context,envelope,applyDomainCommand,authorizeCommand=null,now=()=>new Date()}){
  if(!pool?.connect||typeof applyDomainCommand!=='function')throw new TypeError('Se requiere pool PostgreSQL y handler de dominio.');
  for(const key of ['tenantId','locationId','userId'])if(typeof context?.[key]!=='string'||!context[key].trim())throw new CommandLedgerError('AUTH_CONTEXT_REQUIRED','Contexto autenticado incompleto.',401);
  if(!envelope||typeof envelope.requestId!=='string'||typeof envelope.deviceId!=='string'||typeof envelope.aggregateType!=='string'||typeof envelope.aggregateId!=='string'||!Number.isSafeInteger(envelope.expectedVersion)||envelope.expectedVersion<0||typeof envelope.commandType!=='string'||!envelope.payload||typeof envelope.payload!=='object')throw new CommandLedgerError('INVALID_COMMAND','Sobre de comando inválido.');
  const tx=await pool.connect();let open=false;
  try{
   await tx.query('BEGIN');open=true;
-  await tx.query("SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true),set_config('app.actor_id',$3,true)",[context.tenantId,context.locationId,context.userId]);
+  await tx.query("SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true),set_config('app.actor_id',$3,true),set_config('app.user_id',$3,true)",[context.tenantId,context.locationId,context.userId]);
+  if(authorizeCommand!==null){if(typeof authorizeCommand!=='function')throw new TypeError('authorizeCommand debe ser una función.');await authorizeCommand(tx,context,envelope);}
   const device=await tx.query("SELECT device_id FROM nodaltra_devices WHERE tenant_id=$1 AND device_id=$2 AND location_id=$3 AND status='active' FOR SHARE",[context.tenantId,envelope.deviceId,context.locationId]);
   if(!device.rowCount)throw new CommandLedgerError('DEVICE_NOT_REGISTERED','Dispositivo no registrado o revocado.',403);
   const requestHash=hash(encode(envelope));
@@ -51,5 +52,5 @@ export async function acceptCommand(pool,{context,envelope,applyDomainCommand,no
   await tx.query("UPDATE nodaltra_command_receipts SET status='accepted',result=$4::jsonb,completed_at=$5 WHERE tenant_id=$1 AND device_id=$2 AND request_id=$3",[context.tenantId,envelope.deviceId,envelope.requestId,encode(result),occurredAt]);
   await tx.query('COMMIT');open=false;return {...result,replayed:false};
  }catch(error){if(open){try{await tx.query('ROLLBACK');}catch{}}throw error;}
- finally{tx.release();}
+ finally{await tx.release();}
 }

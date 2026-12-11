@@ -12,7 +12,7 @@ Use `registerDevice(pool, { tenantId, locationId, deviceId })` and `revokeDevice
 
 ## Migrations
 
-Apply migrations with the checksum-tracked runner; it acquires a PostgreSQL advisory lock, applies each SQL file transactionally and refuses checksum drift. Create a dedicated runtime role first, with `NOSUPERUSER NOBYPASSRLS`, then run `NODALTRA_MIGRATION_DATABASE_URL=... NODALTRA_APP_DB_ROLE=nodaltra_app npm run migrate` from this package. The runner grants schema usage and SELECT/INSERT/UPDATE on NODALTRA tables plus required sequence usage to that role; it does not grant DELETE and revokes UPDATE on append-only event/audit tables and all writes to migration metadata. Set `DATABASE_URL` in Control to the runtime role's connection string, not the migration owner's URL. The runtime verifies all eight migration checksums before opening command routes. The runtime must use transaction-local `app.tenant_id` and `app.location_id` settings. The CI integration test starts PostgreSQL 16, applies all migrations, creates a `NOSUPERUSER NOBYPASSRLS` role, verifies RLS/FORCE RLS across protected tables, tests tenant and location isolation, and confirms domain-event UPDATE/DELETE are rejected by the append-only trigger. Run it locally with `NODALTRA_TEST_DATABASE_URL` set and the `pg` package available. The same PostgreSQL 16 suite exercises the migration runner and verifies that the runtime role can read migration state while remaining subject to FORCE RLS.
+Apply migrations with the checksum-tracked runner; it acquires a PostgreSQL advisory lock, applies each SQL file transactionally and refuses checksum drift. Create a dedicated runtime role first, with `NOSUPERUSER NOBYPASSRLS`, then run `NODALTRA_MIGRATION_DATABASE_URL=... NODALTRA_APP_DB_ROLE=nodaltra_app npm run migrate` from this package. The runner grants schema usage and SELECT/INSERT/UPDATE on NODALTRA tables plus required sequence usage to that role; it does not grant DELETE and revokes UPDATE on append-only event/audit tables and all writes to migration metadata. Set `DATABASE_URL` in Control to the runtime role's connection string, not the migration owner's URL. The runtime verifies all 15 migration checksums (migrations 001–015 in this branch) before opening command routes. The runtime must use transaction-local `app.tenant_id` and `app.location_id` settings. The CI integration test starts PostgreSQL 16, applies all migrations, creates a `NOSUPERUSER NOBYPASSRLS` role, verifies RLS/FORCE RLS across protected tables, tests tenant and location isolation, and confirms domain-event UPDATE/DELETE are rejected by the append-only trigger. Run it locally with `NODALTRA_TEST_DATABASE_URL` set and the `pg` package available. The same PostgreSQL 16 suite exercises the migration runner and verifies that the runtime role can read migration state while remaining subject to FORCE RLS.
 
 ## Boundaries
 
@@ -59,3 +59,11 @@ The KDS visual UI, actual PostgreSQL instance/credentials, process supervisor de
 5. Keep Control bound to loopback. Do not publish the local Control UI through a public tunnel or Cloudflare Worker.
 
 The migration CLI does not create database roles or invent credentials. A database administrator must provision the role and secrets. The migration-owner URL is used only by the migration command; never set it as Control's runtime `DATABASE_URL`.
+
+
+## Dynamic business model profiles (migration 015)
+
+- Business profile configuration is stored per tenant in `nodaltra_business_model_profiles`; each change appends an immutable snapshot to `nodaltra_business_model_profile_revisions`.
+- RLS and FORCE RLS enforce tenant isolation. The API derives the tenant from an authenticated, authorized scope; clients cannot write another tenant's profile.
+- The profile schema is versioned and normalized by the `@nodaltra/business-models` package. Arbitrary DDL and per-customer table creation are intentionally not supported.
+- The runtime role can read/write the current profile and insert revision history, but cannot update or delete historical revisions.
