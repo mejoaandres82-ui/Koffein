@@ -474,7 +474,7 @@ El perfil de una organización se compone de cuatro ejes, no de una base de dato
 1. **Giro:** cafetería/tostador, restaurante, panadería/obrador, proveedor/distribuidor, productor/fabricante u operación híbrida.
 2. **Estructura:** negocio independiente o multi-sucursal. Franquicia y grupo multi-entidad permanecen bloqueados hasta implementar sus contratos y permisos.
 3. **Módulos:** catálogo explícito de capacidades con estado `implemented`, `partial` o `planned`.
-4. **Ajustes tipados:** moneda ISO, zona horaria IANA, canales comerciales y modo de inventario.
+4. **Ajustes tipados:** moneda ISO, zona horaria IANA, canales por giro y modo de inventario compatible. El ledger habilitado cubre ingredientes/recetas; mercancía y modo mixto se rechazan hasta implementar esos ledgers.
 
 La primera versión de este registro se implementa en `packages/nodaltra-business-models`. El API ofrece el perfil y el catálogo disponible; la pantalla Organización permite que un propietario lo configure. El servidor normaliza y valida la entrada antes de persistirla.
 
@@ -491,6 +491,8 @@ La primera versión de este registro se implementa en `packages/nodaltra-busines
 
 El registro refleja la disponibilidad real del runtime en la fecha indicada; no debe utilizarse como lista comercial de funciones terminadas.
 
+Cada plantilla expone valores iniciales específicos: cafetería (mostrador/recoger), restaurante (mostrador/mesa/recoger/entrega), panadería (mostrador/recoger), proveedor y productor (mayoreo), e híbrido (mostrador/mayoreo). El modo `none` de inventario está permitido para el perfil de proveedor mientras su ledger de mercancía siga planeado.
+
 ### 20.3 Persistencia y gobierno
 
 La migración `015_business_model_profiles.sql` añade:
@@ -501,6 +503,8 @@ La migración `015_business_model_profiles.sql` añade:
 - Política de solo lectura/escritura dentro del tenant activo; el historial no se puede actualizar ni borrar desde el rol runtime.
 
 La escritura pasa por `POST /api/platform/business-model-profile`, exige sesión, Origin permitido, scope válido y `platform.organization.manage`. `expectedRevision` aplica control optimista y devuelve conflicto HTTP 409 ante una edición concurrente. No se acepta SQL, nombres de tabla, scripts ni DDL suministrados por el cliente o por un agente de IA.
+
+El runtime ya aplica `assertBusinessModelModule` después de RBAC y dentro de la transacción: cocina y comandos KDS requieren `kitchen_kds`; pedidos, `orders_basic`; catálogo y sincronización firmada, `catalog_basic`; inventario, `inventory_ingredient_ledger`. `order.accept` requiere además ledger de ingredientes. Un módulo planeado devuelve 403, un módulo no incluido devuelve 403 y un tenant sin perfil devuelve 409. El menú de la SPA se deriva de los módulos habilitados, pero la autoridad final permanece en el servidor.
 
 **Límite actual:** el perfil se almacena a nivel de tenant. No existe todavía herencia o sobreescritura por entidad legal, unidad de negocio o sucursal. Las reglas futuras serán: defaults de plataforma → plantilla de giro → tenant → entidad/unidad → sucursal, con precedencia explícita, permiso, historial y pruebas. No implementar esa jerarquía como una mezcla de JSON sin esquema.
 
@@ -550,11 +554,11 @@ Ninguna de estas tres capas adicionales debe provisionarse por moda: se activa a
 
 ### 21.4 Observabilidad y rendimiento
 
-La configuración de Worker en la rama activa habilita logs estructurados y añade explícitamente `traces.enabled`, con muestreo configurado. Esto requiere el siguiente despliegue manual para reflejarse en la versión activa; no debe describirse como ya desplegado.
+La configuración de Worker en la rama activa habilita logs estructurados y añade explícitamente `traces.enabled`, con muestreo configurado. El middleware de esta rama genera `X-Request-ID` y logs JSON por petición (`requestId`, método, ruta normalizada, estado, duración y código de error). Todo requiere el siguiente despliegue manual para reflejarse en la versión activa; no debe describirse como ya desplegado.
 
 Siguiente contrato de telemetría:
-- `request_id`/correlation ID desde entrada hasta comando, outbox y consumidor.
-- Logs JSON con nombre de evento, método/ruta normalizada, tenant pseudonimizado, resultado, latencia y código de error.
+- Propagar el mismo `request_id` desde entrada hasta comando, outbox y consumidor; hoy la correlación está implementada en HTTP, no completa en todas las tareas asíncronas.
+- Incorporar tenant pseudonimizado y métricas agregadas sin PII; no añadir cuerpos, IPs, cookies, JWT ni secretos a logs.
 - Nunca registrar contraseñas, cookies, JWT, publishable/secret keys, tokens de invitación, cuerpos de pedidos ni datos personales innecesarios.
 - Métricas: tasa de 4xx/5xx, p50/p95/p99, conexiones/errores DB, edad del outbox, reintentos, dead letters, cola de KDS y éxito de backup.
 - Alertas y runbooks para disponibilidad, saturación, migraciones, backup, restauración y seguridad.
