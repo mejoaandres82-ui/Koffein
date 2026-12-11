@@ -27,8 +27,9 @@ const SECURITY_HEADERS = {
 };
 
 function rateLimitResponse(context, status, code, message, retryAfter) {
-  return context.json({ error: code, message }, status, {
+  return context.json({ error: code, message, requestId: context.get("requestId") || null }, status, {
     ...SECURITY_HEADERS,
+    "x-request-id": context.get("requestId") || "unavailable",
     ...(retryAfter ? { "retry-after": String(retryAfter) } : {})
   });
 }
@@ -60,40 +61,74 @@ async function enforceEdgeRateLimit(context, bindingName, keyPrefix) {
 export const app = new Hono();
 
 app.use("*", async (context, next) => {
+  const requestId = randomUUID();
+  const startedAt = Date.now();
   const method = context.req.method.toUpperCase();
   const path = context.req.path;
-  // Apply abuse controls independently of Origin: non-browser clients can
-  // omit or forge Origin, so it must never be the rate-limit gate.
-  if (method === "POST") {
-    let bindingName = null;
-    let keyPrefix = null;
-    if (path === "/api/auth/login") {
-      bindingName = "AUTH_LOGIN_LIMITER";
-      keyPrefix = "auth-login";
-    } else if (
-      path === "/api/commands" ||
-      path === "/api/platform/bootstrap" ||
-      path === "/api/platform/business-model-profile" ||
-      path === "/api/devices/register" ||
-      path.startsWith("/api/inventory/") ||
-      path.startsWith("/api/catalog/") ||
-      path.startsWith("/api/members/invitations") ||
-      /^\/api\/devices\/[^/]+\/revoke$/.test(path)
-    ) {
-      bindingName = "MUTATION_LIMITER";
-      keyPrefix = "mutations";
+  let status = null;
+  let errorCode = null;
+  context.set("requestId", requestId);
+
+  const safePath = path
+    .replace(/^\\/api\\/devices\\/[^/]+\\/revoke$/, "/api/devices/:deviceId/revoke")
+    .replace(/^\\/api\\/members\\/[^/]+\\/suspend$/, "/api/members/:membershipId/suspend")
+    .replace(/^\\/api\\/members\\/invitations\\/[^/]+\\/revoke$/, "/api/members/invitations/:invitationId/revoke")
+    .replace(/^\\/api\\/catalog\\/items\\/[^/]+$/, "/api/catalog/items/:itemId");
+
+  try {
+    // Apply abuse controls independently of Origin: non-browser clients can
+    // omit or forge Origin, so it must never be the rate-limit gate.
+    if (method === "POST") {
+      let bindingName = null;
+      let keyPrefix = null;
+      if (path === "/api/auth/login") {
+        bindingName = "AUTH_LOGIN_LIMITER";
+        keyPrefix = "auth-login";
+      } else if (
+        path === "/api/commands" ||
+        path === "/api/platform/bootstrap" ||
+        path === "/api/platform/business-model-profile" ||
+        path === "/api/devices/register" ||
+        path.startsWith("/api/inventory/") ||
+        path.startsWith("/api/catalog/") ||
+        path.startsWith("/api/members/invitations") ||
+        /^\\/api\\/devices\\/[^/]+\\/revoke$/.test(path)
+      ) {
+        bindingName = "MUTATION_LIMITER";
+        keyPrefix = "mutations";
+      }
+      if (bindingName) {
+        const limited = await enforceEdgeRateLimit(context, bindingName, keyPrefix);
+        if (limited) {
+          status = limited.status;
+          return limited;
+        }
+      }
     }
-    if (bindingName) {
-      const limited = await enforceEdgeRateLimit(context, bindingName, keyPrefix);
-      if (limited) return limited;
-    }
+
+    await next();
+    status = context.res.status;
+  } catch (error) {
+    errorCode = typeof error?.code === "string" ? error.code : "INTERNAL_ERROR";
+    status = Number.isInteger(error?.status) ? error.status : 500;
+    throw error;
+  } finally {
+    console.log(JSON.stringify({
+      event: "http_request",
+      requestId,
+      method,
+      path: safePath,
+      status: status ?? context.res.status,
+      durationMs: Date.now() - startedAt,
+      ...(errorCode ? { errorCode } : {})
+    }));
   }
 
-  await next();
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     if (name === "cache-control" && !context.req.path.startsWith("/api/")) continue;
     context.header(name, value);
   }
+  context.header("x-request-id", requestId);
 });
 
 app.onError((error, context) => errorResponse(context, error));
