@@ -4,7 +4,7 @@ const sha256 = value => createHash('sha256').update(value, 'utf8').digest('hex')
 
 function normalizeSql(sql) {
   if (typeof sql !== 'string') throw new TypeError('El SQL de migración debe ser texto.');
-  return sql.replace(/^\\uFEFF/, '').replace(/\\r\\n?/g, '\\n');
+  return sql.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
 }
 
 /**
@@ -25,9 +25,9 @@ export function isMigrationChecksumCompatible(storedChecksum, sql) {
   const normalized = normalizeSql(sql);
   const variants = [
     normalized,
-    normalized.replace(/\\n/g, '\\r\\n'),
-    '\\uFEFF' + normalized,
-    '\\uFEFF' + normalized.replace(/\\n/g, '\\r\\n')
+    normalized.replace(/\n/g, '\r\n'),
+    '\uFEFF' + normalized,
+    '\uFEFF' + normalized.replace(/\n/g, '\r\n')
   ];
   const expected = storedChecksum.trim().toLowerCase();
   return variants.some(candidate => sha256(candidate) === expected);
