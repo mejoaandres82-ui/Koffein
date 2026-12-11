@@ -37,3 +37,8 @@ Run `bash apps/nodaltra-api/scripts/restore-postgres-from-artifact.sh`. The scri
 - GitHub artifacts expire after 14 days and are subject to repository Actions storage limits.
 - A successful upload is not a successful recovery drill. A restore against a separate disposable database must be completed before declaring recovery validated.
 - This logical dump path is intended for Supabase PostgreSQL. Confirm the connection role's privileges and Supabase-managed objects before treating it as a full project backup.
+
+
+## Ruta R2 opcional
+
+La rama de desarrollo conserva .github/workflows/nodaltra-postgres-backup.yml como alternativa de backup a Cloudflare R2. No es necesaria para el camino sin costo inicial basado en artefactos cifrados de GitHub Actions y no estaba presente en main al momento de esta auditoría. En esta rama queda disponible solo mediante ejecución manual; no habilites un cron R2 sin decidir antes bucket, retención, costos, acceso y restauración. No configures ambas rutas como backups diarios duplicados por accidente.

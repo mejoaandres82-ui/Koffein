@@ -31,7 +31,7 @@ Sirve \`/api/*\` en el mismo sitio/origen de la aplicación de navegador. Las co
 ## Configuración inicial
 
 1. El proyecto Supabase y Hyperdrive ya existen; verifica su estado antes de realizar cambios de infraestructura.
-2. Las migraciones 001–013 ya se aplicaron. Para futuras migraciones, usa una conexión propietaria separada:
+2. Las migraciones 001–015 están versionadas; confirma el estado real con el runner antes de asumir que la base está actualizada. Para futuras migraciones, usa una conexión propietaria separada:
    \`npm --prefix packages/nodaltra-postgres-command-ledger run migrate\`.
    Usa un rol runtime diferente, NOSUPERUSER, NOBYPASSRLS y sin propiedad de las tablas NODALTRA.
 4. Configura \`CLOUDFLARE_HYPERDRIVE_ID\` para generar la configuración y crea en Cloudflare las variables/secrets de runtime. Usa secretos de Cloudflare para \`SUPABASE_PUBLISHABLE_KEY\`, \`BOOTSTRAP_SECRET\` y la firma de catálogo. La publishable key no es service_role.
