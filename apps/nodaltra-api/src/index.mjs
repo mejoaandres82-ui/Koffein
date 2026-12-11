@@ -747,6 +747,13 @@ app.post("/api/catalog/sync", async context => {
   if (!tenantId || !locationId || !env.CATALOG_SYNC_SECRET) {
     throw new CatalogSyncError("SYNC_NOT_CONFIGURED", "La sincronización del catálogo no está configurada.", 503);
   }
+  await withTransaction(getPool(env), async client => {
+    await client.query(
+      "SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true)",
+      [tenantId,locationId]
+    );
+    await assertTenantModule(client,tenantId,"catalog_basic");
+  });
   const raw = await readBodyText(context, 1024 * 1024);
   const result = await applyCatalogSnapshot(getPool(env), {
     tenantId, locationId, rawBody: raw,
