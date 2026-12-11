@@ -211,7 +211,7 @@ test("las invitaciones también están limitadas en el borde antes de validar Or
 test("el catálogo de modelos de negocio exige una sesión autenticada", async () => {
   const response = await app.request("/api/platform/business-model-profile", {}, {});
   assert.equal(response.status, 401);
-  assert.equal((await response.json()).error, "AUTH_REQUIRED");
+  assert.equal((await response.json() ).error, "AUTHENTICATION_REQUIRED");
 });
 
 test("los cambios del modelo empresarial se limitan en el borde antes de autenticación", async () => {
