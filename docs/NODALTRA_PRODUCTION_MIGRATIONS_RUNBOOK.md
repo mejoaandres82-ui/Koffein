@@ -7,7 +7,7 @@ El despliegue aplica migraciones PostgreSQL versionadas antes de publicar el Wor
 - Nombre: `SUPABASE_MIGRATION_DATABASE_URL`
 - Tipo: Repository secret (Settings → Secrets and variables → Actions → Secrets).
 - Usuario esperado: `postgres` del proyecto Supabase, o un rol administrativo equivalente con permisos DDL y capacidad de otorgar permisos a `nodaltra_app`.
-- Conexión recomendada: conexión directa PostgreSQL del proyecto, TLS requerido; evita el pooler en modo transacción para el advisory lock de migraciones.
+- Conexión validada en el workflow: Supabase Session pooler (`*.pooler.supabase.com`), puerto 5432, usuario `postgres.<PROJECT_REF>`, base `postgres`. No uses el Transaction pooler. El flujo actual ya aplicó migraciones correctamente con esta URI.
 
 El formato es una URI PostgreSQL, por ejemplo:
 
@@ -30,7 +30,9 @@ No se debe reutilizar automáticamente una credencial de backup como credencial 
 2. Valida la conexión administrativa a PostgreSQL.
 3. Ejecuta `npm run migrate`, que aplica únicamente migraciones pendientes y verifica checksums de las ya aplicadas.
 4. Si la migración termina correctamente, despliega el Worker y comprueba `/healthz`, la shell SPA y `/readyz`.
-5. Si falla la autenticación o una migración, el Worker no se despliega.
+5. Si falla la autenticación o una migración, el Worker no se despliega. Los pushes no publican producción; se requiere `workflow_dispatch` desde la rama de infraestructura.
+
+La migración 015 crea perfiles empresariales por tenant y snapshots inmutables de revisión. Para tenants existentes, el backfill asigna un perfil base de restaurante cuando existe una membership activa; el propietario puede ajustar después el giro desde Organización. La migración es aditiva y conserva pedidos, catálogo e inventario históricos.
 
 ## Restauración y seguridad
 
