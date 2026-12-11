@@ -8,6 +8,7 @@ test("healthz responde sin inicializar PostgreSQL ni autenticación", async () =
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { ok: true, service: "nodaltra-api", status: "alive" });
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.match(response.headers.get("x-request-id") || "", /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
 });
 
 test("readyz falla cerrado y enumera recursos ausentes sin exponer secretos", async () => {
@@ -60,6 +61,8 @@ test("las respuestas de error no filtran cache ni pierden headers de seguridad",
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.equal(response.headers.get("x-frame-options"), "DENY");
+  const body = await response.json();
+  assert.equal(body.requestId, response.headers.get("x-request-id"));
 });
 
 
