@@ -139,9 +139,9 @@ El workflow `.github/workflows/nodaltra-cloudflare-api.yml` ejecuta automáticam
 
 Configuración requerida en GitHub → Settings → Secrets and variables → Actions:
 
-- Secrets: `CLOUDFLARE_API_TOKEN`, `SUPABASE_PUBLISHABLE_KEY`; `BOOTSTRAP_SECRET` es opcional y solo se necesita durante el alta inicial del primer propietario.
+- Secrets: `CLOUDFLARE_API_TOKEN`, `SUPABASE_PUBLISHABLE_KEY`. El secreto `BOOTSTRAP_SECRET` no forma parte del despliegue rutinario.
 - Variables: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_HYPERDRIVE_ID`.
 
-El job despliega con la versión de `cf` fijada en `package.json`, escribe el archivo temporal de secretos fuera del repositorio y ejecuta `scripts/smoke-test-deployment.mjs`. El smoke test exige que la shell SPA responda, que `/healthz` confirme el Worker y que `/readyz` confirme una consulta real a PostgreSQL a través de Hyperdrive. Si cualquiera falla, el job queda en error.
+El job de producción solo se ejecuta mediante `workflow_dispatch` desde la rama de infraestructura; los pushes ejecutan verificación, no despliegan. El job despliega con la versión de `cf` fijada en `package.json`, escribe el archivo temporal de secretos fuera del repositorio y ejecuta `scripts/smoke-test-deployment.mjs`. El smoke test exige que la shell SPA responda, que `/healthz` confirme el Worker y que `/readyz` confirme una consulta real a PostgreSQL a través de Hyperdrive. Si cualquiera falla, el job queda en error.
 
 No se debe habilitar el despliegue hasta haber agregado y revisado los Secrets y Variables indicados. Nunca se deben guardar tokens, claves ni archivos `.env` en Git.
