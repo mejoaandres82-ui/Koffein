@@ -125,17 +125,21 @@ Flujo de configuración: crear ingrediente con POST /api/inventory/items (incluy
 - KDS overview entrega tickets y pedidos entrantes desde una sola sentencia SQL.
 - Consultas parametrizadas, límites de filas, tiempo máximo de consulta y tamaño acotado de payload.
 
+## Modelos de negocio configurables
+
+El paquete `@nodaltra/business-models` ofrece perfiles iniciales para cafetería/tostador, restaurante, panadería/obrador, proveedor/distribuidor, productor/fabricante y operación híbrida. Cada perfil define canales, ajustes e inventario por giro. Los cambios se guardan por tenant con versión e historial inmutable mediante la migración 015. Las rutas operativas comprueban en servidor que el módulo requerido esté implementado y habilitado; los módulos planeados no se pueden activar. El inventario comercial/de mercancía y el modo mixto siguen pendientes.
+
 ## Límites declarados
 
 - El primer usuario debe existir previamente en Supabase Auth. No se expone auto-registro público ni se almacenan contraseñas en NODALTRA.
-- El Cron se limita a una ubicación piloto hasta construir un dispatcher multi-tenant.
-- No incluye captura de pago, CFDI/PAC, consumo de inventario, drivers de periféricos, respaldo automático, alertas ni consola de replay dead-letter.
+- El Worker tiene un dispatcher Outbox multi-tenant programado con fan-out limitado; la entrega se prueba en CI y requiere validación operacional con tráfico real.
+- No incluye pagos/caja, CFDI/PAC, inventario de mercancía/producto terminado, compras B2B, producción por lotes ni drivers de periféricos. El inventario disponible es ledger de ingredientes/recetas. No hay restore real de Supabase probado ni SLO/RPO/RTO garantizados.
 - El KDS HTML existente sigue dentro del Control local; este Worker API no lo sirve ni publica Control.
 - Las cuotas gratuitas tienen límites, pausas y sin SLA. Recalcula costos antes de convertir un piloto gratuito en un servicio comercial dependiente.
 
 ## CI/CD y despliegue verificado
 
-El workflow `.github/workflows/nodaltra-cloudflare-api.yml` ejecuta automáticamente pruebas unitarias, compilación, presupuesto de assets, validación de scripts y pruebas de integración PostgreSQL/RLS. El job de despliegue se ejecuta en pushes a la rama de infraestructura y siempre depende de que `verify` termine correctamente.
+El workflow `.github/workflows/nodaltra-cloudflare-api.yml` ejecuta automáticamente pruebas unitarias, compilación, presupuesto de assets, validación de scripts y pruebas de integración PostgreSQL/RLS. Los pushes y PRs ejecutan verificación; el job de producción se reserva para `workflow_dispatch` desde la rama de infraestructura y siempre depende de que `verify` termine correctamente.
 
 Configuración requerida en GitHub → Settings → Secrets and variables → Actions:
 
