@@ -2,7 +2,7 @@ import "./styles.css";
 
 const root=document.querySelector("#app");
 const toastNode=document.querySelector("#toast");
-const state={user:null,scopes:[],scope:null,tab:"overview",deviceId:"",inviteUrl:"",toastTimer:null,pollTimer:null};
+const state={user:null,scopes:[],scope:null,tab:"overview",deviceId:"",inviteUrl:"",businessModels:[],toastTimer:null,pollTimer:null};
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -62,8 +62,25 @@ function chooseScope(){
 
 function renderShell(){
  const options=state.scopes.map((s,i)=>'<option value="'+i+'" '+(s===state.scope?"selected":"")+'>'+esc(s.tenantName)+" · "+esc(s.locationName)+"</option>").join("");
- const nav=[["overview","◫","Resumen"],["orders","≡","Pedidos"],["kitchen","⌁","Cocina"],["catalog","▦","Catálogo"],["inventory","◈","Inventario"],["devices","⌘","Terminales"]];if(state.scope?.permissions?.includes("team.manage"))nav.push(["team","♙","Equipo"]);
+ const nav=[["overview","◫","Resumen"],["orders","≡","Pedidos"],["kitchen","⌁","Cocina"],["catalog","▦","Catálogo"],["inventory","◈","Inventario"],["devices","⌘","Terminales"]];if(state.scope?.permissions?.includes("team.manage"))nav.push(["team","♙","Equipo"]);if(state.scope?.permissions?.includes("platform.organization.manage"))nav.push(["organization","⚙","Organización"]);
  root.innerHTML='<div class="app-shell"><aside class="sidebar"><a class="brand" href="/"><span class="brand-mark">N.</span><span><strong>NODALTRA</strong><small>OPERATIONS SYSTEM</small></span></a><span class="sidebar-label">ESPACIO DE TRABAJO</span><nav class="side-nav">'+nav.map(n=>'<button data-tab="'+n[0]+'" class="'+(state.tab===n[0]?"active":"")+'"><span>'+n[1]+'</span>'+n[2]+'</button>').join("")+'</nav><div class="sidebar-bottom"><span><i></i> API operativa</span><small>EDGE RUNTIME · POSTGRESQL</small></div></aside><section class="workspace"><header class="topbar"><div class="location"><span class="eyebrow">ORGANIZACIÓN / SUCURSAL</span><select id="scope-select">'+options+'</select></div><div class="user"><div class="avatar">'+esc((state.user.displayName||state.user.email||"N").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase())+'</div><div><strong>'+esc(state.user.displayName||"Usuario")+'</strong><small>'+esc(state.user.email||"")+'</small></div><button data-action="logout" class="logout" title="Cerrar sesión">↗</button></div></header><main id="page" class="page"><div class="loading">Cargando operación…</div></main><footer class="footer"><span>NODALTRA / OPERATIONS</span><span id="updated-at">Sincronizando</span></footer></section></div>';
+}
+
+function businessModelModuleMarkup(model){
+ if(!model)return '<p class="empty">Selecciona un giro para revisar sus módulos.</p>';
+ return '<div class="panel-list">'+model.modules.map(module=>{
+  const status=module.status==="implemented"?"ready":module.status==="partial"?"received":"cancelled";
+  const label=module.status==="implemented"?"Disponible":module.status==="partial"?"Parcial":"Planeado";
+  return '<article class="device-row"><div><strong>'+esc(module.name)+'</strong><small>'+esc(module.limitation||"Disponible en el perfil seleccionado.")+'</small></div><span class="status '+status+'">'+label+'</span></article>';
+ }).join("")+'</div>';
+}
+function updateBusinessModelModulePreview(){
+ const industry=$("#business-model-industry")?.value;
+ const model=state.businessModels.find(item=>item.code===industry);
+ const preview=$("#business-model-module-preview");
+ const description=$("#business-model-description");
+ if(preview)preview.innerHTML=businessModelModuleMarkup(model);
+ if(description)description.textContent=model?.description||"Selecciona un giro para ver la configuración base.";
 }
 
 function heading(kicker,title,description,action=""){return '<div class="page-heading"><div><span class="eyebrow">'+kicker+'</span><h1>'+title+'</h1><p>'+description+'</p></div>'+action+'</div>';}
@@ -129,7 +146,29 @@ async function loadTab(){
     '<section class="columns"><div class="panel"><header><div><span class="eyebrow">NUEVA INVITACIÓN</span><h2>Agregar colaborador</h2></div></header><form id="invitation-form" class="device-form"><label>Correo electrónico<input name="email" type="email" maxlength="254" placeholder="persona@negocio.com" required></label><label>Rol<select name="roleId" required>'+(roleOptions||'<option value="">No hay roles configurados</option>')+'</select></label><label>Alcance<select name="scopeType">'+scopeOptions+'</select></label><button class="button primary" type="submit" '+(!roles.length?"disabled":"")+' >Crear invitación →</button><p class="muted">La invitación dura 7 días, solo puede usarse una vez y exige iniciar sesión con el correo invitado confirmado.</p></form></div><div class="panel"><header><div><span class="eyebrow">COMPARTIR ENLACE</span><h2>Invitación generada</h2></div></header><div class="device-form">'+(state.inviteUrl?'<label>Enlace de un solo uso<input id="invite-url" readonly value="'+esc(state.inviteUrl)+'"></label><button class="button secondary" data-action="copy-invitation" type="button">Copiar enlace</button>':'<p class="empty">Todavía no has generado una invitación.</p>')+'</div></div></section>'+
     '<section class="panel"><header><div><span class="eyebrow">PERSONAL CON ACCESO</span><h2>Miembros</h2></div><b>'+members.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Cuenta / Roles</th><th>Estado</th><th></th></tr></thead><tbody>'+(memberRows||'<tr><td colspan="3" class="empty">Todavía no hay miembros.</td></tr>')+'</tbody></table></div><p class="muted">Suspender bloquea el acceso a toda la organización. Solo el propietario puede hacerlo; el último propietario activo está protegido.</p></section>'+
     '<section class="panel"><header><div><span class="eyebrow">CONTROL DE ACCESO</span><h2>Invitaciones</h2></div><b>'+invitations.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Persona / Rol</th><th>Alcance</th><th>Estado</th><th>Vence</th><th></th></tr></thead><tbody>'+(inviteRows||'<tr><td colspan="5" class="empty">No hay invitaciones.</td></tr>')+'</tbody></table></div></section>';
-  }else if(state.tab==="catalog"){
+  }else if(state.tab==="organization"){
+   const data=await api("/api/platform/business-model-profile");
+   state.businessModels=data.models||[];
+   const current=data.profile?.profile||null;
+   const settings=current?.settings||{currencyCode:"MXN",timeZone:"America/Mexico_City",channels:["counter","pickup"],inventoryMode:"ingredients"};
+   const industryOptions=state.businessModels.map(model=>'<option value="'+esc(model.code)+'" '+(current?.industryCode===model.code?"selected":"")+'>'+esc(model.name)+'</option>').join("");
+   const structures=state.businessModels[0]?.organizationStructures||[];
+   const structureOptions=structures.map(structure=>'<option value="'+esc(structure.code)+'" '+((current?.organizationStructure||"single_location")===structure.code?"selected":"")+' '+(structure.status==="planned"?"disabled":"")+'>'+esc(structure.name)+(structure.status==="partial"?" · Parcial":structure.status==="planned"?" · Próximamente":"")+'</option>').join("");
+   const channels=[["counter","Mostrador"],["table_service","Servicio en mesa"],["pickup","Recoger"],["delivery","Entrega"],["wholesale","Mayoreo"]];
+   const channelOptions=channels.map(([code,label])=>'<option value="'+code+'" '+((settings.channels||[]).includes(code)?"selected":"")+'>'+label+'</option>').join("");
+   const profileStatus=data.configured?'<span class="pill">Configurado · revisión '+Number(data.revision)+'</span>':'<span class="pill">Pendiente de configurar</span>';
+   page.innerHTML=heading("PLATAFORMA / CONFIGURACIÓN","Modelo de negocio","Define el giro y el alcance operativo de esta organización.",'<button class="button secondary" data-action="refresh">↻ Actualizar</button>')+
+    '<section class="panel"><header><div><span class="eyebrow">PERFIL DE OPERACIÓN</span><h2>Configuración empresarial</h2></div>'+profileStatus+'</header>'+
+    (!data.configured?'<p class="muted">Esta organización todavía no tiene un perfil asignado. La selección no modifica pedidos históricos ni crea tablas específicas: define una configuración versionada para habilitar la evolución modular.</p>':'<p class="muted">Último cambio: '+date(data.profile.updatedAt)+'. Cada actualización crea una revisión auditable.</p>')+
+    '<form id="business-model-form" class="device-form"><input type="hidden" name="expectedRevision" value="'+Number(data.revision)+'">'+
+    '<div class="form-grid"><label>Giro del negocio<select id="business-model-industry" name="industryCode" required><option value="">Selecciona un giro</option>'+industryOptions+'</select></label><label>Estructura organizacional<select name="organizationStructure" required>'+structureOptions+'</select></label></div>'+
+    '<p id="business-model-description" class="muted">'+esc(state.businessModels.find(model=>model.code===current?.industryCode)?.description||"Selecciona un giro para ver la configuración base.")+'</p>'+
+    '<div class="form-grid"><label>Moneda ISO<input name="currencyCode" value="'+esc(settings.currencyCode||"MXN")+'" maxlength="3" pattern="[A-Z]{3}" required></label><label>Zona horaria<input name="timeZone" value="'+esc(settings.timeZone||"America/Mexico_City")+'" maxlength="80" required></label></div>'+
+    '<div class="form-grid"><label>Canales comerciales<select name="channels" multiple size="5" required>'+channelOptions+'</select><small class="muted">Puedes seleccionar más de un canal con Ctrl o Cmd.</small></label><label>Tipo de inventario<select name="inventoryMode"><option value="ingredients" '+(settings.inventoryMode==="ingredients"?"selected":"")+'>Ingredientes / insumos</option><option value="goods" '+(settings.inventoryMode==="goods"?"selected":"")+'>Productos / mercancía</option><option value="mixed" '+(settings.inventoryMode==="mixed"?"selected":"")+'>Mixto</option></select></label></div>'+
+    '<div class="device-actions"><button class="button primary" type="submit">Guardar modelo · Crear revisión</button><span class="muted">Revisión esperada: '+Number(data.revision)+'</span></div></form></section>'+
+    '<section class="panel"><header><div><span class="eyebrow">CAPACIDADES Y DISPONIBILIDAD</span><h2>Módulos del perfil seleccionado</h2></div></header><div id="business-model-module-preview">'+businessModelModuleMarkup(state.businessModels.find(model=>model.code===current?.industryCode))+'</div>'+
+    '<p class="muted">Los módulos planeados se muestran como roadmap, pero el servidor rechaza su activación hasta que su API, permisos, persistencia y pruebas estén implementados. Franquicias y grupos multiempresa aún no se habilitan.</p></section>';
+}else if(state.tab==="catalog"){
    const canManage=state.scope?.permissions?.includes("catalog.manage");
    const data=canManage?await api("/api/catalog/manage"):await api("/api/catalog/items");
    const items=data.items||[],mode=data.sourceMode||"external";
@@ -209,7 +248,26 @@ root.addEventListener("submit",async event=>{
    chooseScope();renderShell();await loadTab();toast("Organización inicializada.");
   }catch(e){toast(e.message,true);}
  }
- if(event.target.id==="catalog-item-form"){
+ if(event.target.id==="business-model-form"){
+   event.preventDefault();const form=event.target,values=new FormData(form);
+   const body={
+    expectedRevision:Number(values.get("expectedRevision")),
+    industryCode:values.get("industryCode"),
+    organizationStructure:values.get("organizationStructure"),
+    settings:{
+     currencyCode:String(values.get("currencyCode")||"").trim().toUpperCase(),
+     timeZone:String(values.get("timeZone")||"").trim(),
+     channels:values.getAll("channels"),
+     inventoryMode:values.get("inventoryMode")
+    }
+   };
+   try{
+    const result=await api("/api/platform/business-model-profile",{method:"POST",body:JSON.stringify(body)});
+    toast("Modelo guardado · revisión "+result.revision+".");
+    await loadTab();
+   }catch(e){toast(e.message,true);if(e.status===409)await loadTab();}
+  }
+  if(event.target.id==="catalog-item-form"){
   event.preventDefault();const values=Object.fromEntries(new FormData(event.target).entries());
   const price=Number(values.price);
   if(!Number.isFinite(price)||price<0||Math.round(price*100)>Number.MAX_SAFE_INTEGER){toast("Precio inválido.",true);return;}
@@ -315,6 +373,7 @@ root.addEventListener("click",async event=>{
 });
 
 root.addEventListener("change",async event=>{
+ if(event.target.id==="business-model-industry")updateBusinessModelModulePreview();
  if(event.target.closest("#inventory-movement-form")){
   const form=event.target.closest("#inventory-movement-form"),type=form.elements.movementType.value;
   if(event.target.name==="movementType"||event.target.name==="direction"){
