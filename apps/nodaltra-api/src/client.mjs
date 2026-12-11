@@ -2,7 +2,7 @@ import "./styles.css";
 
 const root=document.querySelector("#app");
 const toastNode=document.querySelector("#toast");
-const state={user:null,scopes:[],scope:null,tab:"overview",deviceId:"",inviteUrl:"",businessModels:[],toastTimer:null,pollTimer:null};
+const state={user:null,scopes:[],scope:null,tab:"overview",deviceId:"",inviteUrl:"",businessModels:[],businessProfile:null,enabledModules:[],toastTimer:null,pollTimer:null};
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -62,7 +62,16 @@ function chooseScope(){
 
 function renderShell(){
  const options=state.scopes.map((s,i)=>'<option value="'+i+'" '+(s===state.scope?"selected":"")+'>'+esc(s.tenantName)+" · "+esc(s.locationName)+"</option>").join("");
- const nav=[["overview","◫","Resumen"],["orders","≡","Pedidos"],["kitchen","⌁","Cocina"],["catalog","▦","Catálogo"],["inventory","◈","Inventario"],["devices","⌘","Terminales"]];if(state.scope?.permissions?.includes("team.manage"))nav.push(["team","♙","Equipo"]);if(state.scope?.permissions?.includes("platform.organization.manage"))nav.push(["organization","⚙","Organización"]);
+ const enabled=new Set(state.enabledModules||[]);
+ const nav=[["overview","◫","Resumen"]];
+ if(enabled.has("orders_basic"))nav.push(["orders","≡","Pedidos"]);
+ if(enabled.has("kitchen_kds"))nav.push(["kitchen","⌁","Cocina"]);
+ if(enabled.has("catalog_basic"))nav.push(["catalog","▦","Catálogo"]);
+ if(enabled.has("inventory_ingredient_ledger"))nav.push(["inventory","◈","Inventario"]);
+ if(enabled.has("identity_access"))nav.push(["devices","⌘","Terminales"]);
+ if(state.scope?.permissions?.includes("team.manage")&&enabled.has("identity_access"))nav.push(["team","♙","Equipo"]);
+ if(state.scope?.permissions?.includes("platform.organization.manage"))nav.push(["organization","⚙","Organización"]);
+ if(!nav.some(item=>item[0]===state.tab))state.tab="overview";
  root.innerHTML='<div class="app-shell"><aside class="sidebar"><a class="brand" href="/"><span class="brand-mark">N.</span><span><strong>NODALTRA</strong><small>OPERATIONS SYSTEM</small></span></a><span class="sidebar-label">ESPACIO DE TRABAJO</span><nav class="side-nav">'+nav.map(n=>'<button data-tab="'+n[0]+'" class="'+(state.tab===n[0]?"active":"")+'"><span>'+n[1]+'</span>'+n[2]+'</button>').join("")+'</nav><div class="sidebar-bottom"><span><i></i> API operativa</span><small>EDGE RUNTIME · POSTGRESQL</small></div></aside><section class="workspace"><header class="topbar"><div class="location"><span class="eyebrow">ORGANIZACIÓN / SUCURSAL</span><select id="scope-select">'+options+'</select></div><div class="user"><div class="avatar">'+esc((state.user.displayName||state.user.email||"N").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase())+'</div><div><strong>'+esc(state.user.displayName||"Usuario")+'</strong><small>'+esc(state.user.email||"")+'</small></div><button data-action="logout" class="logout" title="Cerrar sesión">↗</button></div></header><main id="page" class="page"><div class="loading">Cargando operación…</div></main><footer class="footer"><span>NODALTRA / OPERATIONS</span><span id="updated-at">Sincronizando</span></footer></section></div>';
 }
 
@@ -101,6 +110,24 @@ function ticketCard(t){
 async function loadTab(){
  const page=$("#page");if(!page)return;page.innerHTML='<div class="loading"><span class="spinner"></span> Actualizando datos…</div>';
  try{
+  if(!state.businessProfile&&state.tab!=="organization"){
+   page.innerHTML=heading("CONFIGURACIÓN PENDIENTE","Tu espacio necesita un perfil","El propietario de la organización debe seleccionar el giro y la estructura operativa.")+'<section class="panel"><p class="muted">Hasta que exista un modelo de negocio configurado, NODALTRA mantendrá bloqueadas las funciones operativas.</p>'+(state.scope?.permissions?.includes("platform.organization.manage")?'<button class="button primary" data-tab="organization">Configurar organización →</button>':'<p class="empty">Solicita al propietario que complete la configuración de Organización.</p>')+'</section>';
+   return;
+  }
+  if(state.tab==="overview"&&!state.enabledModules.includes("kitchen_kds")){
+   const profile=state.businessProfile;
+   const modules=(profile.modules||[]).filter(item=>profile.enabledModules.includes(item.code));
+   const planned=(profile.plannedModules||[]);
+   page.innerHTML=heading("OPERACIÓN","Resumen · "+esc(profile.industryName||profile.industryCode),"Espacio configurado para "+esc(profile.industryName||profile.industryCode)+".")+
+    '<section class="stats">'+stat("Módulos activos",modules.length,"Capacidades habilitadas","◈")+stat("En roadmap",planned.length,"Capacidades planeadas","＋")+stat("Revisión",Number(profile.revision||1),"Versión del perfil","↻")+'</section>'+
+    '<section class="panel"><header><div><span class="eyebrow">CONFIGURACIÓN ACTUAL</span><h2>Capacidades disponibles</h2></div><span class="pill">'+esc(profile.organizationStructure)+'</span></header><div class="panel-list">'+modules.map(module=>'<article class="device-row"><div><strong>'+esc(module.name)+'</strong><small>'+esc(module.limitation||"Módulo disponible.")+'</small></div><span class="status ready">Activo</span></article>').join("")+'</div></section>'+
+    '<section class="panel"><header><div><span class="eyebrow">SIGUIENTE EVOLUCIÓN</span><h2>Roadmap del perfil</h2></div></header><p class="muted">'+(planned.length?planned.map(esc).join(" · "):"No hay módulos planeados para este perfil.")+'</p><p class="muted">Los módulos del roadmap no se pueden invocar desde la API hasta que se implementen y validen.</p></section>';
+   return;
+  }
+  if(state.tab==="kitchen"&&!state.enabledModules.includes("kitchen_kds")){
+   page.innerHTML=heading("MÓDULO NO DISPONIBLE","Cocina y KDS","Este perfil de negocio no tiene habilitada la operación de cocina.")+'<section class="panel"><p class="muted">Cambia el modelo de negocio desde Organización o selecciona un perfil que incluya cocina.</p></section>';
+   return;
+  }
   if(state.tab==="overview"||state.tab==="kitchen"){
    const data=await api("/api/kitchen/overview"),tickets=data.tickets||[],incoming=data.incomingOrders||[];
    $("#updated-at").textContent="Actualizado "+date(new Date().toISOString());
@@ -245,7 +272,7 @@ root.addEventListener("submit",async event=>{
    await api("/api/platform/bootstrap",{method:"POST",body:JSON.stringify(body)});
    const identity=await api("/api/auth/me");state.user=identity.user;state.scopes=identity.scopes||[];
    if(!state.scopes.length)throw new Error("La inicialización terminó pero no devolvió una sucursal autorizada.");
-   chooseScope();renderShell();await loadTab();toast("Organización inicializada.");
+   await enterWorkspace("organization");toast("Organización inicializada.");
   }catch(e){toast(e.message,true);}
  }
  if(event.target.id==="business-model-form"){
@@ -388,16 +415,38 @@ root.addEventListener("change",async event=>{
  }
 });
 
+async function enterWorkspace(preferredTab=null){
+ if(!state.scopes.length){showNoAccess(false);return;}
+ chooseScope();
+ const data=await api("/api/platform/business-model-profile");
+ state.businessModels=data.models||[];
+ state.businessProfile=data.profile?.profile||null;
+ state.enabledModules=state.businessProfile?.enabledModules||[];
+ const canManage=state.scope?.permissions?.includes("platform.organization.manage");
+ if(!data.configured){
+  state.tab=canManage?"organization":"overview";
+ }else{
+  state.tab=preferredTab||state.tab||"overview";
+  const needed={orders:"orders_basic",kitchen:"kitchen_kds",catalog:"catalog_basic",inventory:"inventory_ingredient_ledger"};
+  const required=needed[state.tab];
+  if(required&&!state.enabledModules.includes(required))state.tab="overview";
+  if(state.tab==="team"&&!state.scope?.permissions?.includes("team.manage"))state.tab="overview";
+  if(state.tab==="organization"&&!canManage)state.tab="overview";
+ }
+ renderShell();
+ await loadTab();
+}
+
 async function start(){
  showLogin();
  try{
   const identity=await api("/api/auth/me");
   state.user=identity.user;state.scopes=identity.scopes||[];
   if(pendingInvitation()){
-   try{await acceptPendingInvitation();if(!state.scopes.length)throw new Error("La invitación se aceptó pero no devolvió una sucursal activa.");chooseScope();renderShell();await loadTab();return;}
+   try{await acceptPendingInvitation();if(!state.scopes.length)throw new Error("La invitación se aceptó pero no devolvió una sucursal activa.");await enterWorkspace();return;}
    catch(inviteError){showLogin(inviteError.message);return;}
   }
-  if(state.scopes.length){chooseScope();renderShell();await loadTab();return;}
+  if(state.scopes.length){await enterWorkspace();return;}
   const status=await api("/api/auth/bootstrap-status",{},false);
   if(status.bootstrapRequired&&status.bootstrapAvailable){showBootstrap();return;}
   showNoAccess(status.bootstrapRequired);
