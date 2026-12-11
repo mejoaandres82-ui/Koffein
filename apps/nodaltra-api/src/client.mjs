@@ -61,18 +61,36 @@ function chooseScope(){
 }
 
 function renderShell(){
- const options=state.scopes.map((s,i)=>'<option value="'+i+'" '+(s===state.scope?"selected":"")+'>'+esc(s.tenantName)+" · "+esc(s.locationName)+"</option>").join("");
+ const options=state.scopes.map((s,i)=>'<option value="'+i+'" '+(s===state.scope?"selected":"")+'>'+esc(s.tenantName)+" · "+esc(s.locationName)+'</option>').join("");
  const enabled=new Set(state.enabledModules||[]);
- const nav=[["overview","◫","Resumen"]];
- if(enabled.has("orders_basic"))nav.push(["orders","≡","Pedidos"]);
- if(enabled.has("kitchen_kds"))nav.push(["kitchen","⌁","Cocina"]);
- if(enabled.has("catalog_basic"))nav.push(["catalog","▦","Catálogo"]);
- if(enabled.has("inventory_ingredient_ledger"))nav.push(["inventory","◈","Inventario"]);
- if(enabled.has("identity_access"))nav.push(["devices","⌘","Terminales"]);
- if(state.scope?.permissions?.includes("team.manage")&&enabled.has("identity_access"))nav.push(["team","♙","Equipo"]);
- if(state.scope?.permissions?.includes("platform.organization.manage"))nav.push(["organization","⚙","Organización"]);
- if(!nav.some(item=>item[0]===state.tab))state.tab="overview";
- root.innerHTML='<div class="app-shell"><aside class="sidebar"><a class="brand" href="/"><span class="brand-mark">N.</span><span><strong>NODALTRA</strong><small>OPERATIONS SYSTEM</small></span></a><span class="sidebar-label">ESPACIO DE TRABAJO</span><nav class="side-nav">'+nav.map(n=>'<button data-tab="'+n[0]+'" class="'+(state.tab===n[0]?"active":"")+'"><span>'+n[1]+'</span>'+n[2]+'</button>').join("")+'</nav><div class="sidebar-bottom"><span><i></i> API operativa</span><small>EDGE RUNTIME · POSTGRESQL</small></div></aside><section class="workspace"><header class="topbar"><div class="location"><span class="eyebrow">ORGANIZACIÓN / SUCURSAL</span><select id="scope-select">'+options+'</select></div><div class="user"><div class="avatar">'+esc((state.user.displayName||state.user.email||"N").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase())+'</div><div><strong>'+esc(state.user.displayName||"Usuario")+'</strong><small>'+esc(state.user.email||"")+'</small></div><button data-action="logout" class="logout" title="Cerrar sesión">↗</button></div></header><main id="page" class="page"><div class="loading">Cargando operación…</div></main><footer class="footer"><span>NODALTRA / OPERATIONS</span><span id="updated-at">Sincronizando</span></footer></section></div>';
+ const groups=[
+  {label:"DASHBOARDS",items:[["overview","◫","Analytics"]]},
+  {label:"TEAMS & INSIGHTS",items:[...(enabled.has("orders_basic")?[["orders","▤","Orders"]]:[]),...(enabled.has("kitchen_kds")?[["kitchen","⌁","Kitchen"]]:[]),...(enabled.has("catalog_basic")?[["catalog","▦","Catalog"]]:[]),...(enabled.has("inventory_ingredient_ledger")?[["inventory","◈","Inventory"]]:[]),...(enabled.has("identity_access")?[["devices","⌘","Terminals"]]:[])]},
+  {label:"SETTINGS",items:[...(state.scope?.permissions?.includes("team.manage")&&enabled.has("identity_access")?[["team","♙","People & culture"]]:[]),...(state.scope?.permissions?.includes("platform.organization.manage")?[["organization","⚙","Organization"]]:[])]}
+ ];
+ if(!groups.some(group=>group.items.some(item=>item[0]===state.tab)))state.tab="overview";
+ const navMarkup=groups.filter(group=>group.items.length).map(group=>'<section class="nav-group"><span class="sidebar-label">'+group.label+'</span><div class="side-nav">'+group.items.map(item=>'<button class="nav-entry '+(state.tab===item[0]?"active":"")+'" data-tab="'+item[0]+'" type="button"><span class="nav-icon">'+item[1]+'</span><span class="nav-copy">'+item[2]+'</span></button>').join("")+'</div></section>').join("");
+ const tabs=[["overview","Overview"]];
+ if(enabled.has("orders_basic"))tabs.push(["orders","Orders"]);
+ if(enabled.has("inventory_ingredient_ledger")||enabled.has("catalog_basic"))tabs.push([enabled.has("inventory_ingredient_ledger")?"inventory":"catalog","Performance"]);
+ const tabMarkup=tabs.map(item=>'<button class="top-tab '+(state.tab===item[0]?"active":"")+'" data-tab="'+item[0]+'" type="button">'+item[1]+'</button>').join("");
+ const initials=(state.user.displayName||state.user.email||"N").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+ root.innerHTML=`<div class="app-shell"><aside class="sidebar">
+  <a class="brand" href="/" aria-label="NODALTRA inicio"><span class="brand-mark">N.</span><span><strong>NODALTRA</strong><small>OPERATIONS SYSTEM</small></span></a>
+  <div class="workspace-switch"><span class="eyebrow">WORKSPACE</span><strong>${esc(state.scope?.tenantName||"Organización")}</strong><small><i></i>${esc(state.scope?.locationName||"Sucursal")}</small></div>
+  <nav class="nav-groups" aria-label="Navegación principal">${navMarkup}</nav>
+  <div class="sidebar-bottom"><div class="runtime-state"><i></i><span><strong>Edge runtime</strong><small>POSTGRESQL · LIVE</small></span></div>
+   <div class="sidebar-profile"><span class="avatar">${esc(initials)}</span><span><strong>${esc(state.user.displayName||"Usuario")}</strong><small>${esc(state.user.email||"")}</small></span><button data-action="logout" title="Cerrar sesión" aria-label="Cerrar sesión">↗</button></div>
+  </div></aside>
+  <section class="workspace"><header class="topbar"><div class="topbar-left">
+   <div class="breadcrumbs"><span>Dashboards</span><b>›</b><span>Analytics</span><b>›</b><strong id="breadcrumb-current">${state.tab==="overview"?"Overview":state.tab[0].toUpperCase()+state.tab.slice(1)}</strong></div>
+   <nav class="top-tabs" aria-label="Vistas">${tabMarkup}</nav></div>
+   <div class="topbar-actions"><label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Global search…" aria-label="Buscar módulos"><kbd>⌘ K</kbd></label>
+    <label class="scope-control"><span>LOCATION</span><select id="scope-select" aria-label="Organización y sucursal">${options}</select></label>
+    <button class="utility-button" data-action="refresh" type="button" title="Actualizar datos" aria-label="Actualizar datos">↻</button>
+    <div class="user"><div class="avatar">${esc(initials)}</div><div><strong>${esc(state.user.displayName||"Usuario")}</strong><small>${esc(state.user.email||"")}</small></div><button data-action="logout" class="logout" title="Cerrar sesión" aria-label="Cerrar sesión">↗</button></div>
+   </div></header><main id="page" class="page"><div class="loading"><span class="spinner"></span> Cargando espacio operativo…</div></main>
+   <footer class="footer"><span>NODALTRA / OPERATIONS</span><span id="updated-at">Sincronizando</span></footer></section></div>`;
 }
 
 function businessModelModuleMarkup(model){
@@ -116,6 +134,69 @@ function ticketCard(t){
  return '<article class="ticket-card"><header><div><span class="eyebrow">ORDEN</span><strong>'+esc(t.orderId)+'</strong></div><span class="status '+esc(t.status)+'">'+statusLabel(t.status)+'</span></header>'+linesHtml(t.lines)+'<footer><small>Recibido '+date(t.acceptedAt)+'</small>'+button+'</footer></article>';
 }
 
+
+function dashboardStat(label,value,detail,glyph){
+ return '<article class="dash-stat"><div><span>'+esc(label)+'</span><b>'+glyph+'</b></div><strong>'+esc(value)+'</strong><small><i></i>'+esc(detail)+'</small></article>';
+}
+function dashboardChart(title,description,stages){
+ const values=stages.map(item=>Math.max(0,Number(item.value)||0)),maximum=Math.max(1,...values);
+ const left=44,top=18,width=820,height=202,xStep=stages.length>1?width/(stages.length-1):0;
+ const points=values.map((value,index)=>({x:left+index*xStep,y:top+height-(value/maximum)*height,value}));
+ const line=points.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+ const area=line+" L "+(left+width)+" "+(top+height)+" L "+left+" "+(top+height)+" Z";
+ const grid=[0,1,2,3,4].map(index=>{const y=top+(height/4)*index,tick=Math.round(maximum*(1-index/4));return '<line x1="'+left+'" y1="'+y+'" x2="'+(left+width)+'" y2="'+y+'" class="chart-grid"/><text x="0" y="'+(y+4)+'" class="chart-tick">'+tick+'</text>';}).join("");
+ const labels=stages.map((item,index)=>{const p=points[index];return '<text x="'+p.x+'" y="'+(top+height+28)+'" class="chart-label">'+esc(item.label)+'</text><circle cx="'+p.x+'" cy="'+p.y+'" r="4.5" class="chart-point"/><text x="'+p.x+'" y="'+(p.y-12)+'" class="chart-value">'+p.value+'</text>';}).join("");
+ return '<section class="analysis-panel"><div class="analysis-head"><div><span class="eyebrow">LIVE ANALYSIS</span><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p></div><span class="period-pill"><i></i> Estado actual</span></div><div class="analysis-legend"><span><i class="legend-primary"></i> Volumen registrado</span><span><i class="legend-secondary"></i> Por etapa</span></div><div class="chart-wrap"><svg class="analysis-chart" viewBox="0 0 900 280" role="img" aria-label="'+esc(title)+'">'+grid+'<defs><linearGradient id="analysis-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#c18f7c" stop-opacity=".3"/><stop offset="100%" stop-color="#c18f7c" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" class="chart-area"/><path d="'+line+'" class="chart-line"/>'+labels+'</svg></div></section>';
+}
+function dashboardDonut(active,partial,planned){
+ const total=active+partial+planned||1,activeStop=active/total*100,partialStop=(active+partial)/total*100;
+ return '<div class="donut-layout"><div class="donut-chart" style="--active-stop:'+activeStop+'%;--partial-stop:'+partialStop+'%"><div><strong>'+(active+partial+planned)+'</strong><small>módulos</small></div></div><div class="donut-legend"><div><i class="legend-primary"></i><span>Disponibles</span><strong>'+active+'</strong></div><div><i class="legend-partial"></i><span>Parciales</span><strong>'+partial+'</strong></div><div><i class="legend-muted"></i><span>Planeados</span><strong>'+planned+'</strong></div></div></div>';
+}
+function dashboardProgress(stages){
+ const maximum=Math.max(1,...stages.map(item=>Number(item.value)||0));
+ return '<div class="dashboard-progress">'+stages.map(item=>{const value=Math.max(0,Number(item.value)||0);return '<div class="progress-row"><div><span>'+esc(item.label)+'</span><strong>'+value+'</strong></div><div class="progress-track"><i style="width:'+Math.round(value/maximum*100)+'%"></i></div></div>';}).join("")+'</div>';
+}
+function moduleRows(modules,enabled){
+ const active=new Set(enabled||[]);
+ return modules.filter(module=>active.has(module.code)).map(module=>'<article class="device-row"><div><strong>'+esc(module.name)+'</strong><small>'+esc(module.limitation||"Capacidad habilitada para este perfil.")+'</small></div><span class="status ready">Activo</span></article>').join("")||'<p class="empty">No hay módulos activos en esta categoría.</p>';
+}
+function renderProfileDashboard(){
+ const profile=state.businessProfile,all=profile?.modules||[],enabled=profile?.enabledModules||[];
+ const active=all.filter(module=>enabled.includes(module.code)&&module.status==="implemented").length;
+ const partial=all.filter(module=>enabled.includes(module.code)&&module.status==="partial").length;
+ const planned=profile?.plannedModules||[],settings=profile?.settings||{};
+ const stages=[{label:"Disponibles",value:active},{label:"Parciales",value:partial},{label:"Roadmap",value:planned.length}];
+ const channels=(settings.channels||[]).map(value=>({counter:"Mostrador",table_service:"Servicio en mesa",pickup:"Recoger",delivery:"Entrega",wholesale:"Mayoreo"}[value]||value));
+ const inventoryMode={ingredients:"Ingredientes / insumos",none:"Sin inventario operativo",goods:"Mercancía",mixed:"Mixto"}[settings.inventoryMode]||settings.inventoryMode||"Sin definir";
+ return heading("DASHBOARDS / ANALYTICS","Business overview","Indicadores reales del perfil y las capacidades habilitadas para esta organización.",'<button class="button secondary" data-action="refresh">↻ Actualizar</button>')+
+  '<section class="dash-stats">'+dashboardStat("Módulos activos",active,"Capacidades disponibles","◈")+dashboardStat("Implementación parcial",partial,"Capacidades con alcance limitado","◒")+dashboardStat("En roadmap",planned.length,"Pendientes de implementación","↗")+dashboardStat("Revisión actual","R"+Number(profile?.revision||1),"Versión del perfil empresarial","▦")+'</section>'+
+  dashboardChart("Capability distribution","Estado actual del registro de capacidades; no representa una serie histórica.",stages)+
+  '<section class="dashboard-bottom">'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">01 / ACTIVE MODULES</span><h2>Capacidades activas</h2></div><span class="panel-total">'+enabled.length+'</span></header><div class="panel-list">'+moduleRows(all,enabled)+'</div></article>'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">02 / NEXT EVOLUTION</span><h2>Product roadmap</h2></div><span class="panel-total">'+planned.length+'</span></header><div class="roadmap-list">'+(planned.map((item,index)=>'<div class="roadmap-row"><span>'+String(index+1).padStart(2,"0")+'</span><strong>'+esc(item)+'</strong><i>Planeado</i></div>').join("")||'<p class="empty">No hay capacidades en roadmap para este perfil.</p>')+'</div></article>'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">03 / BUSINESS PROFILE</span><h2>Configuración</h2></div><span class="panel-total">R'+Number(profile?.revision||1)+'</span></header><div class="profile-facts"><div><span>Giro</span><strong>'+esc(profile?.industryName||profile?.industryCode||"—")+'</strong></div><div><span>Estructura</span><strong>'+esc(profile?.organizationStructure||"—")+'</strong></div><div><span>Canales</span><strong>'+esc(channels.join(" · ")||"Sin configurar")+'</strong></div><div><span>Inventario</span><strong>'+esc(inventoryMode)+'</strong></div><div><span>Moneda / zona</span><strong>'+esc((settings.currencyCode||"MXN")+" · "+(settings.timeZone||"America/Mexico_City"))+'</strong></div></div><div class="profile-donut">'+dashboardDonut(active,partial,planned.length)+'</div></article>'+
+  '</section>';
+}
+function renderOperationsDashboard(data){
+ const tickets=data.tickets||[],incoming=data.incomingOrders||[];
+ const queued=tickets.filter(item=>item.status==="queued").length,preparing=tickets.filter(item=>item.status==="preparing").length,ready=tickets.filter(item=>item.status==="ready").length;
+ const waiting=incoming.filter(item=>item.status==="received").length,accepted=incoming.filter(item=>item.status==="accepted").length;
+ const stages=[{label:"Por aceptar",value:waiting},{label:"En cola",value:queued},{label:"Preparando",value:preparing},{label:"Listos",value:ready}];
+ const profile=state.businessProfile,enabled=profile?.enabledModules||[],modules=profile?.modules||[];
+ const active=modules.filter(module=>enabled.includes(module.code)&&module.status==="implemented").length;
+ const partial=modules.filter(module=>enabled.includes(module.code)&&module.status==="partial").length,planned=(profile?.plannedModules||[]).length;
+ const shortcuts=[...(enabled.includes("catalog_basic")?[["catalog","Catálogo"]]:[]),...(enabled.includes("inventory_ingredient_ledger")?[["inventory","Inventario"]]:[])].map(item=>'<button data-tab="'+item[0]+'">'+item[1]+' <span>↗</span></button>').join("");
+ $("#updated-at").textContent="Actualizado "+date(new Date().toISOString());
+ return heading("DASHBOARDS / ANALYTICS","Operational overview","Pedidos y producción de esta sucursal · datos recibidos desde el runtime.",'<button class="button secondary" data-action="refresh">↻ Actualizar</button>')+
+  '<section class="dash-stats">'+dashboardStat("Por aceptar",waiting,"Pedidos recibidos","＋")+dashboardStat("En cola",queued,"Esperando preparación","◷")+dashboardStat("Preparando",preparing,"Tickets en producción","⌁")+dashboardStat("Listos",ready,"Pendientes de entrega","✓")+'</section>'+
+  dashboardChart("Order flow analysis","Carga actual por etapa de recepción y cocina; se actualiza automáticamente.",stages)+
+  '<section class="dashboard-bottom">'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">01 / INCOMING</span><h2>Pedidos entrantes</h2></div><button class="text-link" data-tab="orders">Ver pedidos →</button></header><div class="panel-list">'+(incoming.slice(0,4).map(item=>orderCard(item,true)).join("")||'<p class="empty">No hay pedidos pendientes.</p>')+'</div></article>'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">02 / PRODUCTION</span><h2>Flujo de cocina</h2></div><button class="text-link" data-tab="kitchen">Abrir cocina →</button></header><div class="flow-summary"><div class="flow-total"><strong>'+tickets.length+'</strong><span>tickets registrados</span></div>'+dashboardProgress([{label:"En cola",value:queued},{label:"Preparando",value:preparing},{label:"Listos",value:ready}])+'<div class="flow-foot"><span>Entrantes aceptados</span><strong>'+accepted+'</strong></div></div></article>'+
+   '<article class="dashboard-panel"><header><div><span class="eyebrow">03 / PLATFORM HEALTH</span><h2>Modelo operativo</h2></div><span class="live-pill"><i></i> Live</span></header><div class="module-summary">'+dashboardDonut(active,partial,planned)+'</div><div class="module-shortcuts">'+shortcuts+'</div></article>'+
+  '</section>';
+}
+
 async function loadTab(){
  const page=$("#page");if(!page)return;page.innerHTML='<div class="loading"><span class="spinner"></span> Actualizando datos…</div>';
  try{
@@ -124,13 +205,8 @@ async function loadTab(){
    return;
   }
   if(state.tab==="overview"&&!state.enabledModules.includes("kitchen_kds")){
-   const profile=state.businessProfile;
-   const modules=(profile.modules||[]).filter(item=>profile.enabledModules.includes(item.code));
-   const planned=(profile.plannedModules||[]);
-   page.innerHTML=heading("OPERACIÓN","Resumen · "+esc(profile.industryName||profile.industryCode),"Espacio configurado para "+esc(profile.industryName||profile.industryCode)+".")+
-    '<section class="stats">'+stat("Módulos activos",modules.length,"Capacidades habilitadas","◈")+stat("En roadmap",planned.length,"Capacidades planeadas","＋")+stat("Revisión",Number(profile.revision||1),"Versión del perfil","↻")+'</section>'+
-    '<section class="panel"><header><div><span class="eyebrow">CONFIGURACIÓN ACTUAL</span><h2>Capacidades disponibles</h2></div><span class="pill">'+esc(profile.organizationStructure)+'</span></header><div class="panel-list">'+modules.map(module=>'<article class="device-row"><div><strong>'+esc(module.name)+'</strong><small>'+esc(module.limitation||"Módulo disponible.")+'</small></div><span class="status ready">Activo</span></article>').join("")+'</div></section>'+
-    '<section class="panel"><header><div><span class="eyebrow">SIGUIENTE EVOLUCIÓN</span><h2>Roadmap del perfil</h2></div></header><p class="muted">'+(planned.length?planned.map(esc).join(" · "):"No hay módulos planeados para este perfil.")+'</p><p class="muted">Los módulos del roadmap no se pueden invocar desde la API hasta que se implementen y validen.</p></section>';
+   page.innerHTML=renderProfileDashboard();
+   $("#updated-at").textContent="Perfil sincronizado · revisión R"+Number(state.businessProfile?.revision||1);
    return;
   }
   if(state.tab==="kitchen"&&!state.enabledModules.includes("kitchen_kds")){
@@ -141,9 +217,7 @@ async function loadTab(){
    const data=await api("/api/kitchen/overview"),tickets=data.tickets||[],incoming=data.incomingOrders||[];
    $("#updated-at").textContent="Actualizado "+date(new Date().toISOString());
    if(state.tab==="overview"){
-    const active=tickets.filter(t=>["queued","preparing","ready"].includes(t.status));
-    page.innerHTML=heading("OPERACIÓN EN TIEMPO REAL","Resumen","La actividad de esta sucursal, en una sola vista.",'<button class="button secondary" data-action="refresh">↻ Actualizar</button>')+
-     '<section class="stats">'+stat("Por aceptar",incoming.filter(x=>x.status==="received").length,"Pedidos entrantes","＋")+stat("En cola",tickets.filter(x=>x.status==="queued").length,"Esperando preparación","◷")+stat("Preparando",tickets.filter(x=>x.status==="preparing").length,"En producción","⌁")+stat("Listos",tickets.filter(x=>x.status==="ready").length,"Pendientes de entrega","✓")+'</section><section class="columns"><div class="panel"><header><div><span class="eyebrow">RECEPCIÓN</span><h2>Pedidos entrantes</h2></div><button data-tab="orders" class="text-link">Ver pedidos →</button></header><div class="panel-list">'+(incoming.slice(0,4).map(x=>orderCard(x,true)).join("")||'<p class="empty">No hay pedidos por aceptar.</p>')+'</div></div><div class="panel"><header><div><span class="eyebrow">PRODUCCIÓN</span><h2>Tickets activos</h2></div><button data-tab="kitchen" class="text-link">Abrir cocina →</button></header><div class="panel-list">'+(active.slice(0,4).map(ticketCard).join("")||'<p class="empty">No hay tickets activos.</p>')+'</div></div></section>';
+    page.innerHTML=renderOperationsDashboard(data);
    }else{
     page.innerHTML=heading("PRODUCCIÓN","Cocina","Acepta órdenes y avanza los tickets con trazabilidad.",'<button class="button secondary" data-action="refresh">↻ Actualizar</button>')+'<section class="columns kitchen"><div><header class="section-head"><div><span class="eyebrow">01 / RECEPCIÓN</span><h2>Por aceptar</h2></div><b>'+incoming.length+'</b></header><div class="panel-list">'+(incoming.map(x=>orderCard(x,true)).join("")||'<p class="empty">Bandeja vacía.</p>')+'</div></div><div><header class="section-head"><div><span class="eyebrow">02 / PRODUCCIÓN</span><h2>Tickets</h2></div><b>'+tickets.length+'</b></header><div class="panel-list">'+(tickets.map(ticketCard).join("")||'<p class="empty">No hay tickets.</p>')+'</div></div></section>';
    }
@@ -345,7 +419,7 @@ root.addEventListener("submit",async event=>{
 
 root.addEventListener("click",async event=>{
  const tab=event.target.closest("[data-tab]");
- if(tab){state.tab=tab.dataset.tab;$$("[data-tab]").forEach(b=>b.classList.toggle("active",b===tab));await loadTab();return;}
+ if(tab){state.tab=tab.dataset.tab;$("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===state.tab));const crumb=$("#breadcrumb-current");if(crumb)crumb.textContent=tab.textContent.trim();await loadTab();return;}
  const action=event.target.closest("[data-action]");
  if(action){
   if(action.dataset.action==="logout")await logout();
@@ -408,6 +482,19 @@ root.addEventListener("click",async event=>{
  }
 });
 
+
+root.addEventListener("input",event=>{
+ if(event.target.id!=="global-search")return;
+ const query=event.target.value.trim().toLocaleLowerCase("es-MX");
+ $(".nav-entry").forEach(item=>{item.hidden=Boolean(query)&&!item.textContent.toLocaleLowerCase("es-MX").includes(query);});
+ $(".nav-group").forEach(group=>{group.hidden=!group.querySelector(".nav-entry:not([hidden])");});
+});
+document.addEventListener("keydown",event=>{
+ if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();$("#global-search")?.focus();}
+ if(event.key==="Escape"&&document.activeElement?.id==="global-search"){
+  const input=$("#global-search");input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));input.blur();
+ }
+});
 root.addEventListener("change",async event=>{
  if(event.target.id==="business-model-industry")updateBusinessModelModulePreview();
  if(event.target.closest("#inventory-movement-form")){
