@@ -59,3 +59,11 @@ The KDS visual UI, actual PostgreSQL instance/credentials, process supervisor de
 5. Keep Control bound to loopback. Do not publish the local Control UI through a public tunnel or Cloudflare Worker.
 
 The migration CLI does not create database roles or invent credentials. A database administrator must provision the role and secrets. The migration-owner URL is used only by the migration command; never set it as Control's runtime `DATABASE_URL`.
+
+
+## Dynamic business model profiles (migration 015)
+
+- Business profile configuration is stored per tenant in `nodaltra_business_model_profiles`; each change appends an immutable snapshot to `nodaltra_business_model_profile_revisions`.
+- RLS and FORCE RLS enforce tenant isolation. The API derives the tenant from an authenticated, authorized scope; clients cannot write another tenant's profile.
+- The profile schema is versioned and normalized by the `@nodaltra/business-models` package. Arbitrary DDL and per-customer table creation are intentionally not supported.
+- The runtime role can read/write the current profile and insert revision history, but cannot update or delete historical revisions.
