@@ -18,9 +18,10 @@ Principios:
 | Módulo | Implementado en la rama | Brecha antes de declararlo producto terminado |
 |---|---|---|
 | Identidad y sesión | Supabase Auth, JWT/JWKS, cookies seguras, refresh/logout | Recorrido E2E con usuario real y correo confirmado |
-| Organización y sucursales | Bootstrap de primer propietario, scopes, RLS | Alta/edición de sucursales y configuración de negocio |
+| Organización y sucursales | Bootstrap de primer propietario, scopes y RLS; pantalla Organización y configuración versionada del perfil de negocio añadidas en esta rama | Administración completa de sucursales, entidades legales y jerarquía de grupos; migración 015 y API del perfil aún requieren CI, staging y despliegue manual |
 | Roles y equipo | Propietario/Gerente/Operador/Lectura, invitaciones de un uso, suspensión | Edición granular de roles y flujo de correo transaccional |
 | Catálogo | Lectura activa; alta/edición y activación de productos en modo manual; modo de origen por sucursal (manual/externo); snapshots HMAC bloqueados al tomar control interno; permiso catalog.manage para propietario/gerente | Categorías, variantes, modificadores, imágenes, historial de precio, bitácora de actor, conector externo por tenant/location y pruebas E2E de navegador |
+| Modelos de negocio dinámicos | Registro tipado con 6 perfiles de giro, 4 estructuras organizacionales y estados implemented/partial/planned; API owner-only, revisión optimista y pantalla Organización; migración 015 añade perfil por tenant e historial append-only con RLS | CI y migración PostgreSQL 015 por confirmar; perfil aún solo tenant-wide, sin herencia por entidad/sucursal; franquicias y multi-entidad bloqueadas; ningún módulo planeado se activa |
 | Pedidos | Alta con precio calculado por servidor, ledger e idempotencia | Estados comerciales completos, notas, descuentos autorizados, impresión/recibo |
 | Cocina/KDS | Recepción, tickets, transición de estado, Outbox/Inbox | Vista de producción validada en dispositivos reales, estaciones y tiempos |
 | Inventario | Ingredientes, ledger append-only, entradas/ajustes/mermas, recetas y consumo/reversión atómica | Proveedores, compras, conteos, alertas y costos históricos completos |
@@ -29,6 +30,23 @@ Principios:
 | Pagos y caja | No implementado | Cobro, métodos, caja, conciliación y reembolsos |
 | Fiscal | No implementado | CFDI 4.0 y PAC real |
 | Analítica | Resumen operativo básico | Ventas, márgenes, turnos, cohortes y reportes exportables |
+
+## 2.1 Registro de modelos dinámicos
+
+Perfiles definidos en `@nodaltra/business-models`:
+- Cafetería/tostador (`cafe`).
+- Restaurante (`restaurant`).
+- Panadería/obrador (`bakery`).
+- Proveedor/distribuidor (`supplier_distributor`).
+- Productor/fabricante (`producer_manufacturer`).
+- Operación híbrida/red alimentaria (`hybrid_food_network`).
+
+Estructuras organizacionales:
+- Negocio independiente: disponible.
+- Multi-sucursal: parcial; falta administración integral de ubicaciones.
+- Franquicia y grupo multi-entidad: planeados y bloqueados.
+
+El perfil es configuración versionada y validada, no DDL dinámico. La API actual persiste a nivel tenant y conserva historial por revisión. Los cambios concurrentes requieren `expectedRevision`; las capacidades planeadas se rechazan en servidor. La migración 015 y la integración del API/UI están en esta rama y todavía no equivalen a producción desplegada.
 
 ## 3. Contratos funcionales que no deben romperse
 
@@ -103,3 +121,23 @@ Una función solo pasa a "lista" cuando:
 - Credenciales, aprobación de dominios, alta de proveedores/PAC y cualquier costo o plan de pago.
 - No desplegar migraciones destructivas ni activar cobros reales sin aprobación.
 - No fusionar a main ni alterar el storefront/Workers de Koffein como efecto colateral del trabajo de NODALTRA.
+
+
+## 7. Infraestructura empresarial: estado y puertas de salida
+
+- Los cambios de esta rama hacen que los pushes ejecuten validaciones y que producción solo se despliegue mediante `workflow_dispatch`. La protección del entorno GitHub y revisores requeridos todavía necesitan revisión.
+- Se añadió observabilidad de traces explícita a la configuración del Worker; requiere publicar una versión posterior y confirmar que traces aparecen en Cloudflare.
+- Solo existe un runtime y un proyecto de datos de producción. Development/staging aislados siguen pendientes; no se debe probar la migración 015 contra producción como sustituto de staging.
+- PostgreSQL 015 agrega la persistencia tenant-scoped del modelo; falta verificarla en un PostgreSQL CI/staging real y desplegarla de forma manual.
+- Outbox/Inbox y dispatcher programado ya existen. Queues, Workflows y Durable Objects no están implementados en NODALTRA; introducirlos exige carga/uso justificado, idempotencia, DLQ, límites y validación de coste.
+- El backup cifrado con age como artefacto de Actions tiene retención de 14 días. No hay restore real de Supabase validado, ni RPO/RTO medidos.
+- Hyperdrive administra conexiones, pero no garantiza proximidad regional. Confirmar región DB y medir antes de cambiar placement.
+- El nivel gratuito no constituye SLA empresarial; revisar políticas y precio de backups/PITR antes de ofrecer garantía de continuidad.
+
+### Secuencia priorizada
+1. Pasar CI completo, incluida migración 015, RLS, historial inmutable, API y UI.
+2. Crear staging realmente aislado; aplicar/restaurar allí 001–015 y ejecutar E2E.
+3. Activar traces en el Worker y validar logs, request IDs, latencia, errores y redacción.
+4. Automatizar backup externo y ejecutar restore completo medido.
+5. Definir SLO/RPO/RTO según volumen, criticidad y plan/coste aprobados.
+6. Añadir cola/workflow realtime únicamente a dominios que lo requieran.
