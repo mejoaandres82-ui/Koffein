@@ -70,10 +70,10 @@ app.use("*", async (context, next) => {
   context.set("requestId", requestId);
 
   const safePath = path
-    .replace(/^\\/api\\/devices\\/[^/]+\\/revoke$/, "/api/devices/:deviceId/revoke")
-    .replace(/^\\/api\\/members\\/[^/]+\\/suspend$/, "/api/members/:membershipId/suspend")
-    .replace(/^\\/api\\/members\\/invitations\\/[^/]+\\/revoke$/, "/api/members/invitations/:invitationId/revoke")
-    .replace(/^\\/api\\/catalog\\/items\\/[^/]+$/, "/api/catalog/items/:itemId");
+    .replace(/^\/api\/devices\/[^/]+\/revoke$/, "/api/devices/:deviceId/revoke")
+    .replace(/^\/api\/members\/[^/]+\/suspend$/, "/api/members/:membershipId/suspend")
+    .replace(/^\/api\/members\/invitations\/[^/]+\/revoke$/, "/api/members/invitations/:invitationId/revoke")
+    .replace(/^\/api\/catalog\/items\/[^/]+$/, "/api/catalog/items/:itemId");
 
   try {
     // Apply abuse controls independently of Origin: non-browser clients can
@@ -92,7 +92,7 @@ app.use("*", async (context, next) => {
         path.startsWith("/api/inventory/") ||
         path.startsWith("/api/catalog/") ||
         path.startsWith("/api/members/invitations") ||
-        /^\\/api\\/devices\\/[^/]+\\/revoke$/.test(path)
+        /^\/api\/devices\/[^/]+\/revoke$/.test(path)
       ) {
         bindingName = "MUTATION_LIMITER";
         keyPrefix = "mutations";
