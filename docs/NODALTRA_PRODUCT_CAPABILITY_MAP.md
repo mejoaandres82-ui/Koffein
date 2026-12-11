@@ -21,7 +21,7 @@ Principios:
 | Organización y sucursales | Bootstrap de primer propietario, scopes y RLS; pantalla Organización y configuración versionada del perfil de negocio añadidas en esta rama | Administración completa de sucursales, entidades legales y jerarquía de grupos; migración 015 y API del perfil aún requieren CI, staging y despliegue manual |
 | Roles y equipo | Propietario/Gerente/Operador/Lectura, invitaciones de un uso, suspensión | Edición granular de roles y flujo de correo transaccional |
 | Catálogo | Lectura activa; alta/edición y activación de productos en modo manual; modo de origen por sucursal (manual/externo); snapshots HMAC bloqueados al tomar control interno; permiso catalog.manage para propietario/gerente | Categorías, variantes, modificadores, imágenes, historial de precio, bitácora de actor, conector externo por tenant/location y pruebas E2E de navegador |
-| Modelos de negocio dinámicos | Registro tipado con 6 perfiles de giro, 4 estructuras organizacionales y estados implemented/partial/planned; API owner-only, revisión optimista y pantalla Organización; migración 015 añade perfil por tenant e historial append-only con RLS | CI y migración PostgreSQL 015 por confirmar; perfil aún solo tenant-wide, sin herencia por entidad/sucursal; franquicias y multi-entidad bloqueadas; ningún módulo planeado se activa |
+| Modelos de negocio dinámicos | 6 perfiles por giro con canales y ajustes por defecto; pantalla Organización, API owner-only, revisión optimista, RLS e historial append-only; migración 015 con backfill para tenants existentes; el runtime exige módulo implementado y habilitado en cada ruta operativa | CI completo aprobado en la rama, incluido backfill, RLS y pruebas de historial; perfil solo tenant-wide, sin herencia por entidad/sucursal; inventario comercial/mixto, franquicias y multi-entidad siguen bloqueados |
 | Pedidos | Alta con precio calculado por servidor, ledger e idempotencia | Estados comerciales completos, notas, descuentos autorizados, impresión/recibo |
 | Cocina/KDS | Recepción, tickets, transición de estado, Outbox/Inbox | Vista de producción validada en dispositivos reales, estaciones y tiempos |
 | Inventario | Ingredientes, ledger append-only, entradas/ajustes/mermas, recetas y consumo/reversión atómica | Proveedores, compras, conteos, alertas y costos históricos completos |
@@ -46,7 +46,7 @@ Estructuras organizacionales:
 - Multi-sucursal: parcial; falta administración integral de ubicaciones.
 - Franquicia y grupo multi-entidad: planeados y bloqueados.
 
-El perfil es configuración versionada y validada, no DDL dinámico. La API actual persiste a nivel tenant y conserva historial por revisión. Los cambios concurrentes requieren `expectedRevision`; las capacidades planeadas se rechazan en servidor. La migración 015 y la integración del API/UI están en esta rama y todavía no equivalen a producción desplegada.
+El perfil es configuración versionada y validada, no DDL dinámico. La API persiste a nivel tenant y conserva historial por revisión. Los cambios concurrentes requieren `expectedRevision`; las capacidades planeadas y los módulos no incluidos se rechazan en servidor. Las rutas de cocina, pedidos, catálogo, inventario y sync firmado verifican su módulo después de RBAC. CI está aprobado en esta rama; la migración 015 y la integración API/UI todavía no equivalen a producción desplegada.
 
 ## 3. Contratos funcionales que no deben romperse
 
