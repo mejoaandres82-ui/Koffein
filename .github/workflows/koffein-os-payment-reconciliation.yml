@@ -1,0 +1,37 @@
+name: Koffein OS Payment Reconciliation
+
+on:
+  pull_request:
+    paths:
+      - "integrations/flocafe/payments/**"
+      - "contracts/koffein-os/v1/payment-reconciliation.schema.json"
+      - "tests/koffein-os-payment-reconciliation.test.mjs"
+      - ".github/workflows/koffein-os-payment-reconciliation.yml"
+  push:
+    branches:
+      - feat/koffein-paid-order-reconciliation-2026-12-07
+    paths:
+      - "integrations/flocafe/payments/**"
+      - "contracts/koffein-os/v1/payment-reconciliation.schema.json"
+      - "tests/koffein-os-payment-reconciliation.test.mjs"
+      - ".github/workflows/koffein-os-payment-reconciliation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  payment-reconciliation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Parse reconciliation schema
+        run: node -e "JSON.parse(require('node:fs').readFileSync('contracts/koffein-os/v1/payment-reconciliation.schema.json', 'utf8'))"
+      - name: Syntax check
+        run: node --check integrations/flocafe/payments/payment-reconciliation.mjs
+      - name: Run reconciliation safety tests
+        run: node --test tests/koffein-os-payment-reconciliation.test.mjs

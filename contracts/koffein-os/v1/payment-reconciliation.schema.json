@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nodaltra.mx/koffein-os/v1/payment-reconciliation.schema.json",
+  "title": "Koffein External Payment Reconciliation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "environment",
+    "sourceAuthority",
+    "externalOrderRef",
+    "amountMinor",
+    "currency",
+    "decision",
+    "posImportAllowed",
+    "networkSubmitted",
+    "dataLabel"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "environment": { "enum": ["DEMO", "STAGING"] },
+    "sourceAuthority": { "const": "WOOCOMMERCE_SERVER_VERIFIED" },
+    "externalOrderRef": { "type": "string", "minLength": 1, "maxLength": 110 },
+    "amountMinor": { "type": "integer", "minimum": 0 },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "decision": { "enum": ["PAID_RECONCILIATION_REQUIRED", "RECONCILED", "BLOCKED"] },
+    "paymentReferencePresent": { "type": "boolean" },
+    "posImportAllowed": { "const": false },
+    "networkSubmitted": { "const": false },
+    "dataLabel": { "enum": ["SIMULATION", "STAGING_VERIFIED"] },
+    "settlementReference": { "type": "string", "maxLength": 160 },
+    "blockedReason": { "type": "string", "maxLength": 100 }
+  }
+}
