@@ -42,11 +42,26 @@ if (process.env.BOOTSTRAP_SECRET && new TextEncoder().encode(process.env.BOOTSTR
   process.stderr.write("BOOTSTRAP_SECRET, cuando esté configurado, debe tener al menos 32 bytes.\n");
   process.exit(1);
 }
-const migrationCount = MIGRATION_FILES.length;
-const firstMigration = MIGRATION_FILES[0]?.slice(0, 3) || "n/a";
-const lastMigration = MIGRATION_FILES.at(-1)?.slice(0, 3) || "n/a";
+const migrationVersions=MIGRATION_FILES.map(file=>Number(file.slice(0,3))).filter(Number.isInteger);
+const latestMigration=Math.max(0,...migrationVersions);
+const available=new Set(migrationVersions);
+const missingMigrationSources=Array.from({length:latestMigration},(_,index)=>index+1)
+ .filter(version=>!available.has(version))
+ .map(version=>String(version).padStart(3,"0"));
+
+if(missingMigrationSources.length){
+ process.stderr.write(
+  "Preflight bloqueado: faltan archivos fuente de migración " +
+  missingMigrationSources.join(", ") +
+  ". La base staging ya registra esas versiones; recuperar los SQL originales y sus checksums antes de publicar o crear una base desde cero.\n"
+ );
+ process.exit(1);
+}
+
+const migrationCount=MIGRATION_FILES.length;
+const migrationRange=MIGRATION_FILES.map(file=>file.slice(0,3)).join(", ");
 process.stdout.write(
-  `Preflight correcto. ${migrationCount} migraciones versionadas (${firstMigration}–${lastMigration}) disponibles. ` +
+  `Preflight correcto. ${migrationCount} migraciones versionadas disponibles: ${migrationRange}. ` +
   "El workflow debe aplicar las pendientes y verificar checksums/conectividad contra PostgreSQL antes de publicar. " +
   "El bootstrap inicial no forma parte de los despliegues rutinarios.\n"
 );
