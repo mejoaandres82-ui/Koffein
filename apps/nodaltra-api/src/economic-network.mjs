@@ -38,6 +38,13 @@ function decimal(value, name, { positive = true } = {}) {
   if (typeof raw !== "string" || !DECIMAL.test(raw) || (positive && Number(raw) <= 0)) inputError("INVALID_" + name.toUpperCase().replace(/[^A-Z0-9]+/g,"_"), name + " debe ser una cantidad decimal válida con hasta seis decimales.");
   return raw;
 }
+
+function dateValue(value, name) {
+  if (value == null || value === "") return null;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) inputError("INVALID_" + name.toUpperCase().replace(/[^A-Z0-9]+/g,"_"), name + " debe ser una fecha ISO válida.");
+  return parsed;
+}
 function integerMoney(value, name, { positive = false } = {}) {
   if (!Number.isSafeInteger(value) || value < (positive ? 1 : 0)) inputError("INVALID_" + name.toUpperCase().replace(/[^A-Z0-9]+/g,"_"), name + " debe expresarse como entero no negativo en unidades menores.");
   return value;
@@ -109,11 +116,23 @@ api.post("/suppliers", async context => {
       "INSERT INTO nodaltra_supplier_accounts(tenant_id,location_id,supplier_id,partner_tenant_id,display_name,legal_name,tax_id,email,phone,status,verification_status,payment_terms_days,default_currency,notes,created_by) " +
       "VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) " +
       "RETURNING supplier_id AS \"supplierId\",display_name AS \"displayName\",status,verification_status AS \"verificationStatus\",created_at AS \"createdAt\"",
-      [auth.tenantId,auth.locationId,randomUUID(),partnerTenantId,requiredString(body.displayName,"displayName"),optionalString(body.legalName,240),optionalString(body.taxId,24),optionalString(body.email,254),optionalString(body.phone,40),body.status==="active"?"active":"pending_review",body.verificationStatus==="verified"?"verified":"pending",Number.isSafeInteger(body.paymentTermsDays)?Math.max(0,Math.min(365,body.paymentTermsDays)):0,currency(body.defaultCurrency),optionalString(body.notes,2000),user.userId]
+      [auth.tenantId,auth.locationId,randomUUID(),partnerTenantId,requiredString(body.displayName,"displayName"),optionalString(body.legalName,240),optionalString(body.taxId,24),optionalString(body.email,254),optionalString(body.phone,40),body.status==="inactive"?"inactive":body.status==="blocked"?"blocked":"active","pending",Number.isSafeInteger(body.paymentTermsDays)?Math.max(0,Math.min(365,body.paymentTermsDays)):0,currency(body.defaultCurrency),optionalString(body.notes,2000),user.userId]
     );
     return result.rows[0];
   });
   return context.json({ ok: true, supplier }, 201);
+});
+
+
+api.get("/suppliers/:supplierId/items", async context => {
+  const items = await authorized(context, "procurement.read", "procurement", async (client, auth) => {
+    const result = await client.query(
+      "SELECT supplier_item_id AS \"supplierItemId\",supplier_sku AS \"supplierSku\",name,description,base_unit AS \"baseUnit\",purchase_unit AS \"purchaseUnit\",inventory_quantity_per_purchase_unit::text AS \"conversionFactor\",unit_price_minor AS \"unitPriceMinor\",currency,minimum_order_quantity::text AS \"minimumOrderQuantity\",lead_time_days AS \"leadTimeDays\",status FROM nodaltra_supplier_items WHERE tenant_id=$1 AND location_id=$2 AND supplier_id=$3 ORDER BY name LIMIT 500",
+      [auth.tenantId, auth.locationId, validUuid(context.req.param("supplierId"), "supplier")]
+    );
+    return result.rows;
+  });
+  return context.json({ items });
 });
 
 api.post("/suppliers/:supplierId/items", async context => {
@@ -125,7 +144,7 @@ api.post("/suppliers/:supplierId/items", async context => {
       "INSERT INTO nodaltra_supplier_items(tenant_id,location_id,supplier_item_id,supplier_id,supplier_sku,name,description,base_unit,purchase_unit,inventory_quantity_per_purchase_unit,unit_price_minor,currency,minimum_order_quantity,lead_time_days,status) " +
       "SELECT $1,$2,$3,s.supplier_id,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'active' FROM nodaltra_supplier_accounts s " +
       "WHERE s.tenant_id=$1 AND s.location_id=$2 AND s.supplier_id=$4 AND s.status='active' RETURNING supplier_item_id AS \"supplierItemId\",name,unit_price_minor AS \"unitPriceMinor\",currency,status",
-      [auth.tenantId,auth.locationId,randomUUID(),supplierId,optionalString(body.supplierSku,80),requiredString(body.name,"name"),optionalString(body.description,1200)||"",requiredString(body.baseUnit,"baseUnit",10),requiredString(body.purchaseUnit,"purchaseUnit",40),decimal(body.inventoryQuantityPerPurchaseUnit ?? "1","conversion factor"),integerMoney(body.unitPriceMinor,"unitPriceMinor"),currency(body.currency),decimal(body.minimumOrderQuantity ?? "1","minimumOrderQuantity"),Number.isSafeInteger(body.leadTimeDays)?Math.max(0,Math.min(365,body.leadTimeDays)):0]
+      [auth.tenantId,auth.locationId,randomUUID(),supplierId,optionalString(body.supplierSku,80),requiredString(body.name,"name"),optionalString(body.description,1200)||"",(() => { const unit=requiredString(body.baseUnit,"baseUnit",10); if(!["g","kg","ml","l","unit","box","case"].includes(unit)) inputError("INVALID_BASE_UNIT","La unidad base no es válida."); return unit; })(),requiredString(body.purchaseUnit,"purchaseUnit",40),decimal(body.inventoryQuantityPerPurchaseUnit ?? "1","conversion factor"),integerMoney(body.unitPriceMinor,"unitPriceMinor"),currency(body.currency),decimal(body.minimumOrderQuantity ?? "1","minimumOrderQuantity"),Number.isSafeInteger(body.leadTimeDays)?Math.max(0,Math.min(365,body.leadTimeDays)):0]
     );
     if (!result.rowCount) inputError("SUPPLIER_NOT_FOUND","El proveedor no existe o no está activo.",404);
     return result.rows[0];
@@ -144,6 +163,24 @@ api.get("/purchase-orders", async context => {
     return result.rows;
   });
   return context.json({ purchaseOrders: orders });
+});
+
+
+api.get("/purchase-orders/:purchaseOrderId", async context => {
+  const purchaseOrder = await authorized(context, "procurement.read", "procurement", async (client, auth) => {
+    const id = validUuid(context.req.param("purchaseOrderId"), "purchaseOrder");
+    const header = await client.query(
+      "SELECT purchase_order_id AS \"purchaseOrderId\",order_number AS \"orderNumber\",supplier_id AS \"supplierId\",status,currency,subtotal_minor AS \"subtotalMinor\",tax_minor AS \"taxMinor\",total_minor AS \"totalMinor\",expected_at AS \"expectedAt\",notes,created_at AS \"createdAt\",submitted_at AS \"submittedAt\",approved_at AS \"approvedAt\",ordered_at AS \"orderedAt\" FROM nodaltra_purchase_orders WHERE tenant_id=$1 AND location_id=$2 AND purchase_order_id=$3",
+      [auth.tenantId, auth.locationId, id]
+    );
+    if (!header.rowCount) inputError("PURCHASE_ORDER_NOT_FOUND", "La orden de compra no existe.", 404);
+    const lines = await client.query(
+      "SELECT line_id AS \"lineId\",line_number AS \"lineNumber\",supplier_item_id AS \"supplierItemId\",sku_snapshot AS sku,name_snapshot AS name,quantity_ordered::text AS \"quantityOrdered\",quantity_received::text AS \"quantityReceived\",purchase_unit AS \"purchaseUnit\",inventory_ingredient_id AS \"inventoryIngredientId\",unit_price_minor AS \"unitPriceMinor\",line_total_minor AS \"lineTotalMinor\",notes FROM nodaltra_purchase_order_lines WHERE tenant_id=$1 AND location_id=$2 AND purchase_order_id=$3 ORDER BY line_number",
+      [auth.tenantId, auth.locationId, id]
+    );
+    return { ...header.rows[0], lines: lines.rows };
+  });
+  return context.json({ purchaseOrder });
 });
 
 api.post("/purchase-orders", async context => {
@@ -204,7 +241,7 @@ api.post("/purchase-orders", async context => {
     const created = await client.query(
       "INSERT INTO nodaltra_purchase_orders(tenant_id,location_id,purchase_order_id,supplier_id,order_number,status,currency,subtotal_minor,tax_minor,total_minor,expected_at,notes,idempotency_key,created_by) " +
       "VALUES($1,$2,$3,$4,$5,'draft',$6,$7,$8,$9,$10,$11,$12,$13) RETURNING purchase_order_id AS \"purchaseOrderId\",order_number AS \"orderNumber\",status,total_minor AS \"totalMinor\"",
-      [auth.tenantId,auth.locationId,purchaseOrderId,supplierId,orderNumber,currencyCode,subtotal,taxMinor,totalMinor,body.expectedAt ? new Date(body.expectedAt) : null,optionalString(body.notes,2000),key,user.userId]
+      [auth.tenantId,auth.locationId,purchaseOrderId,supplierId,orderNumber,currencyCode,subtotal,taxMinor,totalMinor,dateValue(body.expectedAt,"expectedAt"),optionalString(body.notes,2000),key,user.userId]
     );
     for (let i=0;i<normalized.length;i++) {
       const line=normalized[i];
@@ -240,7 +277,6 @@ async function transitionPurchaseOrder(client, auth, user, purchaseOrderId, acti
 for (const action of ["submit","approve","order","cancel"]) {
   api.post("/purchase-orders/:purchaseOrderId/" + action, async context => {
     requireOrigin(context, context.env || {});
-    const body = record(await readJson(context, 2 * 1024),"El cuerpo");
     const result = await authorized(context,"procurement.manage","procurement",async (client,auth,user) => transitionPurchaseOrder(client,auth,user,context.req.param("purchaseOrderId"),action));
     return context.json({ ok:true,purchaseOrder:result });
   });
@@ -373,9 +409,21 @@ api.post("/routes",async context=>{
   const route=await authorized(context,"logistics.manage","logistics_dispatch",async(client,auth,user)=>{
     const result=await client.query(
       "INSERT INTO nodaltra_logistics_routes(tenant_id,location_id,route_id,carrier_id,route_code,status,planned_start,driver_name,vehicle_reference,distance_meters,notes,created_by) VALUES($1,$2,$3,$4,$5,'planned',$6,$7,$8,$9,$10,$11) RETURNING route_id AS \"routeId\",route_code AS \"routeCode\",status",
-      [auth.tenantId,auth.locationId,randomUUID(),body.carrierId?validUuid(body.carrierId,"carrier"):null,requiredString(body.routeCode,"routeCode",64),body.plannedStart?new Date(body.plannedStart):null,optionalString(body.driverName,120),optionalString(body.vehicleReference,80),Number.isSafeInteger(body.distanceMeters)&&body.distanceMeters>=0?body.distanceMeters:null,optionalString(body.notes,1000),user.userId]
+      [auth.tenantId,auth.locationId,randomUUID(),body.carrierId?validUuid(body.carrierId,"carrier"):null,requiredString(body.routeCode,"routeCode",64),dateValue(body.plannedStart,"plannedStart"),optionalString(body.driverName,120),optionalString(body.vehicleReference,80),Number.isSafeInteger(body.distanceMeters)&&body.distanceMeters>=0?body.distanceMeters:null,optionalString(body.notes,1000),user.userId]
     );return result.rows[0];
   });return context.json({ok:true,route},201);
+});
+
+
+api.get("/routes/:routeId/stops", async context => {
+  const stops = await authorized(context, "logistics.read", "logistics_dispatch", async (client, auth) => {
+    const result = await client.query(
+      "SELECT stop_id AS \"stopId\",sequence,shipment_id AS \"shipmentId\",stop_type AS \"stopType\",address_snapshot AS address,contact_name AS \"contactName\",contact_phone AS \"contactPhone\",planned_arrival AS \"plannedArrival\",actual_arrival AS \"actualArrival\",completed_at AS \"completedAt\",status,notes FROM nodaltra_route_stops WHERE tenant_id=$1 AND location_id=$2 AND route_id=$3 ORDER BY sequence",
+      [auth.tenantId, auth.locationId, validUuid(context.req.param("routeId"), "route")]
+    );
+    return result.rows;
+  });
+  return context.json({ stops });
 });
 
 api.post("/routes/:routeId/stops",async context=>{
@@ -392,11 +440,54 @@ api.post("/routes/:routeId/stops",async context=>{
       "INSERT INTO nodaltra_route_stops(tenant_id,location_id,route_id,stop_id,sequence,shipment_id,stop_type,address_snapshot,contact_name,contact_phone,planned_arrival,notes) " +
       "SELECT $1,$2,r.route_id,$4,$5,$6,$7,$8::jsonb,$9,$10,$11,$12 FROM nodaltra_logistics_routes r WHERE r.tenant_id=$1 AND r.location_id=$2 AND r.route_id=$3 AND r.status IN ('draft','planned') " +
       "RETURNING stop_id AS \"stopId\",route_id AS \"routeId\",sequence,status",
-      [auth.tenantId,auth.locationId,routeId,randomUUID(),sequence,body.shipmentId?validUuid(body.shipmentId,"shipment"):null,type,JSON.stringify(address),optionalString(body.contactName,180),optionalString(body.contactPhone,40),body.plannedArrival?new Date(body.plannedArrival):null,optionalString(body.notes,500)]
+      [auth.tenantId,auth.locationId,routeId,randomUUID(),sequence,body.shipmentId?validUuid(body.shipmentId,"shipment"):null,type,JSON.stringify(address),optionalString(body.contactName,180),optionalString(body.contactPhone,40),dateValue(body.plannedArrival,"plannedArrival"),optionalString(body.notes,500)]
     );
     if(!result.rowCount)inputError("ROUTE_NOT_FOUND_OR_LOCKED","La ruta no existe o ya fue despachada.",409);
     return result.rows[0];
   });return context.json({ok:true,stop},201);
+});
+
+
+api.post("/routes/:routeId/stops/:stopId/status", async context => {
+  requireOrigin(context, context.env || {});
+  const body = record(await readJson(context, 4 * 1024));
+  const stop = await authorized(context, "logistics.manage", "logistics_dispatch", async (client, auth, user) => {
+    const routeId = validUuid(context.req.param("routeId"), "route");
+    const stopId = validUuid(context.req.param("stopId"), "stop");
+    const current = await client.query(
+      "SELECT s.status,s.shipment_id,s.stop_type FROM nodaltra_route_stops s JOIN nodaltra_logistics_routes r ON r.tenant_id=s.tenant_id AND r.location_id=s.location_id AND r.route_id=s.route_id WHERE s.tenant_id=$1 AND s.location_id=$2 AND s.route_id=$3 AND s.stop_id=$4 AND r.status IN ('dispatched','in_progress') FOR UPDATE OF s,r",
+      [auth.tenantId, auth.locationId, routeId, stopId]
+    );
+    if (!current.rowCount) inputError("ROUTE_STOP_NOT_ACTIVE", "La parada no existe o la ruta no está despachada.", 404);
+    const next = body.status;
+    statusTransition(current.rows[0].status, next, { pending: ["arrived","failed","skipped"], arrived: ["completed","failed"] });
+    const updated = await client.query(
+      "UPDATE nodaltra_route_stops SET status=$5,actual_arrival=CASE WHEN $5='arrived' THEN now() ELSE actual_arrival END,completed_at=CASE WHEN $5='completed' THEN now() ELSE completed_at END WHERE tenant_id=$1 AND location_id=$2 AND route_id=$3 AND stop_id=$4 RETURNING stop_id AS \"stopId\",status",
+      [auth.tenantId, auth.locationId, routeId, stopId, next]
+    );
+    const shipmentId = current.rows[0].shipment_id;
+    if (next === "completed" && shipmentId && current.rows[0].stop_type === "dropoff") {
+      const delivered = await client.query(
+        "UPDATE nodaltra_shipments SET status='delivered',delivered_at=now(),updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND shipment_id=$3 AND status IN ('dispatched','in_transit') RETURNING shipment_id",
+        [auth.tenantId, auth.locationId, shipmentId]
+      );
+      if (delivered.rowCount) await client.query(
+        "INSERT INTO nodaltra_shipment_events(tenant_id,location_id,event_id,shipment_id,event_type,actor_id,details) VALUES($1,$2,$3,$4,'delivered',$5,$6::jsonb)",
+        [auth.tenantId, auth.locationId, randomUUID(), shipmentId, user.userId, JSON.stringify({ routeId, stopId })]
+      );
+    }
+    const remaining = await client.query(
+      "SELECT count(*)::int AS count FROM nodaltra_route_stops WHERE tenant_id=$1 AND location_id=$2 AND route_id=$3 AND status NOT IN ('completed','skipped')",
+      [auth.tenantId, auth.locationId, routeId]
+    );
+    if (remaining.rows[0].count === 0) {
+      await client.query("UPDATE nodaltra_logistics_routes SET status='completed',actual_end=now(),updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND route_id=$3", [auth.tenantId, auth.locationId, routeId]);
+    } else {
+      await client.query("UPDATE nodaltra_logistics_routes SET status='in_progress',updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND route_id=$3 AND status='dispatched'", [auth.tenantId, auth.locationId, routeId]);
+    }
+    return updated.rows[0];
+  });
+  return context.json({ ok: true, stop });
 });
 
 api.get("/shipments",async context=>{
@@ -426,7 +517,7 @@ api.post("/shipments",async context=>{
     requiredString(address.address,"address",300);requiredString(address.city,"city",120);
     const result=await client.query(
       "INSERT INTO nodaltra_shipments(tenant_id,location_id,shipment_id,carrier_id,source_type,source_id,direction,status,tracking_number,recipient_name,recipient_phone,address_snapshot,expected_delivery_at,idempotency_key,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,'ready',$8,$9,$10,$11::jsonb,$12,$13,$14) RETURNING shipment_id AS \"shipmentId\",status,direction",
-      [auth.tenantId,auth.locationId,randomUUID(),body.carrierId?validUuid(body.carrierId,"carrier"):null,sourceType,sourceId,body.direction==="inbound"?"inbound":"outbound",optionalString(body.trackingNumber,120),requiredString(body.recipientName,"recipientName"),optionalString(body.recipientPhone,40),JSON.stringify(address),body.expectedDeliveryAt?new Date(body.expectedDeliveryAt):null,idempotency(body.idempotencyKey),user.userId]
+      [auth.tenantId,auth.locationId,randomUUID(),body.carrierId?validUuid(body.carrierId,"carrier"):null,sourceType,sourceId,body.direction==="inbound"?"inbound":"outbound",optionalString(body.trackingNumber,120),requiredString(body.recipientName,"recipientName"),optionalString(body.recipientPhone,40),JSON.stringify(address),dateValue(body.expectedDeliveryAt,"expectedDeliveryAt"),idempotency(body.idempotencyKey),user.userId]
     );
     await client.query("INSERT INTO nodaltra_shipment_events(tenant_id,location_id,event_id,shipment_id,event_type,actor_id,details) VALUES($1,$2,$3,$4,'created',$5,'{}'::jsonb)",[auth.tenantId,auth.locationId,randomUUID(),result.rows[0].shipmentId,user.userId]);
     return result.rows[0];
@@ -534,6 +625,18 @@ api.post("/payments/:paymentId/status",async context=>{
   });return context.json({ok:true,payment});
 });
 
+
+api.get("/reconciliations", async context => {
+  const reconciliations = await authorized(context, "finance.read", "finance_cash_payments", async (client, auth) => {
+    const result = await client.query(
+      "SELECT batch_id AS \"batchId\",source,statement_reference AS \"statementReference\",currency,status,total_statement_minor AS \"totalStatementMinor\",total_matched_minor AS \"totalMatchedMinor\",created_at AS \"createdAt\",reconciled_at AS \"reconciledAt\" FROM nodaltra_reconciliation_batches WHERE tenant_id=$1 AND location_id=$2 ORDER BY created_at DESC LIMIT 200",
+      [auth.tenantId, auth.locationId]
+    );
+    return result.rows;
+  });
+  return context.json({ reconciliations });
+});
+
 api.post("/reconciliations",async context=>{
   requireOrigin(context,context.env||{});
   const body=record(await readJson(context,32*1024));
@@ -602,7 +705,7 @@ api.post("/marketplace/listings",async context=>{
   const listing=await authorized(context,"b2b.manage","b2b_network",async(client,auth,user)=>{
     const result=await client.query(
       "INSERT INTO nodaltra_b2b_listings(tenant_id,location_id,listing_id,catalog_item_id,title,description,category,unit,price_minor,currency,minimum_quantity,available_quantity,region,information_status,status,published,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'pending',$14,$15,$16) RETURNING listing_id AS \"listingId\",title,status,published,created_at AS \"createdAt\"",
-      [auth.tenantId,auth.locationId,randomUUID(),body.catalogItemId?requiredString(body.catalogItemId,"catalogItemId",128):null,requiredString(body.title,"title"),optionalString(body.description,2000)||"",requiredString(body.category,"category",100),requiredString(body.unit,"unit",40),integerMoney(body.priceMinor,"priceMinor"),currency(body.currency),decimal(body.minimumQuantity??"1","minimumQuantity"),body.availableQuantity==null?null:decimal(body.availableQuantity,"availableQuantity"),optionalString(body.region,120),body.publish===true?"active":"draft",body.publish===true,user.userId]
+      [auth.tenantId,auth.locationId,randomUUID(),body.catalogItemId?requiredString(body.catalogItemId,"catalogItemId",128):null,requiredString(body.title,"title"),optionalString(body.description,2000)||"",requiredString(body.category,"category",100),requiredString(body.unit,"unit",40),integerMoney(body.priceMinor,"priceMinor"),currency(body.currency),decimal(body.minimumQuantity??"1","minimumQuantity"),body.availableQuantity==null?null:decimal(body.availableQuantity,"availableQuantity",{positive:false}),optionalString(body.region,120),body.publish===true?"active":"draft",body.publish===true,user.userId]
     );return result.rows[0];
   });return context.json({ok:true,listing},201);
 });
@@ -670,7 +773,7 @@ api.post("/marketplace/orders/:orderId/decision",async context=>{
   const body=record(await readJson(context,4*1024));
   const result=await authorized(context,"b2b.manage","b2b_network",async(client,auth,user)=>{
     const orderId=validUuid(context.req.param("orderId"),"order");
-    const current=await client.query("SELECT buyer_tenant_id,seller_tenant_id,status FROM nodaltra_b2b_orders WHERE order_id=$1 AND (buyer_tenant_id=$2 OR seller_tenant_id=$2) FOR UPDATE",[orderId,auth.tenantId]);
+    const current=await client.query("SELECT buyer_tenant_id,buyer_location_id,seller_tenant_id,status FROM nodaltra_b2b_orders WHERE order_id=$1 AND (buyer_tenant_id=$2 OR seller_tenant_id=$2) FOR UPDATE",[orderId,auth.tenantId]);
     if(!current.rowCount)inputError("B2B_ORDER_NOT_FOUND","La orden B2B no existe para esta organización.",404);
     const row=current.rows[0];
     const decision=body.decision;
@@ -680,11 +783,11 @@ api.post("/marketplace/orders/:orderId/decision",async context=>{
     else inputError("B2B_DECISION_NOT_ALLOWED","La decisión no corresponde al participante o estado actual.",409);
     const updated=await client.query(
       "UPDATE nodaltra_b2b_orders SET status=$2,decided_by=$3,decided_at=now(),seller_note=CASE WHEN $2 IN ('accepted','rejected') THEN $4 ELSE seller_note END,buyer_note=CASE WHEN $2='cancelled' AND $4 IS NOT NULL THEN $4 ELSE buyer_note END,updated_at=now() WHERE buyer_tenant_id=$5 AND buyer_location_id=$6 AND order_id=$1 RETURNING order_id AS \"orderId\",status",
-      [orderId,next,user.userId,optionalString(body.note,1000),row.buyer_tenant_id, (await client.query("SELECT buyer_location_id FROM nodaltra_b2b_orders WHERE order_id=$1",[orderId])).rows[0].buyer_location_id]
+      [orderId,next,user.userId,optionalString(body.note,1000),row.buyer_tenant_id,row.buyer_location_id]
     );
     await client.query(
       "INSERT INTO nodaltra_b2b_order_events(actor_tenant_id,actor_location_id,event_id,order_id,buyer_tenant_id,buyer_location_id,event_type,actor_id,details) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb)",
-      [auth.tenantId,auth.locationId,randomUUID(),orderId,row.buyer_tenant_id,(await client.query("SELECT buyer_location_id FROM nodaltra_b2b_orders WHERE order_id=$1",[orderId])).rows[0].buyer_location_id,next,user.userId,JSON.stringify({note:optionalString(body.note,1000)})]
+      [auth.tenantId,auth.locationId,randomUUID(),orderId,row.buyer_tenant_id,row.buyer_location_id,next,user.userId,JSON.stringify({note:optionalString(body.note,1000)})]
     );
     return updated.rows[0];
   });return context.json({ok:true,order:result});
