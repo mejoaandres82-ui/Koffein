@@ -630,13 +630,19 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
         [shipmentId,userB]
       );
       const reservationBeforeFulfillment=await shipmentClient.query(
-        "SELECT r.status AS reservation_status,o.status AS order_status FROM nodaltra_agro_order_reservations r JOIN nodaltra_b2b_orders o ON o.buyer_tenant_id=r.buyer_tenant_id AND o.buyer_location_id=r.buyer_location_id AND o.order_id=r.order_id WHERE r.buyer_tenant_id='tenant-a' AND r.buyer_location_id='location-a' AND r.order_id='70000000-0000-4000-8000-000000000002' AND r.reservation_id=$1",
+        "SELECT r.status AS reservation_status,o.status AS order_status,r.seller_tenant_id,r.seller_location_id,r.production_lot_id::text AS production_lot_id,r.quantity::text AS reserved_quantity,l.product_name,l.lot_code,l.quantity_unit FROM nodaltra_agro_order_reservations r JOIN nodaltra_b2b_orders o ON o.buyer_tenant_id=r.buyer_tenant_id AND o.buyer_location_id=r.buyer_location_id AND o.order_id=r.order_id JOIN nodaltra_agro_lots l ON l.tenant_id=r.seller_tenant_id AND l.location_id=r.seller_location_id AND l.production_lot_id=r.production_lot_id WHERE r.buyer_tenant_id='tenant-a' AND r.buyer_location_id='location-a' AND r.order_id='70000000-0000-4000-8000-000000000002' AND r.reservation_id=$1",
         [reservationTwo]
       );
-      assert.deepEqual(reservationBeforeFulfillment.rows,[{reservation_status:'reserved',order_status:'accepted'}],"Fulfillment requires an accepted bilateral order and a live reservation.");
+      const reservationSnapshot=reservationBeforeFulfillment.rows[0];
+      assert.equal(reservationSnapshot?.reservation_status,'reserved');
+      assert.equal(reservationSnapshot?.order_status,'accepted');
+      assert.equal(reservationSnapshot?.seller_tenant_id,'tenant-b');
+      assert.equal(reservationSnapshot?.seller_location_id,'location-b');
+      assert.equal(Number(reservationSnapshot?.reserved_quantity),10);
+      assert.ok(reservationSnapshot?.production_lot_id,'The reservation must identify its canonical production lot.');
       await shipmentClient.query(
-        "INSERT INTO nodaltra_agro_fulfillments(seller_tenant_id,seller_location_id,fulfillment_id,buyer_tenant_id,buyer_location_id,order_id,reservation_id,production_lot_id,shipment_id,product_name,lot_code,quantity,quantity_unit,tracking_number,idempotency_key,created_by) VALUES('tenant-b','location-b',$1,'tenant-a','location-a','70000000-0000-4000-8000-000000000002',$2,$3,$4,'Tomate','TOM-LOT-01',10,'kg','NOD-TRACK-002','fulfillment-agro-0002',$5)",
-        ['90000000-0000-4000-8000-000000000001',reservationTwo,lotId,shipmentId,userB]
+        "INSERT INTO nodaltra_agro_fulfillments(seller_tenant_id,seller_location_id,fulfillment_id,buyer_tenant_id,buyer_location_id,order_id,reservation_id,production_lot_id,shipment_id,product_name,lot_code,quantity,quantity_unit,tracking_number,idempotency_key,created_by) VALUES('tenant-b','location-b',$1,'tenant-a','location-a','70000000-0000-4000-8000-000000000002',$2,$3,$4,$5,$6,10,$7,'NOD-TRACK-002','fulfillment-agro-0002',$8)",
+        ['90000000-0000-4000-8000-000000000001',reservationTwo,reservationSnapshot.production_lot_id,shipmentId,reservationSnapshot.product_name,reservationSnapshot.lot_code,reservationSnapshot.quantity_unit,userB]
       );
       await shipmentClient.query('COMMIT');
     } catch(error) { await shipmentClient.query('ROLLBACK'); throw error; }
