@@ -46,19 +46,19 @@ La implementación separa cuatro familias:
 
 La primera carga de referencia incorpora las cotizaciones SNIIM del **17 de diciembre de 2026**, Mercado de Abasto de Querétaro. El precio frecuente se conserva junto con mínimo, máximo, origen y presentación. Cuando la presentación especifica su contenido neto, se calcula una equivalencia por kilogramo:
 
-| Producto | Presentación SNIIM | Precio frecuente reportado | Equivalente calculado |
-|---|---:|---:|---:|
-| Tomate saladette (Michoacán) | Caja 30 kg | $2,300/caja | $76.67/kg |
-| Calabacita italiana (Hidalgo) | Caja 25 kg | $270/caja | $10.80/kg |
-| Fresa importada | Caja 5 kg | $380/caja | $76.00/kg |
-| Papa Alpha | kg | $35/kg | $35.00/kg |
-| Cebolla bola | kg | $18/kg | $18.00/kg |
-| Tomate verde | kg | $21/kg | $21.00/kg |
-| Aguacate Hass | kg | $42/kg | $42.00/kg |
-| Nopal | Caja 30 kg | $500/caja | $16.67/kg |
-| Chile poblano | kg | $53/kg | $53.00/kg |
-| Chile morrón | kg | $68/kg | $68.00/kg |
-| Champiñón (Querétaro) | kg | $90/kg | $90.00/kg |
+| Producto | Origen y calidad | Presentación SNIIM | Precio frecuente reportado | Equivalente calculado |
+|---|---|---:|---:|---:|
+| Tomate saladette | Michoacán · Primera | Caja 30 kg | $2,300/caja | $76.67/kg |
+| Calabacita italiana | Hidalgo · Primera | Caja 25 kg | $270/caja | $10.80/kg |
+| Fresa | Importación · Primera | Caja 5 kg | $380/caja | $76.00/kg |
+| Papa Alpha | México · Primera | kg | $35/kg | $35.00/kg |
+| Cebolla bola | Chihuahua · Primera | kg | $18/kg | $18.00/kg |
+| Tomate verde | Guanajuato · Primera | kg | $21/kg | $21.00/kg |
+| Aguacate Hass | Michoacán · Primera | kg | $42/kg | $42.00/kg |
+| Nopal | México · Primera | Caja 30 kg | $500/caja | $16.67/kg |
+| Chile poblano | Sinaloa · Primera | kg | $53/kg | $53.00/kg |
+| Chile pimiento morrón | Querétaro · Primera | kg | $68/kg | $68.00/kg |
+| Champiñón | Querétaro · Primera | kg | $90/kg | $90.00/kg |
 
 Los equivalentes por kilogramo son divisiones aritméticas del precio frecuente por el contenido declarado de la presentación. **No son precios en parcela, ofertas vinculantes ni precio de liquidación al productor.** Tampoco sustituyen clasificación por calibre, variedad, calidad, condición, mermas, costo de empaque, comisión o flete. La cotización pierde vigencia para decisiones operativas si no se refresca.
 
