@@ -11,6 +11,11 @@ import { SchemaStudio } from './schema-studio.mjs';
 import { requestSchemaPlan } from './ai-schema-agent.mjs';
 import { inspectDatabaseHealth } from './database-monitor.mjs';
 import { buildBusinessIntelligence } from './domain-intelligence.mjs';
+import { executeCommandIngress, CommandEnvelopeError } from './command-ingress.mjs';
+import { createOrderSubmitHandler } from '../../packages/nodaltra-postgres-command-ledger/src/order-submit.mjs';
+import { createOrderAcceptHandler } from '../../packages/nodaltra-postgres-command-ledger/src/order-accept.mjs';
+import { createKitchenTicketLifecycleHandler } from '../../packages/nodaltra-postgres-command-ledger/src/kitchen-ticket-lifecycle.mjs';
+import { registerDevice, revokeDevice, DeviceRegistryError } from '../../packages/nodaltra-postgres-command-ledger/src/device-registry.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const types = {
@@ -104,7 +109,7 @@ async function performDatabaseAudit(controlStore, schemaStudio) {
   return {ok:true,diagnostics,analysis,proposal};
 }
 
-export function createControlServer({ host = '127.0.0.1', port = 4173, store, databasePath, authConfig = process.env } = {}) {
+export function createControlServer({ host = '127.0.0.1', port = 4173, store, databasePath, authConfig = process.env, commandRuntime = null } = {}) {
   if (!LOOPBACK_HOSTS.has(host)) {
     throw new ControlStoreError('LOCAL_BIND_REQUIRED', 'Koffein Control MVP solo puede enlazarse a loopback. No se permite exponerlo en una interfaz de red.', 403);
   }
@@ -236,6 +241,114 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           requirePermission(authorization, permission);
           requestAuth = { session, authorization };
         }
+        if (url.pathname.startsWith('/api/devices')) {
+          if (!authRequired || !requestAuth) throw new ControlStoreError('DEVICE_API_AUTH_REQUIRED', 'La administración de dispositivos requiere autenticación obligatoria.', 503);
+          requirePermission(requestAuth.authorization, 'platform.organization.manage');
+          if (!commandRuntime?.pool) throw new ControlStoreError('COMMAND_RUNTIME_UNAVAILABLE', 'La persistencia PostgreSQL no está configurada.', 503);
+          const scope = { tenantId: requestAuth.authorization.tenantId, locationId: requestAuth.authorization.locationId };
+          if (request.method === 'GET' && url.pathname === '/api/devices') {
+            const tx = await commandRuntime.pool.connect();
+            try {
+              await tx.query('BEGIN');
+              await tx.query("SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true)", [scope.tenantId, scope.locationId]);
+              const result = await tx.query('SELECT device_id AS "deviceId",status,registered_at AS "registeredAt",revoked_at AS "revokedAt" FROM nodaltra_devices WHERE tenant_id=$1 AND location_id=$2 ORDER BY registered_at DESC LIMIT 200', [scope.tenantId, scope.locationId]);
+              await tx.query('COMMIT');
+              return sendJson(response, 200, { devices: result.rows });
+            } catch (error) { try { await tx.query('ROLLBACK'); } catch {} throw error; }
+            finally { tx.release(); }
+          }
+          if (request.method === 'POST' && url.pathname === '/api/devices/register') {
+            const body = await readJson(request, 8 * 1024);
+            const result = await registerDevice(commandRuntime.pool, { ...scope, deviceId: body?.deviceId });
+            return sendJson(response, result.alreadyRegistered ? 200 : 201, { ok: true, ...result });
+          }
+          const revokeMatch = url.pathname.startsWith('/api/devices/') && url.pathname.endsWith('/revoke') ? url.pathname.slice('/api/devices/'.length, -'/revoke'.length) : null;
+          if (request.method === 'POST' && typeof revokeMatch === 'string') {
+            const result = await revokeDevice(commandRuntime.pool, { ...scope, deviceId: revokeMatch });
+            return sendJson(response, 200, { ok: true, ...result });
+          }
+        }
+        if (request.method === 'GET' && url.pathname === '/api/kitchen/tickets') {
+          if (!authRequired || !requestAuth) throw new ControlStoreError('KITCHEN_API_AUTH_REQUIRED', 'La consulta de cocina requiere autenticación obligatoria.', 503);
+          if (!commandRuntime?.pool) throw new ControlStoreError('COMMAND_RUNTIME_UNAVAILABLE', 'La persistencia PostgreSQL no está configurada.', 503);
+          const scope = { tenantId: requestAuth.authorization.tenantId, locationId: requestAuth.authorization.locationId };
+          const status = url.searchParams.get('status');
+          const allowed = new Set(['queued','preparing','ready','served','cancelled']);
+          if (status && !allowed.has(status)) throw new ControlStoreError('INVALID_KITCHEN_STATUS', 'Filtro de estado no válido.', 400);
+          const tx = await commandRuntime.pool.connect();
+          try {
+            await tx.query('BEGIN');
+            await tx.query("SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true)", [scope.tenantId, scope.locationId]);
+            const result = await tx.query(`
+              SELECT t.ticket_id AS "ticketId",t.source_order_id AS "orderId",t.status,
+                t.accepted_at AS "acceptedAt",t.created_at AS "createdAt",t.updated_at AS "updatedAt",
+                COALESCE(av.version,0)::bigint AS "aggregateVersion",
+                COALESCE(json_agg(json_build_object('lineNumber',l.line_number,'itemId',l.item_id,'name',l.item_name_snapshot,'quantity',l.quantity) ORDER BY l.line_number) FILTER (WHERE l.line_number IS NOT NULL),'[]'::json) AS lines
+              FROM nodaltra_kitchen_tickets t
+              LEFT JOIN nodaltra_aggregate_versions av
+                ON av.tenant_id=t.tenant_id AND av.location_id=t.location_id
+                AND av.aggregate_type='kitchen_ticket' AND av.aggregate_id=t.ticket_id::text
+              LEFT JOIN nodaltra_kitchen_ticket_lines l
+                ON l.tenant_id=t.tenant_id AND l.location_id=t.location_id AND l.ticket_id=t.ticket_id
+              WHERE t.tenant_id=$1 AND t.location_id=$2 AND ($3::text IS NULL OR t.status=$3)
+              GROUP BY t.tenant_id,t.location_id,t.ticket_id,av.version
+              ORDER BY CASE t.status WHEN 'queued' THEN 0 WHEN 'preparing' THEN 1 WHEN 'ready' THEN 2 ELSE 3 END,t.accepted_at
+              LIMIT 200
+            `, [scope.tenantId, scope.locationId, status]);
+            await tx.query('COMMIT');
+            return sendJson(response, 200, { tickets: result.rows });
+          } catch (error) { try { await tx.query('ROLLBACK'); } catch {} throw error; }
+          finally { tx.release(); }
+        }
+        if (request.method === 'GET' && url.pathname === '/api/kitchen/incoming-orders') {
+          if (!authRequired || !requestAuth) throw new ControlStoreError('KITCHEN_API_AUTH_REQUIRED', 'La consulta de cocina requiere autenticación obligatoria.', 503);
+          if (!commandRuntime?.pool) throw new ControlStoreError('COMMAND_RUNTIME_UNAVAILABLE', 'La persistencia PostgreSQL no está configurada.', 503);
+          const scope = { tenantId: requestAuth.authorization.tenantId, locationId: requestAuth.authorization.locationId };
+          const tx = await commandRuntime.pool.connect();
+          try {
+            await tx.query('BEGIN');
+            await tx.query("SELECT set_config('app.tenant_id',$1,true),set_config('app.location_id',$2,true)", [scope.tenantId, scope.locationId]);
+            const result = await tx.query(`
+              SELECT o.order_id AS "orderId",o.status,o.created_at AS "createdAt",
+                o.total_minor AS "totalMinor",o.currency,
+                COALESCE(av.version,0)::bigint AS "aggregateVersion",
+                COALESCE(json_agg(json_build_object('lineNumber',l.line_number,'itemId',l.item_id,'name',l.item_name_snapshot,'quantity',l.quantity) ORDER BY l.line_number) FILTER (WHERE l.line_number IS NOT NULL),'[]'::json) AS lines
+              FROM nodaltra_orders o
+              LEFT JOIN nodaltra_aggregate_versions av
+                ON av.tenant_id=o.tenant_id AND av.location_id=o.location_id
+                AND av.aggregate_type='order' AND av.aggregate_id=o.order_id
+              LEFT JOIN nodaltra_order_lines l
+                ON l.tenant_id=o.tenant_id AND l.location_id=o.location_id AND l.order_id=o.order_id
+              WHERE o.tenant_id=$1 AND o.location_id=$2 AND (o.status='received' OR (o.status='accepted' AND NOT EXISTS (SELECT 1 FROM nodaltra_kitchen_tickets kt WHERE kt.tenant_id=o.tenant_id AND kt.location_id=o.location_id AND kt.source_order_id=o.order_id)))
+              GROUP BY o.tenant_id,o.location_id,o.order_id,av.version
+              ORDER BY o.created_at ASC
+              LIMIT 100
+            `, [scope.tenantId, scope.locationId]);
+            await tx.query('COMMIT');
+            return sendJson(response, 200, { incomingOrders: result.rows });
+          } catch (error) { try { await tx.query('ROLLBACK'); } catch {} throw error; }
+          finally { tx.release(); }
+        }
+        if (request.method === 'POST' && url.pathname === '/api/commands') {
+          if (!authRequired || !requestAuth) {
+            throw new ControlStoreError('COMMAND_API_AUTH_REQUIRED', 'La recepción de comandos requiere autenticación obligatoria.', 503);
+          }
+          if (!commandRuntime?.pool) {
+            throw new ControlStoreError('COMMAND_RUNTIME_UNAVAILABLE', 'La persistencia PostgreSQL o los handlers de dominio no están configurados.', 503);
+          }
+          const body = await readJson(request);
+          const result = await executeCommandIngress({
+            pool: commandRuntime.pool,
+            context: {
+              tenantId: requestAuth.authorization.tenantId,
+              locationId: requestAuth.authorization.locationId,
+              userId: requestAuth.session.userId
+            },
+            body,
+            handlers: { 'order.submit': createOrderSubmitHandler(), 'order.accept': createOrderAcceptHandler(), 'kitchen.ticket.start': createKitchenTicketLifecycleHandler(), 'kitchen.ticket.ready': createKitchenTicketLifecycleHandler(), 'kitchen.ticket.serve': createKitchenTicketLifecycleHandler(), 'kitchen.ticket.cancel': createKitchenTicketLifecycleHandler(), ...(commandRuntime.handlers || {}) }
+          });
+          return sendJson(response, result.outcome === 'accepted' ? 200 : 409, { ok: true, ...result });
+        }
         if (request.method === 'GET' && url.pathname === '/api/health') {
           return sendJson(response, 200, { ok: true, storage: 'sqlite', aiConfigured: Boolean(process.env.KOFFEIN_AI_ENDPOINT && process.env.KOFFEIN_AI_API_KEY && process.env.KOFFEIN_AI_MODEL), ...controlStore.health() });
         }
@@ -325,6 +438,8 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
       if (request.method === 'HEAD') response.end();
       else response.end(data);
     } catch (error) {
+      if (error instanceof CommandEnvelopeError) return sendJson(response, 400, { error: error.code, message: error.message });
+      if (error instanceof DeviceRegistryError) return sendJson(response, error.status, { error: error.code, message: error.message });
       if (error instanceof ControlStoreError || (error?.code && Number.isInteger(error.status))) {
         return sendJson(response, error.status || 400, { error: error.code, message: error.message });
       }
@@ -338,28 +453,52 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const host = process.env.HOST || '127.0.0.1';
-  const port = Number(process.env.PORT || 4173);
-  const databasePath = process.env.KOFFEIN_CONTROL_DB || path.join(homedir(), '.koffein-control', 'control.sqlite');
-  const { server, store } = createControlServer({ host, port, databasePath });
-  const intervalHours = Math.min(168, Math.max(6, Number(process.env.KOFFEIN_DB_AUDIT_INTERVAL_HOURS) || 24));
-  const runScheduledAudit = async () => {
-    if (!process.env.KOFFEIN_AI_ENDPOINT || !process.env.KOFFEIN_AI_API_KEY || !process.env.KOFFEIN_AI_MODEL) return;
-    try {
-      const result = await performDatabaseAudit(store,new SchemaStudio(store));
-      process.stdout.write(`[database-audit] ${result.analysis.summary}; proposal=${result.proposal ? result.proposal.id : 'none'}\\n`);
-    } catch (error) {
-      process.stderr.write(`[database-audit] skipped: ${error.code || 'ERROR'} ${error.message}\\n`);
+  const start = async () => {
+    const host = process.env.HOST || '127.0.0.1';
+    const port = Number(process.env.PORT || 4173);
+    const databasePath = process.env.KOFFEIN_CONTROL_DB || path.join(homedir(), '.koffein-control', 'control.sqlite');
+    let commandPool = null;
+    if (process.env.DATABASE_URL) {
+      if (process.env.KOFFEIN_REQUIRE_AUTH !== 'true') {
+        throw Object.assign(new Error('DATABASE_URL requiere KOFFEIN_REQUIRE_AUTH=true; no se inicia un runtime PostgreSQL sin autenticación obligatoria.'), { code: 'POSTGRES_AUTH_REQUIRED' });
+      }
+      commandPool = await createPostgresPool({ connectionString: process.env.DATABASE_URL });
+      try { await assertRuntimeRoleSafe(commandPool); await assertMigrationsCurrent(commandPool); }
+      catch (error) { await commandPool.end(); throw error; }
     }
+    const { server, store } = createControlServer({
+      host, port, databasePath,
+      commandRuntime: commandPool ? { pool: commandPool } : null
+    });
+    const intervalHours = Math.min(168, Math.max(6, Number(process.env.KOFFEIN_DB_AUDIT_INTERVAL_HOURS) || 24));
+    const runScheduledAudit = async () => {
+      if (!process.env.KOFFEIN_AI_ENDPOINT || !process.env.KOFFEIN_AI_API_KEY || !process.env.KOFFEIN_AI_MODEL) return;
+      try {
+        const result = await performDatabaseAudit(store,new SchemaStudio(store));
+        process.stdout.write(`[database-audit] ${result.analysis.summary}; proposal=${result.proposal ? result.proposal.id : 'none'}\\n`);
+      } catch (error) {
+        process.stderr.write(`[database-audit] skipped: ${error.code || 'ERROR'} ${error.message}\\n`);
+      }
+    };
+    const initialAudit = setTimeout(runScheduledAudit, 15000);
+    initialAudit.unref();
+    const auditInterval = setInterval(runScheduledAudit, intervalHours * 60 * 60 * 1000);
+    auditInterval.unref();
+    server.listen(port, host, () => {
+      process.stdout.write(`Koffein Control local at http://${host}:${port}\\nSQLite: ${databasePath}\\nPostgreSQL command runtime: ${commandPool ? 'connected' : 'not configured'}\\n`);
+    });
+    const shutdown = () => {
+      server.close(async () => {
+        store.close();
+        if (commandPool) await commandPool.end();
+        process.exit(0);
+      });
+    };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
   };
-  const initialAudit = setTimeout(runScheduledAudit, 15000);
-  initialAudit.unref();
-  const auditInterval = setInterval(runScheduledAudit, intervalHours * 60 * 60 * 1000);
-  auditInterval.unref();
-  server.listen(port, host, () => {
-    process.stdout.write(`Koffein Control local at http://${host}:${port}\\nSQLite: ${databasePath}\\n`);
+  start().catch(error => {
+    process.stderr.write(`[startup] ${error.code || 'ERROR'}: ${error.message}\\n`);
+    process.exitCode = 1;
   });
-  const shutdown = () => { server.close(() => { store.close(); process.exit(0); }); };
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
 }

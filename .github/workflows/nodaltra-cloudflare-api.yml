@@ -1,0 +1,217 @@
+name: NODALTRA Cloudflare Edge API
+
+on:
+  pull_request:
+    branches: [feat/nodaltra-authenticated-command-ingress, main]
+    paths:
+      - "apps/nodaltra-api/**"
+      - "packages/nodaltra-postgres-command-ledger/**"
+      - "packages/nodaltra-business-models/**"
+      - "apps/koffein-control/command-ingress.mjs"
+      - "docs/NODALTRA_FREE_STACK_AND_PERFORMANCE.md"
+      - "docs/**"
+      - ".github/workflows/nodaltra-cloudflare-api.yml"
+  push:
+    branches: [feat/nodaltra-cloudflare-edge-runtime]
+    paths:
+      - "apps/nodaltra-api/**"
+      - "packages/nodaltra-postgres-command-ledger/**"
+      - "packages/nodaltra-business-models/**"
+      - "apps/koffein-control/command-ingress.mjs"
+      - "docs/NODALTRA_FREE_STACK_AND_PERFORMANCE.md"
+      - "docs/**"
+      - ".github/workflows/nodaltra-cloudflare-api.yml"
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nodaltra-edge-api-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: nodaltra_ci_password
+          POSTGRES_DB: nodaltra_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nodaltra_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      NODALTRA_TEST_DATABASE_URL: postgresql://postgres:nodaltra_ci_password@localhost:5432/nodaltra_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.0"
+      - name: Install API dependencies
+        working-directory: apps/nodaltra-api
+        run: npm install --no-audit --no-fund
+      - name: API tests
+        working-directory: apps/nodaltra-api
+        run: npm test
+      - name: Business model registry tests
+        run: npm --prefix packages/nodaltra-business-models run check
+      - name: Worker build
+        working-directory: apps/nodaltra-api
+        run: npm run build
+      - name: Enforce initial asset budgets
+        working-directory: apps/nodaltra-api
+        run: npm run check:budget
+      - name: Install backup verification tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends postgresql-client age
+      - name: Validate backup and restore shell scripts
+        run: |
+          bash -n apps/nodaltra-api/scripts/backup-postgres-to-r2.sh apps/nodaltra-api/scripts/restore-postgres-from-r2.sh apps/nodaltra-api/scripts/backup-postgres-to-artifact.sh apps/nodaltra-api/scripts/restore-postgres-from-artifact.sh apps/nodaltra-api/scripts/test-backup-artifact.sh apps/nodaltra-api/scripts/test-backup-artifact-integration.sh
+          bash apps/nodaltra-api/scripts/test-backup-artifact.sh
+          bash apps/nodaltra-api/scripts/test-backup-artifact-integration.sh
+      - name: PostgreSQL ledger and identity/RLS integration
+        run: |
+          npm --prefix packages/nodaltra-postgres-command-ledger install --no-save --no-package-lock pg@8.16.3
+          npm --prefix packages/nodaltra-postgres-command-ledger run check
+
+  deploy:
+    name: Deploy and verify production Worker
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/nodaltra-cloudflare-edge-runtime'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_HYPERDRIVE_ID: ${{ vars.CLOUDFLARE_HYPERDRIVE_ID }}
+      SUPABASE_URL: https://upjnqzfwujoebzwekpiw.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      APP_ORIGIN: https://nodaltra-api.koffein.workers.dev
+      WORKER_URL: https://nodaltra-api.koffein.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.0"
+      - name: Install pinned Cloudflare CLI
+        working-directory: apps/nodaltra-api
+        run: npm install --no-audit --no-fund
+      - name: Validate production configuration
+        working-directory: apps/nodaltra-api
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Falta el secreto CLOUDFLARE_API_TOKEN"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Falta la variable CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          test -n "$CLOUDFLARE_HYPERDRIVE_ID" || { echo "::error::Falta la variable CLOUDFLARE_HYPERDRIVE_ID"; exit 1; }
+          npm run check:deploy
+      - name: Prepare deployment secrets outside the repository
+        working-directory: apps/nodaltra-api
+        run: |
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from "node:fs";
+          const required = process.env.SUPABASE_PUBLISHABLE_KEY;
+          if (!required?.startsWith("sb_publishable_")) {
+            throw new Error("Falta SUPABASE_PUBLISHABLE_KEY válida en GitHub Secrets.");
+          }
+          const entries = [["SUPABASE_PUBLISHABLE_KEY", required]];
+          const body = entries.map(([key, value]) => key + "=" + JSON.stringify(value)).join("\n") + "\n";
+          writeFileSync(process.env.RUNNER_TEMP + "/nodaltra-secrets.env", body, { mode: 0o600 });
+          NODE
+      - name: Validate Supabase session-pooler URI without exposing credentials
+        env:
+          NODALTRA_MIGRATION_DATABASE_URL: ${{ secrets.SUPABASE_MIGRATION_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          const raw = process.env.NODALTRA_MIGRATION_DATABASE_URL || "";
+          if (!raw) throw new Error("Falta SUPABASE_MIGRATION_DATABASE_URL.");
+          let uri;
+          try { uri = new URL(raw); } catch {
+            throw new Error("SUPABASE_MIGRATION_DATABASE_URL no es una URI PostgreSQL válida. Copia la cadena completa desde Supabase → Connect → Session pooler.");
+          }
+          const projectRef = "upjnqzfwujoebzwekpiw";
+          const username = decodeURIComponent(uri.username);
+          const host = uri.hostname.toLowerCase();
+          const poolerHost = host.endsWith(".pooler.supabase.com");
+          const expectedUser = username === "postgres." + projectRef;
+          const expectedPort = uri.port === "5432";
+          const hasPassword = Boolean(uri.password);
+          const hasPlaceholder = ["YOUR-PASSWORD", "YOUR-DATABASE-PASSWORD", "PROJECT_REF", "[", "]"].some(token => raw.includes(token));
+          console.log(JSON.stringify({
+            scheme: uri.protocol,
+            endpoint: poolerHost ? "Supabase shared pooler" : host.endsWith(".supabase.co") ? "Supabase direct/dedicated endpoint" : "unrecognized endpoint",
+            port: uri.port || "default",
+            database: uri.pathname.slice(1),
+            usernameFormat: username === "postgres" ? "postgres (direct connection format)" : username.startsWith("postgres.") ? "postgres.<project-ref>" : "custom/unknown",
+            projectRefMatches: expectedUser,
+            sessionPoolerPort: expectedPort,
+            passwordPresent: hasPassword,
+            placeholderDetected: hasPlaceholder
+          }, null, 2));
+          if (!["postgres:", "postgresql:"].includes(uri.protocol) || !poolerHost || !expectedUser || !expectedPort || !hasPassword || hasPlaceholder || uri.pathname !== "/postgres") {
+            throw new Error("Formato incompatible con GitHub Actions. Usa la cadena copiada de Supabase → Connect → Session pooler: host *.pooler.supabase.com, usuario postgres.upjnqzfwujoebzwekpiw, puerto 5432 y base postgres. Sustituye únicamente [YOUR-DATABASE-PASSWORD] y codifica los caracteres reservados.");
+          }
+          NODE
+      - name: Apply versioned PostgreSQL migrations
+        env:
+          NODALTRA_MIGRATION_DATABASE_URL: ${{ secrets.SUPABASE_MIGRATION_DATABASE_URL }}
+          NODALTRA_APP_DB_ROLE: nodaltra_app
+        run: |
+          test -n "$NODALTRA_MIGRATION_DATABASE_URL" || { echo "::error::Falta SUPABASE_MIGRATION_DATABASE_URL (URI PostgreSQL con permisos DDL) para aplicar migraciones versionadas."; exit 1; }
+          npm --prefix packages/nodaltra-postgres-command-ledger install --no-audit --no-fund
+          npm --prefix packages/nodaltra-postgres-command-ledger run migrate
+      - name: Deploy Worker
+        working-directory: apps/nodaltra-api
+        run: ./node_modules/.bin/cf deploy --force --secrets-file "$RUNNER_TEMP/nodaltra-secrets.env" --message "GitHub Actions ${GITHUB_SHA}"
+      - name: Verify deployed app and PostgreSQL connectivity
+        working-directory: apps/nodaltra-api
+        run: node scripts/smoke-test-deployment.mjs
+
+  backup:
+    name: Encrypted PostgreSQL backup (zero-cost path)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SUPABASE_BACKUP_DATABASE_URL: ${{ secrets.SUPABASE_BACKUP_DATABASE_URL }}
+      NODALTRA_BACKUP_AGE_RECIPIENT: ${{ vars.NODALTRA_BACKUP_AGE_RECIPIENT }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check backup credentials
+        id: preflight
+        shell: bash
+        run: |
+          if [[ -z "$SUPABASE_BACKUP_DATABASE_URL" || -z "$NODALTRA_BACKUP_AGE_RECIPIENT" ]]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Backup not executed: configure SUPABASE_BACKUP_DATABASE_URL (GitHub Secret) and NODALTRA_BACKUP_AGE_RECIPIENT (GitHub Variable)."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install PostgreSQL client and age
+        if: steps.preflight.outputs.enabled == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends postgresql-client age
+      - name: Create and verify encrypted backup
+        if: steps.preflight.outputs.enabled == 'true'
+        run: bash apps/nodaltra-api/scripts/backup-postgres-to-artifact.sh
+      - name: Store encrypted backup as a repository-accessible workflow artifact
+        if: steps.preflight.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nodaltra-postgres-backup-${{ github.run_id }}
+          path: |
+            backup-output/*.dump.age
+            backup-output/manifest.json
+          if-no-files-found: error
+          retention-days: 14
