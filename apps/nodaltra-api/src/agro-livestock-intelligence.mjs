@@ -36,6 +36,7 @@ export async function readAgroLivestockIntelligence(client, { stateCode = "MX-QR
           AND (
             source_code IN ('INEGI_INPC','INEGI_INPP')
             OR source_code LIKE 'SIAP_PECUARIO%'
+            OR source_code = 'SIAP_IVF'
           )
         ORDER BY period_end DESC, indicator_code, variation_basis
         LIMIT 250`,
