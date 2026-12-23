@@ -125,8 +125,8 @@ export function parseSiapLivestockCsv(csvText,options={}){
  if(!has("ANIO","AÑO","YEAR","SOURCE_YEAR")||
     !has("CVEESTADO","CVEENT","ID_ENTIDAD","ID_ESTADO","CLAVE_ENTIDAD")||
     !has("CVEMPIO","CVEMUNICIPIO","ID_MUNICIPIO","CLAVE_MUNICIPIO")||
-    !has("ESPECIE","NOMESPECIE","NOMBRE_ESPECIE")||
-    !has("PRODUCTO","NOMPRODUCTO","NOMBRE_PRODUCTO")||
+    !has("ESPECIE","NOMESPECIE","NOMBRE_ESPECIE","DESC_ESPECIE")||
+    !has("PRODUCTO","NOMPRODUCTO","NOMBRE_PRODUCTO","DESC_PRODUCTO")||
     !has("PRODUCCION","VOLUMEN","VOLUMEN_PRODUCCION")){
   throw new Error("El CSV no coincide con el diccionario SIAP esperado (Año, CveEstado, CveMpio, Especie, Producto, Produccion).");
  }
