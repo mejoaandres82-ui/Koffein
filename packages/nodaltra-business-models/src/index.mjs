@@ -40,9 +40,19 @@ const MODULES = Object.freeze({
     limitation: "La autorización soporta múltiples ubicaciones, pero faltan los flujos completos de alta, edición y administración de sucursales."
   },
   procurement: {
-    status: "planned",
-    name: "Compras y abastecimiento",
-    limitation: "No está implementado en el runtime NODALTRA."
+    status: "implemented",
+    name: "Proveedores, compras y recepción",
+    limitation: "Incluye órdenes, aprobación, recepciones parciales y contabilización opcional de ingredientes; no incluye aún contratos EDI ni compras automatizadas."
+  },
+  carrier_network: {
+    status: "implemented",
+    name: "Transportistas y flota",
+    limitation: "Administra transportistas propios o terceros; la contratación automática y tarifas externas requieren integraciones."
+  },
+  logistics_dispatch: {
+    status: "implemented",
+    name: "Rutas, paradas y entregas",
+    limitation: "Incluye planificación manual, despacho y eventos de entrega; la optimización geoespacial automática requiere un proveedor de mapas/rutas."
   },
   production_bom: {
     status: "planned",
@@ -50,14 +60,14 @@ const MODULES = Object.freeze({
     limitation: "No está implementado en el runtime NODALTRA."
   },
   finance_cash_payments: {
-    status: "planned",
-    name: "Caja, pagos y conciliación",
-    limitation: "No está implementado en el runtime NODALTRA."
+    status: "implemented",
+    name: "Pagos registrados y conciliación",
+    limitation: "Registra cuentas por pagar/cobrar, métodos, estados y conciliación manual; no ejecuta transferencias, cobros con tarjeta ni dispersión bancaria."
   },
   b2b_network: {
-    status: "planned",
-    name: "Comercio B2B y red de proveedores",
-    limitation: "No está implementado en el runtime NODALTRA."
+    status: "implemented",
+    name: "Marketplace y comercio B2B",
+    limitation: "Incluye catálogo publicable y órdenes entre dos tenants con snapshots y estados; no incluye escrow, crédito ni liquidación automática."
   },
   analytics_advanced: {
     status: "planned",
@@ -77,47 +87,58 @@ const INDUSTRIES = Object.freeze({
     name: "Cafetería / tostador",
     description: "Barra, bebidas, catálogo, pedidos, inventario de ingredientes y flujo de preparación.",
     defaultModules: ["identity_access", "catalog_basic", "orders_basic", "kitchen_kds", "inventory_ingredient_ledger"],
-    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "procurement", "finance_cash_payments", "analytics_advanced", "workforce"],
+    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "analytics_advanced", "workforce"],
+    optionalModules: ["procurement", "carrier_network", "logistics_dispatch", "finance_cash_payments", "b2b_network"],
     defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["counter","pickup"], inventoryMode: "ingredients" }
+
   },
   restaurant: {
     code: "restaurant",
     name: "Restaurante",
     description: "Servicio, catálogo, pedidos, cocina e inventario de ingredientes.",
     defaultModules: ["identity_access", "catalog_basic", "orders_basic", "kitchen_kds", "inventory_ingredient_ledger"],
-    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "procurement", "finance_cash_payments", "analytics_advanced", "workforce"],
+    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "analytics_advanced", "workforce"],
+    optionalModules: ["procurement", "carrier_network", "logistics_dispatch", "finance_cash_payments", "b2b_network"],
     defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["counter","table_service","pickup","delivery"], inventoryMode: "ingredients" }
+
   },
   bakery: {
     code: "bakery",
     name: "Panadería / obrador",
     description: "Venta de producto e inventario de ingredientes; lotes y producción requieren módulos futuros.",
     defaultModules: ["identity_access", "catalog_basic", "orders_basic", "inventory_ingredient_ledger"],
-    plannedModules: ["inventory_goods_ledger", "production_bom", "procurement", "finance_cash_payments", "analytics_advanced"],
+    plannedModules: ["inventory_goods_ledger", "production_bom", "analytics_advanced"],
+    optionalModules: ["procurement", "carrier_network", "logistics_dispatch", "finance_cash_payments", "b2b_network"],
     defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["counter","pickup"], inventoryMode: "ingredients" }
+
   },
   supplier_distributor: {
     code: "supplier_distributor",
     name: "Proveedor / distribuidor",
     description: "Catálogo comercial y canal mayorista; control de existencias, compras y ventas B2B siguen en desarrollo.",
     defaultModules: ["identity_access", "catalog_basic"],
-    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "procurement", "b2b_network", "finance_cash_payments", "analytics_advanced"],
+    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "analytics_advanced"],
+    optionalModules: ["procurement", "carrier_network", "logistics_dispatch", "finance_cash_payments", "b2b_network"],
     defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["wholesale"], inventoryMode: "none" }
+
   },
   producer_manufacturer: {
     code: "producer_manufacturer",
     name: "Productor / fabricante",
     description: "Catálogo e inventario de insumos; producción, producto terminado, calidad y trazabilidad siguen en desarrollo.",
     defaultModules: ["identity_access", "catalog_basic", "inventory_ingredient_ledger"],
-    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "production_bom", "procurement", "b2b_network", "finance_cash_payments", "analytics_advanced"],
+    plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "production_bom", "analytics_advanced"],
+    optionalModules: ["procurement", "carrier_network", "logistics_dispatch", "finance_cash_payments", "b2b_network"],
     defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["wholesale"], inventoryMode: "ingredients" }
+
   },
   hybrid_food_network: {
     code: "hybrid_food_network",
     name: "Operación híbrida / red alimentaria",
     description: "Combina servicio, distribución y producción bajo una organización o grupo.",
     defaultModules: ["identity_access", "catalog_basic", "orders_basic", "inventory_ingredient_ledger"],
-    plannedModules: ["kitchen_kds", "inventory_goods_ledger", "inventory_mixed_ledger", "procurement", "production_bom", "finance_cash_payments", "b2b_network", "analytics_advanced", "workforce"],
+    plannedModules: ["kitchen_kds", "inventory_goods_ledger", "inventory_mixed_ledger", "production_bom", "analytics_advanced", "workforce"],
+    optionalModules: ["procurement", "carrier_network", "logistics_dispatch", "finance_cash_payments", "b2b_network"],
     defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["counter","wholesale"], inventoryMode: "ingredients" }
   }
 });
@@ -128,6 +149,7 @@ const ORGANIZATION_STRUCTURES = Object.freeze({
     name: "Negocio independiente",
     status: "implemented",
     limitation: null
+
   },
   multi_location: {
     code: "multi_location",
@@ -163,7 +185,7 @@ const isRecord = value => value !== null && typeof value === "object" && !Array.
 export function listBusinessModels() {
   return Object.values(INDUSTRIES).map(industry => ({
     ...clone(industry),
-    modules: [...new Set([...industry.defaultModules, ...industry.plannedModules])].map(code => ({
+    modules: [...new Set([...industry.defaultModules, ...(industry.optionalModules || []), ...industry.plannedModules])].map(code => ({
       code,
       ...clone(MODULES[code])
     })),
@@ -235,6 +257,7 @@ export function resolveBusinessModel(input) {
     enabledModules: selectedModules,
     modules: selectedModules.map(code => ({ code, ...clone(MODULES[code]) })),
     plannedModules: [...industry.plannedModules],
+    availableModules: [...new Set([...industry.defaultModules, ...(industry.optionalModules || []), ...industry.plannedModules])].sort(),
     partialModules,
     settings
   };
