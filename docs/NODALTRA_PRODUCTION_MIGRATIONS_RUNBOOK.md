@@ -37,3 +37,13 @@ La migración 015 crea perfiles empresariales por tenant y snapshots inmutables 
 ## Restauración y seguridad
 
 Las migraciones de este paquete deben ser aditivas y compatibles hacia atrás. No se ejecutan migraciones destructivas ni se borra información del negocio automáticamente. Mantén la identidad privada de backups age fuera de GitHub y del repositorio.
+
+
+
+## Migración 020 — cierre de exposición en el esquema público
+
+La migración 020 fuerza RLS en `nodaltra_platform_state` y `nodaltra_schema_migrations`. La primera permite al rol `nodaltra_app` leer el estado de bootstrap y completar una única transición desde estado no inicializado; una vez inicializado, la política impide nuevas actualizaciones. La segunda permite únicamente la lectura del registro de checksums al rol de aplicación. Las migraciones siguen ejecutándose con el rol propietario/BYPASSRLS separado del runtime.
+
+También se revoca la ejecución pública (incluidos `anon`, `authenticated` y `service_role`) de las funciones SECURITY DEFINER de dispatch y administración de miembros; el runner de migraciones concede EXECUTE únicamente al rol configurado como `NODALTRA_APP_DB_ROLE`. Se fija `search_path = pg_catalog, public` en las funciones de trigger afectadas.
+
+El pipeline de integración debe comprobar RLS/FORCE RLS para ambas tablas de sistema, lectura de checksums/bootstrap por `nodaltra_app`, y ausencia de EXECUTE para `anon`/usuarios autenticados. No omitir estas verificaciones al promover a producción.

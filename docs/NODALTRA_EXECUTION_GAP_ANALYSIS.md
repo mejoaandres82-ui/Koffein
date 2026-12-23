@@ -262,3 +262,17 @@ La entrega implementa el núcleo API/datos, no todas las capacidades empresarial
 **No se desplegó el Worker ni se aplicaron migraciones a la base Supabase compartida.** Cloudflare confirmó que `nodaltra-api` conserva al 100% la versión `7749c42e-7812-4590-9346-850536e8f022`, desplegada el 11 de diciembre de 2026. El código fusionado aún no es el código que atiende tráfico productivo.
 
 Antes de promoverlo se requiere staging separado de Supabase/Auth/Hyperdrive/Worker, aplicar allí 001–019, probar usuarios reales de al menos dos tenants y dos sucursales con el rol runtime, validar bootstrap/invitaciones, realizar backup y restore en una base desechable, ejecutar smoke tests y registrar SHA = versión desplegada. No se debe usar la base compartida actual como staging ni ejecutar las nuevas migraciones directamente sobre ella sin esa evidencia.
+
+
+
+## Actualización de ejecución — 23 de diciembre de 2026: staging creado y migración 020
+
+Se creó `nodaltra-staging` en la organización NODALTRA Free, región `ca-central-1`, con cotización de $0/mes. Ref: `xsiwxnjrfnnlujgfctsn`. El proyecto está `ACTIVE_HEALTHY`, aislado del proyecto actual de producción y sin copia de datos de clientes.
+
+Se ejecutaron las migraciones 001–020 en orden. La base contiene 50 tablas NODALTRA; las 50 tienen RLS y FORCE RLS, y `nodaltra_schema_migrations` registra 20 versiones con checksum. La prueba transaccional de rol `nodaltra_app` pasó para aislamiento por tenant/location; se verificó `rolbypassrls=false`. Los fixtures usados se revirtieron.
+
+La migración 020 corrige dos exposiciones críticas detectadas por Supabase Security Advisor: activa RLS en `nodaltra_platform_state` y `nodaltra_schema_migrations`, y retira permisos públicos sobre las funciones SECURITY DEFINER de administración/dispatch. También fija el `search_path` de seis funciones. El lint dejó de reportar RLS público deshabilitado, ejecución anónima/autenticada de esas funciones y search_path mutable. Quedan advertencias de rendimiento documentadas en `NODALTRA_FREE_STACK_AND_PERFORMANCE.md`.
+
+**Bloqueos P0 restantes:** crear el login seguro del rol de staging sin compartir contraseñas en código/chat; configurar Hyperdrive apuntando únicamente a `xsiwxnjrfnnlujgfctsn`; definir Worker de staging y sus secretos; conectar Supabase Auth de staging; ejecutar E2E reales de login/bootstrap/invitaciones con dos tenants y dos sucursales; realizar backup + restauración en base desechable. No aplicar 015–020 a producción ni promover Worker hasta completar estos controles.
+
+La producción no fue modificada: el Worker `nodaltra-api` sigue sirviendo el despliegue anterior. El código de hardening 020 está en PR y requiere CI antes de integrarse en `main`.

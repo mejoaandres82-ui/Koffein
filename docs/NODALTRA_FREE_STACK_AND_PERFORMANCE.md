@@ -91,3 +91,21 @@ Medir desde Querétaro TTFB, LCP, INP, CLS, CPU Worker, Hyperdrive y SQL con con
 El release multiempresa se integró en `main` mediante PR #77, commit `29ae008b7c94d02e3746768e1aaa0af24a21abc9`. La validación de NODALTRA sobre el mismo árbol pasó: API 20/20, modelos 11/11, PostgreSQL 16/RLS 65/65 y build Worker. Esto valida el código y las migraciones en CI, no la base Supabase conectada.
 
 El Worker `nodaltra-api` sigue desplegado con el commit anterior del 11 de diciembre y Hyperdrive apunta al proyecto Supabase existente. No se verificó staging independiente, bootstrap/Auth real ni restauración. Por tanto no declarar producción multiempresa hasta completar las compuertas P0 documentadas en `NODALTRA_EXECUTION_GAP_ANALYSIS.md`.
+
+
+
+## Actualización — staging gratuito y hardening 020 (23 de diciembre de 2026)
+
+Se creó el proyecto Supabase independiente `nodaltra-staging` (ref `xsiwxnjrfnnlujgfctsn`) en `ca-central-1`, dentro de la organización NODALTRA Free, cotizado en $0/mes. No se copiaron datos de producción.
+
+En staging se aplicaron secuencialmente las migraciones 001–020, con 20 registros y checksums SHA-256 en `nodaltra_schema_migrations`. El esquema tiene 50 tablas NODALTRA y las 50 aplican RLS + FORCE RLS después de la migración 020. La prueba transaccional con `nodaltra_app` confirmó que el rol no tiene BYPASSRLS y solo ve la empresa/sucursal del contexto; el rollback eliminó los datos de prueba.
+
+La migración 020:
+- activa y fuerza RLS sobre `nodaltra_platform_state` y `nodaltra_schema_migrations`;
+- restringe bootstrap a una transición de una sola vez para el rol de API;
+- revoca ejecución pública de las tres funciones SECURITY DEFINER administrativas;
+- fija `search_path` en seis funciones.
+
+El lint de Supabase ya no reporta los hallazgos críticos RLS-disabled ni las funciones SECURITY DEFINER ejecutables por `anon`/usuarios autenticados. Persisten avisos de rendimiento (51 políticas con InitPlan, 12 políticas permisivas múltiples y un índice duplicado), además de recomendaciones informativas de índices.
+
+**Todavía no existe un Worker/Hyperdrive de staging desplegado.** El rol `nodaltra_app` en staging permanece NOLOGIN/NOBYPASSRLS. Falta generar/configurar una credencial de conexión segura, crear su Hyperdrive independiente, configurar Supabase Auth y publicar el Worker de staging. Producción permanece intacta.
