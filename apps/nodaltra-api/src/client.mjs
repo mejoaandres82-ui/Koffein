@@ -532,6 +532,42 @@ root.addEventListener("submit",async event=>{
   try{await api("/api/agro/network/lots",{method:"POST",body:JSON.stringify(body)});toast("Lote registrado con trazabilidad.");await loadTab();}
   catch(e){toast(e.message,true);}
  }
+ if(event.target.id==="agro-herd-form"){
+  event.preventDefault();
+  const v=Object.fromEntries(new FormData(event.target).entries());
+  const body={productionUnitId:v.productionUnitId,batchCode:v.batchCode,speciesName:v.speciesName,speciesCode:v.speciesName.toLowerCase().includes("bovin")?"BOVINE":v.speciesName.toLowerCase().includes("porc")?"SWINE":v.speciesName.toLowerCase().includes("ov")?"OVINE":null,breedOrLine:v.breedOrLine,productionPurpose:v.productionPurpose,animalCount:Number(v.animalCount),averageLiveWeightKg:v.averageLiveWeightKg===""?null:Number(v.averageLiveWeightKg),startedOn:v.startedOn||null};
+  try{await api("/api/agro/network/herds",{method:"POST",body:JSON.stringify(body)});toast("Hato registrado.");await loadTab();}
+  catch(e){toast(e.message,true);}
+ }
+ if(event.target.matches(".agro-herd-event-form")){
+  event.preventDefault();
+  const form=event.target,v=Object.fromEntries(new FormData(form).entries()),herdId=form.dataset.herdId;
+  const family=v.eventFamily,key=crypto.randomUUID(),count=Number(v.count||1),quantity=v.quantity===""?null:Number(v.quantity);
+  if(!Number.isSafeInteger(count)||count<1){toast("El número de cabezas debe ser un entero mayor que cero.",true);return;}
+  let path="",body={idempotencyKey:key,notes:v.notes||undefined};
+  if(family==="health"){
+   path="health";body={...body,eventType:v.eventType,animalsAffected:count,severity:v.severity||"unknown",diagnosis:v.notes||undefined,withdrawalDays:0};
+  }else if(family==="feed"){
+   path="feed";
+   if(quantity===null||!Number.isFinite(quantity)||quantity<=0){toast("Captura una cantidad de alimento válida.",true);return;}
+   const cost=v.costMxn===""?null:Number(v.costMxn);
+   if(cost!==null&&(!Number.isFinite(cost)||cost<0||cost*100>Number.MAX_SAFE_INTEGER)){toast("Costo de alimento inválido.",true);return;}
+   body={...body,feedType:v.eventType,ingredientOrProduct:v.notes||undefined,quantity,quantityUnit:v.quantityUnit,costMinor:cost===null?null:Math.round(cost*100),currency:"MXN"};
+  }else if(family==="weight"){
+   path="weights";
+   if(quantity===null||!Number.isFinite(quantity)||quantity<=0){toast("Captura el peso promedio válido.",true);return;}
+   body={...body,animalsSampled:count,averageWeightKg:quantity,method:v.notes||"Captura operativa"};
+  }else if(family==="reproduction"){
+   path="reproduction";body={...body,eventType:v.eventType,animalsInvolved:count,offspringCount:quantity===null?null:quantity,eventOutcome:v.notes||undefined};
+  }else if(family==="movement"){
+   path="movements";body={...body,movementType:v.eventType,animalsMoved:count,destinationHerdBatchId:v.destinationHerdBatchId||null,externalDocumentStatus:v.siniigaReference?"evidence_recorded":"not_connected",siniigaReference:v.siniigaReference||undefined,documentEvidence:v.siniigaReference?[{reference:v.siniigaReference,source:"manual"}]:[]};
+  }else{toast("Tipo de registro pecuario no válido.",true);return;}
+  try{
+   const result=await api("/api/agro/network/herds/"+encodeURIComponent(herdId)+"/"+path,{method:"POST",body:JSON.stringify(body)});
+   toast(result.replayed?"El evento ya existía; no se duplicó.":"Evento pecuario registrado.");
+   await loadTab();
+  }catch(e){toast(e.message,true);}
+ }
  if(event.target.id==="agro-offer-form"){
   event.preventDefault();const v=Object.fromEntries(new FormData(event.target).entries()),price=Number(v.priceMxn);
   if(!Number.isFinite(price)||price<0||Math.round(price*100)>Number.MAX_SAFE_INTEGER){toast("Precio inválido.",true);return;}
@@ -603,6 +639,16 @@ root.addEventListener("click",async event=>{
    const result=await api("/api/agro/network/lots/"+encodeURIComponent(lotId)+"/traceability");
    const target=$("#agro-trace-"+lotId);
    if(target)target.innerHTML=(result.events||[]).map(item=>'<article class="list-card"><div><strong>'+esc(item.eventType)+'</strong><small>'+date(item.occurredAt)+' · secuencia '+esc(item.sequence)+'</small><small>'+esc(JSON.stringify(item.details||{}))+'</small></div><span class="pill">'+esc((item.eventHash||"").slice(0,12))+'</span></article>').join("")||'<p class="empty">Este lote aún no tiene eventos.</p>';
+  }catch(e){toast(e.message,true);}
+  return;
+ }
+ const herdEventsButton=event.target.closest("[data-herd-events]");
+ if(herdEventsButton){
+  const herdId=herdEventsButton.dataset.herdEvents;
+  try{
+   const result=await api("/api/agro/network/herds/"+encodeURIComponent(herdId)+"/events");
+   const target=$("#herd-events-"+herdId);
+   if(target)target.innerHTML=(result.events||[]).map(item=>'<article class="list-card"><div><strong>'+esc(item.category)+' · '+esc(item.event_type)+'</strong><small>'+date(item.event_at)+' · '+esc(JSON.stringify(item.details||{}))+'</small></div></article>').join("")||'<p class="empty">Sin eventos registrados para este hato.</p>';
   }catch(e){toast(e.message,true);}
   return;
  }
