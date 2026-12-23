@@ -18,6 +18,7 @@ import { createInvitation, listInvitations, revokeInvitation, acceptInvitation }
 import { readManagedCatalog, setCatalogSourceMode, createCatalogItem, updateCatalogItem } from "../../../packages/nodaltra-postgres-command-ledger/src/catalog-management.mjs";
 import { assertBusinessModelModule, listBusinessModels, resolveBusinessModel } from "../../../packages/nodaltra-business-models/src/index.mjs";
 import { readAgroEconomicIntelligence } from "./agro-economic-intelligence.mjs";
+import { readAgroLivestockIntelligence } from "./agro-livestock-intelligence.mjs";
 
 const SECURITY_HEADERS = {
   "cache-control": "no-store",
@@ -797,6 +798,23 @@ app.get("/api/agro/economic-intelligence", async context => {
     scopeHeaders(context),
     "operations.read",
     client => readAgroEconomicIntelligence(client, { stateCode })
+  );
+  return context.json(intelligence);
+});
+
+// SIAP livestock production, producer/consumer price indicators and official sources.
+app.get("/api/agro/livestock", async context => {
+  const user = await requireUser(context, context.env || {});
+  const stateCode = String(context.req.query("state") || "MX-QRO").trim().toUpperCase();
+  if (!/^MX-[A-Z]{3}$/.test(stateCode)) {
+    throw new HttpInputError("INVALID_STATE_CODE", "Usa una clave geográfica con formato MX-XXX.");
+  }
+  const intelligence = await withAuthorizedScope(
+    context.env || {},
+    user,
+    scopeHeaders(context),
+    "operations.read",
+    client => readAgroLivestockIntelligence(client, { stateCode })
   );
   return context.json(intelligence);
 });
