@@ -8,15 +8,17 @@ export const MIGRATION_FILES=Object.freeze([
  '001_command_ledger.sql','002_order_vertical_slice.sql','003_device_registry_catalog_sync.sql',
  '004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql',
  '007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql','009_identity_authorization.sql',
- '010_inventory_ledger.sql','011_membership_invitations.sql','012_multi_tenant_dispatcher.sql','013_member_administration.sql','014_catalog_management.sql','015_business_model_profiles.sql','016_operational_catalog_and_public_menu.sql',
- '017_economic_network.sql',
-  '018_b2b_order_lines.sql',
-  '019_economic_network_integrity.sql',
-  '020_public_schema_rls_and_definer_hardening.sql',
-  '021_agro_reference_data_permissions.sql',
-  '022_agro_runtime_privileges_and_public_views.sql',
- '023_agro_public_views_security_invoker.sql',
- '024_agro_public_view_select_only.sql'
+ '010_inventory_ledger.sql','011_membership_invitations.sql','012_multi_tenant_dispatcher.sql',
+ '013_member_administration.sql','014_catalog_management.sql','015_business_model_profiles.sql',
+ '016_operational_catalog_and_public_menu.sql',
+ '017_economic_network.sql','018_b2b_order_lines.sql','019_economic_network_integrity.sql',
+ '020_public_schema_rls_and_definer_hardening.sql','021_agro_reference_data_permissions.sql',
+ '022_agro_official_economic_intelligence.sql','023_livestock_economic_intelligence.sql',
+ '024_agro_livestock_data_pipeline.sql','025_agro_reference_data_permissions.sql',
+ '026_agro_livestock_ingestion_policy_hardening.sql','027_siap_livestock_source_registry.sql',
+ '028_agro_producer_buyer_network.sql','029_agro_business_model_industries.sql',
+ '030_agro_runtime_privileges_and_public_views.sql','031_agro_public_views_security_invoker.sql',
+ '032_agro_public_view_select_only.sql'
 ]);
 
 export async function createPostgresPool({connectionString=process.env.DATABASE_URL,max=10,connectionTimeoutMillis=5000,idleTimeoutMillis=30000}={}){
