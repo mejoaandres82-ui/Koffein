@@ -2,6 +2,8 @@
 -- Births and inbound transfers can legitimately make current animal_count
 -- exceed opening_animal_count.
 ALTER TABLE public.nodaltra_agro_herd_batches
+  DROP CONSTRAINT IF EXISTS nodaltra_agro_herd_batches_opening_animal_count_check;
+ALTER TABLE public.nodaltra_agro_herd_batches
   DROP CONSTRAINT IF EXISTS nodaltra_agro_herd_batches_check;
 
 DO $$
