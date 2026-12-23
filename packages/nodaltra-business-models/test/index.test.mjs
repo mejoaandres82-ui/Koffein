@@ -18,7 +18,10 @@ test("publica perfiles por giro sin afirmar capacidades que siguen planeadas", (
     "supplier_distributor"
   ]);
   const supplier = getBusinessModel("supplier_distributor");
-  assert.ok(supplier.modules.some(module => module.code === "b2b_network" && module.status === "planned"));
+  assert.ok(supplier.modules.some(module => module.code === "b2b_network" && module.status === "implemented"));
+  assert.ok(supplier.modules.some(module => module.code === "procurement" && module.status === "implemented"));
+  assert.ok(supplier.modules.some(module => module.code === "carrier_network" && module.status === "implemented"));
+  assert.ok(supplier.modules.some(module => module.code === "logistics_dispatch" && module.status === "implemented"));
   assert.ok(supplier.modules.some(module => module.code === "inventory_goods_ledger" && module.status === "planned"));
   assert.equal(supplier.defaultModules.includes("inventory_ingredient_ledger"), false);
 });
@@ -71,14 +74,12 @@ test("impide ajustes de inventario incompatibles con los módulos del perfil", (
   );
 });
 
-test("no permite activar módulos B2B que todavía no están implementados", () => {
-  assert.throws(
-    () => resolveBusinessModel({
-      industryCode: "supplier_distributor",
-      enabledModules: ["b2b_network"]
-    }),
-    { code: "MODULE_NOT_IMPLEMENTED" }
-  );
+test("permite habilitar los dominios económicos opcionales en un perfil proveedor", () => {
+  const result = resolveBusinessModel({ industryCode: "supplier_distributor", enabledModules: ["procurement","carrier_network","logistics_dispatch","finance_cash_payments","b2b_network"] });
+  for (const module of ["procurement","carrier_network","logistics_dispatch","finance_cash_payments","b2b_network"]) {
+    assert.ok(result.enabledModules.includes(module));
+    assert.equal(result.modules.find(item => item.code === module).status, "implemented");
+  }
 });
 
 test("rechaza estructuras de franquicia que aún no tienen reglas ni permisos", () => {
@@ -109,12 +110,16 @@ test("el servidor solo permite módulos implementados que estén habilitados en 
   assert.equal(assertBusinessModelModule(profile, "catalog_basic"), true);
   assert.throws(
     () => assertBusinessModelModule(profile, "procurement"),
-    { code: "MODULE_NOT_IMPLEMENTED", status: 403 }
+    { code: "MODULE_NOT_ENABLED", status: 403 }
   );
   assert.throws(
     () => assertBusinessModelModule(profile, "b2b_network"),
-    { code: "MODULE_NOT_IMPLEMENTED", status: 403 }
+    { code: "MODULE_NOT_ENABLED", status: 403 }
   );
+  const enabled = resolveBusinessModel({ industryCode: "restaurant", enabledModules: ["procurement","carrier_network","logistics_dispatch","finance_cash_payments","b2b_network"] });
+  assert.equal(assertBusinessModelModule(enabled, "procurement"), true);
+  assert.equal(assertBusinessModelModule(enabled, "b2b_network"), true);
+  assert.throws(() => assertBusinessModelModule(enabled, "production_bom"), { code: "MODULE_NOT_IMPLEMENTED", status: 403 });
   assert.throws(
     () => assertBusinessModelModule({ ...profile, enabledModules: ["identity_access"] }, "catalog_basic"),
     { code: "MODULE_NOT_ENABLED", status: 403 }

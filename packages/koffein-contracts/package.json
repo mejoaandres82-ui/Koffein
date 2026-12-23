@@ -13,6 +13,18 @@
     "./schemas/purchase-order": "./schemas/purchase-order.schema.json",
     "./schemas/goods-receipt": "./schemas/goods-receipt.schema.json",
     "./schemas/recipe-version": "./schemas/recipe-version.schema.json",
-    "./schemas/audit-event": "./schemas/audit-event.schema.json"
+    "./schemas/audit-event": "./schemas/audit-event.schema.json",
+    "./schemas/nodaltra-supplier": "./schemas/nodaltra-supplier.schema.json",
+    "./schemas/nodaltra-supplier-item": "./schemas/nodaltra-supplier-item.schema.json",
+    "./schemas/nodaltra-purchase-order": "./schemas/nodaltra-purchase-order.schema.json",
+    "./schemas/nodaltra-goods-receipt": "./schemas/nodaltra-goods-receipt.schema.json",
+    "./schemas/nodaltra-carrier": "./schemas/nodaltra-carrier.schema.json",
+    "./schemas/nodaltra-route": "./schemas/nodaltra-route.schema.json",
+    "./schemas/nodaltra-route-stop": "./schemas/nodaltra-route-stop.schema.json",
+    "./schemas/nodaltra-shipment": "./schemas/nodaltra-shipment.schema.json",
+    "./schemas/nodaltra-payment": "./schemas/nodaltra-payment.schema.json",
+    "./schemas/nodaltra-reconciliation": "./schemas/nodaltra-reconciliation.schema.json",
+    "./schemas/nodaltra-b2b-listing": "./schemas/nodaltra-b2b-listing.schema.json",
+    "./schemas/nodaltra-b2b-order": "./schemas/nodaltra-b2b-order.schema.json"
   }
 }

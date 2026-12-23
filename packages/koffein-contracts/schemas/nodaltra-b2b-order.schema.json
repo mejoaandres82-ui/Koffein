@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nodaltra:schema:b2b-order:v1",
+  "title": "NODALTRA B2B Order",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "orderId",
+    "buyerTenantId",
+    "buyerLocationId",
+    "sellerTenantId",
+    "sellerLocationId",
+    "listingId",
+    "status",
+    "quantity",
+    "unitPriceMinor",
+    "totalMinor",
+    "currency"
+  ],
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "buyerTenantId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "buyerLocationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sellerTenantId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sellerLocationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "listingId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "status": {
+      "enum": [
+        "submitted",
+        "accepted",
+        "rejected",
+        "processing",
+        "ready",
+        "dispatched",
+        "delivered",
+        "completed",
+        "cancelled"
+      ]
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "unit"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "quantity": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,6})?$"
+    },
+    "unitPriceMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "totalMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "buyerNote": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sellerNote": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

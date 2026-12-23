@@ -5,6 +5,7 @@ import { AuthError, login, logout, readAccessToken, readRefreshToken, refresh, r
 import { AuthorizationError, authorizeScope, getUserScopes } from "./authorization.mjs";
 import { HttpInputError, errorResponse, readBodyText, readJson, scopeHeaders } from "./http.mjs";
 import { readKitchenOverview } from "./kitchen.mjs";
+import economicNetworkApi from "./economic-network.mjs";
 import { executeCommandIngress } from "../../../apps/koffein-control/command-ingress.mjs";
 import { createOrderSubmitHandler } from "../../../packages/nodaltra-postgres-command-ledger/src/order-submit.mjs";
 import { createOrderAcceptHandler } from "../../../packages/nodaltra-postgres-command-ledger/src/order-accept.mjs";
@@ -73,7 +74,8 @@ app.use("*", async (context, next) => {
     .replace(/^\/api\/devices\/[^/]+\/revoke$/, "/api/devices/:deviceId/revoke")
     .replace(/^\/api\/members\/[^/]+\/suspend$/, "/api/members/:membershipId/suspend")
     .replace(/^\/api\/members\/invitations\/[^/]+\/revoke$/, "/api/members/invitations/:invitationId/revoke")
-    .replace(/^\/api\/catalog\/items\/[^/]+$/, "/api/catalog/items/:itemId");
+    .replace(/^\/api\/catalog\/items\/[^/]+$/, "/api/catalog/items/:itemId")
+    .replace(/^\/api\/economic\/(suppliers|purchase-orders|routes|shipments|payments|marketplace\/orders)\/[^/]+(?:\/[^/]+)?$/, "/api/economic/:resource/:id");
 
   try {
     // Apply abuse controls independently of Origin: non-browser clients can
@@ -91,6 +93,7 @@ app.use("*", async (context, next) => {
         path === "/api/devices/register" ||
         path.startsWith("/api/inventory/") ||
         path.startsWith("/api/catalog/") ||
+        path.startsWith("/api/economic/") ||
         path.startsWith("/api/members/invitations") ||
         /^\/api\/devices\/[^/]+\/revoke$/.test(path)
       ) {
@@ -132,6 +135,7 @@ app.use("*", async (context, next) => {
 });
 
 app.onError((error, context) => errorResponse(context, error));
+app.route("/api/economic", economicNetworkApi);
 
 const getPool = env => createPgPool(env);
 
@@ -342,10 +346,10 @@ app.post("/api/platform/bootstrap", async context => {
   const roleId = randomUUID();
   const bindingId = randomUUID();
   const roles = [
-    { roleId, code: "owner", name: "Propietario", permissions: ["operations.read", "operations.manage", "team.manage", "platform.organization.manage", "catalog.manage"] },
-    { roleId: randomUUID(), code: "manager", name: "Gerente", permissions: ["operations.read", "operations.manage", "team.manage", "catalog.manage"] },
-    { roleId: randomUUID(), code: "operator", name: "Operador", permissions: ["operations.read", "operations.manage"] },
-    { roleId: randomUUID(), code: "viewer", name: "Solo lectura", permissions: ["operations.read"] }
+    { roleId, code: "owner", name: "Propietario", permissions: ["operations.read", "operations.manage", "team.manage", "platform.organization.manage", "catalog.manage", "procurement.read", "procurement.manage", "logistics.read", "logistics.manage", "finance.read", "finance.manage", "b2b.read", "b2b.manage"] },
+    { roleId: randomUUID(), code: "manager", name: "Gerente", permissions: ["operations.read", "operations.manage", "team.manage", "catalog.manage", "procurement.read", "procurement.manage", "logistics.read", "logistics.manage", "finance.read", "finance.manage", "b2b.read", "b2b.manage"] },
+    { roleId: randomUUID(), code: "operator", name: "Operador", permissions: ["operations.read", "operations.manage", "procurement.read", "logistics.read", "finance.read", "b2b.read"] },
+    { roleId: randomUUID(), code: "viewer", name: "Solo lectura", permissions: ["operations.read", "procurement.read", "logistics.read", "finance.read", "b2b.read"] }
   ];
   await withTransaction(getPool(context.env || {}), async client => {
     await client.query("SELECT set_config('app.user_id',$1,true)", [user.userId]);

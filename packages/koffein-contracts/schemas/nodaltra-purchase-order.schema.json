@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nodaltra:schema:purchase-order:v1",
+  "title": "NODALTRA Purchase Order",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "purchaseOrderId",
+    "orderNumber",
+    "supplierId",
+    "status",
+    "currency",
+    "subtotalMinor",
+    "taxMinor",
+    "totalMinor",
+    "idempotencyKey",
+    "createdAt",
+    "lines"
+  ],
+  "properties": {
+    "purchaseOrderId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "orderNumber": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "supplierId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "submitted",
+        "approved",
+        "ordered",
+        "partially_received",
+        "received",
+        "cancelled"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "subtotalMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "taxMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "totalMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expectedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 180
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "submittedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approvedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approvedBy": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "orderedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lineId",
+          "lineNumber",
+          "name",
+          "quantityOrdered",
+          "purchaseUnit",
+          "unitPriceMinor",
+          "lineTotalMinor"
+        ],
+        "properties": {
+          "lineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lineNumber": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "supplierItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "quantityOrdered": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,6})?$"
+          },
+          "quantityReceived": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,6})?$"
+          },
+          "purchaseUnit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "inventoryIngredientId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unitPriceMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lineTotalMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

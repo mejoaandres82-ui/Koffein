@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nodaltra:schema:shipment:v1",
+  "title": "NODALTRA Shipment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "shipmentId",
+    "sourceType",
+    "direction",
+    "status",
+    "recipientName",
+    "address",
+    "idempotencyKey"
+  ],
+  "properties": {
+    "shipmentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sourceType": {
+      "enum": [
+        "purchase_order",
+        "b2b_order",
+        "manual"
+      ]
+    },
+    "sourceId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "direction": {
+      "enum": [
+        "inbound",
+        "outbound"
+      ]
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "dispatched",
+        "in_transit",
+        "delivered",
+        "failed",
+        "returned",
+        "cancelled"
+      ]
+    },
+    "carrierId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "trackingNumber": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recipientName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "recipientPhone": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "address": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "expectedDeliveryAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dispatchedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deliveredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 180
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

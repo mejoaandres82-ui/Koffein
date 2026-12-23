@@ -25,12 +25,12 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     assert.deepEqual(await assertMigrationsCurrent(app), { ready: true, migrations: MIGRATION_FILES.length });
     const userA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
     const userB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-    await admin.query("INSERT INTO nodaltra_tenants(tenant_id,name) VALUES ('tenant-a','Tenant A'),('tenant-b','Tenant B')");
+    await admin.query("INSERT INTO nodaltra_tenants(tenant_id,name) VALUES ('tenant-a','Tenant A'),('tenant-b','Tenant B'),('tenant-c','Tenant C')");
     const modelProfile = { schemaVersion:1, industryCode:"restaurant", organizationStructure:"single_location", enabledModules:["identity_access","catalog_basic","orders_basic","kitchen_kds","inventory_ingredient_ledger"], settings:{ currencyCode:"MXN", timeZone:"America/Mexico_City", channels:["counter","pickup"], inventoryMode:"ingredients" } };
     await admin.query("INSERT INTO nodaltra_business_model_profiles(tenant_id,schema_version,industry_code,organization_structure,revision,profile_json,updated_by) VALUES ('tenant-a',1,'restaurant','single_location',1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
     await admin.query("INSERT INTO nodaltra_business_model_profile_revisions(tenant_id,revision,schema_version,profile_json,changed_by) VALUES ('tenant-a',1,1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
 
-    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions'];
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions','nodaltra_supplier_accounts','nodaltra_supplier_items','nodaltra_purchase_orders','nodaltra_purchase_order_lines','nodaltra_goods_receipts','nodaltra_goods_receipt_lines','nodaltra_carriers','nodaltra_logistics_routes','nodaltra_shipments','nodaltra_route_stops','nodaltra_shipment_events','nodaltra_payment_records','nodaltra_payment_events','nodaltra_reconciliation_batches','nodaltra_reconciliation_lines','nodaltra_b2b_listings','nodaltra_b2b_orders','nodaltra_b2b_order_lines','nodaltra_b2b_order_events'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
     assert.equal(flags.rowCount, protectedTables.length);
     for (const row of flags.rows) {
@@ -46,8 +46,16 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("INSERT INTO nodaltra_product_recipes(tenant_id,location_id,product_id) VALUES ('tenant-a','location-a','sku-a')");
     await admin.query("INSERT INTO nodaltra_product_recipe_lines(tenant_id,location_id,product_id,ingredient_id,quantity_per_product) VALUES ('tenant-a','location-a','sku-a','beans',18)");
     await admin.query("INSERT INTO nodaltra_inventory_movements(tenant_id,location_id,movement_id,ingredient_id,movement_type,quantity_delta,unit_cost_minor,idempotency_key,request_hash,actor_id) VALUES ('tenant-a','location-a','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','beans','receipt',1000,20,'seed:beans','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','admin')");
-    await admin.query("INSERT INTO nodaltra_locations(tenant_id,location_id,name) VALUES ('tenant-a','location-a','Location A'),('tenant-a','location-a2','Location A2'),('tenant-b','location-b','Location B')");
+    await admin.query("INSERT INTO nodaltra_locations(tenant_id,location_id,name) VALUES ('tenant-a','location-a','Location A'),('tenant-a','location-a2','Location A2'),('tenant-b','location-b','Location B'),('tenant-c','location-c','Location C')");
     await admin.query("INSERT INTO nodaltra_memberships(tenant_id,membership_id,user_id,email,display_name) VALUES ('tenant-a','11111111-1111-4111-8111-111111111111',$1,'a@example.com','User A'),('tenant-b','22222222-2222-4222-8222-222222222222',$2,'b@example.com','User B')",[userA,userB]);
+    await admin.query(
+      "INSERT INTO nodaltra_supplier_accounts(tenant_id,location_id,supplier_id,display_name,status,verification_status,created_by) VALUES ('tenant-a','location-a','88888888-8888-4888-8888-888888888888','Supplier A','active','pending',$1)",
+      [userA]
+    );
+    await admin.query(
+      "INSERT INTO nodaltra_b2b_listings(tenant_id,location_id,listing_id,title,description,category,unit,price_minor,currency,minimum_quantity,available_quantity,region,status,published,created_by) VALUES ('tenant-b','location-b','99999999-9999-4999-8999-999999999999','Coffee beans wholesale','Green coffee','Coffee','kg',2000,'MXN',1,100,'Queretaro','active',true,$1)",
+      [userB]
+    );
     const migration015 = await readFile(new URL("../migrations/015_business_model_profiles.sql", import.meta.url), "utf8");
     await admin.query(migration015);
     const backfilledProfile = await admin.query("SELECT industry_code,organization_structure,revision,profile_json->'enabledModules' AS modules FROM nodaltra_business_model_profiles WHERE tenant_id='tenant-b'");
@@ -99,6 +107,52 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       assert.deepEqual(visibleModelProfile.rows.map(row => ({industry_code:row.industry_code,revision:row.revision})),[{industry_code:'restaurant',revision:'1'}],'business model configuration is tenant scoped');
       const visibleModelRevisions = await client.query('SELECT revision FROM nodaltra_business_model_profile_revisions ORDER BY revision');
       assert.deepEqual(visibleModelRevisions.rows.map(row=>row.revision),['1'],'profile history is tenant scoped');
+      // Buyer-side creation is scoped to tenant A and the selected location.
+      await client.query(
+        "INSERT INTO nodaltra_b2b_orders(buyer_tenant_id,buyer_location_id,seller_tenant_id,seller_location_id,order_id,listing_id,status,item_snapshot,quantity,unit_price_minor,total_minor,currency,idempotency_key,created_by) VALUES ('tenant-a','location-a','tenant-b','location-b','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','99999999-9999-4999-8999-999999999999','submitted',$1::jsonb,2,2000,4000,'MXN','b2b-order-test-key-001',$2)",
+        [JSON.stringify({title:"Coffee beans wholesale",unit:"kg"}),userA]
+      );
+      await client.query(
+        "INSERT INTO nodaltra_b2b_order_lines(buyer_tenant_id,buyer_location_id,seller_tenant_id,seller_location_id,order_id,line_id,listing_id,title_snapshot,quantity,unit,unit_price_minor,line_total_minor,currency) VALUES ('tenant-a','location-a','tenant-b','location-b','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1','99999999-9999-4999-8999-999999999999','Coffee beans wholesale',2,'kg',2000,4000,'MXN')"
+      );
+      const supplierVisible = await client.query("SELECT supplier_id FROM nodaltra_supplier_accounts");
+      assert.deepEqual(supplierVisible.rows.map(row=>row.supplier_id),['88888888-8888-4888-8888-888888888888']);
+      const publicListingVisible = await client.query("SELECT listing_id FROM nodaltra_b2b_listings WHERE published=true");
+      assert.deepEqual(publicListingVisible.rows.map(row=>row.listing_id),['99999999-9999-4999-8999-999999999999'],'published listings are searchable across tenants');
+      const buyerOrderVisible = await client.query("SELECT order_id FROM nodaltra_b2b_orders");
+      assert.deepEqual(buyerOrderVisible.rows.map(row=>row.order_id),['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1']);
+      const buyerLineVisible = await client.query("SELECT line_id FROM nodaltra_b2b_order_lines");
+      assert.deepEqual(buyerLineVisible.rows.map(row=>row.line_id),['bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1']);
+      // Seller can read the transaction, but cannot modify the buyer's note.
+      await client.query("SELECT set_config('app.tenant_id','tenant-b',true),set_config('app.location_id','location-b',true),set_config('app.user_id',$1,true)",[userB]);
+      const sellerOrderVisible = await client.query("SELECT order_id FROM nodaltra_b2b_orders");
+      assert.deepEqual(sellerOrderVisible.rows.map(row=>row.order_id),['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1']);
+      await client.query("UPDATE nodaltra_b2b_orders SET status='accepted',seller_note='Accepted' WHERE order_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'");
+      await client.query('SAVEPOINT seller_cannot_edit_buyer_note');
+      await assert.rejects(
+        () => client.query("UPDATE nodaltra_b2b_orders SET buyer_note='Tampered' WHERE order_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'"),
+        error => error.code === '42501'
+      );
+      await client.query('ROLLBACK TO SAVEPOINT seller_cannot_edit_buyer_note');
+      await client.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true),set_config('app.user_id',$1,true)",[userA]);
+      await client.query("UPDATE nodaltra_b2b_orders SET status='cancelled',buyer_note='Cancelled by buyer' WHERE order_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'");
+      await client.query('SAVEPOINT buyer_cannot_edit_seller_note');
+      await assert.rejects(
+        () => client.query("UPDATE nodaltra_b2b_orders SET seller_note='Tampered' WHERE order_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'"),
+        error => error.code === '42501'
+      );
+      await client.query('ROLLBACK TO SAVEPOINT buyer_cannot_edit_seller_note');
+
+      await client.query("SELECT set_config('app.tenant_id','tenant-c',true),set_config('app.location_id','location-c',true),set_config('app.user_id',$1,true)",[userA]);
+      const unrelatedSuppliers = await client.query("SELECT supplier_id FROM nodaltra_supplier_accounts");
+      const unrelatedOrders = await client.query("SELECT order_id FROM nodaltra_b2b_orders");
+      const unrelatedLines = await client.query("SELECT line_id FROM nodaltra_b2b_order_lines");
+      const unrelatedPublicListings = await client.query("SELECT listing_id FROM nodaltra_b2b_listings WHERE published=true");
+      assert.equal(unrelatedSuppliers.rowCount,0,'unrelated tenant cannot read private supplier data');
+      assert.equal(unrelatedOrders.rowCount,0,'unrelated tenant cannot read B2B transaction envelopes');
+      assert.equal(unrelatedLines.rowCount,0,'unrelated tenant cannot read B2B line snapshots');
+      assert.equal(unrelatedPublicListings.rowCount,1,'unrelated tenant can browse only intentionally published listing data');
+      await client.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true),set_config('app.user_id',$1,true)",[userA]);
       await client.query('SAVEPOINT tenant_violation');
       await assert.rejects(
         () => client.query("INSERT INTO nodaltra_catalog_items(tenant_id,location_id,item_id,name,price_minor,currency,status,catalog_version) VALUES ('tenant-b','location-b','forbidden','Forbidden',1,'MXN','active','0001')"),
