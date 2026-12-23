@@ -23,6 +23,7 @@ Koffein se desarrolla como tres aplicaciones conectadas, no como una única inte
 
 - [NODALTRA Enterprise Architecture Blueprint](docs/NODALTRA_ENTERPRISE_ARCHITECTURE_BLUEPRINT.md) — arquitectura objetivo multiempresa, dominios, modelo de datos, integridad, seguridad, infraestructura, operación offline, fases y criterios de aceptación.
 - [NODALTRA execution gap analysis](docs/NODALTRA_EXECUTION_GAP_ANALYSIS.md) — auditoría del repositorio, CI, Worker/Hyperdrive, brechas priorizadas, dependencias y ruta de ejecución.
+- [NODALTRA Agro — inteligencia económica oficial](docs/NODALTRA_AGRO_OFFICIAL_ECONOMIC_INTELLIGENCE.md) — INPC, INPP, SIAP, SNIIM Querétaro, PIBE, ITAEE, EAIM, metodología y API de solo lectura.
 
 - [Perfil comercial de Koffein y catálogo inicial de cafés](docs/KOFFEIN_BUSINESS_PROFILE.md)
 - [Investigación de repositorios GitHub, estrellas y licencias](docs/GITHUB_REPOSITORY_RESEARCH_2026-12-09.md)
