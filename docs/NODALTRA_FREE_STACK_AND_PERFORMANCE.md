@@ -61,7 +61,7 @@ Es una solución sin costo inicial dentro de las cuotas gratuitas, no infraestru
 - La versión activa observada del Worker era la 13, desplegada con el commit 7d346263c1e4d9bfced712c4655df82ff5d21f3c a las 02:01 UTC del 11 de diciembre. El HEAD inspeccionado pasó CI alrededor de las 02:36 UTC. El despliegue observado, por tanto, no coincide con el HEAD auditado.
 - Hyperdrive reportó un límite de cinco conexiones al origen y caché desactivada. Logs y traces están configurados; eso no demuestra alertas ni correlación operativa.
 - El workflow de producción se ejecuta solo mediante workflow_dispatch, aplica migraciones y tiene smoke test de /healthz, shell SPA y /readyz. En el CI auditado el despliegue fue omitido.
-- La rama contiene 15 migraciones (001–015), probadas en PostgreSQL 16 efímero con RLS/FORCE RLS y aislamiento tenant/location. No se comprobó el estado de la base productiva.
+- La release integrada en main contiene 16 migraciones (001–016), probadas en PostgreSQL 16 efímero con RLS/FORCE RLS y aislamiento tenant/location. No se comprobó el estado de la base productiva.
 - El backup del workflow principal usa age y artefactos Actions con retención de 14 días. El job fue omitido en el run auditado. La ruta R2 adicional solo existe en la rama de desarrollo y debe ser opcional/manual.
 
 ## Bloqueos de despliegue y rendimiento
@@ -84,3 +84,10 @@ apps/koffein-control mantiene un recorrido local separado; no se debe asumir que
 ## Validación de rendimiento
 
 Medir desde Querétaro TTFB, LCP, INP, CLS, CPU Worker, Hyperdrive y SQL con conexiones frías/calientes. Playwright debe correr contra staging y k6 con datos sintéticos. Registrar p50/p95/p99, error rate, concurrencia y SHA desplegado.
+
+
+## Actualización — 23 de diciembre de 2026
+
+El release multiempresa se integró en `main` mediante PR #77, commit `29ae008b7c94d02e3746768e1aaa0af24a21abc9`. La validación de NODALTRA sobre el mismo árbol pasó: API 20/20, modelos 11/11, PostgreSQL 16/RLS 65/65 y build Worker. Esto valida el código y las migraciones en CI, no la base Supabase conectada.
+
+El Worker `nodaltra-api` sigue desplegado con el commit anterior del 11 de diciembre y Hyperdrive apunta al proyecto Supabase existente. No se verificó staging independiente, bootstrap/Auth real ni restauración. Por tanto no declarar producción multiempresa hasta completar las compuertas P0 documentadas en `NODALTRA_EXECUTION_GAP_ANALYSIS.md`.
