@@ -215,3 +215,50 @@ Se corrigieron en esta rama: preflight dinámico basado en el catálogo real de 
 No se fusionó ningún PR, no se aplicaron migraciones productivas, no se alteró Cloudflare/Supabase, no se rotaron secretos y no se desplegó ningún Worker. El siguiente gate es abrir staging aislado y verificar el mismo SHA contra PostgreSQL/Auth reales.
 
 **Conclusión:** la base técnica ya existe. La siguiente fase debe convertir el vertical slice en una operación segura, recuperable, observable y repetible; después ampliar inventario comercial, compras/proveedores y finanzas.
+
+
+---
+
+## Actualización de release — 23 de diciembre de 2026: red económica multiempresa
+
+La auditoría anterior conserva el estado histórico de diciembre 9–11. La brecha de compras, proveedores, logística, pagos operativos y comercio B2B se redujo con **PR #79**, fusionado en `main` mediante el commit `e95784ee3a3ddabbbe4f9d2d5ee1b0cd28bcf2fc`.
+
+### Estado de código integrado
+
+Se agregaron las migraciones **017–019** y el router `/api/economic`, con permisos RBAC y políticas `ENABLE/FORCE ROW LEVEL SECURITY` por tenant y sucursal.
+
+| Dominio | Estado en el runtime | Alcance operativo actual |
+|---|---|---|
+| Proveedores | Implementado — básico | Cuentas privadas por sucursal, contraparte y artículos/precios/unidades |
+| Compras | Implementado — núcleo | Orden, envío/aprobación/emisión, idempotencia y recepción parcial; recepción aceptada puede alimentar el ledger de ingredientes |
+| Transportistas | Implementado — básico | Transportista propio o tercero |
+| Logística | Implementado — planificación manual | Rutas, paradas, despacho, envíos y eventos de seguimiento |
+| Pagos | Implementado — registro/conciliación | Cuentas por pagar/cobrar, estados y conciliación; no ejecuta dinero |
+| Marketplace B2B | Implementado — transacción básica | Listados publicados y orden entre dos tenants con snapshot; acceso de comprador/vendedor restringido a su sucursal participante |
+
+Se incorporaron 12 JSON Schemas versionados para estos dominios y el validador de contratos los comprueba en CI. Los módulos son opcionales y se habilitan explícitamente por tenant; no se activan automáticamente a todas las organizaciones.
+
+### Evidencia CI
+
+El último commit de la rama aprobado antes del merge fue `3088e0000d7df62b0aed6f673792559855d881b6`:
+
+- NODALTRA Cloudflare Edge API — run [#51249799566](https://github.com/mejoaandres82-ui/Koffein/actions/runs/51249799566): éxito en tests API, modelos, build Worker, presupuesto de assets, validación de backup/restore y PostgreSQL 16 con RLS.
+- Arquitectura y contratos — run [#51249799522](https://github.com/mejoaandres82-ui/Koffein/actions/runs/51249799522): éxito, incluidos los 12 esquemas económicos.
+
+### Límites todavía abiertos
+
+La entrega implementa el núcleo API/datos, no todas las capacidades empresariales del sector ni el recorrido visual completo:
+
+- Compras todavía no incluye RFQ/cotizaciones competitivas, facturas de proveedor, devoluciones, acuerdos de suministro ni flujos de aprobación configurables.
+- Proveedores todavía no verifica automáticamente RFC/identidad fiscal, listas de sanciones o solvencia.
+- Rutas son secuenciación manual; no hay optimizador geográfico/tráfico ni contratación automática de fletes.
+- Pagos son registros/conciliación; no hay SPEI, adquirente, pasarela, dispersión, escrow ni liquidación.
+- Marketplace no incluye crédito, disputas, reputación verificada, reserva real de inventario ni cobro/liquidación automática.
+- No se agregaron todavía pantallas de frontend dedicadas para estos dominios; se entregó runtime/API, datos, permisos y contratos compartidos.
+- La disponibilidad de listados es declarada por el vendedor y no descuenta ni reserva existencias automáticamente.
+
+### Producción y siguiente gate
+
+**No se desplegó el Worker ni se aplicaron migraciones a la base Supabase compartida.** Cloudflare confirmó que `nodaltra-api` conserva al 100% la versión `7749c42e-7812-4590-9346-850536e8f022`, desplegada el 11 de diciembre de 2026. El código fusionado aún no es el código que atiende tráfico productivo.
+
+Antes de promoverlo se requiere staging separado de Supabase/Auth/Hyperdrive/Worker, aplicar allí 001–019, probar usuarios reales de al menos dos tenants y dos sucursales con el rol runtime, validar bootstrap/invitaciones, realizar backup y restore en una base desechable, ejecutar smoke tests y registrar SHA = versión desplegada. No se debe usar la base compartida actual como staging ni ejecutar las nuevas migraciones directamente sobre ella sin esa evidencia.
