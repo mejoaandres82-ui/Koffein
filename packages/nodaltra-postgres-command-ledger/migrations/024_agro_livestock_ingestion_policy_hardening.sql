@@ -50,6 +50,8 @@ GRANT SELECT,INSERT,UPDATE ON TABLE
 TO nodaltra_agro_ingest;
 
 DROP POLICY IF EXISTS nodaltra_agro_ingestion_write ON nodaltra_agro_ref_ingestion_runs;
+DROP POLICY IF EXISTS nodaltra_agro_ingestion_insert ON nodaltra_agro_ref_ingestion_runs;
+DROP POLICY IF EXISTS nodaltra_agro_ingestion_update ON nodaltra_agro_ref_ingestion_runs;
 CREATE POLICY nodaltra_agro_ingestion_insert ON nodaltra_agro_ref_ingestion_runs
   FOR INSERT WITH CHECK (current_user='nodaltra_agro_ingest');
 CREATE POLICY nodaltra_agro_ingestion_update ON nodaltra_agro_ref_ingestion_runs
@@ -57,6 +59,8 @@ CREATE POLICY nodaltra_agro_ingestion_update ON nodaltra_agro_ref_ingestion_runs
   WITH CHECK (current_user='nodaltra_agro_ingest');
 
 DROP POLICY IF EXISTS nodaltra_agro_livestock_ingest_write ON nodaltra_agro_ref_livestock_production;
+DROP POLICY IF EXISTS nodaltra_agro_livestock_ingest_insert ON nodaltra_agro_ref_livestock_production;
+DROP POLICY IF EXISTS nodaltra_agro_livestock_ingest_update ON nodaltra_agro_ref_livestock_production;
 CREATE POLICY nodaltra_agro_livestock_ingest_insert ON nodaltra_agro_ref_livestock_production
   FOR INSERT WITH CHECK (current_user='nodaltra_agro_ingest');
 CREATE POLICY nodaltra_agro_livestock_ingest_update ON nodaltra_agro_ref_livestock_production
