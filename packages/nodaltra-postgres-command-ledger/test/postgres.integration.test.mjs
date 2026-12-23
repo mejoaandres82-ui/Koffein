@@ -25,6 +25,35 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       END
       $roles$;
     `);
+    // These five official reference tables are provisioned by the separate agro-data package.
+    // Recreate their public-read / restricted-ingestion surface so migration 021 is exercised in CI.
+    await admin.query(`
+      CREATE TABLE public.nodaltra_agro_ref_sources (id integer PRIMARY KEY);
+      CREATE TABLE public.nodaltra_agro_ref_indicators (id integer PRIMARY KEY);
+      CREATE TABLE public.nodaltra_agro_ref_market_quotes (id integer PRIMARY KEY);
+      CREATE TABLE public.nodaltra_agro_ref_livestock_production (id integer PRIMARY KEY);
+      CREATE TABLE public.nodaltra_agro_ref_ingestion_runs (id integer PRIMARY KEY);
+      INSERT INTO public.nodaltra_agro_ref_sources(id) VALUES (1);
+      INSERT INTO public.nodaltra_agro_ref_indicators(id) VALUES (1);
+      INSERT INTO public.nodaltra_agro_ref_market_quotes(id) VALUES (1);
+      INSERT INTO public.nodaltra_agro_ref_livestock_production(id) VALUES (1);
+      INSERT INTO public.nodaltra_agro_ref_ingestion_runs(id) VALUES (1);
+      ALTER TABLE public.nodaltra_agro_ref_sources ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE public.nodaltra_agro_ref_indicators ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE public.nodaltra_agro_ref_market_quotes ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE public.nodaltra_agro_ref_livestock_production ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE public.nodaltra_agro_ref_ingestion_runs ENABLE ROW LEVEL SECURITY;
+      CREATE POLICY nodaltra_agro_sources_public_read ON public.nodaltra_agro_ref_sources FOR SELECT TO PUBLIC USING (true);
+      CREATE POLICY nodaltra_agro_indicators_public_read ON public.nodaltra_agro_ref_indicators FOR SELECT TO PUBLIC USING (true);
+      CREATE POLICY nodaltra_agro_quotes_public_read ON public.nodaltra_agro_ref_market_quotes FOR SELECT TO PUBLIC USING (true);
+      CREATE POLICY nodaltra_agro_livestock_public_read ON public.nodaltra_agro_ref_livestock_production FOR SELECT TO PUBLIC USING (true);
+      CREATE POLICY nodaltra_agro_ingestion_public_read ON public.nodaltra_agro_ref_ingestion_runs FOR SELECT TO PUBLIC USING (true);
+      CREATE POLICY nodaltra_agro_livestock_ingest_write ON public.nodaltra_agro_ref_livestock_production FOR ALL TO PUBLIC USING (current_user='nodaltra_agro_ingest') WITH CHECK (current_user='nodaltra_agro_ingest');
+      CREATE POLICY nodaltra_agro_ingestion_write ON public.nodaltra_agro_ref_ingestion_runs FOR ALL TO PUBLIC USING (current_user='nodaltra_agro_ingest') WITH CHECK (current_user='nodaltra_agro_ingest');
+      GRANT ALL ON TABLE public.nodaltra_agro_ref_sources, public.nodaltra_agro_ref_indicators,
+        public.nodaltra_agro_ref_market_quotes, public.nodaltra_agro_ref_livestock_production,
+        public.nodaltra_agro_ref_ingestion_runs TO anon, authenticated, service_role;
+    `);
     const migrationResult = await runMigrations(admin);
     assert.equal(migrationResult.applied.length, MIGRATION_FILES.length);
     assert.deepEqual(migrationResult.versions, MIGRATION_FILES);
@@ -34,6 +63,52 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await runMigrations(admin,{appRole:'nodaltra_app'});
     assert.deepEqual(await assertRuntimeRoleSafe(app), { safe: true, role: 'nodaltra_app' });
     assert.deepEqual(await assertMigrationsCurrent(app), { ready: true, migrations: MIGRATION_FILES.length });
+    const agroPrivileges = await admin.query(`
+      SELECT
+        has_table_privilege('anon','public.nodaltra_agro_ref_sources','SELECT') AS anon_read,
+        has_table_privilege('anon','public.nodaltra_agro_ref_sources','INSERT') AS anon_insert,
+        has_table_privilege('anon','public.nodaltra_agro_ref_sources','TRUNCATE') AS anon_truncate,
+        has_table_privilege('authenticated','public.nodaltra_agro_ref_indicators','UPDATE') AS authenticated_update,
+        has_table_privilege('service_role','public.nodaltra_agro_ref_market_quotes','DELETE') AS service_delete,
+        has_table_privilege('nodaltra_app','public.nodaltra_agro_ref_sources','SELECT') AS app_read,
+        has_table_privilege('nodaltra_app','public.nodaltra_agro_ref_sources','INSERT') AS app_insert,
+        has_table_privilege('nodaltra_agro_ingest','public.nodaltra_agro_ref_ingestion_runs','INSERT') AS ingest_insert,
+        has_table_privilege('nodaltra_agro_ingest','public.nodaltra_agro_ref_sources','INSERT') AS ingest_source_insert
+    `);
+    assert.deepEqual(agroPrivileges.rows[0], {
+      anon_read: true, anon_insert: false, anon_truncate: false,
+      authenticated_update: false, service_delete: false,
+      app_read: true, app_insert: false, ingest_insert: true, ingest_source_insert: false
+    });
+    const ingestRole = await admin.query("SELECT rolsuper,rolbypassrls,rolcanlogin FROM pg_roles WHERE rolname='nodaltra_agro_ingest'");
+    assert.deepEqual(ingestRole.rows[0], { rolsuper: false, rolbypassrls: false, rolcanlogin: false });
+    assert.equal(Number((await app.query("SELECT count(*) FROM nodaltra_agro_ref_sources")).rows[0].count), 1);
+    await admin.query("GRANT nodaltra_agro_ingest TO postgres WITH SET TRUE");
+    const ingestClient = await admin.connect();
+    try {
+      await ingestClient.query("BEGIN");
+      await ingestClient.query("SET LOCAL ROLE nodaltra_agro_ingest");
+      await ingestClient.query("INSERT INTO nodaltra_agro_ref_ingestion_runs(id) VALUES (2)");
+      assert.equal(Number((await ingestClient.query("SELECT count(*) FROM nodaltra_agro_ref_ingestion_runs")).rows[0].count), 2);
+      await ingestClient.query("ROLLBACK");
+    } catch (error) {
+      try { await ingestClient.query("ROLLBACK"); } catch {}
+      throw error;
+    } finally {
+      ingestClient.release();
+    }
+    const anonClient = await admin.connect();
+    try {
+      await anonClient.query("BEGIN");
+      await anonClient.query("SET LOCAL ROLE anon");
+      assert.equal(Number((await anonClient.query("SELECT count(*) FROM nodaltra_agro_ref_sources")).rows[0].count), 1);
+      await anonClient.query("ROLLBACK");
+    } catch (error) {
+      try { await anonClient.query("ROLLBACK"); } catch {}
+      throw error;
+    } finally {
+      anonClient.release();
+    }
     const protectedSystemState = await app.query("SELECT (SELECT count(*) FROM nodaltra_platform_state) AS platform_rows, (SELECT count(*) FROM nodaltra_schema_migrations) AS migration_rows");
     assert.equal(Number(protectedSystemState.rows[0].platform_rows), 1);
     assert.equal(Number(protectedSystemState.rows[0].migration_rows), MIGRATION_FILES.length);
@@ -67,7 +142,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("INSERT INTO nodaltra_business_model_profiles(tenant_id,schema_version,industry_code,organization_structure,revision,profile_json,updated_by) VALUES ('tenant-a',1,'restaurant','single_location',1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
     await admin.query("INSERT INTO nodaltra_business_model_profile_revisions(tenant_id,revision,schema_version,profile_json,changed_by) VALUES ('tenant-a',1,1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
 
-    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions','nodaltra_supplier_accounts','nodaltra_supplier_items','nodaltra_purchase_orders','nodaltra_purchase_order_lines','nodaltra_goods_receipts','nodaltra_goods_receipt_lines','nodaltra_carriers','nodaltra_logistics_routes','nodaltra_shipments','nodaltra_route_stops','nodaltra_shipment_events','nodaltra_payment_records','nodaltra_payment_events','nodaltra_reconciliation_batches','nodaltra_reconciliation_lines','nodaltra_b2b_listings','nodaltra_b2b_orders','nodaltra_b2b_order_lines','nodaltra_b2b_order_events','nodaltra_platform_state','nodaltra_schema_migrations'];
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions','nodaltra_supplier_accounts','nodaltra_supplier_items','nodaltra_purchase_orders','nodaltra_purchase_order_lines','nodaltra_goods_receipts','nodaltra_goods_receipt_lines','nodaltra_carriers','nodaltra_logistics_routes','nodaltra_shipments','nodaltra_route_stops','nodaltra_shipment_events','nodaltra_payment_records','nodaltra_payment_events','nodaltra_reconciliation_batches','nodaltra_reconciliation_lines','nodaltra_b2b_listings','nodaltra_b2b_orders','nodaltra_b2b_order_lines','nodaltra_b2b_order_events','nodaltra_platform_state','nodaltra_schema_migrations','nodaltra_agro_ref_sources','nodaltra_agro_ref_indicators','nodaltra_agro_ref_market_quotes','nodaltra_agro_ref_livestock_production','nodaltra_agro_ref_ingestion_runs'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
     assert.equal(flags.rowCount, protectedTables.length);
     for (const row of flags.rows) {

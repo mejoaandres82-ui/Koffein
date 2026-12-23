@@ -33,7 +33,7 @@ REVOKE ALL ON TABLE
   public.nodaltra_agro_ref_market_quotes,
   public.nodaltra_agro_ref_livestock_production,
   public.nodaltra_agro_ref_ingestion_runs
-FROM PUBLIC, anon, authenticated, service_role;
+FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE
   public.nodaltra_agro_ref_sources,
   public.nodaltra_agro_ref_indicators,

@@ -109,3 +109,11 @@ La migración 020:
 El lint de Supabase ya no reporta los hallazgos críticos RLS-disabled ni las funciones SECURITY DEFINER ejecutables por `anon`/usuarios autenticados. Persisten avisos de rendimiento (51 políticas con InitPlan, 12 políticas permisivas múltiples y un índice duplicado), además de recomendaciones informativas de índices.
 
 **Todavía no existe un Worker/Hyperdrive de staging desplegado.** El rol `nodaltra_app` en staging permanece NOLOGIN/NOBYPASSRLS. Falta generar/configurar una credencial de conexión segura, crear su Hyperdrive independiente, configurar Supabase Auth y publicar el Worker de staging. Producción permanece intacta.
+
+
+
+## Actualización — hardening agro y cadena 021 (23 de diciembre de 2026)
+
+La cadena versionada de `main` alcanza 21 migraciones. Staging independiente `xsiwxnjrfnnlujgfctsn` tiene las 21 aplicadas, 55 tablas NODALTRA y 55/55 con RLS + FORCE RLS. La migración 021 mantiene datos agro oficiales públicos en lectura, quita permisos de escritura/TRUNCATE a roles públicos y limita ingestión a `nodaltra_agro_ingest`; el runtime `nodaltra_app` conserva SELECT únicamente sobre esas tablas.
+
+Las cinco tablas agro existentes conservaron 17 fuentes, 69 indicadores, 11 cotizaciones y 30 observaciones pecuarias. Los roles runtime e ingestión se comprobaron sin LOGIN y sin BYPASSRLS en staging. PR #81 y PR #82 pasaron CI. Quedan advertencias de rendimiento documentadas; staging no tiene Worker/Hyperdrive publicado todavía y producción permanece sin cambios.

@@ -47,3 +47,13 @@ La migración 020 fuerza RLS en `nodaltra_platform_state` y `nodaltra_schema_mig
 También se revoca la ejecución pública (incluidos `anon`, `authenticated` y `service_role`) de las funciones SECURITY DEFINER de dispatch y administración de miembros; el runner de migraciones concede EXECUTE únicamente al rol configurado como `NODALTRA_APP_DB_ROLE`. Se fija `search_path = pg_catalog, public` en las funciones de trigger afectadas.
 
 El pipeline de integración debe comprobar RLS/FORCE RLS para ambas tablas de sistema, lectura de checksums/bootstrap por `nodaltra_app`, y ausencia de EXECUTE para `anon`/usuarios autenticados. No omitir estas verificaciones al promover a producción.
+
+
+
+## Migración 021 — permisos del subsistema agro de referencia
+
+Cuando el subsistema opcional `nodaltra_agro_ref_*` existe, la migración 021 exige las cinco tablas completas y una política SELECT pública explícita; de lo contrario falla cerrada ante un esquema parcial o una política de lectura inesperada. Activa y fuerza RLS. Mantiene las referencias oficiales disponibles en lectura, pero elimina DML/TRUNCATE/DDL de `anon`, `authenticated`, `service_role` y del runtime de aplicación. El rol `nodaltra_app` recibe SELECT solamente.
+
+El rol `nodaltra_agro_ingest` debe ser NOLOGIN, NOSUPERUSER y NOBYPASSRLS. Si no existe, la migración lo crea con esos atributos; si existe, valida esos atributos y aborta si no son seguros (no intenta alterar roles administrados de Supabase). Solo recibe INSERT/UPDATE en `nodaltra_agro_ref_ingestion_runs` y `nodaltra_agro_ref_livestock_production`; las demás tablas agro permanecen en solo lectura para ese rol.
+
+La migración es opcional para despliegues que no tengan ninguna de esas cinco tablas; si solo existe una parte del subsistema, no sigue adelante. El runner concede SELECT al runtime y excluye el prefijo `nodaltra_agro_ref_` del grant genérico de escritura.
