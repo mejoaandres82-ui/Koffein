@@ -10,7 +10,8 @@ export const MIGRATION_FILES=Object.freeze([
  '007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql','009_identity_authorization.sql',
  '010_inventory_ledger.sql','011_membership_invitations.sql','012_multi_tenant_dispatcher.sql','013_member_administration.sql','014_catalog_management.sql','015_business_model_profiles.sql','016_operational_catalog_and_public_menu.sql',
  '017_economic_network.sql','018_b2b_order_lines.sql','019_economic_network_integrity.sql','020_public_schema_rls_and_definer_hardening.sql','021_agro_official_economic_intelligence.sql','022_livestock_economic_intelligence.sql','023_agro_livestock_data_pipeline.sql','024_agro_reference_data_permissions.sql','025_agro_livestock_ingestion_policy_hardening.sql','026_siap_livestock_source_registry.sql','027_agro_producer_buyer_network.sql','028_agro_business_model_industries.sql','029_agro_fulfillment_bridge.sql',
- '030_agro_livestock_operations.sql'
+ '030_agro_livestock_operations.sql',
+ '031_agro_fulfillment_guard_definer.sql'
 ]);
 
 export async function createPostgresPool({connectionString=process.env.DATABASE_URL,max=10,connectionTimeoutMillis=5000,idleTimeoutMillis=30000}={}){
