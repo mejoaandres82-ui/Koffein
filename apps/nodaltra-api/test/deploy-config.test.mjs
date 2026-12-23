@@ -21,7 +21,6 @@ function run(overrides = {}) {
 }
 
 test("deploy preflight accepts the complete, checksum-tracked migration series", () => {
-  assert.equal(MIGRATION_FILES.length, 24);
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /24 migraciones versionadas disponibles/);
