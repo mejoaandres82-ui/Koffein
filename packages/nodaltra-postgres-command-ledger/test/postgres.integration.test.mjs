@@ -569,7 +569,14 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       [offerId,listingId,demandId,matchId,reservationId,lotId]
     );
     assert.deepEqual(reservedState.rows[0],{lot_available:'90.000000',lot_reserved:'10.000000',offer_available:'90.000000',listing_available:'90.000000',demand_committed:'10.000000',match_status:'ordered',reservation_status:'reserved'});
-    await admin.query("UPDATE nodaltra_b2b_orders SET status='cancelled' WHERE buyer_tenant_id='tenant-a' AND buyer_location_id='location-a' AND order_id='70000000-0000-4000-8000-000000000001'");
+    const cancelOrderClient = await app.connect();
+    try {
+      await cancelOrderClient.query('BEGIN');
+      await cancelOrderClient.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
+      await cancelOrderClient.query("UPDATE nodaltra_b2b_orders SET status='cancelled' WHERE buyer_tenant_id='tenant-a' AND buyer_location_id='location-a' AND order_id='70000000-0000-4000-8000-000000000001'");
+      await cancelOrderClient.query('COMMIT');
+    } catch(error) { await cancelOrderClient.query('ROLLBACK'); throw error; }
+    finally { cancelOrderClient.release(); }
     const releaseClient=await app.connect();
     try{
       await releaseClient.query('BEGIN');
