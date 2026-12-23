@@ -46,6 +46,9 @@ CREATE INDEX IF NOT EXISTS nodaltra_agro_ref_livestock_latest
   ON nodaltra_agro_ref_livestock_production(geography_code, product_code, period_end DESC);
 CREATE INDEX IF NOT EXISTS nodaltra_agro_ref_livestock_species
   ON nodaltra_agro_ref_livestock_production(species_code, production_stage, period_end DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS nodaltra_agro_ref_livestock_ingest_key
+  ON nodaltra_agro_ref_livestock_production
+  (source_code,period_end,geography_code,(COALESCE(municipality_code,'')),product_code,production_stage);
 
 INSERT INTO nodaltra_agro_ref_sources
 (source_code,source_name,authority,dataset_name,official_url,cadence,geographic_coverage,data_notes)
@@ -105,7 +108,34 @@ VALUES
 ('SIAP_PECUARIO_CLOSURE_2025',DATE '2025-01-01',DATE '2025-12-31','MX','México','poultry','Aves','table_eggs','Huevo para plato','eggs',3469598.731,'toneladas',33.11,'MXN/kg',114881122732,NULL,NULL,NULL,'official','https://nube.agricultura.gob.mx/cierre_pecuario/','Valor fuente en miles de pesos convertido a MXN; precio medio en MXN/kg.'),
 ('SIAP_PECUARIO_CLOSURE_2025',DATE '2025-01-01',DATE '2025-12-31','MX','México','honeybee','Abeja','honey','Miel','honey',60297.544,'toneladas',47.10,'MXN/kg',2840138005,NULL,NULL,NULL,'official','https://nube.agricultura.gob.mx/cierre_pecuario/','Valor fuente en miles de pesos convertido a MXN; precio medio en MXN/kg.'),
 ('SIAP_PECUARIO_CLOSURE_2025',DATE '2025-01-01',DATE '2025-12-31','MX','México','honeybee','Abeja','beeswax','Cera en greña','wax',1139.082,'toneladas',80.40,'MXN/kg',91581447,NULL,NULL,NULL,'official','https://nube.agricultura.gob.mx/cierre_pecuario/','Valor fuente en miles de pesos convertido a MXN; precio medio en MXN/kg.'),
-('SIAP_PECUARIO_CLOSURE_2025',DATE '2025-01-01',DATE '2025-12-31','MX','México','ovine','Ovino','wool','Lana sucia','wool',3852.942,'toneladas',10.41,'MXN/kg',40114064,NULL,NULL,NULL,'official','https://nube.agricultura.gob.mx/cierre_pecuario/','Valor fuente en miles de pesos convertido a MXN; precio medio en MXN/kg.');
+('SIAP_PECUARIO_CLOSURE_2025',DATE '2025-01-01',DATE '2025-12-31','MX','México','ovine','Ovino','wool','Lana sucia','wool',3852.942,'toneladas',10.41,'MXN/kg',40114064,NULL,NULL,NULL,'official','https://nube.agricultura.gob.mx/cierre_pecuario/','Valor fuente en miles de pesos convertido a MXN; precio medio en MXN/kg.')
+ON CONFLICT (source_code,period_end,geography_code,(COALESCE(municipality_code,'')),product_code,production_stage)
+DO UPDATE SET
+ period_start=EXCLUDED.period_start,
+ geography_label=EXCLUDED.geography_label,
+ municipality_label=EXCLUDED.municipality_label,
+ species_code=EXCLUDED.species_code,
+ species_name=EXCLUDED.species_name,
+ product_name=EXCLUDED.product_name,
+ production_stage=EXCLUDED.production_stage,
+ volume=EXCLUDED.volume,
+ volume_unit=EXCLUDED.volume_unit,
+ previous_year_volume=EXCLUDED.previous_year_volume,
+ absolute_change_volume=EXCLUDED.absolute_change_volume,
+ annual_change_pct=EXCLUDED.annual_change_pct,
+ average_price_mxn=EXCLUDED.average_price_mxn,
+ price_unit=EXCLUDED.price_unit,
+ production_value_mxn=EXCLUDED.production_value_mxn,
+ animals_slaughtered=EXCLUDED.animals_slaughtered,
+ inventory_heads=EXCLUDED.inventory_heads,
+ average_live_weight_kg=EXCLUDED.average_live_weight_kg,
+ average_carcass_weight_kg=EXCLUDED.average_carcass_weight_kg,
+ observation_status=EXCLUDED.observation_status,
+ source_url=EXCLUDED.source_url,
+ notes=EXCLUDED.notes,
+ metadata=EXCLUDED.metadata,
+ imported_at=now();
+
 
 -- SIAP IVF, December 2025 vs December 2024. These are monthly flows, not annual totals.
 INSERT INTO nodaltra_agro_ref_livestock_production
@@ -122,7 +152,34 @@ VALUES
 ('SIAP_IVF',DATE '2025-12-01',DATE '2025-12-31','MX','México','honeybee','Abeja','honey','Miel de abeja','honey',10500,'toneladas',10800,-1.43,'official','https://nube.agricultura.gob.mx/IVF/diciembre2025.php','Volumen mensual en miles de toneladas convertido a toneladas.'),
 ('SIAP_IVF',DATE '2025-12-01',DATE '2025-12-31','MX','México','caprine','Caprino','goat_carcass','Carne de caprino en canal','carcass',3800,'toneladas',3300,12.83,'official','https://nube.agricultura.gob.mx/IVF/diciembre2025.php','Volumen mensual en miles de toneladas convertido a toneladas.'),
 ('SIAP_IVF',DATE '2025-12-01',DATE '2025-12-31','MX','México','turkey','Guajolote','turkey_carcass','Carne de pavo en canal','carcass',2200,'toneladas',1700,22.13,'official','https://nube.agricultura.gob.mx/IVF/diciembre2025.php','Volumen mensual en miles de toneladas convertido a toneladas.'),
-('SIAP_IVF',DATE '2025-12-01',DATE '2025-12-31','MX','México','caprine','Caprino','caprine_milk','Leche de caprino','milk',14.6,'millones_de_litros',13.1,11.28,'official','https://nube.agricultura.gob.mx/IVF/diciembre2025.php','Producción mensual en millones de litros.');
+('SIAP_IVF',DATE '2025-12-01',DATE '2025-12-31','MX','México','caprine','Caprino','caprine_milk','Leche de caprino','milk',14.6,'millones_de_litros',13.1,11.28,'official','https://nube.agricultura.gob.mx/IVF/diciembre2025.php','Producción mensual en millones de litros.')
+ON CONFLICT (source_code,period_end,geography_code,(COALESCE(municipality_code,'')),product_code,production_stage)
+DO UPDATE SET
+ period_start=EXCLUDED.period_start,
+ geography_label=EXCLUDED.geography_label,
+ municipality_label=EXCLUDED.municipality_label,
+ species_code=EXCLUDED.species_code,
+ species_name=EXCLUDED.species_name,
+ product_name=EXCLUDED.product_name,
+ production_stage=EXCLUDED.production_stage,
+ volume=EXCLUDED.volume,
+ volume_unit=EXCLUDED.volume_unit,
+ previous_year_volume=EXCLUDED.previous_year_volume,
+ absolute_change_volume=EXCLUDED.absolute_change_volume,
+ annual_change_pct=EXCLUDED.annual_change_pct,
+ average_price_mxn=EXCLUDED.average_price_mxn,
+ price_unit=EXCLUDED.price_unit,
+ production_value_mxn=EXCLUDED.production_value_mxn,
+ animals_slaughtered=EXCLUDED.animals_slaughtered,
+ inventory_heads=EXCLUDED.inventory_heads,
+ average_live_weight_kg=EXCLUDED.average_live_weight_kg,
+ average_carcass_weight_kg=EXCLUDED.average_carcass_weight_kg,
+ observation_status=EXCLUDED.observation_status,
+ source_url=EXCLUDED.source_url,
+ notes=EXCLUDED.notes,
+ metadata=EXCLUDED.metadata,
+ imported_at=now();
+
 
 -- Recent 2026 production signals. Values remain at their published time/geography scope.
 INSERT INTO nodaltra_agro_ref_indicators
