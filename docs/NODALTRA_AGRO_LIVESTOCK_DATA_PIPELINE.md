@@ -78,3 +78,8 @@ Fuente: https://www.economia-sniim.gob.mx/Nuevo/
 - SIAP datos abiertos pecuarios: https://nube.agricultura.gob.mx/datosAbiertos/Pecuario.php
 - SIAP cierre agropecuario y variables: https://www.gob.mx/agricultura/dgsiap/prensa/cierre-de-la-produccion-agropecuaria
 - SNIIM: https://www.economia-sniim.gob.mx/Nuevo/
+
+
+## Migración 026 — registro de fuente del cierre municipal
+
+La migración 026 registra explícitamente `SIAP_PECUARIO_MUNI` en el catálogo de fuentes con su URL oficial y periodicidad anual. El registro es idempotente y debe existir antes de insertar una corrida en `nodaltra_agro_ref_ingestion_runs`, cuya clave foránea exige una fuente previamente catalogada.
