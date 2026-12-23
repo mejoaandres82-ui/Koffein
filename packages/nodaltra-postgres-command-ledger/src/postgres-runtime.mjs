@@ -54,6 +54,7 @@ export async function runMigrations(pool,{appRole=null}={}){
    await client.query('GRANT EXECUTE ON FUNCTION public.nodaltra_list_members(text,text,uuid,boolean,integer) TO '+role);
    await client.query('GRANT EXECUTE ON FUNCTION public.nodaltra_suspend_member(text,text,uuid,uuid) TO '+role);
    const tables=await client.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND left(tablename,9)='nodaltra_' AND tablename<>'nodaltra_schema_migrations' AND left(tablename,18)<>'nodaltra_agro_ref_'");
+   const readOnlyFunctionTables=new Set(['nodaltra_agro_order_reservations']);
    const appendOnlyTables=new Set([
     'nodaltra_domain_events','nodaltra_kitchen_ticket_transitions',
     'nodaltra_business_model_profile_revisions','nodaltra_shipment_events',
@@ -65,7 +66,10 @@ export async function runMigrations(pool,{appRole=null}={}){
    ]);
    for(const row of tables.rows){
     const table='public.'+quoteIdent(row.tablename);
-    if(appendOnlyTables.has(row.tablename)){
+    if(readOnlyFunctionTables.has(row.tablename)){
+     await client.query('GRANT SELECT ON TABLE '+table+' TO '+role);
+     await client.query('REVOKE INSERT,UPDATE,DELETE,TRUNCATE ON TABLE '+table+' FROM '+role);
+    }else if(appendOnlyTables.has(row.tablename)){
      await client.query('GRANT SELECT,INSERT ON TABLE '+table+' TO '+role);
      await client.query('REVOKE UPDATE,DELETE,TRUNCATE ON TABLE '+table+' FROM '+role);
     }else{
@@ -73,6 +77,7 @@ export async function runMigrations(pool,{appRole=null}={}){
      await client.query('REVOKE DELETE,TRUNCATE ON TABLE '+table+' FROM '+role);
     }
    }
+   await client.query('GRANT EXECUTE ON FUNCTION public.nodaltra_agro_reserve_order(text,text,uuid,uuid,numeric,uuid,uuid) TO '+role);
    const agroReferenceTables=await client.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND left(tablename,18)='nodaltra_agro_ref_'");
    for(const row of agroReferenceTables.rows){
     const table='public.'+quoteIdent(row.tablename);
