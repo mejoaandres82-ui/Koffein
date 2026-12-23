@@ -781,6 +781,12 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await assert.rejects(() => admin.query("UPDATE nodaltra_agro_livestock_health_events SET notes='tampered' WHERE health_event_id='14000000-0000-4000-8000-000000000001'"),error=>error.code==='55000');
     await assert.rejects(() => admin.query("DELETE FROM nodaltra_agro_livestock_feed_records WHERE feed_record_id='15000000-0000-4000-8000-000000000001'"),error=>error.code==='55000');
     const livestockPrivileges=await admin.query("SELECT has_table_privilege('nodaltra_app','public.nodaltra_agro_herd_batches','INSERT') AS herd_insert,has_table_privilege('nodaltra_app','public.nodaltra_agro_livestock_health_events','INSERT') AS health_insert,has_table_privilege('nodaltra_app','public.nodaltra_agro_livestock_health_events','UPDATE') AS health_update,has_table_privilege('nodaltra_app','public.nodaltra_agro_livestock_health_events','DELETE') AS health_delete,has_table_privilege('nodaltra_app','public.nodaltra_agro_livestock_health_events','TRUNCATE') AS health_truncate");
+    const fulfillmentGuard=await admin.query("SELECT prosecdef,proconfig FROM pg_proc WHERE oid='public.nodaltra_agro_guard_fulfillment()'::regprocedure");
+    assert.equal(fulfillmentGuard.rows[0]?.prosecdef,true,"Fulfillment trigger must lock bilateral reservations under its bounded definer privileges.");
+    assert.ok(fulfillmentGuard.rows[0]?.proconfig?.some(value=>value.includes("search_path=pg_catalog, public")),"Fulfillment trigger must pin a trusted search_path.");
+    const reservationWrite=await admin.query("SELECT has_table_privilege('nodaltra_app','public.nodaltra_agro_order_reservations','UPDATE') AS app_can_update_reservation");
+    assert.equal(reservationWrite.rows[0].app_can_update_reservation,false,"The application role must not update reservations directly.");
+
     assert.deepEqual(livestockPrivileges.rows[0],{herd_insert:true,health_insert:true,health_update:false,health_delete:false,health_truncate:false});
 
 
