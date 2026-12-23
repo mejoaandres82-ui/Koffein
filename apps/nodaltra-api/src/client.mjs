@@ -585,6 +585,16 @@ root.addEventListener("submit",async event=>{
 });
 
 root.addEventListener("click",async event=>{
+ const traceButton=event.target.closest("[data-agro-trace]");
+ if(traceButton){
+  const lotId=traceButton.dataset.agroTrace;
+  try{
+   const result=await api("/api/agro/network/lots/"+encodeURIComponent(lotId)+"/traceability");
+   const target=$("#agro-trace-"+lotId);
+   if(target)target.innerHTML=(result.events||[]).map(item=>'<article class="list-card"><div><strong>'+esc(item.eventType)+'</strong><small>'+date(item.occurredAt)+' · secuencia '+esc(item.sequence)+'</small><small>'+esc(JSON.stringify(item.details||{}))+'</small></div><span class="pill">'+esc((item.eventHash||"").slice(0,12))+'</span></article>').join("")||'<p class="empty">Este lote aún no tiene eventos.</p>';
+  }catch(e){toast(e.message,true);}
+  return;
+ }
  const matchButton=event.target.closest("[data-agro-match-demand]");
  if(matchButton){
   const demandId=matchButton.dataset.agroMatchDemand;
