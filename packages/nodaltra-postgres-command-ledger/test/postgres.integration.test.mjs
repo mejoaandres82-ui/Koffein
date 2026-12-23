@@ -601,7 +601,14 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       await secondReservation.query('COMMIT');
     }catch(error){await secondReservation.query('ROLLBACK');throw error;}
     finally{secondReservation.release();}
-    await admin.query("UPDATE nodaltra_b2b_orders SET status='completed' WHERE buyer_tenant_id='tenant-a' AND buyer_location_id='location-a' AND order_id='70000000-0000-4000-8000-000000000002'");
+    const completeOrderClient = await app.connect();
+    try {
+      await completeOrderClient.query('BEGIN');
+      await completeOrderClient.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
+      await completeOrderClient.query("UPDATE nodaltra_b2b_orders SET status='completed' WHERE buyer_tenant_id='tenant-a' AND buyer_location_id='location-a' AND order_id='70000000-0000-4000-8000-000000000002'");
+      await completeOrderClient.query('COMMIT');
+    } catch(error) { await completeOrderClient.query('ROLLBACK'); throw error; }
+    finally { completeOrderClient.release(); }
     const completeClient=await app.connect();
     try{
       await completeClient.query('BEGIN');
