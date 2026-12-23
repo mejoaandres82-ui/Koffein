@@ -152,6 +152,11 @@ const integerCount=(value,name="animalsAffected")=>{
  if(!Number.isSafeInteger(n)||n<1||n>10000000)fail("INVALID_"+name.toUpperCase(),"Cantidad "+name+" no válida.");
  return n;
 };
+const nonNegativeInteger=(value,name)=>{
+ const n=Number(value);
+ if(!Number.isSafeInteger(n)||n<0||n>3650)fail("INVALID_"+name.toUpperCase(),"Valor "+name+" debe ser un entero entre 0 y 3650.");
+ return n;
+};
 const positiveDecimal=(value,name)=>{
  const text=qty(value,name);
  const n=Number(text);
@@ -277,7 +282,7 @@ api.post("/herds/:herdId/health",async ctx=>{
   const happened=occurredAt(b.occurredAt);
   const event=await c.query(
    "INSERT INTO nodaltra_agro_livestock_health_events(tenant_id,location_id,health_event_id,herd_batch_id,animal_id,event_type,animals_affected,severity,diagnosis,treatment,medication,active_ingredient,dose_text,veterinarian_name,professional_license_reference,withdrawal_days,withdrawal_until,occurred_at,notes,evidence,idempotency_key,actor_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20::jsonb,$21,$22) RETURNING health_event_id AS \"healthEventId\",event_type AS \"eventType\",animals_affected AS \"animalsAffected\",occurred_at AS \"occurredAt\"",
-   [a.tenantId,a.locationId,randomUUID(),herd,animal,b.eventType,affected,b.severity??null,str(b.diagnosis,"diagnosis",500,true),str(b.treatment,"treatment",1000,true),str(b.medication,"medication",180,true),str(b.activeIngredient,"activeIngredient",180,true),str(b.doseText,"doseText",120,true),str(b.veterinarianName,"veterinarianName",180,true),str(b.professionalLicenseReference,"professionalLicenseReference",120,true),b.withdrawalDays==null?null:integerCount(b.withdrawalDays,"withdrawalDays") ,dt(b.withdrawalUntil,"withdrawalUntil"),happened,str(b.notes,"notes",1200,true),js(b.evidence,[]),key,u.userId]
+   [a.tenantId,a.locationId,randomUUID(),herd,animal,b.eventType,affected,b.severity??null,str(b.diagnosis,"diagnosis",500,true),str(b.treatment,"treatment",1000,true),str(b.medication,"medication",180,true),str(b.activeIngredient,"activeIngredient",180,true),str(b.doseText,"doseText",120,true),str(b.veterinarianName,"veterinarianName",180,true),str(b.professionalLicenseReference,"professionalLicenseReference",120,true),b.withdrawalDays==null?null:nonNegativeInteger(b.withdrawalDays,"withdrawalDays") ,dt(b.withdrawalUntil,"withdrawalUntil"),happened,str(b.notes,"notes",1200,true),js(b.evidence,[]),key,u.userId]
   );
   let newCount=Number(locked.rows[0].animal_count);
   if(b.eventType==="mortality"&&!animal)newCount-=affected;
@@ -377,6 +382,10 @@ api.post("/herds/:herdId/movements",async ctx=>{
   if(!types.includes(b.movementType))fail("INVALID_MOVEMENT_TYPE","Tipo de movimiento no válido.");
   const count=integerCount(b.animalsMoved,"animalsMoved"),destination=b.destinationHerdBatchId?id(b.destinationHerdBatchId,"destinationHerdBatchId"):null;
   if(b.movementType==="transfer"&&!destination)fail("DESTINATION_HERD_REQUIRED","Una transferencia interna requiere hato de destino.");
+  if(b.movementType!=="transfer"&&destination)fail("UNEXPECTED_DESTINATION_HERD","Sólo una transferencia interna admite otro hato como destino.");
+  const documentStatuses=["not_connected","awaiting_external","evidence_recorded","manual_review"];
+  const documentStatus=b.externalDocumentStatus??"not_connected";
+  if(!documentStatuses.includes(documentStatus))fail("INVALID_EXTERNAL_DOCUMENT_STATUS","Estado documental externo no válido.");
   const ids=[source,...(destination?[destination]:[])].sort();
   const locked=await c.query("SELECT herd_batch_id,animal_count,species_code,species_name,status FROM nodaltra_agro_herd_batches WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=ANY($3::uuid[]) ORDER BY herd_batch_id FOR UPDATE",[a.tenantId,a.locationId,ids]);
   if(locked.rowCount!==ids.length)fail("HERD_NOT_FOUND","Hato de origen o destino no encontrado.",404);
@@ -387,10 +396,10 @@ api.post("/herds/:herdId/movements",async ctx=>{
   if(to&&from.species_code&&to.species_code&&from.species_code!==to.species_code)fail("SPECIES_MISMATCH","Los hatos de origen y destino deben ser de la misma especie.",409);
   const row=await c.query(
    "INSERT INTO nodaltra_agro_livestock_movements(tenant_id,location_id,movement_id,source_herd_batch_id,destination_herd_batch_id,movement_type,animals_moved,destination_snapshot,siniiga_reference,reemo_reference,sinamope_reference,transport_reference,external_document_status,document_evidence,moved_at,notes,idempotency_key,actor_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10,$11,$12,$13,$14::jsonb,$15,$16,$17,$18) RETURNING movement_id AS \"movementId\",movement_type AS \"movementType\",animals_moved AS \"animalsMoved\",moved_at AS \"movedAt\",external_document_status AS \"externalDocumentStatus\"",
-   [a.tenantId,a.locationId,randomUUID(),source,destination,b.movementType,count,js(b.destination,{}),str(b.siniigaReference,"siniigaReference",120,true),str(b.reemoReference,"reemoReference",120,true),str(b.sinamopeReference,"sinamopeReference",120,true),str(b.transportReference,"transportReference",180,true),b.externalDocumentStatus??"not_connected",js(b.documentEvidence,[]),occurredAt(b.movedAt),str(b.notes,"notes",1200,true),key,u.userId]
+   [a.tenantId,a.locationId,randomUUID(),source,destination,b.movementType,count,js(b.destination,{}),str(b.siniigaReference,"siniigaReference",120,true),str(b.reemoReference,"reemoReference",120,true),str(b.sinamopeReference,"sinamopeReference",120,true),str(b.transportReference,"transportReference",180,true),documentStatus,js(b.documentEvidence,[]),occurredAt(b.movedAt),str(b.notes,"notes",1200,true),key,u.userId]
   );
   if(["transfer","sale","slaughter","dispatch"].includes(b.movementType)){
-   await c.query("UPDATE nodaltra_agro_herd_batches SET animal_count=animal_count-$4,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,source,count]);
+   await c.query("UPDATE nodaltra_agro_herd_batches SET animal_count=animal_count-$4,status=CASE WHEN animal_count-$4=0 THEN 'closed' ELSE status END,closed_on=CASE WHEN animal_count-$4=0 THEN COALESCE(closed_on,current_date) ELSE closed_on END,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,source,count]);
    if(Number(from.animal_count)===count)await c.query("UPDATE nodaltra_agro_herd_batches SET status='closed',closed_on=COALESCE(closed_on,current_date),updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,source]);
   }
   if(b.movementType==="return")await c.query("UPDATE nodaltra_agro_herd_batches SET animal_count=animal_count+$4,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,source,count]);
