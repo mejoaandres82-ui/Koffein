@@ -12,7 +12,7 @@ on:
       - "docs/**"
       - ".github/workflows/nodaltra-cloudflare-api.yml"
   push:
-    branches: [feat/nodaltra-cloudflare-edge-runtime]
+    branches: [feat/nodaltra-cloudflare-edge-runtime, feat/nodaltra-agro-producer-buyer-network]
     paths:
       - "apps/nodaltra-api/**"
       - "packages/nodaltra-postgres-command-ledger/**"
