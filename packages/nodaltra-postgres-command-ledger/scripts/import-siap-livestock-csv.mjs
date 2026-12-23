@@ -73,10 +73,10 @@ export function mapSiapLivestockRow(record,{sourceSha256=null,valueScale=1000,so
  const stateCode=STATE_CODES.get(stateNumber);
  if(!stateCode)throw new Error("Clave de entidad SIAP no reconocida: "+stateNumber+".");
  if(municipalityNumber<1||municipalityNumber>999)throw new Error("Clave municipal SIAP fuera de rango.");
- const stateName=textRequired(record,["ESTADO","NOMESTADO","ENTIDAD","NOMBRE_ENTIDAD"],"Estado");
- const municipalityName=textRequired(record,["MUNICIPIO","NOMMUNICIPIO","NOMBRE_MUNICIPIO"],"Municipio");
- const speciesName=textRequired(record,["ESPECIE","NOMESPECIE","NOMBRE_ESPECIE"],"Especie");
- const productName=textRequired(record,["PRODUCTO","NOMPRODUCTO","NOMBRE_PRODUCTO"],"Producto");
+ const stateName=textRequired(record,["ESTADO","NOMESTADO","ENTIDAD","NOMBRE_ENTIDAD","DESC_ENTIDAD"],"Estado");
+ const municipalityName=textRequired(record,["MUNICIPIO","NOMMUNICIPIO","NOMBRE_MUNICIPIO","DESC_MUNICIPIO"],"Municipio");
+ const speciesName=textRequired(record,["ESPECIE","NOMESPECIE","NOMBRE_ESPECIE","DESC_ESPECIE"],"Especie");
+ const productName=textRequired(record,["PRODUCTO","NOMPRODUCTO","NOMBRE_PRODUCTO","DESC_PRODUCTO"],"Producto");
  const volume=parseLocaleNumber(valueOf(record,["PRODUCCION","VOLUMEN","VOLUMEN_PRODUCCION"]));
  if(volume===null||volume<0)throw new Error("Producción vacía o negativa.");
  const stage=stageFor(productName,speciesName);

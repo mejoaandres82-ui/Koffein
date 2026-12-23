@@ -2,12 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {parseLocaleNumber,parseSiapLivestockCsv,mapSiapLivestockRow} from "../scripts/import-siap-livestock-csv.mjs";
 
-const header="Año,CveEstado,Estado,CveDDR,DDR,CveMpio,Municipio,CveEspecie,Especie,CveProducto,Producto,Produccion,Peso,Precio,Valor,Epgpeso,Asacrificado";
+const header="ANIO,ID_ENTIDAD,DESC_ENTIDAD,ID_DDR,DESC_DDR,ID_MUNICIPIO,DESC_MUNICIPIO,ID_ESPECIE,DESC_ESPECIE,ID_PRODUCTO,DESC_PRODUCTO,PRODUCCION,PESO,PRECIO,VALOR,EPGPESO,ASACRIFICADO,UNIDAD_MEDIDA";
 const csv=[
  header,
- "2025,22,Querétaro,01,Querétaro,14,Querétaro,1,Bovino,1,Bovino en pie,123.45,450.5,50.2,6199.59,0,200",
- "2025,22,Querétaro,01,Querétaro,14,Querétaro,1,Bovino,2,Carne bovina en canal,80,250,102.5,8200,0,150",
- "2025,22,Querétaro,01,Querétaro,14,Querétaro,2,Caprino,3,Leche de caprino,1200,,9.1,10920,,"
+ "2025,22,Querétaro,01,Querétaro,14,Querétaro,1,Bovino,1,Bovino en pie,123.45,450.5,50.2,6199.59,0,200,Toneladas",
+ "2025,22,Querétaro,01,Querétaro,14,Querétaro,1,Bovino,2,Carne bovina en canal,80,250,102.5,8200,0,150,Toneladas",
+ "2025,22,Querétaro,01,Querétaro,14,Querétaro,2,Caprino,3,Leche de caprino,1200,,9.1,10920,,,Miles de litros"
 ].join("\n");
 
 test("maps SIAP municipal records, preserving units, geography and source provenance",()=>{
@@ -24,13 +24,13 @@ test("parses decimal comma and thousands separators safely",()=>{
  assert.equal(parseLocaleNumber("12,5"),12.5);assert.equal(parseLocaleNumber("1,234"),1234);
 });
 test("rejects unknown stages rather than inventing a classification",()=>{
- const result=parseSiapLivestockCsv([header,"2025,22,Querétaro,01,Querétaro,14,Querétaro,1,Bovino,8,Producto sin etapa,1,1,1,1,1,1"].join("\n"));
+ const result=parseSiapLivestockCsv([header,"2025,22,Querétaro,01,Querétaro,14,Querétaro,1,Bovino,8,Producto sin etapa,1,1,1,1,1,1,Toneladas"].join("\n"));
  assert.equal(result.rows.length,0);assert.equal(result.rejected.length,1);assert.match(result.rejected[0].reason,/etapa pecuaria/);
 });
 test("rejects files that do not match the municipal SIAP dictionary",()=>{
  assert.throws(()=>parseSiapLivestockCsv("Año,Entidad,Producto,Nota\n2025,Querétaro,Bovino,archivo de prueba con encabezado deliberadamente incompatible"),/diccionario SIAP esperado/);
 });
 test("uses a state-qualified municipality key",()=>{
- const mapped=mapSiapLivestockRow({Año:"2024",CveEstado:"22",Estado:"Querétaro",CveMpio:"014",Municipio:"Querétaro",CveEspecie:"1",Especie:"Bovino",CveProducto:"1",Producto:"Bovino en pie",Produccion:"2",Peso:"400",Precio:"50",Valor:"100",Asacrificado:"1"},{valueScale:1000});
+ const mapped=mapSiapLivestockRow({ANIO:"2024",ID_ENTIDAD:"22",DESC_ENTIDAD:"Querétaro",ID_MUNICIPIO:"014",DESC_MUNICIPIO:"Querétaro",ID_ESPECIE:"1",DESC_ESPECIE:"Bovino",ID_PRODUCTO:"1",DESC_PRODUCTO:"Bovino en pie",PRODUCCION:"2",PESO:"400",PRECIO:"50",VALOR:"100",ASACRIFICADO:"1"},{valueScale:1000});
  assert.equal(mapped.municipality_code,"22-014");assert.equal(mapped.period_start,"2024-01-01");assert.equal(mapped.period_end,"2024-12-31");
 });
