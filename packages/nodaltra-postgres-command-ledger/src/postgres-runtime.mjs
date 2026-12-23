@@ -9,7 +9,7 @@ export const MIGRATION_FILES=Object.freeze([
  '004_outbox_delivery.sql','005_outbox_fencing_and_dead_letter.sql','006_consumer_inbox.sql',
  '007_kitchen_tickets.sql','008_kitchen_ticket_lifecycle.sql','009_identity_authorization.sql',
  '010_inventory_ledger.sql','011_membership_invitations.sql','012_multi_tenant_dispatcher.sql','013_member_administration.sql','014_catalog_management.sql','015_business_model_profiles.sql','016_operational_catalog_and_public_menu.sql',
- '017_economic_network.sql','018_b2b_order_lines.sql','019_economic_network_integrity.sql','020_public_schema_rls_and_definer_hardening.sql'
+ '017_economic_network.sql','018_b2b_order_lines.sql','019_economic_network_integrity.sql','020_public_schema_rls_and_definer_hardening.sql','021_agro_reference_data_permissions.sql'
 ]);
 
 export async function createPostgresPool({connectionString=process.env.DATABASE_URL,max=10,connectionTimeoutMillis=5000,idleTimeoutMillis=30000}={}){
@@ -50,8 +50,10 @@ export async function runMigrations(pool,{appRole=null}={}){
    await client.query('GRANT EXECUTE ON FUNCTION public.nodaltra_list_dispatch_scopes(integer) TO '+role);
    await client.query('GRANT EXECUTE ON FUNCTION public.nodaltra_list_members(text,text,uuid,boolean,integer) TO '+role);
    await client.query('GRANT EXECUTE ON FUNCTION public.nodaltra_suspend_member(text,text,uuid,uuid) TO '+role);
-   const tables=await client.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND left(tablename,9)='nodaltra_' AND tablename<>'nodaltra_schema_migrations'");
+   const tables=await client.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND left(tablename,9)='nodaltra_' AND tablename<>'nodaltra_schema_migrations' AND left(tablename,18)<>'nodaltra_agro_ref_'");
    for(const row of tables.rows)await client.query('GRANT SELECT,INSERT,UPDATE ON TABLE public.'+quoteIdent(row.tablename)+' TO '+role);
+   const agroReferenceTables=await client.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND left(tablename,18)='nodaltra_agro_ref_'");
+   for(const row of agroReferenceTables.rows)await client.query('GRANT SELECT ON TABLE public.'+quoteIdent(row.tablename)+' TO '+role);
    await client.query('REVOKE UPDATE ON TABLE public.nodaltra_domain_events, public.nodaltra_kitchen_ticket_transitions, public.nodaltra_business_model_profile_revisions, public.nodaltra_shipment_events, public.nodaltra_payment_events, public.nodaltra_b2b_order_events FROM '+role);
    await client.query('GRANT SELECT ON TABLE public.nodaltra_schema_migrations TO '+role);
    const sequences=await client.query("SELECT sequencename FROM pg_sequences WHERE schemaname='public' AND left(sequencename,9)='nodaltra_'");
