@@ -8,6 +8,33 @@ const databaseUrl = process.env.NODALTRA_TEST_DATABASE_URL;
 test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain events', { skip: !databaseUrl }, async () => {
   const { Pool } = await import('pg');
   const admin = new Pool({ connectionString: databaseUrl });
+  // The production Supabase cluster provides these platform roles. Recreate
+  // their least-privilege shape in the vanilla PostgreSQL CI service.
+  await admin.query(`DO $roles$
+  BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN
+      CREATE ROLE anon NOLOGIN NOSUPERUSER NOBYPASSRLS;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN
+      CREATE ROLE authenticated NOLOGIN NOSUPERUSER NOBYPASSRLS;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN
+      CREATE ROLE service_role NOLOGIN NOSUPERUSER NOBYPASSRLS;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='nodaltra_app') THEN
+      CREATE ROLE nodaltra_app NOLOGIN NOSUPERUSER NOBYPASSRLS;
+    END IF;
+  END
+  $rolesimport { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { MIGRATION_FILES } from '../src/postgres-runtime.mjs';
+const databaseUrl = process.env.NODALTRA_TEST_DATABASE_URL;
+
+test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain events', { skip: !databaseUrl }, async () => {
+  const { Pool } = await import('pg');
+);
   const appUrl = new URL(databaseUrl);
   appUrl.username = 'nodaltra_app';
   appUrl.password = 'nodaltra_app_test_password';
