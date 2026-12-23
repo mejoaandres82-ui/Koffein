@@ -629,6 +629,11 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
         "INSERT INTO nodaltra_shipments(tenant_id,location_id,shipment_id,source_type,source_id,direction,status,tracking_number,recipient_name,address_snapshot,idempotency_key,created_by) VALUES('tenant-b','location-b',$1,'b2b_order','70000000-0000-4000-8000-000000000002','outbound','ready','NOD-TRACK-002','Buyer A','{\"address\":\"Destino comprador\",\"city\":\"Queretaro\"}'::jsonb,'shipment-agro-0002',$2)",
         [shipmentId,userB]
       );
+      const reservationBeforeFulfillment=await shipmentClient.query(
+        "SELECT r.status AS reservation_status,o.status AS order_status FROM nodaltra_agro_order_reservations r JOIN nodaltra_b2b_orders o ON o.buyer_tenant_id=r.buyer_tenant_id AND o.buyer_location_id=r.buyer_location_id AND o.order_id=r.order_id WHERE r.buyer_tenant_id='tenant-a' AND r.buyer_location_id='location-a' AND r.order_id='70000000-0000-4000-8000-000000000002' AND r.reservation_id=$1",
+        [reservationTwo]
+      );
+      assert.deepEqual(reservationBeforeFulfillment.rows,[{reservation_status:'reserved',order_status:'accepted'}],"Fulfillment requires an accepted bilateral order and a live reservation.");
       await shipmentClient.query(
         "INSERT INTO nodaltra_agro_fulfillments(seller_tenant_id,seller_location_id,fulfillment_id,buyer_tenant_id,buyer_location_id,order_id,reservation_id,production_lot_id,shipment_id,product_name,lot_code,quantity,quantity_unit,tracking_number,idempotency_key,created_by) VALUES('tenant-b','location-b',$1,'tenant-a','location-a','70000000-0000-4000-8000-000000000002',$2,$3,$4,'Tomate','TOM-LOT-01',10,'kg','NOD-TRACK-002','fulfillment-agro-0002',$5)",
         ['90000000-0000-4000-8000-000000000001',reservationTwo,lotId,shipmentId,userB]
