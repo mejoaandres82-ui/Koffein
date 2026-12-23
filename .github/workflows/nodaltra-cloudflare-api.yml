@@ -24,6 +24,12 @@ on:
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
+    inputs:
+      promote_production:
+        description: "Promover main a producción. Requiere backup cifrado comprobado en esta ejecución."
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -87,8 +93,8 @@ jobs:
 
   deploy:
     name: Deploy and verify production Worker
-    needs: verify
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/nodaltra-cloudflare-edge-runtime'
+    needs: [verify, backup]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.promote_production == true && needs.backup.outputs.backup_ready == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: production
@@ -108,6 +114,16 @@ jobs:
       - name: Install pinned Cloudflare CLI
         working-directory: apps/nodaltra-api
         run: npm install --no-audit --no-fund
+      - name: Download the verified pre-deploy backup artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nodaltra-postgres-backup-${{ github.run_id }}
+          path: ${{ runner.temp }}/nodaltra-predeploy-backup
+      - name: Confirm pre-deploy backup is present
+        shell: bash
+        run: |
+          find "${RUNNER_TEMP}/nodaltra-predeploy-backup" -type f -name '*.dump.age' -size +0c -print -quit | grep -q .
+          test -s "${RUNNER_TEMP}/nodaltra-predeploy-backup/manifest.json"
       - name: Validate production configuration
         working-directory: apps/nodaltra-api
         run: |
@@ -179,7 +195,9 @@ jobs:
 
   backup:
     name: Encrypted PostgreSQL backup (zero-cost path)
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.promote_production == true)
+    outputs:
+      backup_ready: ${{ steps.backup_ready.outputs.ready }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -190,10 +208,16 @@ jobs:
       - name: Check backup credentials
         id: preflight
         shell: bash
+        env:
+          PROMOTE_PRODUCTION: ${{ inputs.promote_production }}
         run: |
           if [[ -z "$SUPABASE_BACKUP_DATABASE_URL" || -z "$NODALTRA_BACKUP_AGE_RECIPIENT" ]]; then
+            if [[ "$PROMOTE_PRODUCTION" == "true" ]]; then
+              echo "::error::Production promotion requires SUPABASE_BACKUP_DATABASE_URL and NODALTRA_BACKUP_AGE_RECIPIENT. No migration or deployment will run."
+              exit 1
+            fi
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Backup not executed: configure SUPABASE_BACKUP_DATABASE_URL (GitHub Secret) and NODALTRA_BACKUP_AGE_RECIPIENT (GitHub Variable)."
+            echo "::notice::Backup not executed: configure SUPABASE_BACKUP_DATABASE_URL and NODALTRA_BACKUP_AGE_RECIPIENT."
           else
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           fi
@@ -215,3 +239,7 @@ jobs:
             backup-output/manifest.json
           if-no-files-found: error
           retention-days: 14
+      - name: Mark encrypted backup as ready for promotion
+        if: steps.preflight.outputs.enabled == 'true'
+        id: backup_ready
+        run: echo "ready=true" >> "$GITHUB_OUTPUT"
