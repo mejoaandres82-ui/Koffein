@@ -292,7 +292,10 @@ api.post("/purchase-orders/:purchaseOrderId/receive", async context => {
       "SELECT receipt_id AS \"receiptId\",purchase_order_id AS \"purchaseOrderId\" FROM nodaltra_goods_receipts WHERE tenant_id=$1 AND location_id=$2 AND idempotency_key=$3",
       [auth.tenantId,auth.locationId,key]
     );
-    if(prior.rowCount) return { ...prior.rows[0],replayed:true };
+    if(prior.rowCount) {
+      if(prior.rows[0].purchaseOrderId!==purchaseOrderId) inputError("IDEMPOTENCY_KEY_REUSED","La clave de recepción ya pertenece a otra orden.",409);
+      return { ...prior.rows[0],replayed:true };
+    }
     const po=await client.query(
       "SELECT status FROM nodaltra_purchase_orders WHERE tenant_id=$1 AND location_id=$2 AND purchase_order_id=$3 FOR UPDATE",
       [auth.tenantId,auth.locationId,purchaseOrderId]
@@ -316,7 +319,7 @@ api.post("/purchase-orders/:purchaseOrderId/receive", async context => {
       );
       if(!poLine.rowCount) inputError("PURCHASE_ORDER_LINE_NOT_FOUND","Una línea no pertenece a esta orden.",404);
       const delivered=await client.query(
-        "SELECT COALESCE(sum(accepted_quantity+rejected_quantity),0)::text AS quantity FROM nodaltra_goods_receipt_lines WHERE tenant_id=$1 AND location_id=$2 AND purchase_order_id=$3 AND purchase_order_line_id=$4",
+        "SELECT COALESCE(sum(accepted_quantity),0)::text AS quantity FROM nodaltra_goods_receipt_lines WHERE tenant_id=$1 AND location_id=$2 AND purchase_order_id=$3 AND purchase_order_line_id=$4",
         [auth.tenantId,auth.locationId,purchaseOrderId,poLineId]
       );
       const remaining=Number(poLine.rows[0].ordered)-Number(delivered.rows[0].quantity);
@@ -534,11 +537,7 @@ api.post("/routes/:routeId/dispatch",async context=>{
     );
     if(!route.rowCount)inputError("ROUTE_NOT_DISPATCHABLE","La ruta no existe o no está planificada.",409);
     await client.query(
-      "UPDATE nodaltra_shipments s SET status='dispatched',dispatched_at=COALESCE(dispatched_at,now()),updated_at=now() FROM nodaltra_route_stops st WHERE st.tenant_id=$1 AND st.location_id=$2 AND st.route_id=$3 AND st.shipment_id=s.shipment_id AND s.tenant_id=st.tenant_id AND s.location_id=st.location_id AND s.status='ready'",
-      [auth.tenantId,auth.locationId,routeId]
-    );
-    await client.query(
-      "INSERT INTO nodaltra_shipment_events(tenant_id,location_id,event_id,shipment_id,event_type,actor_id,details) SELECT $1,$2,gen_random_uuid(),s.shipment_id,'dispatched',$4,jsonb_build_object('routeId',$3::text) FROM nodaltra_shipments s JOIN nodaltra_route_stops st ON st.tenant_id=s.tenant_id AND st.location_id=s.location_id AND st.shipment_id=s.shipment_id WHERE s.tenant_id=$1 AND s.location_id=$2 AND st.route_id=$3 AND s.status='dispatched'",
+      "WITH changed AS (UPDATE nodaltra_shipments s SET status='dispatched',carrier_id=COALESCE(s.carrier_id,r.carrier_id),dispatched_at=COALESCE(s.dispatched_at,now()),updated_at=now() FROM nodaltra_route_stops st JOIN nodaltra_logistics_routes r ON r.tenant_id=st.tenant_id AND r.location_id=st.location_id AND r.route_id=st.route_id WHERE st.tenant_id=$1 AND st.location_id=$2 AND st.route_id=$3 AND st.shipment_id=s.shipment_id AND s.tenant_id=st.tenant_id AND s.location_id=st.location_id AND s.status='ready' RETURNING s.shipment_id) INSERT INTO nodaltra_shipment_events(tenant_id,location_id,event_id,shipment_id,event_type,actor_id,details) SELECT $1,$2,gen_random_uuid(),changed.shipment_id,'dispatched',$4,jsonb_build_object('routeId',$3::text) FROM changed",
       [auth.tenantId,auth.locationId,routeId,user.userId]
     );
     return {routeId,status:"dispatched"};
@@ -657,12 +656,12 @@ api.post("/reconciliations",async context=>{
       let payment=null,matchStatus="unmatched",paymentAmount=null;
       if(line.paymentId){
         const found=await client.query(
-          "SELECT payment_id,amount_minor,currency,external_reference FROM nodaltra_payment_records WHERE tenant_id=$1 AND location_id=$2 AND payment_id=$3",
+          "SELECT payment_id,amount_minor,currency,external_reference,status FROM nodaltra_payment_records WHERE tenant_id=$1 AND location_id=$2 AND payment_id=$3",
           [auth.tenantId,auth.locationId,validUuid(line.paymentId,"payment")]
         );
         if(!found.rowCount)inputError("PAYMENT_NOT_FOUND","Un pago de la conciliación no existe en esta sucursal.",404);
         payment=found.rows[0];paymentAmount=Number(payment.amount_minor);
-        if(payment.currency.trim()!==currencyCode)matchStatus="difference";
+        if(payment.currency.trim()!==currencyCode || payment.status!=="settled")matchStatus="difference";
         else if(paymentAmount===statementAmount)matchStatus="matched";
         else matchStatus="difference";
       }
