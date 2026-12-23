@@ -6,6 +6,7 @@ import { AuthorizationError, authorizeScope, getUserScopes } from "./authorizati
 import { HttpInputError, errorResponse, readBodyText, readJson, scopeHeaders } from "./http.mjs";
 import { readKitchenOverview } from "./kitchen.mjs";
 import economicNetworkApi from "./economic-network.mjs";
+import agroNetworkApi from "./agro-network.mjs";
 import { readAgroEconomicIntelligence } from "./agro-economic-intelligence.mjs";
 import { readAgroLivestockIntelligence } from "./agro-livestock-intelligence.mjs";
 import { executeCommandIngress } from "../../../apps/koffein-control/command-ingress.mjs";
@@ -96,6 +97,7 @@ app.use("*", async (context, next) => {
         path.startsWith("/api/inventory/") ||
         path.startsWith("/api/catalog/") ||
         path.startsWith("/api/economic/") ||
+        path.startsWith("/api/agro/network/") ||
         path.startsWith("/api/members/invitations") ||
         /^\/api\/devices\/[^/]+\/revoke$/.test(path)
       ) {
@@ -138,6 +140,7 @@ app.use("*", async (context, next) => {
 
 app.onError((error, context) => errorResponse(context, error));
 app.route("/api/economic", economicNetworkApi);
+app.route("/api/agro/network", agroNetworkApi);
 
 // Official INEGI/SIAP/SNIIM reference intelligence. Read-only for tenant users.
 app.get("/api/agro/economic-intelligence", async context => {

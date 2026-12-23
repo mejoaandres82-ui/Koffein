@@ -78,6 +78,26 @@ const MODULES = Object.freeze({
     status: "planned",
     name: "Personal, turnos y asistencia",
     limitation: "No está implementado en el runtime NODALTRA."
+  },
+  agro_production: {
+    status: "implemented",
+    name: "Producción agropecuaria y lotes",
+    limitation: "Unidades productivas, ciclos, lotes, inventario físico y mermas."
+  },
+  agro_marketplace: {
+    status: "implemented",
+    name: "Oferta, demanda y matching Agro",
+    limitation: "Ofertas ancladas a lotes y pedidos B2B con reserva transaccional."
+  },
+  agro_traceability: {
+    status: "implemented",
+    name: "Calidad y trazabilidad por lote",
+    limitation: "Evidencia append-only y secuencia de eventos con hashes."
+  },
+  agro_intelligence: {
+    status: "partial",
+    name: "Inteligencia Agro",
+    limitation: "Indicadores y series oficiales; pronósticos productivos requieren histórico consolidado y backtesting."
   }
 });
 
@@ -140,6 +160,86 @@ const INDUSTRIES = Object.freeze({
     plannedModules: ["kitchen_kds", "inventory_goods_ledger", "inventory_mixed_ledger", "production_bom", "analytics_advanced", "workforce"],
     optionalModules: ["procurement", "carrier_network", "logistics_dispatch", "finance_cash_payments", "b2b_network"],
     defaultSettings: { currencyCode: "MXN", timeZone: "America/Mexico_City", channels: ["counter","wholesale"], inventoryMode: "ingredients" }
+  },
+  crop_producer: {
+    code: "crop_producer", name: "Productor agrícola",
+    description: "Fincas, ciclos agrícolas, cosechas, lotes, mermas y venta B2B.",
+    defaultModules: ["identity_access","agro_production","agro_marketplace","agro_traceability","b2b_network"],
+    plannedModules: ["analytics_advanced"],
+    optionalModules: ["procurement","carrier_network","logistics_dispatch","finance_cash_payments","agro_intelligence"],
+    defaultSettings: { currencyCode:"MXN",timeZone:"America/Mexico_City",channels:["wholesale"],inventoryMode:"none" }
+  },
+  livestock_producer: {
+    code: "livestock_producer", name: "Productor pecuario",
+    description: "Unidades pecuarias, ciclos, lotes, inventario, calidad, mermas y comercialización.",
+    defaultModules: ["identity_access","agro_production","agro_marketplace","agro_traceability","b2b_network"],
+    plannedModules: ["analytics_advanced"],
+    optionalModules: ["procurement","carrier_network","logistics_dispatch","finance_cash_payments","agro_intelligence"],
+    defaultSettings: { currencyCode:"MXN",timeZone:"America/Mexico_City",channels:["wholesale"],inventoryMode:"none" }
+  },
+  mixed_agro_producer: {
+    code: "mixed_agro_producer", name: "Productor agropecuario mixto",
+    description: "Combina cultivos y producción animal con inventario trazable por lote.",
+    defaultModules: ["identity_access","agro_production","agro_marketplace","agro_traceability","b2b_network"],
+    plannedModules: ["analytics_advanced"],
+    optionalModules: ["procurement","carrier_network","logistics_dispatch","finance_cash_payments","agro_intelligence"],
+    defaultSettings: { currencyCode:"MXN",timeZone:"America/Mexico_City",channels:["wholesale"],inventoryMode:"none" }
+  },
+  cooperative_aggregator: {
+    code: "cooperative_aggregator", name: "Cooperativa / centro de acopio",
+    description: "Consolida oferta de productores, recepción, calidad y pedidos mayoristas.",
+    defaultModules: ["identity_access","agro_production","agro_marketplace","agro_traceability","b2b_network","procurement","logistics_dispatch"],
+    plannedModules: ["analytics_advanced"],
+    optionalModules: ["carrier_network","finance_cash_payments","agro_intelligence"],
+    defaultSettings: { currencyCode:"MXN",timeZone:"America/Mexico_City",channels:["wholesale"],inventoryMode:"none" }
+  },
+  packing_processor: {
+    code: "packing_processor", name: "Empacadora / procesador",
+    description: "Recepción, calidad, lotes, transformación y trazabilidad comercial.",
+    defaultModules: ["identity_access","agro_production","agro_marketplace","agro_traceability","b2b_network","procurement","logistics_dispatch"],
+    plannedModules: ["analytics_advanced"],
+    optionalModules: ["carrier_network","finance_cash_payments","agro_intelligence"],
+    defaultSettings: { currencyCode:"MXN",timeZone:"America/Mexico_City",channels:["wholesale"],inventoryMode:"none" }
+  },
+  wholesale_buyer: {
+    code: "wholesale_buyer", name: "Comprador mayorista",
+    description: "Solicitudes de abastecimiento y matching por producto, precio, destino, calidad y fecha.",
+    defaultModules: ["identity_access","agro_marketplace","b2b_network"],
+    plannedModules: ["analytics_advanced"],
+    optionalModules: ["procurement","logistics_dispatch","finance_cash_payments","agro_intelligence"],
+    defaultSettings: { currencyCode:"MXN",timeZone:"America/Mexico_City",channels:["wholesale"],inventoryMode:"none" }
+  },
+  food_processor: {
+    code: "food_processor", name: "Industria alimentaria",
+    description: "Abastecimiento B2B, recepción, calidad, trazabilidad y logística.",
+    defaultModules: ["identity_access","agro_marketplace","agro_traceability","b2b_network","procurement","logistics_dispatch"],
+    plannedModules: ["analytics_advanced"],
+    optionalModules: ["carrier_network","finance_cash_payments","agro_intelligence"],
+    defaultSettings: { currencyCode:"MXN",timeZone:"America/Mexico_City",channels:["wholesale"],inventoryMode:"none" }
+  },
+  agro_input_supplier: {
+    code: "agro_input_supplier", name: "Proveedor de insumos agropecuarios",
+    description: "Semillas, fertilizantes, alimento, medicamentos veterinarios y servicios a productores.",
+    defaultModules: ["identity_access","catalog_basic","b2b_network"],
+    plannedModules: ["analytics_advanced"],
+    optionalModules: ["procurement","carrier_network","logistics_dispatch","finance_cash_payments","agro_intelligence"],
+    defaultSettings: { currencyCode:"MXN",timeZone:"America/Mexico_City",channels:["wholesale"],inventoryMode:"none" }
+  },
+  logistics_operator: {
+    code: "logistics_operator", name: "Operador logístico agroalimentario",
+    description: "Transporte, rutas, entregas y evidencias de cadena de suministro.",
+    defaultModules: ["identity_access","agro_marketplace","b2b_network","carrier_network","logistics_dispatch"],
+    plannedModules: ["analytics_advanced"],
+    optionalModules: ["finance_cash_payments","agro_intelligence"],
+    defaultSettings: { currencyCode:"MXN",timeZone:"America/Mexico_City",channels:["wholesale"],inventoryMode:"none" }
+  },
+  cold_storage_operator: {
+    code: "cold_storage_operator", name: "Almacenamiento y cadena de frío",
+    description: "Conservación por lote, controles de calidad y evidencias de temperatura.",
+    defaultModules: ["identity_access","agro_production","agro_traceability","logistics_dispatch"],
+    plannedModules: ["analytics_advanced"],
+    optionalModules: ["carrier_network","agro_marketplace","finance_cash_payments","agro_intelligence"],
+    defaultSettings: { currencyCode:"MXN",timeZone:"America/Mexico_City",channels:["wholesale"],inventoryMode:"none" }
   }
 });
 
