@@ -36,8 +36,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     assert.equal(migrationResult.applied.length, MIGRATION_FILES.length);
     assert.deepEqual(migrationResult.versions, MIGRATION_FILES);
     assert.deepEqual(await assertMigrationsCurrent(admin), { ready: true, migrations: MIGRATION_FILES.length });
-    await admin.query("DROP ROLE IF EXISTS nodaltra_app");
-    await admin.query("CREATE ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password' NOSUPERUSER NOBYPASSRLS");
+    await admin.query("ALTER ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password' NOSUPERUSER NOBYPASSRLS");
     await runMigrations(admin,{appRole:'nodaltra_app'});
     assert.deepEqual(await assertRuntimeRoleSafe(app), { safe: true, role: 'nodaltra_app' });
     assert.deepEqual(await assertMigrationsCurrent(app), { ready: true, migrations: MIGRATION_FILES.length });
