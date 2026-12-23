@@ -6,11 +6,11 @@ Fecha de auditoría: 22–23 de diciembre de 2026. Entorno inspeccionado: proyec
 
 Migraciones de seguridad versionadas en este repositorio:
 
-- `022_agro_runtime_privileges_and_public_views.sql`
-- `023_agro_public_views_security_invoker.sql`
-- `024_agro_public_view_select_only.sql`
+- `030_agro_runtime_privileges_and_public_views.sql`
+- `031_agro_public_views_security_invoker.sql`
+- `032_agro_public_view_select_only.sql`
 
-La ejecución se registró en la historia de migraciones de Supabase. La tabla interna `nodaltra_schema_migrations` todavía registra hasta `021_agro_reference_data_permissions.sql`; el runner del repositorio, al ejecutar 022–024, debe aplicar/registrar esas versiones en su ledger con sus checksums. No insertes hashes manualmente ni saltes la verificación de checksum.
+Las tres migraciones de seguridad ya están registradas en la historia de Supabase y se renumeran al final de la serie unificada para que no colisionen con las migraciones del dominio Agro. La tabla interna `nodaltra_schema_migrations` todavía registra hasta `021_agro_reference_data_permissions.sql`; las migraciones 022–029 de datos oficiales, ganado, pipeline, matching y perfiles empresariales figuran en la historia de Supabase, pero aún deben quedar representadas en el ledger interno del runtime después de validar el esquema/orden.
 
 Comprobaciones realizadas después de aplicar:
 
@@ -40,9 +40,9 @@ No conviertas `nodaltra_app` en LOGIN ni uses `service_role` como conexión del 
 
 La base contiene dos historiales:
 - La tabla `nodaltra_schema_migrations` (ledger del runtime) llega a `021_agro_reference_data_permissions.sql`.
-- El historial de migraciones de Supabase tiene además la serie Agro/B2B 017–028 y las correcciones 022–024 de esta auditoría.
+- El historial de Supabase tiene la serie del núcleo económico, Agro e inteligencia pecuaria; las migraciones Agro/B2B se ordenan ahora como 022–029 y las correcciones de seguridad quedan como 030–032.
 
-Los SQL originales 017–021 se recuperaron de ramas históricas de GitHub y sus SHA-256 coinciden con los checksums del ledger de staging. El branch ahora contiene la serie completa 001–024 y el preflight comprueba que no existan huecos. Las migraciones 022–024 ya están en la historia de Supabase; el ledger interno `nodaltra_schema_migrations` continúa hasta 021 y se actualizará con checksums cuando el runner del repositorio ejecute 022–024 en el siguiente despliegue.
+Los SQL originales 017–021 se recuperaron de ramas históricas de GitHub y sus SHA-256 coinciden con los checksums del ledger de staging. Los ocho SQL Agro/B2B del branch producer-buyer se incorporan con versiones consecutivas 022–029; las migraciones de seguridad de esta auditoría pasan a 030–032. La secuencia fuente queda 001–032 y el preflight bloquea cualquier hueco. El ledger interno todavía llega a 021; las versiones 022–032 deben registrarse una vez conciliado el estado aplicado en Supabase y verificados sus checksums.
 
 ## Cloudflare no está conectado a este staging
 
@@ -52,8 +52,8 @@ El siguiente despliegue debe ser un runtime Agro separado (por ejemplo `nodaltra
 
 ## Gates concretos que faltan para producción
 
-- [x] Recuperar y versionar 017–021 con SHA-256 coincidente y registrar la secuencia 001–024 en el runner.
-- [ ] Ejecutar el runner del repositorio en staging para registrar 022–024 en `nodaltra_schema_migrations` y comprobar los checksums.
+- [x] Recuperar y versionar 017–021 con SHA-256 coincidente y registrar la secuencia 001–032 en el runner.
+- [ ] Ejecutar el runner del repositorio en staging para registrar 030–032 en `nodaltra_schema_migrations` y comprobar los checksums.
 - [ ] Crear usuario runtime login miembro de `nodaltra_app`; credencial almacenada en secret manager.
 - [ ] Crear usuario de ingestión separado cuando proceda.
 - [ ] Implementar rutas Agro/pecuarias sobre el esquema canónico `nodaltra_agro_*`, `nodaltra_b2b_*`, `nodaltra_logistics_*`. No desplegar la app de referencia que usa otro esquema `producers/offers/marketplace_orders` sobre esta base.
