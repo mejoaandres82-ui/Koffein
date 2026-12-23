@@ -37,7 +37,7 @@ La implementación separa cuatro familias:
 - Valor conjunto agrícola + pecuario **$41,055.136 millones MXN**.
 - El valor pecuario representa la parte mayor del valor primario publicado para Querétaro; por ello la estrategia agroalimentaria regional debe incluir productores pecuarios, procesadores, distribuidores, rastros y compradores institucionales, además de cultivos hortícolas.
 - PIBE 2025: el PIB real de Querétaro creció **1.3%**; el nacional, **0.7%**. La participación de Querétaro en el PIB nominal nacional fue **2.4%** (esta última cifra es participación, no crecimiento).
-- ITAEE Q1 2026: actividad económica estatal **+0.7% anual**; primarias **+28.3%**, secundarias **-1.5%**, terciarias **+1.5%**. La categoría primaria es agregada y no se debe presentar como crecimiento de la horticultura.
+- ITAEE Q1 2026 (indicador preliminar de tendencia): actividad económica estatal **+0.7% anual**; primarias **+28.3%**, secundarias **-1.5%**, terciarias **+1.5%**. La categoría primaria es agregada y no se debe presentar como crecimiento de la horticultura.
 - EAIM 2025: la industria alimentaria representó **16.6% del valor de los productos elaborados de la industria manufacturera** en el país. No significa 16.6% del PIB.
 
 **Interpretación:** la información apunta a una oportunidad de red regional de agroalimentos, no solamente de frutas y verduras: oferta primaria, cadena pecuaria, transformación, mayoristas, compradores de food service y retail.
