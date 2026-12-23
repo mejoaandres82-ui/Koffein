@@ -288,7 +288,7 @@ api.post("/herds/:herdId/health",async ctx=>{
   if(b.eventType==="mortality"&&!animal)newCount-=affected;
   if(b.eventType==="mortality")newCount-=animal?1:0;
   if(newCount<0)fail("NEGATIVE_HERD_COUNT","La mortalidad excede el hato.",409);
-  const nextStatus=b.eventType==="quarantine"?"quarantined":b.eventType==="release"&&locked.rows[0].status==="quarantined"?"active":newCount===0?"closed":locked.rows[0].status;
+  const nextStatus=!animal&&b.eventType==="quarantine"?"quarantined":!animal&&b.eventType==="release"&&locked.rows[0].status==="quarantined"?"active":newCount===0?"closed":locked.rows[0].status;
   await c.query("UPDATE nodaltra_agro_herd_batches SET animal_count=$4,status=$5,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,herd,newCount,nextStatus]);
   return{...event.rows[0],replayed:false,currentAnimalCount:newCount};
  });
