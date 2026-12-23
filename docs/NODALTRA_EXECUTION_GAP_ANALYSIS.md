@@ -215,3 +215,74 @@ Se corrigieron en esta rama: preflight dinámico basado en el catálogo real de 
 No se fusionó ningún PR, no se aplicaron migraciones productivas, no se alteró Cloudflare/Supabase, no se rotaron secretos y no se desplegó ningún Worker. El siguiente gate es abrir staging aislado y verificar el mismo SHA contra PostgreSQL/Auth reales.
 
 **Conclusión:** la base técnica ya existe. La siguiente fase debe convertir el vertical slice en una operación segura, recuperable, observable y repetible; después ampliar inventario comercial, compras/proveedores y finanzas.
+
+
+---
+
+## Actualización de release — 23 de diciembre de 2026: red económica multiempresa
+
+La auditoría anterior conserva el estado histórico de diciembre 9–11. La brecha de compras, proveedores, logística, pagos operativos y comercio B2B se redujo con **PR #79**, fusionado en `main` mediante el commit `e95784ee3a3ddabbbe4f9d2d5ee1b0cd28bcf2fc`.
+
+### Estado de código integrado
+
+Se agregaron las migraciones **017–019** y el router `/api/economic`, con permisos RBAC y políticas `ENABLE/FORCE ROW LEVEL SECURITY` por tenant y sucursal.
+
+| Dominio | Estado en el runtime | Alcance operativo actual |
+|---|---|---|
+| Proveedores | Implementado — básico | Cuentas privadas por sucursal, contraparte y artículos/precios/unidades |
+| Compras | Implementado — núcleo | Orden, envío/aprobación/emisión, idempotencia y recepción parcial; recepción aceptada puede alimentar el ledger de ingredientes |
+| Transportistas | Implementado — básico | Transportista propio o tercero |
+| Logística | Implementado — planificación manual | Rutas, paradas, despacho, envíos y eventos de seguimiento |
+| Pagos | Implementado — registro/conciliación | Cuentas por pagar/cobrar, estados y conciliación; no ejecuta dinero |
+| Marketplace B2B | Implementado — transacción básica | Listados publicados y orden entre dos tenants con snapshot; acceso de comprador/vendedor restringido a su sucursal participante |
+
+Se incorporaron 12 JSON Schemas versionados para estos dominios y el validador de contratos los comprueba en CI. Los módulos son opcionales y se habilitan explícitamente por tenant; no se activan automáticamente a todas las organizaciones.
+
+### Evidencia CI
+
+El último commit de la rama aprobado antes del merge fue `3088e0000d7df62b0aed6f673792559855d881b6`:
+
+- NODALTRA Cloudflare Edge API — run [#51249799566](https://github.com/mejoaandres82-ui/Koffein/actions/runs/51249799566): éxito en tests API, modelos, build Worker, presupuesto de assets, validación de backup/restore y PostgreSQL 16 con RLS.
+- Arquitectura y contratos — run [#51249799522](https://github.com/mejoaandres82-ui/Koffein/actions/runs/51249799522): éxito, incluidos los 12 esquemas económicos.
+
+### Límites todavía abiertos
+
+La entrega implementa el núcleo API/datos, no todas las capacidades empresariales del sector ni el recorrido visual completo:
+
+- Compras todavía no incluye RFQ/cotizaciones competitivas, facturas de proveedor, devoluciones, acuerdos de suministro ni flujos de aprobación configurables.
+- Proveedores todavía no verifica automáticamente RFC/identidad fiscal, listas de sanciones o solvencia.
+- Rutas son secuenciación manual; no hay optimizador geográfico/tráfico ni contratación automática de fletes.
+- Pagos son registros/conciliación; no hay SPEI, adquirente, pasarela, dispersión, escrow ni liquidación.
+- Marketplace no incluye crédito, disputas, reputación verificada, reserva real de inventario ni cobro/liquidación automática.
+- No se agregaron todavía pantallas de frontend dedicadas para estos dominios; se entregó runtime/API, datos, permisos y contratos compartidos.
+- La disponibilidad de listados es declarada por el vendedor y no descuenta ni reserva existencias automáticamente.
+
+### Producción y siguiente gate
+
+**No se desplegó el Worker ni se aplicaron migraciones a la base Supabase compartida.** Cloudflare confirmó que `nodaltra-api` conserva al 100% la versión `7749c42e-7812-4590-9346-850536e8f022`, desplegada el 11 de diciembre de 2026. El código fusionado aún no es el código que atiende tráfico productivo.
+
+Antes de promoverlo se requiere staging separado de Supabase/Auth/Hyperdrive/Worker, aplicar allí 001–019, probar usuarios reales de al menos dos tenants y dos sucursales con el rol runtime, validar bootstrap/invitaciones, realizar backup y restore en una base desechable, ejecutar smoke tests y registrar SHA = versión desplegada. No se debe usar la base compartida actual como staging ni ejecutar las nuevas migraciones directamente sobre ella sin esa evidencia.
+
+
+
+## Actualización de ejecución — 23 de diciembre de 2026: staging creado y migración 020
+
+Se creó `nodaltra-staging` en la organización NODALTRA Free, región `ca-central-1`, con cotización de $0/mes. Ref: `xsiwxnjrfnnlujgfctsn`. El proyecto está `ACTIVE_HEALTHY`, aislado del proyecto actual de producción y sin copia de datos de clientes.
+
+Se ejecutaron las migraciones 001–020 en orden. La base contiene 50 tablas NODALTRA; las 50 tienen RLS y FORCE RLS, y `nodaltra_schema_migrations` registra 20 versiones con checksum. La prueba transaccional de rol `nodaltra_app` pasó para aislamiento por tenant/location; se verificó `rolbypassrls=false`. Los fixtures usados se revirtieron.
+
+La migración 020 corrige dos exposiciones críticas detectadas por Supabase Security Advisor: activa RLS en `nodaltra_platform_state` y `nodaltra_schema_migrations`, y retira permisos públicos sobre las funciones SECURITY DEFINER de administración/dispatch. También fija el `search_path` de seis funciones. El lint dejó de reportar RLS público deshabilitado, ejecución anónima/autenticada de esas funciones y search_path mutable. Quedan advertencias de rendimiento documentadas en `NODALTRA_FREE_STACK_AND_PERFORMANCE.md`.
+
+**Bloqueos P0 restantes:** crear el login seguro del rol de staging sin compartir contraseñas en código/chat; configurar Hyperdrive apuntando únicamente a `xsiwxnjrfnnlujgfctsn`; definir Worker de staging y sus secretos; conectar Supabase Auth de staging; ejecutar E2E reales de login/bootstrap/invitaciones con dos tenants y dos sucursales; realizar backup + restauración en base desechable. No aplicar 015–020 a producción ni promover Worker hasta completar estos controles.
+
+La producción no fue modificada: el Worker `nodaltra-api` sigue sirviendo el despliegue anterior. El código de hardening 020 está en PR y requiere CI antes de integrarse en `main`.
+
+
+
+## Resultado de integración del hardening — 23 de diciembre de 2026
+
+PR #80 quedó integrado en `main` mediante squash, commit `cccc25e35f27c0360379728e16f4406415d8cf01`. CI aprobó el workflow NODALTRA Cloudflare Edge API (API tests, modelos, build, budgets, scripts de backup/restore y PostgreSQL 16/RLS 65/65) y Architecture & Contracts (11/11). La suite PostgreSQL modela explícitamente los roles `anon`, `authenticated` y `service_role` de Supabase en el runner vanilla para validar las ACL del hardening 020.
+
+Staging permanece en `xsiwxnjrfnnlujgfctsn`, con 001–020 aplicadas, 50/50 tablas con RLS+FORCE RLS, aislamiento y transición de bootstrap probados con `nodaltra_app` NOSUPERUSER/NOBYPASSRLS. Producción no se modificó.
+
+El siguiente gate ya no es integrar el hardening: es configurar credenciales de conexión de staging de forma segura, crear el Hyperdrive independiente, configurar Auth y secretos del Worker, desplegar y ejecutar E2E reales. La contraseña del rol debe configurarse directamente en Supabase y Cloudflare, no enviarse por chat ni almacenarse en Git. No existe aún un Worker de staging ni se ha promovido producción.

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nodaltra:schema:payment:v1",
+  "title": "NODALTRA Payment Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "paymentId",
+    "direction",
+    "amountMinor",
+    "currency",
+    "method",
+    "status",
+    "createdAt"
+  ],
+  "properties": {
+    "paymentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "direction": {
+      "enum": [
+        "payable",
+        "receivable"
+      ]
+    },
+    "sourceType": {
+      "enum": [
+        "purchase_order",
+        "b2b_order",
+        "manual"
+      ]
+    },
+    "sourceId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "counterpartyTenantId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "amountMinor": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "method": {
+      "enum": [
+        "cash",
+        "bank_transfer",
+        "card_terminal",
+        "external_processor",
+        "other"
+      ]
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "settled",
+        "failed",
+        "voided",
+        "reversed"
+      ]
+    },
+    "externalReference": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "settledAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

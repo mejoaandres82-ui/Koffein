@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nodaltra:schema:b2b-listing:v1",
+  "title": "NODALTRA B2B Listing",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "listingId",
+    "sellerTenantId",
+    "sellerLocationId",
+    "title",
+    "category",
+    "unit",
+    "priceMinor",
+    "currency",
+    "minimumQuantity",
+    "informationStatus"
+  ],
+  "properties": {
+    "listingId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sellerTenantId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sellerLocationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalogItemId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "priceMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "minimumQuantity": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,6})?$"
+    },
+    "availableQuantity": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,6})?$"
+    },
+    "region": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "informationStatus": {
+      "enum": [
+        "verified",
+        "pending",
+        "conflict"
+      ]
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "active",
+        "paused",
+        "archived"
+      ]
+    },
+    "published": {
+      "type": "boolean"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

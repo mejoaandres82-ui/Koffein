@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nodaltra:schema:route:v1",
+  "title": "NODALTRA Route",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "routeId",
+    "routeCode",
+    "status"
+  ],
+  "properties": {
+    "routeId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "routeCode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "carrierId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "planned",
+        "dispatched",
+        "in_progress",
+        "completed",
+        "cancelled"
+      ]
+    },
+    "plannedStart": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actualStart": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actualEnd": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "driverName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "vehicleReference": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "distanceMeters": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "stopCount": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

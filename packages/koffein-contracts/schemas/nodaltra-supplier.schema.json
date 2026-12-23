@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nodaltra:schema:supplier:v1",
+  "title": "NODALTRA Supplier",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "supplierId",
+    "displayName",
+    "status",
+    "verificationStatus",
+    "defaultCurrency",
+    "createdAt"
+  ],
+  "properties": {
+    "supplierId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "partnerTenantId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "legalName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "taxId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "email": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "phone": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "active",
+        "inactive",
+        "blocked",
+        "pending_review"
+      ]
+    },
+    "verificationStatus": {
+      "enum": [
+        "verified",
+        "pending",
+        "conflict",
+        "unknown"
+      ]
+    },
+    "paymentTermsDays": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 365
+    },
+    "defaultCurrency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
