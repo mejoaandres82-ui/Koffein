@@ -104,14 +104,6 @@ api.post("/matches/:matchId/order",async ctx=>{
   });
   return ctx.json({ok:true,order},order.replayed?200:201);
 });
-buyer_tenant_id,buyer_location_id,seller_tenant_id,seller_location_id,order_id,listing_id,status,item_snapshot,
-quantity,unit_price_minor,total_minor,currency,idempotency_key,buyer_note,created_by
-) VALUES($1,$2,$3,$4,$5,$6,'submitted',$7::jsonb,$8,$9,$10,$11,$12,$13,$14)
-RETURNING order_id AS "orderId",status,total_minor AS "totalMinor",currency,created_at AS "createdAt"`,
-[a.tenantId,a.locationId,m.seller_tenant_id,m.seller_location_id,oid,m.listing_id,
- JSON.stringify({title:m.title,unit:m.unit,productCode:m.product_code,productCategory:m.product_category}),
- q,m.price_minor,sum,m.currency,key,str(b.note,"note",1000,true),u.userId]);await c.query("INSERT INTO nodaltra_b2b_order_lines(buyer_tenant_id,buyer_location_id,seller_tenant_id,seller_location_id,order_id,line_id,listing_id,title_snapshot,quantity,unit,unit_price_minor,line_total_minor,currency) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)",[a.tenantId,a.locationId,m.seller_tenant_id,m.seller_location_id,oid,randomUUID(),m.listing_id,m.title,q,m.unit,m.price_minor,sum,m.currency]);await c.query("INSERT INTO nodaltra_b2b_order_events(actor_tenant_id,actor_location_id,event_id,order_id,buyer_tenant_id,buyer_location_id,event_type,actor_id,details) VALUES($1,$2,$3,$4,$1,$2,'submitted',$5,'{}'::jsonb)",[a.tenantId,a.locationId,randomUUID(),oid,u.userId]);const reserved=await c.query("SELECT public.nodaltra_agro_reserve_order($1,$2,$3,$4,$5,$6,$7) AS reservation_id",[a.tenantId,a.locationId,oid,m.listing_id,q,m.demand_id,mid]);return{...created.rows[0],reservationId:reserved.rows[0].reservation_id,replayed:false};});return ctx.json({ok:true,order},order.replayed?200:201);});
-
 
 api.get("/fulfillments",async ctx=>ctx.json({fulfillments:await scoped(ctx,"b2b.read","agro_marketplace",async(c,a)=>{
   const r=await c.query(
