@@ -2,7 +2,7 @@
 
 ## Estado funcional
 
-La migración 019 agrega auditoría de ingestión, unicidad idempotente para observaciones municipales y permisos dedicados. La API autenticada expone selector municipal, última ejecución y cotizaciones SNIIM que hayan sido importadas con fecha y fuente.
+Las migraciones 019–020 agregan auditoría idempotente, índices municipales, grants SELECT para el runtime y políticas de escritura específicas para el rol de ingestión. La API autenticada expone selector municipal, última ejecución y cotizaciones SNIIM que hayan sido importadas con fecha y fuente.
 
 DGSIAP publica el cierre anual pecuario 2025 en CSV municipal, con cobertura 2006–2025 y 3.23 MB. Incluye datos por municipio para ganado y ave en pie, carne en canal y otros productos pecuarios. Variables publicadas: volumen, precio, valor, peso y animales sacrificados. Fuente oficial: https://nube.agricultura.gob.mx/datosAbiertos/Pecuario.php
 
@@ -31,10 +31,10 @@ El workflow revisa la fuente el primer día de cada mes. Si no existe el secreto
 
 ## Rol de ingestión dedicado
 
-Aplicar la migración 019 como propietario/operador del esquema. Después, desde el panel SQL de Supabase, crear un usuario dedicado con contraseña generada fuera del repositorio y almacenada solamente en GitHub Actions Secrets:
+Aplicar las migraciones 017–020 como propietario/operador del esquema. La migración 020 crea el rol `nodaltra_agro_ingest` sin inicio de sesión; desde el panel SQL de Supabase habilitar su login con una contraseña aleatoria generada fuera del repositorio y guardarla únicamente en GitHub Actions Secrets:
 
 ```sql
-CREATE ROLE nodaltra_agro_ingest LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+ALTER ROLE nodaltra_agro_ingest LOGIN PASSWORD '<contraseña aleatoria generada fuera de GitHub>';
 GRANT USAGE ON SCHEMA public TO nodaltra_agro_ingest;
 GRANT SELECT ON TABLE public.nodaltra_agro_ref_sources TO nodaltra_agro_ingest;
 GRANT SELECT, INSERT, UPDATE ON TABLE
@@ -70,7 +70,7 @@ Fuente: https://www.economia-sniim.gob.mx/Nuevo/
 - Pruebas unitarias de diccionario SIAP, etapas, conversiones, unidades y claves municipales.
 - Rechazo explícito de clasificaciones desconocidas.
 - CI ejecuta runtime/migraciones, pruebas del ledger, pruebas API y build del Worker.
-- La importación real requiere migración 019, rol dedicado y secreto.
+- La importación real requiere migraciones 017–020, rol dedicado con login, secreto y una ejecución `succeeded`.
 - El Worker de producción se actualiza mediante el entorno protegido `production`; la carga completa solo se considera terminada cuando una ejecución de ingestión aparece en `nodaltra_agro_ref_ingestion_runs` con estado `succeeded`.
 
 ## Referencias oficiales
