@@ -42,7 +42,7 @@ La base contiene dos historiales:
 - La tabla `nodaltra_schema_migrations` (ledger del runtime) llega a `021_agro_reference_data_permissions.sql`.
 - El historial de migraciones de Supabase tiene además la serie Agro/B2B 017–028 y las correcciones 022–024 de esta auditoría.
 
-El directorio del repositorio contiene las migraciones originales 001–016 y ahora 022–024, pero todavía faltan en GitHub los archivos fuente 017–021 que ya figuran en el ledger de PostgreSQL. Antes de declarar reproducible una instalación desde cero, hay que recuperar esos SQL originales del historial/artefactos de desarrollo y reconciliar sus checksums y nombres con ambos ledgers. No reconstruyas archivos históricos con SQL inventado ni ejecutes un bootstrap limpio hasta cerrar ese gap.
+Los SQL originales 017–021 se recuperaron de ramas históricas de GitHub y sus SHA-256 coinciden con los checksums del ledger de staging. El branch ahora contiene la serie completa 001–024 y el preflight comprueba que no existan huecos. Las migraciones 022–024 ya están en la historia de Supabase; el ledger interno `nodaltra_schema_migrations` continúa hasta 021 y se actualizará con checksums cuando el runner del repositorio ejecute 022–024 en el siguiente despliegue.
 
 ## Cloudflare no está conectado a este staging
 
@@ -52,7 +52,8 @@ El siguiente despliegue debe ser un runtime Agro separado (por ejemplo `nodaltra
 
 ## Gates concretos que faltan para producción
 
-- [ ] Recuperar y versionar las migraciones originales 017–021 y reconciliar los dos ledgers.
+- [x] Recuperar y versionar 017–021 con SHA-256 coincidente y registrar la secuencia 001–024 en el runner.
+- [ ] Ejecutar el runner del repositorio en staging para registrar 022–024 en `nodaltra_schema_migrations` y comprobar los checksums.
 - [ ] Crear usuario runtime login miembro de `nodaltra_app`; credencial almacenada en secret manager.
 - [ ] Crear usuario de ingestión separado cuando proceda.
 - [ ] Implementar rutas Agro/pecuarias sobre el esquema canónico `nodaltra_agro_*`, `nodaltra_b2b_*`, `nodaltra_logistics_*`. No desplegar la app de referencia que usa otro esquema `producers/offers/marketplace_orders` sobre esta base.
