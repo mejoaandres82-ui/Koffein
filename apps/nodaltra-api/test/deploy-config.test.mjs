@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { MIGRATION_FILES } from "../../../packages/nodaltra-postgres-command-ledger/src/postgres-runtime.mjs";
 
 const script = fileURLToPath(new URL("../scripts/check-deploy-config.mjs", import.meta.url));
 const baseEnv = {
@@ -23,7 +24,7 @@ test("deploy preflight accepts the configured Supabase project and publishable k
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Preflight correcto/);
-  assert.match(result.stdout, /15 migraciones versionadas \(001–015\)/);
+  assert.match(result.stdout, new RegExp(`${MIGRATION_FILES.length} migraciones versionadas \\(001–${String(MIGRATION_FILES.length).padStart(3, "0")}\\)`));
   assert.equal(result.stdout.includes(baseEnv.SUPABASE_PUBLISHABLE_KEY), false);
 });
 
