@@ -28,8 +28,8 @@ ALTER TABLE nodaltra_b2b_order_lines FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS nodaltra_b2b_order_line_participant_read ON nodaltra_b2b_order_lines;
 CREATE POLICY nodaltra_b2b_order_line_participant_read ON nodaltra_b2b_order_lines
   FOR SELECT USING (
-    buyer_tenant_id=current_setting('app.tenant_id',true)
-    OR seller_tenant_id=current_setting('app.tenant_id',true)
+    (buyer_tenant_id=current_setting('app.tenant_id',true) AND buyer_location_id=current_setting('app.location_id',true))
+    OR (seller_tenant_id=current_setting('app.tenant_id',true) AND seller_location_id=current_setting('app.location_id',true))
   );
 DROP POLICY IF EXISTS nodaltra_b2b_order_line_buyer_insert ON nodaltra_b2b_order_lines;
 CREATE POLICY nodaltra_b2b_order_line_buyer_insert ON nodaltra_b2b_order_lines

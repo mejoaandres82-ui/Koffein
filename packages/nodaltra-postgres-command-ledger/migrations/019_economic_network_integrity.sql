@@ -49,7 +49,7 @@ BEGIN
   END IF;
 
   IF NEW.status IS DISTINCT FROM OLD.status THEN
-    IF actor_tenant=OLD.seller_tenant_id THEN
+    IF actor_tenant=OLD.seller_tenant_id AND current_setting('app.location_id',true)=OLD.seller_location_id THEN
       IF NOT (
         (OLD.status='submitted' AND NEW.status IN ('accepted','rejected'))
         OR (OLD.status='accepted' AND NEW.status='processing')
@@ -62,7 +62,7 @@ BEGIN
       IF NEW.buyer_note IS DISTINCT FROM OLD.buyer_note THEN
         RAISE EXCEPTION 'Seller cannot alter buyer note' USING ERRCODE='42501';
       END IF;
-    ELSIF actor_tenant=OLD.buyer_tenant_id THEN
+    ELSIF actor_tenant=OLD.buyer_tenant_id AND current_setting('app.location_id',true)=OLD.buyer_location_id THEN
       IF NOT (
         (OLD.status IN ('submitted','accepted') AND NEW.status='cancelled')
         OR (OLD.status='delivered' AND NEW.status='completed')

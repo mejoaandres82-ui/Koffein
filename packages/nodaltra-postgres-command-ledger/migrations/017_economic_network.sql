@@ -450,8 +450,8 @@ ALTER TABLE nodaltra_b2b_orders FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS nodaltra_b2b_order_participant_read ON nodaltra_b2b_orders;
 CREATE POLICY nodaltra_b2b_order_participant_read ON nodaltra_b2b_orders
   FOR SELECT USING (
-    buyer_tenant_id=current_setting('app.tenant_id',true)
-    OR seller_tenant_id=current_setting('app.tenant_id',true)
+    (buyer_tenant_id=current_setting('app.tenant_id',true) AND buyer_location_id=current_setting('app.location_id',true))
+    OR (seller_tenant_id=current_setting('app.tenant_id',true) AND seller_location_id=current_setting('app.location_id',true))
   );
 DROP POLICY IF EXISTS nodaltra_b2b_order_buyer_insert ON nodaltra_b2b_orders;
 CREATE POLICY nodaltra_b2b_order_buyer_insert ON nodaltra_b2b_orders
@@ -462,11 +462,11 @@ CREATE POLICY nodaltra_b2b_order_buyer_insert ON nodaltra_b2b_orders
 DROP POLICY IF EXISTS nodaltra_b2b_order_participant_update ON nodaltra_b2b_orders;
 CREATE POLICY nodaltra_b2b_order_participant_update ON nodaltra_b2b_orders
   FOR UPDATE USING (
-    buyer_tenant_id=current_setting('app.tenant_id',true)
-    OR seller_tenant_id=current_setting('app.tenant_id',true)
+    (buyer_tenant_id=current_setting('app.tenant_id',true) AND buyer_location_id=current_setting('app.location_id',true))
+    OR (seller_tenant_id=current_setting('app.tenant_id',true) AND seller_location_id=current_setting('app.location_id',true))
   ) WITH CHECK (
-    buyer_tenant_id=current_setting('app.tenant_id',true)
-    OR seller_tenant_id=current_setting('app.tenant_id',true)
+    (buyer_tenant_id=current_setting('app.tenant_id',true) AND buyer_location_id=current_setting('app.location_id',true))
+    OR (seller_tenant_id=current_setting('app.tenant_id',true) AND seller_location_id=current_setting('app.location_id',true))
   );
 
 ALTER TABLE nodaltra_b2b_order_events ENABLE ROW LEVEL SECURITY;

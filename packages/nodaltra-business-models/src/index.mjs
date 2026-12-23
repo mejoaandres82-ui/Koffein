@@ -212,7 +212,7 @@ export function getBusinessModel(industryCode) {
   const model = INDUSTRIES[industryCode];
   return model ? {
     ...clone(model),
-    modules: [...new Set([...model.defaultModules, ...model.plannedModules])].map(code => ({
+    modules: [...new Set([...model.defaultModules, ...(model.optionalModules || []), ...model.plannedModules])].map(code => ({
       code,
       ...clone(MODULES[code])
     }))
