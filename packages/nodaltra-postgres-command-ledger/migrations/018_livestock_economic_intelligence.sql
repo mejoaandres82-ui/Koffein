@@ -131,7 +131,7 @@ DO UPDATE SET value=EXCLUDED.value, unit=EXCLUDED.unit, published_at=EXCLUDED.pu
  observation_status=EXCLUDED.observation_status, notes=EXCLUDED.notes, imported_at=now();
 
 ALTER TABLE nodaltra_agro_ref_livestock_production ENABLE ROW LEVEL SECURITY;
-ALTER TABLE nodaltra_agro_ref_livestock_production FORCE ROW LEVEL SECURITY;
+-- Keep the owner as the privileged ingestion identity; the NOSUPERUSER runtime role is not the owner and receives SELECT only.
 DROP POLICY IF EXISTS nodaltra_agro_reference_read ON nodaltra_agro_ref_livestock_production;
 CREATE POLICY nodaltra_agro_reference_read ON nodaltra_agro_ref_livestock_production
  FOR SELECT USING (true);
