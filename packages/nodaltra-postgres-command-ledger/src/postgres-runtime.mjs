@@ -53,8 +53,24 @@ export async function runMigrations(pool,{appRole=null}={}){
    await client.query('GRANT EXECUTE ON FUNCTION public.nodaltra_list_members(text,text,uuid,boolean,integer) TO '+role);
    await client.query('GRANT EXECUTE ON FUNCTION public.nodaltra_suspend_member(text,text,uuid,uuid) TO '+role);
    const tables=await client.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND left(tablename,9)='nodaltra_' AND tablename<>'nodaltra_schema_migrations'");
-   for(const row of tables.rows)await client.query('GRANT SELECT,INSERT,UPDATE ON TABLE public.'+quoteIdent(row.tablename)+' TO '+role);
-   await client.query('REVOKE UPDATE ON TABLE public.nodaltra_domain_events, public.nodaltra_kitchen_ticket_transitions, public.nodaltra_business_model_profile_revisions FROM '+role);
+   const appendOnlyTables=new Set([
+    'nodaltra_domain_events',
+    'nodaltra_kitchen_ticket_transitions',
+    'nodaltra_business_model_profile_revisions',
+    'nodaltra_agro_loss_events',
+    'nodaltra_agro_traceability_events',
+    'nodaltra_b2b_order_events'
+   ]);
+   for(const row of tables.rows){
+    const table=quoteIdent(row.tablename);
+    if(row.tablename.startsWith('nodaltra_agro_ref_')){
+     await client.query('GRANT SELECT ON TABLE public.'+table+' TO '+role);
+    }else if(appendOnlyTables.has(row.tablename)){
+     await client.query('GRANT SELECT,INSERT ON TABLE public.'+table+' TO '+role);
+    }else{
+     await client.query('GRANT SELECT,INSERT,UPDATE ON TABLE public.'+table+' TO '+role);
+    }
+   }
    await client.query('GRANT SELECT ON TABLE public.nodaltra_schema_migrations TO '+role);
    const sequences=await client.query("SELECT sequencename FROM pg_sequences WHERE schemaname='public' AND left(sequencename,9)='nodaltra_'");
    for(const row of sequences.rows)await client.query('GRANT USAGE,SELECT ON SEQUENCE public.'+quoteIdent(row.sequencename)+' TO '+role);
