@@ -81,7 +81,21 @@ VALUES
  'livestock_total','Valor total de producción pecuaria','total_value',NULL,NULL,
  35446965000,'official',
  'https://www.gob.mx/cms/uploads/attachment/file/1097742/SIACON_2025.pdf',
- 'Valor SIACON publicado en miles de pesos; convertido a pesos nominales multiplicando por 1,000.');
+ 'Valor SIACON publicado en miles de pesos; convertido a pesos nominales multiplicando por 1,000.')
+ON CONFLICT (source_code,period_end,geography_code,(COALESCE(municipality_code,'')),product_code,production_stage)
+DO UPDATE SET period_start=EXCLUDED.period_start,geography_label=EXCLUDED.geography_label,
+ municipality_label=EXCLUDED.municipality_label,species_code=EXCLUDED.species_code,
+ species_name=EXCLUDED.species_name,product_name=EXCLUDED.product_name,
+ production_stage=EXCLUDED.production_stage,volume=EXCLUDED.volume,volume_unit=EXCLUDED.volume_unit,
+ previous_year_volume=EXCLUDED.previous_year_volume,absolute_change_volume=EXCLUDED.absolute_change_volume,
+ annual_change_pct=EXCLUDED.annual_change_pct,average_price_mxn=EXCLUDED.average_price_mxn,
+ price_unit=EXCLUDED.price_unit,production_value_mxn=EXCLUDED.production_value_mxn,
+ animals_slaughtered=EXCLUDED.animals_slaughtered,inventory_heads=EXCLUDED.inventory_heads,
+ average_live_weight_kg=EXCLUDED.average_live_weight_kg,
+ average_carcass_weight_kg=EXCLUDED.average_carcass_weight_kg,
+ observation_status=EXCLUDED.observation_status,source_url=EXCLUDED.source_url,
+ notes=EXCLUDED.notes,metadata=EXCLUDED.metadata,imported_at=now();
+
 
 -- SIAP annual closure 2025, national detail. Keep live animal, carcass and other-product
 -- stages separate: adding live-animal and carcass values would double-count animals that are slaughtered.
