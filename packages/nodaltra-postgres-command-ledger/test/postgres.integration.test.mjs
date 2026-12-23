@@ -14,6 +14,17 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
   const app = new Pool({ connectionString: appUrl.toString() });
   try {
     const { runMigrations, assertMigrationsCurrent, assertRuntimeRoleSafe } = await import('../src/postgres-runtime.mjs');
+    // Supabase exposes these predefined API roles. Recreate their existence in the
+    // vanilla PostgreSQL CI service so the hardening migration exercises the same ACL surface.
+    await admin.query(`
+      DO $roles$
+      BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN; END IF;
+      END
+      $roles$;
+    `);
     const migrationResult = await runMigrations(admin);
     assert.equal(migrationResult.applied.length, MIGRATION_FILES.length);
     assert.deepEqual(migrationResult.versions, MIGRATION_FILES);
