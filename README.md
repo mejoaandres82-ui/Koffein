@@ -123,3 +123,5 @@ Apply migrations 001 and 002 in order to a dedicated PostgreSQL 16+ database usi
 ## NODALTRA Agro — producer & buyer network
 
 The Agro network connects production units, cycles, inventory lots, quality, losses, traceability, supply offers, buyer demand and existing B2B orders. See [the producer/buyer architecture and operational contracts](docs/NODALTRA_AGRO_PRODUCER_BUYER_NETWORK.md).
+
+The end-to-end architecture, logistics fulfillment bridge, security model and interoperability boundaries are documented in [NODALTRA Agro Platform Architecture](docs/NODALTRA_AGRO_PLATFORM_ARCHITECTURE.md).
