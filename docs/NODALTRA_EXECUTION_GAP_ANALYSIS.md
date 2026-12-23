@@ -1,5 +1,40 @@
 # NODALTRA — auditoría de brechas y ruta de ejecución
 
+## Actualización de release — 23 de diciembre de 2026
+
+**Código integrado:** PR [#77](https://github.com/mejoaandres82-ui/Koffein/pull/77), mergeado en `main` como `29ae008b7c94d02e3746768e1aaa0af24a21abc9`. El árbol de Git del merge coincide con el árbol de release validado; no hubo pérdida de archivos durante la consolidación.
+
+**Validación del mismo árbol de código antes del merge:**
+- [NODALTRA Cloudflare Edge API](https://github.com/mejoaandres82-ui/Koffein/actions/runs/51245639112): success; API 20/20, perfiles de negocio 11/11, integración PostgreSQL 16 65/65, build Worker, asset budget y scripts de backup/restore.
+- [Koffein Control MVP](https://github.com/mejoaandres82-ui/Koffein/actions/runs/51245639092): success.
+- [Architecture and contracts](https://github.com/mejoaandres82-ui/Koffein/actions/runs/51245639079): success.
+- [FloCafe Windows evaluation](https://github.com/mejoaandres82-ui/Koffein/actions/runs/51245639146): evaluación separada de escritorio; no constituye prueba ni despliegue del SaaS web.
+
+**Estado de Cloudflare observado después del merge:**
+- El Worker `nodaltra-api` sigue sirviendo la versión desplegada el 11 de diciembre de 2026; su deployment activo continúa asociado al commit `7d346263c1e4d9bfced712c4655df82ff5d21f3c`, no al merge `29ae008`.
+- El binding Hyperdrive `nodaltra-postgres` apunta al PostgreSQL del proyecto Supabase ya existente. No se ha comprobado un entorno PostgreSQL/Auth separado de staging.
+- Los bindings observados incluyen `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `APP_ORIGIN`, `HYPERDRIVE`, assets y rate limiters. No se observó un binding `BOOTSTRAP_SECRET`; por ello no se declara disponible el alta inicial del propietario.
+- No se completó un despliegue del nuevo SHA, un bootstrap real, login contra Auth real, E2E de navegador contra el nuevo Worker ni una restauración desde backup. Los tests de integración usan PostgreSQL 16 efímero de CI, no la base Supabase conectada.
+
+**Dictamen:** el código multiempresa está integrado en `main` y sus pruebas automatizadas pasan. NODALTRA **todavía no está liberado como SaaS multiempresa de producción**. El Worker activo no ha sido actualizado y el proyecto de base de datos observado es compartido con el entorno previo. No ejecutar migraciones 001–016 ni bootstrap en esa base compartida hasta contar con staging aislado, respaldo/restauración comprobados y credenciales separadas de migración/runtime.
+
+### Bloqueos P0 para activar SaaS
+
+1. Crear un proyecto/branch de Supabase independiente para staging, con PostgreSQL y Auth separados; crear su Hyperdrive y Worker/preview propios.
+2. Configurar credenciales separadas: propietario de migraciones y rol runtime `NOSUPERUSER NOBYPASSRLS`, no propietario de tablas protegidas; configurar la clave publishable y un `BOOTSTRAP_SECRET` de un solo uso de al menos 32 bytes.
+3. Aplicar las 16 migraciones versionadas (001–016) **solo en staging**, comprobar checksums y `/readyz`.
+4. Crear dos tenants y usuarios reales de prueba; validar login/refresh/logout, invitaciones, permisos y denegación cruzada tenant/location contra PostgreSQL real.
+5. Ejecutar backup cifrado y restauración en una base desechable; medir RPO/RTO.
+6. Desplegar exactamente el SHA aprobado en staging; verificar `/healthz`, `/readyz`, SPA, login, comandos, inventario, órdenes y KDS.
+7. Solo después de la aceptación anterior, promover el mismo artefacto a producción con canary y plan de rollback.
+
+### Alcance que sigue fuera del release
+
+Compras y proveedores como flujo transaccional completo, inventario comercial/lotes/caducidades, rutas y transportistas, pagos/caja/conciliación, CFDI/PAC, billing SaaS y marketplace B2B no están implementados como dominios operativos. Los módulos y perfiles existentes no equivalen a esas capacidades.
+
+---
+
+
 **Fecha:** 10 de diciembre de 2026 (hora local de Querétaro).  
 **Repositorio:** mejoaandres82-ui/Koffein  
 **Rama:** feat/nodaltra-cloudflare-edge-runtime  
