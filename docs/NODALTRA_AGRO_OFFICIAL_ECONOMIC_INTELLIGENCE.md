@@ -24,10 +24,11 @@ La implementación separa cuatro familias:
 - INPC de agropecuarios: **5.99% anual**.
 - INPC de alimentos procesados, bebidas y tabaco: **4.63% anual**.
 - INPP total: **5.07% anual**.
-- INPP del agregado agricultura, ganadería, aprovechamiento forestal, pesca y caza: **5.70% anual** y **5.30% mensual**.
+- INPP del agregado de actividades primarias: **5.70% anual** y **5.30% mensual**. Dentro de los genéricos reportados, el jitomate subió **44.64% mensual**, los chiles frescos **27.70%**, mientras la cebolla bajó **23.22%**.
+- INPP de la industria alimentaria: **3.11% anual** y **0.99% mensual**.
 - Canasta alimentaria de referencia INEGI (noviembre): **$2,623.54 MXN por persona/mes en ámbito urbano** y **$1,980.56 en ámbito rural**; su variación anual fue **6.5% y 6.8%**, respectivamente.
 
-**Interpretación:** la inflación general moderada no implica estabilidad para todos los alimentos. En noviembre las frutas y verduras presentaron una variación significativamente mayor que el INPC general. La volatilidad por producto y temporada importa más que un único porcentaje agregado para definir cuándo vender y cuándo abastecer.
+**Interpretación:** la inflación general moderada no implica estabilidad para todos los alimentos. En noviembre las frutas y verduras presentaron una variación significativamente mayor que el INPC general. La volatilidad por producto y temporada importa más que un único porcentaje agregado para definir cuándo vender y cuándo abastecer. El INPP confirma divergencias marcadas entre cultivos en un mismo mes: jitomate y chiles frescos al alza, cebolla a la baja. Esto no permite inferir margen del productor sin comparar origen, calidad, calendario y flete.
 
 ### Querétaro: composición productiva y actividad
 
@@ -74,7 +75,7 @@ Los equivalentes por kilogramo son divisiones aritméticas del precio frecuente 
 ### Predicción
 
 - INPC: señal macro de demanda y presión del consumidor; frecuencia mensual.
-- INPP: contexto de precios recibidos/costos sectoriales; frecuencia mensual y agregado sectorial.
+- INPP: contexto de precios de salida al productor por actividad/genérico; frecuencia mensual. No representa costos de insumos ni el precio neto que recibirá cada productor.
 - SNIIM: referencia mayorista por producto y mercado; frecuencia diaria cuando exista observación publicada.
 - SIAP: estructura y estacionalidad productiva municipal; frecuencia anual y datos de cierre.
 - ITAEE / PIBE / EAIM: contexto económico sectorial y estatal; frecuencia trimestral/anual.
