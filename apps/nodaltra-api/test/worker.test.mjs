@@ -250,3 +250,41 @@ test("la actualización del perfil rechaza un Origin ajeno antes de consultar la
   assert.equal(response.status, 403);
   assert.equal((await response.json()).error, "ORIGIN_REJECTED");
 });
+
+
+test("los dominios económicos privados exigen autenticación", async () => {
+  const response = await app.request("/api/economic/suppliers", {}, {});
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).error, "AUTHENTICATION_REQUIRED");
+});
+
+test("las mutaciones de la red económica se limitan antes de sesión y Origin", async () => {
+  const keys = [];
+  const response = await app.request("/api/economic/payments", {
+    method: "POST",
+    headers: { "cf-connecting-ip": "203.0.113.77", "content-type": "application/json" },
+    body: JSON.stringify({})
+  }, {
+    MUTATION_LIMITER: {
+      limit: async ({ key }) => { keys.push(key); return { success: false }; }
+    }
+  });
+  assert.equal(response.status, 429);
+  assert.deepEqual(keys, ["mutations:203.0.113.77"]);
+  assert.equal((await response.json()).error, "RATE_LIMITED");
+});
+
+test("el marketplace público falla cerrado cuando PostgreSQL no está configurado", async () => {
+  const response = await app.request("/api/economic/marketplace/listings", {}, {});
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, "DATABASE_UNAVAILABLE");
+});
+
+test("una transición de orden de compra acepta POST vacío sin parsear JSON innecesario", async () => {
+  const response = await app.request("/api/economic/purchase-orders/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/submit", {
+    method: "POST",
+    headers: { origin: "https://app.example.com" }
+  }, { APP_ORIGIN: "https://app.example.com" });
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).error, "AUTHENTICATION_REQUIRED");
+});
