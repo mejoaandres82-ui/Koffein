@@ -123,6 +123,26 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       assert.deepEqual(buyerOrderVisible.rows.map(row=>row.order_id),['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1']);
       const buyerLineVisible = await client.query("SELECT line_id FROM nodaltra_b2b_order_lines");
       assert.deepEqual(buyerLineVisible.rows.map(row=>row.line_id),['bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1']);
+      // Seller can read the transaction, but cannot modify the buyer's note.
+      await client.query("SELECT set_config('app.tenant_id','tenant-b',true),set_config('app.location_id','location-b',true),set_config('app.user_id',$1,true)",[userB]);
+      const sellerOrderVisible = await client.query("SELECT order_id FROM nodaltra_b2b_orders");
+      assert.deepEqual(sellerOrderVisible.rows.map(row=>row.order_id),['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1']);
+      await client.query("UPDATE nodaltra_b2b_orders SET status='accepted',seller_note='Accepted' WHERE order_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'");
+      await client.query('SAVEPOINT seller_cannot_edit_buyer_note');
+      await assert.rejects(
+        () => client.query("UPDATE nodaltra_b2b_orders SET buyer_note='Tampered' WHERE order_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'"),
+        error => error.code === '42501'
+      );
+      await client.query('ROLLBACK TO SAVEPOINT seller_cannot_edit_buyer_note');
+      await client.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true),set_config('app.user_id',$1,true)",[userA]);
+      await client.query("UPDATE nodaltra_b2b_orders SET status='cancelled',buyer_note='Cancelled by buyer' WHERE order_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'");
+      await client.query('SAVEPOINT buyer_cannot_edit_seller_note');
+      await assert.rejects(
+        () => client.query("UPDATE nodaltra_b2b_orders SET seller_note='Tampered' WHERE order_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'"),
+        error => error.code === '42501'
+      );
+      await client.query('ROLLBACK TO SAVEPOINT buyer_cannot_edit_seller_note');
+
       await client.query("SELECT set_config('app.tenant_id','tenant-c',true),set_config('app.location_id','location-c',true),set_config('app.user_id',$1,true)",[userA]);
       const unrelatedSuppliers = await client.query("SELECT supplier_id FROM nodaltra_supplier_accounts");
       const unrelatedOrders = await client.query("SELECT order_id FROM nodaltra_b2b_orders");

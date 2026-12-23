@@ -115,7 +115,7 @@ const INDUSTRIES = Object.freeze({
   supplier_distributor: {
     code: "supplier_distributor",
     name: "Proveedor / distribuidor",
-    description: "Catálogo comercial y canal mayorista; control de existencias, compras y ventas B2B siguen en desarrollo.",
+    description: "Catálogo comercial y canal mayorista; compras, proveedores y comercio B2B están disponibles como módulos opcionales. Inventario de mercancía y analítica avanzada siguen pendientes.",
     defaultModules: ["identity_access", "catalog_basic"],
     plannedModules: ["inventory_goods_ledger", "inventory_mixed_ledger", "analytics_advanced"],
     optionalModules: ["procurement", "carrier_network", "logistics_dispatch", "finance_cash_payments", "b2b_network"],

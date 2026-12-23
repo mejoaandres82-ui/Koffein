@@ -532,7 +532,7 @@ api.post("/routes/:routeId/dispatch",async context=>{
   const result=await authorized(context,"logistics.manage","logistics_dispatch",async(client,auth,user)=>{
     const routeId=validUuid(context.req.param("routeId"),"route");
     const route=await client.query(
-      "UPDATE nodaltra_logistics_routes SET status='dispatched',actual_start=COALESCE(actual_start,now()),updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND route_id=$3 AND status IN ('planned','in_progress') RETURNING route_id",
+      "UPDATE nodaltra_logistics_routes SET status='dispatched',actual_start=COALESCE(actual_start,now()),updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND route_id=$3 AND status IN ('planned','in_progress') AND EXISTS (SELECT 1 FROM nodaltra_route_stops st WHERE st.tenant_id=$1 AND st.location_id=$2 AND st.route_id=$3) RETURNING route_id",
       [auth.tenantId,auth.locationId,routeId]
     );
     if(!route.rowCount)inputError("ROUTE_NOT_DISPATCHABLE","La ruta no existe o no está planificada.",409);

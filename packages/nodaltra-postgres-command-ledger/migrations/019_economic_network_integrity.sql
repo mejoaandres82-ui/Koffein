@@ -22,11 +22,15 @@ END $$;
 CREATE OR REPLACE FUNCTION nodaltra_guard_b2b_order_transition() RETURNS trigger
 LANGUAGE plpgsql AS $$
 DECLARE actor_tenant text;
+DECLARE actor_location text;
 BEGIN
   actor_tenant := current_setting('app.tenant_id',true);
+  actor_location := current_setting('app.location_id',true);
+
   IF TG_OP='INSERT' THEN
-    IF NEW.buyer_tenant_id IS DISTINCT FROM actor_tenant THEN
-      RAISE EXCEPTION 'B2B orders must be opened by the buyer tenant' USING ERRCODE='42501';
+    IF NEW.buyer_tenant_id IS DISTINCT FROM actor_tenant
+      OR NEW.buyer_location_id IS DISTINCT FROM actor_location THEN
+      RAISE EXCEPTION 'B2B orders must be opened by the scoped buyer' USING ERRCODE='42501';
     END IF;
     RETURN NEW;
   END IF;
@@ -48,33 +52,36 @@ BEGIN
     RAISE EXCEPTION 'B2B order identity and price snapshots are immutable' USING ERRCODE='55000';
   END IF;
 
-  IF NEW.status IS DISTINCT FROM OLD.status THEN
-    IF actor_tenant=OLD.seller_tenant_id AND current_setting('app.location_id',true)=OLD.seller_location_id THEN
-      IF NOT (
-        (OLD.status='submitted' AND NEW.status IN ('accepted','rejected'))
-        OR (OLD.status='accepted' AND NEW.status='processing')
-        OR (OLD.status='processing' AND NEW.status='ready')
-        OR (OLD.status='ready' AND NEW.status='dispatched')
-        OR (OLD.status='dispatched' AND NEW.status='delivered')
-      ) THEN
-        RAISE EXCEPTION 'Invalid seller transition for B2B order' USING ERRCODE='23514';
-      END IF;
-      IF NEW.buyer_note IS DISTINCT FROM OLD.buyer_note THEN
-        RAISE EXCEPTION 'Seller cannot alter buyer note' USING ERRCODE='42501';
-      END IF;
-    ELSIF actor_tenant=OLD.buyer_tenant_id AND current_setting('app.location_id',true)=OLD.buyer_location_id THEN
-      IF NOT (
-        (OLD.status IN ('submitted','accepted') AND NEW.status='cancelled')
-        OR (OLD.status='delivered' AND NEW.status='completed')
-      ) THEN
-        RAISE EXCEPTION 'Invalid buyer transition for B2B order' USING ERRCODE='23514';
-      END IF;
-      IF NEW.seller_note IS DISTINCT FROM OLD.seller_note THEN
-        RAISE EXCEPTION 'Buyer cannot alter seller note' USING ERRCODE='42501';
-      END IF;
-    ELSE
-      RAISE EXCEPTION 'Only the buyer or seller may change a B2B order' USING ERRCODE='42501';
+  IF actor_tenant=OLD.seller_tenant_id AND actor_location=OLD.seller_location_id THEN
+    IF NEW.buyer_note IS DISTINCT FROM OLD.buyer_note THEN
+      RAISE EXCEPTION 'Seller cannot alter buyer note' USING ERRCODE='42501';
     END IF;
+    IF NEW.status IS DISTINCT FROM OLD.status AND NOT (
+      (OLD.status='submitted' AND NEW.status IN ('accepted','rejected'))
+      OR (OLD.status='accepted' AND NEW.status='processing')
+      OR (OLD.status='processing' AND NEW.status='ready')
+      OR (OLD.status='ready' AND NEW.status='dispatched')
+      OR (OLD.status='dispatched' AND NEW.status='delivered')
+    ) THEN
+      RAISE EXCEPTION 'Invalid seller transition for B2B order' USING ERRCODE='23514';
+    END IF;
+  ELSIF actor_tenant=OLD.buyer_tenant_id AND actor_location=OLD.buyer_location_id THEN
+    IF NEW.seller_note IS DISTINCT FROM OLD.seller_note THEN
+      RAISE EXCEPTION 'Buyer cannot alter seller note' USING ERRCODE='42501';
+    END IF;
+    IF NEW.status IS DISTINCT FROM OLD.status AND NOT (
+      (OLD.status IN ('submitted','accepted') AND NEW.status='cancelled')
+      OR (OLD.status='delivered' AND NEW.status='completed')
+    ) THEN
+      RAISE EXCEPTION 'Invalid buyer transition for B2B order' USING ERRCODE='23514';
+    END IF;
+  ELSE
+    RAISE EXCEPTION 'Only the buyer or seller at the scoped location may change a B2B order' USING ERRCODE='42501';
+  END IF;
+
+  IF NEW.status IS NOT DISTINCT FROM OLD.status
+    AND (NEW.decided_by IS DISTINCT FROM OLD.decided_by OR NEW.decided_at IS DISTINCT FROM OLD.decided_at) THEN
+    RAISE EXCEPTION 'Decision attribution changes only with an order decision' USING ERRCODE='55000';
   END IF;
   RETURN NEW;
 END $$;
