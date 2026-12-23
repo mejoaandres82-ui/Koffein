@@ -45,7 +45,40 @@ En el Índice de Volumen Físico (IVF) pecuario, los cinco productos principales
 
 Son ponderaciones de valor real del IVF, base 2018, no participación del PIB ni cuota de mercado comercial.
 
-## 3. Producción física: cierre mensual de diciembre de 2025
+## 3. Cierre nacional 2025: producción, precio y valor
+
+El Anuario Estadístico de Producción Ganadera del SIAP publica un desglose nacional de 2025 con producción, precio medio, valor, sacrificio y peso. La migración 018 ya integra 18 productos/especies y sus valores económicos a pesos completos:
+
+| Producto / etapa | Volumen 2025 | Precio medio reportado | Valor de producción |
+|---|---:|---:|---:|
+| Bovino en pie | 4,143,801 t | $51.23/kg | $212,279.0 M |
+| Porcino en pie | 2,682,486 t | $44.32/kg | $118,879.6 M |
+| Ovino en pie | 137,325 t | $69.12/kg | $9,491.4 M |
+| Caprino en pie | 81,016 t | $47.56/kg | $3,853.1 M |
+| Ave en pie | 5,352,299 t | $31.56/kg | $168,923.3 M |
+| Guajolote en pie | 26,291 t | $46.99/kg | $1,235.5 M |
+| Carne bovina en canal | 2,312,015 t | $102.89/kg | $237,892.5 M |
+| Carne porcina en canal | 2,119,588 t | $72.19/kg | $153,013.3 M |
+| Carne ovina en canal | 71,906 t | $138.66/kg | $9,970.5 M |
+| Carne caprina en canal | 41,357 t | $103.78/kg | $4,291.9 M |
+| Carne de ave en canal | 4,166,296 t | $43.49/kg | $181,185.1 M |
+| Carne de guajolote en canal | 19,528 t | $73.76/kg | $1,440.3 M |
+| Leche bovina | 14,424,630 miles de litros | $9.83/litro | $141,758.4 M |
+| Leche caprina | 170,950 miles de litros | $8.87/litro | $1,516.9 M |
+| Huevo para plato | 3,469,599 t | $33.11/kg | $114,881.1 M |
+| Miel | 60,298 t | $47.10/kg | $2,840.1 M |
+| Cera en greña | 1,139 t | $80.40/kg | $91.6 M |
+| Lana sucia | 3,853 t | $10.41/kg | $40.1 M |
+
+Valores de la fuente expresados en miles de pesos, convertidos en la migración a MXN. Los precios por kg o litro y las unidades físicas originales se conservan. <Cite refs={["turn133223search0"]}/>
+
+### Reconciliación contable y prevención de doble conteo
+
+El cierre separa ganado y ave en pie, carne en canal y otros productos. El valor conjunto de carne en canal (aprox. **$587,793.7 M**), leche (**$143,275.3 M**) y otros productos (**$117,853.0 M**) suma aproximadamente **$848,921.9 M**, que coincide con el valor pecuario total SIACON 2025 para México.
+
+El valor de ganado y ave en pie (**$514,661.8 M**) es una categoría adicional de la tabla, pero **no se suma al total pecuario SIACON**: hacerlo junto con la carne en canal duplicaría el valor del animal en dos etapas. En NODALTRA las dos etapas se guardan por separado para análisis de cadena; el agregado oficial se muestra desde SIACON, no se recalcula sumando todas las filas de producto.
+
+## 4. Producción física: cierre mensual de diciembre de 2025
 
 El IVF pecuario de SIAP reporta estos volúmenes nacionales de diciembre de 2025 frente al mismo mes de 2024. Los datos cárnicos están en toneladas de carne en canal; la leche está en millones de litros.
 
@@ -64,7 +97,7 @@ El IVF pecuario de SIAP reporta estos volúmenes nacionales de diciembre de 2025
 
 **Interpretación:** diciembre de 2025 mostró crecimiento en la mayoría de las líneas, con especial dinamismo en porcino, caprino y pavo; miel presentó una ligera caída. Son flujos de un mes, no cierres anuales.
 
-## 4. Querétaro: señales productivas verificadas
+## 5. Querétaro: señales productivas verificadas
 
 ### Carne bovina
 
@@ -84,7 +117,7 @@ En el primer trimestre de 2026, Querétaro figuró entre las siete principales e
 - México produjo 824,586 toneladas de huevo durante el primer trimestre de 2026, 5.0% más interanual.
 - Querétaro no está entre las cinco entidades que concentraron 79% del huevo nacional del trimestre; se requiere importar el cierre municipal SIAP para cuantificar su escala exacta.
 
-## 5. Índice de Volumen Físico pecuario (IVF)
+## 6. Índice de Volumen Físico pecuario (IVF)
 
 El IVF permite separar el crecimiento real del efecto de inflación porque usa precios constantes (base 2018=100). En diciembre de 2025, el componente pecuario mostró:
 
@@ -99,7 +132,7 @@ En la incidencia anual por producto, SIAP atribuyó a Querétaro **1.2 puntos de
 
 En el mismo reporte, SIAP indica que Querétaro reunió **9.7% del valor mensual nacional de carne de ave en canal**. Esta sí es una participación de valor del mes, pero de otro producto y otra métrica.
 
-## 6. Inflación y precios: consumidor vs productor
+## 7. Inflación y precios: consumidor vs productor
 
 No son series intercambiables. El INPC mide lo pagado por el consumidor; el INPP mide el cambio de precios de producción; el precio medio rural SIAP refleja la estadística de precio recibido por el productor y necesita su desglose por especie, producto, territorio y periodo.
 
@@ -135,7 +168,7 @@ No se deben generalizar estos movimientos a toda la ganadería: corresponden a g
 
 La aparente divergencia entre huevo al consumidor (-21.3% anual en la primera quincena de octubre) y el precio productor INPP de huevo (+30.11% mensual en noviembre) no es una contradicción directa: son periodos, etapas de la cadena e índices distintos. Para analizar márgenes debemos emparejar especie/producto, calidad, fecha, territorio y unidad.
 
-## 7. Modelo de datos incorporado
+## 8. Modelo de datos incorporado
 
 ### Migración 018
 
@@ -161,7 +194,7 @@ La primera carga incorpora:
 - Señales de leche, huevo y carne bovina del primer trimestre/febrero de 2026.
 - INPC e INPP pecuarios con cortes y unidades originales.
 
-## 8. API y experiencia operativa
+## 9. API y experiencia operativa
 
 `GET /api/agro/livestock?state=MX-QRO`
 
@@ -177,7 +210,7 @@ La ruta se diseñó para una vista de inteligencia pecuaria con:
 4. Presión de precios separada entre productor y consumidor.
 5. Alertas de cambios extraordinarios por producto y territorio.
 
-## 9. Actualización de fuentes
+## 10. Actualización de fuentes
 
 | Fuente | Cobertura | Frecuencia |
 |---|---|---|
@@ -191,7 +224,7 @@ La ruta se diseñó para una vista de inteligencia pecuaria con:
 
 **Política de actualización:** descargar desde los portales oficiales; guardar URL, checksum SHA-256, periodo, fecha de publicación, unidad y estatus; validar duplicados/unidades; importar con un proceso privilegiado; dejar registro de filas admitidas/rechazadas; no modificar precios de operaciones ya contratadas.
 
-## 10. Límites explícitos de esta entrega
+## 11. Límites explícitos de esta entrega
 
 - La migración y API pecuaria se integran con una primera carga oficial reproducible.
 - SIAP dispone del CSV municipal completo de cierre 2025 y el avance mensual por municipio, pero todavía falta importar la totalidad de sus filas de 2025/2026 a la tabla. La primera carga no pretende sustituir ese dataset.
@@ -199,7 +232,7 @@ La ruta se diseñó para una vista de inteligencia pecuaria con:
 - No se añaden cotizaciones de ganado en pie, canal, leche o huevo de SNIIM sin una serie oficial verificada para el mercado y la presentación. No se simulan cotizaciones de compra/venta.
 - Los valores de producción son nominales, mientras que el IVF compara volumen y valor real a precios constantes. No se mezclan esas medidas.
 
-## 11. Criterios de aceptación
+## 12. Criterios de aceptación
 
 - [ ] Migración 018 se aplica después de 001–017 y queda registrada por checksum.
 - [ ] Runtime puede leer pero no insertar, actualizar ni eliminar referencias pecuarias.
