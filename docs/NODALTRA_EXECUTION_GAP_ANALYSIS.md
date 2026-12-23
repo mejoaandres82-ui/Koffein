@@ -276,3 +276,13 @@ La migración 020 corrige dos exposiciones críticas detectadas por Supabase Sec
 **Bloqueos P0 restantes:** crear el login seguro del rol de staging sin compartir contraseñas en código/chat; configurar Hyperdrive apuntando únicamente a `xsiwxnjrfnnlujgfctsn`; definir Worker de staging y sus secretos; conectar Supabase Auth de staging; ejecutar E2E reales de login/bootstrap/invitaciones con dos tenants y dos sucursales; realizar backup + restauración en base desechable. No aplicar 015–020 a producción ni promover Worker hasta completar estos controles.
 
 La producción no fue modificada: el Worker `nodaltra-api` sigue sirviendo el despliegue anterior. El código de hardening 020 está en PR y requiere CI antes de integrarse en `main`.
+
+
+
+## Resultado de integración del hardening — 23 de diciembre de 2026
+
+PR #80 quedó integrado en `main` mediante squash, commit `cccc25e35f27c0360379728e16f4406415d8cf01`. CI aprobó el workflow NODALTRA Cloudflare Edge API (API tests, modelos, build, budgets, scripts de backup/restore y PostgreSQL 16/RLS 65/65) y Architecture & Contracts (11/11). La suite PostgreSQL modela explícitamente los roles `anon`, `authenticated` y `service_role` de Supabase en el runner vanilla para validar las ACL del hardening 020.
+
+Staging permanece en `xsiwxnjrfnnlujgfctsn`, con 001–020 aplicadas, 50/50 tablas con RLS+FORCE RLS, aislamiento y transición de bootstrap probados con `nodaltra_app` NOSUPERUSER/NOBYPASSRLS. Producción no se modificó.
+
+El siguiente gate ya no es integrar el hardening: es configurar credenciales de conexión de staging de forma segura, crear el Hyperdrive independiente, configurar Auth y secretos del Worker, desplegar y ejecutar E2E reales. La contraseña del rol debe configurarse directamente en Supabase y Cloudflare, no enviarse por chat ni almacenarse en Git. No existe aún un Worker de staging ni se ha promovido producción.
