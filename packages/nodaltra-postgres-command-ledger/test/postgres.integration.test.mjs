@@ -25,16 +25,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       CREATE ROLE nodaltra_app NOLOGIN NOSUPERUSER NOBYPASSRLS;
     END IF;
   END
-  $rolesimport { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { MIGRATION_FILES } from '../src/postgres-runtime.mjs';
-const databaseUrl = process.env.NODALTRA_TEST_DATABASE_URL;
-
-test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain events', { skip: !databaseUrl }, async () => {
-  const { Pool } = await import('pg');
-);
+  $roles$`);
   const appUrl = new URL(databaseUrl);
   appUrl.username = 'nodaltra_app';
   appUrl.password = 'nodaltra_app_test_password';
