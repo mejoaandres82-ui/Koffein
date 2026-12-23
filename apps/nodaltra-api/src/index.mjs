@@ -806,15 +806,19 @@ app.get("/api/agro/economic-intelligence", async context => {
 app.get("/api/agro/livestock", async context => {
   const user = await requireUser(context, context.env || {});
   const stateCode = String(context.req.query("state") || "MX-QRO").trim().toUpperCase();
+  const municipalityCode = String(context.req.query("municipality") || "").trim();
   if (!/^MX-[A-Z]{3}$/.test(stateCode)) {
     throw new HttpInputError("INVALID_STATE_CODE", "Usa una clave geográfica con formato MX-XXX.");
+  }
+  if (municipalityCode && !/^\\d{2}-\\d{3}$/.test(municipalityCode)) {
+    throw new HttpInputError("INVALID_MUNICIPALITY_CODE", "Usa una clave municipal con formato EE-MMM.");
   }
   const intelligence = await withAuthorizedScope(
     context.env || {},
     user,
     scopeHeaders(context),
     "operations.read",
-    client => readAgroLivestockIntelligence(client, { stateCode })
+    client => readAgroLivestockIntelligence(client, { stateCode, municipalityCode: municipalityCode || null })
   );
   return context.json(intelligence);
 });
