@@ -2,11 +2,13 @@ import "./styles.css";
 
 const root=document.querySelector("#app");
 const toastNode=document.querySelector("#toast");
-const state={user:null,scopes:[],scope:null,tab:"overview",deviceId:"",inviteUrl:"",businessModels:[],businessProfile:null,enabledModules:[],toastTimer:null,pollTimer:null};
+const state={user:null,scopes:[],scope:null,tab:"overview",deviceId:"",inviteUrl:"",businessModels:[],businessProfile:null,enabledModules:[],municipalityCode:"",toastTimer:null,pollTimer:null};
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=(n,c="MXN")=>new Intl.NumberFormat("es-MX",{style:"currency",currency:c,maximumFractionDigits:2}).format(Number(n||0)/100);
+const wholeMoney=n=>new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(Number(n||0));
+const periodDate=v=>v?new Intl.DateTimeFormat("es-MX",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(v)):"—";
 const date=v=>v?new Intl.DateTimeFormat("es-MX",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(v)):"—";
 const statusLabel=v=>({received:"Recibido",accepted:"Aceptado",queued:"En cola",preparing:"Preparando",ready:"Listo",served:"Entregado",cancelled:"Cancelado"}[v]||v);
 const toast=(msg,error=false)=>{toastNode.textContent=msg;toastNode.classList.toggle("is-error",error);toastNode.classList.add("is-visible");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>toastNode.classList.remove("is-visible"),3300);};
@@ -65,13 +67,14 @@ function renderShell(){
  const enabled=new Set(state.enabledModules||[]);
  const groups=[
   {label:"DASHBOARDS",items:[["overview","◫","Analytics"]]},
-  {label:"TEAMS & INSIGHTS",items:[...(enabled.has("orders_basic")?[["orders","▤","Orders"]]:[]),...(enabled.has("kitchen_kds")?[["kitchen","⌁","Kitchen"]]:[]),...(enabled.has("catalog_basic")?[["catalog","▦","Catalog"]]:[]),...(enabled.has("inventory_ingredient_ledger")?[["inventory","◈","Inventory"]]:[]),...(enabled.has("identity_access")?[["devices","⌘","Terminals"]]:[])]},
+  {label:"TEAMS & INSIGHTS",items:[...(state.scope?.permissions?.includes("operations.read")?[["agro","◉","Agro intelligence"]]:[]),...(enabled.has("orders_basic")?[["orders","▤","Orders"]]:[]),...(enabled.has("kitchen_kds")?[["kitchen","⌁","Kitchen"]]:[]),...(enabled.has("catalog_basic")?[["catalog","▦","Catalog"]]:[]),...(enabled.has("inventory_ingredient_ledger")?[["inventory","◈","Inventory"]]:[]),...(enabled.has("identity_access")?[["devices","⌘","Terminals"]]:[])]},
   {label:"SETTINGS",items:[...(state.scope?.permissions?.includes("team.manage")&&enabled.has("identity_access")?[["team","♙","People & culture"]]:[]),...(state.scope?.permissions?.includes("platform.organization.manage")?[["organization","⚙","Organization"]]:[])]}
  ];
  if(!groups.some(group=>group.items.some(item=>item[0]===state.tab)))state.tab="overview";
  const navMarkup=groups.filter(group=>group.items.length).map(group=>'<section class="nav-group"><span class="sidebar-label">'+group.label+'</span><div class="side-nav">'+group.items.map(item=>'<button class="nav-entry '+(state.tab===item[0]?"active":"")+'" data-tab="'+item[0]+'" type="button"><span class="nav-icon">'+item[1]+'</span><span class="nav-copy">'+item[2]+'</span></button>').join("")+'</div></section>').join("");
  const tabs=[["overview","Overview"]];
  if(enabled.has("orders_basic"))tabs.push(["orders","Orders"]);
+ if(state.scope?.permissions?.includes("operations.read"))tabs.push(["agro","Agro"]);
  if(enabled.has("inventory_ingredient_ledger")||enabled.has("catalog_basic"))tabs.push([enabled.has("inventory_ingredient_ledger")?"inventory":"catalog","Performance"]);
  const tabMarkup=tabs.map(item=>'<button class="top-tab '+(state.tab===item[0]?"active":"")+'" data-tab="'+item[0]+'" type="button">'+item[1]+'</button>').join("");
  const initials=(state.user.displayName||state.user.email||"N").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
@@ -240,7 +243,85 @@ async function loadTab(){
     '<div class="panel"><header><div><span class="eyebrow">02 / ENTRADAS Y AJUSTES</span><h2>Registrar movimiento</h2></div></header><form id="inventory-movement-form" class="device-form"><label>Ingrediente<select name="ingredientId" required>'+(ingredientOptions||'<option value="">Primero crea un ingrediente</option>')+'</select></label><div class="form-grid"><label>Tipo<select name="movementType"><option value="receipt">Recepción</option><option value="adjustment">Ajuste</option><option value="waste">Merma</option></select></label><label>Dirección<select name="direction"><option value="in">Entrada</option><option value="out">Salida</option></select></label></div><div class="form-grid"><label>Cantidad<input name="quantity" inputmode="decimal" placeholder="1000" required></label><label>Costo unitario (centavos MXN)<input name="unitCostMinor" inputmode="decimal" value="0"></label></div><label>Nota<input name="note" maxlength="500" placeholder="Compra, conteo físico…"></label><input type="hidden" name="idempotencyKey" value="'+crypto.randomUUID()+'"><button class="button primary" type="submit" '+(!items.length?"disabled":"")+' >Guardar movimiento</button></form></div></section>'+
     '<section class="panel"><header><div><span class="eyebrow">03 / RECETAS</span><h2>Consumo por producto</h2></div></header><form id="inventory-recipe-form" class="device-form"><label>Producto del catálogo<select name="productId" required>'+(productOptions||'<option value="">No hay productos en catálogo</option>')+'</select></label><div id="recipe-lines"><div class="form-grid" data-recipe-line><label>Ingrediente<select data-recipe-ingredient required>'+(ingredientOptions||'<option value="">No hay ingredientes</option>')+'</select></label><label>Cantidad por producto<input data-recipe-quantity inputmode="decimal" placeholder="18" required></label></div></div><div class="device-actions"><button class="button secondary" type="button" data-action="add-recipe-line" '+(!items.length?"disabled":"")+' >＋ Agregar ingrediente</button><button class="button primary" type="submit" '+(!items.length||!products.length?"disabled":"")+' >Guardar receta</button></div><p class="muted">Al aceptar una orden, el sistema descuenta estas cantidades de forma atómica. Usa siempre la unidad base del ingrediente.</p></form></section>'+
     '<section class="columns"><div class="panel"><header><div><span class="eyebrow">SALDOS ACTUALES</span><h2>Existencias</h2></div><b>'+items.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Ingrediente</th><th>Saldo</th><th>Costo unitario</th><th>Actualizado</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="empty">Todavía no hay ingredientes.</td></tr>')+'</tbody></table></div></div><div class="panel"><header><div><span class="eyebrow">TRAZABILIDAD</span><h2>Movimientos recientes</h2></div><b>'+movements.length+'</b></header><div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Ingrediente</th><th>Cantidad</th><th>Fecha</th></tr></thead><tbody>'+(movementRows||'<tr><td colspan="4" class="empty">Sin movimientos.</td></tr>')+'</tbody></table></div></div></section>';
-  }else if(state.tab==="team"){
+  }else if(state.tab==="agro"){
+    const query=new URLSearchParams({state:"MX-QRO"});
+    if(state.municipalityCode)query.set("municipality",state.municipalityCode);
+    const data=await api("/api/agro/livestock?"+query.toString());
+    const production=data.production||[],indicators=data.priceIndicators||[];
+    const municipalities=data.municipalities||[],marketQuotes=data.marketReferenceQuotes||[];
+    const stateValue=data.summary?.stateLivestockProductionValueMxn;
+    const nationalValue=data.summary?.nationalLivestockProductionValueMxn;
+    const municipalityOptions='<option value="">Todos los municipios · Querétaro</option>'+municipalities.map(item=>'<option value="'+esc(item.municipality_code)+'" '+(item.municipality_code===state.municipalityCode?"selected":"")+'>'+esc(item.municipality_label)+' · '+esc(item.municipality_code)+'</option>').join("");
+    const municipalRows=production.filter(row=>row.geography_code==="MX-QRO"&&row.municipality_code===state.municipalityCode);
+    const municipalTableRows=municipalRows.map(row=>'<tr><td><strong>'+esc(row.product_name)+'</strong><small>'+esc(row.species_name)+' · '+esc(row.production_stage)+'</small></td><td>'+new Intl.NumberFormat("es-MX",{maximumFractionDigits:2}).format(Number(row.volume||0))+' '+esc(row.volume_unit||"")+'</td><td>'+(row.average_price_mxn===null||row.average_price_mxn===undefined?"—":new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:2}).format(Number(row.average_price_mxn)))+' '+esc(row.price_unit||"")+'</td><td>'+wholeMoney(row.production_value_mxn)+'</td></tr>').join("");
+    const municipalityPanel='<section class="panel"><header><div><span class="eyebrow">DESGLOSE TERRITORIAL · SIAP</span><h2>Producción por municipio</h2><p class="muted">Cierre anual municipal 2006–2025 · unidades originales.</p></div><span class="pill">'+municipalities.length+' municipios</span></header><label for="agro-municipality">Municipio de Querétaro</label><select id="agro-municipality" class="scope-select">'+municipalityOptions+'</select><div class="table-wrap"><table><thead><tr><th>Especie / producto</th><th>Producción</th><th>Precio medio rural</th><th>Valor</th></tr></thead><tbody>'+(state.municipalityCode?(municipalTableRows||'<tr><td colspan="4" class="empty">No hay observaciones para el municipio seleccionado.</td></tr>'):'<tr><td colspan="4" class="empty">'+(municipalities.length?'Selecciona un municipio para consultar su cierre anual.':'La serie municipal aún no se ha importado. La carga SIAP está automatizada y se registra por checksum.')+'</td></tr>')+'</tbody></table></div></section>';
+    const quoteRows=marketQuotes.map(row=>'<tr><td><strong>'+esc(row.product_name)+'</strong><small>'+esc(row.market_name)+' · '+esc(row.origin||"Origen no especificado")+'</small></td><td>'+periodDate(row.observed_on)+'</td><td>'+esc(row.presentation)+' · '+esc(row.presentation_quantity)+' '+esc(row.presentation_unit)+'</td><td>'+new Intl.NumberFormat("es-MX",{style:"currency",currency:row.currency_code||"MXN",maximumFractionDigits:2}).format(Number(row.price_min))+' – '+new Intl.NumberFormat("es-MX",{style:"currency",currency:row.currency_code||"MXN",maximumFractionDigits:2}).format(Number(row.price_max))+'</td></tr>').join("");
+    const marketQuotesPanel='<section class="panel"><header><div><span class="eyebrow">REFERENCIAS DE MERCADO · SNIIM</span><h2>Precios observados en mercados</h2><p class="muted">Cada cotización conserva mercado, fecha, origen y presentación.</p></div><span class="pill">'+marketQuotes.length+' observaciones</span></header><div class="table-wrap"><table><thead><tr><th>Producto / mercado</th><th>Fecha</th><th>Presentación</th><th>Rango publicado</th></tr></thead><tbody>'+(quoteRows||'<tr><td colspan="4" class="empty">No hay cotizaciones pecuarias SNIIM importadas para Querétaro. No se muestran precios estimados.</td></tr>')+'</tbody></table></div><p class="muted">SNIIM refleja precios de oferta al público; no equivale al precio medio rural SIAP ni acredita una transacción. <a href="https://www.economia-sniim.gob.mx/Nuevo/" target="_blank" rel="noopener noreferrer">Consultar SNIIM oficial ↗</a></p></section>';
+    const lastRun=data.ingestion?.latestRun||null;
+    const ingestionLabel=lastRun?.status==="succeeded"?"Última importación "+periodDate(lastRun.completed_at):lastRun?.status==="failed"?"Última importación fallida · "+esc(lastRun.error_summary||"sin detalle"):"Sin importación municipal registrada";
+    const stateShare=Number(nationalValue)>0&&Number(stateValue)>0?(Number(stateValue)/Number(nationalValue))*100:null;
+    const labels={
+     beef_carcass:"Carne bovina en canal",poultry_carcass:"Carne de ave en canal",
+     pork_carcass:"Carne porcina en canal",bovine_milk:"Leche bovina",
+     table_eggs:"Huevo de gallina",lamb_carcass:"Carne ovina en canal",
+     honey:"Miel de abeja",goat_carcass:"Carne caprina en canal",
+     turkey_carcass:"Carne de pavo en canal",caprine_milk:"Leche caprina"
+    };
+    const nationalVolumes=production.filter(row=>row.geography_code==="MX"&&row.source_code==="SIAP_IVF");
+    const closureRows=production.filter(row=>row.geography_code==="MX"&&row.source_code==="SIAP_PECUARIO_CLOSURE_2025");
+    const annualRows=closureRows.map(row=>{
+     const stageLabels={live_weight:"En pie",carcass:"Carne en canal",milk:"Leche",eggs:"Huevo",honey:"Miel",wax:"Cera",wool:"Lana"};
+     return '<tr><td><strong>'+esc(row.product_name)+'</strong><small>'+esc(row.species_name)+' · '+esc(stageLabels[row.production_stage]||row.production_stage)+'</small></td><td>'+new Intl.NumberFormat("es-MX",{maximumFractionDigits:1}).format(Number(row.volume||0))+' '+esc(row.volume_unit||"")+'</td><td>'+ (row.average_price_mxn===null?"—":new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:2}).format(Number(row.average_price_mxn)))+' '+esc(row.price_unit||"")+'</td><td>'+wholeMoney(row.production_value_mxn)+'</td></tr>';
+    }).join("");
+    const volumeRows=nationalVolumes.map(row=>'<tr><td><strong>'+esc(labels[row.product_code]||row.product_name)+'</strong><small>'+esc(row.species_name)+' · '+periodDate(row.period_end)+'</small></td><td>'+new Intl.NumberFormat("es-MX",{maximumFractionDigits:1}).format(Number(row.volume||0))+' '+esc(row.volume_unit||"")+'</td><td class="'+(Number(row.annual_change_pct)<0?"danger-text":"")+'">'+(row.annual_change_pct===null?"—":((Number(row.annual_change_pct)>0?"+":"")+Number(row.annual_change_pct).toFixed(2)+"%"))+'</td></tr>').join("");
+    const priceNames={
+     "inpc.pecuarios":"Pecuarios · INPC general","inpc.egg":"Huevo · consumidor","inpc.chicken":"Pollo · consumidor",
+     "inpc.pork":"Carne de cerdo · consumidor","inpc.beef":"Carne de res · consumidor","inpc.milk":"Leche · consumidor",
+     "inpp.primary_activities":"Actividades primarias · INPP","inpp.poultry":"Aves · productor",
+     "inpp.eggs":"Huevo · productor","inpp.poultry_carcass":"Carne de ave en canal · productor",
+     "inpp.pork_carcass":"Carne de porcino en canal · productor","inpp.live_hogs":"Ganado porcino · productor"
+    };
+    const relevantPrices=indicators.filter(row=>priceNames[row.indicator_code]).sort((a,b)=>String(b.period_end).localeCompare(String(a.period_end)));
+    const priceRows=relevantPrices.map(row=>{
+     const value=Number(row.value),basis=row.variation_basis==="monthly_pct"?"mensual":row.variation_basis==="annual_pct"?"anual":"nivel";
+     const producer=String(row.indicator_code).startsWith("inpp.");
+     return '<tr><td><strong>'+esc(priceNames[row.indicator_code])+'</strong><small>'+esc(row.source_code)+' · '+periodDate(row.period_end)+'</small></td><td class="'+(value<0?"danger-text":"")+'">'+(value>0?"+":"")+value.toFixed(2)+' '+esc(row.unit)+'</td><td><span class="status '+(producer?"received":"ready")+'">'+(producer?"Productor":"Consumidor")+'</span></td><td>'+basis+'</td></tr>';
+    }).join("");
+    const qroBeef=indicators.find(row=>row.indicator_code==="siap.qro.beef.absolute_change");
+    const qroBeefBase=indicators.find(row=>row.indicator_code==="siap.qro.beef.previous_year_volume");
+    const qroBeefGrowth=indicators.find(row=>row.indicator_code==="siap.qro.beef.growth");
+    const qroPoultry=indicators.find(row=>row.indicator_code==="siap.qro.poultry_value_share");
+    const qroBeefIndexShare=indicators.find(row=>row.indicator_code==="siap.qro.bovine_carcass_contribution");
+    const qroBeefIndexPoints=indicators.find(row=>row.indicator_code==="siap.qro.bovine_carcass_contribution"&&row.variation_basis==="index_points");
+    const livestockIndex=indicators.find(row=>row.indicator_code==="siap.ivf.livestock.seasonally_adjusted"&&row.variation_basis==="level");
+    const livestockIndexYoY=indicators.find(row=>row.indicator_code==="siap.ivf.livestock.seasonally_adjusted"&&row.variation_basis==="annual_pct");
+    const livestockContribution=indicators.find(row=>row.indicator_code==="siap.ivf.livestock.annual_contribution");
+    const livestockStructure=indicators.find(row=>row.indicator_code==="siap.ivf.livestock.share");
+    const q1Milk=indicators.find(row=>row.indicator_code==="siap.q1.bovine_milk");
+    const q1MilkChange=indicators.find(row=>row.indicator_code==="siap.q1.bovine_milk.annual_change");
+    const q1Eggs=indicators.find(row=>row.indicator_code==="siap.q1.eggs");
+    const q1EggsChange=indicators.find(row=>row.indicator_code==="siap.q1.eggs.annual_change");
+    const q1PoultryVolume=indicators.find(row=>row.indicator_code==="siap.q1.poultry_top7_volume");
+    const q1PoultryShare=indicators.find(row=>row.indicator_code==="siap.q1.poultry_top7_share");
+    const q1Summary='<section class="stats">'+
+     stat("Leche bovina · Q1 2026",new Intl.NumberFormat("es-MX",{maximumFractionDigits:1}).format(Number(q1Milk?.value||0))+" M l","+"+Number(q1MilkChange?.value||0).toFixed(1)+"% anual","◌")+
+     stat("Huevo · Q1 2026",new Intl.NumberFormat("es-MX").format(Number(q1Eggs?.value||0))+" t","+"+Number(q1EggsChange?.value||0).toFixed(1)+"% anual","◎")+
+     stat("Carne de ave · Top 7 estados",new Intl.NumberFormat("es-MX").format(Number(q1PoultryVolume?.value||0))+" t",Number(q1PoultryShare?.value||0).toFixed(0)+"% del total nacional","↗")+
+     '</section>';
+    const qroSignals='<section class="columns"><article class="panel"><header><div><span class="eyebrow">QUERÉTARO · BOVINO</span><h2>Expansión de carne de res</h2></div><span class="pill">Febrero 2026</span></header><strong class="big-number">+'+new Intl.NumberFormat("es-MX").format(Number(qroBeef?.value||0))+' t</strong><p class="muted">Producción adicional frente a febrero de 2025. Base: '+new Intl.NumberFormat("es-MX").format(Number(qroBeefBase?.value||0))+' t · Variación publicada: '+Number(qroBeefGrowth?.value||0)+'% anual.</p><small class="muted">Dato SIAP reportado; no se reconstruye ni presenta un volumen total no publicado por separado.</small></article><article class="panel"><header><div><span class="eyebrow">QUERÉTARO · AVES</span><h2>Participación nacional</h2></div><span class="pill">Diciembre 2025</span></header><strong class="big-number">'+Number(qroPoultry?.value||0).toFixed(1)+'%</strong><p class="muted">Participación en el valor nacional mensual de carne de ave en canal. No equivale a participación del volumen anual.</p></article><article class="panel"><header><div><span class="eyebrow">QUERÉTARO · BOVINO</span><h2>Contribución al crecimiento</h2></div><span class="pill">IVF · diciembre 2025</span></header><strong class="big-number">'+Number(qroBeefIndexShare?.value||0).toFixed(1)+'%</strong><p class="muted">'+Number(qroBeefIndexPoints?.value||0).toFixed(1)+' puntos del índice de incidencia de carne bovina en canal se atribuyeron a Querétaro. No es participación de volumen ni valor comercial.</p></article></section>';
+    page.innerHTML=heading("INTELIGENCIA DE MERCADO","Agro / producción pecuaria","Producción, valor económico y presión de precios · SIAP / INEGI.",'<button class="button secondary" data-action="refresh">↻ Actualizar</button>')+
+     municipalityPanel+
+     '<section class="stats">'+stat("Valor pecuario Querétaro",wholeMoney(stateValue),"SIACON 2025 · MXN nominales","◈")+stat("Valor pecuario nacional",wholeMoney(nationalValue),"SIACON 2025 · MXN nominales","◎")+stat("Participación de Querétaro",stateShare===null?"—":stateShare.toFixed(2)+"%","Del valor pecuario nacional","↗")+'</section>'+
+     qroSignals+
+     q1Summary+
+     '<section class="stats">'+stat("IVF pecuario",Number(livestockIndex?.value||0).toFixed(1)+" puntos","+"+Number(livestockIndexYoY?.value||0).toFixed(1)+"% anual · desestacionalizado","◈")+stat("Contribución pecuaria",Number(livestockContribution?.value||0).toFixed(1)+" puntos","Al cambio anual del IVF agropecuario","↗")+stat("Estructura del IVF",Number(livestockStructure?.value||0).toFixed(1)+"%","Participación pecuaria · diciembre 2025","◎")+'</section>'
+     '<section class="panel"><header><div><span class="eyebrow">CIERRE ANUAL · NACIONAL</span><h2>Producción, precio medio rural y valor</h2><p class="muted">Cierre SIAP 2025. Se conserva separada cada etapa y producto; la carne en canal no debe sumarse al ganado en pie.</p></div><span class="pill">SIAP · 2025</span></header><div class="table-wrap"><table><thead><tr><th>Especie / producto</th><th>Volumen anual</th><th>Precio medio</th><th>Valor de producción</th></tr></thead><tbody>'+(annualRows||'<tr><td colspan="4" class="empty">No hay datos del cierre anual.</td></tr>')+'</tbody></table></div><p class="muted">Los valores en MXN están convertidos desde miles de pesos. La cifra total SIACON no incluye el valor del ganado vivo; evita sumar ganado en pie y carne en canal para no duplicar animales entre etapas.</p></section>'+
+     '<section class="panel"><header><div><span class="eyebrow">VOLUMEN FÍSICO · NACIONAL</span><h2>Variación mensual por especie y producto</h2><p class="muted">Diciembre de 2025 frente al mismo mes de 2024 · los volúmenes mensuales no son cierres anuales.</p></div><span class="pill">SIAP · IVF</span></header><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Volumen mensual</th><th>Variación anual</th></tr></thead><tbody>'+(volumeRows||'<tr><td colspan="3" class="empty">No hay observaciones de producción.</td></tr>')+'</tbody></table></div></section>'+
+     '<section class="panel"><header><div><span class="eyebrow">PRECIOS · CADENA PECUARIA</span><h2>Consumidor vs productor</h2><p class="muted">Se mantienen separados INPC e INPP; las variaciones corresponden a periodos distintos.</p></div></header><div class="table-wrap"><table><thead><tr><th>Indicador</th><th>Variación / nivel</th><th>Etapa</th><th>Base</th></tr></thead><tbody>'+(priceRows||'<tr><td colspan="4" class="empty">No hay observaciones de precios.</td></tr>')+'</tbody></table></div></section>'+
+     marketQuotesPanel+
+     '<section class="panel"><header><div><span class="eyebrow">METODOLOGÍA</span><h2>Cómo interpretar estos datos</h2></div></header><div class="panel-list"><p class="muted">Carne en canal, peso vivo, leche, huevo, miel e inventario tienen unidades y periodos diferentes. El INPC mide precios al consumidor; el INPP mide precios al productor; ninguno equivale automáticamente al precio medio rural de un productor concreto.</p><p class="muted">Corte de producción más reciente: '+esc(data.asOf?.latestProductionPeriod||"—")+'. Corte de indicadores: '+esc(data.asOf?.latestPriceIndicatorPeriod||"—")+'. '+esc(ingestionLabel)+'.</p></div></section>';
+    $("#updated-at").textContent="SIAP / INEGI · Corte "+(data.asOf?.latestProductionPeriod||"—");
+}else if(state.tab==="team"){
    const [roleData,inviteData,memberData]=await Promise.all([api("/api/members/roles"),api("/api/members/invitations"),api("/api/members")]);
    const roles=roleData.roles||[],invitations=inviteData.invitations||[],members=memberData.members||[];
    const canManageTenant=state.scope?.permissions?.includes("platform.organization.manage");
@@ -499,6 +580,11 @@ document.addEventListener("keydown",event=>{
  }
 });
 root.addEventListener("change",async event=>{
+ if(event.target.id==="agro-municipality"){
+  state.municipalityCode=event.target.value||"";
+  await loadTab();
+  return;
+ }
  if(event.target.id==="business-model-industry")updateBusinessModelModulePreview();
  if(event.target.closest("#inventory-movement-form")){
   const form=event.target.closest("#inventory-movement-form"),type=form.elements.movementType.value;
@@ -531,6 +617,7 @@ async function enterWorkspace(preferredTab=null){
   if(required&&!state.enabledModules.includes(required))state.tab="overview";
   if(state.tab==="team"&&!state.scope?.permissions?.includes("team.manage"))state.tab="overview";
   if(state.tab==="organization"&&!canManage)state.tab="overview";
+   if(state.tab==="agro"&&!state.scope?.permissions?.includes("operations.read"))state.tab="overview";
  }
  renderShell();
  await loadTab();

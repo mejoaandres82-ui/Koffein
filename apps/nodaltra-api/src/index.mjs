@@ -6,6 +6,8 @@ import { AuthorizationError, authorizeScope, getUserScopes } from "./authorizati
 import { HttpInputError, errorResponse, readBodyText, readJson, scopeHeaders } from "./http.mjs";
 import { readKitchenOverview } from "./kitchen.mjs";
 import economicNetworkApi from "./economic-network.mjs";
+import { readAgroEconomicIntelligence } from "./agro-economic-intelligence.mjs";
+import { readAgroLivestockIntelligence } from "./agro-livestock-intelligence.mjs";
 import { executeCommandIngress } from "../../../apps/koffein-control/command-ingress.mjs";
 import { createOrderSubmitHandler } from "../../../packages/nodaltra-postgres-command-ledger/src/order-submit.mjs";
 import { createOrderAcceptHandler } from "../../../packages/nodaltra-postgres-command-ledger/src/order-accept.mjs";
@@ -136,6 +138,45 @@ app.use("*", async (context, next) => {
 
 app.onError((error, context) => errorResponse(context, error));
 app.route("/api/economic", economicNetworkApi);
+
+// Official INEGI/SIAP/SNIIM reference intelligence. Read-only for tenant users.
+app.get("/api/agro/economic-intelligence", async context => {
+  const user = await requireUser(context, context.env || {});
+  const stateCode = String(context.req.query("state") || "MX-QRO").trim().toUpperCase();
+  if (!/^MX-[A-Z]{3}$/.test(stateCode)) {
+    throw new HttpInputError("INVALID_STATE_CODE", "Usa una clave geográfica con formato MX-XXX.");
+  }
+  const intelligence = await withAuthorizedScope(
+    context.env || {},
+    user,
+    scopeHeaders(context),
+    "operations.read",
+    client => readAgroEconomicIntelligence(client, { stateCode })
+  );
+  return context.json(intelligence);
+});
+
+// SIAP livestock production, producer/consumer price indicators and official sources.
+app.get("/api/agro/livestock", async context => {
+  const user = await requireUser(context, context.env || {});
+  const stateCode = String(context.req.query("state") || "MX-QRO").trim().toUpperCase();
+  const municipalityCode = String(context.req.query("municipality") || "").trim();
+  if (!/^MX-[A-Z]{3}$/.test(stateCode)) {
+    throw new HttpInputError("INVALID_STATE_CODE", "Usa una clave geográfica con formato MX-XXX.");
+  }
+  if (municipalityCode && !/^\d{2}-\d{3}$/.test(municipalityCode)) {
+    throw new HttpInputError("INVALID_MUNICIPALITY_CODE", "Usa una clave municipal con formato EE-MMM.");
+  }
+  const intelligence = await withAuthorizedScope(
+    context.env || {},
+    user,
+    scopeHeaders(context),
+    "operations.read",
+    client => readAgroLivestockIntelligence(client, { stateCode, municipalityCode: municipalityCode || null })
+  );
+  return context.json(intelligence);
+});
+
 
 const getPool = env => createPgPool(env);
 

@@ -22,44 +22,15 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
         IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
         IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
         IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN; END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='nodaltra_app') THEN CREATE ROLE nodaltra_app NOLOGIN NOSUPERUSER NOBYPASSRLS; END IF;
       END
       $roles$;
-    `);
-    // These five official reference tables are provisioned by the separate agro-data package.
-    // Recreate their public-read / restricted-ingestion surface so migration 021 is exercised in CI.
-    await admin.query(`
-      CREATE TABLE public.nodaltra_agro_ref_sources (id integer PRIMARY KEY);
-      CREATE TABLE public.nodaltra_agro_ref_indicators (id integer PRIMARY KEY);
-      CREATE TABLE public.nodaltra_agro_ref_market_quotes (id integer PRIMARY KEY);
-      CREATE TABLE public.nodaltra_agro_ref_livestock_production (id integer PRIMARY KEY);
-      CREATE TABLE public.nodaltra_agro_ref_ingestion_runs (id integer PRIMARY KEY);
-      INSERT INTO public.nodaltra_agro_ref_sources(id) VALUES (1);
-      INSERT INTO public.nodaltra_agro_ref_indicators(id) VALUES (1);
-      INSERT INTO public.nodaltra_agro_ref_market_quotes(id) VALUES (1);
-      INSERT INTO public.nodaltra_agro_ref_livestock_production(id) VALUES (1);
-      INSERT INTO public.nodaltra_agro_ref_ingestion_runs(id) VALUES (1);
-      ALTER TABLE public.nodaltra_agro_ref_sources ENABLE ROW LEVEL SECURITY;
-      ALTER TABLE public.nodaltra_agro_ref_indicators ENABLE ROW LEVEL SECURITY;
-      ALTER TABLE public.nodaltra_agro_ref_market_quotes ENABLE ROW LEVEL SECURITY;
-      ALTER TABLE public.nodaltra_agro_ref_livestock_production ENABLE ROW LEVEL SECURITY;
-      ALTER TABLE public.nodaltra_agro_ref_ingestion_runs ENABLE ROW LEVEL SECURITY;
-      CREATE POLICY nodaltra_agro_sources_public_read ON public.nodaltra_agro_ref_sources FOR SELECT TO PUBLIC USING (true);
-      CREATE POLICY nodaltra_agro_indicators_public_read ON public.nodaltra_agro_ref_indicators FOR SELECT TO PUBLIC USING (true);
-      CREATE POLICY nodaltra_agro_quotes_public_read ON public.nodaltra_agro_ref_market_quotes FOR SELECT TO PUBLIC USING (true);
-      CREATE POLICY nodaltra_agro_livestock_public_read ON public.nodaltra_agro_ref_livestock_production FOR SELECT TO PUBLIC USING (true);
-      CREATE POLICY nodaltra_agro_ingestion_public_read ON public.nodaltra_agro_ref_ingestion_runs FOR SELECT TO PUBLIC USING (true);
-      CREATE POLICY nodaltra_agro_livestock_ingest_write ON public.nodaltra_agro_ref_livestock_production FOR ALL TO PUBLIC USING (current_user='nodaltra_agro_ingest') WITH CHECK (current_user='nodaltra_agro_ingest');
-      CREATE POLICY nodaltra_agro_ingestion_write ON public.nodaltra_agro_ref_ingestion_runs FOR ALL TO PUBLIC USING (current_user='nodaltra_agro_ingest') WITH CHECK (current_user='nodaltra_agro_ingest');
-      GRANT ALL ON TABLE public.nodaltra_agro_ref_sources, public.nodaltra_agro_ref_indicators,
-        public.nodaltra_agro_ref_market_quotes, public.nodaltra_agro_ref_livestock_production,
-        public.nodaltra_agro_ref_ingestion_runs TO anon, authenticated, service_role;
     `);
     const migrationResult = await runMigrations(admin);
     assert.equal(migrationResult.applied.length, MIGRATION_FILES.length);
     assert.deepEqual(migrationResult.versions, MIGRATION_FILES);
     assert.deepEqual(await assertMigrationsCurrent(admin), { ready: true, migrations: MIGRATION_FILES.length });
-    await admin.query("DROP ROLE IF EXISTS nodaltra_app");
-    await admin.query("CREATE ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password' NOSUPERUSER NOBYPASSRLS");
+    await admin.query("ALTER ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password'");
     await runMigrations(admin,{appRole:'nodaltra_app'});
     assert.deepEqual(await assertRuntimeRoleSafe(app), { safe: true, role: 'nodaltra_app' });
     assert.deepEqual(await assertMigrationsCurrent(app), { ready: true, migrations: MIGRATION_FILES.length });
@@ -82,14 +53,14 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     });
     const ingestRole = await admin.query("SELECT rolsuper,rolbypassrls,rolcanlogin FROM pg_roles WHERE rolname='nodaltra_agro_ingest'");
     assert.deepEqual(ingestRole.rows[0], { rolsuper: false, rolbypassrls: false, rolcanlogin: false });
-    assert.equal(Number((await app.query("SELECT count(*) FROM nodaltra_agro_ref_sources")).rows[0].count), 1);
+    assert.ok(Number((await app.query("SELECT count(*) FROM nodaltra_agro_ref_sources")).rows[0].count) > 0);
     await admin.query("GRANT nodaltra_agro_ingest TO postgres WITH SET TRUE");
     const ingestClient = await admin.connect();
     try {
       await ingestClient.query("BEGIN");
       await ingestClient.query("SET LOCAL ROLE nodaltra_agro_ingest");
-      await ingestClient.query("INSERT INTO nodaltra_agro_ref_ingestion_runs(id) VALUES (2)");
-      assert.equal(Number((await ingestClient.query("SELECT count(*) FROM nodaltra_agro_ref_ingestion_runs")).rows[0].count), 2);
+      await ingestClient.query("INSERT INTO nodaltra_agro_ref_ingestion_runs(source_code,reference_year,source_sha256,source_bytes,status) VALUES ('SIAP_PECUARIO_MUNI',2025,repeat('a',64),1000,'running')");
+      assert.equal(Number((await ingestClient.query("SELECT count(*) FROM nodaltra_agro_ref_ingestion_runs")).rows[0].count), 1);
       await ingestClient.query("ROLLBACK");
     } catch (error) {
       try { await ingestClient.query("ROLLBACK"); } catch {}
@@ -101,7 +72,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     try {
       await anonClient.query("BEGIN");
       await anonClient.query("SET LOCAL ROLE anon");
-      assert.equal(Number((await anonClient.query("SELECT count(*) FROM nodaltra_agro_ref_sources")).rows[0].count), 1);
+      assert.ok(Number((await anonClient.query("SELECT count(*) FROM nodaltra_agro_ref_sources")).rows[0].count) > 0);
       await anonClient.query("ROLLBACK");
     } catch (error) {
       try { await anonClient.query("ROLLBACK"); } catch {}
