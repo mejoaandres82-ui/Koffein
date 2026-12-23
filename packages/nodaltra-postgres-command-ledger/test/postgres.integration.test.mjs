@@ -537,10 +537,19 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       "INSERT INTO nodaltra_agro_matches(buyer_tenant_id,buyer_location_id,match_id,demand_id,seller_tenant_id,seller_location_id,supply_offer_id,match_score,score_breakdown,status) VALUES ('tenant-a','location-a',$1,$2,'tenant-b','location-b',$3,100,'{\"product\":40,\"region\":25,\"price\":15,\"quantity\":10,\"delivery\":10}'::jsonb,'suggested')",
       [matchId,demandId,offerId]
     );
-    const insertB2bOrder = async (orderId,key,quantity) => admin.query(
-      "INSERT INTO nodaltra_b2b_orders(buyer_tenant_id,buyer_location_id,seller_tenant_id,seller_location_id,order_id,listing_id,status,item_snapshot,quantity,unit_price_minor,total_minor,currency,idempotency_key,created_by) VALUES ('tenant-a','location-a','tenant-b','location-b',$1,$2,'submitted','{\"title\":\"Tomate\",\"unit\":\"kg\"}'::jsonb,$3,2000,$4,'MXN',$5,$6)",
-      [orderId,listingId,quantity,Math.round(Number(quantity)*2000),key,userA]
-    );
+    const insertB2bOrder = async (orderId,key,quantity) => {
+      const client=await app.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
+        await client.query(
+          "INSERT INTO nodaltra_b2b_orders(buyer_tenant_id,buyer_location_id,seller_tenant_id,seller_location_id,order_id,listing_id,status,item_snapshot,quantity,unit_price_minor,total_minor,currency,idempotency_key,created_by) VALUES ('tenant-a','location-a','tenant-b','location-b',$1,$2,'submitted','{\"title\":\"Tomate\",\"unit\":\"kg\"}'::jsonb,$3,2000,$4,'MXN',$5,$6)",
+          [orderId,listingId,quantity,Math.round(Number(quantity)*2000),key,userA]
+        );
+        await client.query('COMMIT');
+      } catch(error) { await client.query('ROLLBACK'); throw error; }
+      finally { client.release(); }
+    };
     await insertB2bOrder('70000000-0000-4000-8000-000000000001','agro-order-001',10);
     const reservationClient = await app.connect();
     let reservationId;
