@@ -84,7 +84,22 @@ En el primer trimestre de 2026, Querétaro figuró entre las siete principales e
 - México produjo 824,586 toneladas de huevo durante el primer trimestre de 2026, 5.0% más interanual.
 - Querétaro no está entre las cinco entidades que concentraron 79% del huevo nacional del trimestre; se requiere importar el cierre municipal SIAP para cuantificar su escala exacta.
 
-## 5. Inflación y precios: consumidor vs productor
+## 5. Índice de Volumen Físico pecuario (IVF)
+
+El IVF permite separar el crecimiento real del efecto de inflación porque usa precios constantes (base 2018=100). En diciembre de 2025, el componente pecuario mostró:
+
+- Serie desestacionalizada: **121.2 puntos**, **+0.4% mensual** y **+4.0% anual**.
+- Serie original: **127.8 puntos**, **+4.8 puntos** y **+3.9% anual** frente a diciembre de 2024.
+- El subsector pecuario explicó **2.1 puntos porcentuales** de la variación anual del IVF agropecuario; la agricultura explicó 1.7 puntos.
+- La producción pecuaria representó **38.1%** de la estructura del IVF agropecuario de diciembre.
+
+### Contribución territorial de Querétaro
+
+En la incidencia anual por producto, SIAP atribuyó a Querétaro **1.2 puntos del índice y 49.4% de la incidencia reportada para carne bovina en canal**. Esto no significa que Querétaro produzca 49.4% de toda la carne bovina nacional, ni que tenga ese porcentaje del valor comercial. Es la contribución estatal al movimiento del índice para ese producto y periodo.
+
+En el mismo reporte, SIAP indica que Querétaro reunió **9.7% del valor mensual nacional de carne de ave en canal**. Esta sí es una participación de valor del mes, pero de otro producto y otra métrica.
+
+## 6. Inflación y precios: consumidor vs productor
 
 No son series intercambiables. El INPC mide lo pagado por el consumidor; el INPP mide el cambio de precios de producción; el precio medio rural SIAP refleja la estadística de precio recibido por el productor y necesita su desglose por especie, producto, territorio y periodo.
 
@@ -120,7 +135,7 @@ No se deben generalizar estos movimientos a toda la ganadería: corresponden a g
 
 La aparente divergencia entre huevo al consumidor (-21.3% anual en la primera quincena de octubre) y el precio productor INPP de huevo (+30.11% mensual en noviembre) no es una contradicción directa: son periodos, etapas de la cadena e índices distintos. Para analizar márgenes debemos emparejar especie/producto, calidad, fecha, territorio y unidad.
 
-## 6. Modelo de datos incorporado
+## 7. Modelo de datos incorporado
 
 ### Migración 018
 
@@ -141,11 +156,12 @@ La tabla separa explícitamente `live_weight`, `carcass`, `milk`, `eggs`, `honey
 
 La primera carga incorpora:
 - Valor SIACON 2025 nacional y de Querétaro.
+- IVF pecuario de diciembre de 2025: series desestacionalizada/original, variaciones, contribución del subsector y señal territorial de Querétaro para carne bovina en canal.
 - Volúmenes IVF pecuarios nacionales de diciembre de 2025, con comparación anual.
 - Señales de leche, huevo y carne bovina del primer trimestre/febrero de 2026.
 - INPC e INPP pecuarios con cortes y unidades originales.
 
-## 7. API y experiencia operativa
+## 8. API y experiencia operativa
 
 `GET /api/agro/livestock?state=MX-QRO`
 
@@ -161,7 +177,7 @@ La ruta se diseñó para una vista de inteligencia pecuaria con:
 4. Presión de precios separada entre productor y consumidor.
 5. Alertas de cambios extraordinarios por producto y territorio.
 
-## 8. Actualización de fuentes
+## 9. Actualización de fuentes
 
 | Fuente | Cobertura | Frecuencia |
 |---|---|---|
@@ -175,7 +191,7 @@ La ruta se diseñó para una vista de inteligencia pecuaria con:
 
 **Política de actualización:** descargar desde los portales oficiales; guardar URL, checksum SHA-256, periodo, fecha de publicación, unidad y estatus; validar duplicados/unidades; importar con un proceso privilegiado; dejar registro de filas admitidas/rechazadas; no modificar precios de operaciones ya contratadas.
 
-## 9. Límites explícitos de esta entrega
+## 10. Límites explícitos de esta entrega
 
 - La migración y API pecuaria se integran con una primera carga oficial reproducible.
 - SIAP dispone del CSV municipal completo de cierre 2025 y el avance mensual por municipio, pero todavía falta importar la totalidad de sus filas de 2025/2026 a la tabla. La primera carga no pretende sustituir ese dataset.
@@ -183,7 +199,7 @@ La ruta se diseñó para una vista de inteligencia pecuaria con:
 - No se añaden cotizaciones de ganado en pie, canal, leche o huevo de SNIIM sin una serie oficial verificada para el mercado y la presentación. No se simulan cotizaciones de compra/venta.
 - Los valores de producción son nominales, mientras que el IVF compara volumen y valor real a precios constantes. No se mezclan esas medidas.
 
-## 10. Criterios de aceptación
+## 11. Criterios de aceptación
 
 - [ ] Migración 018 se aplica después de 001–017 y queda registrada por checksum.
 - [ ] Runtime puede leer pero no insertar, actualizar ni eliminar referencias pecuarias.
