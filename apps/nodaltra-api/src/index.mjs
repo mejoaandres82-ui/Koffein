@@ -17,6 +17,7 @@ import { createInventoryItem, setProductRecipe, recordInventoryMovement, readInv
 import { createInvitation, listInvitations, revokeInvitation, acceptInvitation } from "../../../packages/nodaltra-postgres-command-ledger/src/invitations.mjs";
 import { readManagedCatalog, setCatalogSourceMode, createCatalogItem, updateCatalogItem } from "../../../packages/nodaltra-postgres-command-ledger/src/catalog-management.mjs";
 import { assertBusinessModelModule, listBusinessModels, resolveBusinessModel } from "../../../packages/nodaltra-business-models/src/index.mjs";
+import { readAgroEconomicIntelligence } from "./agro-economic-intelligence.mjs";
 
 const SECURITY_HEADERS = {
   "cache-control": "no-store",
@@ -781,6 +782,23 @@ app.get("/api/inventory/overview", async context => {
     return readInventoryOverview(client, authorization);
   }, "inventory_ingredient_ledger");
   return context.json(inventory);
+});
+
+// Official INEGI/SIAP/SNIIM reference intelligence. Read-only for tenant users.
+app.get("/api/agro/economic-intelligence", async context => {
+  const user = await requireUser(context, context.env || {});
+  const stateCode = String(context.req.query("state") || "MX-QRO").trim().toUpperCase();
+  if (!/^MX-[A-Z]{3}$/.test(stateCode)) {
+    throw new HttpInputError("INVALID_STATE_CODE", "Usa una clave geográfica con formato MX-XXX.");
+  }
+  const intelligence = await withAuthorizedScope(
+    context.env || {},
+    user,
+    scopeHeaders(context),
+    "operations.read",
+    client => readAgroEconomicIntelligence(client, { stateCode })
+  );
+  return context.json(intelligence);
 });
 
 app.post("/api/inventory/items", async context => {
