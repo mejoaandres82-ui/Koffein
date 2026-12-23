@@ -28,7 +28,7 @@ test("rejects unknown stages rather than inventing a classification",()=>{
  assert.equal(result.rows.length,0);assert.equal(result.rejected.length,1);assert.match(result.rejected[0].reason,/etapa pecuaria/);
 });
 test("rejects files that do not match the municipal SIAP dictionary",()=>{
- assert.throws(()=>parseSiapLivestockCsv("Año,Entidad,Producto\n2025,Querétaro,Bovino"),/diccionario SIAP esperado/);
+ assert.throws(()=>parseSiapLivestockCsv("Año,Entidad,Producto,Nota\n2025,Querétaro,Bovino,archivo de prueba con encabezado deliberadamente incompatible"),/diccionario SIAP esperado/);
 });
 test("uses a state-qualified municipality key",()=>{
  const mapped=mapSiapLivestockRow({Año:"2024",CveEstado:"22",Estado:"Querétaro",CveMpio:"014",Municipio:"Querétaro",CveEspecie:"1",Especie:"Bovino",CveProducto:"1",Producto:"Bovino en pie",Produccion:"2",Peso:"400",Precio:"50",Valor:"100",Asacrificado:"1"},{valueScale:1000});

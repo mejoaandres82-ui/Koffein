@@ -81,7 +81,7 @@ jobs:
         run: |
           if [[ -z "$NODALTRA_AGRO_INGEST_DATABASE_URL" ]]; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::SIAP ingest skipped: configure NODALTRA_AGRO_INGEST_DATABASE_URL after applying migration 019."
+            echo "::notice::SIAP ingest skipped: configure NODALTRA_AGRO_INGEST_DATABASE_URL after applying migration 024."
           else
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           fi

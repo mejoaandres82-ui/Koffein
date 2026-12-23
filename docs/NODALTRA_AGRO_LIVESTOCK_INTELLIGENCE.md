@@ -47,7 +47,7 @@ Son ponderaciones de valor real del IVF, base 2018, no participación del PIB ni
 
 ## 3. Cierre nacional 2025: producción, precio y valor
 
-El Anuario Estadístico de Producción Ganadera del SIAP publica un desglose nacional de 2025 con producción, precio medio, valor, sacrificio y peso. La migración 018 ya integra 18 productos/especies y sus valores económicos a pesos completos:
+El Anuario Estadístico de Producción Ganadera del SIAP publica un desglose nacional de 2025 con producción, precio medio, valor, sacrificio y peso. La migración 022 ya integra 18 productos/especies y sus valores económicos a pesos completos:
 
 | Producto / etapa | Volumen 2025 | Precio medio reportado | Valor de producción |
 |---|---:|---:|---:|
@@ -170,9 +170,9 @@ La aparente divergencia entre huevo al consumidor (-21.3% anual en la primera qu
 
 ## 8. Modelo de datos incorporado
 
-### Migración 018
+### Migración 022
 
-`packages/nodaltra-postgres-command-ledger/migrations/018_livestock_economic_intelligence.sql`
+`packages/nodaltra-postgres-command-ledger/migrations/022_livestock_economic_intelligence.sql`
 
 Crea `nodaltra_agro_ref_livestock_production` con:
 
@@ -234,7 +234,7 @@ La ruta se diseñó para una vista de inteligencia pecuaria con:
 
 ## 12. Criterios de aceptación
 
-- [ ] Migración 018 se aplica después de 001–017 y queda registrada por checksum.
+- [ ] Migración 022 se aplica después de 001–017 y queda registrada por checksum.
 - [ ] Runtime puede leer pero no insertar, actualizar ni eliminar referencias pecuarias.
 - [ ] API exige sesión, scope y `operations.read`.
 - [ ] Carne viva y carne en canal no se mezclan; leche, huevo, miel y lana conservan unidades originales.
