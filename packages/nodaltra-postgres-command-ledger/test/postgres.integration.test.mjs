@@ -784,8 +784,12 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     const fulfillmentGuard=await admin.query("SELECT prosecdef,proconfig FROM pg_proc WHERE oid='public.nodaltra_agro_guard_fulfillment()'::regprocedure");
     assert.equal(fulfillmentGuard.rows[0]?.prosecdef,true,"Fulfillment trigger must lock bilateral reservations under its bounded definer privileges.");
     assert.ok(fulfillmentGuard.rows[0]?.proconfig?.some(value=>value.includes("search_path=pg_catalog, public")),"Fulfillment trigger must pin a trusted search_path.");
-    const reservationWrite=await admin.query("SELECT has_table_privilege('nodaltra_app','public.nodaltra_agro_order_reservations','UPDATE') AS app_can_update_reservation");
-    assert.equal(reservationWrite.rows[0].app_can_update_reservation,false,"The application role must not update reservations directly.");
+    const reservationWrite=await admin.query("SELECT has_table_privilege('nodaltra_app','public.nodaltra_agro_order_reservations','INSERT') AS app_can_insert_reservation,has_table_privilege('nodaltra_app','public.nodaltra_agro_order_reservations','UPDATE') AS app_can_update_reservation,has_table_privilege('nodaltra_app','public.nodaltra_agro_order_reservations','DELETE') AS app_can_delete_reservation");
+    assert.deepEqual(reservationWrite.rows[0],{
+      app_can_insert_reservation:false,
+      app_can_update_reservation:false,
+      app_can_delete_reservation:false
+    },"Reservations must be created and transitioned only through guarded security-definer domain functions.");
 
     assert.deepEqual(livestockPrivileges.rows[0],{herd_insert:true,health_insert:true,health_update:false,health_delete:false,health_truncate:false});
 
