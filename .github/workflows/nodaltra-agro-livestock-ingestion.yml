@@ -4,6 +4,14 @@ on:
   pull_request:
     branches: [main]
     paths:
+  push:
+    branches: [feat/nodaltra-agro-producer-buyer-network]
+    paths:
+      - "packages/nodaltra-postgres-command-ledger/**"
+      - "apps/nodaltra-api/src/agro-livestock-intelligence.mjs"
+      - "apps/nodaltra-api/src/index.mjs"
+      - "apps/nodaltra-api/src/client.mjs"
+      - ".github/workflows/nodaltra-agro-livestock-ingestion.yml"
       - "packages/nodaltra-postgres-command-ledger/**"
       - "apps/nodaltra-api/src/agro-livestock-intelligence.mjs"
       - "apps/nodaltra-api/src/index.mjs"
