@@ -11,7 +11,7 @@ END $$;
 
 -- The runtime application role is provisioned by deployment bootstrap. On a clean CI
 -- database it may not exist yet; runMigrations grants its read-only ACL afterwards.
-DO $
+DO $role$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='nodaltra_app') THEN
     GRANT USAGE ON SCHEMA public TO nodaltra_app;
@@ -23,7 +23,7 @@ BEGIN
       public.nodaltra_agro_ref_ingestion_runs
     TO nodaltra_app;
   END IF;
-END $;
+END $role$;
 
 -- Reference data is public-read, never public-write. The privileged loader is
 -- separate from the web runtime and cannot delete source observations.
