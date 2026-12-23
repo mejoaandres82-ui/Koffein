@@ -44,8 +44,14 @@ BEGIN
 
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nodaltra_agro_ingest') THEN
     EXECUTE 'CREATE ROLE nodaltra_agro_ingest NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT';
+  ELSIF EXISTS (
+    SELECT 1 FROM pg_roles
+    WHERE rolname = 'nodaltra_agro_ingest'
+      AND (rolsuper OR rolbypassrls OR rolcanlogin)
+  ) THEN
+    RAISE EXCEPTION 'Existing nodaltra_agro_ingest role must be NOLOGIN, NOSUPERUSER and NOBYPASSRLS'
+      USING ERRCODE = '55000';
   END IF;
-  ALTER ROLE nodaltra_agro_ingest NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
   GRANT USAGE ON SCHEMA public TO nodaltra_agro_ingest;
 
   FOREACH table_name IN ARRAY reference_tables LOOP
