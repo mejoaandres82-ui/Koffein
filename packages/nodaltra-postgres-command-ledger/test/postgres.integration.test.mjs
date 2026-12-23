@@ -113,7 +113,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("INSERT INTO nodaltra_business_model_profiles(tenant_id,schema_version,industry_code,organization_structure,revision,profile_json,updated_by) VALUES ('tenant-a',1,'restaurant','single_location',1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
     await admin.query("INSERT INTO nodaltra_business_model_profile_revisions(tenant_id,revision,schema_version,profile_json,changed_by) VALUES ('tenant-a',1,1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
 
-    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions','nodaltra_supplier_accounts','nodaltra_supplier_items','nodaltra_purchase_orders','nodaltra_purchase_order_lines','nodaltra_goods_receipts','nodaltra_goods_receipt_lines','nodaltra_carriers','nodaltra_logistics_routes','nodaltra_shipments','nodaltra_route_stops','nodaltra_shipment_events','nodaltra_payment_records','nodaltra_payment_events','nodaltra_reconciliation_batches','nodaltra_reconciliation_lines','nodaltra_b2b_listings','nodaltra_b2b_orders','nodaltra_b2b_order_lines','nodaltra_b2b_order_events','nodaltra_platform_state','nodaltra_schema_migrations','nodaltra_agro_ref_sources','nodaltra_agro_ref_indicators','nodaltra_agro_ref_market_quotes','nodaltra_agro_ref_livestock_production','nodaltra_agro_ref_ingestion_runs','nodaltra_agro_production_units','nodaltra_agro_production_cycles','nodaltra_agro_lots','nodaltra_agro_loss_events','nodaltra_agro_quality_checks','nodaltra_agro_traceability_events','nodaltra_agro_supply_offers','nodaltra_agro_demand_requests','nodaltra_agro_matches','nodaltra_agro_order_reservations','nodaltra_agro_fulfillments'];
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions','nodaltra_supplier_accounts','nodaltra_supplier_items','nodaltra_purchase_orders','nodaltra_purchase_order_lines','nodaltra_goods_receipts','nodaltra_goods_receipt_lines','nodaltra_carriers','nodaltra_logistics_routes','nodaltra_shipments','nodaltra_route_stops','nodaltra_shipment_events','nodaltra_payment_records','nodaltra_payment_events','nodaltra_reconciliation_batches','nodaltra_reconciliation_lines','nodaltra_b2b_listings','nodaltra_b2b_orders','nodaltra_b2b_order_lines','nodaltra_b2b_order_events','nodaltra_platform_state','nodaltra_schema_migrations','nodaltra_agro_ref_sources','nodaltra_agro_ref_indicators','nodaltra_agro_ref_market_quotes','nodaltra_agro_ref_livestock_production','nodaltra_agro_ref_ingestion_runs','nodaltra_agro_production_units','nodaltra_agro_production_cycles','nodaltra_agro_lots','nodaltra_agro_loss_events','nodaltra_agro_quality_checks','nodaltra_agro_traceability_events','nodaltra_agro_supply_offers','nodaltra_agro_demand_requests','nodaltra_agro_matches','nodaltra_agro_order_reservations','nodaltra_agro_fulfillments','nodaltra_agro_herd_batches','nodaltra_agro_animals','nodaltra_agro_livestock_health_events','nodaltra_agro_livestock_feed_records','nodaltra_agro_livestock_weight_records','nodaltra_agro_livestock_reproduction_events','nodaltra_agro_livestock_movements'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
     assert.equal(flags.rowCount, protectedTables.length);
     for (const row of flags.rows) {
@@ -709,6 +709,74 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     finally{overflow.release();}
     const noOversell=await admin.query("SELECT quantity_available::text AS available,quantity_reserved::text AS reserved,quantity_sold::text AS sold FROM nodaltra_agro_lots WHERE production_lot_id=$1",[lotId]);
     assert.deepEqual(noOversell.rows[0],{available:'90.000000',reserved:'0.000000',sold:'10.000000'});
+
+    // Operational livestock proof: tenant/location scope, append-only event records
+    // and transactional headcount changes after mortality, birth and transfer.
+    const herdUnitA='11000000-0000-4000-8000-000000000001';
+    const herdUnitB='11000000-0000-4000-8000-000000000002';
+    const herdA='12000000-0000-4000-8000-000000000001';
+    const herdB='12000000-0000-4000-8000-000000000002';
+    await admin.query(
+      "INSERT INTO nodaltra_agro_production_units(tenant_id,location_id,production_unit_id,code,name,unit_type,state_code,state_name,municipality_code,municipality_name,created_by) VALUES('tenant-a','location-a',$1,'RANCH-A','Hato A','ranch','MX-QRO','Querétaro','22-014','Querétaro',$3),('tenant-a','location-a',$2,'RANCH-B','Hato B','ranch','MX-QRO','Querétaro','22-014','Querétaro',$3)",
+      [herdUnitA,herdUnitB,userA]
+    );
+    const livestockClient=await app.connect();
+    try{
+      await livestockClient.query('BEGIN');
+      await livestockClient.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
+      await livestockClient.query(
+        "INSERT INTO nodaltra_agro_herd_batches(tenant_id,location_id,herd_batch_id,production_unit_id,batch_code,species_code,species_name,breed_or_line,production_purpose,animal_count,opening_animal_count,average_live_weight_kg,started_on,created_by) VALUES('tenant-a','location-a',$1,$2,'HERD-A','BOVINE','Bovino','Angus','meat',12,12,270,'2026-12-01',$3),('tenant-a','location-a',$4,$5,'HERD-B','BOVINE','Bovino','Angus','meat',0,0,NULL,'2026-12-01',$3)",
+        [herdA,herdUnitA,userA,herdB,herdUnitB]
+      );
+      await livestockClient.query(
+        "INSERT INTO nodaltra_agro_livestock_health_events(tenant_id,location_id,health_event_id,herd_batch_id,event_type,animals_affected,severity,occurred_at,idempotency_key,actor_id) VALUES('tenant-a','location-a','14000000-0000-4000-8000-000000000001',$1,'mortality',2,'high','2026-12-20T09:00:00Z','livestock-mortality-a1',$2)",
+        [herdA,userA]
+      );
+      await livestockClient.query("UPDATE nodaltra_agro_herd_batches SET animal_count=animal_count-2 WHERE tenant_id='tenant-a' AND location_id='location-a' AND herd_batch_id=$1",[herdA]);
+      await livestockClient.query(
+        "INSERT INTO nodaltra_agro_livestock_feed_records(tenant_id,location_id,feed_record_id,herd_batch_id,feed_type,quantity,quantity_unit,cost_minor,currency,fed_at,idempotency_key,actor_id) VALUES('tenant-a','location-a','15000000-0000-4000-8000-000000000001',$1,'Forraje',40,'kg',120000,'MXN','2026-12-21T12:00:00Z','livestock-feed-a1',$2)",
+        [herdA,userA]
+      );
+      await livestockClient.query(
+        "INSERT INTO nodaltra_agro_livestock_weight_records(tenant_id,location_id,weight_record_id,herd_batch_id,animals_sampled,average_weight_kg,method,measured_at,idempotency_key,actor_id) VALUES('tenant-a','location-a','16000000-0000-4000-8000-000000000001',$1,10,282,'Báscula calibrada','2026-12-22T08:00:00Z','livestock-weight-a1',$2)",
+        [herdA,userA]
+      );
+      await livestockClient.query("UPDATE nodaltra_agro_herd_batches SET average_live_weight_kg=282 WHERE tenant_id='tenant-a' AND location_id='location-a' AND herd_batch_id=$1",[herdA]);
+      await livestockClient.query(
+        "INSERT INTO nodaltra_agro_livestock_reproduction_events(tenant_id,location_id,reproduction_event_id,herd_batch_id,event_type,animals_involved,offspring_count,occurred_at,idempotency_key,actor_id) VALUES('tenant-a','location-a','17000000-0000-4000-8000-000000000001',$1,'birth',1,2,'2026-12-22T11:00:00Z','livestock-birth-a1',$2)",
+        [herdA,userA]
+      );
+      await livestockClient.query("UPDATE nodaltra_agro_herd_batches SET animal_count=animal_count+2 WHERE tenant_id='tenant-a' AND location_id='location-a' AND herd_batch_id=$1",[herdA]);
+      await livestockClient.query(
+        "INSERT INTO nodaltra_agro_livestock_movements(tenant_id,location_id,movement_id,source_herd_batch_id,destination_herd_batch_id,movement_type,animals_moved,destination_snapshot,external_document_status,moved_at,idempotency_key,actor_id) VALUES('tenant-a','location-a','18000000-0000-4000-8000-000000000001',$1,$2,'transfer',3,'{}'::jsonb,'evidence_recorded','2026-12-22T15:00:00Z','livestock-transfer-a1',$3)",
+        [herdA,herdB,userA]
+      );
+      await livestockClient.query("UPDATE nodaltra_agro_herd_batches SET animal_count=animal_count-3 WHERE tenant_id='tenant-a' AND location_id='location-a' AND herd_batch_id=$1",[herdA]);
+      await livestockClient.query("UPDATE nodaltra_agro_herd_batches SET animal_count=animal_count+3 WHERE tenant_id='tenant-a' AND location_id='location-a' AND herd_batch_id=$1",[herdB]);
+      const herdCounts=await livestockClient.query("SELECT batch_code,animal_count,average_live_weight_kg::text AS average_weight FROM nodaltra_agro_herd_batches WHERE tenant_id='tenant-a' AND location_id='location-a' AND herd_batch_id=ANY($1::uuid[]) ORDER BY batch_code",[[herdA,herdB]]);
+      assert.deepEqual(herdCounts.rows,[
+        {batch_code:'HERD-A',animal_count:9,average_weight:'282.000000'},
+        {batch_code:'HERD-B',animal_count:3,average_weight:null}
+      ]);
+      await livestockClient.query('COMMIT');
+    }catch(error){await livestockClient.query('ROLLBACK');throw error;}
+    finally{livestockClient.release();}
+
+    const otherTenantLivestock=await app.connect();
+    try{
+      await otherTenantLivestock.query('BEGIN');
+      await otherTenantLivestock.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-b',true),set_config('app.location_id','location-b',true)",[userB]);
+      const invisible=await otherTenantLivestock.query("SELECT herd_batch_id FROM nodaltra_agro_herd_batches WHERE tenant_id='tenant-a' AND location_id='location-a'");
+      assert.equal(invisible.rowCount,0,'Another tenant cannot read this herd.');
+      await otherTenantLivestock.query('COMMIT');
+    }catch(error){await otherTenantLivestock.query('ROLLBACK');throw error;}
+    finally{otherTenantLivestock.release();}
+
+    await assert.rejects(() => admin.query("UPDATE nodaltra_agro_livestock_health_events SET notes='tampered' WHERE health_event_id='14000000-0000-4000-8000-000000000001'"),error=>error.code==='55000');
+    await assert.rejects(() => admin.query("DELETE FROM nodaltra_agro_livestock_feed_records WHERE feed_record_id='15000000-0000-4000-8000-000000000001'"),error=>error.code==='55000');
+    const livestockPrivileges=await admin.query("SELECT has_table_privilege('nodaltra_app','public.nodaltra_agro_herd_batches','INSERT') AS herd_insert,has_table_privilege('nodaltra_app','public.nodaltra_agro_livestock_health_events','INSERT') AS health_insert,has_table_privilege('nodaltra_app','public.nodaltra_agro_livestock_health_events','UPDATE') AS health_update,has_table_privilege('nodaltra_app','public.nodaltra_agro_livestock_health_events','DELETE') AS health_delete,has_table_privilege('nodaltra_app','public.nodaltra_agro_livestock_health_events','TRUNCATE') AS health_truncate");
+    assert.deepEqual(livestockPrivileges.rows[0],{herd_insert:true,health_insert:true,health_update:false,health_delete:false,health_truncate:false});
+
 
     await assert.rejects(() => admin.query("UPDATE nodaltra_kitchen_ticket_transitions SET to_status='served' WHERE ticket_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'"), error => error.code === '55000');
     await assert.rejects(() => admin.query("DELETE FROM nodaltra_kitchen_ticket_transitions WHERE ticket_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'"), error => error.code === '55000');
