@@ -90,6 +90,7 @@ Cloudflare's in-Worker rate limiter is approximate and scoped to each Cloudflare
 - \`GET /api/devices\`, \`POST /api/devices/register\`, \`POST /api/devices/:deviceId/revoke\`
 - `GET /api/inventory/overview`, `POST /api/inventory/items`, `POST /api/inventory/recipes`, `POST /api/inventory/movements`
 - `GET /api/agro/economic-intelligence?state=MX-QRO` (usuario autenticado + scope + `operations.read`; lectura de referencias INEGI/SIAP/SNIIM)
+- `GET /api/agro/livestock?state=MX-QRO` (usuario autenticado + scope + `operations.read`; lectura de producción pecuaria SIAP e indicadores INEGI)
 - `GET /api/members`, `POST /api/members/:membershipId/suspend`
 - `GET /api/members/roles`, `GET /api/members/invitations`, `POST /api/members/invitations`, `POST /api/members/invitations/:invitationId/revoke`, `POST /api/members/invitations/accept`
 - \`POST /api/catalog/sync\` (HMAC con timestamp)
@@ -157,3 +158,10 @@ No se debe habilitar el despliegue hasta haber agregado y revisado los Secrets y
 La migración 017 incorpora un corte de INPC, INPP, SIAP, PIBE, ITAEE, EAIM, canasta alimentaria y cotizaciones SNIIM del Mercado de Abasto de Querétaro. Consulta el diseño, los valores iniciales, fuentes y metodología en [NODALTRA Agro — inteligencia económica oficial](../../docs/NODALTRA_AGRO_OFFICIAL_ECONOMIC_INTELLIGENCE.md).
 
 La ruta `GET /api/agro/economic-intelligence?state=MX-QRO` es de solo lectura, requiere sesión y `operations.read`, devuelve fechas de corte y conserva separados precios al consumidor, precios al productor y cotizaciones mayoristas. Los valores cargados son snapshots oficiales fechados, no un feed en tiempo real. Los conectores automáticos de actualización aún no están desplegados.
+
+
+## Inteligencia pecuaria oficial
+
+La migración 018 agrega `nodaltra_agro_ref_livestock_production`, con especies, productos, etapas, volumen, precio medio rural, valor, peso vivo/canal, sacrificio e inventario. La primera carga incluye valor SIACON 2025 nacional/Querétaro, volúmenes IVF de diciembre de 2025 y los indicadores oficiales de 2026. Ver [NODALTRA Agro — inteligencia pecuaria oficial](../../docs/NODALTRA_AGRO_LIVESTOCK_INTELLIGENCE.md).
+
+La ruta `GET /api/agro/livestock?state=MX-QRO` es de solo lectura, requiere sesión, scope y `operations.read`. Conserva las unidades y periodos originales; no confunde INPC, INPP y precio medio rural. La descarga e importación completa del CSV municipal de cierre pecuario 2025 y la programación de actualizaciones quedan pendientes.
