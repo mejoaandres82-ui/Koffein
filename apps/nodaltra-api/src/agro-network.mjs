@@ -154,4 +154,259 @@ api.post("/fulfillments",async ctx=>{
   return ctx.json({ok:true,fulfillment},fulfillment.replayed?200:201);
 });
 
+
+const integerCount=(value,name="animalsAffected")=>{
+ const n=Number(value);
+ if(!Number.isSafeInteger(n)||n<1||n>10000000)fail("INVALID_"+name.toUpperCase(),"Cantidad "+name+" no válida.");
+ return n;
+};
+const positiveDecimal=(value,name)=>{
+ const text=qty(value,name);
+ const n=Number(text);
+ if(!Number.isFinite(n)||n<=0)fail("INVALID_"+name.toUpperCase(),"Valor "+name+" no válido.");
+ return text;
+};
+const occurredAt=(value,name="occurredAt")=>{
+ const d=value==null||value===""?new Date():new Date(value);
+ if(Number.isNaN(d.getTime()))fail("INVALID_"+name.toUpperCase(),"Fecha "+name+" no válida.");
+ return d;
+};
+const herdBatchSelect=`SELECT h.herd_batch_id AS "herdBatchId",h.production_unit_id AS "productionUnitId",h.production_cycle_id AS "productionCycleId",
+ h.batch_code AS "batchCode",h.species_code AS "speciesCode",h.species_name AS "speciesName",h.breed_or_line AS "breedOrLine",
+ h.production_purpose AS "productionPurpose",h.animal_count AS "animalCount",h.opening_animal_count AS "openingAnimalCount",
+ h.average_live_weight_kg::text AS "averageLiveWeightKg",h.started_on AS "startedOn",h.closed_on AS "closedOn",h.status,
+ (SELECT count(*)::int FROM nodaltra_agro_animals a WHERE a.tenant_id=h.tenant_id AND a.location_id=h.location_id AND a.herd_batch_id=h.herd_batch_id AND a.status IN ('active','quarantined')) AS "identifiedAnimals",
+ (SELECT max(w.measured_at) FROM nodaltra_agro_livestock_weight_records w WHERE w.tenant_id=h.tenant_id AND w.location_id=h.location_id AND w.herd_batch_id=h.herd_batch_id) AS "lastWeightAt"
+ FROM nodaltra_agro_herd_batches h`;
+
+api.get("/herds",async ctx=>ctx.json({herds:await scoped(ctx,"operations.read","agro_production",async(c,a)=>{
+ const r=await c.query(herdBatchSelect+" WHERE h.tenant_id=$1 AND h.location_id=$2 ORDER BY h.started_on DESC,h.batch_code",[a.tenantId,a.locationId]);
+ return r.rows;
+})}));
+
+api.post("/herds",async ctx=>{
+ origin(ctx);
+ const b=obj(await readJson(ctx,16000));
+ const result=await scoped(ctx,"operations.manage","agro_production",async(c,a,u)=>{
+  const unit=id(b.productionUnitId,"productionUnitId");
+  const headCount=integerCount(b.animalCount,"animalCount");
+  const purposes=["meat","dairy","breeding","eggs","wool","honey","mixed","other"];
+  if(!purposes.includes(b.productionPurpose))fail("INVALID_PRODUCTION_PURPOSE","Finalidad pecuaria no válida.");
+  const unitRow=await c.query("SELECT unit_type FROM nodaltra_agro_production_units WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3 AND status='active'",[a.tenantId,a.locationId,unit]);
+  if(!unitRow.rowCount)fail("PRODUCTION_UNIT_NOT_FOUND","La unidad productiva no existe o está inactiva.",404);
+  const cycle=b.productionCycleId?id(b.productionCycleId,"productionCycleId"):null;
+  if(cycle){
+   const valid=await c.query("SELECT 1 FROM nodaltra_agro_production_cycles WHERE tenant_id=$1 AND location_id=$2 AND production_cycle_id=$3 AND production_unit_id=$4 AND cycle_type IN ('livestock','mixed')",[a.tenantId,a.locationId,cycle,unit]);
+   if(!valid.rowCount)fail("LIVESTOCK_CYCLE_NOT_FOUND","El ciclo pecuario no pertenece a la unidad.",404);
+  }
+  const weight=b.averageLiveWeightKg==null||b.averageLiveWeightKg===""?null:positiveDecimal(b.averageLiveWeightKg,"averageLiveWeightKg");
+  const start=dt(b.startedOn||new Date().toISOString(),"startedOn");
+  const herdId=randomUUID();
+  const inserted=await c.query(
+   "INSERT INTO nodaltra_agro_herd_batches(tenant_id,location_id,herd_batch_id,production_unit_id,production_cycle_id,batch_code,species_code,species_name,breed_or_line,production_purpose,animal_count,opening_animal_count,average_live_weight_kg,started_on,source_reference,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11,$12,$13,$14,$15) RETURNING herd_batch_id AS \"herdBatchId\",batch_code AS \"batchCode\",species_name AS \"speciesName\",animal_count AS \"animalCount\",status",
+   [a.tenantId,a.locationId,herdId,unit,cycle,str(b.batchCode,"batchCode",100),str(b.speciesCode,"speciesCode",80,true),str(b.speciesName,"speciesName",120),str(b.breedOrLine,"breedOrLine",120,true),b.productionPurpose,headCount,weight,start,str(b.sourceReference,"sourceReference",180,true),u.userId]
+  );
+  return inserted.rows[0];
+ });
+ return ctx.json({ok:true,herd:result},201);
+});
+
+api.get("/herds/:herdId/animals",async ctx=>ctx.json({animals:await scoped(ctx,"operations.read","agro_production",async(c,a)=>{
+ const herd=id(ctx.req.param("herdId"),"herdId");
+ const exists=await c.query("SELECT 1 FROM nodaltra_agro_herd_batches WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,herd]);
+ if(!exists.rowCount)fail("HERD_NOT_FOUND","Hato no encontrado.",404);
+ const r=await c.query(
+  "SELECT animal_id AS \"animalId\",herd_batch_id AS \"herdBatchId\",animal_code AS \"animalCode\",species_code AS \"speciesCode\",sex,breed_or_line AS \"breedOrLine\",born_on AS \"bornOn\",acquired_on AS \"acquiredOn\",tag_authority AS \"tagAuthority\",official_tag_reference AS \"officialTagReference\",tag_evidence_status AS \"tagEvidenceStatus\",current_weight_kg::text AS \"currentWeightKg\",status FROM nodaltra_agro_animals WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3 ORDER BY animal_code LIMIT 2000",
+  [a.tenantId,a.locationId,herd]
+ );
+ return r.rows;
+})}));
+
+api.post("/herds/:herdId/animals",async ctx=>{
+ origin(ctx);
+ const b=obj(await readJson(ctx,12000));
+ const result=await scoped(ctx,"operations.manage","agro_production",async(c,a,u)=>{
+  const herd=id(ctx.req.param("herdId"),"herdId");
+  const batch=await c.query("SELECT animal_count,status FROM nodaltra_agro_herd_batches WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3 FOR UPDATE",[a.tenantId,a.locationId,herd]);
+  if(!batch.rowCount||batch.rows[0].status==="closed")fail("HERD_NOT_AVAILABLE","Hato no disponible.",409);
+  const tags=["siniiga","producer_internal","other"];
+  const evidenceStatuses=["not_verified","evidence_recorded","under_review","rejected"];
+  const authority=b.tagAuthority||"producer_internal",evidenceStatus=b.tagEvidenceStatus||"not_verified";
+  if(!tags.includes(authority)||!evidenceStatuses.includes(evidenceStatus))fail("INVALID_TAG_STATUS","Estado de identificación no válido.");
+  const sex=b.sex??"unknown";
+  if(!["female","male","unknown"].includes(sex))fail("INVALID_SEX","Sexo no válido.");
+  const weight=b.currentWeightKg==null||b.currentWeightKg===""?null:positiveDecimal(b.currentWeightKg,"currentWeightKg");
+  const row=await c.query(
+   "INSERT INTO nodaltra_agro_animals(tenant_id,location_id,animal_id,herd_batch_id,animal_code,species_code,sex,breed_or_line,born_on,acquired_on,tag_authority,official_tag_reference,tag_evidence_status,current_weight_kg,attributes,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16) RETURNING animal_id AS \"animalId\",animal_code AS \"animalCode\",tag_authority AS \"tagAuthority\",official_tag_reference AS \"officialTagReference\",tag_evidence_status AS \"tagEvidenceStatus\",status",
+   [a.tenantId,a.locationId,randomUUID(),herd,str(b.animalCode,"animalCode",100),str(b.speciesCode,"speciesCode",80,true),sex,str(b.breedOrLine,"breedOrLine",120,true),dt(b.bornOn,"bornOn"),dt(b.acquiredOn,"acquiredOn"),authority,str(b.officialTagReference,"officialTagReference",120,true),evidenceStatus,weight,js(b.attributes,{}),u.userId]
+  );
+  return row.rows[0];
+ });
+ return ctx.json({ok:true,animal:result},201);
+});
+
+api.get("/herds/:herdId/events",async ctx=>ctx.json({events:await scoped(ctx,"operations.read","agro_production",async(c,a)=>{
+ const herd=id(ctx.req.param("herdId"),"herdId");
+ const exists=await c.query("SELECT 1 FROM nodaltra_agro_herd_batches WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,herd]);
+ if(!exists.rowCount)fail("HERD_NOT_FOUND","Hato no encontrado.",404);
+ const [health,feed,weights,reproduction,movements]=await Promise.all([
+  c.query("SELECT 'health' AS category,health_event_id AS event_id,event_type,occurred_at AS event_at,jsonb_build_object('animalsAffected',animals_affected,'severity',severity,'diagnosis',diagnosis,'treatment',treatment,'medication',medication,'withdrawalUntil',withdrawal_until,'notes',notes) AS details FROM nodaltra_agro_livestock_health_events WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3 ORDER BY occurred_at DESC LIMIT 100",[a.tenantId,a.locationId,herd]),
+  c.query("SELECT 'feed' AS category,feed_record_id AS event_id,feed_type AS event_type,fed_at AS event_at,jsonb_build_object('quantity',quantity,'unit',quantity_unit,'costMinor',cost_minor,'currency',currency,'rationPerAnimal',ration_per_animal,'notes',notes) AS details FROM nodaltra_agro_livestock_feed_records WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3 ORDER BY fed_at DESC LIMIT 100",[a.tenantId,a.locationId,herd]),
+  c.query("SELECT 'weight' AS category,weight_record_id AS event_id,'weight_measurement' AS event_type,measured_at AS event_at,jsonb_build_object('animalsSampled',animals_sampled,'averageWeightKg',average_weight_kg,'minimumWeightKg',minimum_weight_kg,'maximumWeightKg',maximum_weight_kg,'bodyConditionScore',body_condition_score,'method',method) AS details FROM nodaltra_agro_livestock_weight_records WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3 ORDER BY measured_at DESC LIMIT 100",[a.tenantId,a.locationId,herd]),
+  c.query("SELECT 'reproduction' AS category,reproduction_event_id AS event_id,event_type,occurred_at AS event_at,jsonb_build_object('animalsInvolved',animals_involved,'offspringCount',offspring_count,'outcome',event_outcome,'nextDueOn',next_due_on,'notes',notes) AS details FROM nodaltra_agro_livestock_reproduction_events WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3 ORDER BY occurred_at DESC LIMIT 100",[a.tenantId,a.locationId,herd]),
+  c.query("SELECT 'movement' AS category,movement_id AS event_id,movement_type AS event_type,moved_at AS event_at,jsonb_build_object('animalsMoved',animals_moved,'destination',destination_snapshot,'siniigaReference',siniiga_reference,'reemoReference',reemo_reference,'sinamopeReference',sinamope_reference,'documentStatus',external_document_status,'notes',notes) AS details FROM nodaltra_agro_livestock_movements WHERE tenant_id=$1 AND location_id=$2 AND source_herd_batch_id=$3 ORDER BY moved_at DESC LIMIT 100",[a.tenantId,a.locationId,herd])
+ ]);
+ return [...health.rows,...feed.rows,...weights.rows,...reproduction.rows,...movements.rows]
+  .sort((x,y)=>new Date(y.event_at)-new Date(x.event_at)).slice(0,250);
+})}));
+
+api.post("/herds/:herdId/health",async ctx=>{
+ origin(ctx);
+ const b=obj(await readJson(ctx,20000));
+ const result=await scoped(ctx,"operations.manage","agro_production",async(c,a,u)=>{
+  const herd=id(ctx.req.param("herdId"),"herdId"),key=str(b.idempotencyKey,"idempotencyKey",180);
+  const prior=await c.query("SELECT health_event_id AS \"healthEventId\" FROM nodaltra_agro_livestock_health_events WHERE tenant_id=$1 AND location_id=$2 AND idempotency_key=$3",[a.tenantId,a.locationId,key]);
+  if(prior.rowCount)return{healthEventId:prior.rows[0].healthEventId,replayed:true};
+  const eventTypes=["vaccination","deworming","veterinary_visit","diagnosis","treatment","morbidity","mortality","quarantine","release","outbreak","testing","other"];
+  if(!eventTypes.includes(b.eventType))fail("INVALID_HEALTH_EVENT","Tipo de evento sanitario no válido.");
+  const affected=integerCount(b.animalsAffected??1);
+  const locked=await c.query("SELECT animal_count,status FROM nodaltra_agro_herd_batches WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3 FOR UPDATE",[a.tenantId,a.locationId,herd]);
+  if(!locked.rowCount||locked.rows[0].status==="closed")fail("HERD_NOT_AVAILABLE","Hato no disponible.",409);
+  if(affected>Number(locked.rows[0].animal_count))fail("ANIMALS_AFFECTED_EXCEED_HERD","Los animales afectados superan el tamaño del hato.",409);
+  const animal=b.animalId?id(b.animalId,"animalId"):null;
+  if(animal){
+   if(affected!==1)fail("ANIMAL_COUNT_MISMATCH","Un registro individual sólo puede afectar un animal.");
+   const active=await c.query("SELECT status FROM nodaltra_agro_animals WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3 AND animal_id=$4 FOR UPDATE",[a.tenantId,a.locationId,herd,animal]);
+   if(!active.rowCount||!["active","quarantined"].includes(active.rows[0].status))fail("ANIMAL_NOT_ACTIVE","Animal individual no disponible.",409);
+   if(b.eventType==="mortality")await c.query("UPDATE nodaltra_agro_animals SET status='deceased',updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND animal_id=$3",[a.tenantId,a.locationId,animal]);
+   if(b.eventType==="quarantine")await c.query("UPDATE nodaltra_agro_animals SET status='quarantined',updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND animal_id=$3",[a.tenantId,a.locationId,animal]);
+   if(b.eventType==="release")await c.query("UPDATE nodaltra_agro_animals SET status='active',updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND animal_id=$3",[a.tenantId,a.locationId,animal]);
+  }
+  const happened=occurredAt(b.occurredAt);
+  const event=await c.query(
+   "INSERT INTO nodaltra_agro_livestock_health_events(tenant_id,location_id,health_event_id,herd_batch_id,animal_id,event_type,animals_affected,severity,diagnosis,treatment,medication,active_ingredient,dose_text,veterinarian_name,professional_license_reference,withdrawal_days,withdrawal_until,occurred_at,notes,evidence,idempotency_key,actor_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20::jsonb,$21,$22) RETURNING health_event_id AS \"healthEventId\",event_type AS \"eventType\",animals_affected AS \"animalsAffected\",occurred_at AS \"occurredAt\"",
+   [a.tenantId,a.locationId,randomUUID(),herd,animal,b.eventType,affected,b.severity??null,str(b.diagnosis,"diagnosis",500,true),str(b.treatment,"treatment",1000,true),str(b.medication,"medication",180,true),str(b.activeIngredient,"activeIngredient",180,true),str(b.doseText,"doseText",120,true),str(b.veterinarianName,"veterinarianName",180,true),str(b.professionalLicenseReference,"professionalLicenseReference",120,true),b.withdrawalDays==null?null:integerCount(b.withdrawalDays,"withdrawalDays") ,dt(b.withdrawalUntil,"withdrawalUntil"),happened,str(b.notes,"notes",1200,true),js(b.evidence,[]),key,u.userId]
+  );
+  let newCount=Number(locked.rows[0].animal_count);
+  if(b.eventType==="mortality"&&!animal)newCount-=affected;
+  if(b.eventType==="mortality")newCount-=animal?1:0;
+  if(newCount<0)fail("NEGATIVE_HERD_COUNT","La mortalidad excede el hato.",409);
+  const nextStatus=b.eventType==="quarantine"?"quarantined":b.eventType==="release"&&locked.rows[0].status==="quarantined"?"active":newCount===0?"closed":locked.rows[0].status;
+  await c.query("UPDATE nodaltra_agro_herd_batches SET animal_count=$4,status=$5,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,herd,newCount,nextStatus]);
+  return{...event.rows[0],replayed:false,currentAnimalCount:newCount};
+ });
+ return ctx.json({ok:true,healthEvent:result},result.replayed?200:201);
+});
+
+api.post("/herds/:herdId/feed",async ctx=>{
+ origin(ctx);
+ const b=obj(await readJson(ctx,16000));
+ const result=await scoped(ctx,"operations.manage","agro_production",async(c,a,u)=>{
+  const herd=id(ctx.req.param("herdId"),"herdId"),key=str(b.idempotencyKey,"idempotencyKey",180);
+  const prior=await c.query("SELECT feed_record_id AS \"feedRecordId\" FROM nodaltra_agro_livestock_feed_records WHERE tenant_id=$1 AND location_id=$2 AND idempotency_key=$3",[a.tenantId,a.locationId,key]);
+  if(prior.rowCount)return{feedRecordId:prior.rows[0].feedRecordId,replayed:true};
+  const exists=await c.query("SELECT animal_count FROM nodaltra_agro_herd_batches WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3 AND status IN ('active','quarantined')",[a.tenantId,a.locationId,herd]);
+  if(!exists.rowCount)fail("HERD_NOT_AVAILABLE","Hato no disponible.",409);
+  const units=["kg","ton","g","l","ml","unit","bale","sack"];
+  if(!units.includes(b.quantityUnit))fail("INVALID_FEED_UNIT","Unidad de alimento no válida.");
+  const amount=positiveDecimal(b.quantity,"quantity");
+  const ration=b.rationPerAnimal==null||b.rationPerAnimal===""?null:positiveDecimal(b.rationPerAnimal,"rationPerAnimal");
+  const row=await c.query(
+   "INSERT INTO nodaltra_agro_livestock_feed_records(tenant_id,location_id,feed_record_id,herd_batch_id,feed_type,ingredient_or_product,quantity,quantity_unit,cost_minor,currency,ration_per_animal,ration_unit,supplier_reference,batch_or_lot_reference,fed_at,notes,evidence,idempotency_key,actor_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18,$19) RETURNING feed_record_id AS \"feedRecordId\",feed_type AS \"feedType\",quantity::text,quantity_unit AS \"quantityUnit\",fed_at AS \"fedAt\"",
+   [a.tenantId,a.locationId,randomUUID(),herd,str(b.feedType,"feedType",120),str(b.ingredientOrProduct,"ingredientOrProduct",180,true),amount,b.quantityUnit,b.costMinor==null?null:money(b.costMinor),ccy(b.currency),ration,str(b.rationUnit,"rationUnit",40,true),str(b.supplierReference,"supplierReference",180,true),str(b.batchOrLotReference,"batchOrLotReference",180,true),occurredAt(b.fedAt),str(b.notes,"notes",1200,true),js(b.evidence,[]),key,u.userId]
+  );
+  return{...row.rows[0],replayed:false};
+ });
+ return ctx.json({ok:true,feedRecord:result},result.replayed?200:201);
+});
+
+api.post("/herds/:herdId/weights",async ctx=>{
+ origin(ctx);
+ const b=obj(await readJson(ctx,12000));
+ const result=await scoped(ctx,"operations.manage","agro_production",async(c,a,u)=>{
+  const herd=id(ctx.req.param("herdId"),"herdId"),key=str(b.idempotencyKey,"idempotencyKey",180);
+  const prior=await c.query("SELECT weight_record_id AS \"weightRecordId\" FROM nodaltra_agro_livestock_weight_records WHERE tenant_id=$1 AND location_id=$2 AND idempotency_key=$3",[a.tenantId,a.locationId,key]);
+  if(prior.rowCount)return{weightRecordId:prior.rows[0].weightRecordId,replayed:true};
+  const batch=await c.query("SELECT animal_count FROM nodaltra_agro_herd_batches WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3 AND status IN ('active','quarantined') FOR UPDATE",[a.tenantId,a.locationId,herd]);
+  if(!batch.rowCount)fail("HERD_NOT_AVAILABLE","Hato no disponible.",409);
+  const sample=integerCount(b.animalsSampled,"animalsSampled");
+  if(sample>Number(batch.rows[0].animal_count))fail("SAMPLE_EXCEEDS_HERD","La muestra supera el tamaño del hato.",409);
+  const average=positiveDecimal(b.averageWeightKg,"averageWeightKg");
+  const minimum=b.minimumWeightKg==null||b.minimumWeightKg===""?null:positiveDecimal(b.minimumWeightKg,"minimumWeightKg");
+  const maximum=b.maximumWeightKg==null||b.maximumWeightKg===""?null:positiveDecimal(b.maximumWeightKg,"maximumWeightKg");
+  if(minimum!==null&&Number(minimum)>Number(average)||maximum!==null&&Number(maximum)<Number(average))fail("INVALID_WEIGHT_RANGE","El rango de peso no contiene el promedio.");
+  const score=b.bodyConditionScore==null||b.bodyConditionScore===""?null:Number(b.bodyConditionScore);
+  if(score!==null&&(!Number.isFinite(score)||score<0||score>10))fail("INVALID_BODY_CONDITION","La condición corporal debe estar entre 0 y 10.");
+  const row=await c.query(
+   "INSERT INTO nodaltra_agro_livestock_weight_records(tenant_id,location_id,weight_record_id,herd_batch_id,animals_sampled,average_weight_kg,minimum_weight_kg,maximum_weight_kg,body_condition_score,method,measured_at,notes,evidence,idempotency_key,actor_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14,$15) RETURNING weight_record_id AS \"weightRecordId\",animals_sampled AS \"animalsSampled\",average_weight_kg::text AS \"averageWeightKg\",measured_at AS \"measuredAt\"",
+   [a.tenantId,a.locationId,randomUUID(),herd,sample,average,minimum,maximum,score,str(b.method,"method",180),occurredAt(b.measuredAt),str(b.notes,"notes",1200,true),js(b.evidence,[]),key,u.userId]
+  );
+  await c.query("UPDATE nodaltra_agro_herd_batches SET average_live_weight_kg=$4,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,herd,average]);
+  return{...row.rows[0],replayed:false};
+ });
+ return ctx.json({ok:true,weightRecord:result},result.replayed?200:201);
+});
+
+api.post("/herds/:herdId/reproduction",async ctx=>{
+ origin(ctx);
+ const b=obj(await readJson(ctx,12000));
+ const result=await scoped(ctx,"operations.manage","agro_production",async(c,a,u)=>{
+  const herd=id(ctx.req.param("herdId"),"herdId"),key=str(b.idempotencyKey,"idempotencyKey",180);
+  const prior=await c.query("SELECT reproduction_event_id AS \"reproductionEventId\" FROM nodaltra_agro_livestock_reproduction_events WHERE tenant_id=$1 AND location_id=$2 AND idempotency_key=$3",[a.tenantId,a.locationId,key]);
+  if(prior.rowCount)return{reproductionEventId:prior.rows[0].reproductionEventId,replayed:true};
+  const batch=await c.query("SELECT animal_count FROM nodaltra_agro_herd_batches WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3 AND status IN ('active','quarantined') FOR UPDATE",[a.tenantId,a.locationId,herd]);
+  if(!batch.rowCount)fail("HERD_NOT_AVAILABLE","Hato no disponible.",409);
+  const types=["service","artificial_insemination","pregnancy_check","birth","abortion","weaning","dry_off","other"];
+  if(!types.includes(b.eventType))fail("INVALID_REPRODUCTION_EVENT","Evento reproductivo no válido.");
+  const involved=integerCount(b.animalsInvolved??1,"animalsInvolved");
+  if(involved>Number(batch.rows[0].animal_count))fail("REPRODUCTION_COUNT_EXCEEDS_HERD","Los animales involucrados superan el hato.",409);
+  const offspring=b.offspringCount==null||b.offspringCount===""?null:integerCount(b.offspringCount,"offspringCount");
+  const event=occurredAt(b.occurredAt);
+  const row=await c.query(
+   "INSERT INTO nodaltra_agro_livestock_reproduction_events(tenant_id,location_id,reproduction_event_id,herd_batch_id,event_type,animals_involved,offspring_count,event_outcome,sire_reference,technician_or_vet,next_due_on,occurred_at,notes,evidence,idempotency_key,actor_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15,$16) RETURNING reproduction_event_id AS \"reproductionEventId\",event_type AS \"eventType\",animals_involved AS \"animalsInvolved\",offspring_count AS \"offspringCount\",occurred_at AS \"occurredAt\"",
+   [a.tenantId,a.locationId,randomUUID(),herd,b.eventType,involved,offspring,str(b.eventOutcome,"eventOutcome",180,true),str(b.sireReference,"sireReference",180,true),str(b.technicianOrVet,"technicianOrVet",180,true),dt(b.nextDueOn,"nextDueOn"),event,str(b.notes,"notes",1200,true),js(b.evidence,[]),key,u.userId]
+  );
+  let count=Number(batch.rows[0].animal_count);
+  if(b.eventType==="birth"&&offspring)count+=offspring;
+  await c.query("UPDATE nodaltra_agro_herd_batches SET animal_count=$4,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,herd,count]);
+  return{...row.rows[0],replayed:false,currentAnimalCount:count};
+ });
+ return ctx.json({ok:true,reproductionEvent:result},result.replayed?200:201);
+});
+
+api.post("/herds/:herdId/movements",async ctx=>{
+ origin(ctx);
+ const b=obj(await readJson(ctx,16000));
+ const result=await scoped(ctx,"operations.manage","agro_traceability",async(c,a,u)=>{
+  const source=id(ctx.req.param("herdId"),"herdId"),key=str(b.idempotencyKey,"idempotencyKey",180);
+  const prior=await c.query("SELECT movement_id AS \"movementId\" FROM nodaltra_agro_livestock_movements WHERE tenant_id=$1 AND location_id=$2 AND idempotency_key=$3",[a.tenantId,a.locationId,key]);
+  if(prior.rowCount)return{movementId:prior.rows[0].movementId,replayed:true};
+  const types=["transfer","sale","slaughter","dispatch","return","quarantine_move","pasture_change"];
+  if(!types.includes(b.movementType))fail("INVALID_MOVEMENT_TYPE","Tipo de movimiento no válido.");
+  const count=integerCount(b.animalsMoved,"animalsMoved"),destination=b.destinationHerdBatchId?id(b.destinationHerdBatchId,"destinationHerdBatchId"):null;
+  if(b.movementType==="transfer"&&!destination)fail("DESTINATION_HERD_REQUIRED","Una transferencia interna requiere hato de destino.");
+  const ids=[source,...(destination?[destination]:[])].sort();
+  const locked=await c.query("SELECT herd_batch_id,animal_count,species_code,species_name,status FROM nodaltra_agro_herd_batches WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=ANY($3::uuid[]) ORDER BY herd_batch_id FOR UPDATE",[a.tenantId,a.locationId,ids]);
+  if(locked.rowCount!==ids.length)fail("HERD_NOT_FOUND","Hato de origen o destino no encontrado.",404);
+  const from=locked.rows.find(x=>x.herd_batch_id===source),to=destination?locked.rows.find(x=>x.herd_batch_id===destination):null;
+  if(from.status==="closed"||from.status==="quarantined"&&b.movementType!=="quarantine_move")fail("HERD_NOT_MOVABLE","El hato no puede moverse en su estado actual.",409);
+  if(["transfer","sale","slaughter","dispatch"].includes(b.movementType)&&count>Number(from.animal_count))fail("MOVEMENT_EXCEEDS_HERD","El movimiento supera las cabezas disponibles.",409);
+  if(to&&(to.status==="closed"||to.status==="quarantined"))fail("DESTINATION_HERD_UNAVAILABLE","El hato de destino no admite animales.",409);
+  if(to&&from.species_code&&to.species_code&&from.species_code!==to.species_code)fail("SPECIES_MISMATCH","Los hatos de origen y destino deben ser de la misma especie.",409);
+  const row=await c.query(
+   "INSERT INTO nodaltra_agro_livestock_movements(tenant_id,location_id,movement_id,source_herd_batch_id,destination_herd_batch_id,movement_type,animals_moved,destination_snapshot,siniiga_reference,reemo_reference,sinamope_reference,transport_reference,external_document_status,document_evidence,moved_at,notes,idempotency_key,actor_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10,$11,$12,$13,$14::jsonb,$15,$16,$17,$18) RETURNING movement_id AS \"movementId\",movement_type AS \"movementType\",animals_moved AS \"animalsMoved\",moved_at AS \"movedAt\",external_document_status AS \"externalDocumentStatus\"",
+   [a.tenantId,a.locationId,randomUUID(),source,destination,b.movementType,count,js(b.destination,{}),str(b.siniigaReference,"siniigaReference",120,true),str(b.reemoReference,"reemoReference",120,true),str(b.sinamopeReference,"sinamopeReference",120,true),str(b.transportReference,"transportReference",180,true),b.externalDocumentStatus??"not_connected",js(b.documentEvidence,[]),occurredAt(b.movedAt),str(b.notes,"notes",1200,true),key,u.userId]
+  );
+  if(["transfer","sale","slaughter","dispatch"].includes(b.movementType)){
+   await c.query("UPDATE nodaltra_agro_herd_batches SET animal_count=animal_count-$4,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,source,count]);
+   if(Number(from.animal_count)===count)await c.query("UPDATE nodaltra_agro_herd_batches SET status='closed',closed_on=COALESCE(closed_on,current_date),updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,source]);
+  }
+  if(b.movementType==="return")await c.query("UPDATE nodaltra_agro_herd_batches SET animal_count=animal_count+$4,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,source,count]);
+  if(to&&b.movementType==="transfer")await c.query("UPDATE nodaltra_agro_herd_batches SET animal_count=animal_count+$4,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,destination,count]);
+  if(b.movementType==="quarantine_move")await c.query("UPDATE nodaltra_agro_herd_batches SET status='quarantined',updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND herd_batch_id=$3",[a.tenantId,a.locationId,source]);
+  return{...row.rows[0],replayed:false};
+ });
+ return ctx.json({ok:true,movement:result},result.replayed?200:201);
+});
+
 export default api;
