@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nodaltra:schema:reconciliation:v1",
+  "title": "NODALTRA Reconciliation Batch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "batchId",
+    "source",
+    "currency",
+    "status",
+    "totalStatementMinor",
+    "totalMatchedMinor"
+  ],
+  "properties": {
+    "batchId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "source": {
+      "enum": [
+        "bank_statement",
+        "cash_closure",
+        "processor_report",
+        "manual"
+      ]
+    },
+    "statementReference": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "partial",
+        "reconciled"
+      ]
+    },
+    "totalStatementMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "totalMatchedMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reconciledAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "matched": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "differences": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unmatched": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

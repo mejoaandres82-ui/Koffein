@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nodaltra:schema:carrier:v1",
+  "title": "NODALTRA Carrier",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "carrierId",
+    "name",
+    "carrierType",
+    "serviceRegions",
+    "status"
+  ],
+  "properties": {
+    "carrierId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "carrierType": {
+      "enum": [
+        "third_party",
+        "own_fleet"
+      ]
+    },
+    "contactName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "phone": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "email": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "serviceRegions": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "status": {
+      "enum": [
+        "active",
+        "inactive",
+        "blocked"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

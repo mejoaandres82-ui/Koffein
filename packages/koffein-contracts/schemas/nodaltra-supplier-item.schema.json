@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nodaltra:schema:supplier-item:v1",
+  "title": "NODALTRA Supplier Item",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "supplierItemId",
+    "supplierId",
+    "name",
+    "baseUnit",
+    "purchaseUnit",
+    "conversionFactor",
+    "unitPriceMinor",
+    "currency",
+    "minimumOrderQuantity",
+    "status"
+  ],
+  "properties": {
+    "supplierItemId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "supplierId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "supplierSku": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1200
+    },
+    "baseUnit": {
+      "enum": [
+        "g",
+        "kg",
+        "ml",
+        "l",
+        "unit",
+        "box",
+        "case"
+      ]
+    },
+    "purchaseUnit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "conversionFactor": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,6})?$"
+    },
+    "unitPriceMinor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "minimumOrderQuantity": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,6})?$"
+    },
+    "leadTimeDays": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 365
+    },
+    "status": {
+      "enum": [
+        "active",
+        "paused"
+      ]
+    }
+  }
+}

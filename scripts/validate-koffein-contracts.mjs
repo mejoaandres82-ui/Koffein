@@ -14,6 +14,18 @@ const schemaFiles = [
   "goods-receipt.schema.json",
   "recipe-version.schema.json",
   "audit-event.schema.json",
+  "nodaltra-supplier.schema.json",
+  "nodaltra-supplier-item.schema.json",
+  "nodaltra-purchase-order.schema.json",
+  "nodaltra-goods-receipt.schema.json",
+  "nodaltra-carrier.schema.json",
+  "nodaltra-route.schema.json",
+  "nodaltra-route-stop.schema.json",
+  "nodaltra-shipment.schema.json",
+  "nodaltra-payment.schema.json",
+  "nodaltra-reconciliation.schema.json",
+  "nodaltra-b2b-listing.schema.json",
+  "nodaltra-b2b-order.schema.json",
 ];
 
 async function readJson(file) {
@@ -68,6 +80,22 @@ assert.ok(recipe.properties.lines.items.properties.critical, "Recipe lines mark 
 assert.ok(audit.properties.before && audit.properties.after, "Audit event captures before/after snapshots");
 assert.ok(audit.properties.actorId && audit.properties.reason, "Audit event captures actor and reason");
 
+const [networkSupplier, networkSupplierItem, networkPurchaseOrder, networkReceipt, carrier, route, routeStop, shipment, payment, reconciliation, listing, b2bOrder] = schemas.slice(9);
+assert.ok(networkSupplier.properties.verificationStatus.enum.includes("pending"), "NODALTRA supplier can remain unverified");
+assert.ok(networkSupplier.properties.partnerTenantId, "Supplier can be linked to a counterparty tenant");
+assert.ok(networkSupplierItem.properties.conversionFactor && networkSupplierItem.properties.unitPriceMinor, "NODALTRA supplier item carries unit conversion and integer price");
+assert.ok(networkPurchaseOrder.properties.status.enum.includes("partially_received"), "NODALTRA purchase order supports partial receipt");
+assert.ok(networkPurchaseOrder.properties.idempotencyKey && networkPurchaseOrder.properties.approvedBy, "NODALTRA purchase order is retry-safe and approval-attributed");
+assert.ok(networkReceipt.properties.lines.items.properties.acceptedQuantity && networkReceipt.properties.lines.items.properties.rejectedQuantity, "NODALTRA receipt distinguishes accepted and rejected quantities");
+assert.ok(carrier.properties.carrierType.enum.includes("own_fleet"), "Carrier contract distinguishes own fleet and third party");
+assert.ok(route.properties.status.enum.includes("in_progress") && routeStop.properties.sequence, "Route contract exposes ordered stops and dispatch lifecycle");
+assert.ok(shipment.properties.idempotencyKey && shipment.properties.direction.enum.includes("inbound"), "Shipment contract is retry-safe and supports inbound/outbound");
+assert.ok(payment.properties.amountMinor && payment.properties.method.enum.includes("bank_transfer"), "Payment contract stores integer minor units and payment method");
+assert.ok(reconciliation.properties.status.enum.includes("reconciled"), "Reconciliation contract has explicit completion status");
+assert.ok(listing.properties.informationStatus.enum.includes("pending"), "Marketplace preserves seller information that is still pending verification");
+assert.ok(b2bOrder.properties.buyerTenantId && b2bOrder.properties.sellerTenantId && b2bOrder.properties.totalMinor, "B2B order preserves both tenant identities and price snapshot");
+
+
 const pkg = JSON.parse(await readFile(path.join(root, "packages/koffein-contracts/package.json"), "utf8"));
 for (const [exportName, relativeTarget] of Object.entries(pkg.exports)) {
   assert.ok(exportName.startsWith("./schemas/"), "Contracts export names stay under ./schemas/");
@@ -90,6 +118,6 @@ console.log(JSON.stringify({
   status: "pass",
   schemaFiles: schemaFiles.length,
   exports: Object.keys(pkg.exports).length,
-  domains: ["catalog", "service", "inventory", "procurement", "recipe", "audit"],
+  domains: ["catalog", "service", "inventory", "procurement", "logistics", "finance", "marketplace_b2b", "recipe", "audit"],
   documentationFilesChecked: 5,
 }, null, 2));

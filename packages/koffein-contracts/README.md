@@ -24,6 +24,22 @@
 | recipe-version | Receta versionada, rendimiento e ingredientes críticos |
 | audit-event | Actor, acción, entidad, motivo y snapshots antes/después |
 
+## Contratos NODALTRA de red económica
+
+Los esquemas con prefijo `nodaltra-` definen DTOs versionados para los dominios económicos y no sustituyen los contratos Store/Menu existentes.
+
+| Esquema | Uso |
+|---|---|
+| nodaltra-supplier / supplier-item | Proveedores por sucursal, contraparte multiempresa y artículos con unidad/precio |
+| nodaltra-purchase-order / goods-receipt | Órdenes, aprobación y recepción parcial aceptada/rechazada |
+| nodaltra-carrier / route / route-stop / shipment | Transportistas, rutas, paradas y entregas |
+| nodaltra-payment / reconciliation | Registro de pagos y conciliación |
+| nodaltra-b2b-listing / b2b-order | Anuncios publicables y órdenes compartidas comprador-vendedor |
+
+Los pedidos B2B conservan identidad de ambas organizaciones y snapshots comerciales; las políticas RLS autorizan solamente a los tenants y sucursales participantes. Los listados se hacen visibles fuera de su propietario solo al publicarse.
+
+El CI valida estructura, exports y propiedades críticas. La API aplica guards de entrada específicos; la ejecución automática de estos JSON Schemas en runtime y la generación automática de clientes siguen siendo tareas explícitas pendientes y no se presumen implementadas.
+
 ## Reglas
 
 - ID estable e independiente del nombre visible.
