@@ -1,4 +1,7 @@
 import http from 'node:http';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { ensureIdentityAccessSchema, authenticatePassword, createSession, getActiveSession, revokeSession, hashPassword } from './identity-access.mjs';
+import { resolveAuthorizationContext, requirePermission } from './authorization-context.mjs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,13 +20,39 @@ const types = {
   '.svg': 'image/svg+xml'
 };
 const MAX_BODY_BYTES = 64 * 1024;
+const SESSION_COOKIE = 'koffein_session';
+const DEFAULT_TENANT_ID = 'tenant-koffein-demo';
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 
-function sendJson(response, status, body) {
+function readCookie(request, name) {
+  const header = request.headers.cookie || '';
+  for (const part of header.split(';')) {
+    const index = part.indexOf('=');
+    if (index < 0) continue;
+    if (part.slice(0, index).trim() === name) {
+      try { return decodeURIComponent(part.slice(index + 1).trim()); }
+      catch { return null; }
+    }
+  }
+  return null;
+}
+
+function sessionCookie(token, expiresAt, secure) {
+  const maxAge = Math.max(0, Math.floor((Date.parse(expiresAt) - Date.now()) / 1000));
+  return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${maxAge}; Expires=${new Date(expiresAt).toUTCString()}${secure ? '; Secure' : ''}`;
+}
+
+function clearedSessionCookie(secure) {
+  return `${SESSION_COOKIE}=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT${secure ? '; Secure' : ''}`;
+}
+
+function sendJson(response, status, body, headers = {}) {
   response.writeHead(status, {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
     'x-content-type-options': 'nosniff',
-    'referrer-policy': 'no-referrer'
+    'referrer-policy': 'no-referrer',
+    ...headers
   });
   response.end(JSON.stringify(body));
 }
@@ -51,6 +80,14 @@ function assertLocalRequest(request, host, port) {
 }
 
 
+function assertBranchScope(db, branchId, authorization) {
+  if (typeof branchId !== 'string' || !branchId) throw new ControlStoreError('BRANCH_REQUIRED', 'Indica branchId.');
+  const branch = db.prepare('SELECT tenant_id,location_id FROM branches WHERE id=?').get(branchId);
+  if (!branch || branch.tenant_id !== authorization.tenantId || branch.location_id !== authorization.locationId) {
+    throw new ControlStoreError('BRANCH_OUT_OF_SCOPE', 'La sucursal no pertenece al ámbito activo.', 404);
+  }
+}
+
 async function performDatabaseAudit(controlStore, schemaStudio) {
   const diagnostics = inspectDatabaseHealth(controlStore,schemaStudio);
   if (diagnostics.status === 'critical') {
@@ -67,8 +104,16 @@ async function performDatabaseAudit(controlStore, schemaStudio) {
   return {ok:true,diagnostics,analysis,proposal};
 }
 
-export function createControlServer({ host = '127.0.0.1', port = 4173, store, databasePath } = {}) {
+export function createControlServer({ host = '127.0.0.1', port = 4173, store, databasePath, authConfig = process.env } = {}) {
+  if (!LOOPBACK_HOSTS.has(host)) {
+    throw new ControlStoreError('LOCAL_BIND_REQUIRED', 'Koffein Control MVP solo puede enlazarse a loopback. No se permite exponerlo en una interfaz de red.', 403);
+  }
   const controlStore = store || new ControlStore(databasePath || path.join(homedir(), '.koffein-control', 'control.sqlite'));
+  if (!controlStore.db.prepare('SELECT 1 FROM branches WHERE id=?').get('branch-queretaro-demo')) {
+    controlStore.ensureBranch({ id: 'branch-queretaro-demo', name: 'Koffein · Sucursal demo' });
+  }
+  ensureIdentityAccessSchema(controlStore.db);
+  const authRequired = authConfig.KOFFEIN_REQUIRE_AUTH === 'true';
   const schemaStudio = new SchemaStudio(controlStore);
   let effectivePort = port;
   const server = http.createServer(async (request, response) => {
@@ -76,6 +121,121 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
       assertLocalRequest(request, host, effectivePort);
       const url = new URL(request.url || '/', `http://${request.headers.host}`);
       if (url.pathname.startsWith('/api/')) {
+        const secureCookie = authConfig.KOFFEIN_COOKIE_SECURE === 'true';
+        if (request.method === 'GET' && url.pathname === '/api/auth/bootstrap-status') {
+          const users = controlStore.db.prepare('SELECT COUNT(*) AS count FROM users').get().count;
+          const tenantId = authConfig.KOFFEIN_BOOTSTRAP_TENANT_ID || DEFAULT_TENANT_ID;
+          const locationId = authConfig.KOFFEIN_BOOTSTRAP_LOCATION_ID || '';
+          const locationAvailable = Boolean(locationId && controlStore.db.prepare("SELECT 1 FROM locations WHERE id=? AND tenant_id=? AND status='active'").get(locationId,tenantId));
+          const configured = typeof authConfig.KOFFEIN_BOOTSTRAP_TOKEN === 'string'
+            && authConfig.KOFFEIN_BOOTSTRAP_TOKEN.length >= 32
+            && locationAvailable
+            && Boolean(controlStore.db.prepare("SELECT 1 FROM roles WHERE tenant_id=? AND code='owner'").get(tenantId));
+          return sendJson(response, 200, { authRequired, required: users === 0, configured, available: users === 0 && configured });
+        }
+        if (request.method === 'POST' && url.pathname === '/api/auth/bootstrap') {
+          const body = await readJson(request, 8 * 1024);
+          const configuredToken = authConfig.KOFFEIN_BOOTSTRAP_TOKEN;
+          const suppliedToken = typeof body?.bootstrapToken === 'string' ? body.bootstrapToken : '';
+          if (typeof configuredToken !== 'string' || configuredToken.length < 32
+            || Buffer.byteLength(configuredToken) !== Buffer.byteLength(suppliedToken)
+            || !timingSafeEqual(Buffer.from(configuredToken), Buffer.from(suppliedToken))) {
+            throw new ControlStoreError('BOOTSTRAP_UNAVAILABLE', 'El alta inicial no está disponible.', 403);
+          }
+          const tenantId = authConfig.KOFFEIN_BOOTSTRAP_TENANT_ID || DEFAULT_TENANT_ID;
+          const locationId = authConfig.KOFFEIN_BOOTSTRAP_LOCATION_ID || '';
+          const location = controlStore.db.prepare("SELECT id FROM locations WHERE id=? AND tenant_id=? AND status='active'").get(locationId, tenantId);
+          const ownerRole = controlStore.db.prepare("SELECT id FROM roles WHERE tenant_id=? AND code='owner'").get(tenantId);
+          if (!location || !ownerRole) throw new ControlStoreError('BOOTSTRAP_SCOPE_NOT_CONFIGURED', 'Configura una sucursal activa y el rol owner en el servidor.', 503);
+          const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+          const displayName = typeof body?.displayName === 'string' ? body.displayName.trim() : '';
+          const password = body?.password;
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254
+            || !displayName || displayName.length > 120
+            || typeof password !== 'string' || password.length < 12 || password.length > 128) {
+            throw new ControlStoreError('INVALID_BOOTSTRAP_INPUT', 'Revisa correo, nombre y contraseña (12–128 caracteres).');
+          }
+          if (controlStore.db.prepare('SELECT 1 FROM users LIMIT 1').get()) throw new ControlStoreError('BOOTSTRAP_ALREADY_USED', 'El alta inicial ya fue utilizada.', 409);
+          const passwordHash = await hashPassword(password);
+          const userId = randomUUID();
+          const membershipId = randomUUID();
+          const now = new Date().toISOString();
+          controlStore.db.exec('BEGIN IMMEDIATE');
+          try {
+            if (controlStore.db.prepare('SELECT 1 FROM users LIMIT 1').get()) throw new ControlStoreError('BOOTSTRAP_ALREADY_USED', 'El alta inicial ya fue utilizada.', 409);
+            controlStore.db.prepare("INSERT INTO users(id,email_normalized,display_name,status,created_at,updated_at) VALUES(?,?,?,'active',?,?)").run(userId,email,displayName,now,now);
+            controlStore.db.prepare("INSERT INTO memberships(id,tenant_id,user_id,status,created_at) VALUES(?,?,?,'active',?)").run(membershipId,tenantId,userId,now);
+            controlStore.db.prepare("INSERT INTO membership_role_bindings(id,tenant_id,membership_id,role_id,scope_type,scope_id,created_at) VALUES(?,?,?,?,'tenant',NULL,?)").run(randomUUID(),tenantId,membershipId,ownerRole.id,now);
+            controlStore.db.prepare('INSERT INTO user_credentials(user_id,password_hash,password_changed_at,failed_attempts,locked_until) VALUES(?,?,?,0,NULL)').run(userId,passwordHash,now);
+            controlStore.db.exec('COMMIT');
+          } catch (error) {
+            controlStore.db.exec('ROLLBACK');
+            throw error;
+          }
+          const session = createSession(controlStore.db,{userId});
+          return sendJson(response,201,{ok:true,user:{id:userId,email,displayName},expiresAt:session.expiresAt},{'set-cookie':sessionCookie(session.token,session.expiresAt,secureCookie)});
+        }
+        if (request.method === 'POST' && url.pathname === '/api/auth/login') {
+          const body = await readJson(request, 8 * 1024);
+          const identity = await authenticatePassword(controlStore.db,{email:body?.email,password:body?.password});
+          if (!identity) throw new ControlStoreError('INVALID_CREDENTIALS','Correo o contraseña incorrectos.',401);
+          const session = createSession(controlStore.db,{userId:identity.userId});
+          const user = controlStore.db.prepare('SELECT id,email_normalized,display_name FROM users WHERE id=?').get(identity.userId);
+          const scopes = controlStore.db.prepare(`
+            SELECT DISTINCT m.tenant_id AS tenantId,l.id AS locationId,l.name AS locationName
+            FROM memberships m
+            JOIN membership_role_bindings b ON b.tenant_id=m.tenant_id AND b.membership_id=m.id
+            JOIN roles r ON r.tenant_id=b.tenant_id AND r.id=b.role_id
+            JOIN locations l ON l.tenant_id=m.tenant_id
+              AND ((b.scope_type='tenant' AND b.scope_id IS NULL) OR (b.scope_type='location' AND b.scope_id=l.id))
+            WHERE m.user_id=? AND m.status='active' AND l.status='active'
+            ORDER BY m.tenant_id,l.name
+          `).all(identity.userId);
+          return sendJson(response,200,{ok:true,user:{id:user.id,email:user.email_normalized,displayName:user.display_name},scopes,expiresAt:session.expiresAt},{'set-cookie':sessionCookie(session.token,session.expiresAt,secureCookie)});
+        }
+        if (request.method === 'POST' && url.pathname === '/api/auth/logout') {
+          const token = readCookie(request,SESSION_COOKIE);
+          if (token) revokeSession(controlStore.db,token);
+          return sendJson(response,200,{ok:true},{'set-cookie':clearedSessionCookie(secureCookie)});
+        }
+        if (request.method === 'GET' && url.pathname === '/api/auth/me') {
+          const token = readCookie(request,SESSION_COOKIE);
+          const session = token ? getActiveSession(controlStore.db,token) : null;
+          if (!session) throw new ControlStoreError('AUTHENTICATION_REQUIRED','Inicia sesión para continuar.',401);
+          const tenantId = url.searchParams.get('tenantId');
+          const locationId = url.searchParams.get('locationId');
+          const user = {id:session.userId,email:session.email,displayName:session.displayName,expiresAt:session.expiresAt};
+          const scopes = controlStore.db.prepare(`
+            SELECT DISTINCT m.tenant_id AS tenantId,l.id AS locationId,l.name AS locationName
+            FROM memberships m
+            JOIN membership_role_bindings b ON b.tenant_id=m.tenant_id AND b.membership_id=m.id
+            JOIN roles r ON r.tenant_id=b.tenant_id AND r.id=b.role_id
+            JOIN locations l ON l.tenant_id=m.tenant_id
+              AND ((b.scope_type='tenant' AND b.scope_id IS NULL) OR (b.scope_type='location' AND b.scope_id=l.id))
+            WHERE m.user_id=? AND m.status='active' AND l.status='active'
+            ORDER BY m.tenant_id,l.name
+          `).all(session.userId);
+          if (!tenantId && !locationId) return sendJson(response,200,{ok:true,user,scopes});
+          if (!tenantId || !locationId) throw new ControlStoreError('AUTH_SCOPE_REQUIRED','Indica tenantId y locationId.',400);
+          const authorization = resolveAuthorizationContext(controlStore.db,{userId:session.userId,tenantId,locationId});
+          return sendJson(response,200,{ok:true,user,authorization});
+        }
+        let requestAuth = null;
+        if (authRequired && !(request.method === 'GET' && url.pathname === '/api/health')) {
+          const token = readCookie(request, SESSION_COOKIE);
+          const session = token ? getActiveSession(controlStore.db, token) : null;
+          if (!session) throw new ControlStoreError('AUTHENTICATION_REQUIRED', 'Inicia sesión para continuar.', 401);
+          const tenantId = request.headers['x-tenant-id'];
+          const locationId = request.headers['x-location-id'];
+          const authorization = resolveAuthorizationContext(controlStore.db, {
+            userId: session.userId, tenantId, locationId
+          });
+          const permission = url.pathname.startsWith('/api/database/')
+            ? 'platform.organization.manage'
+            : request.method === 'GET' ? 'operations.read' : 'operations.manage';
+          requirePermission(authorization, permission);
+          requestAuth = { session, authorization };
+        }
         if (request.method === 'GET' && url.pathname === '/api/health') {
           return sendJson(response, 200, { ok: true, storage: 'sqlite', aiConfigured: Boolean(process.env.KOFFEIN_AI_ENDPOINT && process.env.KOFFEIN_AI_API_KEY && process.env.KOFFEIN_AI_MODEL), ...controlStore.health() });
         }
@@ -87,6 +247,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
         }
         if (request.method === 'GET' && url.pathname === '/api/database/intelligence') {
           const branchId=url.searchParams.get('branchId')||'branch-queretaro-demo';
+          if (requestAuth) assertBranchScope(controlStore.db,branchId,requestAuth.authorization);
           const workspace=controlStore.getLatestWorkspace(branchId);
           const intelligence=buildBusinessIntelligence({schemaTables:schemaStudio.inspect().tables,eventCounts:controlStore.getDomainEventCounts(branchId),workspace:workspace?.state||null,projectionState:controlStore.getDomainProjectionState(branchId)});
           return sendJson(response,200,{...intelligence,branchId,workspaceVersion:workspace?.version||0});
@@ -98,6 +259,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
         if (request.method === 'GET' && url.pathname === '/api/operations') {
           const branchId = url.searchParams.get('branchId');
           if (!branchId) throw new ControlStoreError('BRANCH_REQUIRED', 'Indica branchId.');
+          if (requestAuth) assertBranchScope(controlStore.db,branchId,requestAuth.authorization);
           const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
           return sendJson(response, 200, controlStore.getOperations(branchId, limit));
         }
@@ -105,14 +267,21 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
           const branchId = url.searchParams.get('branchId');
           const branchName = url.searchParams.get('branchName');
           if (!branchId || !branchName) throw new ControlStoreError('BRANCH_REQUIRED', 'Indica branchId y branchName.');
+          if (requestAuth) assertBranchScope(controlStore.db,branchId,requestAuth.authorization);
           return sendJson(response, 200, controlStore.getWorkspace({ branchId, branchName }));
         }
         if (request.method === 'PUT' && url.pathname === '/api/workspace') {
           const body = await readJson(request, 2 * 1024 * 1024 + 16 * 1024);
+          if (requestAuth) assertBranchScope(controlStore.db,body?.branchId,requestAuth.authorization);
           return sendJson(response, 200, { ok:true, ...controlStore.saveWorkspace(body) });
         }
         if (request.method === 'POST' && url.pathname === '/api/operations') {
-          const result = controlStore.appendOperation(await readJson(request));
+          const body = await readJson(request);
+          if (requestAuth) {
+            assertBranchScope(controlStore.db,body?.branchId,requestAuth.authorization);
+            body.actorId = requestAuth.session.userId;
+          }
+          const result = controlStore.appendOperation(body);
           return sendJson(response, result.replayed ? 200 : 201, { ok: true, ...result });
         }
         if (request.method === 'POST' && url.pathname === '/api/database/proposals') {
@@ -126,7 +295,7 @@ export function createControlServer({ host = '127.0.0.1', port = 4173, store, da
         const proposalRoute = url.pathname.match(/^\/api\/database\/proposals\/([a-f0-9-]{36})\/(apply|reject)$/i);
         if (request.method === 'POST' && proposalRoute) {
           const body = await readJson(request);
-          const actor = typeof body?.actor === 'string' && /^[a-zA-Z0-9_-]{2,80}$/.test(body.actor) ? body.actor : 'local-admin';
+          const actor = requestAuth?.session.userId || (typeof body?.actor === 'string' && /^[a-zA-Z0-9_-]{2,80}$/.test(body.actor) ? body.actor : 'local-admin');
           const result = proposalRoute[2] === 'apply'
             ? schemaStudio.applyProposal(proposalRoute[1],actor)
             : schemaStudio.rejectProposal(proposalRoute[1],actor);
