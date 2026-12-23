@@ -605,7 +605,17 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     try {
       await sellerAcceptClient.query('BEGIN');
       await sellerAcceptClient.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-b',true),set_config('app.location_id','location-b',true)",[userB]);
-      await sellerAcceptClient.query("UPDATE nodaltra_b2b_orders SET status='accepted' WHERE buyer_tenant_id='tenant-a' AND buyer_location_id='location-a' AND order_id='70000000-0000-4000-8000-000000000002'");
+      const accepted=await sellerAcceptClient.query(
+        "UPDATE nodaltra_b2b_orders SET status='accepted',decided_by=$1,decided_at=now() WHERE buyer_tenant_id='tenant-a' AND buyer_location_id='location-a' AND order_id='70000000-0000-4000-8000-000000000002' RETURNING status,seller_tenant_id,seller_location_id",
+        [userB]
+      );
+      assert.equal(accepted.rowCount,1,'Seller tenant/location must be allowed to accept its bilateral order.');
+      assert.equal(accepted.rows[0].status,'accepted');
+      const reservationState=await sellerAcceptClient.query(
+        "SELECT r.status AS reservation_status,o.status AS order_status FROM nodaltra_agro_order_reservations r JOIN nodaltra_b2b_orders o ON o.buyer_tenant_id=r.buyer_tenant_id AND o.buyer_location_id=r.buyer_location_id AND o.order_id=r.order_id WHERE r.buyer_tenant_id='tenant-a' AND r.buyer_location_id='location-a' AND r.order_id='70000000-0000-4000-8000-000000000002' AND r.reservation_id=$1",
+        [reservationTwo]
+      );
+      assert.deepEqual(reservationState.rows,[{reservation_status:'reserved',order_status:'accepted'}]);
       await sellerAcceptClient.query('COMMIT');
     } catch(error) { await sellerAcceptClient.query('ROLLBACK'); throw error; }
     finally { sellerAcceptClient.release(); }
