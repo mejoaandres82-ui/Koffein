@@ -21,7 +21,10 @@ test("returns municipal, state and national production plus market and ingestion
  assert.equal(result.summary.nationalLivestockProductionValueMxn,"848921917000");assert.equal(result.production.length,3);
  assert.equal(result.municipalities[0].municipality_code,"22-014");assert.equal(result.marketReferenceQuotes[0].source_code,"SNIIM_PECUARIO");
  assert.equal(result.ingestion.latestRun.rows_loaded,12000);
- assert.deepEqual(calls.map(call=>call.params),[["MX-QRO","22-014"],["MX-QRO"],["MX-QRO"],["MX-QRO"]]);
+ const queryArgs=calls.map(call=>call.params);
+ assert.deepEqual(queryArgs.slice(0,4),[["MX-QRO","22-014"],["MX-QRO"],["MX-QRO"],["MX-QRO"]]);
+ assert.equal(queryArgs.length,5);
+ assert.equal(queryArgs[4],undefined);
  assert.match(calls[0].sql,/municipality_code/);assert.match(calls[3].sql,/product_category='pecuario'/);
  assert.match(calls[4].sql,/nodaltra_agro_ref_ingestion_runs/);
 });
