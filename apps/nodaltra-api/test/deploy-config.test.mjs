@@ -20,12 +20,14 @@ function run(overrides = {}) {
   });
 }
 
-test("deploy preflight blocks publish when historical migration source files are missing", () => {
+test("deploy preflight accepts the complete, checksum-tracked migration series", () => {
+  assert.equal(MIGRATION_FILES.length, 24);
   const result = run();
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /Preflight bloqueado/);
-  assert.match(result.stderr, /017, 018, 019, 020, 021/);
-  assert.equal(result.stderr.includes(baseEnv.SUPABASE_PUBLISHABLE_KEY), false);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /24 migraciones versionadas disponibles/);
+  assert.match(result.stdout, /001, 002, 003/);
+  assert.match(result.stdout, /022, 023, 024/);
+  assert.equal(result.stdout.includes(baseEnv.SUPABASE_PUBLISHABLE_KEY), false);
 });
 
 test("deploy preflight rejects a Supabase secret key in the publishable-key binding", () => {
@@ -44,6 +46,6 @@ test("deploy preflight normalizes a trailing slash on HTTPS origins", () => {
     SUPABASE_URL: baseEnv.SUPABASE_URL + "/",
     APP_ORIGIN: baseEnv.APP_ORIGIN + "/"
   });
-  assert.notEqual(result.status, 0);
-  assert.doesNotMatch(result.stderr, /SUPABASE_URL|APP_ORIGIN/);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Preflight correcto/);
 });
