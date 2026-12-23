@@ -118,3 +118,10 @@ The Control API now includes an opt-in `POST /api/commands` ingress boundary. It
 The first domain handler is `order.submit`. It reads current active prices from the tenant/location catalog in PostgreSQL, ignores client-supplied price values, writes an immutable catalog snapshot and starts orders in `received` status. It does not mark orders as preparing, paid, or delivered. Catalog ingestion and device registration are separate trusted administrative workflows and are not exposed by this endpoint.
 
 Apply migrations 001 and 002 in order to a dedicated PostgreSQL 16+ database using a controlled migration process. The catalog must be populated by a trusted catalog synchronization process before orders can be accepted. Do not expose Control outside loopback or enable live operations until real PostgreSQL/RLS integration tests, device registration, permission-specific domain policy, catalog reconciliation and operational monitoring are complete.
+
+
+## NODALTRA Agro — producer & buyer network
+
+The Agro network connects production units, cycles, inventory lots, quality, losses, traceability, supply offers, buyer demand and existing B2B orders. See [the producer/buyer architecture and operational contracts](docs/NODALTRA_AGRO_PRODUCER_BUYER_NETWORK.md).
+
+The end-to-end architecture, logistics fulfillment bridge, security model and interoperability boundaries are documented in [NODALTRA Agro Platform Architecture](docs/NODALTRA_AGRO_PLATFORM_ARCHITECTURE.md).

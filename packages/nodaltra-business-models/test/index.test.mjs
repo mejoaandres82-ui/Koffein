@@ -10,12 +10,22 @@ test("publica perfiles por giro sin afirmar capacidades que siguen planeadas", (
   const models = listBusinessModels();
   const codes = models.map(model => model.code);
   assert.deepEqual(codes.sort(), [
+    "agro_input_supplier",
     "bakery",
     "cafe",
+    "cold_storage_operator",
+    "cooperative_aggregator",
+    "crop_producer",
+    "food_processor",
     "hybrid_food_network",
+    "livestock_producer",
+    "logistics_operator",
+    "mixed_agro_producer",
+    "packing_processor",
     "producer_manufacturer",
     "restaurant",
-    "supplier_distributor"
+    "supplier_distributor",
+    "wholesale_buyer"
   ]);
   const supplier = getBusinessModel("supplier_distributor");
   assert.ok(supplier.modules.some(module => module.code === "b2b_network" && module.status === "implemented"));
@@ -26,6 +36,19 @@ test("publica perfiles por giro sin afirmar capacidades que siguen planeadas", (
   assert.equal(supplier.defaultModules.includes("inventory_ingredient_ledger"), false);
 });
 
+test("resuelve perfiles agrícolas y pecuarios usando lotes Agro, no inventario de ingredientes",()=>{
+ for(const industryCode of ["crop_producer","livestock_producer","mixed_agro_producer"]){
+  const profile=resolveBusinessModel({industryCode});
+  assert.equal(profile.settings.inventoryMode,"none");
+  for(const module of ["agro_production","agro_marketplace","agro_traceability","b2b_network"]) assert.ok(profile.enabledModules.includes(module));
+ }
+});
+test("separa el perfil comprador mayorista del productor",()=>{
+ const buyer=resolveBusinessModel({industryCode:"wholesale_buyer"});
+ assert.ok(buyer.enabledModules.includes("agro_marketplace"));
+ assert.ok(buyer.enabledModules.includes("b2b_network"));
+ assert.equal(buyer.enabledModules.includes("agro_production"),false);
+});
 test("resuelve un modelo de cafetería con configuración normalizada", () => {
   const result = resolveBusinessModel({
     industryCode: "cafe",
