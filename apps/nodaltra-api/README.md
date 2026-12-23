@@ -89,6 +89,7 @@ Cloudflare's in-Worker rate limiter is approximate and scoped to each Cloudflare
 - \`GET /api/kitchen/overview\`, \`GET /api/kitchen/tickets\`, \`GET /api/kitchen/incoming-orders\`
 - \`GET /api/devices\`, \`POST /api/devices/register\`, \`POST /api/devices/:deviceId/revoke\`
 - `GET /api/inventory/overview`, `POST /api/inventory/items`, `POST /api/inventory/recipes`, `POST /api/inventory/movements`
+- `GET /api/agro/economic-intelligence?state=MX-QRO` (usuario autenticado + scope + `operations.read`; lectura de referencias INEGI/SIAP/SNIIM)
 - `GET /api/members`, `POST /api/members/:membershipId/suspend`
 - `GET /api/members/roles`, `GET /api/members/invitations`, `POST /api/members/invitations`, `POST /api/members/invitations/:invitationId/revoke`, `POST /api/members/invitations/accept`
 - \`POST /api/catalog/sync\` (HMAC con timestamp)
@@ -149,3 +150,10 @@ Configuración requerida en GitHub → Settings → Secrets and variables → Ac
 El job de producción solo se ejecuta mediante `workflow_dispatch` desde la rama de infraestructura; los pushes ejecutan verificación, no despliegan. El job despliega con la versión de `cf` fijada en `package.json`, escribe el archivo temporal de secretos fuera del repositorio y ejecuta `scripts/smoke-test-deployment.mjs`. El smoke test exige que la shell SPA responda, que `/healthz` confirme el Worker y que `/readyz` confirme una consulta real a PostgreSQL a través de Hyperdrive. Si cualquiera falla, el job queda en error.
 
 No se debe habilitar el despliegue hasta haber agregado y revisado los Secrets y Variables indicados. Nunca se deben guardar tokens, claves ni archivos `.env` en Git.
+
+
+## Inteligencia económica Agro (referencias oficiales)
+
+La migración 017 incorpora un corte de INPC, INPP, SIAP, PIBE, ITAEE, EAIM, canasta alimentaria y cotizaciones SNIIM del Mercado de Abasto de Querétaro. Consulta el diseño, los valores iniciales, fuentes y metodología en [NODALTRA Agro — inteligencia económica oficial](../../docs/NODALTRA_AGRO_OFFICIAL_ECONOMIC_INTELLIGENCE.md).
+
+La ruta `GET /api/agro/economic-intelligence?state=MX-QRO` es de solo lectura, requiere sesión y `operations.read`, devuelve fechas de corte y conserva separados precios al consumidor, precios al productor y cotizaciones mayoristas. Los valores cargados son snapshots oficiales fechados, no un feed en tiempo real. Los conectores automáticos de actualización aún no están desplegados.
