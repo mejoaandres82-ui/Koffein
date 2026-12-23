@@ -286,3 +286,17 @@ PR #80 quedó integrado en `main` mediante squash, commit `cccc25e35f27c03603797
 Staging permanece en `xsiwxnjrfnnlujgfctsn`, con 001–020 aplicadas, 50/50 tablas con RLS+FORCE RLS, aislamiento y transición de bootstrap probados con `nodaltra_app` NOSUPERUSER/NOBYPASSRLS. Producción no se modificó.
 
 El siguiente gate ya no es integrar el hardening: es configurar credenciales de conexión de staging de forma segura, crear el Hyperdrive independiente, configurar Auth y secretos del Worker, desplegar y ejecutar E2E reales. La contraseña del rol debe configurarse directamente en Supabase y Cloudflare, no enviarse por chat ni almacenarse en Git. No existe aún un Worker de staging ni se ha promovido producción.
+
+
+
+## Estado final del staging gratuito — 23 de diciembre de 2026
+
+PR #81 integró la migración 021 y el ajuste de grants del rol runtime; PR #82 corrigió compatibilidad con roles administrados de Supabase. Ambos pasaron CI y quedaron integrados. El HEAD resultante es `f6fcfe45dd3d6d19969d1ed2480db18feab5e932` antes de esta actualización documental.
+
+Staging `nodaltra-staging` (proyecto `xsiwxnjrfnnlujgfctsn`, organización NODALTRA Free, `ca-central-1`) registra 21 migraciones. Tiene 55 tablas NODALTRA y 55/55 con RLS + FORCE RLS, sin tablas del prefijo NODALTRA fuera de esa protección. La 021 también limita las cinco tablas agro de referencia: lectura pública solamente, API read-only, sin TRUNCATE para anon/authenticated/service_role y escritura limitada al rol no-login `nodaltra_agro_ingest` en las dos tablas de ejecución/producción previstas.
+
+Datos agro de referencia conservados: 17 fuentes, 69 indicadores, 11 cotizaciones y 30 observaciones pecuarias. Los roles `nodaltra_app` y `nodaltra_agro_ingest` se verificaron como NOSUPERUSER/NOBYPASSRLS/NOLOGIN. Pruebas de staging y CI cubren aislamiento tenant/location, bootstrap one-time, grants, funciones SECURITY DEFINER y acceso agro.
+
+Supabase Advisor mantiene advertencias no críticas de rendimiento: 51 políticas RLS con InitPlan, 14 políticas permisivas múltiples y un índice duplicado. No se deben confundir con los hallazgos críticos de RLS deshabilitado y funciones privilegiadas públicas, que ya están corregidos en staging.
+
+**La base staging está preparada, pero el Worker staging aún no está conectado ni desplegado.** Falta habilitar un login PostgreSQL seguro para `nodaltra_app`, crear Hyperdrive independiente hacia `db.xsiwxnjrfnnlujgfctsn.supabase.co`, configurar Auth/secretos del Worker y ejecutar E2E de login/invitaciones con dos tenants. La contraseña debe generarse y cargarse directamente en Supabase/Cloudflare, nunca en GitHub ni en el chat. Producción no fue modificada; su Worker sigue siendo la versión anterior del 11 de diciembre.
