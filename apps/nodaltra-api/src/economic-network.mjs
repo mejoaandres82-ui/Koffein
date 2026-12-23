@@ -731,7 +731,7 @@ api.post("/marketplace/orders",async context=>{
     const prior=await client.query("SELECT order_id AS \"orderId\",status,total_minor AS \"totalMinor\" FROM nodaltra_b2b_orders WHERE buyer_tenant_id=$1 AND buyer_location_id=$2 AND idempotency_key=$3",[auth.tenantId,auth.locationId,key]);
     if(prior.rowCount)return {...prior.rows[0],replayed:true};
     const listing=await client.query(
-      "SELECT tenant_id,location_id,listing_id,title,unit,price_minor,currency,minimum_quantity,available_quantity FROM nodaltra_b2b_listings WHERE listing_id=$1 AND published=true AND status='active' FOR SHARE",
+      "SELECT tenant_id,location_id,listing_id,title,unit,price_minor,currency,minimum_quantity,available_quantity FROM nodaltra_b2b_listings WHERE listing_id=$1 AND published=true AND status='active' AND (available_quantity IS NULL OR available_quantity>0) FOR UPDATE",
       [listingId]
     );
     if(!listing.rowCount)inputError("MARKETPLACE_LISTING_NOT_FOUND","El anuncio ya no está disponible.",404);
@@ -754,6 +754,7 @@ api.post("/marketplace/orders",async context=>{
       "INSERT INTO nodaltra_b2b_order_events(actor_tenant_id,actor_location_id,event_id,order_id,buyer_tenant_id,buyer_location_id,event_type,actor_id,details) VALUES($1,$2,$3,$4,$1,$2,'submitted',$5,'{}'::jsonb)",
       [auth.tenantId,auth.locationId,randomUUID(),orderId,user.userId]
     );
+    await client.query("SELECT public.nodaltra_agro_reserve_order($1,$2,$3,$4,$5,NULL,NULL)",[auth.tenantId,auth.locationId,orderId,listingId,quantity]);
     return {...created.rows[0],replayed:false};
   });return context.json({ok:true,order},order.replayed?200:201);
 });
@@ -788,6 +789,7 @@ api.post("/marketplace/orders/:orderId/decision",async context=>{
       "INSERT INTO nodaltra_b2b_order_events(actor_tenant_id,actor_location_id,event_id,order_id,buyer_tenant_id,buyer_location_id,event_type,actor_id,details) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb)",
       [auth.tenantId,auth.locationId,randomUUID(),orderId,row.buyer_tenant_id,row.buyer_location_id,next,user.userId,JSON.stringify({note:optionalString(body.note,1000)})]
     );
+    await client.query("SELECT public.nodaltra_agro_apply_order_transition($1,$2,$3)",[row.buyer_tenant_id,row.buyer_location_id,orderId]);
     return updated.rows[0];
   });return context.json({ok:true,order:result});
 });
@@ -812,6 +814,7 @@ api.post("/marketplace/orders/:orderId/status",async context=>{
       "INSERT INTO nodaltra_b2b_order_events(actor_tenant_id,actor_location_id,event_id,order_id,buyer_tenant_id,buyer_location_id,event_type,actor_id,details) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb)",
       [auth.tenantId,auth.locationId,randomUUID(),orderId,row.buyer_tenant_id,row.buyer_location_id,next,user.userId,JSON.stringify({note:optionalString(body.note,500)})]
     );
+    await client.query("SELECT public.nodaltra_agro_apply_order_transition($1,$2,$3)",[row.buyer_tenant_id,row.buyer_location_id,orderId]);
     return updated.rows[0];
   });return context.json({ok:true,order:result});
 });
