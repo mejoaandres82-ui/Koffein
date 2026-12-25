@@ -48,9 +48,16 @@ CREATE TABLE IF NOT EXISTS public.nodaltra_agro_supplier_quotes (
  FOREIGN KEY(tenant_id,location_id,case_id)
   REFERENCES public.nodaltra_agro_cases(tenant_id,location_id,case_id) ON DELETE RESTRICT,
  CHECK(delivery_until IS NULL OR delivery_from IS NULL OR delivery_until>=delivery_from),
- CHECK((supplier_verification_status='verified')=(verified_by IS NOT NULL AND verified_at IS NOT NULL)),
- CHECK(comparison_status<>'selected' OR
-  (supplier_verification_status='verified' AND buyer_approval_reference IS NOT NULL AND buyer_approved_by IS NOT NULL AND buyer_approved_at IS NOT NULL)),
+ CHECK(
+  (supplier_verification_status='verified' AND verified_by IS NOT NULL AND verified_at IS NOT NULL)
+  OR (supplier_verification_status<>'verified' AND verified_by IS NULL AND verified_at IS NULL)
+ ),
+ CHECK(
+  (comparison_status='selected' AND supplier_verification_status='verified'
+   AND buyer_approval_reference IS NOT NULL AND buyer_approved_by IS NOT NULL AND buyer_approved_at IS NOT NULL)
+  OR (comparison_status<>'selected' AND buyer_approval_reference IS NULL
+   AND buyer_approved_by IS NULL AND buyer_approved_at IS NULL)
+ ),
  CHECK(buyer_approval_reference IS NULL OR buyer_approval_reference ~ '^https://')
 );
 CREATE INDEX IF NOT EXISTS nodaltra_agro_supplier_quotes_case_status

@@ -145,12 +145,14 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       );
       assert.equal(quoteVisible.rowCount,1);
       assert.equal(quoteVisible.rows[0].supplier_verification_status,'declared');
-      await managedClient.query('SAVEPOINT quote_event_mutation');
       await assert.rejects(
         () => managedClient.query("UPDATE public.nodaltra_agro_supplier_quote_events SET after_status='selected' WHERE tenant_id='tenant-a' AND location_id='location-a' AND quote_id=$1",[supplierQuoteId]),
+        /permission denied/
+      );
+      await assert.rejects(
+        () => admin.query("UPDATE public.nodaltra_agro_supplier_quote_events SET after_status='selected' WHERE tenant_id='tenant-a' AND location_id='location-a' AND quote_id=$1",[supplierQuoteId]),
         /append-only/
       );
-      await managedClient.query('ROLLBACK TO SAVEPOINT quote_event_mutation');
 
       await managedClient.query(
         "SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-b',true),set_config('app.location_id','location-b',true)",

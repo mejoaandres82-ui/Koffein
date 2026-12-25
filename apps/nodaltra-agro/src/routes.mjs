@@ -567,6 +567,7 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
    const current=await db.query("SELECT supplier_verification_status AS \"supplierVerificationStatus\",comparison_status AS status,quote_valid_until AS \"quoteValidUntil\",version FROM public.nodaltra_agro_supplier_quotes WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 AND quote_id=$4 FOR UPDATE",[a.tenantId,a.locationId,caseId,quoteId]);
    if(!current.rowCount)fail("SUPPLIER_QUOTE_NOT_FOUND","No se encontró la cotización.",404);
    if(Number(current.rows[0].version)!==x.expectedVersion)fail("VERSION_CONFLICT","La cotización cambió en otra sesión. Actualiza e inténtalo de nuevo.",409);
+   if(current.rows[0].supplierVerificationStatus==="rejected"&&x.comparisonStatus!=="rejected")fail("SUPPLIER_REJECTED","El proveedor fue rechazado; no puede preseleccionarse ni seleccionarse.",409);
    if(x.comparisonStatus==="selected"){
     if(current.rows[0].supplierVerificationStatus!=="verified")fail("SUPPLIER_NOT_VERIFIED","No se puede seleccionar un proveedor sin verificación humana documentada.",409);
     if(current.rows[0].quoteValidUntil&&new Date(current.rows[0].quoteValidUntil).toISOString().slice(0,10)<new Date().toISOString().slice(0,10))fail("QUOTE_EXPIRED","La vigencia de la cotización terminó.",409);
