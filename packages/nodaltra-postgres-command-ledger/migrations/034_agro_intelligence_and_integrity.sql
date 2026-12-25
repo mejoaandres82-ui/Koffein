@@ -597,6 +597,18 @@ BEGIN
    END IF;
   END IF;
  ELSE
+  PERFORM 1 FROM public.nodaltra_agro_lots
+  WHERE tenant_id=v_res.seller_tenant_id
+    AND location_id=v_res.seller_location_id
+    AND production_lot_id=v_res.production_lot_id
+    AND quality_status='verified'
+    AND status NOT IN ('quarantined','recalled','expired','closed','sold')
+    AND (best_before IS NULL OR best_before>=CURRENT_DATE)
+    AND quantity_reserved>=v_res.quantity
+  FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Reserved lot is no longer eligible for fulfilment' USING ERRCODE='23514';
+  END IF;
   UPDATE public.nodaltra_agro_lots
   SET quantity_reserved=quantity_reserved-v_res.quantity,
       quantity_sold=quantity_sold+v_res.quantity,

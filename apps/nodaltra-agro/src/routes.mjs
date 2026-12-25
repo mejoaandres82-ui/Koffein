@@ -612,6 +612,13 @@ r.get("/orders",async c=>c.json({orders:await scoped(c,"agro.read",async(db,a)=>
  r.post("/orders/:orderId/deliver",async c=>{
   origin(c);const id=uuid(c.req.param("orderId")),x=object(await read(c,8192));
   const order=await scoped(c,"agro.manage",async(db,a,u)=>{
+   const eligible=await db.query(
+    "SELECT r.reservation_id,l.quality_status,l.status AS lot_status,l.best_before FROM nodaltra_agro_order_reservations r JOIN nodaltra_agro_lots l ON l.tenant_id=r.seller_tenant_id AND l.location_id=r.seller_location_id AND l.production_lot_id=r.production_lot_id WHERE r.seller_tenant_id=$1 AND r.seller_location_id=$2 AND r.order_id=$3 AND r.status='reserved' FOR UPDATE OF r,l",
+    [a.tenantId,a.locationId,id]
+   );
+   if(!eligible.rowCount)fail("ORDER_RESERVATION_MISSING","No existe una reserva de inventario activa para esta entrega.",409);
+   const lot=eligible.rows[0];
+   if(lot.quality_status!=="verified"||["quarantined","recalled","expired","closed","sold"].includes(lot.lot_status)||(lot.best_before&&new Date(lot.best_before)<new Date(new Date().toISOString().slice(0,10))))fail("LOT_NOT_ELIGIBLE_FOR_DELIVERY","El lote cambió su estado sanitario, está vencido o quedó inmovilizado después de reservarse.",409);
    const q=await db.query("UPDATE nodaltra_b2b_orders SET status='delivered',seller_note=COALESCE($4,seller_note),updated_at=now() WHERE seller_tenant_id=$1 AND seller_location_id=$2 AND order_id=$3 AND status IN('accepted','processing','ready','dispatched') RETURNING order_id AS orderId,buyer_tenant_id AS buyerTenantId,buyer_location_id AS buyerLocationId,status,total_minor AS totalMinor,currency",[a.tenantId,a.locationId,id,optionalText(x.note,"nota",1000)]);if(!q.rowCount)fail("ORDER_NOT_DELIVERABLE","La orden no está lista para registrar la entrega.",409);
    await db.query("INSERT INTO nodaltra_b2b_order_events(actor_tenant_id,actor_location_id,event_id,order_id,buyer_tenant_id,buyer_location_id,event_type,actor_id,details) VALUES($1,$2,$3,$4,$5,$6,'delivered',$7,$8::jsonb)",[a.tenantId,a.locationId,randomUUID(),id,q.rows[0].buyerTenantId,q.rows[0].buyerLocationId,u.userId,json({note:optionalText(x.note,"nota",1000)})]);
    return q.rows[0];
