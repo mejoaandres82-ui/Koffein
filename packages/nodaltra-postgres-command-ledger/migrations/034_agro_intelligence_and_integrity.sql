@@ -38,7 +38,7 @@ GRANT SELECT,INSERT,UPDATE ON public.nodaltra_agro_idempotency TO nodaltra_app;
 
 -- 2b. Intelligence rule catalogue and append-only assessments.
 CREATE TABLE IF NOT EXISTS public.nodaltra_agro_rule_catalog (
- rule_code text PRIMARY KEY CHECK(rule_code ~ '^[A-Z][A-Z0-9]{1,7}-[0-9]{3}),
+ rule_code text PRIMARY KEY CHECK(rule_code ~ '^[A-Z][A-Z0-9]{1,7}-[0-9]{3}$'),
  domain text NOT NULL,description text NOT NULL,
  default_severity text NOT NULL CHECK(default_severity IN ('block','review','warning','info')),
  rule_version text NOT NULL,
