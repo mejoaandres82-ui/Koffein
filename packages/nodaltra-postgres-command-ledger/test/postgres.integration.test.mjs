@@ -149,11 +149,6 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
         () => managedClient.query("UPDATE public.nodaltra_agro_supplier_quote_events SET after_status='selected' WHERE tenant_id='tenant-a' AND location_id='location-a' AND quote_id=$1",[supplierQuoteId]),
         /permission denied/
       );
-      await assert.rejects(
-        () => admin.query("UPDATE public.nodaltra_agro_supplier_quote_events SET after_status='selected' WHERE tenant_id='tenant-a' AND location_id='location-a' AND quote_id=$1",[supplierQuoteId]),
-        /append-only/
-      );
-
       await managedClient.query(
         "SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-b',true),set_config('app.location_id','location-b',true)",
         [userB]
@@ -174,6 +169,10 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     } finally {
       managedClient.release();
     }
+    await assert.rejects(
+      () => admin.query("UPDATE public.nodaltra_agro_supplier_quote_events SET after_status='selected' WHERE tenant_id='tenant-a' AND location_id='location-a' AND quote_id=$1",['acacacac-acac-4cac-8cac-acacacacacac']),
+      /append-only/
+    );
 
     const inviteToken = 'Z'.repeat(43);
     const inviteTokenHash = createHash('sha256').update(inviteToken).digest('hex');
