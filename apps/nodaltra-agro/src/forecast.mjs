@@ -1,5 +1,5 @@
 const METHODS=Object.freeze(["naive","seasonal","mean3"]),HOLDOUT_MONTHS=12,MIN_TRAINING_MONTHS=24,REQUIRED_MONTHS=36;
-function monthIndex(month){if(typeof month!=="string"||!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new TypeError("Month must use YYYY-MM.");const p=month.split("-").map(Number);return p[0]*12+p[1]-1;}
+function monthIndex(month){if(typeof month!=="string"||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new TypeError("Month must use YYYY-MM.");const p=month.split("-").map(Number);return p[0]*12+p[1]-1;}
 function monthLabel(index){return String(Math.floor(index/12)).padStart(4,"0")+"-"+String(index%12+1).padStart(2,"0");}
 function predictOne(method,h){if(method==="naive")return h[h.length-1];if(method==="seasonal")return h[h.length-12];return (h[h.length-1]+h[h.length-2]+h[h.length-3])/3;}
 function mean(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;}
