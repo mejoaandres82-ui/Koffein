@@ -18,7 +18,7 @@ export const MIGRATION_FILES=Object.freeze([
  '026_agro_livestock_ingestion_policy_hardening.sql','027_siap_livestock_source_registry.sql',
  '028_agro_producer_buyer_network.sql','029_agro_business_model_industries.sql',
  '030_agro_runtime_privileges_and_public_views.sql','031_agro_public_views_security_invoker.sql',
- '032_agro_public_view_select_only.sql','033_agro_producer_workbench.sql'
+ '032_agro_public_view_select_only.sql','033_agro_producer_workbench.sql','034_agro_intelligence_and_integrity.sql'
 ]);
 
 export async function createPostgresPool({connectionString=process.env.DATABASE_URL,max=10,connectionTimeoutMillis=5000,idleTimeoutMillis=30000}={}){
@@ -67,11 +67,12 @@ export async function runMigrations(pool,{appRole=null}={}){
     'nodaltra_agro_loss_events',
     'nodaltra_agro_traceability_events',
     'nodaltra_b2b_order_events',
-    'nodaltra_agro_case_events'
+    'nodaltra_agro_case_events',
+    'nodaltra_agro_intelligence_runs'
    ]);
    for(const row of tables.rows){
     const table=quoteIdent(row.tablename);
-    if(row.tablename.startsWith('nodaltra_agro_ref_')){
+    if(row.tablename.startsWith('nodaltra_agro_ref_')||row.tablename==='nodaltra_agro_rule_catalog'){
      await client.query('GRANT SELECT ON TABLE public.'+table+' TO '+role);
     }else if(appendOnlyTables.has(row.tablename)){
      await client.query('GRANT SELECT,INSERT ON TABLE public.'+table+' TO '+role);

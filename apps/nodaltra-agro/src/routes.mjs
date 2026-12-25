@@ -1,10 +1,11 @@
 import { Hono } from "hono";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { requireUser, requireOrigin } from "../../nodaltra-api/src/auth.mjs";
 import { authorizeScope } from "../../nodaltra-api/src/authorization.mjs";
 import { createPgPool, withTransaction } from "../../nodaltra-api/src/db.mjs";
 import { HttpInputError, readJson, scopeHeaders } from "../../nodaltra-api/src/http.mjs";
-import { isRecord, isUuid, parseProductionUnit, parseProductionCycle, parseProductionLot, parseCase, parseTask, parseDocument, parseCost, parseDemand, parseOffer, requiredText, optionalText, positiveNumber, enumValue } from "./domain.mjs";
+import { isRecord,isUuid,parseProductionUnit,parseProductionCycle,parseProductionLot,parseCase,parseTask,parseDocument,parseCost,parseLoss,parseQualityCheck,parseDemand,parseOffer,requiredText,optionalText,positiveNumber,enumValue,idempotencyKey,normalizeProductName,inegiStateCode } from "./domain.mjs";
+import { AGRO_RULES,INTELLIGENCE_VERSION,interpretProducerText,evaluateAgroRecord } from "./intelligence.mjs";
 
 const fail=(code,message,status=400)=>{throw new HttpInputError(code,message,status)};
 const object=value=>{if(!isRecord(value))fail("INVALID_BODY","El cuerpo debe ser un objeto JSON.");return value};
@@ -22,8 +23,333 @@ async function scoped(c,permission,fn){
  });
 }
 
+const canonicalJson=value=>{
+ if(Array.isArray(value))return "["+value.map(canonicalJson).join(",")+"]";
+ if(value&&typeof value==="object")return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+canonicalJson(value[k])).join(",")+"}";
+ return JSON.stringify(value);
+};
+async function executeIdempotent(db,auth,user,operation,payload,create) {
+ const key=idempotencyKey(payload.idempotencyKey);
+ const requestHash=createHash("sha256").update(canonicalJson(payload)).digest("hex");
+ const inserted=await db.query("INSERT INTO public.nodaltra_agro_idempotency(tenant_id,location_id,operation_code,idempotency_key,request_sha256,response,created_by) VALUES($1,$2,$3,$4,$5,'{}'::jsonb,$6) ON CONFLICT(tenant_id,location_id,operation_code,idempotency_key) DO NOTHING RETURNING idempotency_key",[auth.tenantId,auth.locationId,operation,key,requestHash,user.userId]);
+ if(!inserted.rowCount){
+  const prior=await db.query("SELECT request_sha256,response FROM public.nodaltra_agro_idempotency WHERE tenant_id=$1 AND location_id=$2 AND operation_code=$3 AND idempotency_key=$4 FOR UPDATE",[auth.tenantId,auth.locationId,operation,key]);
+  if(!prior.rowCount)fail("IDEMPOTENCY_STATE_UNAVAILABLE","No se pudo recuperar el resultado previo.",503);
+  if(prior.rows[0].request_sha256!==requestHash)fail("IDEMPOTENCY_KEY_REUSED","La clave ya se utilizó con datos diferentes. Genera una nueva clave.",409);
+  const response=prior.rows[0].response;
+  if(!isRecord(response)||Object.keys(response).length===0)fail("IDEMPOTENCY_INCOMPLETE","La operación previa no tiene un resultado verificable; requiere revisión.",409);
+  return {value:response,replayed:true};
+ }
+ const value=await create();
+ await db.query("UPDATE public.nodaltra_agro_idempotency SET response=$5::jsonb,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND operation_code=$3 AND idempotency_key=$4",[auth.tenantId,auth.locationId,operation,key,JSON.stringify(value)]);
+ return {value,replayed:false};
+}
+
+function reportIssue(report,ruleCode,severity,title,message){
+ report.findings.push({ruleCode,severity,title,message});
+ if(severity==="block")report.status="blocked";
+ else if(severity==="review"&&report.status!=="blocked")report.status="requires_review";
+ report.canRegister=report.status==="ready_for_confirmation";
+}
+async function saveIntelligenceRun(db,auth,user,{type,inputHash,status,record,findings,resultId=null,captureMode="structured_form"}){
+ const id=randomUUID();
+ await db.query(
+  "INSERT INTO public.nodaltra_agro_intelligence_runs(tenant_id,location_id,run_id,operation_code,input_sha256,capture_mode,engine_version,rule_set_version,status,findings,proposed_record,resulting_record_id,actor_id) VALUES($1,$2,$3,$4,$5,$6,$7,$7,$8,$9::jsonb,$10::jsonb,$11,$12)",
+  [auth.tenantId,auth.locationId,id,type,inputHash,captureMode,INTELLIGENCE_VERSION,status,json(findings||[]),json(record||{}),resultId,user.userId]
+ );
+ return id;
+}
+async function resolveMunicipality(stateCodeValue,municipalityCodeValue,municipalityNameValue){
+ const givenCode=municipalityCodeValue||null;
+ const givenName=municipalityNameValue?requiredText(municipalityNameValue,"municipio",100):null;
+ if(!givenCode&&!givenName)return null;
+ const stateNumber=inegiStateCode(stateCodeValue);
+ const url="https://gaia.inegi.org.mx/wscatgeo/v2/mgem/"+stateNumber;
+ let response;
+ try{response=await fetch(url,{headers:{accept:"application/json"}});}
+ catch{fail("INEGI_UNAVAILABLE","No se pudo consultar el catálogo oficial de municipios de INEGI. No se guardó el registro.",503);}
+ if(!response.ok)fail("INEGI_UNAVAILABLE","INEGI no respondió correctamente al consultar municipios. No se guardó el registro.",503);
+ const raw=await response.text();
+ if(raw.length>2_000_000)fail("INEGI_RESPONSE_TOO_LARGE","La respuesta del catálogo geográfico excedió el tamaño admitido.",503);
+ let payload;
+ try{payload=JSON.parse(raw);}catch{fail("INEGI_INVALID_RESPONSE","INEGI devolvió una respuesta que no se pudo interpretar; el registro se detuvo.",503);}
+ let rows=Array.isArray(payload)?payload:
+  Array.isArray(payload?.datos)?payload.datos:
+  Array.isArray(payload?.data)?payload.data:
+  Array.isArray(payload?.results)?payload.results:
+  Array.isArray(payload?.resultados)?payload.resultados:
+  Array.isArray(payload?.features)?payload.features.map(x=>x?.properties||x):[];
+ const municipalities=rows.map(row=>{
+  const geo=String(row?.cvegeo||row?.CVEGEO||"");
+  const ent=String(row?.cve_ent||row?.CVE_ENT||geo.slice(0,2)).padStart(2,"0");
+  const mun=String(row?.cve_mun||row?.CVE_MUN||geo.slice(2,5)).padStart(3,"0");
+  const name=row?.nomgeo||row?.NOMGEO||row?.nom_mun||row?.NOM_MUN||null;
+  return {stateNumber:ent,code:mun,name:typeof name==="string"?name.trim():null};
+ }).filter(x=>x.stateNumber===stateNumber&&/^\d{3}$/.test(x.code)&&x.name);
+ if(!municipalities.length)fail("INEGI_INVALID_RESPONSE","El catálogo INEGI no devolvió campos municipales reconocibles para esta entidad. No se guardó el registro.",503);
+ const matches=givenCode
+  ?municipalities.filter(x=>x.code===givenCode)
+  :municipalities.filter(x=>normalizeProductName(x.name)===normalizeProductName(givenName));
+ if(!matches.length)fail("MUNICIPALITY_NOT_FOUND","La clave o el nombre no corresponde a un municipio vigente de la entidad seleccionada en el catálogo INEGI.");
+ if(matches.length!==1)fail("MUNICIPALITY_AMBIGUOUS","El nombre coincide con más de un registro; introduce la clave municipal INEGI de tres dígitos.");
+ const canonical=matches[0];
+ if(givenName&&normalizeProductName(givenName)!==normalizeProductName(canonical.name)){
+  fail("MUNICIPALITY_CODE_NAME_MISMATCH","La clave municipal y el nombre no corresponden al mismo municipio según INEGI.");
+ }
+ return {code:canonical.code,name:canonical.name,source:"INEGI Catálogo Único de Claves Geoestadísticas",sourceUrl:url,verifiedAt:new Date().toISOString()};
+}
+
+async function checkDatabaseRules(db,auth,type,data,report){
+ const scope=[auth.tenantId,auth.locationId];
+ if(type==="production_unit"){
+  const dup=await db.query("SELECT 1 FROM nodaltra_agro_production_units WHERE tenant_id=$1 AND location_id=$2 AND lower(code)=lower($3) LIMIT 1",[...scope,data.code]);
+  if(dup.rowCount)reportIssue(report,"ID-002","block","Código duplicado","Ya existe una unidad productiva con ese código.");
+  if(data.municipalityCode||data.municipalityName){
+   const geo=await resolveMunicipality(data.stateCode,data.municipalityCode,data.municipalityName);
+   data.municipalityCode=geo.code;data.municipalityName=geo.name;
+   data.metadata={...(data.metadata||{}),geographyVerification:{source:geo.source,sourceUrl:geo.sourceUrl,verifiedAt:geo.verifiedAt,municipalityCode:geo.code}};
+   report.findings.push({ruleCode:"GEO-002",severity:"info",title:"Municipio verificado por INEGI",message:"Se validaron la clave y el nombre municipal contra el catálogo oficial."});
+  }
+ }
+ if(type==="production_cycle"||type==="production_lot"){
+  const unit=await db.query("SELECT state_code,municipality_code,municipality_name,status FROM nodaltra_agro_production_units WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3 FOR SHARE",[...scope,data.productionUnitId]);
+  if(!unit.rowCount)reportIssue(report,"PROD-003","block","Unidad inexistente","La unidad productiva no existe en esta ubicación.");
+  else if(unit.rows[0].status!=="active")reportIssue(report,"PROD-003","block","Unidad inactiva","Activa la unidad productiva antes de crear operaciones.");
+  if(type==="production_lot"&&unit.rowCount){
+   const parent=unit.rows[0];
+   if(data.stateCode&&data.stateCode!==parent.state_code)reportIssue(report,"GEO-002","block","Origen contradictorio","El estado indicado no coincide con el estado registrado para la unidad productiva.");
+   if(data.municipalityCode&&parent.municipality_code&&data.municipalityCode!==parent.municipality_code)reportIssue(report,"GEO-002","block","Municipio contradictorio","El municipio indicado no coincide con la unidad productiva.");
+   if(data.productionCycleId){
+    const cycle=await db.query("SELECT product_category,status FROM nodaltra_agro_production_cycles WHERE tenant_id=$1 AND location_id=$2 AND production_cycle_id=$3 AND production_unit_id=$4",[...scope,data.productionCycleId,data.productionUnitId]);
+    if(!cycle.rowCount||!["planned","active"].includes(cycle.rows[0].status))reportIssue(report,"PROD-002","block","Ciclo incompatible","El ciclo no pertenece a esta unidad o no está activo.");
+    else if(cycle.rows[0].product_category!==data.productCategory)reportIssue(report,"PROD-001","block","Producto incompatible","La categoría del lote no coincide con la categoría del ciclo.");
+   }
+   const dup=await db.query("SELECT 1 FROM nodaltra_agro_lots WHERE tenant_id=$1 AND location_id=$2 AND lower(lot_code)=lower($3) LIMIT 1",[...scope,data.lotCode]);
+   if(dup.rowCount)reportIssue(report,"ID-002","block","Código de lote duplicado","Ya existe un lote con ese código.");
+  }
+ }
+ if(type==="demand"&&(data.destinationMunicipalityCode||data.destinationMunicipalityName)){
+  const geo=await resolveMunicipality(data.destinationStateCode,data.destinationMunicipalityCode,data.destinationMunicipalityName);
+  data.destinationMunicipalityCode=geo.code;data.destinationMunicipalityName=geo.name;
+  report.findings.push({ruleCode:"GEO-002",severity:"info",title:"Municipio destino verificado por INEGI",message:"El municipio destino se contrastó con el catálogo oficial."});
+ }
+ if(type==="cost"){
+  if(data.productionUnitId){
+   const unit=await db.query("SELECT 1 FROM nodaltra_agro_production_units WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3",[...scope,data.productionUnitId]);
+   if(!unit.rowCount)reportIssue(report,"COST-002","block","Unidad no encontrada","El costo está asociado a una unidad inexistente.");
+  }
+  if(data.productionCycleId){
+   const cycle=await db.query("SELECT 1 FROM nodaltra_agro_production_cycles WHERE tenant_id=$1 AND location_id=$2 AND production_cycle_id=$3 AND production_unit_id=$4",[...scope,data.productionCycleId,data.productionUnitId]);
+   if(!cycle.rowCount)reportIssue(report,"PROD-002","block","Ciclo no relacionado","El ciclo no pertenece a la unidad declarada.");
+  }
+  if(data.productionLotId){
+   const lot=await db.query("SELECT 1 FROM nodaltra_agro_lots WHERE tenant_id=$1 AND location_id=$2 AND production_lot_id=$3 AND production_unit_id=$4",[...scope,data.productionLotId,data.productionUnitId]);
+   if(!lot.rowCount)reportIssue(report,"PROD-002","block","Lote no relacionado","El lote no pertenece a la unidad declarada.");
+  }
+ }
+ if(type==="loss"){
+  const lot=await db.query("SELECT quantity_available,quantity_unit,status FROM nodaltra_agro_lots WHERE tenant_id=$1 AND location_id=$2 AND production_lot_id=$3 FOR UPDATE",[...scope,data.productionLotId]);
+  if(!lot.rowCount)reportIssue(report,"LOSS-001","block","Lote inexistente","No se puede asociar la merma a un lote válido.");
+  else{
+   const row=lot.rows[0];
+   if(row.quantity_unit!==data.quantityUnit)reportIssue(report,"QTY-003","block","Unidad incompatible","La merma y el inventario del lote utilizan unidades distintas.");
+   if(["quarantined","recalled","expired","closed"].includes(row.status))reportIssue(report,"LOSS-001","block","Lote no operativo","No se puede registrar merma sobre un lote cerrado o inmovilizado.");
+   if(Number(data.quantity)>Number(row.quantity_available))reportIssue(report,"LOSS-001","block","Merma superior a existencia","La cantidad afectada supera el inventario disponible.");
+  }
+ }
+ if(type==="offer"){
+  const lot=await db.query("SELECT product_category,product_code,product_name,quantity_available,quantity_reserved,quantity_unit,currency,state_code,municipality_code,municipality_name,quality_status,status,production_lot_id FROM nodaltra_agro_lots WHERE tenant_id=$1 AND location_id=$2 AND production_lot_id=$3 FOR UPDATE",[...scope,data.productionLotId]);
+  if(!lot.rowCount)reportIssue(report,"STK-003","block","Lote inexistente","La oferta no pertenece a un lote válido.");
+  else{
+   const row=lot.rows[0];
+   if(["quarantined","recalled","expired","closed"].includes(row.status))reportIssue(report,"STK-003","block","Lote no vendible","El lote está inmovilizado, vencido o cerrado.");
+   if(data.quantityOffered>Number(row.quantity_available))reportIssue(report,"STK-003","block","Oferta superior a existencia","La cantidad ofrecida supera el inventario disponible.");
+   const used=await db.query("SELECT COALESCE(sum(quantity_available+quantity_reserved),0) AS allocated FROM nodaltra_agro_supply_offers WHERE seller_tenant_id=$1 AND seller_location_id=$2 AND production_lot_id=$3",[...scope,data.productionLotId]);
+   if(Number(used.rows[0].allocated)+data.quantityOffered>Number(row.quantity_available)+Number(row.quantity_reserved))reportIssue(report,"STK-003","block","Inventario comprometido dos veces","La suma de ofertas activas y reservas superaría el inventario compartido del lote.");
+   if(data.quantityUnit&&data.quantityUnit!==row.quantity_unit)reportIssue(report,"QTY-003","block","Unidad de oferta incompatible","La oferta debe usar la unidad del lote.");
+   if(data.currency&&data.currency!==row.currency)reportIssue(report,"B2B-003","block","Moneda incompatible","La oferta debe usar la moneda configurada para el lote.");
+   if(row.quality_status!=="verified")reportIssue(report,"QUAL-001","review","Calidad pendiente","La oferta se guardará en borrador; no podrá publicarse hasta contar con inspección aprobada.");
+  }
+ }
+ if(type==="document"){
+  reportIssue(report,"DOC-001","review","Archivo no adjuntado","Se registrarán únicamente metadatos. No se afirmará que el archivo existe o está verificado.");
+ }
+ if(type==="quality_check"){
+  const lot=await db.query("SELECT status FROM nodaltra_agro_lots WHERE tenant_id=$1 AND location_id=$2 AND production_lot_id=$3 FOR UPDATE",[...scope,data.productionLotId]);
+  if(!lot.rowCount)reportIssue(report,"QUAL-001","block","Lote inexistente","No se puede inspeccionar un lote que no existe en esta organización y ubicación.");
+  else if(["expired","closed","sold"].includes(lot.rows[0].status))reportIssue(report,"QUAL-001","block","Lote no inspeccionable","El lote está vencido, cerrado o vendido.");
+ }
+
+ if(type==="case"&&data.workflowCode){
+  const wf=await db.query("SELECT status FROM nodaltra_agro_workflow_templates WHERE workflow_code=$1 ORDER BY version DESC LIMIT 1",[data.workflowCode]);
+  if(!wf.rowCount||wf.rows[0].status==="archived")reportIssue(report,"GOV-002","block","Procedimiento archivado","No se puede iniciar un trámite con una plantilla inexistente o archivada.");
+  else if(wf.rows[0].status==="reference_only")reportIssue(report,"GOV-001","review","Plantilla de referencia","La plantilla ayuda a preparar el expediente, pero no confirma elegibilidad ni vigencia administrativa.");
+ }
+ return report;
+}
+async function persistIntelligentRecord(db,auth,user,type,x){
+ const tenant=auth.tenantId,location=auth.locationId;
+ if(type==="production_unit"){
+  const q=await db.query(
+   "INSERT INTO nodaltra_agro_production_units(tenant_id,location_id,production_unit_id,code,name,unit_type,state_code,state_name,municipality_code,municipality_name,locality,latitude,longitude,productive_area,area_unit,address_snapshot,metadata,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'{}'::jsonb,$16::jsonb,$17) RETURNING production_unit_id AS id,code,name,state_code AS \"stateCode\"",
+   [tenant,location,randomUUID(),x.code,x.name,x.unitType,x.stateCode,x.stateName,x.municipalityCode,x.municipalityName,x.locality,x.latitude,x.longitude,x.productiveArea,x.areaUnit,json(x.metadata),user.userId]
+  );return {id:q.rows[0].id,record:q.rows[0]};
+ }
+ if(type==="production_cycle"){
+  const q=await db.query(
+   "INSERT INTO nodaltra_agro_production_cycles(tenant_id,location_id,production_cycle_id,production_unit_id,cycle_type,product_category,product_code,product_name,species_name,variety_or_breed,production_system,starts_on,expected_ends_on,planned_quantity,quantity_unit,area_planted,metadata,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18) RETURNING production_cycle_id AS id,production_unit_id AS \"productionUnitId\",product_name AS \"productName\",status",
+   [tenant,location,randomUUID(),x.productionUnitId,x.cycleType,x.productCategory,x.productCode,x.productName,x.speciesName,x.varietyOrBreed,x.productionSystem,x.startsOn,x.expectedEndsOn,x.plannedQuantity,x.quantityUnit,x.areaPlanted,json(x.metadata),user.userId]
+  );return {id:q.rows[0].id,record:q.rows[0]};
+ }
+ if(type==="production_lot"){
+  const unit=await db.query("SELECT state_code,municipality_code,municipality_name FROM nodaltra_agro_production_units WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3",[tenant,location,x.productionUnitId]);
+  if(!unit.rowCount)fail("UNIT_NOT_FOUND","No existe la unidad productiva.",404);
+  const p=unit.rows[0];
+  const q=await db.query(
+   "INSERT INTO nodaltra_agro_lots(tenant_id,location_id,production_lot_id,production_unit_id,production_cycle_id,lot_code,product_category,product_code,product_name,species_name,variety_or_breed,quantity_produced,quantity_available,quantity_unit,indicative_price_minor,currency,produced_on,harvest_on,best_before,state_code,municipality_code,municipality_name,attributes,certifications,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22::jsonb,$23::jsonb,$24) RETURNING production_lot_id AS id,lot_code AS \"lotCode\",product_name AS \"productName\",quantity_available AS \"quantityAvailable\",quantity_unit AS \"quantityUnit\",quality_status AS \"qualityStatus\"",
+   [tenant,location,randomUUID(),x.productionUnitId,x.productionCycleId,x.lotCode,x.productCategory,x.productCode,x.productName,x.speciesName,x.varietyOrBreed,x.quantityProduced,x.quantityUnit,x.indicativePriceMinor,x.currency,x.producedOn,x.harvestOn,x.bestBefore,p.state_code,p.municipality_code,p.municipality_name,json(x.attributes),json(x.certifications),user.userId]
+  );return {id:q.rows[0].id,record:q.rows[0]};
+ }
+ if(type==="cost"){
+  const q=await db.query(
+   "INSERT INTO nodaltra_agro_cost_entries(tenant_id,location_id,cost_entry_id,production_unit_id,production_cycle_id,production_lot_id,expense_type,description,quantity,quantity_unit,amount_minor,currency,supplier_name,invoice_reference,occurred_at,document_id,idempotency_key,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING cost_entry_id AS id,expense_type AS \"expenseType\",description,amount_minor AS \"amountMinor\",currency,occurred_at AS \"occurredAt\"",
+   [tenant,location,randomUUID(),x.productionUnitId,x.productionCycleId,x.productionLotId,x.expenseType,x.description,x.quantity,x.quantityUnit,x.amountMinor,x.currency,x.supplierName,x.invoiceReference,x.occurredAt,x.documentId,x.idempotencyKey,user.userId]
+  );return {id:q.rows[0].id,record:q.rows[0]};
+ }
+ if(type==="loss"){
+  const lot=await db.query("SELECT quantity_available,quantity_reserved,quantity_sold,quantity_lost,quantity_unit,status FROM nodaltra_agro_lots WHERE tenant_id=$1 AND location_id=$2 AND production_lot_id=$3 FOR UPDATE",[tenant,location,x.productionLotId]);
+  if(!lot.rowCount||lot.rows[0].quantity_unit!==x.quantityUnit||Number(lot.rows[0].quantity_available)<x.quantity)fail("LOSS_STOCK_CONFLICT","El inventario cambió o la pérdida supera la existencia disponible.",409);
+  const q=await db.query(
+   "INSERT INTO nodaltra_agro_loss_events(tenant_id,location_id,loss_event_id,production_lot_id,event_type,quantity,quantity_unit,estimated_value_minor,currency,root_cause,corrective_action,occurred_at,evidence,idempotency_key,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14,$15) RETURNING loss_event_id AS id,event_type AS \"eventType\",quantity,quantity_unit AS \"quantityUnit\",occurred_at AS \"occurredAt\"",
+   [tenant,location,randomUUID(),x.productionLotId,x.eventType,x.quantity,x.quantityUnit,x.estimatedValueMinor,x.currency,x.rootCause,x.correctiveAction,x.occurredAt,json(x.evidence),x.idempotencyKey,user.userId]
+  );
+  await db.query("UPDATE nodaltra_agro_lots SET quantity_available=quantity_available-$4,quantity_lost=quantity_lost+$4,status=CASE WHEN quantity_available-$4=0 AND quantity_reserved=0 THEN 'closed' WHEN quantity_available-$4=0 AND quantity_reserved>0 THEN 'reserved' WHEN quantity_sold>0 THEN 'partially_sold' ELSE 'available' END,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND production_lot_id=$3",[tenant,location,x.productionLotId,x.quantity]);
+  await db.query("UPDATE nodaltra_agro_supply_offers SET quantity_available=0,status='closed',updated_at=now() WHERE seller_tenant_id=$1 AND seller_location_id=$2 AND production_lot_id=$3 AND status IN ('draft','published','paused')",[tenant,location,x.productionLotId]);
+  await db.query("UPDATE nodaltra_b2b_listings SET available_quantity=0,status='archived',published=false,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND listing_id IN (SELECT listing_id FROM nodaltra_agro_supply_offers WHERE seller_tenant_id=$1 AND seller_location_id=$2 AND production_lot_id=$3)",[tenant,location,x.productionLotId]);
+  return {id:q.rows[0].id,record:q.rows[0]};
+ }
+ if(type==="demand"){
+  const q=await db.query(
+   "INSERT INTO nodaltra_agro_demand_requests(buyer_tenant_id,buyer_location_id,demand_id,product_category,product_code,product_name,quantity_requested,quantity_unit,target_price_minor,currency,destination_state_code,destination_municipality_code,destination_municipality_name,delivery_from,delivery_until,visibility,status,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'open',$17) RETURNING demand_id AS id,product_name AS \"productName\",quantity_requested AS \"quantityRequested\",quantity_unit AS \"quantityUnit\",status",
+   [tenant,location,randomUUID(),x.productCategory,x.productCode,x.productName,x.quantityRequested,x.quantityUnit,x.targetPriceMinor,x.currency,x.destinationStateCode,x.destinationMunicipalityCode,x.destinationMunicipalityName,x.deliveryFrom,x.deliveryUntil,x.visibility,user.userId]
+  );return {id:q.rows[0].id,record:q.rows[0]};
+ }
+ if(type==="offer"){
+  const lot=await db.query("SELECT product_category,product_code,product_name,quantity_available,quantity_reserved,quantity_unit,currency,state_code,municipality_code,municipality_name,quality_status FROM nodaltra_agro_lots WHERE tenant_id=$1 AND location_id=$2 AND production_lot_id=$3 FOR UPDATE",[tenant,location,x.productionLotId]);
+  if(!lot.rowCount)fail("LOT_NOT_FOUND","No se encontró el lote.",404);
+  const parent=lot.rows[0],offerId=randomUUID(),listing=randomUUID();
+  await db.query("INSERT INTO nodaltra_b2b_listings(tenant_id,location_id,listing_id,title,description,category,unit,price_minor,currency,minimum_quantity,available_quantity,region,information_status,status,published,created_by) VALUES($1,$2,$3,$4,'',$5,$6,$7,$8,$9,$10,$11,'pending','draft',false,$12)",[tenant,location,listing,parent.product_name,parent.product_category,parent.quantity_unit,x.priceMinor,x.currency,x.minimumQuantity,x.quantityOffered,parent.state_code+" · "+(parent.municipality_name||""),user.userId]);
+  const q=await db.query("INSERT INTO nodaltra_agro_supply_offers(seller_tenant_id,seller_location_id,supply_offer_id,production_lot_id,listing_id,product_category,product_code,product_name,quantity_offered,quantity_available,minimum_quantity,quantity_unit,price_minor,currency,state_code,municipality_code,municipality_name,quality_status,delivery_from,delivery_until,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,'draft') RETURNING supply_offer_id AS id,listing_id AS \"listingId\",product_name AS \"productName\",quantity_offered AS \"quantityOffered\",status,quality_status AS \"qualityStatus\"",
+   [tenant,location,offerId,x.productionLotId,listing,parent.product_category,parent.product_code,parent.product_name,x.quantityOffered,x.minimumQuantity,parent.quantity_unit,x.priceMinor,x.currency,parent.state_code,parent.municipality_code,parent.municipality_name,parent.quality_status,x.deliveryFrom,x.deliveryUntil]);
+  return {id:q.rows[0].id,record:q.rows[0]};
+ }
+ if(type==="case"){
+  let wf=null;
+  if(x.workflowCode){
+   const q=await db.query("SELECT workflow_code AS code,version,status,tasks,limitations,official_url AS \"officialUrl\" FROM nodaltra_agro_workflow_templates WHERE workflow_code=$1 AND status IN ('reference_only','active') ORDER BY version DESC LIMIT 1",[x.workflowCode]);
+   wf=q.rows[0];if(!wf)fail("WORKFLOW_NOT_AVAILABLE","El flujo no está disponible.",404);
+  }
+  const id=randomUUID();
+  const q=await db.query("INSERT INTO nodaltra_agro_cases(tenant_id,location_id,case_id,case_type,title,description,priority,due_at,workflow_code,workflow_version,linked_entity_type,linked_entity_id,idempotency_key,metadata,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15) RETURNING case_id AS id,case_type AS \"caseType\",title,status,priority",[tenant,location,id,x.caseType,x.title,x.description,x.priority,x.dueAt,wf?.code||null,wf?.version||null,x.linkedEntityType,x.linkedEntityId,x.idempotencyKey,json({...x.metadata,workflowLimitations:wf?.limitations||null,officialUrl:wf?.officialUrl||null,requiresOfficialReview:!!wf&&wf.status!=="active"}),user.userId]);
+  for(const [i,t] of (Array.isArray(wf?.tasks)?wf.tasks:[]).entries()){
+   if(!isRecord(t)||typeof t.title!=="string"||!t.title.trim())continue;
+   await db.query("INSERT INTO nodaltra_agro_case_tasks(tenant_id,location_id,case_id,task_id,task_code,title,description,required,sort_order) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",[tenant,location,id,randomUUID(),typeof t.code==="string"?t.code:null,t.title.slice(0,180),typeof t.description==="string"?t.description.slice(0,2000):"",t.required!==false,(i+1)*10]);
+  }
+  await db.query("INSERT INTO nodaltra_agro_case_events(tenant_id,location_id,case_id,event_id,actor_id,event_type,payload) VALUES($1,$2,$3,$4,$5,'case_created',$6::jsonb)",[tenant,location,id,randomUUID(),user.userId,json({caseType:x.caseType,workflowCode:wf?.code||null})]);
+  return {id:q.rows[0].id,record:q.rows[0]};
+ }
+ if(type==="quality_check"){
+  const lot=await db.query("SELECT status FROM nodaltra_agro_lots WHERE tenant_id=$1 AND location_id=$2 AND production_lot_id=$3 FOR UPDATE",[tenant,location,x.productionLotId]);
+  if(!lot.rowCount)fail("LOT_NOT_FOUND","No se encontró el lote.",404);
+  const id=randomUUID();
+  await db.query("INSERT INTO nodaltra_agro_quality_checks(tenant_id,location_id,quality_check_id,production_lot_id,check_type,status,checked_by,method,results,evidence,notes) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11)",
+    [tenant,location,id,x.productionLotId,x.checkType,x.status,user.userId,x.method,json(x.results),json(x.evidence),x.notes]);
+  const quality=x.status==="passed"?"verified":x.status==="failed"?"rejected":"conditional";
+  await db.query("UPDATE nodaltra_agro_lots SET quality_status=$4,status=CASE WHEN $4='rejected' AND status NOT IN ('recalled','expired','closed') THEN 'quarantined' ELSE status END,updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND production_lot_id=$3",[tenant,location,x.productionLotId,quality]);
+  if(x.status!=="passed"){
+   await db.query("UPDATE nodaltra_agro_supply_offers SET quality_status=$4,status='paused',updated_at=now() WHERE seller_tenant_id=$1 AND seller_location_id=$2 AND production_lot_id=$3 AND status IN ('draft','published')",[tenant,location,x.productionLotId,quality]);
+   await db.query("UPDATE nodaltra_b2b_listings SET status='paused',published=false,information_status='conflict',updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND listing_id IN (SELECT listing_id FROM nodaltra_agro_supply_offers WHERE seller_tenant_id=$1 AND seller_location_id=$2 AND production_lot_id=$3)",[tenant,location,x.productionLotId]);
+  }else{
+   await db.query("UPDATE nodaltra_agro_supply_offers SET quality_status='verified',updated_at=now() WHERE seller_tenant_id=$1 AND seller_location_id=$2 AND production_lot_id=$3 AND status IN ('draft','paused')",[tenant,location,x.productionLotId]);
+  }
+  return {id,record:{qualityCheckId:id,productionLotId:x.productionLotId,status:x.status}};
+ }
+ if(type==="document"){
+  const id=randomUUID();
+  const q=await db.query("INSERT INTO nodaltra_agro_documents(tenant_id,location_id,document_id,document_type,file_name,mime_type,byte_size,issuer,document_number,issued_at,expires_at,storage_mode,storage_ref,sha256,linked_entity_type,linked_entity_id,metadata,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'not_attached',NULL,$12,$13,$14,$15::jsonb,$16) RETURNING document_id AS id,document_type AS \"documentType\",file_name AS \"fileName\",verification_status AS \"verificationStatus\"",[tenant,location,id,x.documentType,x.fileName,x.mimeType,x.byteSize,x.issuer,x.documentNumber,x.issuedAt,x.expiresAt,x.sha256,x.linkedEntityType,x.linkedEntityId,json(x.metadata),user.userId]);
+  return {id:q.rows[0].id,record:q.rows[0]};
+ }
+ fail("UNSUPPORTED_OPERATION","Esta operación no tiene registro automático habilitado.");
+}
+
 export function createAgroRouter(){
  const r=new Hono();
+ const intelligenceOnly=new Set(["/units","/cycles","/lots","/cases","/documents","/costs","/losses","/offers","/quality-checks","/demands"]);
+ r.use("*",async(c,next)=>{
+  const path=c.req.path.replace(/^\/api\/agro(?=\/)/,"").replace(/\/$/,"");
+  if(c.req.method==="POST"&&intelligenceOnly.has(path)){
+   return c.json({error:"INTELLIGENCE_GATE_REQUIRED",message:"Este registro debe pasar por el motor de inteligencia. Usa POST /api/agro/intelligence/evaluate y después /api/agro/intelligence/register."},409);
+  }
+  await next();
+ });
+
+ 
+r.post("/intelligence/interpret",async c=>{
+ origin(c);const input=object(await read(c,8192));
+ const textValue=requiredText(input.text,"descripción",3000);
+ const targetType=input.targetType?enumValue(input.targetType,["production_unit","production_cycle","production_lot","loss","cost","demand","offer","case"],"tipo de operación"):null;
+ const result=await scoped(c,"agro.manage",async(db,a,u)=>{
+  const interpreted=interpretProducerText(textValue,{targetType});
+  const hash=createHash("sha256").update(textValue.normalize("NFKC").trim()).digest("hex");
+  const runId=await saveIntelligenceRun(db,a,u,{type:interpreted.entityType||"unclassified",inputHash:hash,status:interpreted.status==="needs_classification"||interpreted.status==="needs_completion"?"needs_completion":interpreted.status==="requires_confirmation"?"requires_review":interpreted.status,record:interpreted.proposedRecord,findings:interpreted.findings,captureMode:"natural_language"});
+  return {...interpreted,runId};
+ });
+ return c.json({ok:true,...result},result.status==="blocked"?422:200);
+});
+r.post("/intelligence/evaluate",async c=>{
+ origin(c);const input=object(await read(c,32768));
+ const type=enumValue(input.entityType,["production_unit","production_cycle","production_lot","loss","cost","demand","offer","case","document","quality_check"],"tipo de operación");
+ const data=object(input.record);
+ const permission=type==="quality_check"?"agro.quality.verify":"agro.manage";
+ const result=await scoped(c,permission,async(db,a,u)=>{
+  const report=evaluateAgroRecord(type,data);
+  if(report.normalizedRecord)await checkDatabaseRules(db,a,type,report.normalizedRecord,report);
+  const status=report.status==="ready_for_confirmation"?"ready_for_confirmation":report.status==="requires_review"?"requires_review":"blocked";
+  const hash=createHash("sha256").update(canonicalJson(data)).digest("hex");
+  const runId=await saveIntelligenceRun(db,a,u,{type,inputHash:hash,status,record:report.normalizedRecord||data,findings:report.findings});
+  return {...report,runId};
+ });
+ return c.json({ok:result.status!=="blocked",assessment:result},result.status==="blocked"?422:200);
+});
+r.post("/intelligence/register",async c=>{
+ origin(c);const input=object(await read(c,32768));
+ const type=enumValue(input.entityType,["production_unit","production_cycle","production_lot","loss","cost","demand","offer","case","document","quality_check"],"tipo de operación");
+ const data=object(input.record);
+ if(input.confirm!==true)fail("EXPLICIT_CONFIRMATION_REQUIRED","Revisa la propuesta y confirma expresamente antes de registrarla.",409);
+ const permission=type==="quality_check"?"agro.quality.verify":"agro.manage";
+ const result=await scoped(c,permission,async(db,a,u)=>{
+  const report=evaluateAgroRecord(type,data);
+  if(report.normalizedRecord)await checkDatabaseRules(db,a,type,report.normalizedRecord,report);
+  const hash=createHash("sha256").update(canonicalJson(data)).digest("hex");
+  const accepted=new Set(Array.isArray(input.acceptedWarnings)?input.acceptedWarnings:[]);
+  const unaccepted=report.findings.filter(f=>f.severity==="review"&&!accepted.has(f.ruleCode));
+  if(report.status==="blocked"||unaccepted.length){
+   const status=report.status==="blocked"?"blocked":"requires_review";
+   const runId=await saveIntelligenceRun(db,a,u,{type,inputHash:hash,status,record:report.normalizedRecord||data,findings:report.findings});
+   return {blocked:true,status,findings:report.findings,unacceptedWarnings:unaccepted.map(x=>x.ruleCode),runId};
+  }
+  const normalized=report.normalizedRecord;
+  const saved=await executeIdempotent(db,a,u,"agro.register."+type,normalized,()=>persistIntelligentRecord(db,a,u,type,normalized));
+  const runId=await saveIntelligenceRun(db,a,u,{type,inputHash:hash,status:"registered",record:normalized,findings:report.findings,resultId:saved.value.id||null});
+  return {blocked:false,status:"registered",record:saved.value.record,replayed:saved.replayed,runId,findings:report.findings};
+ });
+ if(result.blocked)return c.json({ok:false,...result,message:"El registro se bloqueó para evitar datos inconsistentes. Corrige los hallazgos indicados."},result.status==="blocked"?422:409);
+ return c.json({ok:true,...result,message:result.replayed?"La solicitud ya estaba registrada; se devolvió el registro original.":"Registro guardado después de validar las reglas de integridad."},result.replayed?200:201);
+});
+r.get("/intelligence/rules",c=>c.json({engineVersion:INTELLIGENCE_VERSION,total:AGRO_RULES.length,rules:AGRO_RULES}));
+r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",async(db,a)=>{
+ const q=await db.query("SELECT run_id AS \"runId\",operation_code AS \"operation",capture_mode AS \"captureMode",status,engine_version AS \"engineVersion\",findings,proposed_record AS \"proposedRecord\",created_at AS \"createdAt\" FROM public.nodaltra_agro_intelligence_runs WHERE tenant_id=$1 AND location_id=$2 ORDER BY created_at DESC LIMIT 100",[a.tenantId,a.locationId]);return q.rows;
+})}));
 
  r.get("/health",c=>c.json({ok:true,module:"nodaltra-agro-workbench",version:1}));
  r.get("/overview",async c=>{
@@ -39,39 +365,63 @@ export function createAgroRouter(){
  })}));
  r.post("/units",async c=>{
   origin(c);const x=parseProductionUnit(await read(c,24576));
-  const unit=await scoped(c,"agro.manage",async(db,a,u)=>{
-   const q=await db.query("INSERT INTO nodaltra_agro_production_units(tenant_id,location_id,production_unit_id,code,name,unit_type,state_code,state_name,municipality_code,municipality_name,locality,latitude,longitude,productive_area,area_unit,address_snapshot,metadata,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'{}'::jsonb,$16::jsonb,$17) RETURNING production_unit_id AS productionUnitId,code,name,unit_type AS unitType,state_code AS stateCode,state_name AS stateName,municipality_name AS municipalityName,productive_area AS productiveArea,area_unit AS areaUnit,verification_status AS verificationStatus",
-   [a.tenantId,a.locationId,randomUUID(),x.code,x.name,x.unitType,x.stateCode,x.stateName,x.municipalityCode,x.municipalityName,x.locality,x.latitude,x.longitude,x.productiveArea,x.areaUnit,json(x.metadata),u.userId]);
-   return q.rows[0];
-  });
-  return c.json({ok:true,unit},201);
- });
+  const result=await scoped(c,"agro.manage",async(db,a,u)=>executeIdempotent(db,a,u,"agro.unit.create",x,async()=>{
+    const q=await db.query(
+      "INSERT INTO nodaltra_agro_production_units(tenant_id,location_id,production_unit_id,code,name,unit_type,state_code,state_name,municipality_code,municipality_name,locality,latitude,longitude,productive_area,area_unit,address_snapshot,metadata,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'{}'::jsonb,$16::jsonb,$17) RETURNING production_unit_id AS productionUnitId,code,name,unit_type AS unitType,state_code AS stateCode,state_name AS stateName,municipality_name AS municipalityName,productive_area AS productiveArea,area_unit AS areaUnit,verification_status AS verificationStatus",
+      [a.tenantId,a.locationId,randomUUID(),x.code,x.name,x.unitType,x.stateCode,x.stateName,x.municipalityCode,x.municipalityName,x.locality,x.latitude,x.longitude,x.productiveArea,x.areaUnit,json(x.metadata),u.userId]
+    );
+    return q.rows[0];
+  }));
+  return c.json({ok:true,unit:result.value,replayed:result.replayed},result.replayed?200:201);
+});
 
  r.get("/cycles",async c=>c.json({cycles:await scoped(c,"agro.read",async(db,a)=>{
   const q=await db.query("SELECT production_cycle_id AS productionCycleId,production_unit_id AS productionUnitId,cycle_type AS cycleType,product_category AS productCategory,product_name AS productName,product_code AS productCode,species_name AS speciesName,variety_or_breed AS varietyOrBreed,starts_on AS startsOn,expected_ends_on AS expectedEndsOn,planned_quantity AS plannedQuantity,actual_quantity AS actualQuantity,quantity_unit AS quantityUnit,status FROM nodaltra_agro_production_cycles WHERE tenant_id=$1 AND location_id=$2 ORDER BY starts_on DESC LIMIT 300",[a.tenantId,a.locationId]);return q.rows;
  })}));
  r.post("/cycles",async c=>{
-  origin(c);const x=parseProductionCycle(await read(c,24576));uuid(x.productionUnitId);
-  if(x.expectedEndsOn&&x.expectedEndsOn<x.startsOn)fail("INVALID_DATE_RANGE","La fecha final no puede preceder al inicio.");
-  const cycle=await scoped(c,"agro.manage",async(db,a,u)=>{
-   const q=await db.query("INSERT INTO nodaltra_agro_production_cycles(tenant_id,location_id,production_cycle_id,production_unit_id,cycle_type,product_category,product_code,product_name,species_name,variety_or_breed,production_system,starts_on,expected_ends_on,planned_quantity,quantity_unit,area_planted,metadata,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18) RETURNING production_cycle_id AS productionCycleId,production_unit_id AS productionUnitId,cycle_type AS cycleType,product_category AS productCategory,product_name AS productName,starts_on AS startsOn,expected_ends_on AS expectedEndsOn,status",
-   [a.tenantId,a.locationId,randomUUID(),x.productionUnitId,x.cycleType,x.productCategory,x.productCode,x.productName,x.speciesName,x.varietyOrBreed,x.productionSystem,x.startsOn,x.expectedEndsOn,x.plannedQuantity,x.quantityUnit,x.areaPlanted,json(x.metadata),u.userId]);return q.rows[0];
-  });
-  return c.json({ok:true,cycle},201);
- });
+  origin(c);const x=parseProductionCycle(await read(c,24576));
+  const result=await scoped(c,"agro.manage",async(db,a,u)=>executeIdempotent(db,a,u,"agro.cycle.create",x,async()=>{
+    const unit=await db.query(
+      "SELECT production_unit_id FROM nodaltra_agro_production_units WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3 AND status='active' FOR SHARE",
+      [a.tenantId,a.locationId,x.productionUnitId]
+    );
+    if(!unit.rowCount)fail("UNIT_NOT_FOUND","La unidad productiva no existe o no está activa.",404);
+    const q=await db.query(
+      "INSERT INTO nodaltra_agro_production_cycles(tenant_id,location_id,production_cycle_id,production_unit_id,cycle_type,product_category,product_code,product_name,species_name,variety_or_breed,production_system,starts_on,expected_ends_on,planned_quantity,quantity_unit,area_planted,metadata,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18) RETURNING production_cycle_id AS productionCycleId,production_unit_id AS productionUnitId,cycle_type AS cycleType,product_category AS productCategory,product_name AS productName,starts_on AS startsOn,expected_ends_on AS expectedEndsOn,status",
+      [a.tenantId,a.locationId,randomUUID(),x.productionUnitId,x.cycleType,x.productCategory,x.productCode,x.productName,x.speciesName,x.varietyOrBreed,x.productionSystem,x.startsOn,x.expectedEndsOn,x.plannedQuantity,x.quantityUnit,x.areaPlanted,json(x.metadata),u.userId]
+    );
+    return q.rows[0];
+  }));
+  return c.json({ok:true,cycle:result.value,replayed:result.replayed},result.replayed?200:201);
+});
 
  r.get("/lots",async c=>c.json({lots:await scoped(c,"agro.read",async(db,a)=>{
   const q=await db.query("SELECT production_lot_id AS productionLotId,production_unit_id AS productionUnitId,production_cycle_id AS productionCycleId,lot_code AS lotCode,product_category AS productCategory,product_name AS productName,quantity_produced AS quantityProduced,quantity_available AS quantityAvailable,quantity_reserved AS quantityReserved,quantity_sold AS quantitySold,quantity_lost AS quantityLost,quantity_unit AS quantityUnit,currency,harvest_on AS harvestOn,quality_status AS qualityStatus,status,state_code AS stateCode,municipality_name AS municipalityName FROM nodaltra_agro_lots WHERE tenant_id=$1 AND location_id=$2 ORDER BY created_at DESC LIMIT 300",[a.tenantId,a.locationId]);return q.rows;
  })}));
  r.post("/lots",async c=>{
-  origin(c);const x=parseProductionLot(await read(c,32768));uuid(x.productionUnitId);if(x.productionCycleId)uuid(x.productionCycleId);
-  if(x.bestBefore&&x.harvestOn&&x.bestBefore<x.harvestOn)fail("INVALID_DATE_RANGE","La vigencia no puede ser anterior a la cosecha.");
-  const lot=await scoped(c,"agro.manage",async(db,a,u)=>{
-   const q=await db.query("INSERT INTO nodaltra_agro_lots(tenant_id,location_id,production_lot_id,production_unit_id,production_cycle_id,lot_code,product_category,product_code,product_name,species_name,variety_or_breed,quantity_produced,quantity_available,quantity_unit,indicative_price_minor,currency,produced_on,harvest_on,best_before,state_code,municipality_code,municipality_name,attributes,certifications,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22::jsonb,$23::jsonb,$24) RETURNING production_lot_id AS productionLotId,lot_code AS lotCode,product_name AS productName,quantity_produced AS quantityProduced,quantity_available AS quantityAvailable,quantity_unit AS quantityUnit,quality_status AS qualityStatus,status",
-   [a.tenantId,a.locationId,randomUUID(),x.productionUnitId,x.productionCycleId,x.lotCode,x.productCategory,x.productCode,x.productName,x.speciesName,x.varietyOrBreed,x.quantityProduced,x.quantityUnit,x.indicativePriceMinor,x.currency,x.producedOn,x.harvestOn,x.bestBefore,x.stateCode,x.municipalityCode,x.municipalityName,json(x.attributes),json(x.certifications),u.userId]);return q.rows[0];
-  });
-  return c.json({ok:true,lot},201);
- });
+  origin(c);const x=parseProductionLot(await read(c,32768));
+  const result=await scoped(c,"agro.manage",async(db,a,u)=>executeIdempotent(db,a,u,"agro.lot.create",x,async()=>{
+    const unit=await db.query(
+      "SELECT production_unit_id,state_code,municipality_code,municipality_name FROM nodaltra_agro_production_units WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3 AND status='active' FOR SHARE",
+      [a.tenantId,a.locationId,x.productionUnitId]
+    );
+    if(!unit.rowCount)fail("UNIT_NOT_FOUND","La unidad productiva no existe o no está activa.",404);
+    const parent=unit.rows[0];
+    if(x.stateCode&&x.stateCode!==parent.state_code)fail("LOT_ORIGIN_MISMATCH","El estado del lote debe coincidir con la unidad productiva.");
+    if(x.municipalityCode&&parent.municipality_code&&x.municipalityCode!==parent.municipality_code)fail("LOT_ORIGIN_MISMATCH","El municipio del lote debe coincidir con la unidad productiva.");
+   if(x.municipalityName&&parent.municipality_name&&normalizeProductName(x.municipalityName)!==normalizeProductName(parent.municipality_name))fail("LOT_ORIGIN_MISMATCH","El nombre del municipio del lote no coincide con la unidad productiva.");
+    if(x.productionCycleId){
+      const cycle=await db.query("SELECT production_cycle_id FROM nodaltra_agro_production_cycles WHERE tenant_id=$1 AND location_id=$2 AND production_cycle_id=$3 AND production_unit_id=$4 AND status IN ('planned','active')",[a.tenantId,a.locationId,x.productionCycleId,x.productionUnitId]);
+      if(!cycle.rowCount)fail("CYCLE_UNIT_MISMATCH","El ciclo no pertenece a la misma unidad productiva o no está activo.",409);
+    }
+    const q=await db.query(
+      "INSERT INTO nodaltra_agro_lots(tenant_id,location_id,production_lot_id,production_unit_id,production_cycle_id,lot_code,product_category,product_code,product_name,species_name,variety_or_breed,quantity_produced,quantity_available,quantity_unit,indicative_price_minor,currency,produced_on,harvest_on,best_before,state_code,municipality_code,municipality_name,attributes,certifications,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22::jsonb,$23::jsonb,$24) RETURNING production_lot_id AS productionLotId,lot_code AS lotCode,product_name AS productName,quantity_produced AS quantityProduced,quantity_available AS quantityAvailable,quantity_unit AS quantityUnit,quality_status AS qualityStatus,status",
+      [a.tenantId,a.locationId,randomUUID(),x.productionUnitId,x.productionCycleId,x.lotCode,x.productCategory,x.productCode,x.productName,x.speciesName,x.varietyOrBreed,x.quantityProduced,x.quantityUnit,x.indicativePriceMinor,x.currency,x.producedOn,x.harvestOn,x.bestBefore,parent.state_code,parent.municipality_code,parent.municipality_name,json(x.attributes),json(x.certifications),u.userId]
+    );
+    return q.rows[0];
+  }));
+  return c.json({ok:true,lot:result.value,replayed:result.replayed},result.replayed?200:201);
+});
 
  r.get("/workflows",async c=>c.json({workflows:await scoped(c,"agro.read",async db=>{
   const q=await db.query("SELECT workflow_code AS workflowCode,version,title,description,authority,jurisdiction,state_code AS stateCode,official_url AS officialUrl,source_published_at AS sourcePublishedAt,effective_from AS effectiveFrom,effective_until AS effectiveUntil,verified_at AS verifiedAt,status,rules,tasks,limitations FROM nodaltra_agro_workflow_templates WHERE status IN ('reference_only','active','archived') ORDER BY authority,title,version DESC");return q.rows;
@@ -192,8 +542,11 @@ export function createAgroRouter(){
  r.post("/offers/:offerId/publish",async c=>{
   origin(c);const id=uuid(c.req.param("offerId"));
   const offer=await scoped(c,"agro.manage",async(db,a)=>{
-   const q=await db.query("SELECT o.listing_id AS listingId,o.production_lot_id AS productionLotId,l.quality_status AS qualityStatus FROM nodaltra_agro_supply_offers o JOIN nodaltra_agro_lots l ON l.tenant_id=o.seller_tenant_id AND l.location_id=o.seller_location_id AND l.production_lot_id=o.production_lot_id WHERE o.seller_tenant_id=$1 AND o.seller_location_id=$2 AND o.supply_offer_id=$3 AND o.status='draft' FOR UPDATE OF o,l",[a.tenantId,a.locationId,id]);if(!q.rowCount)fail("OFFER_NOT_FOUND","No se encontró la oferta.",404);if(q.rows[0].qualityStatus!=="verified")fail("QUALITY_REVIEW_REQUIRED","Se necesita una inspección de calidad aprobada.",409);
-   const evidence=await db.query("SELECT 1 FROM nodaltra_agro_quality_checks WHERE tenant_id=$1 AND location_id=$2 AND production_lot_id=$3 AND status='passed' LIMIT 1",[a.tenantId,a.locationId,q.rows[0].productionLotId]);if(!evidence.rowCount)fail("QUALITY_EVIDENCE_REQUIRED","Falta evidencia de inspección aprobada.",409);
+   const q=await db.query("SELECT o.listing_id AS listingId,o.production_lot_id AS productionLotId,l.quality_status AS qualityStatus,l.status AS lotStatus,l.best_before AS bestBefore,l.quantity_available AS lotAvailable,o.quantity_available AS offerAvailable FROM nodaltra_agro_supply_offers o JOIN nodaltra_agro_lots l ON l.tenant_id=o.seller_tenant_id AND l.location_id=o.seller_location_id AND l.production_lot_id=o.production_lot_id WHERE o.seller_tenant_id=$1 AND o.seller_location_id=$2 AND o.supply_offer_id=$3 AND o.status IN ('draft','paused') FOR UPDATE OF o,l",[a.tenantId,a.locationId,id]);if(!q.rowCount)fail("OFFER_NOT_FOUND","No se encontró la oferta.",404);if(q.rows[0].qualityStatus!=="verified")fail("QUALITY_REVIEW_REQUIRED","Se necesita una inspección de calidad aprobada.",409);
+   if(["quarantined","recalled","expired","closed","sold"].includes(q.rows[0].lotStatus))fail("LOT_NOT_SELLABLE","El lote está inmovilizado, vencido o cerrado; una inspección aprobada no elimina esa restricción.",409);
+   if(q.rows[0].bestBefore&&new Date(q.rows[0].bestBefore)<new Date(new Date().toISOString().slice(0,10)))fail("LOT_EXPIRED","La fecha de vigencia del lote ha vencido.",409);
+   if(Number(q.rows[0].lotAvailable)<=0||Number(q.rows[0].offerAvailable)<=0)fail("LOT_NO_AVAILABLE_STOCK","No existe inventario disponible para publicar esta oferta.",409);
+   const evidence=await db.query("SELECT status FROM nodaltra_agro_quality_checks WHERE tenant_id=$1 AND location_id=$2 AND production_lot_id=$3 ORDER BY checked_at DESC LIMIT 1",[a.tenantId,a.locationId,q.rows[0].productionLotId]);if(!evidence.rowCount||evidence.rows[0].status!=="passed")fail("QUALITY_EVIDENCE_REQUIRED","La inspección más reciente no está aprobada; no se puede publicar.",409);
    await db.query("UPDATE nodaltra_agro_supply_offers SET status='published',updated_at=now() WHERE seller_tenant_id=$1 AND seller_location_id=$2 AND supply_offer_id=$3",[a.tenantId,a.locationId,id]);await db.query("UPDATE nodaltra_b2b_listings SET status='active',published=true,information_status='verified',updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND listing_id=$3",[a.tenantId,a.locationId,q.rows[0].listingId]);return {supplyOfferId:id,status:"published"};
   });return c.json({ok:true,offer});
  });
@@ -217,7 +570,7 @@ export function createAgroRouter(){
     if(!demand.rowCount)fail("DEMAND_NOT_FOUND","No se encontró la demanda.",404);
     if(!["open","partially_fulfilled"].includes(demand.rows[0].status))fail("DEMAND_NOT_OPEN","La demanda ya no está abierta.",409);
     const matched=await db.query(
-      "SELECT public.nodaltra_agro_match_demand($1,$2,$3) AS result",
+      "SELECT nodaltra_private.nodaltra_agro_match_demand($1,$2,$3) AS result",
       [a.tenantId,a.locationId,id]
     );
     return matched.rows[0].result;
@@ -236,7 +589,7 @@ r.get("/matches",async c=>c.json({matches:await scoped(c,"agro.read",async(db,a)
   if(key.length<12)fail("IDEMPOTENCY_REQUIRED","La clave debe tener al menos 12 caracteres.");
   const order=await scoped(c,"agro.manage",async(db,a,u)=>{
     const result=await db.query(
-      "SELECT public.nodaltra_agro_create_order_from_match($1,$2,$3,$4,$5,$6,$7::uuid) AS result",
+      "SELECT nodaltra_private.nodaltra_agro_create_order_from_match($1,$2,$3,$4,$5,$6,$7::uuid) AS result",
       [a.tenantId,a.locationId,matchId,quantity,key,optionalText(input.buyerNote,"nota del comprador",1000),u.userId]
     );
     return result.rows[0].result;
@@ -250,19 +603,27 @@ r.get("/orders",async c=>c.json({orders:await scoped(c,"agro.read",async(db,a)=>
  r.post("/orders/:orderId/decision",async c=>{
   origin(c);const id=uuid(c.req.param("orderId")),x=object(await read(c,8192)),decision=enumValue(x.decision,["accept","reject"],"decision");
   const order=await scoped(c,"agro.manage",async(db,a,u)=>{
-   const q=await db.query("UPDATE nodaltra_b2b_orders SET status=$4,decided_by=$5,decided_at=now(),seller_note=$6,updated_at=now() WHERE seller_tenant_id=$1 AND seller_location_id=$2 AND order_id=$3 AND status='submitted' RETURNING buyer_tenant_id AS buyerTenantId,buyer_location_id AS buyerLocationId,order_id AS orderId,status,total_minor AS totalMinor,currency",[a.tenantId,a.locationId,id,decision==="accept"?"accepted":"rejected",u.userId,optionalText(x.note,"nota",1000)]);if(!q.rowCount)fail("ORDER_NOT_DECIDABLE","La orden no existe o ya fue atendida.",409);if(decision==="reject")await db.query("SELECT public.nodaltra_agro_apply_order_transition($1,$2,$3)",[q.rows[0].buyerTenantId,q.rows[0].buyerLocationId,id]);return q.rows[0];
+   const q=await db.query("UPDATE nodaltra_b2b_orders SET status=$4,decided_by=$5,decided_at=now(),seller_note=$6,updated_at=now() WHERE seller_tenant_id=$1 AND seller_location_id=$2 AND order_id=$3 AND status='submitted' RETURNING buyer_tenant_id AS buyerTenantId,buyer_location_id AS buyerLocationId,order_id AS orderId,status,total_minor AS totalMinor,currency",[a.tenantId,a.locationId,id,decision==="accept"?"accepted":"rejected",u.userId,optionalText(x.note,"nota",1000)]);if(!q.rowCount)fail("ORDER_NOT_DECIDABLE","La orden no existe o ya fue atendida.",409);
+   await db.query("INSERT INTO nodaltra_b2b_order_events(actor_tenant_id,actor_location_id,event_id,order_id,buyer_tenant_id,buyer_location_id,event_type,actor_id,details) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb)",[a.tenantId,a.locationId,randomUUID(),id,q.rows[0].buyerTenantId,q.rows[0].buyerLocationId,decision==="accept"?"accepted":"rejected",u.userId,json({note:optionalText(x.note,"nota",1000)})]);
+   if(decision==="reject")await db.query("SELECT nodaltra_private.nodaltra_agro_apply_order_transition($1,$2,$3)",[q.rows[0].buyerTenantId,q.rows[0].buyerLocationId,id]);
+   return q.rows[0];
   });return c.json({ok:true,order});
  });
  r.post("/orders/:orderId/deliver",async c=>{
   origin(c);const id=uuid(c.req.param("orderId")),x=object(await read(c,8192));
-  const order=await scoped(c,"agro.manage",async(db,a)=>{
-   const q=await db.query("UPDATE nodaltra_b2b_orders SET status='delivered',seller_note=COALESCE($4,seller_note),updated_at=now() WHERE seller_tenant_id=$1 AND seller_location_id=$2 AND order_id=$3 AND status IN('accepted','processing','ready','dispatched') RETURNING order_id AS orderId,status,total_minor AS totalMinor,currency",[a.tenantId,a.locationId,id,optionalText(x.note,"nota",1000)]);if(!q.rowCount)fail("ORDER_NOT_DELIVERABLE","La orden no está lista para registrar la entrega.",409);return q.rows[0];
+  const order=await scoped(c,"agro.manage",async(db,a,u)=>{
+   const q=await db.query("UPDATE nodaltra_b2b_orders SET status='delivered',seller_note=COALESCE($4,seller_note),updated_at=now() WHERE seller_tenant_id=$1 AND seller_location_id=$2 AND order_id=$3 AND status IN('accepted','processing','ready','dispatched') RETURNING order_id AS orderId,buyer_tenant_id AS buyerTenantId,buyer_location_id AS buyerLocationId,status,total_minor AS totalMinor,currency",[a.tenantId,a.locationId,id,optionalText(x.note,"nota",1000)]);if(!q.rowCount)fail("ORDER_NOT_DELIVERABLE","La orden no está lista para registrar la entrega.",409);
+   await db.query("INSERT INTO nodaltra_b2b_order_events(actor_tenant_id,actor_location_id,event_id,order_id,buyer_tenant_id,buyer_location_id,event_type,actor_id,details) VALUES($1,$2,$3,$4,$5,$6,'delivered',$7,$8::jsonb)",[a.tenantId,a.locationId,randomUUID(),id,q.rows[0].buyerTenantId,q.rows[0].buyerLocationId,u.userId,json({note:optionalText(x.note,"nota",1000)})]);
+   return q.rows[0];
   });return c.json({ok:true,order});
  });
  r.post("/orders/:orderId/confirm-receipt",async c=>{
   origin(c);const id=uuid(c.req.param("orderId"));
-  const order=await scoped(c,"agro.manage",async(db,a)=>{
-   const q=await db.query("UPDATE nodaltra_b2b_orders SET status='completed',updated_at=now() WHERE buyer_tenant_id=$1 AND buyer_location_id=$2 AND order_id=$3 AND status='delivered' RETURNING order_id AS orderId,status,total_minor AS totalMinor,currency",[a.tenantId,a.locationId,id]);if(!q.rowCount)fail("RECEIPT_NOT_CONFIRMABLE","No existe una entrega pendiente de confirmación.",409);await db.query("SELECT public.nodaltra_agro_apply_order_transition($1,$2,$3)",[a.tenantId,a.locationId,id]);return q.rows[0];
+  const order=await scoped(c,"agro.manage",async(db,a,u)=>{
+   const q=await db.query("UPDATE nodaltra_b2b_orders SET status='completed',updated_at=now() WHERE buyer_tenant_id=$1 AND buyer_location_id=$2 AND order_id=$3 AND status='delivered' RETURNING order_id AS orderId,buyer_tenant_id AS buyerTenantId,buyer_location_id AS buyerLocationId,status,total_minor AS totalMinor,currency",[a.tenantId,a.locationId,id]);if(!q.rowCount)fail("RECEIPT_NOT_CONFIRMABLE","No existe una entrega pendiente de confirmación.",409);
+   await db.query("INSERT INTO nodaltra_b2b_order_events(actor_tenant_id,actor_location_id,event_id,order_id,buyer_tenant_id,buyer_location_id,event_type,actor_id,details) VALUES($1,$2,$3,$4,$5,$6,'completed',$7,'{}'::jsonb)",[a.tenantId,a.locationId,randomUUID(),id,q.rows[0].buyerTenantId,q.rows[0].buyerLocationId,u.userId]);
+   await db.query("SELECT nodaltra_private.nodaltra_agro_apply_order_transition($1,$2,$3)",[a.tenantId,a.locationId,id]);
+   return q.rows[0];
   });return c.json({ok:true,order,message:"Recepción confirmada; inventario marcado como vendido. La liquidación financiera se registra por separado."});
  });
 

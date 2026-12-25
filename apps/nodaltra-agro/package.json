@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "cf dev",
     "build": "vite build",
-    "test": "node --check src/index.mjs && node --check src/routes.mjs && node --check src/domain.mjs && node --test",
+    "test": "node --check src/index.mjs && node --check src/routes.mjs && node --check src/domain.mjs && node --check src/intelligence.mjs && node --test",
     "check:deploy": "node scripts/check-deploy-config.mjs",
     "check:budget": "node scripts/check-bundle-budget.mjs",
     "deploy": "npm run check:deploy && cf deploy"

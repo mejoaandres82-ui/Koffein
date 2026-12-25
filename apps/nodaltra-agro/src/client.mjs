@@ -1,8 +1,8 @@
 import "./styles.css";
 
 const root=document.querySelector("#app"),toastNode=document.querySelector("#toast");
-const state={user:null,scopes:[],scope:null,tab:"home",data:{},caseDetail:null};
-const nav=[["home","Resumen"],["production","Producción"],["cases","Trámites"],["costs","Costos y pérdidas"],["market","Compras y ventas"],["orders","Pedidos"]];
+const state={user:null,scopes:[],scope:null,tab:"home",data:{},caseDetail:null,intelProposal:null,intelRecordText:"",intelAssessment:null};
+const nav=[["home","Resumen"],["intelligence","Inteligencia"],["production","Producción"],["cases","Trámites"],["costs","Costos y pérdidas"],["market","Compras y ventas"],["orders","Pedidos"]];
 const states=[["MX-AGS","Aguascalientes"],["MX-BCN","Baja California"],["MX-BCS","Baja California Sur"],["MX-CAM","Campeche"],["MX-CHP","Chiapas"],["MX-CHH","Chihuahua"],["MX-CMX","Ciudad de México"],["MX-COA","Coahuila"],["MX-COL","Colima"],["MX-DUR","Durango"],["MX-GUA","Guanajuato"],["MX-GRO","Guerrero"],["MX-HID","Hidalgo"],["MX-JAL","Jalisco"],["MX-MEX","México"],["MX-MIC","Michoacán"],["MX-MOR","Morelos"],["MX-NAY","Nayarit"],["MX-NLE","Nuevo León"],["MX-OAX","Oaxaca"],["MX-PUE","Puebla"],["MX-QRO","Querétaro"],["MX-ROO","Quintana Roo"],["MX-SLP","San Luis Potosí"],["MX-SIN","Sinaloa"],["MX-SON","Sonora"],["MX-TAB","Tabasco"],["MX-TAM","Tamaulipas"],["MX-TLA","Tlaxcala"],["MX-VER","Veracruz"],["MX-YUC","Yucatán"],["MX-ZAC","Zacatecas"]];
 const categories=[["crop","Agrícola"],["livestock","Pecuario"],["dairy","Leche"],["eggs","Huevo"],["honey","Miel"],["aquaculture","Acuícola"],["feed","Forraje"],["processed","Procesado"],["inputs","Insumos"],["other","Otro"]];
 const cases=[["government_support","Apoyos públicos"],["water_rights","Agua y concesiones"],["energy","Electricidad / PEUA"],["insurance","Seguro"],["climate_loss","Siniestro climático"],["crop_health","Sanidad vegetal"],["animal_health","Sanidad animal"],["movement_compliance","Movilización"],["finance","Financiamiento"],["commercial","Comercialización"],["input_supply","Insumos"],["labor","Mano de obra"],["security","Seguridad"],["machinery","Maquinaria"],["other","Otro"]];
@@ -18,12 +18,12 @@ async function api(path,options={},retry=true){
  if(options.body&&!h.has("content-type"))h.set("content-type","application/json");
  let r=await fetch(path,{...options,headers:h,credentials:"same-origin",cache:"no-store"});
  if(r.status===401&&retry&&!path.includes("/auth/login")){const refresh=await fetch("/api/auth/refresh",{method:"POST",credentials:"same-origin"});if(refresh.ok)r=await fetch(path,{...options,headers:h,credentials:"same-origin",cache:"no-store"});}
- const body=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(body.message||body.error||"No se pudo completar la operación.");e.status=r.status;throw e;}return body;
+ const body=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(body.message||body.error||"No se pudo completar la operación.");e.status=r.status;e.body=body;throw e;}return body;
 }
 async function refreshData(){
- const routes={overview:"/api/agro/overview",units:"/api/agro/units",cycles:"/api/agro/cycles",lots:"/api/agro/lots",cases:"/api/agro/cases",costs:"/api/agro/costs",documents:"/api/agro/documents",offers:"/api/agro/offers",demands:"/api/agro/market/demand",supply:"/api/agro/market/supply",matches:"/api/agro/matches",orders:"/api/agro/orders",workflows:"/api/agro/workflows"};
+ const routes={overview:"/api/agro/overview",units:"/api/agro/units",cycles:"/api/agro/cycles",lots:"/api/agro/lots",cases:"/api/agro/cases",costs:"/api/agro/costs",documents:"/api/agro/documents",offers:"/api/agro/offers",demands:"/api/agro/market/demand",supply:"/api/agro/market/supply",matches:"/api/agro/matches",orders:"/api/agro/orders",workflows:"/api/agro/workflows",intelligenceRules:"/api/agro/intelligence/rules",intelligenceHistory:"/api/agro/intelligence/history"};
  const result=await Promise.allSettled(Object.entries(routes).map(async([k,url])=>({k,p:await api(url)})));
- for(const item of result)if(item.status==="fulfilled"){const {k,p}=item.value;state.data[k]=p[k]??p.items??p.overview??[];}
+ for(const item of result)if(item.status==="fulfilled"){const {k,p}=item.value;state.data[k]=p[k]??p.items??p.overview??p;}
 }
 function login(message=""){
  root.innerHTML='<main class="auth"><section class="auth-brand"><div class="brand"><span class="mark">N.</span><span><b>NODALTRA</b><small>AGRO · PRODUCTOR WORKBENCH</small></span></div><div><span class="eyebrow">OPERACIÓN AGROPECUARIA</span><h1>Tu producción.<br><em>Todo conectado.</em></h1><p>Producción, trámites, costos, compradores y seguimiento desde un solo espacio.</p></div><small class="foot">MÉXICO · AGRICULTURA Y PECUARIA</small></section><section class="auth-main"><form id="login"><span class="eyebrow">ACCESO SEGURO</span><h2>Iniciar sesión</h2><p class="muted">Utiliza la cuenta invitada por tu organización.</p>'+(message?'<p class="error-note">'+esc(message)+'</p>':'')+'<label>Correo electrónico<input name="email" type="email" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label><button class="primary full">Entrar <span>→</span></button><small class="hint">El acceso se administra mediante invitaciones y permisos.</small></form></section></main>';
@@ -80,9 +80,9 @@ function caseTable(){
 function costsPage(){
  return heading("CONTROL ECONÓMICO","Costos y pérdidas","Conserva el historial por unidad, ciclo y lote.")+
  panel("Registrar gasto",'<form id="cost-form" class="form-grid four">'+selectField("Concepto","expenseType",[["seed","Semilla"],["fertilizer","Fertilizante"],["crop_protection","Sanidad vegetal"],["feed","Alimentación animal"],["veterinary","Veterinario"],["labor","Mano de obra"],["machinery","Maquinaria"],["fuel","Combustible"],["electricity","Electricidad"],["water","Agua"],["irrigation","Riego"],["packaging","Empaque"],["storage","Almacenamiento"],["transport","Transporte"],["insurance","Seguro"],["finance","Financiamiento"],["repair","Reparación"],["other","Otro"]])+formField("Descripción","description","text","required")+formField("Importe (pesos)","amount","number",'min=".01" step=".01" required')+formField("Fecha","occurredAt","date","required")+selectField("Unidad","productionUnitId",(state.data.units||[]).map(x=>[x.productionUnitId,x.name]))+selectField("Ciclo","productionCycleId",(state.data.cycles||[]).map(x=>[x.productionCycleId,x.productName]))+formField("Proveedor","supplierName")+formField("Factura","invoiceReference")+'<button class="primary">Guardar gasto</button></form>')+
- panel("Registrar pérdida",'<form id="loss-form" class="form-grid four">'+selectField("Lote","productionLotId",(state.data.lots||[]).map(x=>[x.productionLotId,x.lotCode+" · "+x.productName]))+selectField("Tipo","eventType",[["weather","Clima"],["drought","Sequía"],["flood","Inundación"],["pest","Plaga"],["disease","Enfermedad"],["mortality","Mortalidad"],["spoilage","Deterioro"],["storage","Almacenamiento"],["transport","Transporte"],["quality_rejection","Rechazo"],["theft","Robo"],["handling","Manejo"],["other","Otro"]])+formField("Cantidad","quantity","number",'min=".001" step="any" required')+formField("Unidad","quantityUnit","text","required")+formField("Valor estimado (pesos)","estimatedValue","number",'min="0" step=".01"')+formField("Causa","rootCause")+formField("Acción correctiva","correctiveAction")+'<button class="primary">Registrar pérdida</button></form>')+
+ panel("Registrar pérdida",'<form id="loss-form" class="form-grid four">'+selectField("Lote","productionLotId",(state.data.lots||[]).map(x=>[x.productionLotId,x.lotCode+" · "+x.productName]))+selectField("Tipo","eventType",[["weather","Clima"],["drought","Sequía"],["flood","Inundación"],["pest","Plaga"],["disease","Enfermedad"],["mortality","Mortalidad"],["spoilage","Deterioro"],["storage","Almacenamiento"],["transport","Transporte"],["quality_rejection","Rechazo"],["theft","Robo"],["handling","Manejo"],["other","Otro"]])+formField("Cantidad","quantity","number",'min=".001" step="any" required')+formField("Unidad","quantityUnit","text","required")+formField("Fecha y hora local del evento","occurredAt","datetime-local","required")+formField("Valor estimado (pesos)","estimatedValue","number",'min="0" step=".01"')+formField("Causa","rootCause")+formField("Acción correctiva","correctiveAction")+'<button class="primary">Registrar pérdida</button></form>')+
  panel("Historial de costos",rows(["Fecha","Concepto","Proveedor","Importe"],(state.data.costs||[]).map(x=>[fmt(x.occurredAt),x.description,x.supplierName||"—",money(x.amountMinor,x.currency)])))+
- panel("Registrar documento",'<form id="document-form" class="form-grid four">'+formField("Tipo","documentType","text","required")+formField("Nombre de archivo","fileName","text","required")+formField("Emisor","issuer")+formField("Folio","documentNumber")+formField("Emisión","issuedAt","date")+formField("Vigencia","expiresAt","date")+'<label class="wide">Referencia privada HTTPS<input type="url" name="storageRef" placeholder="https://repositorio-privado/…"></label><button class="primary">Registrar metadatos</button></form><p class="note">Esta versión no almacena archivos: solo metadatos y referencias HTTPS. No uses enlaces públicos ni adjuntes documentos personales hasta conectar almacenamiento privado.</p>'+rows(["Documento","Tipo","Emisor","Vigencia","Verificación"],(state.data.documents||[]).map(x=>[x.fileName,x.documentType,x.issuer,fmt(x.expiresAt),x.verificationStatus])));
+ panel("Registrar documento",'<form id="document-form" class="form-grid four">'+formField("Tipo","documentType","text","required")+formField("Nombre de archivo","fileName","text","required")+formField("Emisor","issuer")+formField("Folio","documentNumber")+formField("Emisión","issuedAt","date")+formField("Vigencia","expiresAt","date")+'<button class="primary">Registrar metadatos</button></form><p class="note">Esta versión no almacena archivos. El motor no marca documentos como verificados sin archivo privado, integridad criptográfica y revisión del emisor.</p>'+rows(["Documento","Tipo","Emisor","Vigencia","Verificación"],(state.data.documents||[]).map(x=>[x.fileName,x.documentType,x.issuer,fmt(x.expiresAt),x.verificationStatus])));
 }
 function marketPage(){
  const canManage=(state.scope.permissions||[]).includes("agro.manage"),canQuality=(state.scope.permissions||[]).includes("agro.quality.verify");
@@ -92,23 +92,83 @@ function marketPage(){
  return heading("ABASTECIMIENTO Y VENTA","Mercado agropecuario","Publica lotes, registra necesidades de compra y encuentra oferta compatible.")+
  '<div class="grid two">'+panel("Crear oferta",'<form id="offer-form" class="form-grid">'+selectField("Lote","productionLotId",(state.data.lots||[]).filter(x=>Number(x.quantityAvailable)>0).map(x=>[x.productionLotId,x.lotCode+" · "+x.productName]))+formField("Cantidad ofrecida","quantityOffered","number",'min=".001" step="any" required')+formField("Cantidad mínima","minimumQuantity","number",'min=".001" step="any" required')+formField("Precio unitario (pesos)","price","number",'min="0" step=".01" required')+'<button class="primary">Crear borrador</button></form><p class="note">La oferta requiere una inspección de calidad aprobada antes de publicarse.</p>')+
  panel("Crear demanda",'<form id="demand-form" class="form-grid">'+formField("Producto","productName","text","required")+selectField("Categoría","productCategory",categories)+formField("Cantidad requerida","quantityRequested","number",'min=".001" step="any" required')+formField("Unidad","quantityUnit","text","required")+selectField("Destino","destinationStateCode",states)+formField("Precio objetivo (pesos)","targetPrice","number",'min="0" step=".01"')+selectField("Visibilidad","visibility",[["private","Privada"],["public","Pública"]])+'<button class="primary">Crear demanda</button></form>')+'</div>'+
- (canQuality?panel("Inspección de calidad",'<form id="quality-form" class="form-grid">'+selectField("Lote","productionLotId",(state.data.lots||[]).map(x=>[x.productionLotId,x.lotCode+" · "+x.productName]))+formField("Inspección","checkType","text","required")+selectField("Resultado","status",[["passed","Aprobado"],["conditional","Condicionado"],["failed","Rechazado"]])+formField("Método","method")+'<button class="primary">Guardar inspección</button></form>'):"")+
+ (canQuality?panel("Inspección de calidad",'<form id="quality-form" class="form-grid">'+selectField("Lote","productionLotId",(state.data.lots||[]).map(x=>[x.productionLotId,x.lotCode+" · "+x.productName]))+formField("Inspección","checkType","text","required")+selectField("Resultado","status",[["passed","Aprobado"],["conditional","Condicionado"],["failed","Rechazado"]])+formField("Método","method","text","required")+formField("Referencia HTTPS de evidencia","evidenceReference","url","required")+'<button class="primary">Guardar inspección</button></form>'):"")+
  panel("Mis ofertas",offerRows)+panel("Oferta nacional publicada",rows(["Producto","Cantidad","Precio","Ubicación","Calidad"],supply.map(x=>[x.productName,x.quantityAvailable+" "+x.quantityUnit,money(x.priceMinor,x.currency),(x.municipalityName||"—")+", "+x.stateCode,x.qualityStatus])))+
  panel("Mis demandas",demandRows)+panel("Coincidencias",rows(["Producto","Disponible","Precio","Origen","Puntaje"],matches.map(x=>[x.productName,x.quantityAvailable+" "+x.quantityUnit,money(x.priceMinor,x.currency),(x.municipalityName||"—")+", "+x.stateCode,x.matchScore])));
 }
+
+const intelTypes=[["auto","Detectar automáticamente"],["production_unit","Unidad productiva"],["production_cycle","Ciclo productivo"],["production_lot","Lote de producción"],["loss","Merma / siniestro"],["cost","Gasto / costo"],["demand","Demanda de compra"],["offer","Oferta de venta"],["case","Trámite / expediente"],["document","Metadatos de documento"]];
+function intelligencePage(){
+ const proposal=state.intelProposal;
+ const report=state.intelAssessment;
+ const type=proposal?.entityType||$("#intel-type")?.value||"";
+ const findings=(report?.findings||proposal?.findings||[]);
+ const ruleList=state.data.intelligenceRules?.rules||[];
+ const ruleCounts={total:state.data.intelligenceRules?.total||ruleList.length,enforced:ruleList.filter(x=>x.executionStatus==="enforced").length,advisory:ruleList.filter(x=>x.executionStatus==="advisory").length,planned:ruleList.filter(x=>x.executionStatus==="planned").length};
+ const warningHtml=findings.map(f=>'<div class="intel-finding '+(f.severity==="block"?"blocked":f.severity==="review"?"review":"")+'"><b>'+esc(f.ruleCode)+' · '+esc(f.title)+'</b><p>'+esc(f.message)+'</p><small>'+esc(f.severity==="block"?"BLOQUEANTE":f.severity==="review"?"REQUIERE CONFIRMACIÓN":"AVISO")+'</small></div>').join("");
+ const accepted=report?.findings?.filter(x=>x.severity==="review")||[];
+ return heading("SISTEMA DE INTELIGENCIA","Captura asistida y control de integridad","Describe lo que ocurrió. El motor interpreta, normaliza, contrasta reglas y detiene cualquier registro ambiguo o contradictorio.")+
+ panel("1. Describe la operación",'<p class="note">Ejemplos: “Coseché 2 toneladas de maíz el 2026-10-01”, “Tuve una merma de 30 kg por granizo ayer” o “Pagué 3500 pesos de fertilizante”. No escribas contraseñas ni datos bancarios.</p><div class="form-grid"><label class="wide">¿Qué sucedió?<textarea id="intel-text" rows="4" maxlength="3000" placeholder="Escribe como se lo explicarías a un encargado de producción…">'+esc(state.intelText||"")+'</textarea></label><label>Tipo de operación<select id="intel-type">'+opts(intelTypes)+'</select></label><button id="intel-analyze" class="primary">Interpretar descripción →</button></div>')+
+ (proposal?panel("2. Interpretación propuesta",'<div class="intel-status">'+esc(proposal.status||"")+' · Motor '+esc(proposal.engineVersion||"")+'</div><p class="note">'+esc(proposal.disclaimer||"Los campos detectados no son datos verificados.")+'</p><label>Registro estructurado (puedes corregirlo o completar los campos faltantes)<textarea id="intel-record" rows="12" spellcheck="false">'+esc(state.intelRecordText||JSON.stringify(proposal.proposedRecord||{},null,2))+'</textarea></label><div class="intel-grid">'+warningHtml+'</div><div class="intel-actions"><button id="intel-evaluate" class="secondary">3. Comprobar reglas y relaciones</button></div>'): "")+
+ (report?panel("3. Resultado de validación",'<div class="intel-status">'+esc(report.status)+' · '+(report.evaluatedRuleCount||0)+' reglas evaluadas de '+(report.ruleCatalogCount||ruleCounts.total)+' catalogadas</div><p class="note">La evaluación también contrasta la unidad, el ciclo, el lote y el inventario existente dentro de la organización activa.</p><div class="intel-grid">'+warningHtml+'</div>'+
+ (accepted.length?'<div class="intel-accept"><b>Confirmación de avisos</b><p class="note">Marca cada aviso que revisaste. Esto no elimina su trazabilidad ni transforma declaraciones en hechos verificados.</p>'+accepted.map(f=>'<label class="intel-check"><input type="checkbox" data-accept-warning="'+esc(f.ruleCode)+'"> Confirmo que revisé: '+esc(f.title)+'</label>').join("")+'</div>':"")+
+ (report.status!=="blocked"?'<div class="intel-actions"><button id="intel-register" class="primary">4. Confirmar y registrar</button></div>':'<p class="intel-stop">Registro detenido. Corrige los hallazgos bloqueantes y vuelve a evaluar.</p>')+
+ '<p class="note">El resultado y sus reglas se guardan en un historial auditable. No se conserva el texto original: se conserva su huella SHA-256, la propuesta estructurada y los hallazgos.</p>'): "")+
+ panel("Cobertura del motor",'<div class="intel-stats"><div><b>'+ruleCounts.total+'</b><small>reglas catalogadas</small></div><div><b>'+ruleCounts.enforced+'</b><small>controles ejecutados</small></div><div><b>'+ruleCounts.advisory+'</b><small>requieren revisión</small></div><div><b>'+ruleCounts.planned+'</b><small>pendientes de integrar</small></div></div><p class="note">Los controles de identidad, fechas, unidades, geografía, inventario, mermas, costos y flujo comercial están en las operaciones conectadas. Los controles pecuarios individuales, sensores, trazabilidad avanzada y predicción permanecen catalogados como pendientes hasta conectar sus módulos y pruebas. La IA determinista no inventa campos y exige confirmación.</p>')+
+ panel("Historial de validaciones",rows(["Operación","Estado","Motor","Fecha"],(state.data.intelligenceHistory?.runs||[]).map(x=>[x.operation,x.status,x.engineVersion,fmt(x.createdAt)])));
+}
+
 function ordersPage(){
  return heading("OPERACIÓN COMERCIAL","Pedidos y entregas","Seguimiento del pedido, confirmación de entrega y recepción.")+
  panel("Pedidos",rows(["Pedido","Rol","Producto","Cantidad","Total","Estado","Fecha"],(state.data.orders||[]).map(x=>[x.orderId,x.isBuyer?"Comprador":"Vendedor",x.item?.productName||x.item?.title,x.quantity,money(x.totalMinor,x.currency),x.status,fmt(x.createdAt)])))+
  panel("Estados de operación",'<div class="steps"><span>Solicitado</span><span>Aceptado</span><span>Preparado / despachado</span><span>Entregado</span><span>Recepción confirmada</span></div><p class="note">La recepción confirma inventario vendido. La cobranza bancaria, CFDI, conciliación y dispersión a productores no están integradas en esta versión.</p>');
 }
 function render(){
- const views={home,production,cases:casesPage,costs:costsPage,market:marketPage,orders:ordersPage};
+ const views={home,intelligence:intelligencePage,production,cases:casesPage,costs:costsPage,market:marketPage,orders:ordersPage};
  root.innerHTML='<div class="shell"><aside class="sidebar"><div class="brand"><span class="mark">N.</span><span><b>NODALTRA</b><small>AGRO OPERATIONS</small></span></div><div class="profile"><span class="avatar">'+esc((state.user?.displayName||state.user?.email||"P").slice(0,1).toUpperCase())+'</span><div><b>'+esc(state.user?.displayName||state.user?.email)+'</b><small>'+esc(state.scope.tenantName)+'</small></div></div><nav>'+nav.map(([id,label])=>'<button data-tab="'+id+'" class="'+(state.tab===id?"active":"")+'">'+label+'</button>').join("")+'</nav><div class="side-bottom"><span><i class="online-dot"></i>Espacio seguro</span><button id="logout" class="logout">Cerrar sesión</button></div></aside><main class="workspace"><header class="topbar"><div><span class="eyebrow">PRODUCTOR WORKBENCH</span><b>'+esc(state.scope.locationName)+'</b></div><div class="scope-select"><select id="scope">'+state.scopes.map((x,i)=>'<option value="'+i+'" '+(x===state.scope?"selected":"")+'>'+esc(x.tenantName)+" · "+esc(x.locationName)+'</option>').join("")+'</select></div><button id="refresh" class="secondary small">Actualizar ↻</button></header><section class="page">'+(views[state.tab]||home)()+'</section></main></div>';
  root.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;state.caseDetail=null;render();});
  $("#logout").onclick=logout;
  $("#scope").onchange=async e=>{state.scope=state.scopes[Number(e.target.value)];sessionStorage.setItem("nodaltra.agro.scope",JSON.stringify({tenantId:state.scope.tenantId,locationId:state.scope.locationId}));state.caseDetail=null;await refreshData();render();};
  $("#refresh").onclick=async()=>{await refreshData();render();flash("Información actualizada.");};
  bindForms();
+ $("#intel-analyze")?.addEventListener("click",async()=>{
+  try{
+   state.intelText=$("#intel-text").value;
+   const targetType=$("#intel-type").value;
+   const result=await api("/api/agro/intelligence/interpret",{method:"POST",body:JSON.stringify({text:state.intelText,...(targetType!=="auto"?{targetType}:{})})});
+   state.intelProposal=result;state.intelAssessment=null;
+   state.intelRecordText=JSON.stringify(result.proposedRecord||{},null,2);
+   render();flash("Interpretación generada. Revisa cada campo antes de continuar.");
+  }catch(e){if(e.body){state.intelProposal=e.body;state.intelRecordText=JSON.stringify(e.body.proposedRecord||{},null,2);render();}flash(e.message,true);}
+ });
+ $("#intel-evaluate")?.addEventListener("click",async()=>{
+  try{
+   const record=JSON.parse($("#intel-record").value);
+   const entityType=state.intelProposal?.entityType;
+   if(!entityType)throw new Error("Selecciona un tipo de operación y vuelve a interpretar.");
+   const result=await api("/api/agro/intelligence/evaluate",{method:"POST",body:JSON.stringify({entityType,record})});
+   state.intelRecordText=JSON.stringify(record,null,2);state.intelAssessment=result.assessment;render();
+   flash(result.assessment.status==="blocked"?"Se detectaron errores que impiden guardar.":"Evaluación terminada.");
+  }catch(e){
+   if(e.body?.assessment){state.intelAssessment=e.body.assessment;state.intelRecordText=$("#intel-record")?.value||state.intelRecordText;render();}
+   flash(e.message,true);
+  }
+ });
+ $("#intel-register")?.addEventListener("click",async()=>{
+  try{
+   const record=JSON.parse($("#intel-record").value);
+   if(!record.idempotencyKey)record.idempotencyKey=crypto.randomUUID();
+   state.intelRecordText=JSON.stringify(record,null,2);
+   $("#intel-record").value=state.intelRecordText;
+   const acceptedWarnings=[...root.querySelectorAll("[data-accept-warning]:checked")].map(x=>x.dataset.acceptWarning);
+   const result=await api("/api/agro/intelligence/register",{method:"POST",body:JSON.stringify({entityType:state.intelProposal?.entityType,record,confirm:true,acceptedWarnings})});
+   state.intelProposal=null;state.intelAssessment=null;state.intelRecordText="";state.intelText="";
+   await refreshData();render();flash(result.message||"Registro guardado.");
+  }catch(e){
+   if(e.body?.findings){state.intelAssessment={status:e.body.status,findings:e.body.findings,appliedRules:state.data.intelligenceRules?.total||52};render();}
+   flash(e.message,true);
+  }
+ });
  root.querySelectorAll(".open-case").forEach(b=>b.onclick=async()=>{try{state.caseDetail=await api("/api/agro/cases/"+b.dataset.id);render();}catch(e){flash(e.message,true);}});
  $("#close-case")?.addEventListener("click",()=>{state.caseDetail=null;render();});
  root.querySelectorAll(".complete-task").forEach(b=>b.onclick=async()=>{try{await api("/api/agro/cases/"+state.caseDetail.case.caseId+"/tasks/"+b.dataset.task,{method:"PATCH",body:JSON.stringify({status:"completed",expectedVersion:Number(b.dataset.version)})});state.caseDetail=await api("/api/agro/cases/"+state.caseDetail.case.caseId);await refreshData();render();flash("Tarea completada.");}catch(e){flash(e.message,true);}});
@@ -118,18 +178,92 @@ function render(){
 }
 function bind(id,fn){
  const form=$("#"+id);if(!form)return;
- form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector("button");b.disabled=true;try{await fn(fd(form));await refreshData();render();flash("Registro guardado.");}catch(err){b.disabled=false;flash(err.message,true);}};
+ form.dataset.idempotencyKey=form.dataset.idempotencyKey||crypto.randomUUID();
+ form.addEventListener("input",()=>{form.dataset.idempotencyKey=crypto.randomUUID();});
+ form.onsubmit=async e=>{
+  e.preventDefault();const b=form.querySelector("button");b.disabled=true;
+  const data=fd(form);data.idempotencyKey=data.idempotencyKey||form.dataset.idempotencyKey;
+  try{await fn(data);await refreshData();render();flash("Registro validado y guardado.");}
+  catch(err){b.disabled=false;flash(err.message,true);}
+ };
+}
+async function registerWithIntelligence(entityType,record){
+ if(!record.idempotencyKey)record.idempotencyKey=crypto.randomUUID();
+ const evaluated=await api("/api/agro/intelligence/evaluate",{method:"POST",body:JSON.stringify({entityType,record})});
+ const assessment=evaluated.assessment;
+ if(assessment.status==="blocked"){
+  const messages=(assessment.findings||[]).filter(x=>x.severity==="block").map(x=>x.ruleCode+": "+x.message);
+  throw new Error("Registro bloqueado por el motor de integridad. "+messages.join(" "));
+ }
+ const warnings=(assessment.findings||[]).filter(x=>x.severity==="review");
+ const acceptedWarnings=warnings.map(x=>x.ruleCode);
+ if(warnings.length&&!window.confirm("El motor detectó avisos que requieren revisión:\n\n"+warnings.map(x=>x.ruleCode+" · "+x.message).join("\n\n")+"\n\n¿Confirmas que revisaste estos avisos y que los datos declarados son correctos?")){
+  throw new Error("Registro cancelado. No se guardó ningún dato.");
+ }
+ return api("/api/agro/intelligence/register",{method:"POST",body:JSON.stringify({entityType,record,confirm:true,acceptedWarnings})});
 }
 function bindForms(){
- bind("unit-form",async f=>{const st=states.find(x=>x[0]===f.stateCode);if(!st)throw new Error("Selecciona un estado válido.");f.stateName=st[1];if(f.productiveArea==="")f.productiveArea=null;else f.productiveArea=Number(f.productiveArea);return api("/api/agro/units",{method:"POST",body:JSON.stringify(f)});});
- bind("cycle-form",async f=>{if(f.plannedQuantity==="")f.plannedQuantity=null;else f.plannedQuantity=Number(f.plannedQuantity);if(f.expectedEndsOn==="")f.expectedEndsOn=null;return api("/api/agro/cycles",{method:"POST",body:JSON.stringify(f)});});
- bind("lot-form",async f=>{const unit=(state.data.units||[]).find(x=>x.productionUnitId===f.productionUnitId);if(!unit)throw new Error("Selecciona una unidad válida.");f.stateCode=unit.stateCode;if(!f.municipalityName)f.municipalityName=unit.municipalityName;f.quantityProduced=Number(f.quantityProduced);f.indicativePriceMinor=f.indicativePriceMinor?Number(f.indicativePriceMinor):null;for(const k of ["productionCycleId","producedOn","harvestOn","bestBefore"])if(!f[k])delete f[k];return api("/api/agro/lots",{method:"POST",body:JSON.stringify(f)});});
- bind("case-form",async f=>{if(!f.workflowCode)delete f.workflowCode;f.idempotencyKey=crypto.randomUUID();return api("/api/agro/cases",{method:"POST",body:JSON.stringify(f)});});
- bind("cost-form",async f=>{f.amountMinor=Math.round(Number(f.amount)*100);delete f.amount;f.idempotencyKey=crypto.randomUUID();for(const k of ["productionUnitId","productionCycleId","supplierName","invoiceReference"])if(!f[k])delete f[k];return api("/api/agro/costs",{method:"POST",body:JSON.stringify(f)});});
- bind("loss-form",async f=>{f.quantity=Number(f.quantity);f.estimatedValueMinor=f.estimatedValue?Math.round(Number(f.estimatedValue)*100):null;delete f.estimatedValue;f.idempotencyKey=crypto.randomUUID();return api("/api/agro/losses",{method:"POST",body:JSON.stringify(f)});});
- bind("document-form",async f=>{f.storageMode=f.storageRef?"external_reference":"not_attached";if(!f.storageRef)delete f.storageRef;return api("/api/agro/documents",{method:"POST",body:JSON.stringify(f)});});
- bind("offer-form",async f=>{f.quantityOffered=Number(f.quantityOffered);f.minimumQuantity=Number(f.minimumQuantity);f.priceMinor=Math.round(Number(f.price)*100);delete f.price;f.currency="MXN";return api("/api/agro/offers",{method:"POST",body:JSON.stringify(f)});});
- bind("demand-form",async f=>{f.quantityRequested=Number(f.quantityRequested);f.targetPriceMinor=f.targetPrice?Math.round(Number(f.targetPrice)*100):null;delete f.targetPrice;f.currency="MXN";return api("/api/agro/demands",{method:"POST",body:JSON.stringify(f)});});
- bind("quality-form",async f=>api("/api/agro/quality-checks",{method:"POST",body:JSON.stringify(f)}));
+ bind("unit-form",async f=>{
+  const st=states.find(x=>x[0]===f.stateCode);if(!st)throw new Error("Selecciona un estado válido.");
+  f.stateName=st[1];
+  if(f.productiveArea==="")f.productiveArea=null;else f.productiveArea=Number(f.productiveArea);
+  return registerWithIntelligence("production_unit",f);
+ });
+ bind("cycle-form",async f=>{
+  if(f.plannedQuantity==="")f.plannedQuantity=null;else f.plannedQuantity=Number(f.plannedQuantity);
+  if(f.expectedEndsOn==="")f.expectedEndsOn=null;
+  
+  return registerWithIntelligence("production_cycle",f);
+ });
+ bind("lot-form",async f=>{
+  const unit=(state.data.units||[]).find(x=>x.productionUnitId===f.productionUnitId);if(!unit)throw new Error("Selecciona una unidad válida.");
+  f.stateCode=unit.stateCode;f.municipalityCode=unit.municipalityCode||null;f.municipalityName=unit.municipalityName||null;
+  f.quantityProduced=Number(f.quantityProduced);f.indicativePriceMinor=f.indicativePriceMinor?Number(f.indicativePriceMinor):null;
+  for(const k of ["productionCycleId","producedOn","harvestOn","bestBefore"])if(!f[k])delete f[k];
+  
+  return registerWithIntelligence("production_lot",f);
+ });
+ bind("case-form",async f=>{
+  if(!f.workflowCode)delete f.workflowCode;
+  return registerWithIntelligence("case",f);
+ });
+ bind("cost-form",async f=>{
+  f.amountMinor=Math.round(Number(f.amount)*100);delete f.amount;
+  
+  for(const k of ["productionUnitId","productionCycleId","supplierName","invoiceReference"])if(!f[k])delete f[k];
+  return registerWithIntelligence("cost",f);
+ });
+ bind("loss-form",async f=>{
+  f.quantity=Number(f.quantity);f.estimatedValueMinor=f.estimatedValue?Math.round(Number(f.estimatedValue)*100):null;
+  delete f.estimatedValue;f.currency="MXN";
+  if(!f.occurredAt)throw new Error("Indica la fecha y hora real de la merma. No se asignará la fecha actual automáticamente.");
+  const occurredAt=new Date(f.occurredAt);
+  if(Number.isNaN(occurredAt.valueOf()))throw new Error("La fecha y hora de la merma no son válidas.");
+  f.occurredAt=occurredAt.toISOString();
+  return registerWithIntelligence("loss",f);
+ });
+ bind("document-form",async f=>{
+  if(f.storageRef)throw new Error("El almacenamiento privado aún no está conectado. Registra solo los metadatos y conserva el archivo en un repositorio privado externo.");
+  f.storageMode="not_attached";delete f.storageRef;
+  return registerWithIntelligence("document",f);
+ });
+ bind("offer-form",async f=>{
+  f.quantityOffered=Number(f.quantityOffered);f.minimumQuantity=Number(f.minimumQuantity);
+  f.priceMinor=Math.round(Number(f.price)*100);delete f.price;f.currency="MXN";
+  return registerWithIntelligence("offer",f);
+ });
+ bind("demand-form",async f=>{
+  f.quantityRequested=Number(f.quantityRequested);f.targetPriceMinor=f.targetPrice?Math.round(Number(f.targetPrice)*100):null;
+  delete f.targetPrice;f.currency="MXN";
+  return registerWithIntelligence("demand",f);
+ });
+ bind("quality-form",async f=>{
+  const evidenceReference=f.evidenceReference;delete f.evidenceReference;
+  if(!evidenceReference)throw new Error("Adjunta o registra una referencia HTTPS de evidencia de inspección.");
+  f.method=f.method||"Inspección visual documentada";
+  f.evidence=[{kind:"inspection_evidence",reference:evidenceReference}];
+  f.results={declaredByInspector:true};
+  return registerWithIntelligence("quality_check",f);
+ });
 }
 boot();

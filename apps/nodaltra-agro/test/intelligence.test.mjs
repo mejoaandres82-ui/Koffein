@@ -1,0 +1,172 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {AGRO_RULES,INTELLIGENCE_VERSION,interpretProducerText,evaluateAgroRecord} from "../src/intelligence.mjs";
+import {AgroInputError,parseProductionUnit,parseProductionLot,parseLoss,parseQualityCheck,parseCost,parseDemand,parseOffer,normalizeProductName,inegiStateCode} from "../src/domain.mjs";
+
+const id="1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c8d";
+const key="agro-test-request-0001";
+
+test("el catálogo de reglas tiene identificadores únicos y severidades controladas",()=>{
+ const codes=AGRO_RULES.map(x=>x.code);
+ assert.ok(codes.length>=50);
+ assert.equal(new Set(codes).size,codes.length);
+ assert.ok(AGRO_RULES.every(x=>["block","review","warning","info"].includes(x.severity)));
+ assert.equal(INTELLIGENCE_VERSION,"agro-rules-1.0.0");
+});
+
+test("la normalización de productos neutraliza diferencias de acentos y espacios",()=>{
+ assert.equal(normalizeProductName("  MAÍZ   blanco "),"maiz blanco");
+});
+
+test("la interpretación reconoce cosecha, producto, cantidad y unidad sin guardar automáticamente",()=>{
+ const result=interpretProducerText("Coseché 2 toneladas de maíz el 2026-10-01");
+ assert.equal(result.entityType,"production_lot");
+ assert.equal(result.proposedRecord.productName,"Maíz");
+ assert.equal(result.proposedRecord.productCategory,"crop");
+ assert.equal(result.proposedRecord.quantityProduced,2);
+ assert.equal(result.proposedRecord.quantityUnit,"t");
+ assert.equal(result.needsHumanConfirmation,true);
+ assert.notEqual(result.status,"registered");
+ assert.ok(result.missingFields.includes("productionUnitId"));
+});
+
+test("la interpretación bloquea separadores numéricos ambiguos",()=>{
+ const result=interpretProducerText("Tuve una merma de 1,200 kg de maíz por granizo ayer");
+ assert.equal(result.entityType,"loss");
+ assert.equal(result.status,"blocked");
+ assert.ok(result.findings.some(x=>x.ruleCode==="INT-AMBIGUOUS-NUMBER"));
+ assert.equal(result.proposedRecord.quantity,undefined);
+});
+
+test("la interpretación no convierte unidades comerciales en masa",()=>{
+ const result=interpretProducerText("Coseché 20 costales de frijol ayer");
+ assert.equal(result.proposedRecord.quantityUnit,"sack");
+ assert.ok(result.findings.some(x=>x.ruleCode==="QTY-004"&&x.severity==="review"));
+});
+
+test("una unidad desconocida impide la interpretación silenciosa",()=>{
+ const result=interpretProducerText("Coseché 20 cubetas de tomate ayer");
+ assert.equal(result.status,"blocked");
+ assert.ok(result.findings.some(x=>x.ruleCode==="INT-UNIT-UNKNOWN"));
+});
+
+test("los gastos se interpretan en centavos y con fecha explícita",()=>{
+ const result=interpretProducerText("Pagué 3500 pesos de fertilizante el 2026-11-01");
+ assert.equal(result.entityType,"cost");
+ assert.equal(result.proposedRecord.amountMinor,350000);
+ assert.equal(result.proposedRecord.currency,"MXN");
+ assert.equal(result.proposedRecord.expenseType,"fertilizer");
+});
+
+test("el importe con separador ambiguo no se convierte a centavos",()=>{
+ const result=interpretProducerText("Pagué 1,200 pesos de fertilizante");
+ assert.equal(result.status,"blocked");
+ assert.ok(result.findings.some(x=>x.ruleCode==="INT-AMBIGUOUS-AMOUNT"));
+});
+
+test("la evaluación de lote bloquea fechas imposibles",()=>{
+ const result=evaluateAgroRecord("production_lot",{
+  productionUnitId:id,lotCode:"LOTE-01",productCategory:"crop",productName:"Maíz",
+  quantityProduced:10,quantityUnit:"kg",harvestOn:"2026-02-30",idempotencyKey:key
+ });
+ assert.equal(result.status,"blocked");
+ assert.ok(result.findings.some(x=>x.ruleCode==="INVALID_DATE"));
+});
+
+test("la evaluación bloquea dinero fraccionado en centavos",()=>{
+ const result=evaluateAgroRecord("cost",{
+  expenseType:"fertilizer",description:"Fertilizante",amountMinor:123.45,
+  currency:"MXN",occurredAt:"2026-11-01",idempotencyKey:key
+ });
+ assert.equal(result.status,"blocked");
+});
+
+test("las unidades se homologan o se rechazan",()=>{
+ assert.equal(parseCost({expenseType:"fertilizer",description:"Abono",amountMinor:12500,currency:"MXN",occurredAt:"2026-11-01",idempotencyKey:key,quantity:2,quantityUnit:"kilogramos"}).quantityUnit,"kg");
+ assert.throws(()=>parseCost({expenseType:"fertilizer",description:"Abono",amountMinor:12500,currency:"MXN",occurredAt:"2026-11-01",idempotencyKey:key,quantity:2,quantityUnit:"bote"}),AgroInputError);
+});
+
+test("el catálogo de entidades federativas no acepta claves inventadas",()=>{
+ assert.throws(()=>parseProductionUnit({code:"FINCA01",name:"Finca",unitType:"farm",stateCode:"MX-XYZ",idempotencyKey:key}),AgroInputError);
+});
+
+test("un lote con fecha de consumo anterior a cosecha se bloquea",()=>{
+ assert.throws(()=>parseProductionLot({
+  productionUnitId:id,lotCode:"L-2",productCategory:"crop",productName:"Tomate",
+  quantityProduced:100,quantityUnit:"kg",harvestOn:"2026-11-02",bestBefore:"2026-11-01",idempotencyKey:key
+ }),AgroInputError);
+});
+
+test("la oferta no permite cantidad mínima mayor que ofrecida",()=>{
+ assert.throws(()=>parseOffer({
+  productionLotId:id,quantityOffered:5,minimumQuantity:6,priceMinor:100,currency:"MXN",idempotencyKey:key
+ }),AgroInputError);
+});
+
+test("la demanda conserva unidad y moneda explícitas",()=>{
+ const demand=parseDemand({
+  productCategory:"crop",productName:"Maíz",quantityRequested:2,quantityUnit:"toneladas",
+  destinationStateCode:"MX-QRO",currency:"MXN",idempotencyKey:key
+ });
+ assert.equal(demand.quantityUnit,"t");
+ assert.equal(demand.currency,"MXN");
+});
+
+
+test("la clave INEGI de la entidad es estable y el municipio exige tres dígitos",()=>{
+ assert.equal(inegiStateCode("MX-QRO"),"22");
+ assert.throws(()=>parseProductionUnit({
+  code:"FINCA02",name:"Finca",unitType:"farm",stateCode:"MX-QRO",
+  municipalityCode:"1",idempotencyKey:key
+ }),AgroInputError);
+});
+
+test("superficie y unidad de área deben capturarse juntas",()=>{
+ assert.throws(()=>parseProductionUnit({
+  code:"FINCA03",name:"Finca",unitType:"farm",stateCode:"MX-QRO",
+  productiveArea:3,idempotencyKey:key
+ }),AgroInputError);
+ assert.equal(parseProductionUnit({
+  code:"FINCA04",name:"Finca",unitType:"farm",stateCode:"MX-QRO",
+  productiveArea:3,areaUnit:"ha",idempotencyKey:key
+ }).areaUnit,"ha");
+});
+
+test("una cantidad de gasto siempre requiere unidad",()=>{
+ assert.throws(()=>parseCost({
+  expenseType:"feed",description:"Alimento",amountMinor:10000,currency:"MXN",
+  occurredAt:"2026-11-01",quantity:2,idempotencyKey:key
+ }),error=>error instanceof AgroInputError&&error.code==="QUANTITY_UNIT_REQUIRED");
+});
+
+test("las mermas no aceptan una fecha por defecto",()=>{
+ assert.throws(()=>parseLoss({
+  productionLotId:id,eventType:"weather",quantity:10,quantityUnit:"kg",
+  currency:"MXN",idempotencyKey:key
+ }),error=>error instanceof AgroInputError&&error.code==="INVALID_DATE");
+});
+
+test("la evidencia de calidad exige HTTPS",()=>{
+ assert.throws(()=>parseQualityCheck({
+  productionLotId:id,status:"passed",checkType:"visual",method:"Inspección",
+  results:{},evidence:[{kind:"photo",reference:"http://example.com/evidence.jpg"}],
+  idempotencyKey:key
+ }),error=>error instanceof AgroInputError&&error.code==="INVALID_EVIDENCE_REFERENCE");
+});
+
+test("una causa de merma desconocida bloquea la interpretación",()=>{
+ const result=interpretProducerText("Tuve una merma de 20 kg de maíz ayer");
+ assert.equal(result.proposedRecord.eventType,undefined);
+ assert.ok(result.findings.some(x=>x.ruleCode==="INT-LOSS-CAUSE"&&x.severity==="block"));
+});
+test("un gasto sin categoría reconocible bloquea la clasificación",()=>{
+ const result=interpretProducerText("Pagué 3500 pesos");
+ assert.equal(result.proposedRecord.expenseType,undefined);
+ assert.ok(result.findings.some(x=>x.ruleCode==="INT-COST-TYPE"&&x.severity==="block"));
+ assert.ok(!JSON.stringify(result.proposedRecord).includes("Pagué"));
+});
+test("el catálogo separa las reglas ejecutadas de las pendientes",()=>{
+ assert.equal(AGRO_RULES.filter(x=>x.executionStatus==="enforced").length,33);
+ assert.equal(AGRO_RULES.filter(x=>x.executionStatus==="advisory").length,6);
+ assert.equal(AGRO_RULES.filter(x=>x.executionStatus==="planned").length,13);
+});
