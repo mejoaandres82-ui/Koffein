@@ -348,7 +348,7 @@ r.post("/intelligence/register",async c=>{
 });
 r.get("/intelligence/rules",c=>c.json({engineVersion:INTELLIGENCE_VERSION,total:AGRO_RULES.length,rules:AGRO_RULES}));
 r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",async(db,a)=>{
- const q=await db.query("SELECT run_id AS \"runId\",operation_code AS \"operation\",capture_mode AS \"captureMode",status,engine_version AS \"engineVersion\",findings,proposed_record AS \"proposedRecord\",created_at AS \"createdAt\" FROM public.nodaltra_agro_intelligence_runs WHERE tenant_id=$1 AND location_id=$2 ORDER BY created_at DESC LIMIT 100",[a.tenantId,a.locationId]);return q.rows;
+ const q=await db.query("SELECT run_id AS \"runId\",operation_code AS \"operation\",capture_mode AS \"captureMode\",status,engine_version AS \"engineVersion\",findings,proposed_record AS \"proposedRecord\",created_at AS \"createdAt\" FROM public.nodaltra_agro_intelligence_runs WHERE tenant_id=$1 AND location_id=$2 ORDER BY created_at DESC LIMIT 100",[a.tenantId,a.locationId]);return q.rows;
 })}));
 
  r.get("/health",c=>c.json({ok:true,module:"nodaltra-agro-workbench",version:1}));
