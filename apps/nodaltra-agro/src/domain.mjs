@@ -175,6 +175,13 @@ export function parseDocument(body) {
   if (mode === "external_reference" && !storageRef) {
     throw new AgroInputError("DOCUMENT_REFERENCE_REQUIRED", "Indica una referencia externa segura para el documento.");
   }
+  if (storageRef) {
+    let parsed;
+    try { parsed = new URL(storageRef); } catch { parsed = null; }
+    if (!parsed || parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.hash) {
+      throw new AgroInputError("INVALID_DOCUMENT_REFERENCE", "La referencia documental debe ser HTTPS, sin credenciales ni fragmentos.");
+    }
+  }
   return {
     documentType: requiredText(body.documentType, "tipo de documento", 80),
     fileName: requiredText(body.fileName, "nombre de archivo", 240),
