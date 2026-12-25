@@ -53,3 +53,32 @@ test("rejects a different project URL or configuration ID", () => {
   const wrongUrl = validateHyperdriveConfiguration(valid, { ...options, supabaseUrl: "https://upjnqzfwujoebzwekpiw.supabase.co" });
   assert.ok(wrongUrl.errors.includes("HYPERDRIVE_ORIGIN_MISMATCH"));
 });
+
+import { isSafeAgroRuntimeRole } from "../src/deploy-contract.mjs";
+
+const safeRole = {
+  role: "nodaltra_agro_runtime",
+  rolcanlogin: true,
+  inherits_app_permissions: true,
+  rolsuper: false,
+  rolbypassrls: false,
+  owns_protected_objects: false
+};
+
+test("readyz accepts only the dedicated least-privilege login role", () => {
+  assert.equal(isSafeAgroRuntimeRole(safeRole), true);
+});
+
+test("readyz rejects missing login, missing grants, owner, superuser and BYPASSRLS roles", () => {
+  const unsafeVariants = [
+    { rolcanlogin: false },
+    { inherits_app_permissions: false },
+    { rolsuper: true },
+    { rolbypassrls: true },
+    { owns_protected_objects: true },
+    { role: "nodaltra_app" }
+  ];
+  for (const override of unsafeVariants) {
+    assert.equal(isSafeAgroRuntimeRole({ ...safeRole, ...override }), false);
+  }
+});

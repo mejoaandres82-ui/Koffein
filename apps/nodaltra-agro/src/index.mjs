@@ -1,3 +1,4 @@
+import { isSafeAgroRuntimeRole } from "./deploy-contract.mjs";
 import { app as coreApp } from "../../nodaltra-api/src/index.mjs";
 import { createPgPool, withTransaction } from "../../nodaltra-api/src/db.mjs";
 import { createAgroRouter } from "./routes.mjs";
@@ -38,7 +39,7 @@ async function ready(env) {
     ") AS owns_protected_objects FROM pg_roles WHERE rolname=current_user"
    );
    const role = r.rows[0];
-   return { missing, role:role?.role||null, safe:Boolean(role&&role.role==="nodaltra_agro_runtime"&&role.rolcanlogin&&role.inherits_app_permissions&&!role.rolsuper&&!role.rolbypassrls&&!role.owns_protected_objects) };
+   return { missing, role:role?.role||null, safe:isSafeAgroRuntimeRole(role) };
   });
   const blockers=[...(result.missing.length?["MIGRATIONS_PENDING"]:[]),...(!result.safe?["UNSAFE_RUNTIME_DATABASE_ROLE"]:[])];
   return Response.json({ok:!blockers.length,service:"nodaltra-agro",status:blockers.length?"not_ready":"ready",

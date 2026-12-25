@@ -31,3 +31,15 @@ export function validateHyperdriveConfiguration(config, {
 
   return { ok: errors.length === 0, errors };
 }
+
+export function isSafeAgroRuntimeRole(role) {
+  return Boolean(
+    role &&
+    role.role === EXPECTED_RUNTIME_ROLE &&
+    role.rolcanlogin === true &&
+    role.inherits_app_permissions === true &&
+    role.rolsuper === false &&
+    role.rolbypassrls === false &&
+    role.owns_protected_objects === false
+  );
+}
