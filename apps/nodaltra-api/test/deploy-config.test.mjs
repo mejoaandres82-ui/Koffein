@@ -23,9 +23,10 @@ function run(overrides = {}) {
 test("deploy preflight accepts the complete, checksum-tracked migration series", () => {
   const result = run();
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /36 migraciones versionadas disponibles/);
+  assert.match(result.stdout, new RegExp(`${MIGRATION_FILES.length} migraciones versionadas disponibles`));
+  assert.equal(MIGRATION_FILES.at(-1), "037_agro_forecast_runs.sql");
   assert.match(result.stdout, /001, 002, 003/);
-  assert.match(result.stdout, /032, 033, 034, 035, 036/);
+  assert.match(result.stdout, /032, 033, 034, 035, 036, 037/);
   assert.equal(result.stdout.includes(baseEnv.SUPABASE_PUBLISHABLE_KEY), false);
 });
 
