@@ -247,3 +247,231 @@ VALUES
  '[{"code":"identify_product","title":"Identificar producto, especie y presentación","required":true},{"code":"identify_route","title":"Indicar origen y destino","required":true},{"code":"check_requirements","title":"Consultar requisitos oficiales en SINACAM","required":true},{"code":"prepare_certificate","title":"Preparar documentos para el certificado o aviso aplicable","required":true},{"code":"save_document","title":"Registrar certificado o aviso autorizado","required":true}]'::jsonb,
  'Los requisitos dependen de origen, destino, mercancía y situación sanitaria. NODALTRA prepara y da seguimiento; SENASICA determina y emite el documento oficial.')
 ON CONFLICT (workflow_code,version) DO NOTHING;
+
+
+
+-- Cross-tenant matching and order creation run only inside constrained,
+-- security-definer functions. Application queries must not bypass RLS by
+-- reading another tenant's supply tables directly.
+CREATE OR REPLACE FUNCTION public.nodaltra_agro_match_demand(
+  p_buyer_tenant_id text,
+  p_buyer_location_id text,
+  p_demand_id uuid
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+DECLARE
+  v_matches integer := 0;
+BEGIN
+  IF current_setting('app.tenant_id', true) IS DISTINCT FROM p_buyer_tenant_id
+     OR current_setting('app.location_id', true) IS DISTINCT FROM p_buyer_location_id THEN
+    RAISE EXCEPTION 'Agro matching scope mismatch' USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.nodaltra_agro_demand_requests d
+    WHERE d.buyer_tenant_id=p_buyer_tenant_id
+      AND d.buyer_location_id=p_buyer_location_id
+      AND d.demand_id=p_demand_id
+      AND d.status IN ('open','partially_fulfilled')
+  ) THEN
+    RAISE EXCEPTION 'Demand not found or not open' USING ERRCODE = 'P0002';
+  END IF;
+
+  WITH d AS (
+    SELECT * FROM public.nodaltra_agro_demand_requests
+    WHERE buyer_tenant_id=p_buyer_tenant_id
+      AND buyer_location_id=p_buyer_location_id
+      AND demand_id=p_demand_id
+  ), candidates AS (
+    SELECT o.seller_tenant_id,o.seller_location_id,o.supply_offer_id,
+      LEAST(100,(
+        CASE WHEN d.product_code IS NOT NULL AND o.product_code=d.product_code THEN 45 ELSE 35 END
+        + CASE WHEN o.quantity_available >= d.quantity_requested-d.quantity_committed-d.quantity_fulfilled THEN 20 ELSE 10 END
+        + CASE WHEN d.target_price_minor IS NULL THEN 5 WHEN o.price_minor<=d.target_price_minor THEN 20 ELSE 0 END
+        + CASE WHEN o.quality_status='verified' THEN 10 WHEN o.quality_status='conditional' THEN 5 ELSE 0 END
+        + CASE WHEN o.state_code=d.destination_state_code THEN 5 ELSE 0 END
+      ))::numeric(5,2) AS score,
+      jsonb_build_object(
+        'productMatch',CASE WHEN d.product_code IS NOT NULL AND o.product_code=d.product_code THEN 'exact_code' ELSE 'category_and_name' END,
+        'volumeAvailable',o.quantity_available,
+        'targetPriceMinor',d.target_price_minor,
+        'offerPriceMinor',o.price_minor,
+        'qualityStatus',o.quality_status,
+        'sameState',o.state_code=d.destination_state_code
+      ) AS breakdown
+    FROM d
+    JOIN public.nodaltra_agro_supply_offers o
+      ON o.product_category=d.product_category
+      AND o.quantity_unit=d.quantity_unit
+      AND o.currency=d.currency
+      AND (d.product_code IS NULL OR o.product_code=d.product_code)
+      AND o.status='published'
+      AND o.quantity_available>=o.minimum_quantity
+      AND (o.delivery_until IS NULL OR d.delivery_from IS NULL OR o.delivery_until>=d.delivery_from)
+      AND (o.delivery_from IS NULL OR d.delivery_until IS NULL OR o.delivery_from<=d.delivery_until)
+  )
+  INSERT INTO public.nodaltra_agro_matches
+    (buyer_tenant_id,buyer_location_id,match_id,demand_id,seller_tenant_id,seller_location_id,
+     supply_offer_id,match_score,score_breakdown,status)
+  SELECT p_buyer_tenant_id,p_buyer_location_id,gen_random_uuid(),p_demand_id,
+    seller_tenant_id,seller_location_id,supply_offer_id,score,breakdown,'suggested'
+  FROM candidates
+  ON CONFLICT (buyer_tenant_id,buyer_location_id,demand_id,supply_offer_id)
+  DO UPDATE SET match_score=EXCLUDED.match_score,
+    score_breakdown=EXCLUDED.score_breakdown,updated_at=now()
+  WHERE public.nodaltra_agro_matches.status='suggested';
+
+  GET DIAGNOSTICS v_matches = ROW_COUNT;
+  RETURN jsonb_build_object('demandId',p_demand_id,'matchesCreated',v_matches);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.nodaltra_agro_create_order_from_match(
+  p_buyer_tenant_id text,
+  p_buyer_location_id text,
+  p_match_id uuid,
+  p_quantity numeric,
+  p_idempotency_key text,
+  p_buyer_note text,
+  p_created_by uuid
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+DECLARE
+  v_existing record;
+  v_item record;
+  v_demand record;
+  v_order_id uuid;
+  v_line_id uuid;
+  v_reservation_id uuid;
+  v_total_minor bigint;
+BEGIN
+  IF current_setting('app.tenant_id', true) IS DISTINCT FROM p_buyer_tenant_id
+     OR current_setting('app.location_id', true) IS DISTINCT FROM p_buyer_location_id THEN
+    RAISE EXCEPTION 'Agro order scope mismatch' USING ERRCODE = '42501';
+  END IF;
+  IF p_quantity IS NULL OR p_quantity<=0
+     OR p_idempotency_key IS NULL OR length(p_idempotency_key)<12
+     OR p_created_by IS NULL THEN
+    RAISE EXCEPTION 'Invalid order input' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT o.order_id,o.status,o.total_minor,o.currency
+  INTO v_existing
+  FROM public.nodaltra_b2b_orders o
+  WHERE o.buyer_tenant_id=p_buyer_tenant_id
+    AND o.buyer_location_id=p_buyer_location_id
+    AND o.idempotency_key=p_idempotency_key;
+  IF FOUND THEN
+    RETURN jsonb_build_object(
+      'orderId',v_existing.order_id,'status',v_existing.status,
+      'totalMinor',v_existing.total_minor,'currency',v_existing.currency,
+      'replayed',true
+    );
+  END IF;
+
+  SELECT m.demand_id,m.seller_tenant_id,m.seller_location_id,m.supply_offer_id,
+    o.listing_id,o.product_name,o.product_category,o.product_code,o.quantity_unit,
+    o.price_minor,o.currency,o.minimum_quantity,o.quantity_available,
+    l.status AS lot_status,b.title
+  INTO v_item
+  FROM public.nodaltra_agro_matches m
+  JOIN public.nodaltra_agro_supply_offers o
+    ON o.seller_tenant_id=m.seller_tenant_id
+    AND o.seller_location_id=m.seller_location_id
+    AND o.supply_offer_id=m.supply_offer_id
+  JOIN public.nodaltra_agro_lots l
+    ON l.tenant_id=o.seller_tenant_id
+    AND l.location_id=o.seller_location_id
+    AND l.production_lot_id=o.production_lot_id
+  JOIN public.nodaltra_b2b_listings b
+    ON b.tenant_id=o.seller_tenant_id
+    AND b.location_id=o.seller_location_id
+    AND b.listing_id=o.listing_id
+  WHERE m.buyer_tenant_id=p_buyer_tenant_id
+    AND m.buyer_location_id=p_buyer_location_id
+    AND m.match_id=p_match_id
+    AND m.status='suggested'
+    AND o.status='published'
+    AND b.published=true
+    AND b.status='active'
+  FOR UPDATE OF m,o,l,b;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Match not available' USING ERRCODE = 'P0002';
+  END IF;
+  IF v_item.seller_tenant_id=p_buyer_tenant_id THEN
+    RAISE EXCEPTION 'Self trade not allowed' USING ERRCODE = '23514';
+  END IF;
+  IF p_quantity<v_item.minimum_quantity OR p_quantity>v_item.quantity_available THEN
+    RAISE EXCEPTION 'Requested quantity unavailable' USING ERRCODE = '23514';
+  END IF;
+  IF v_item.lot_status IN ('quarantined','recalled','expired','closed') THEN
+    RAISE EXCEPTION 'Lot not sellable' USING ERRCODE = '23514';
+  END IF;
+
+  SELECT d.quantity_requested,d.quantity_committed,d.quantity_fulfilled,
+    d.quantity_unit,d.currency
+  INTO v_demand
+  FROM public.nodaltra_agro_demand_requests d
+  WHERE d.buyer_tenant_id=p_buyer_tenant_id
+    AND d.buyer_location_id=p_buyer_location_id
+    AND d.demand_id=v_item.demand_id
+  FOR UPDATE;
+
+  IF NOT FOUND
+    OR v_demand.quantity_unit<>v_item.quantity_unit
+    OR v_demand.currency<>v_item.currency
+    OR v_demand.quantity_requested-v_demand.quantity_committed-v_demand.quantity_fulfilled<p_quantity THEN
+    RAISE EXCEPTION 'Demand no longer eligible' USING ERRCODE = '23514';
+  END IF;
+
+  v_order_id:=gen_random_uuid();
+  v_line_id:=gen_random_uuid();
+  v_total_minor:=round(p_quantity::numeric*v_item.price_minor::numeric)::bigint;
+
+  INSERT INTO public.nodaltra_b2b_orders
+    (buyer_tenant_id,buyer_location_id,seller_tenant_id,seller_location_id,
+     order_id,listing_id,status,item_snapshot,quantity,unit_price_minor,total_minor,
+     currency,idempotency_key,buyer_note,created_by)
+  VALUES
+    (p_buyer_tenant_id,p_buyer_location_id,v_item.seller_tenant_id,v_item.seller_location_id,
+     v_order_id,v_item.listing_id,'submitted',
+     jsonb_build_object('title',v_item.title,'productName',v_item.product_name,
+       'productCategory',v_item.product_category,'productCode',v_item.product_code,
+       'unit',v_item.quantity_unit,'priceMinor',v_item.price_minor,'currency',v_item.currency),
+     p_quantity,v_item.price_minor,v_total_minor,v_item.currency,
+     p_idempotency_key,p_buyer_note,p_created_by);
+
+  INSERT INTO public.nodaltra_b2b_order_lines
+    (buyer_tenant_id,buyer_location_id,seller_tenant_id,seller_location_id,
+     order_id,line_id,listing_id,title_snapshot,quantity,unit,unit_price_minor,line_total_minor,currency)
+  VALUES
+    (p_buyer_tenant_id,p_buyer_location_id,v_item.seller_tenant_id,v_item.seller_location_id,
+     v_order_id,v_line_id,v_item.listing_id,v_item.product_name,p_quantity,
+     v_item.quantity_unit,v_item.price_minor,v_total_minor,v_item.currency);
+
+  SELECT public.nodaltra_agro_reserve_order(
+    p_buyer_tenant_id,p_buyer_location_id,v_order_id,v_item.listing_id,
+    p_quantity,v_item.demand_id,p_match_id
+  ) INTO v_reservation_id;
+  IF v_reservation_id IS NULL THEN
+    RAISE EXCEPTION 'Inventory reservation failed' USING ERRCODE = '23514';
+  END IF;
+
+  RETURN jsonb_build_object(
+    'orderId',v_order_id,'status','submitted','totalMinor',v_total_minor,
+    'currency',v_item.currency,'reservationId',v_reservation_id,'replayed',false
+  );
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.nodaltra_agro_match_demand(text,text,uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.nodaltra_agro_create_order_from_match(text,text,uuid,numeric,text,text,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.nodaltra_agro_match_demand(text,text,uuid) TO nodaltra_app;
+GRANT EXECUTE ON FUNCTION public.nodaltra_agro_create_order_from_match(text,text,uuid,numeric,text,text,uuid) TO nodaltra_app;
