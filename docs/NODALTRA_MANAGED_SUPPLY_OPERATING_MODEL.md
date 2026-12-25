@@ -1,0 +1,72 @@
+# NODALTRA Managed Supply — operating model
+
+## Purpose
+
+NODALTRA sells a completed sourcing and supply-coordination service to agricultural and livestock buyers, processors, packers, wholesalers, distributors and other B2B operators. The buyer purchases an outcome: a qualified shortlist, confirmed availability, comparable quotes, evidence-backed risks and coordinated follow-through.
+
+This is not a public marketplace launch promise and it is not an AI-tool sale. The Agro application is the internal operating system used to deliver the service. Human operators retain responsibility for supplier trust, commercial judgement, exceptions and buyer approval.
+
+## Commercial boundaries
+
+- The buyer contracts with and pays the selected producer/supplier directly.
+- The buyer contracts with and pays any independent carrier directly.
+- NODALTRA does not purchase or take title to inventory, hold customer funds, lend, pre-finance suppliers, or operate a fleet.
+- A declaration, certificate image, URL or model output is not proof of supplier identity, capacity, quality or regulatory compliance.
+- A human reviewer must inspect supporting evidence. Quality or regulatory approval remains with the authorized inspector or competent authority.
+- No commitment is made until the buyer approves supplier, specification, price, quantity and terms in writing.
+
+## Standard service pathway
+
+1. **Buyer intake:** capture buyer authority, product/specification, grade, presentation, tolerances, volume, unit, destination, delivery window, packing and acceptance criteria.
+2. **Requirements and risk:** establish which sanitary, quality, traceability and transport requirements apply; record the authoritative source and unknowns.
+3. **Supplier discovery:** assemble direct producer/supplier candidates and alternatives. Record source of lead and declared capabilities.
+4. **Supplier review:** assess identity, references, site/capacity evidence, available documentation and risk flags. Do not label a supplier verified from a self-declaration alone.
+5. **Availability confirmation:** confirm the specific lot or production capacity, amount, unit, ready date, validity window and evidence freshness.
+6. **RFQ:** send the same specification and response deadline to eligible suppliers.
+7. **Quote normalization:** compare product, compatible unit, quantity, MOQ, price, currency, packaging, quote validity, payment terms, delivery basis and separately quoted logistics. Never silently convert sacks, boxes or bales into weight.
+8. **Quality/document review:** separate received, reviewed and verified evidence. Confirm samples or inspection through the buyer/authorized inspector where required.
+9. **Logistics options:** obtain independent carrier quotes; compare route, capacity, temperature/cold-chain and insurance requirements when relevant. NODALTRA coordinates but is not the carrier.
+10. **Buyer recommendation:** deliver comparable alternatives, supporting evidence, risks, missing facts and assumptions. No recommendation is made on price alone.
+11. **Buyer approval and direct purchase:** record the buyer's written selection and ensure buyer and supplier confirm the purchase directly.
+12. **Delivery and closeout:** track milestones, quantity/quality received, discrepancies, claims and resolution; score supplier performance from observed outcomes.
+
+The seeded workflow nodaltra.managed_supply.sourcing creates these stages as required case tasks in the existing Agro case/event ledger. It does not create fictitious supplier verification or mark the sourcing work complete automatically.
+
+## Mapping to the current Agro architecture
+
+| Service work | Existing NODALTRA component | Current boundary |
+|---|---|---|
+| Buyer/producer scope | Identity, tenant/location authorization, roles | Access is scoped to tenant and location; operator access must be separately authorized. |
+| Producer/unit/lot information | Production units, cycles, lots | Records and quantities are tenant-owned; supplier must onboard and authorize sharing. |
+| Supplier offers and buyer requirements | Demand, offer, public supply/demand, matching | Only published, quality-verified listings are public/matchable. No external supplier lead CRM yet. |
+| Supplier quality | Quality checks, evidence references, lot quarantine/expiry guards | Evidence URI and metadata are stored; file bytes and independent authenticity verification are not provided in this release. |
+| Buyer sourcing assignment | Commercial case + generated Managed Supply tasks | Provides queue, required stages, task status and event history. |
+| Quotes and comparison | Human operator using standardized RFQ/comparison pack | Structured multi-supplier RFQ/quote table is not implemented yet. Keep quotes in an approved private evidence repository; do not place confidential price or bank details in public listing fields. |
+| Purchase commitment | Buyer/supplier direct purchase; existing B2B order workflow when both parties transact within NODALTRA | No payment collection, escrow, settlement or financing. |
+| Freight and delivery | Order state and case follow-up | No carrier marketplace, dispatch optimization, freight contract or proof-of-delivery integration. Use independent carriers and manual confirmation. |
+| Audit and controls | Idempotency, append-only intelligence run, case events, RLS | Staging ledger must be reconciled before deployment; external vendor/certificate verification remains human. |
+
+## Pilot unit and acceptance criteria
+
+Start with one paying buyer, one product category and one precise purchase request in Querétaro. Do not onboard the whole market or promise national coverage before proving this flow.
+
+A sourcing job is complete only when:
+- the buyer's written specification and authority are recorded;
+- each recommended supplier has an evidence-backed capability/availability review or is explicitly marked unverified;
+- at least two comparable qualified alternatives are presented when the market actually provides them (otherwise the shortage is disclosed);
+- units, currency, volume, validity and delivery conditions are comparable or clearly flagged;
+- logistics are priced separately by identified independent carriers;
+- the buyer's approval and direct purchase confirmation are recorded;
+- delivery, discrepancies and closeout are documented.
+
+Measure time-to-shortlist, verified alternatives per request, quote comparability, buyer acceptance, fill rate, on-time delivery, claims, repeat purchase and gross service margin. Do not invent SLA, savings or fulfilment guarantees before baselining the first completed jobs.
+
+## Pricing and service control
+
+Use a written project/sourcing fee for the pilot, or a recurring retainer only after recurring work is proven. Do not invent a standard price before measuring operator time, supplier coverage, exception load and buyer value. Keep buyer and seller compensation transparent; avoid double-sided commissions at launch.
+
+Escalate to a human and stop the relevant commitment when: product/grade is ambiguous; units are not comparable; availability is stale or unsupported; supplier identity or evidence conflicts; quality/health status is uncertain; a lot is expired/quarantined/recalled; price/terms change; freight capacity is unconfirmed; or buyer approval is missing.
+
+## Deployment gate
+
+This operating workflow is seeded in migration 034 and is usable only after the complete migration ledger and dedicated least-privilege runtime DB role are validated in the target environment. The current Supabase staging ledger discrepancy (022–032 schema objects versus recorded versions 001–021) is a hard stop. Do not apply 034 or deploy the Worker until the ledger and checksums are reconciled.

@@ -36,6 +36,17 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     assert.equal(migrationResult.applied.length, MIGRATION_FILES.length);
     assert.deepEqual(migrationResult.versions, MIGRATION_FILES);
     assert.deepEqual(await assertMigrationsCurrent(admin), { ready: true, migrations: MIGRATION_FILES.length });
+    const managedSupplyFlow = await admin.query(
+      "SELECT status,official_url,rules,tasks FROM public.nodaltra_agro_workflow_templates WHERE workflow_code='nodaltra.managed_supply.sourcing' AND version=1"
+    );
+    assert.equal(managedSupplyFlow.rowCount,1,'Managed Supply workflow is seeded');
+    assert.equal(managedSupplyFlow.rows[0].status,'active');
+    assert.equal(managedSupplyFlow.rows[0].official_url,null,'internal service workflow is not represented as an official procedure');
+    assert.equal(managedSupplyFlow.rows[0].tasks.length,17,'all sourcing controls are available as generated case tasks');
+    assert.equal(managedSupplyFlow.rows[0].rules.nodaltraTakesInventoryTitle,false);
+    assert.equal(managedSupplyFlow.rows[0].rules.nodaltraFinancesPurchase,false);
+    assert.equal(managedSupplyFlow.rows[0].rules.buyerContractsSupplierDirectly,true);
+
     await admin.query("ALTER ROLE nodaltra_app LOGIN PASSWORD 'nodaltra_app_test_password' NOSUPERUSER NOBYPASSRLS");
     await runMigrations(admin,{appRole:'nodaltra_app'});
     assert.deepEqual(await assertRuntimeRoleSafe(app), { safe: true, role: 'nodaltra_app' });
