@@ -1,0 +1,4 @@
+# Forecast evaluation (experimental)
+Monthly, positive, homogeneous price series only: one product, market, unit and currency per series. Caller must enforce these dimensions. No data ingestion or HTTP endpoint is included in this module.
+Compare last value, seasonal naive (12 months) and trailing three-month mean by rolling-origin MAE at the requested horizon. At least 24+h observations required. The best score is selected on the same folds: reserve an untouched later holdout before claiming performance. The empirical 90th percentile absolute error band is descriptive, not a calibrated coverage guarantee. No climate or price causality is claimed.
+References: Hyndman & Athanasopoulos, Forecasting: Principles and Practice, time-series cross-validation https://otexts.com/fpp3/tscv.html . GS1 EPCIS https://ref.gs1.org/standards/epcis/ for future event interoperability; no conformance claim.
