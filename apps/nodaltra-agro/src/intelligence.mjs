@@ -69,11 +69,13 @@ const ENFORCED_RULE_CODES = new Set([
 const ADVISORY_RULE_CODES = new Set([
  "SRC-002","QTY-004","DOC-001","QUAL-001","GOV-001","GOV-002"
 ]);
-export const AGRO_RULES = Object.freeze(RULE_DEFINITIONS.map(rule=>Object.freeze({
- ...rule,
- executionStatus: ENFORCED_RULE_CODES.has(rule.code)?"enforced":
-  ADVISORY_RULE_CODES.has(rule.code)?"advisory":"planned"
-})));
+export const AGRO_RULES = Object.freeze(RULE_DEFINITIONS.map(
+ ([code,domain,description,severity])=>Object.freeze({
+  code,domain,description,severity,
+  executionStatus:ENFORCED_RULE_CODES.has(code)?"enforced":
+   ADVISORY_RULE_CODES.has(code)?"advisory":"planned"
+ })
+));
 
 const UNIT_ALIASES = Object.freeze({
   kg:["kg","kilo","kilos","kilogramo","kilogramos"],
@@ -295,12 +297,14 @@ export function interpretProducerText(input,{targetType=null}={}){
     if(!proposed.eventType)findings.push(issue("INT-LOSS-CAUSE","block","Causa no identificada","No se pudo clasificar la causa de la merma con seguridad. Selecciona el tipo de evento en el catálogo.","eventType"));
   }else if(type==="cost"){
     Object.assign(proposed,extractMoney(input,findings));
-    proposed.expenseType=detectCostType(input);
-    if(proposed.expenseType){
+    const expenseType=detectCostType(input);
+    if(expenseType){
+      proposed.expenseType=expenseType;
       const labels={seed:"semillas",fertilizer:"fertilizante",crop_protection:"protección de cultivos",feed:"alimento o forraje",veterinary:"servicios veterinarios",labor:"mano de obra",fuel:"combustible",transport:"transporte",water:"agua",electricity:"electricidad",other:"otro concepto"};
-      proposed.description="Gasto de "+labels[proposed.expenseType];
+      proposed.description="Gasto de "+labels[expenseType];
+    }else{
+      findings.push(issue("INT-COST-TYPE","block","Concepto del gasto no identificado","No se pudo clasificar el concepto con seguridad. Selecciónalo en el catálogo antes de registrar.","expenseType"));
     }
-    else findings.push(issue("INT-COST-TYPE","block","Concepto del gasto no identificado","No se pudo clasificar el concepto con seguridad. Selecciónalo en el catálogo antes de registrar.","expenseType"));
     if(date)proposed.occurredAt=date;
   }else if(type==="demand"){
     if(quantity.quantity!==undefined){proposed.quantityRequested=quantity.quantity;proposed.quantityUnit=quantity.quantityUnit;}
