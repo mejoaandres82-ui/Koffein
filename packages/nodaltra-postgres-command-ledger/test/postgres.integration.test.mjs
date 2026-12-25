@@ -89,6 +89,62 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("INSERT INTO nodaltra_roles(tenant_id,role_id,code,name,is_system) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','owner','Owner',true),('tenant-b','44444444-4444-4444-8444-444444444444','owner','Owner',true)");
     await admin.query("INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','operations.read'),('tenant-a','33333333-3333-4333-8333-333333333333','operations.manage'),('tenant-a','33333333-3333-4333-8333-333333333333','team.manage'),('tenant-a','33333333-3333-4333-8333-333333333333','platform.organization.manage'),('tenant-b','44444444-4444-4444-8444-444444444444','operations.read')");
     await admin.query("INSERT INTO nodaltra_membership_role_bindings(tenant_id,binding_id,membership_id,role_id,scope_type,scope_id) VALUES ('tenant-a','55555555-5555-4555-8555-555555555555','11111111-1111-4111-8111-111111111111','33333333-3333-4333-8333-333333333333','tenant','*'),('tenant-b','66666666-6666-4666-8666-666666666666','22222222-2222-4222-8222-222222222222','44444444-4444-4444-8444-444444444444','tenant','*')");
+    // Managed Supply workflow -> case + all 17 required tasks + immutable event,
+    // created within tenant A scope and invisible from tenant B.
+    const managedCaseId = 'abababab-abab-4bab-8bab-abababababab';
+    const managedClient = await app.connect();
+    try {
+      await managedClient.query('BEGIN');
+      await managedClient.query(
+        "SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",
+        [userA]
+      );
+      const workflow = await managedClient.query(
+        "SELECT workflow_code,version,tasks FROM nodaltra_agro_workflow_templates WHERE workflow_code='nodaltra.managed_supply.sourcing' AND status='active' ORDER BY version DESC LIMIT 1"
+      );
+      assert.equal(workflow.rowCount,1);
+      const createdCase = await managedClient.query(
+        "INSERT INTO nodaltra_agro_cases(tenant_id,location_id,case_id,case_type,title,description,priority,workflow_code,workflow_version,idempotency_key,created_by) VALUES ('tenant-a','location-a',$1,'commercial','Piloto Managed Supply','Abastecimiento gestionado de prueba','normal',$2,$3,'managed-supply-case-test',$4) RETURNING case_id",
+        [managedCaseId,workflow.rows[0].workflow_code,workflow.rows[0].version,userA]
+      );
+      assert.equal(createdCase.rowCount,1);
+      for (const [i,task] of workflow.rows[0].tasks.entries()) {
+        await managedClient.query(
+          "INSERT INTO nodaltra_agro_case_tasks(tenant_id,location_id,case_id,task_id,task_code,title,description,required,sort_order) VALUES ('tenant-a','location-a',$1,gen_random_uuid(),$2,$3,$4,$5,$6)",
+          [managedCaseId,task.code,task.title,task.description||"",task.required!==false,(i+1)*10]
+        );
+      }
+      await managedClient.query(
+        "INSERT INTO nodaltra_agro_case_events(tenant_id,location_id,case_id,event_id,actor_id,event_type,payload) VALUES ('tenant-a','location-a',$1,gen_random_uuid(),$2,'case_created',$3::jsonb)",
+        [managedCaseId,userA,JSON.stringify({caseType:"commercial",workflowCode:workflow.rows[0].workflow_code,generatedTasks:workflow.rows[0].tasks.length})]
+      );
+      const createdTasks = await managedClient.query(
+        "SELECT count(*)::int AS count FROM nodaltra_agro_case_tasks WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1",
+        [managedCaseId]
+      );
+      const createdEvents = await managedClient.query(
+        "SELECT count(*)::int AS count FROM nodaltra_agro_case_events WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1",
+        [managedCaseId]
+      );
+      assert.equal(createdTasks.rows[0].count,17);
+      assert.equal(createdEvents.rows[0].count,1);
+      await managedClient.query(
+        "SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-b',true),set_config('app.location_id','location-b',true)",
+        [userB]
+      );
+      const invisibleFromOtherTenant = await managedClient.query(
+        "SELECT case_id FROM nodaltra_agro_cases WHERE case_id=$1",
+        [managedCaseId]
+      );
+      assert.equal(invisibleFromOtherTenant.rowCount,0,'tenant B cannot read tenant A Managed Supply case');
+      await managedClient.query('COMMIT');
+    } catch(error) {
+      await managedClient.query('ROLLBACK');
+      throw error;
+    } finally {
+      managedClient.release();
+    }
+
     const inviteToken = 'Z'.repeat(43);
     const inviteTokenHash = createHash('sha256').update(inviteToken).digest('hex');
     await admin.query("INSERT INTO nodaltra_invitations(tenant_id,invitation_id,email,token_hash,role_id,scope_type,scope_id,invited_by,expires_at) VALUES ('tenant-a','77777777-7777-4777-8777-777777777777','new@example.com',$1,'33333333-3333-4333-8333-333333333333','location','location-a',$2,now()+interval '7 days')",[inviteTokenHash,userA]);
