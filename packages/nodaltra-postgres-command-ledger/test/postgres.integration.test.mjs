@@ -58,7 +58,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("INSERT INTO nodaltra_business_model_profiles(tenant_id,schema_version,industry_code,organization_structure,revision,profile_json,updated_by) VALUES ('tenant-a',1,'restaurant','single_location',1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
     await admin.query("INSERT INTO nodaltra_business_model_profile_revisions(tenant_id,revision,schema_version,profile_json,changed_by) VALUES ('tenant-a',1,1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
 
-    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions','nodaltra_agro_supplier_quotes','nodaltra_agro_supplier_quote_events','nodaltra_agro_sourcing_specifications','nodaltra_agro_sourcing_specification_events'];
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions','nodaltra_agro_supplier_quotes','nodaltra_agro_supplier_quote_events','nodaltra_agro_sourcing_specifications','nodaltra_agro_sourcing_specification_events','nodaltra_agro_forecast_runs'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
     assert.equal(flags.rowCount, protectedTables.length);
     for (const row of flags.rows) {
@@ -75,6 +75,11 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("INSERT INTO nodaltra_product_recipe_lines(tenant_id,location_id,product_id,ingredient_id,quantity_per_product) VALUES ('tenant-a','location-a','sku-a','beans',18)");
     await admin.query("INSERT INTO nodaltra_inventory_movements(tenant_id,location_id,movement_id,ingredient_id,movement_type,quantity_delta,unit_cost_minor,idempotency_key,request_hash,actor_id) VALUES ('tenant-a','location-a','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','beans','receipt',1000,20,'seed:beans','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','admin')");
     await admin.query("INSERT INTO nodaltra_locations(tenant_id,location_id,name) VALUES ('tenant-a','location-a','Location A'),('tenant-a','location-a2','Location A2'),('tenant-b','location-b','Location B')");
+    await admin.query(`INSERT INTO nodaltra_agro_forecast_runs
+     (tenant_id,location_id,forecast_id,source_code,state_code,market_code,product_code,product_origin,quality_grade,horizon,observation_months,engine_version,forecast_status,request_sha256,series_snapshot,evaluation,created_by)
+     VALUES
+     ('tenant-a','location-a','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa01','SNIIM_QRO','MX-QRO','QRO_MERCADO_ABASTO','tomate_saladette','Michoacán','Primera',3,1,'test','insufficient_data',repeat('a',64),'[]'::jsonb,'{}'::jsonb,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+     ('tenant-b','location-b','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb01','SNIIM_QRO','MX-QRO','QRO_MERCADO_ABASTO','tomate_saladette','Michoacán','Primera',3,1,'test','insufficient_data',repeat('b',64),'[]'::jsonb,'{}'::jsonb,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')`);
     await admin.query("INSERT INTO nodaltra_memberships(tenant_id,membership_id,user_id,email,display_name) VALUES ('tenant-a','11111111-1111-4111-8111-111111111111',$1,'a@example.com','User A'),('tenant-b','22222222-2222-4222-8222-222222222222',$2,'b@example.com','User B')",[userA,userB]);
     const migration015 = await readFile(new URL("../migrations/015_business_model_profiles.sql", import.meta.url), "utf8");
     await admin.query(migration015);
@@ -513,6 +518,15 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       assert.equal(audit.rows[0].actor_id,'user-a');
     } finally { verifyKitchen.release(); }
 
+    const forecastScope=await app.connect();
+    try{await forecastScope.query('BEGIN');await forecastScope.query("SELECT set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)");
+     assert.equal((await forecastScope.query("SELECT forecast_id FROM nodaltra_agro_forecast_runs")).rowCount,1,'forecast reads are tenant/location scoped');
+     await forecastScope.query("SELECT set_config('app.tenant_id','tenant-b',true),set_config('app.location_id','location-b',true)");
+     assert.equal((await forecastScope.query("SELECT forecast_id FROM nodaltra_agro_forecast_runs")).rowCount,1,'other location only sees its own run');
+     await forecastScope.query('COMMIT');
+    }catch(e){await forecastScope.query('ROLLBACK');throw e;}finally{forecastScope.release();}
+    await assert.rejects(()=>admin.query("UPDATE nodaltra_agro_forecast_runs SET forecast_status='experimental' WHERE forecast_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa01'"),e=>e.code==='55000');
+    await assert.rejects(()=>admin.query("DELETE FROM nodaltra_agro_forecast_runs WHERE forecast_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa01'"),e=>e.code==='55000');
     await assert.rejects(() => admin.query("UPDATE nodaltra_kitchen_ticket_transitions SET to_status='served' WHERE ticket_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'"), error => error.code === '55000');
     await assert.rejects(() => admin.query("DELETE FROM nodaltra_kitchen_ticket_transitions WHERE ticket_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'"), error => error.code === '55000');
     await assert.rejects(() => admin.query("UPDATE nodaltra_domain_events SET event_type='tampered' WHERE event_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'"), error => error.code === '55000');

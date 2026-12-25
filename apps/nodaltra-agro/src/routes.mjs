@@ -7,6 +7,7 @@ import { HttpInputError, readJson, scopeHeaders } from "../../nodaltra-api/src/h
 import { isRecord,isUuid,parseProductionUnit,parseProductionCycle,parseProductionLot,parseCase,parseTask,parseDocument,parseCost,parseLoss,parseQualityCheck,parseDemand,parseOffer,parseSupplierQuote,parseSupplierVerification,parseSupplierQuoteDecision,parseSourcingSpecification,requiredText,optionalText,positiveNumber,enumValue,idempotencyKey,normalizeProductName,inegiStateCode } from "./domain.mjs";
 import { AGRO_RULES,INTELLIGENCE_VERSION,interpretProducerText,evaluateAgroRecord } from "./intelligence.mjs";
 import { compareSupplierQuoteToSpecification } from "./sourcing.mjs";
+import { evaluateMonthlyForecast } from "./forecast.mjs";
 
 const fail=(code,message,status=400)=>{throw new HttpInputError(code,message,status)};
 const object=value=>{if(!isRecord(value))fail("INVALID_BODY","El cuerpo debe ser un objeto JSON.");return value};
@@ -358,6 +359,56 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
  const q=await db.query("SELECT run_id AS \"runId\",operation_code AS \"operation\",capture_mode AS \"captureMode\",status,engine_version AS \"engineVersion\",findings,proposed_record AS \"proposedRecord\",created_at AS \"createdAt\" FROM public.nodaltra_agro_intelligence_runs WHERE tenant_id=$1 AND location_id=$2 ORDER BY created_at DESC LIMIT 100",[a.tenantId,a.locationId]);return q.rows;
 })}));
 
+ r.get("/intelligence/market-catalog",async c=>c.json({items:await scoped(c,"agro.read",async db=>{
+  const q=await db.query(`
+   SELECT q.source_code AS "sourceCode",s.source_name AS "sourceName",q.state_code AS "stateCode",q.market_code AS "marketCode",
+    q.market_name AS "marketName",q.product_code AS "productCode",q.product_name AS "productName",q.origin,
+    q.quality_grade AS "qualityGrade",COUNT(*)::int AS "observationCount",MAX(q.observed_on)::text AS "latestObservation"
+   FROM public.nodaltra_agro_ref_market_quotes q JOIN public.nodaltra_agro_ref_sources s ON s.source_code=q.source_code
+   WHERE q.source_code LIKE 'SNIIM%' AND q.normalized_mode_per_kg IS NOT NULL AND q.currency_code='MXN'
+   GROUP BY q.source_code,s.source_name,q.state_code,q.market_code,q.market_name,q.product_code,q.product_name,q.origin,q.quality_grade
+   ORDER BY MAX(q.observed_on) DESC,q.state_code,q.product_name,q.origin,q.quality_grade LIMIT 500
+  `);return q.rows;
+ })}));
+ r.post("/intelligence/market-forecast",async c=>{
+  origin(c);const input=object(await read(c,8192));
+  const stateCode=requiredText(input.stateCode,"entidad",6),marketCode=requiredText(input.marketCode,"mercado",80),
+   productCode=requiredText(input.productCode,"producto",100),sourceCode=requiredText(input.sourceCode,"fuente",80),
+   productOrigin=requiredText(input.origin,"origen",180),qualityGrade=requiredText(input.qualityGrade,"calidad",120);
+  if(!/^MX-[A-Z]{3}$/.test(stateCode))fail("INVALID_STATE_CODE","La entidad debe usar una clave MX válida.");
+  const horizon=Number(input.horizon??3);if(!Number.isInteger(horizon)||horizon<1||horizon>12)fail("INVALID_HORIZON","El horizonte debe estar entre 1 y 12 meses.");
+  const result=await scoped(c,"agro.read",async(db,a,u)=>{
+   const query=await db.query(`
+    SELECT to_char(date_trunc('month',q.observed_on),'YYYY-MM') AS month,
+     AVG(q.normalized_mode_per_kg)::float8 AS value,COUNT(*)::int AS observations
+    FROM public.nodaltra_agro_ref_market_quotes q
+    WHERE q.source_code=$1 AND q.state_code=$2 AND q.market_code=$3 AND q.product_code=$4
+     AND q.origin=$5 AND q.quality_grade=$6 AND q.currency_code='MXN' AND q.normalized_mode_per_kg IS NOT NULL
+    GROUP BY date_trunc('month',q.observed_on) ORDER BY date_trunc('month',q.observed_on) ASC
+   `,[sourceCode,stateCode,marketCode,productCode,productOrigin,qualityGrade]);
+   if(!query.rowCount)fail("MARKET_SERIES_NOT_FOUND","No existen observaciones verificables para esta serie.",404);
+   const series=query.rows.map(r=>({month:r.month,value:Number(r.value),observations:r.observations}));
+   const evaluation=evaluateMonthlyForecast(series,horizon);
+   const source=await db.query("SELECT source_name,official_url FROM public.nodaltra_agro_ref_sources WHERE source_code=$1",[sourceCode]);
+   const requestHash=createHash("sha256").update(canonicalJson({sourceCode,stateCode,marketCode,productCode,productOrigin,qualityGrade,horizon,series})).digest("hex");
+   const forecastId=randomUUID(),sourceDetails={sourceCode,sourceName:source.rows[0]?.source_name||sourceCode,sourceUrl:source.rows[0]?.official_url||null};
+   await db.query(`
+    INSERT INTO public.nodaltra_agro_forecast_runs
+     (tenant_id,location_id,forecast_id,source_code,state_code,market_code,product_code,product_origin,quality_grade,horizon,
+      series_start,series_end,observation_months,engine_version,model_code,forecast_status,request_sha256,series_snapshot,evaluation,created_by)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::date,$12::date,$13,$14,$15,$16,$17,$18::jsonb,$19::jsonb,$20)
+   `,[a.tenantId,a.locationId,forecastId,sourceCode,stateCode,marketCode,productCode,productOrigin,qualityGrade,horizon,
+    series[0].month+"-01",series[series.length-1].month+"-01",series.length,"monthly-baseline-1.1.0",evaluation.method||null,
+    evaluation.status,requestHash,JSON.stringify(series),JSON.stringify(evaluation),u.userId]);
+   return {forecastId,dimensions:{stateCode,marketCode,productCode,origin:productOrigin,qualityGrade,currency:"MXN",unit:"MXN/kg"},
+    source:sourceDetails,series,evaluation,createdAt:new Date().toISOString()};
+  });return c.json(result);
+ });
+ r.get("/intelligence/forecast-history",async c=>c.json({runs:await scoped(c,"agro.read",async(db,a)=>{
+  const q=await db.query(`SELECT forecast_id AS "forecastId",source_code AS "sourceCode",market_code AS "marketCode",
+   product_code AS "productCode",forecast_status AS status,model_code AS model,observation_months AS observations,created_at AS "createdAt"
+   FROM public.nodaltra_agro_forecast_runs WHERE tenant_id=$1 AND location_id=$2 ORDER BY created_at DESC LIMIT 50`,[a.tenantId,a.locationId]);return q.rows;
+ })}));
  r.get("/health",c=>c.json({ok:true,module:"nodaltra-agro-workbench",version:1}));
  r.get("/overview",async c=>{
   const overview=await scoped(c,"agro.read",async(db,a)=>{

@@ -1,7 +1,7 @@
 import "./styles.css";
 
 const root=document.querySelector("#app"),toastNode=document.querySelector("#toast");
-const state={user:null,scopes:[],scope:null,tab:"home",data:{},caseDetail:null,intelProposal:null,intelRecordText:"",intelAssessment:null};
+const state={user:null,scopes:[],scope:null,tab:"home",data:{},caseDetail:null,intelProposal:null,intelRecordText:"",intelAssessment:null,marketForecast:null};
 const nav=[["home","Resumen"],["intelligence","Inteligencia"],["production","Producción"],["cases","Trámites"],["costs","Costos y pérdidas"],["market","Compras y ventas"],["orders","Pedidos"]];
 const states=[["MX-AGS","Aguascalientes"],["MX-BCN","Baja California"],["MX-BCS","Baja California Sur"],["MX-CAM","Campeche"],["MX-CHP","Chiapas"],["MX-CHH","Chihuahua"],["MX-CMX","Ciudad de México"],["MX-COA","Coahuila"],["MX-COL","Colima"],["MX-DUR","Durango"],["MX-GUA","Guanajuato"],["MX-GRO","Guerrero"],["MX-HID","Hidalgo"],["MX-JAL","Jalisco"],["MX-MEX","México"],["MX-MIC","Michoacán"],["MX-MOR","Morelos"],["MX-NAY","Nayarit"],["MX-NLE","Nuevo León"],["MX-OAX","Oaxaca"],["MX-PUE","Puebla"],["MX-QRO","Querétaro"],["MX-ROO","Quintana Roo"],["MX-SLP","San Luis Potosí"],["MX-SIN","Sinaloa"],["MX-SON","Sonora"],["MX-TAB","Tabasco"],["MX-TAM","Tamaulipas"],["MX-TLA","Tlaxcala"],["MX-VER","Veracruz"],["MX-YUC","Yucatán"],["MX-ZAC","Zacatecas"]];
 const categories=[["crop","Agrícola"],["livestock","Pecuario"],["dairy","Leche"],["eggs","Huevo"],["honey","Miel"],["aquaculture","Acuícola"],["feed","Forraje"],["processed","Procesado"],["inputs","Insumos"],["other","Otro"]];
@@ -21,7 +21,7 @@ async function api(path,options={},retry=true){
  const body=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(body.message||body.error||"No se pudo completar la operación.");e.status=r.status;e.body=body;throw e;}return body;
 }
 async function refreshData(){
- const routes={overview:"/api/agro/overview",units:"/api/agro/units",cycles:"/api/agro/cycles",lots:"/api/agro/lots",cases:"/api/agro/cases",costs:"/api/agro/costs",documents:"/api/agro/documents",offers:"/api/agro/offers",demands:"/api/agro/market/demand",supply:"/api/agro/market/supply",matches:"/api/agro/matches",orders:"/api/agro/orders",workflows:"/api/agro/workflows",intelligenceRules:"/api/agro/intelligence/rules",intelligenceHistory:"/api/agro/intelligence/history"};
+ const routes={overview:"/api/agro/overview",units:"/api/agro/units",cycles:"/api/agro/cycles",lots:"/api/agro/lots",cases:"/api/agro/cases",costs:"/api/agro/costs",documents:"/api/agro/documents",offers:"/api/agro/offers",demands:"/api/agro/market/demand",supply:"/api/agro/market/supply",matches:"/api/agro/matches",orders:"/api/agro/orders",workflows:"/api/agro/workflows",intelligenceRules:"/api/agro/intelligence/rules",intelligenceHistory:"/api/agro/intelligence/history",marketCatalog:"/api/agro/intelligence/market-catalog",forecastHistory:"/api/agro/intelligence/forecast-history"};
  const result=await Promise.allSettled(Object.entries(routes).map(async([k,url])=>({k,p:await api(url)})));
  for(const item of result)if(item.status==="fulfilled"){const {k,p}=item.value;state.data[k]=p[k]??p.items??p.overview??p;}
 }
@@ -206,6 +206,24 @@ function intelligencePage(){
  (report.status!=="blocked"?'<div class="intel-actions"><button id="intel-register" class="primary">4. Confirmar y registrar</button></div>':'<p class="intel-stop">Registro detenido. Corrige los hallazgos bloqueantes y vuelve a evaluar.</p>')+
  '<p class="note">El resultado y sus reglas se guardan en un historial auditable. No se conserva el texto original: se conserva su huella SHA-256, la propuesta estructurada y los hallazgos.</p>'): "")+
  panel("Cobertura del motor",'<div class="intel-stats"><div><b>'+ruleCounts.total+'</b><small>reglas catalogadas</small></div><div><b>'+ruleCounts.enforced+'</b><small>controles ejecutados</small></div><div><b>'+ruleCounts.advisory+'</b><small>requieren revisión</small></div><div><b>'+ruleCounts.planned+'</b><small>pendientes de integrar</small></div></div><p class="note">Los controles de identidad, fechas, unidades, geografía, inventario, mermas, costos y flujo comercial están en las operaciones conectadas. Los controles pecuarios individuales, sensores, trazabilidad avanzada y predicción permanecen catalogados como pendientes hasta conectar sus módulos y pruebas. La IA determinista no inventa campos y exige confirmación.</p>')+
+ (()=>{const catalog=state.data.marketCatalog||[],forecast=state.marketForecast?.evaluation;const options=opts(catalog.map((x,i)=>[String(i),x.productName+" · "+x.marketName+" · "+x.origin+" · "+x.qualityGrade+" ("+x.stateCode+")"]),"Selecciona una serie");
+  let result="";
+  if(forecast?.status==="insufficient_data")result='<p class="note">Datos insuficientes: '+forecast.observations+' meses; se requieren '+forecast.required+' (24 para selección y 12 para prueba independiente). No se genera pronóstico.</p>';
+  else if(forecast?.status==="data_gap")result='<p class="error-note">Serie incompleta. Meses faltantes: '+esc((forecast.missingMonths||[]).join(", "))+'. No se imputan precios.</p>';
+  else if(forecast?.status==="experimental"){const m=v=>new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:2}).format(v);
+   result='<div class="intel-status">EXPERIMENTAL · '+esc(forecast.method)+' · '+forecast.observations+' meses</div>'+
+    '<div class="intel-stats"><div><b>'+m(forecast.holdout.mae)+'</b><small>MAE prueba MXN/kg</small></div><div><b>'+m(forecast.holdout.naiveMae)+'</b><small>MAE baseline</small></div><div><b>'+esc(forecast.holdout.skillVsNaive==null?"—":(forecast.holdout.skillVsNaive*100).toFixed(1)+"%")+'</b><small>mejora vs baseline</small></div><div><b>'+forecast.holdout.months+'</b><small>meses reservados</small></div></div>'+
+    rows(["Mes","Estimación","Banda inferior","Banda superior"],forecast.forecast.map(x=>[x.month,m(x.value),m(x.lower),m(x.upper)]))+'<p class="note">'+esc(forecast.warning)+'</p>';
+  }
+  const source=state.marketForecast?.source;
+  return panel("Referencia de mercado y pronóstico experimental",'<p class="note">Cotizaciones mayoristas SNIIM normalizadas a MXN/kg. No equivalen al precio medio rural ni a una oferta firme al productor. Se separan mercado, origen y calidad.</p>'+
+   '<div class="form-grid"><label class="wide">Producto / mercado<select id="market-series">'+options+'</select></label>'+
+   selectField("Horizonte","market-horizon",[[1,"1 mes"],[3,"3 meses"],[6,"6 meses"],[12,"12 meses"]])+
+   '<button id="market-forecast-run" class="primary">Evaluar serie y estimar →</button></div>'+
+   (catalog.length?"":'<p class="note">No hay series SNIIM importadas. Debe cargarse histórico verificable; no se inventan datos.</p>')+
+   result+(source?'<p class="note">Fuente: <a href="'+esc(source.sourceUrl||"#")+'" target="_blank" rel="noopener">'+esc(source.sourceName)+'</a></p>':""));
+ })()+
+ panel("Historial de pronósticos",rows(["Producto","Mercado","Estado","Modelo","Meses","Fecha"],(state.data.forecastHistory?.runs||[]).map(x=>[x.productCode,x.marketCode,x.status,x.model||"—",x.observations,fmt(x.createdAt)])))+
  panel("Historial de validaciones",rows(["Operación","Estado","Motor","Fecha"],(state.data.intelligenceHistory?.runs||[]).map(x=>[x.operation,x.status,x.engineVersion,fmt(x.createdAt)])));
 }
 
@@ -219,9 +237,17 @@ function render(){
  root.innerHTML='<div class="shell"><aside class="sidebar"><div class="brand"><span class="mark">N.</span><span><b>NODALTRA</b><small>AGRO OPERATIONS</small></span></div><div class="profile"><span class="avatar">'+esc((state.user?.displayName||state.user?.email||"P").slice(0,1).toUpperCase())+'</span><div><b>'+esc(state.user?.displayName||state.user?.email)+'</b><small>'+esc(state.scope.tenantName)+'</small></div></div><nav>'+nav.map(([id,label])=>'<button data-tab="'+id+'" class="'+(state.tab===id?"active":"")+'">'+label+'</button>').join("")+'</nav><div class="side-bottom"><span><i class="online-dot"></i>Espacio seguro</span><button id="logout" class="logout">Cerrar sesión</button></div></aside><main class="workspace"><header class="topbar"><div><span class="eyebrow">PRODUCTOR WORKBENCH</span><b>'+esc(state.scope.locationName)+'</b></div><div class="scope-select"><select id="scope">'+state.scopes.map((x,i)=>'<option value="'+i+'" '+(x===state.scope?"selected":"")+'>'+esc(x.tenantName)+" · "+esc(x.locationName)+'</option>').join("")+'</select></div><button id="refresh" class="secondary small">Actualizar ↻</button></header><section class="page">'+(views[state.tab]||home)()+'</section></main></div>';
  root.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;state.caseDetail=null;render();});
  $("#logout").onclick=logout;
- $("#scope").onchange=async e=>{state.scope=state.scopes[Number(e.target.value)];sessionStorage.setItem("nodaltra.agro.scope",JSON.stringify({tenantId:state.scope.tenantId,locationId:state.scope.locationId}));state.caseDetail=null;await refreshData();render();};
+ $("#scope").onchange=async e=>{state.scope=state.scopes[Number(e.target.value)];sessionStorage.setItem("nodaltra.agro.scope",JSON.stringify({tenantId:state.scope.tenantId,locationId:state.scope.locationId}));state.caseDetail=null;state.marketForecast=null;await refreshData();render();};
  $("#refresh").onclick=async()=>{await refreshData();render();flash("Información actualizada.");};
  bindForms();
+ $("#market-forecast-run")?.addEventListener("click",async()=>{
+  try{const index=Number($("#market-series").value),selected=(state.data.marketCatalog||[])[index];
+   if(!Number.isInteger(index)||!selected)throw new Error("Selecciona una serie de mercado.");
+   const result=await api("/api/agro/intelligence/market-forecast",{method:"POST",body:JSON.stringify({...selected,horizon:Number($("#market-horizon").value)})});
+   state.marketForecast=result;await refreshData();render();
+   flash(result.evaluation.status==="experimental"?"Evaluación experimental guardada.":"Datos insuficientes o incompletos; resultado auditado.",result.evaluation.status!=="experimental");
+  }catch(e){flash(e.message,true);}
+ });
  $("#intel-analyze")?.addEventListener("click",async()=>{
   try{
    state.intelText=$("#intel-text").value;
