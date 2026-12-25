@@ -66,9 +66,66 @@ function production(){
  panel("Unidades registradas",rows(["Unidad","Tipo","Ubicación","Superficie","Verificación"],(state.data.units||[]).map(x=>[x.name,x.unitType,(x.municipalityName||"—")+", "+x.stateName,x.productiveArea??"—",x.verificationStatus])))+
  panel("Ciclos y lotes",rows(["Ciclo","Tipo","Inicio","Cantidad esperada","Estado"],(state.data.cycles||[]).map(x=>[x.productName,x.cycleType,fmt(x.startsOn),(x.plannedQuantity??"—")+" "+x.quantityUnit,x.status]))+rows(["Lote","Producto","Disponible","Calidad","Estado"],(state.data.lots||[]).map(x=>[x.lotCode,x.productName,x.quantityAvailable+" "+x.quantityUnit,x.qualityStatus,x.status])));
 }
+
+function managedSupplyQuotesPanel(d,canManage){
+ if(d.case.workflowCode!=="nodaltra.managed_supply.sourcing")return "";
+ const quotes=d.supplierQuotes||[];
+ const quoteRows=rows(
+  ["Proveedor","Producto","Volumen","Precio unitario","Total indicativo","Entrega","Verificación","Comparación"],
+  quotes.map(q=>[
+   q.supplierName,q.productName,String(q.quantity)+" "+q.quantityUnit,
+   money(q.unitPriceMinor,q.currency)+"/"+q.quantityUnit,money(q.estimatedTotalMinor,q.currency),
+   q.deliveryFrom?(fmt(q.deliveryFrom)+(q.deliveryUntil?" – "+fmt(q.deliveryUntil):"")):"Por confirmar",
+   q.supplierVerificationStatus,q.comparisonStatus
+  ])
+ );
+ const quoteForm=canManage&& !["resolved","cancelled"].includes(d.case.status)
+  ?panel("Registrar cotización recibida",'<form id="supplier-quote-form" class="form-grid four">'+
+   formField("Proveedor","supplierName","text","required maxlength=\"180\"")+
+   selectField("Origen del contacto","sourceType",[["producer_network","Red de productores"],["referral","Referencia"],["direct_outreach","Contacto directo"],["supplier_submission","Proveedor entrante"],["other","Otro"]])+
+   formField("Contacto","supplierContact")+
+   formField("Producto","productName","text","required")+
+   formField("Código de producto","productCode")+
+   formField("Cantidad cotizada","quantity","number",'min="0.001" step="any" required')+
+   selectField("Unidad","quantityUnit",[["kg","kg"],["t","toneladas"],["l","litros"],["cabezas","cabezas"],["caja","cajas"],["costal","costales"],["paca","pacas"]])+
+   formField("Precio unitario (pesos)","unitPrice","number",'min="0.01" step="0.01" required')+
+   selectField("Moneda","currency",[["MXN","MXN"],["USD","USD"]])+
+   formField("Presentación / empaque","packaging")+
+   formField("Cantidad mínima","minimumQuantity","number",'min="0.001" step="any"')+
+   formField("Flete separado (pesos)","freight","number",'min="0" step="0.01"')+
+   formField("Otros cargos (pesos)","otherCosts","number",'min="0" step="0.01"')+
+   formField("Plazo en días","leadTimeDays","number",'min="0" step="1"')+
+   formField("Entrega desde","deliveryFrom","date")+
+   formField("Entrega hasta","deliveryUntil","date")+
+   formField("Vigencia de precio","quoteValidUntil","date")+
+   formField("Referencia HTTPS de cotización","evidenceReference","url")+
+   '<label class="wide">Notas y condiciones<textarea name="notes" rows="2"></textarea></label>'+
+   '<button class="primary">Guardar cotización</button></form>'+
+   '<p class="note">El sistema no convierte cajas, costales o pacas a kg. Flete y cargos se registran aparte. La cotización y el proveedor comienzan como declaraciones pendientes de revisión.</p>'):"";
+ const quoteOptions=quotes.map(q=>[q.quoteId,q.supplierName+" · "+q.productName+" · v"+q.version]);
+ const verificationForm=canManage&&quotes.length&& !["resolved","cancelled"].includes(d.case.status)
+  ?panel("Revisión humana de proveedor",'<form id="supplier-verification-form" class="form-grid">'+
+   selectField("Cotización","quoteId",quoteOptions)+
+   selectField("Estado de verificación","verificationStatus",[["under_review","En revisión"],["verified","Verificado"],["rejected","Rechazado"]])+
+   formField("Referencia HTTPS de evidencia","evidenceReference","url")+
+   formField("SHA-256 de evidencia","evidenceSha256","text",'pattern="[A-Fa-f0-9]{64}" maxlength="64"')+
+   '<label class="wide">Qué se comprobó<textarea name="verificationNotes" rows="2" required></textarea></label>'+
+   '<button class="secondary">Guardar revisión</button></form>'+
+   '<p class="note">Para marcar como verificado, el responsable debe registrar evidencia HTTPS con SHA-256 y explicar qué revisó. Una URL por sí sola no prueba autenticidad.</p>'):"";
+ const decisionForm=canManage&&quotes.length&& !["resolved","cancelled"].includes(d.case.status)
+  ?panel("Comparación y aprobación",'<form id="supplier-decision-form" class="form-grid">'+
+   selectField("Cotización","quoteId",quoteOptions)+
+   selectField("Decisión","comparisonStatus",[["shortlisted","Preseleccionada"],["selected","Seleccionada"],["rejected","Descartada"]])+
+   formField("Aprobación escrita del comprador (HTTPS)","buyerApprovalReference","url")+
+   '<button class="secondary">Guardar decisión</button></form>'+
+   '<p class="note">La selección exige que el proveedor esté verificado y que exista referencia de aprobación escrita del comprador. El comprador conserva el contrato y el pago directo.</p>'):"";
+ return panel("Libro de cotizaciones",quoteRows+
+  '<p class="note">Total indicativo = cantidad × precio unitario + flete + otros cargos declarados. Compara solo productos, unidades, moneda y presentaciones compatibles; el importe no sustituye impuestos, inspección ni confirmación logística.</p>')+
+  quoteForm+verificationForm+decisionForm;
+}
 function casesPage(){
  const canManage=(state.scope.permissions||[]).includes("agro.manage"),d=state.caseDetail;
- const detail=d?'<section class="panel"><div class="panel-head"><h2>'+esc(d.case.title)+'</h2><button class="secondary small" id="close-case">Cerrar</button></div><p class="muted">'+esc(d.case.description||"")+'</p><div class="metric-line"><span>Estado</span><b>'+esc(d.case.status)+'</b></div><h3>Tareas</h3>'+(d.tasks.map(t=>'<div class="task-row"><div><b>'+esc(t.title)+'</b><small>'+esc(t.status)+'</small></div>'+(canManage&& !["completed","waived"].includes(t.status)?'<button class="secondary small complete-task" data-task="'+esc(t.taskId)+'" data-version="'+t.version+'">Completar</button>':'✓')+'</div>').join("")||'<p class="muted">Sin tareas.</p>')+(canManage&& !["resolved","cancelled"].includes(d.case.status)?'<button class="primary" id="resolve-case" '+(d.tasks.some(t=>t.required&& !["completed","waived"].includes(t.status))?"disabled":"")+'>Resolver expediente</button>':'')+'</section>':'';
+ const detail=d?'<section class="panel"><div class="panel-head"><h2>'+esc(d.case.title)+'</h2><button class="secondary small" id="close-case">Cerrar</button></div><p class="muted">'+esc(d.case.description||"")+'</p><div class="metric-line"><span>Estado</span><b>'+esc(d.case.status)+'</b></div><h3>Tareas</h3>'+(d.tasks.map(t=>'<div class="task-row"><div><b>'+esc(t.title)+'</b><small>'+esc(t.status)+'</small></div>'+(canManage&& !["completed","waived"].includes(t.status)?'<button class="secondary small complete-task" data-task="'+esc(t.taskId)+'" data-version="'+t.version+'">Completar</button>':'✓')+'</div>').join("")||'<p class="muted">Sin tareas.</p>')+(canManage&& !["resolved","cancelled"].includes(d.case.status)?'<button class="primary" id="resolve-case" '+(d.tasks.some(t=>t.required&& !["completed","waived"].includes(t.status))?"disabled":"")+'>Resolver expediente</button>':'')+'</section>'+managedSupplyQuotesPanel(d,canManage):'';
  const workflows=state.data.workflows||[];
  return heading("GESTIÓN OPERATIVA","Expedientes y abastecimiento","Gestiona trámites, incidencias y operaciones de suministro mediante tareas auditables.")+
  panel("Abrir expediente",'<form id="case-form" class="form-grid four">'+selectField("Tipo","caseType",cases)+formField("Asunto","title","text","required maxlength=\"180\"")+selectField("Prioridad","priority",[["normal","Normal"],["high","Alta"],["critical","Crítica"],["low","Baja"]])+selectField("Flujo de trabajo","workflowCode",workflows.filter(x=>["reference_only","active"].includes(x.status)).map(x=>[x.workflowCode,x.title+" · "+x.status]))+'<label class="wide">Descripción<textarea name="description" rows="2"></textarea></label><button class="primary">Abrir expediente</button></form><p class="note">Managed Supply genera etapas de proveedor, disponibilidad, RFQ, comparación, aprobación y entrega. El comprador contrata y paga directamente al proveedor; NODALTRA no financia ni toma inventario. Los demás flujos preparan tareas de referencia y no sustituyen resoluciones oficiales.</p>')+
@@ -223,6 +280,42 @@ function bindForms(){
   for(const k of ["productionCycleId","producedOn","harvestOn","bestBefore"])if(!f[k])delete f[k];
   
   return registerWithIntelligence("production_lot",f);
+ });
+
+ bind("supplier-quote-form",async f=>{
+  const caseId=state.caseDetail?.case?.caseId;
+  if(!caseId)throw new Error("Abre primero un expediente Managed Supply.");
+  f.quantity=Number(f.quantity);
+  f.unitPriceMinor=Math.round(Number(f.unitPrice)*100);delete f.unitPrice;
+  f.freightMinor=f.freight?Math.round(Number(f.freight)*100):null;delete f.freight;
+  f.otherCostsMinor=f.otherCosts?Math.round(Number(f.otherCosts)*100):null;delete f.otherCosts;
+  f.minimumQuantity=f.minimumQuantity?Number(f.minimumQuantity):null;
+  f.leadTimeDays=f.leadTimeDays===""?null:Number(f.leadTimeDays);
+  f.currency=f.currency||"MXN";f.sourceType=f.sourceType||"direct_outreach";
+  f.evidence=f.evidenceReference?[{kind:"supplier_quote",reference:f.evidenceReference}]:[];
+  delete f.evidenceReference;
+  const result=await api("/api/agro/cases/"+caseId+"/supplier-quotes",{method:"POST",body:JSON.stringify(f)});
+  state.caseDetail=await api("/api/agro/cases/"+caseId);
+  return result;
+ });
+ bind("supplier-verification-form",async f=>{
+  const caseId=state.caseDetail?.case?.caseId;
+  const quote=(state.caseDetail?.supplierQuotes||[]).find(q=>q.quoteId===f.quoteId);
+  if(!caseId||!quote)throw new Error("Selecciona una cotización del expediente.");
+  f.expectedVersion=quote.version;
+  f.evidence=f.evidenceReference?[{kind:"supplier_verification",reference:f.evidenceReference,sha256:f.evidenceSha256||null}]:[];
+  delete f.evidenceReference;delete f.evidenceSha256;
+  await api("/api/agro/cases/"+caseId+"/supplier-quotes/"+quote.quoteId+"/verification",{method:"POST",body:JSON.stringify(f)});
+  state.caseDetail=await api("/api/agro/cases/"+caseId);
+ });
+ bind("supplier-decision-form",async f=>{
+  const caseId=state.caseDetail?.case?.caseId;
+  const quote=(state.caseDetail?.supplierQuotes||[]).find(q=>q.quoteId===f.quoteId);
+  if(!caseId||!quote)throw new Error("Selecciona una cotización del expediente.");
+  f.expectedVersion=quote.version;
+  if(!f.buyerApprovalReference)delete f.buyerApprovalReference;
+  await api("/api/agro/cases/"+caseId+"/supplier-quotes/"+quote.quoteId+"/decision",{method:"POST",body:JSON.stringify(f)});
+  state.caseDetail=await api("/api/agro/cases/"+caseId);
  });
  bind("case-form",async f=>{
   if(!f.workflowCode)delete f.workflowCode;

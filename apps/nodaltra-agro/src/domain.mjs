@@ -287,6 +287,89 @@ export function parseCase(body) {
   };
 }
 
+
+function parseSupplierEvidence(value,field,{requireHash=false}={}){
+ const items=value==null?[]:value;
+ if(!Array.isArray(items)||items.length>20)throw new AgroInputError("INVALID_EVIDENCE","La evidencia debe ser una lista de hasta 20 referencias.");
+ return items.map((item,index)=>{
+  if(!isRecord(item))throw new AgroInputError("INVALID_EVIDENCE","Cada evidencia debe ser un objeto.");
+  const kind=requiredText(item.kind,field+" tipo "+(index+1),40);
+  const reference=requiredText(item.reference,field+" referencia "+(index+1),500);
+  let parsed;
+  try{parsed=new URL(reference);}catch{parsed=null;}
+  if(!parsed||parsed.protocol!=="https:"||parsed.username||parsed.password||parsed.hash)
+   throw new AgroInputError("INVALID_EVIDENCE_REFERENCE","La evidencia debe usar HTTPS, sin credenciales ni fragmentos.");
+  let sha256=null;
+  if(item.sha256!=null&&item.sha256!==""){
+   if(typeof item.sha256!=="string"||!/^[0-9a-f]{64}$/i.test(item.sha256))
+    throw new AgroInputError("INVALID_HASH","El SHA-256 de la evidencia debe contener 64 caracteres hexadecimales.");
+   sha256=item.sha256.toLowerCase();
+  }
+  if(requireHash&&!sha256)throw new AgroInputError("EVIDENCE_HASH_REQUIRED","La verificación requiere evidencia con hash SHA-256.");
+  return {kind,reference,sha256};
+ });
+}
+const httpsReference=(value,field)=>{
+ const reference=requiredText(value,field,500);
+ let parsed;
+ try{parsed=new URL(reference);}catch{parsed=null;}
+ if(!parsed||parsed.protocol!=="https:"||parsed.username||parsed.password||parsed.hash)
+  throw new AgroInputError("INVALID_EVIDENCE_REFERENCE","La referencia de aprobación debe usar HTTPS, sin credenciales ni fragmentos.");
+ return reference;
+};
+export function parseSupplierQuote(body){
+ const deliveryFrom=isoDate(body.deliveryFrom,"inicio de entrega");
+ const deliveryUntil=isoDate(body.deliveryUntil,"fin de entrega");
+ if(deliveryFrom&&deliveryUntil&&deliveryUntil<deliveryFrom)
+  throw new AgroInputError("INVALID_DATE_RANGE","La fecha final de entrega no puede preceder a la inicial.");
+ const leadTimeDays=body.leadTimeDays==null||body.leadTimeDays===""?null:Number(body.leadTimeDays);
+ if(leadTimeDays!==null&&(!Number.isInteger(leadTimeDays)||leadTimeDays<0||leadTimeDays>3650))
+  throw new AgroInputError("INVALID_LEAD_TIME","El plazo de entrega debe ser un número entero de días entre 0 y 3650.");
+ const minimumQuantity=body.minimumQuantity==null||body.minimumQuantity===""?null:positiveNumber(body.minimumQuantity,"cantidad mínima");
+ const freightMinor=body.freightMinor==null||body.freightMinor===""?null:minorUnits(body.freightMinor,"flete",{allowZero:true});
+ const otherCostsMinor=body.otherCostsMinor==null||body.otherCostsMinor===""?null:minorUnits(body.otherCostsMinor,"otros cargos",{allowZero:true});
+ return {
+  supplierName:requiredText(body.supplierName,"proveedor",180),
+  sourceType:enumValue(body.sourceType,["producer_network","referral","direct_outreach","supplier_submission","other"],"origen del proveedor","direct_outreach"),
+  supplierContact:optionalText(body.supplierContact,"contacto del proveedor",240),
+  productName:requiredText(body.productName,"producto cotizado",180),
+  productCode:optionalText(body.productCode,"código de producto",80),
+  quantity:positiveNumber(body.quantity,"cantidad cotizada"),
+  quantityUnit:quantityUnit(body.quantityUnit),
+  unitPriceMinor:minorUnits(body.unitPriceMinor,"precio unitario"),
+  currency:currencyCode(body.currency),
+  packaging:optionalText(body.packaging,"presentación o empaque",120),
+  minimumQuantity,
+  freightMinor,otherCostsMinor,leadTimeDays,
+  deliveryFrom,deliveryUntil,
+  quoteValidUntil:isoDate(body.quoteValidUntil,"vigencia de cotización"),
+  notes:optionalText(body.notes,"notas",2000),
+  evidence:parseSupplierEvidence(body.evidence,"cotización"),
+  idempotencyKey:idempotencyKey(body.idempotencyKey)
+ };
+}
+export function parseSupplierVerification(body){
+ const verificationStatus=enumValue(body.verificationStatus,["under_review","verified","rejected"],"estado de verificación");
+ const verificationNotes=requiredText(body.verificationNotes,"notas de verificación",2000);
+ const evidence=parseSupplierEvidence(body.evidence,"verificación",{requireHash:verificationStatus==="verified"});
+ if(verificationStatus==="verified"&&!evidence.length)
+  throw new AgroInputError("VERIFICATION_EVIDENCE_REQUIRED","No se puede verificar un proveedor sin evidencia documentada y su hash.");
+ const expectedVersion=Number(body.expectedVersion);
+ if(!Number.isInteger(expectedVersion)||expectedVersion<1)
+  throw new AgroInputError("VERSION_REQUIRED","Se requiere la versión actual de la cotización.");
+ return {verificationStatus,verificationNotes,evidence,expectedVersion};
+}
+export function parseSupplierQuoteDecision(body){
+ const comparisonStatus=enumValue(body.comparisonStatus,["shortlisted","selected","rejected"],"decisión de comparación");
+ const buyerApprovalReference=body.buyerApprovalReference==null||body.buyerApprovalReference===""?null:httpsReference(body.buyerApprovalReference,"aprobación del comprador");
+ if(comparisonStatus==="selected"&&!buyerApprovalReference)
+  throw new AgroInputError("BUYER_APPROVAL_REQUIRED","Seleccionar una cotización requiere la referencia HTTPS de la aprobación escrita del comprador.");
+ const expectedVersion=Number(body.expectedVersion);
+ if(!Number.isInteger(expectedVersion)||expectedVersion<1)
+  throw new AgroInputError("VERSION_REQUIRED","Se requiere la versión actual de la cotización.");
+ return {comparisonStatus,buyerApprovalReference,expectedVersion};
+}
+
 export function parseTask(body) {
   if (body.status != null && body.status !== "pending") {
     throw new AgroInputError("INVALID_INITIAL_TASK_STATUS","Una tarea nueva siempre empieza pendiente; usa la ruta de actualización para cambiar su estado.");

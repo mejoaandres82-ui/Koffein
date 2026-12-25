@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {AGRO_RULES,INTELLIGENCE_VERSION,interpretProducerText,evaluateAgroRecord} from "../src/intelligence.mjs";
-import {AgroInputError,parseProductionUnit,parseProductionLot,parseLoss,parseQualityCheck,parseCost,parseDemand,parseOffer,normalizeProductName,inegiStateCode} from "../src/domain.mjs";
+import {AgroInputError,parseProductionUnit,parseProductionLot,parseLoss,parseQualityCheck,parseCost,parseDemand,parseOffer,parseSupplierQuote,parseSupplierVerification,parseSupplierQuoteDecision,normalizeProductName,inegiStateCode} from "../src/domain.mjs";
 
 const id="1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c8d";
 const key="agro-test-request-0001";
@@ -170,3 +170,45 @@ test("el catálogo separa las reglas ejecutadas de las pendientes",()=>{
  assert.equal(AGRO_RULES.filter(x=>x.executionStatus==="advisory").length,6);
  assert.equal(AGRO_RULES.filter(x=>x.executionStatus==="planned").length,13);
 });
+
+
+test("Managed Supply valida cotizaciones sin convertir unidades ni declarar proveedor verificado",()=>{
+ const quote=parseSupplierQuote({
+  supplierName:"Productores del Bajío",sourceType:"producer_network",productName:"Maíz blanco",
+  quantity:20,quantityUnit:"toneladas",unitPriceMinor:480000,currency:"MXN",
+  packaging:"Granel",freightMinor:250000,otherCostsMinor:0,leadTimeDays:4,
+  deliveryFrom:"2027-01-10",deliveryUntil:"2027-01-14",quoteValidUntil:"2027-01-05",
+  idempotencyKey:"supplier-quote-0001"
+ });
+ assert.equal(quote.quantityUnit,"t");
+ assert.equal(quote.unitPriceMinor,480000);
+ assert.equal(quote.freightMinor,250000);
+ assert.equal(quote.idempotencyKey,"supplier-quote-0001");
+ assert.throws(()=>parseSupplierQuote({
+  supplierName:"Proveedor",productName:"Maíz",quantity:2,quantityUnit:"kg",
+  unitPriceMinor:100,currency:"MXN",deliveryFrom:"2027-02-01",deliveryUntil:"2027-01-01",
+  idempotencyKey:"supplier-quote-0002"
+ }),AgroInputError);
+});
+test("Managed Supply rechaza cotización con unidad no homologada o evidencia HTTP",()=>{
+ const base={supplierName:"Proveedor",productName:"Maíz",quantity:2,quantityUnit:"kg",unitPriceMinor:100,currency:"MXN",idempotencyKey:"supplier-quote-0003"};
+ assert.throws(()=>parseSupplierQuote({...base,quantityUnit:"camion"}),AgroInputError);
+ assert.throws(()=>parseSupplierQuote({...base,evidence:[{kind:"quote",reference:"http://example.com/q.pdf"}]}),AgroInputError);
+});
+test("la verificación exige hash y decisión final exige aprobación HTTPS",()=>{
+ assert.throws(()=>parseSupplierVerification({verificationStatus:"verified",verificationNotes:"Revisado",evidence:[{kind:"identidad",reference:"https://example.com/id.pdf"}],expectedVersion:1}),AgroInputError);
+ const verified=parseSupplierVerification({verificationStatus:"verified",verificationNotes:"Identidad y capacidad contrastadas",evidence:[{kind:"identidad",reference:"https://example.com/id.pdf",sha256:"a".repeat(64)}],expectedVersion:1});
+ assert.equal(verified.evidence[0].sha256,"a".repeat(64));
+ assert.throws(()=>parseSupplierQuoteDecision({comparisonStatus:"selected",buyerApprovalReference:"http://example.com/approval",expectedVersion:1}),AgroInputError);
+ assert.equal(parseSupplierQuoteDecision({comparisonStatus:"selected",buyerApprovalReference:"https://example.com/approval.pdf",expectedVersion:2}).comparisonStatus,"selected");
+});
+test("la inteligencia evalúa cotizaciones como declaraciones que requieren revisión",()=>{
+ const result=evaluateAgroRecord("supplier_quote",{
+  supplierName:"Productores del Bajío",sourceType:"producer_network",productName:"Maíz blanco",
+  quantity:10,quantityUnit:"kg",unitPriceMinor:500,currency:"MXN",idempotencyKey:key
+ });
+ assert.equal(result.status,"requires_review");
+ assert.ok(result.evaluatedRuleCodes.includes("B2B-003"));
+ assert.ok(result.findings.some(x=>x.ruleCode==="SRC-002"));
+});
+

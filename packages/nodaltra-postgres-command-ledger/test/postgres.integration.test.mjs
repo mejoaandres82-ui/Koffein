@@ -58,7 +58,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("INSERT INTO nodaltra_business_model_profiles(tenant_id,schema_version,industry_code,organization_structure,revision,profile_json,updated_by) VALUES ('tenant-a',1,'restaurant','single_location',1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
     await admin.query("INSERT INTO nodaltra_business_model_profile_revisions(tenant_id,revision,schema_version,profile_json,changed_by) VALUES ('tenant-a',1,1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
 
-    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions'];
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions','nodaltra_agro_supplier_quotes','nodaltra_agro_supplier_quote_events'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
     assert.equal(flags.rowCount, protectedTables.length);
     for (const row of flags.rows) {
@@ -128,6 +128,30 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       );
       assert.equal(createdTasks.rows[0].count,17);
       assert.equal(createdEvents.rows[0].count,1);
+
+      // Supplier quotes are case-scoped, tenant/location isolated and append-only.
+      const supplierQuoteId = 'acacacac-acac-4cac-8cac-acacacacacac';
+      await managedClient.query(
+        "INSERT INTO public.nodaltra_agro_supplier_quotes(tenant_id,location_id,case_id,quote_id,supplier_name,source_type,product_name,quantity,quantity_unit,unit_price_minor,currency,idempotency_key,request_sha256,created_by) VALUES ('tenant-a','location-a',$1,$2,'Proveedor de prueba','direct_outreach','Maíz blanco',20,'t',480000,'MXN','quote-test-key-0001',$3,$4)",
+        [managedCaseId,supplierQuoteId,'a'.repeat(64),userA]
+      );
+      await managedClient.query(
+        "INSERT INTO public.nodaltra_agro_supplier_quote_events(tenant_id,location_id,case_id,quote_id,event_id,event_type,after_status,details,actor_id) VALUES ('tenant-a','location-a',$1,$2,gen_random_uuid(),'quote_received','received',$3::jsonb,$4)",
+        [managedCaseId,supplierQuoteId,JSON.stringify({supplierName:'Proveedor de prueba'}),userA]
+      );
+      const quoteVisible = await managedClient.query(
+        "SELECT supplier_verification_status,comparison_status FROM public.nodaltra_agro_supplier_quotes WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2",
+        [managedCaseId,supplierQuoteId]
+      );
+      assert.equal(quoteVisible.rowCount,1);
+      assert.equal(quoteVisible.rows[0].supplier_verification_status,'declared');
+      await managedClient.query('SAVEPOINT quote_event_mutation');
+      await assert.rejects(
+        () => managedClient.query("UPDATE public.nodaltra_agro_supplier_quote_events SET after_status='selected' WHERE tenant_id='tenant-a' AND location_id='location-a' AND quote_id=$1",[supplierQuoteId]),
+        /append-only/
+      );
+      await managedClient.query('ROLLBACK TO SAVEPOINT quote_event_mutation');
+
       await managedClient.query(
         "SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-b',true),set_config('app.location_id','location-b',true)",
         [userB]
@@ -137,6 +161,10 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
         [managedCaseId]
       );
       assert.equal(invisibleFromOtherTenant.rowCount,0,'tenant B cannot read tenant A Managed Supply case');
+      const hiddenQuote = await managedClient.query("SELECT quote_id FROM public.nodaltra_agro_supplier_quotes WHERE quote_id=$1",[supplierQuoteId]);
+      assert.equal(hiddenQuote.rowCount,0,'tenant B cannot read tenant A supplier quote');
+      const hiddenQuoteEvent = await managedClient.query("SELECT event_id FROM public.nodaltra_agro_supplier_quote_events WHERE quote_id=$1",[supplierQuoteId]);
+      assert.equal(hiddenQuoteEvent.rowCount,0,'tenant B cannot read tenant A supplier quote history');
       await managedClient.query('COMMIT');
     } catch(error) {
       await managedClient.query('ROLLBACK');

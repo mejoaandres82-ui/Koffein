@@ -60,3 +60,17 @@ La migración crea:
 ## Criterio de aceptación
 
 Una operación se guarda únicamente cuando: la sesión y el ámbito están autorizados; los campos tipados pasan validación; las relaciones unidad/ciclo/lote/stock son consistentes; no hay hallazgos bloqueantes; los avisos están expresamente aceptados; la clave de idempotencia coincide con la carga; y la escritura operativa y la auditoría ocurren dentro de la misma transacción.
+
+
+## Managed Supply: cotizaciones externas
+
+El flujo interno \`nodaltra.managed_supply.sourcing\` crea 17 tareas desde el expediente comercial. Las cotizaciones externas se registran en la migración 035, ligadas al expediente, organización y ubicación activa.
+
+- La cotización conserva proveedor, procedencia del contacto, producto, cantidad y unidad normalizadas, precio unitario, moneda, presentación, flete y otros cargos separados, plazo, ventana de entrega, vigencia, notas y referencias de evidencia.
+- La clave idempotente queda asociada a un hash canónico: repetir la misma carga recupera la cotización; reutilizar la clave con contenido distinto produce conflicto.
+- El estado inicial del proveedor es \`declared\`. Una revisión humana puede pasarlo a \`under_review\`, \`verified\` o \`rejected\`; marcarlo verificado exige una referencia HTTPS y SHA-256 documentados.
+- Una cotización no puede quedar \`selected\` sin proveedor verificado y referencia HTTPS de aprobación escrita del comprador.
+- Los cambios de verificación y comparación generan eventos append-only. RLS restringe cotizaciones e historial a tenant y ubicación.
+- Los precios comparan cantidades y unidades explícitas; no se convierte una presentación comercial a kg o toneladas sin equivalencia documentada.
+
+La referencia HTTPS y su hash prueban qué material registró el operador, no demuestran por sí mismos autenticidad o capacidad real. El sistema conserva la revisión humana como responsable de esa decisión. El comprador contrata y paga directamente al proveedor; NODALTRA no compra inventario, no financia la operación ni opera transporte.

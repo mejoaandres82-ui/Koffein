@@ -1,7 +1,7 @@
 import {
   AgroInputError,parseProductionUnit,parseProductionCycle,parseProductionLot,
   parseCase,parseDocument,parseCost,parseLoss,parseDemand,parseOffer,
-  parseQualityCheck,isoDate,normalizeProductName
+  parseQualityCheck,parseSupplierQuote,isoDate,normalizeProductName
 } from "./domain.mjs";
 
 export const INTELLIGENCE_VERSION = "agro-rules-1.0.0";
@@ -126,6 +126,7 @@ const REQUIRED = Object.freeze({
   cost:["expenseType","description","amountMinor","currency","occurredAt","idempotencyKey"],
   demand:["productCategory","productName","quantityRequested","quantityUnit","destinationStateCode","idempotencyKey"],
   offer:["productionLotId","quantityOffered","minimumQuantity","priceMinor","currency","idempotencyKey"],
+  supplier_quote:["supplierName","sourceType","productName","quantity","quantityUnit","unitPriceMinor","currency","idempotencyKey"],
   case:["caseType","title","idempotencyKey"]
 });
 const localDate=(days=0)=>{
@@ -259,6 +260,7 @@ const OPERATION_RULES = Object.freeze({
  cost:["ID-001","COST-001","COST-002","COST-003","DATE-001","SEC-001","SEC-002"],
  demand:["ID-001","QTY-001","QTY-002","QTY-003","DATE-001","GEO-001","B2B-001","B2B-003","SEC-001","SEC-002"],
  offer:["ID-001","QTY-001","QTY-002","QTY-003","STK-001","STK-003","DATE-001","B2B-001","B2B-002","B2B-003","QUAL-001","SEC-001","SEC-002"],
+ supplier_quote:["ID-001","SRC-001","SRC-002","QTY-001","QTY-002","QTY-003","COST-001","B2B-003","SEC-001","SEC-002","SEC-003"],
  case:["ID-001","GOV-001","GOV-002","SEC-001","SEC-002"],
  document:["ID-001","SRC-001","SRC-002","DOC-001","SEC-001","SEC-002"],
  quality_check:["ID-001","QUAL-001","QUAL-002","SEC-001","SEC-002"]
@@ -333,6 +335,7 @@ function parseWithDomain(type,data){
     case "cost":return parseCost(data);
     case "demand":return parseDemand(data);
     case "offer":return parseOffer(data);
+    case "supplier_quote":return parseSupplierQuote(data);
     case "case":return parseCase(data);
     case "document":return parseDocument(data);
     case "quality_check":return parseQualityCheck(data);
@@ -355,6 +358,7 @@ export function evaluateAgroRecord(type,data){
     if(type==="document")findings.push(issue("DOC-METADATA-ONLY","review","Documento sin archivo","Solo se guardarán metadatos; todavía no se validará un archivo privado."));
     if(type==="case"&&normalizedRecord.workflowCode)findings.push(issue("GOV-AUTHORITY","review","Decisión de autoridad","El sistema prepara el expediente, pero no determina elegibilidad ni sustituye la resolución oficial."));
     if(type==="quality_check"&&normalizedRecord.status==="passed")findings.push(issue("QUAL-HUMAN-APPROVAL","review","Aprobación responsable","La inspección requiere responsable autorizado y evidencia verificable."));
+    if(type==="supplier_quote")findings.push(issue("SRC-002","review","Proveedor y cotización declarados","La recepción de una cotización no verifica la identidad del proveedor, su capacidad ni la disponibilidad física. Mantén el estado como declarado hasta que una persona revise evidencia."));
   }
   const status=findings.some(x=>x.severity==="block")?"blocked":findings.some(x=>x.severity==="review")?"requires_review":"ready_for_confirmation";
   return {

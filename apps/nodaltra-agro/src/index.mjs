@@ -20,7 +20,7 @@ const MIGRATIONS = [
  "029_agro_business_model_industries.sql","030_agro_runtime_privileges_and_public_views.sql",
  "031_agro_public_views_security_invoker.sql","032_agro_public_view_select_only.sql",
  "033_agro_producer_workbench.sql",
- "034_agro_intelligence_and_integrity.sql"
+ "034_agro_intelligence_and_integrity.sql","035_agro_managed_supply_supplier_quotes.sql"
 ];
 const allowed = p => p.startsWith("/api/agro/") || p.startsWith("/api/auth/") ||
  p.startsWith("/api/members/") || p === "/api/platform/bootstrap" || p === "/healthz";
