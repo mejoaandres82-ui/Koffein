@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {AGRO_RULES,INTELLIGENCE_VERSION,interpretProducerText,evaluateAgroRecord} from "../src/intelligence.mjs";
-import {AgroInputError,parseProductionUnit,parseProductionLot,parseLoss,parseQualityCheck,parseCost,parseDemand,parseOffer,parseSupplierQuote,parseSupplierVerification,parseSupplierQuoteDecision,normalizeProductName,inegiStateCode} from "../src/domain.mjs";
+import { compareSupplierQuoteToSpecification } from "../src/sourcing.mjs";
+import {AgroInputError,parseProductionUnit,parseProductionLot,parseLoss,parseQualityCheck,parseCost,parseDemand,parseOffer,parseSupplierQuote,parseSupplierVerification,parseSupplierQuoteDecision,parseSourcingSpecification,normalizeProductName,inegiStateCode} from "../src/domain.mjs";
 
 const id="1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c8d";
 const key="agro-test-request-0001";
@@ -174,10 +175,10 @@ test("el catálogo separa las reglas ejecutadas de las pendientes",()=>{
 
 test("Managed Supply valida cotizaciones sin convertir unidades ni declarar proveedor verificado",()=>{
  const quote=parseSupplierQuote({
-  supplierName:"Productores del Bajío",sourceType:"producer_network",productName:"Maíz blanco",
+  supplierName:"Productores del Bajío",sourceType:"producer_network",productCategory:"crop",productName:"Maíz blanco",
   quantity:20,quantityUnit:"toneladas",unitPriceMinor:480000,currency:"MXN",
   packaging:"Granel",freightMinor:250000,otherCostsMinor:0,leadTimeDays:4,
-  deliveryFrom:"2027-01-10",deliveryUntil:"2027-01-14",quoteValidUntil:"2027-01-05",
+  deliveryFrom:"2027-01-10",deliveryUntil:"2027-01-14",deliveryDestinationConfirmed:true,quoteValidUntil:"2027-01-05",
   idempotencyKey:"supplier-quote-0001"
  });
  assert.equal(quote.quantityUnit,"t");
@@ -191,7 +192,7 @@ test("Managed Supply valida cotizaciones sin convertir unidades ni declarar prov
  }),AgroInputError);
 });
 test("Managed Supply rechaza cotización con unidad no homologada o evidencia HTTP",()=>{
- const base={supplierName:"Proveedor",productName:"Maíz",quantity:2,quantityUnit:"kg",unitPriceMinor:100,currency:"MXN",idempotencyKey:"supplier-quote-0003"};
+ const base={supplierName:"Proveedor",productCategory:"crop",productName:"Maíz",quantity:2,quantityUnit:"kg",unitPriceMinor:100,currency:"MXN",deliveryDestinationConfirmed:true,idempotencyKey:"supplier-quote-0003"};
  assert.throws(()=>parseSupplierQuote({...base,quantityUnit:"camion"}),AgroInputError);
  assert.throws(()=>parseSupplierQuote({...base,evidence:[{kind:"quote",reference:"http://example.com/q.pdf"}]}),AgroInputError);
 });
@@ -204,11 +205,65 @@ test("la verificación exige hash y decisión final exige aprobación HTTPS",()=
 });
 test("la inteligencia evalúa cotizaciones como declaraciones que requieren revisión",()=>{
  const result=evaluateAgroRecord("supplier_quote",{
-  supplierName:"Productores del Bajío",sourceType:"producer_network",productName:"Maíz blanco",
-  quantity:10,quantityUnit:"kg",unitPriceMinor:500,currency:"MXN",idempotencyKey:key
+  supplierName:"Productores del Bajío",sourceType:"producer_network",productCategory:"crop",productName:"Maíz blanco",
+  quantity:10,quantityUnit:"kg",unitPriceMinor:500,currency:"MXN",deliveryDestinationConfirmed:true,idempotencyKey:key
  });
  assert.equal(result.status,"requires_review");
  assert.ok(result.evaluatedRuleCodes.includes("B2B-003"));
  assert.ok(result.findings.some(x=>x.ruleCode==="SRC-002"));
 });
 
+
+
+test("la especificación de compra exige ventana logística y destino confirmables",()=>{
+ const spec=parseSourcingSpecification({
+  productCategory:"crop",productName:"Maíz blanco",gradeOrStandard:"Grado 2",variety:"Blanco",
+  requestedQuantity:20,quantityUnit:"t",currency:"MXN",packaging:"Granel",allowPartial:false,
+  destinationStateCode:"MX-QRO",destinationDescription:"Parque industrial Querétaro",
+  deliveryFrom:"2027-02-01",deliveryUntil:"2027-02-10",targetUnitPriceMinor:500000,
+  expectedVersion:0,idempotencyKey:"sourcing-spec-0001"
+ });
+ assert.equal(spec.quantityUnit,"t");
+ assert.equal(spec.destinationStateCode,"MX-QRO");
+ assert.equal(spec.expectedVersion,0);
+ assert.throws(()=>parseSourcingSpecification({
+  productCategory:"crop",productName:"Maíz",requestedQuantity:20,quantityUnit:"t",currency:"MXN",
+  destinationStateCode:"MX-QRO",destinationDescription:"Querétaro",
+  deliveryFrom:"2027-02-10",deliveryUntil:"2027-02-01",idempotencyKey:"sourcing-spec-0002"
+ }),AgroInputError);
+});
+test("la comparación rechaza incompatibilidades de producto, unidad, estándar y ventana",()=>{
+ const spec={
+  productCategory:"crop",productName:"Maíz blanco",productCode:"MAIZ-B",
+  gradeOrStandard:"Grado 2",variety:"Blanco",requestedQuantity:20,quantityUnit:"t",
+  currency:"MXN",packaging:"Granel",allowPartial:false,
+  deliveryFrom:"2027-02-01",deliveryUntil:"2027-02-10",targetUnitPriceMinor:500000
+ };
+ const valid={
+  productCategory:"crop",productName:"Maíz blanco",productCode:"MAIZ-B",
+  gradeOrStandard:"Grado 2",variety:"Blanco",quantity:20,quantityUnit:"t",
+  currency:"MXN",packaging:"Granel",deliveryFrom:"2027-02-02",deliveryUntil:"2027-02-08",deliveryDestinationConfirmed:true,
+  unitPriceMinor:490000,minimumQuantity:10,evidence:[{kind:"quote",reference:"https://example.com/quote"}]
+ };
+ assert.equal(compareSupplierQuoteToSpecification(spec,valid).status,"compatible");
+ assert.equal(compareSupplierQuoteToSpecification(spec,{...valid,quantityUnit:"kg"}).status,"blocked");
+ assert.equal(compareSupplierQuoteToSpecification(spec,{...valid,gradeOrStandard:"Grado 3"}).status,"blocked");
+ assert.equal(compareSupplierQuoteToSpecification(spec,{...valid,productCode:"MAIZ-A"}).status,"blocked");
+ assert.equal(compareSupplierQuoteToSpecification(spec,{...valid,deliveryFrom:"2027-03-01",deliveryUntil:"2027-03-04"}).status,"blocked");
+});
+test("los volúmenes parciales y precios superiores se muestran como revisión, no compatibilidad total",()=>{
+ const spec={productCategory:"crop",productName:"Maíz",requestedQuantity:20,quantityUnit:"t",currency:"MXN",allowPartial:true,deliveryFrom:"2027-03-01",deliveryUntil:"2027-03-10",targetUnitPriceMinor:400000};
+ const quote={productCategory:"crop",productName:"Maíz",quantity:10,quantityUnit:"t",currency:"MXN",deliveryFrom:"2027-03-02",deliveryUntil:"2027-03-05",deliveryDestinationConfirmed:true,unitPriceMinor:450000,evidence:[]};
+ const result=compareSupplierQuoteToSpecification(spec,quote);
+ assert.equal(result.status,"partial");
+ assert.ok(result.findings.some(x=>x.ruleCode==="SRC-PARTIAL-VOLUME"));
+ assert.ok(result.findings.some(x=>x.ruleCode==="SRC-OVER-TARGET-PRICE"));
+});
+
+test("una cotización sin confirmar entrega al destino del comprador no es comparable",()=>{
+ const spec={productCategory:"crop",productName:"Maíz",requestedQuantity:10,quantityUnit:"t",currency:"MXN",allowPartial:false,deliveryFrom:"2027-04-01",deliveryUntil:"2027-04-10"};
+ const quote={productCategory:"crop",productName:"Maíz",quantity:10,quantityUnit:"t",currency:"MXN",deliveryFrom:"2027-04-02",deliveryUntil:"2027-04-05",deliveryDestinationConfirmed:false,unitPriceMinor:500};
+ const result=compareSupplierQuoteToSpecification(spec,quote);
+ assert.equal(result.status,"blocked");
+ assert.ok(result.findings.some(x=>x.ruleCode==="SRC-DESTINATION-NOT-CONFIRMED"));
+});

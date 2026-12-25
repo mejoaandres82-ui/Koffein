@@ -69,26 +69,58 @@ function production(){
 
 function managedSupplyQuotesPanel(d,canManage){
  if(d.case.workflowCode!=="nodaltra.managed_supply.sourcing")return "";
- const quotes=d.supplierQuotes||[];
+ const quotes=d.supplierQuotes||[],spec=d.sourcingSpecification;
  const quoteRows=rows(
-  ["Proveedor","Producto","Volumen","Precio unitario","Total indicativo","Entrega","Verificación","Comparación"],
+  ["Proveedor","Producto","Volumen","Precio unitario","Total indicativo","Compatibilidad","Hallazgos","Verificación","Decisión"],
   quotes.map(q=>[
    q.supplierName,q.productName,String(q.quantity)+" "+q.quantityUnit,
    money(q.unitPriceMinor,q.currency)+"/"+q.quantityUnit,money(q.estimatedTotalMinor,q.currency),
-   q.deliveryFrom?(fmt(q.deliveryFrom)+(q.deliveryUntil?" – "+fmt(q.deliveryUntil):"")):"Por confirmar",
-   q.supplierVerificationStatus,q.comparisonStatus
+   q.specificationMatchStatus,(q.specificationFindings||[]).map(f=>f.ruleCode+": "+f.message).join(" · ")||"Sin hallazgos",q.supplierVerificationStatus,q.comparisonStatus
   ])
  );
- const quoteForm=canManage&& !["resolved","cancelled"].includes(d.case.status)
-  ?panel("Registrar cotización recibida",'<form id="supplier-quote-form" class="form-grid four">'+
+ const specPanel=spec
+  ?panel("Especificación confirmada · v"+spec.version,
+    '<div class="spec-grid"><div><small>PRODUCTO</small><b>'+esc(spec.productName)+'</b><small>'+esc(spec.productCategory)+(spec.productCode?" · "+esc(spec.productCode):"")+'</small></div>'+
+    '<div><small>VOLUMEN</small><b>'+esc(spec.requestedQuantity)+" "+esc(spec.quantityUnit)+'</b><small>'+esc(spec.allowPartial?"Admite entregas parciales":"Volumen completo")+'</small></div>'+
+    '<div><small>DESTINO</small><b>'+esc(spec.destinationDescription)+'</b><small>'+esc(spec.destinationStateCode)+'</small></div>'+
+    '<div><small>ENTREGA</small><b>'+esc(fmt(spec.deliveryFrom))+' – '+esc(fmt(spec.deliveryUntil))+'</b><small>'+esc(spec.currency)+'</small></div></div>'+
+    '<p class="note">Grado: '+esc(spec.gradeOrStandard||"No especificado")+' · Variedad: '+esc(spec.variety||"No especificada")+' · Empaque: '+esc(spec.packaging||"No especificado")+'</p>'+
+    '<p class="note">La especificación quedó confirmada por el comprador. Se bloquea su edición después de recibir la primera cotización para conservar comparabilidad.</p>')
+  :canManage?panel("1. Especificación de compra del comprador",'<form id="sourcing-spec-form" class="form-grid four">'+
+   selectField("Categoría","productCategory",categories)+
+   formField("Producto requerido","productName","text","required")+
+   formField("Código de producto (opcional)","productCode")+
+   formField("Grado o estándar requerido","gradeOrStandard")+
+   formField("Variedad / especificación","variety")+
+   formField("Volumen requerido","requestedQuantity","number",'min="0.001" step="any" required')+
+   selectField("Unidad de medida","quantityUnit",[["kg","Kilogramos"],["t","Toneladas"],["l","Litros"],["cabezas","Cabezas"],["piezas","Piezas"],["caja","Cajas"],["costal","Costales"],["paca","Pacas"]])+
+   selectField("Moneda de compra","currency",[["MXN","MXN"],["USD","USD"]])+
+   formField("Presentación / empaque requerido","packaging")+
+   selectField("Estado de destino","destinationStateCode",states)+
+   formField("Destino / punto de entrega","destinationDescription","text","required")+
+   formField("Entrega desde","deliveryFrom","date","required")+
+   formField("Entrega hasta","deliveryUntil","date","required")+
+   formField("Precio unitario objetivo (moneda de compra)","targetUnitPrice","number",'min="0" step="0.01"')+
+   '<label>Permitir volumen parcial<select name="allowPartial"><option value="false">No</option><option value="true">Sí, con revisión</option></select></label>'+
+   formField("Requisitos de calidad","qualityRequirements")+
+   formField("Documentos requeridos","documentRequirements")+
+   '<label class="wide">Notas de compra<textarea name="notes" rows="2"></textarea></label>'+
+   '<input type="hidden" name="expectedVersion" value="0">'+
+   '<button class="primary">Confirmar especificación →</button></form>'+
+   '<p class="note">La confirmación fija producto, volumen, unidad, moneda, destino y ventana logística. No convierte cajas, costales o pacas a kg; los estándares y documentos se comprueban por separado.</p>'):panel("Especificación pendiente","Un usuario con permiso de gestión debe confirmar la solicitud del comprador antes de comparar cotizaciones.");
+ const quoteForm=spec&&canManage&& !["resolved","cancelled"].includes(d.case.status)
+  ?panel("2. Registrar cotización recibida",'<form id="supplier-quote-form" class="form-grid four">'+
    formField("Proveedor","supplierName","text","required maxlength=\"180\"")+
    selectField("Origen del contacto","sourceType",[["producer_network","Red de productores"],["referral","Referencia"],["direct_outreach","Contacto directo"],["supplier_submission","Proveedor entrante"],["other","Otro"]])+
    formField("Contacto","supplierContact")+
+   selectField("Categoría","productCategory",categories)+
    formField("Producto","productName","text","required")+
    formField("Código de producto","productCode")+
+   formField("Grado o estándar ofertado","gradeOrStandard")+
+   formField("Variedad","variety")+
    formField("Cantidad cotizada","quantity","number",'min="0.001" step="any" required')+
    selectField("Unidad","quantityUnit",[["kg","kg"],["t","toneladas"],["l","litros"],["cabezas","cabezas"],["caja","cajas"],["costal","costales"],["paca","pacas"]])+
-   formField("Precio unitario (pesos)","unitPrice","number",'min="0.01" step="0.01" required')+
+   formField("Precio unitario (moneda seleccionada)","unitPrice","number",'min="0.01" step="0.01" required')+
    selectField("Moneda","currency",[["MXN","MXN"],["USD","USD"]])+
    formField("Presentación / empaque","packaging")+
    formField("Cantidad mínima","minimumQuantity","number",'min="0.001" step="any"')+
@@ -97,6 +129,7 @@ function managedSupplyQuotesPanel(d,canManage){
    formField("Plazo en días","leadTimeDays","number",'min="0" step="1"')+
    formField("Entrega desde","deliveryFrom","date")+
    formField("Entrega hasta","deliveryUntil","date")+
+   selectField("¿Entrega en el destino solicitado?","deliveryDestinationConfirmed",[["true","Sí, confirmado"],["false","No / por confirmar"]])+
    formField("Vigencia de precio","quoteValidUntil","date")+
    formField("Referencia HTTPS de cotización","evidenceReference","url")+
    '<label class="wide">Notas y condiciones<textarea name="notes" rows="2"></textarea></label>'+
@@ -119,8 +152,8 @@ function managedSupplyQuotesPanel(d,canManage){
    formField("Aprobación escrita del comprador (HTTPS)","buyerApprovalReference","url")+
    '<button class="secondary">Guardar decisión</button></form>'+
    '<p class="note">La selección exige que el proveedor esté verificado y que exista referencia de aprobación escrita del comprador. El comprador conserva el contrato y el pago directo.</p>'):"";
- return panel("Libro de cotizaciones",quoteRows+
-  '<p class="note">Total indicativo = cantidad × precio unitario + flete + otros cargos declarados. Compara solo productos, unidades, moneda y presentaciones compatibles; el importe no sustituye impuestos, inspección ni confirmación logística.</p>')+
+ return specPanel+panel("Libro de cotizaciones",quoteRows+
+  '<p class="note">Total indicativo = cantidad × precio unitario + flete + otros cargos declarados. La compatibilidad se calcula contra la especificación confirmada: producto/código, categoría, unidad, moneda, grado, variedad, empaque, volumen y ventana de entrega. Un estado "requires_review" o "partial" no equivale a aprobación.</p>')+
   quoteForm+verificationForm+decisionForm;
 }
 function casesPage(){
@@ -282,11 +315,27 @@ function bindForms(){
   return registerWithIntelligence("production_lot",f);
  });
 
+
+ bind("sourcing-spec-form",async f=>{
+  const caseId=state.caseDetail?.case?.caseId;
+  if(!caseId)throw new Error("Abre primero un expediente Managed Supply.");
+  f.requestedQuantity=Number(f.requestedQuantity);
+  f.allowPartial=f.allowPartial==="true";
+  f.expectedVersion=Number(f.expectedVersion||0);
+  f.targetUnitPriceMinor=f.targetUnitPrice?Math.round(Number(f.targetUnitPrice)*100):null;
+  delete f.targetUnitPrice;
+  f.confirm=true;
+  await api("/api/agro/cases/"+caseId+"/sourcing-specification",{method:"PUT",body:JSON.stringify(f)});
+  state.caseDetail=await api("/api/agro/cases/"+caseId);
+ });
+
  bind("supplier-quote-form",async f=>{
   const caseId=state.caseDetail?.case?.caseId;
   if(!caseId)throw new Error("Abre primero un expediente Managed Supply.");
   f.quantity=Number(f.quantity);
   f.unitPriceMinor=Math.round(Number(f.unitPrice)*100);delete f.unitPrice;
+  f.productCategory=f.productCategory||"other";
+  f.deliveryDestinationConfirmed=f.deliveryDestinationConfirmed==="true";
   f.freightMinor=f.freight?Math.round(Number(f.freight)*100):null;delete f.freight;
   f.otherCostsMinor=f.otherCosts?Math.round(Number(f.otherCosts)*100):null;delete f.otherCosts;
   f.minimumQuantity=f.minimumQuantity?Number(f.minimumQuantity):null;

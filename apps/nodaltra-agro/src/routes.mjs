@@ -4,8 +4,9 @@ import { requireUser, requireOrigin } from "../../nodaltra-api/src/auth.mjs";
 import { authorizeScope } from "../../nodaltra-api/src/authorization.mjs";
 import { createPgPool, withTransaction } from "../../nodaltra-api/src/db.mjs";
 import { HttpInputError, readJson, scopeHeaders } from "../../nodaltra-api/src/http.mjs";
-import { isRecord,isUuid,parseProductionUnit,parseProductionCycle,parseProductionLot,parseCase,parseTask,parseDocument,parseCost,parseLoss,parseQualityCheck,parseDemand,parseOffer,parseSupplierQuote,parseSupplierVerification,parseSupplierQuoteDecision,requiredText,optionalText,positiveNumber,enumValue,idempotencyKey,normalizeProductName,inegiStateCode } from "./domain.mjs";
+import { isRecord,isUuid,parseProductionUnit,parseProductionCycle,parseProductionLot,parseCase,parseTask,parseDocument,parseCost,parseLoss,parseQualityCheck,parseDemand,parseOffer,parseSupplierQuote,parseSupplierVerification,parseSupplierQuoteDecision,parseSourcingSpecification,requiredText,optionalText,positiveNumber,enumValue,idempotencyKey,normalizeProductName,inegiStateCode } from "./domain.mjs";
 import { AGRO_RULES,INTELLIGENCE_VERSION,interpretProducerText,evaluateAgroRecord } from "./intelligence.mjs";
+import { compareSupplierQuoteToSpecification } from "./sourcing.mjs";
 
 const fail=(code,message,status=400)=>{throw new HttpInputError(code,message,status)};
 const object=value=>{if(!isRecord(value))fail("INVALID_BODY","El cuerpo debe ser un objeto JSON.");return value};
@@ -58,6 +59,12 @@ async function saveIntelligenceRun(db,auth,user,{type,inputHash,status,record,fi
   [auth.tenantId,auth.locationId,id,type,inputHash,captureMode,INTELLIGENCE_VERSION,status,json(findings||[]),json(record||{}),resultId,user.userId]
  );
  return id;
+}
+async function saveBlockedAttempt(c,type,input,findings){
+ const inputHash=createHash("sha256").update(canonicalJson(input)).digest("hex");
+ return scoped(c,"agro.manage",async(db,a,u)=>saveIntelligenceRun(db,a,u,{
+  type,inputHash,status:"blocked",record:{},findings
+ }));
 }
 async function resolveMunicipality(stateCodeValue,municipalityCodeValue,municipalityNameValue){
  const givenCode=municipalityCodeValue||null;
@@ -484,14 +491,75 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
  });
 
 
- r.get("/cases/:caseId/supplier-quotes",async c=>{
+ 
+ r.get("/cases/:caseId/sourcing-specification",async c=>{
+  const caseId=uuid(c.req.param("caseId"));
+  const result=await scoped(c,"agro.read",async(db,a)=>{
+   const parent=await db.query("SELECT workflow_code FROM nodaltra_agro_cases WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3",[a.tenantId,a.locationId,caseId]);
+   if(!parent.rowCount)fail("CASE_NOT_FOUND","No se encontró el expediente.",404);
+   if(parent.rows[0].workflow_code!=="nodaltra.managed_supply.sourcing")fail("NOT_MANAGED_SUPPLY_CASE","El expediente no corresponde a Managed Supply.",409);
+   const q=await db.query("SELECT product_category AS \"productCategory\",product_name AS \"productName\",product_code AS \"productCode\",grade_or_standard AS \"gradeOrStandard\",variety,requested_quantity AS \"requestedQuantity\",quantity_unit AS \"quantityUnit\",currency,packaging,allow_partial AS \"allowPartial\",destination_state_code AS \"destinationStateCode\",destination_description AS \"destinationDescription\",delivery_from AS \"deliveryFrom\",delivery_until AS \"deliveryUntil\",target_unit_price_minor AS \"targetUnitPriceMinor\",quality_requirements AS \"qualityRequirements\",document_requirements AS \"documentRequirements\",notes,specification_status AS \"specificationStatus\",version,confirmed_by AS \"confirmedBy\",confirmed_at AS \"confirmedAt\",request_sha256 AS \"requestSha256\" FROM public.nodaltra_agro_sourcing_specifications WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3",[a.tenantId,a.locationId,caseId]);
+   return q.rows[0]||null;
+  });
+  return c.json({specification:result});
+ });
+ r.put("/cases/:caseId/sourcing-specification",async c=>{
+  origin(c);
+  const caseId=uuid(c.req.param("caseId")),input=object(await read(c,24576));
+  if(input.confirm!==true){
+   const finding={ruleCode:"SPECIFICATION_CONFIRMATION_REQUIRED",severity:"block",title:"Falta confirmación del comprador",message:"La especificación no se guardó porque no hubo confirmación expresa."};
+   const runId=await saveBlockedAttempt(c,"sourcing_specification",input,[finding]);
+   return c.json({ok:false,status:"blocked",runId,findings:[finding]},409);
+  }
+  let x;
+  try{x=parseSourcingSpecification(input);}
+  catch(error){
+   const finding={ruleCode:error.code||"INVALID_SPECIFICATION",severity:"block",title:"Especificación inválida",message:error.message||"Los datos no pasaron la validación."};
+   const runId=await saveBlockedAttempt(c,"sourcing_specification",input,[finding]);
+   return c.json({ok:false,status:"blocked",runId,findings:[finding]},422);
+  }
+  const expectedVersion=x.expectedVersion;
+  const normalized={...x};delete normalized.expectedVersion;
+  const requestHash=createHash("sha256").update(canonicalJson(normalized)).digest("hex");
+  const result=await scoped(c,"agro.manage",async(db,a,u)=>{
+   const parent=await db.query("SELECT workflow_code,status FROM nodaltra_agro_cases WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 FOR UPDATE",[a.tenantId,a.locationId,caseId]);
+   if(!parent.rowCount)fail("CASE_NOT_FOUND","No se encontró el expediente.",404);
+   if(parent.rows[0].workflow_code!=="nodaltra.managed_supply.sourcing")fail("NOT_MANAGED_SUPPLY_CASE","La especificación solo puede pertenecer a un expediente Managed Supply.",409);
+   if(["resolved","cancelled"].includes(parent.rows[0].status))fail("CASE_CLOSED","El expediente está cerrado y no puede cambiar su especificación.",409);
+   const current=await db.query("SELECT version,idempotency_key AS \"idempotencyKey\",request_sha256 AS \"requestSha256\" FROM public.nodaltra_agro_sourcing_specifications WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 FOR UPDATE",[a.tenantId,a.locationId,caseId]);
+   if(current.rowCount&&current.rows[0].idempotencyKey===x.idempotencyKey&&current.rows[0].requestSha256===requestHash){
+    const prior=await db.query("SELECT product_category AS \"productCategory\",product_name AS \"productName\",requested_quantity AS \"requestedQuantity\",quantity_unit AS \"quantityUnit\",currency,version,specification_status AS \"specificationStatus\" FROM public.nodaltra_agro_sourcing_specifications WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3",[a.tenantId,a.locationId,caseId]);
+    return {specification:prior.rows[0],replayed:true};
+   }
+   if(!current.rowCount&&expectedVersion!==0)fail("VERSION_CONFLICT","La especificación todavía no existe; actualiza el expediente.",409);
+   if(current.rowCount&&expectedVersion!==Number(current.rows[0].version))fail("VERSION_CONFLICT","La especificación cambió en otra sesión. Actualiza el expediente.",409);
+   const quoteCount=await db.query("SELECT count(*)::int AS count FROM public.nodaltra_agro_supplier_quotes WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3",[a.tenantId,a.locationId,caseId]);
+   if(Number(quoteCount.rows[0].count)>0)fail("SPECIFICATION_FROZEN","La especificación queda bloqueada después de recibir una cotización. Abre un nuevo expediente si el comprador necesita cambiarla.",409);
+   let saved;
+   if(!current.rowCount){
+    saved=await db.query("INSERT INTO public.nodaltra_agro_sourcing_specifications(tenant_id,location_id,case_id,product_category,product_name,product_code,grade_or_standard,variety,requested_quantity,quantity_unit,currency,packaging,allow_partial,destination_state_code,destination_description,delivery_from,delivery_until,target_unit_price_minor,quality_requirements,document_requirements,notes,version,idempotency_key,request_sha256,confirmed_by,confirmed_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,1,$22,$23,$24,now()) RETURNING product_category AS \"productCategory\",product_name AS \"productName\",product_code AS \"productCode\",grade_or_standard AS \"gradeOrStandard\",variety,requested_quantity AS \"requestedQuantity\",quantity_unit AS \"quantityUnit\",currency,packaging,allow_partial AS \"allowPartial\",destination_state_code AS \"destinationStateCode\",destination_description AS \"destinationDescription\",delivery_from AS \"deliveryFrom\",delivery_until AS \"deliveryUntil\",target_unit_price_minor AS \"targetUnitPriceMinor\",quality_requirements AS \"qualityRequirements\",document_requirements AS \"documentRequirements\",notes,version,specification_status AS \"specificationStatus\",confirmed_at AS \"confirmedAt\"",
+     [a.tenantId,a.locationId,caseId,x.productCategory,x.productName,x.productCode,x.gradeOrStandard,x.variety,x.requestedQuantity,x.quantityUnit,x.currency,x.packaging,x.allowPartial,x.destinationStateCode,x.destinationDescription,x.deliveryFrom,x.deliveryUntil,x.targetUnitPriceMinor,x.qualityRequirements,x.documentRequirements,x.notes,x.idempotencyKey,requestHash,u.userId]);
+   }else{
+    saved=await db.query("UPDATE public.nodaltra_agro_sourcing_specifications SET product_category=$4,product_name=$5,product_code=$6,grade_or_standard=$7,variety=$8,requested_quantity=$9,quantity_unit=$10,currency=$11,packaging=$12,allow_partial=$13,destination_state_code=$14,destination_description=$15,delivery_from=$16,delivery_until=$17,target_unit_price_minor=$18,quality_requirements=$19,document_requirements=$20,notes=$21,version=version+1,idempotency_key=$22,request_sha256=$23,confirmed_by=$24,confirmed_at=now(),updated_at=now() WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 AND version=$25 RETURNING product_category AS \"productCategory\",product_name AS \"productName\",product_code AS \"productCode\",grade_or_standard AS \"gradeOrStandard\",variety,requested_quantity AS \"requestedQuantity\",quantity_unit AS \"quantityUnit\",currency,packaging,allow_partial AS \"allowPartial\",destination_state_code AS \"destinationStateCode\",destination_description AS \"destinationDescription\",delivery_from AS \"deliveryFrom\",delivery_until AS \"deliveryUntil\",target_unit_price_minor AS \"targetUnitPriceMinor\",quality_requirements AS \"qualityRequirements\",document_requirements AS \"documentRequirements\",notes,version,specification_status AS \"specificationStatus\",confirmed_at AS \"confirmedAt\"",
+     [a.tenantId,a.locationId,caseId,x.productCategory,x.productName,x.productCode,x.gradeOrStandard,x.variety,x.requestedQuantity,x.quantityUnit,x.currency,x.packaging,x.allowPartial,x.destinationStateCode,x.destinationDescription,x.deliveryFrom,x.deliveryUntil,x.targetUnitPriceMinor,x.qualityRequirements,x.documentRequirements,x.notes,x.idempotencyKey,requestHash,u.userId,expectedVersion]);
+   }
+   if(!saved.rowCount)fail("VERSION_CONFLICT","No se pudo actualizar la especificación porque cambió en otra sesión.",409);
+   await db.query("INSERT INTO public.nodaltra_agro_sourcing_specification_events(tenant_id,location_id,case_id,event_id,event_type,specification_version,request_sha256,details,actor_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)",
+    [a.tenantId,a.locationId,caseId,randomUUID(),current.rowCount?"specification_updated":"specification_confirmed",saved.rows[0].version,requestHash,json({productCategory:x.productCategory,productName:x.productName,requestedQuantity:x.requestedQuantity,quantityUnit:x.quantityUnit,currency:x.currency}),u.userId]);
+   await saveIntelligenceRun(db,a,u,{type:"sourcing_specification",inputHash:requestHash,status:"registered",record:{...normalized,version:saved.rows[0].version,confirmedBy:u.userId},findings:[]});
+   return {specification:saved.rows[0],replayed:false};
+  });
+  return c.json({ok:true,...result,message:result.replayed?"La especificación ya estaba confirmada.":"Especificación confirmada por el comprador; la recepción de cotizaciones quedó habilitada."},result.replayed?200:201);
+ });
+
+r.get("/cases/:caseId/supplier-quotes",async c=>{
   const caseId=uuid(c.req.param("caseId"));
   const result=await scoped(c,"agro.read",async(db,a)=>{
    const parent=await db.query("SELECT workflow_code,status FROM nodaltra_agro_cases WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3",[a.tenantId,a.locationId,caseId]);
    if(!parent.rowCount)fail("CASE_NOT_FOUND","No se encontró el expediente.",404);
    if(parent.rows[0].workflow_code!=="nodaltra.managed_supply.sourcing")fail("NOT_MANAGED_SUPPLY_CASE","Las cotizaciones externas solo pueden asociarse a un expediente Managed Supply.",409);
    const q=await db.query(
-    "SELECT quote_id AS quoteId,supplier_name AS supplierName,source_type AS sourceType,supplier_contact AS supplierContact,supplier_verification_status AS supplierVerificationStatus,verification_notes AS verificationNotes,verification_evidence AS verificationEvidence,product_name AS productName,product_code AS productCode,quantity,quantity_unit AS quantityUnit,unit_price_minor AS unitPriceMinor,currency,packaging,minimum_quantity AS minimumQuantity,freight_minor AS freightMinor,other_costs_minor AS otherCostsMinor,lead_time_days AS leadTimeDays,delivery_from AS deliveryFrom,delivery_until AS deliveryUntil,quote_valid_until AS quoteValidUntil,comparison_status AS comparisonStatus,buyer_approval_reference AS buyerApprovalReference,notes,evidence,version,created_at AS createdAt,round(quantity*unit_price_minor+COALESCE(freight_minor,0)+COALESCE(other_costs_minor,0)) AS estimatedTotalMinor FROM public.nodaltra_agro_supplier_quotes WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 ORDER BY created_at DESC LIMIT 200",
+    "SELECT quote_id AS quoteId,supplier_name AS supplierName,source_type AS sourceType,supplier_contact AS supplierContact,supplier_verification_status AS supplierVerificationStatus,verification_notes AS verificationNotes,verification_evidence AS verificationEvidence,product_category AS productCategory,product_name AS productName,product_code AS productCode,grade_or_standard AS gradeOrStandard,variety,quantity,quantity_unit AS quantityUnit,unit_price_minor AS unitPriceMinor,currency,packaging,minimum_quantity AS minimumQuantity,freight_minor AS freightMinor,other_costs_minor AS otherCostsMinor,lead_time_days AS leadTimeDays,delivery_from AS deliveryFrom,delivery_until AS deliveryUntil,delivery_destination_confirmed AS deliveryDestinationConfirmed,quote_valid_until AS quoteValidUntil,comparison_status AS comparisonStatus,buyer_approval_reference AS buyerApprovalReference,sourcing_spec_version AS sourcingSpecVersion,specification_match_status AS specificationMatchStatus,specification_findings AS specificationFindings,notes,evidence,version,created_at AS createdAt,round(quantity*unit_price_minor+COALESCE(freight_minor,0)+COALESCE(other_costs_minor,0)) AS estimatedTotalMinor FROM public.nodaltra_agro_supplier_quotes WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 ORDER BY created_at DESC LIMIT 200",
     [a.tenantId,a.locationId,caseId]
    );
    return q.rows;
@@ -502,34 +570,49 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
   origin(c);
   const caseId=uuid(c.req.param("caseId")),input=object(await read(c,32768));
   const report=evaluateAgroRecord("supplier_quote",input);
-  if(report.status==="blocked"||!report.normalizedRecord)
-   return c.json({ok:false,status:"blocked",findings:report.findings,message:"La cotización tiene datos inválidos y no se guardó."},422);
+  if(report.status==="blocked"||!report.normalizedRecord){
+   const runId=await saveBlockedAttempt(c,"supplier_quote",input,report.findings);
+   return c.json({ok:false,status:"blocked",runId,findings:report.findings,message:"La cotización tiene datos inválidos y no se guardó."},422);
+  }
   const x=report.normalizedRecord;
   const result=await scoped(c,"agro.manage",async(db,a,u)=>{
    const parent=await db.query("SELECT workflow_code,status FROM nodaltra_agro_cases WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 FOR UPDATE",[a.tenantId,a.locationId,caseId]);
    if(!parent.rowCount)fail("CASE_NOT_FOUND","No se encontró el expediente.",404);
    if(parent.rows[0].workflow_code!=="nodaltra.managed_supply.sourcing")fail("NOT_MANAGED_SUPPLY_CASE","Las cotizaciones externas solo pueden asociarse a un expediente Managed Supply.",409);
    if(["resolved","cancelled"].includes(parent.rows[0].status))fail("CASE_CLOSED","El expediente está cerrado y no admite nuevas cotizaciones.",409);
+   const specQuery=await db.query("SELECT product_category AS \"productCategory\",product_name AS \"productName\",product_code AS \"productCode\",grade_or_standard AS \"gradeOrStandard\",variety,requested_quantity AS \"requestedQuantity\",quantity_unit AS \"quantityUnit\",currency,packaging,allow_partial AS \"allowPartial\",delivery_from AS \"deliveryFrom\",delivery_until AS \"deliveryUntil\",target_unit_price_minor AS \"targetUnitPriceMinor\",quality_requirements AS \"qualityRequirements\",document_requirements AS \"documentRequirements\",version FROM public.nodaltra_agro_sourcing_specifications WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 FOR SHARE",[a.tenantId,a.locationId,caseId]);
+   if(!specQuery.rowCount)fail("SOURCING_SPECIFICATION_REQUIRED","Confirma primero la especificación de compra del comprador antes de registrar cotizaciones.",409);
+   const specification=specQuery.rows[0];
    const requestHash=createHash("sha256").update(canonicalJson(x)).digest("hex");
+   const compatibility=compareSupplierQuoteToSpecification(specification,x);
+   if(compatibility.status==="blocked"){
+    const findings=[...report.findings,...compatibility.findings];
+    const runId=await saveIntelligenceRun(db,a,u,{type:"supplier_quote",inputHash:requestHash,status:"blocked",record:{...x,sourcingSpecVersion:specification.version},findings});
+    return {blocked:true,runId,findings,message:"La cotización no corresponde a la especificación confirmada; no se registró."};
+   }
+   const specificationMatchStatus=compatibility.status;
    const quoteId=randomUUID();
    const inserted=await db.query(
-    "INSERT INTO public.nodaltra_agro_supplier_quotes(tenant_id,location_id,case_id,quote_id,supplier_name,source_type,supplier_contact,product_name,product_code,quantity,quantity_unit,unit_price_minor,currency,packaging,minimum_quantity,freight_minor,other_costs_minor,lead_time_days,delivery_from,delivery_until,quote_valid_until,notes,evidence,idempotency_key,request_sha256,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23::jsonb,$24,$25,$26) ON CONFLICT(tenant_id,location_id,case_id,idempotency_key) DO NOTHING RETURNING quote_id AS \"quoteId\",supplier_name AS \"supplierName\",product_name AS \"productName\",quantity,quantity_unit AS \"quantityUnit\",unit_price_minor AS \"unitPriceMinor\",currency,supplier_verification_status AS \"supplierVerificationStatus\",comparison_status AS \"comparisonStatus\",version",
-    [a.tenantId,a.locationId,caseId,quoteId,x.supplierName,x.sourceType,x.supplierContact,x.productName,x.productCode,x.quantity,x.quantityUnit,x.unitPriceMinor,x.currency,x.packaging,x.minimumQuantity,x.freightMinor,x.otherCostsMinor,x.leadTimeDays,x.deliveryFrom,x.deliveryUntil,x.quoteValidUntil,x.notes,json(x.evidence),x.idempotencyKey,requestHash,u.userId]
+    "INSERT INTO public.nodaltra_agro_supplier_quotes(tenant_id,location_id,case_id,quote_id,supplier_name,source_type,supplier_contact,product_category,product_name,product_code,grade_or_standard,variety,quantity,quantity_unit,unit_price_minor,currency,packaging,minimum_quantity,freight_minor,other_costs_minor,lead_time_days,delivery_from,delivery_until,delivery_destination_confirmed,quote_valid_until,notes,evidence,idempotency_key,request_sha256,sourcing_spec_version,specification_match_status,specification_findings,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27::jsonb,$28,$29,$30,$31,$32::jsonb,$33) ON CONFLICT(tenant_id,location_id,case_id,idempotency_key) DO NOTHING RETURNING quote_id AS \"quoteId\",supplier_name AS \"supplierName\",product_category AS \"productCategory\",product_name AS \"productName\",quantity,quantity_unit AS \"quantityUnit\",unit_price_minor AS \"unitPriceMinor\",currency,supplier_verification_status AS \"supplierVerificationStatus\",comparison_status AS \"comparisonStatus\",sourcing_spec_version AS \"sourcingSpecVersion\",specification_match_status AS \"specificationMatchStatus\",specification_findings AS \"specificationFindings\",version",
+    [a.tenantId,a.locationId,caseId,quoteId,x.supplierName,x.sourceType,x.supplierContact,x.productCategory,x.productName,x.productCode,x.gradeOrStandard,x.variety,x.quantity,x.quantityUnit,x.unitPriceMinor,x.currency,x.packaging,x.minimumQuantity,x.freightMinor,x.otherCostsMinor,x.leadTimeDays,x.deliveryFrom,x.deliveryUntil,x.deliveryDestinationConfirmed,x.quoteValidUntil,x.notes,json(x.evidence),x.idempotencyKey,requestHash,specification.version,specificationMatchStatus,json(compatibility.findings),u.userId]
    );
    if(!inserted.rowCount){
     const prior=await db.query("SELECT quote_id AS \"quoteId\",request_sha256,supplier_name AS \"supplierName\",product_name AS \"productName\",quantity,quantity_unit AS \"quantityUnit\",unit_price_minor AS \"unitPriceMinor\",currency,supplier_verification_status AS \"supplierVerificationStatus\",comparison_status AS \"comparisonStatus\",version FROM public.nodaltra_agro_supplier_quotes WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 AND idempotency_key=$4 FOR UPDATE",[a.tenantId,a.locationId,caseId,x.idempotencyKey]);
     if(!prior.rowCount)fail("QUOTE_IDEMPOTENCY_STATE_UNAVAILABLE","No se pudo recuperar la cotización previa.",503);
     if(prior.rows[0].request_sha256!==requestHash)fail("IDEMPOTENCY_KEY_REUSED","La clave ya se utilizó con datos distintos. Genera una nueva clave.",409);
-    return {quote:prior.rows[0],replayed:true,findings:report.findings};
+    return {quote:prior.rows[0],replayed:true,findings:[...report.findings,...compatibility.findings],specificationMatchStatus};
    }
    await db.query(
     "INSERT INTO public.nodaltra_agro_supplier_quote_events(tenant_id,location_id,case_id,quote_id,event_id,event_type,after_status,details,actor_id) VALUES($1,$2,$3,$4,$5,'quote_received','received',$6::jsonb,$7)",
     [a.tenantId,a.locationId,caseId,quoteId,randomUUID(),json({supplierName:x.supplierName,sourceType:x.sourceType,productName:x.productName,quantity:x.quantity,quantityUnit:x.quantityUnit,currency:x.currency,unitPriceMinor:x.unitPriceMinor}),u.userId]
    );
-   const runId=await saveIntelligenceRun(db,a,u,{type:"supplier_quote",inputHash:requestHash,status:"requires_review",record:{...x,supplierVerificationStatus:"declared"},findings:report.findings});
-   return {quote:inserted.rows[0],replayed:false,runId,findings:report.findings};
+   const allFindings=[...report.findings,...compatibility.findings];
+   const runStatus=allFindings.some(f=>f.severity==="block")?"blocked":allFindings.some(f=>f.severity==="review")?"requires_review":"ready_for_confirmation";
+   const runId=await saveIntelligenceRun(db,a,u,{type:"supplier_quote",inputHash:requestHash,status:runStatus,record:{...x,supplierVerificationStatus:"declared",sourcingSpecVersion:specification.version,specificationMatchStatus},findings:allFindings});
+   return {quote:inserted.rows[0],replayed:false,runId,findings:allFindings,specificationMatchStatus};
   });
-  return c.json({ok:true,...result,message:result.replayed?"La cotización ya estaba registrada; se devolvió la original.":"Cotización registrada como declaración pendiente de verificación."},result.replayed?200:201);
+  if(result.blocked)return c.json({ok:false,...result},409);
+  return c.json({ok:true,...result,message:result.replayed?"La cotización ya estaba registrada; se devolvió la original.":"Cotización registrada y comparada contra la especificación confirmada."},result.replayed?200:201);
  });
  r.post("/cases/:caseId/supplier-quotes/:quoteId/verification",async c=>{
   origin(c);
@@ -591,8 +674,9 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
    const q=await db.query("SELECT case_id AS caseId,case_type AS caseType,title,description,priority,status,workflow_code AS workflowCode,workflow_version AS workflowVersion,due_at AS dueAt,metadata,version,created_at AS createdAt,updated_at AS updatedAt FROM nodaltra_agro_cases WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3",[a.tenantId,a.locationId,id]);if(!q.rowCount)fail("CASE_NOT_FOUND","No se encontró el expediente.",404);
    const tasks=await db.query("SELECT task_id AS taskId,task_code AS taskCode,title,description,status,required,due_at AS dueAt,sort_order AS sortOrder,version,created_at AS createdAt,completed_at AS completedAt FROM nodaltra_agro_case_tasks WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 ORDER BY sort_order,created_at",[a.tenantId,a.locationId,id]);
    const events=await db.query("SELECT event_id AS eventId,event_type AS eventType,payload,actor_id AS actorId,occurred_at AS occurredAt FROM nodaltra_agro_case_events WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 ORDER BY occurred_at DESC LIMIT 100",[a.tenantId,a.locationId,id]);
-   const supplierQuotes=q.rows[0].workflowCode==="nodaltra.managed_supply.sourcing"?(await db.query("SELECT quote_id AS quoteId,supplier_name AS supplierName,source_type AS sourceType,supplier_contact AS supplierContact,supplier_verification_status AS supplierVerificationStatus,verification_notes AS verificationNotes,verification_evidence AS verificationEvidence,product_name AS productName,product_code AS productCode,quantity,quantity_unit AS quantityUnit,unit_price_minor AS unitPriceMinor,currency,packaging,minimum_quantity AS minimumQuantity,freight_minor AS freightMinor,other_costs_minor AS otherCostsMinor,lead_time_days AS leadTimeDays,delivery_from AS deliveryFrom,delivery_until AS deliveryUntil,quote_valid_until AS quoteValidUntil,comparison_status AS comparisonStatus,buyer_approval_reference AS buyerApprovalReference,notes,evidence,version,created_at AS createdAt,round(quantity*unit_price_minor+COALESCE(freight_minor,0)+COALESCE(other_costs_minor,0)) AS estimatedTotalMinor FROM public.nodaltra_agro_supplier_quotes WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 ORDER BY created_at DESC LIMIT 200",[a.tenantId,a.locationId,id])).rows:[];
-   return {case:q.rows[0],tasks:tasks.rows,events:events.rows,supplierQuotes};
+   const sourcingSpecification=q.rows[0].workflowCode==="nodaltra.managed_supply.sourcing"?(await db.query("SELECT product_category AS \"productCategory\",product_name AS \"productName\",product_code AS \"productCode\",grade_or_standard AS \"gradeOrStandard\",variety,requested_quantity AS \"requestedQuantity\",quantity_unit AS \"quantityUnit\",currency,packaging,allow_partial AS \"allowPartial\",destination_state_code AS \"destinationStateCode\",destination_description AS \"destinationDescription\",delivery_from AS \"deliveryFrom\",delivery_until AS \"deliveryUntil\",target_unit_price_minor AS \"targetUnitPriceMinor\",quality_requirements AS \"qualityRequirements\",document_requirements AS \"documentRequirements\",notes,specification_status AS \"specificationStatus\",version,confirmed_by AS \"confirmedBy\",confirmed_at AS \"confirmedAt\" FROM public.nodaltra_agro_sourcing_specifications WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3",[a.tenantId,a.locationId,id])).rows[0]||null:null;
+   const supplierQuotes=q.rows[0].workflowCode==="nodaltra.managed_supply.sourcing"?(await db.query("SELECT quote_id AS quoteId,supplier_name AS supplierName,source_type AS sourceType,supplier_contact AS supplierContact,supplier_verification_status AS supplierVerificationStatus,verification_notes AS verificationNotes,verification_evidence AS verificationEvidence,product_category AS productCategory,product_name AS productName,product_code AS productCode,grade_or_standard AS gradeOrStandard,variety,quantity,quantity_unit AS quantityUnit,unit_price_minor AS unitPriceMinor,currency,packaging,minimum_quantity AS minimumQuantity,freight_minor AS freightMinor,other_costs_minor AS otherCostsMinor,lead_time_days AS leadTimeDays,delivery_from AS deliveryFrom,delivery_until AS deliveryUntil,delivery_destination_confirmed AS deliveryDestinationConfirmed,quote_valid_until AS quoteValidUntil,comparison_status AS comparisonStatus,buyer_approval_reference AS buyerApprovalReference,sourcing_spec_version AS sourcingSpecVersion,specification_match_status AS specificationMatchStatus,specification_findings AS specificationFindings,notes,evidence,version,created_at AS createdAt,round(quantity*unit_price_minor+COALESCE(freight_minor,0)+COALESCE(other_costs_minor,0)) AS estimatedTotalMinor FROM public.nodaltra_agro_supplier_quotes WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 ORDER BY created_at DESC LIMIT 200",[a.tenantId,a.locationId,id])).rows:[];
+   return {case:q.rows[0],tasks:tasks.rows,events:events.rows,sourcingSpecification,supplierQuotes};
   });return c.json(result);
  });
 

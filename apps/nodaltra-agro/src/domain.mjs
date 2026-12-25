@@ -317,6 +317,40 @@ const httpsReference=(value,field)=>{
   throw new AgroInputError("INVALID_EVIDENCE_REFERENCE","La referencia de aprobación debe usar HTTPS, sin credenciales ni fragmentos.");
  return reference;
 };
+
+export function parseSourcingSpecification(body){
+ const categories=["crop","livestock","dairy","eggs","honey","aquaculture","processed","inputs","feed","other"];
+ const deliveryFrom=isoDate(body.deliveryFrom,"inicio de entrega",{optional:false});
+ const deliveryUntil=isoDate(body.deliveryUntil,"fin de entrega",{optional:false});
+ if(deliveryUntil<deliveryFrom)throw new AgroInputError("INVALID_DATE_RANGE","La fecha final no puede preceder a la inicial.");
+ if(body.allowPartial!=null&&typeof body.allowPartial!=="boolean")
+  throw new AgroInputError("INVALID_BOOLEAN","allowPartial debe ser booleano.");
+ const targetUnitPriceMinor=body.targetUnitPriceMinor==null||body.targetUnitPriceMinor===""?null:minorUnits(body.targetUnitPriceMinor,"precio objetivo",{allowZero:true});
+ const expectedVersion=body.expectedVersion==null?0:Number(body.expectedVersion);
+ if(!Number.isInteger(expectedVersion)||expectedVersion<0)
+  throw new AgroInputError("VERSION_REQUIRED","La versión esperada debe ser un entero igual o mayor que cero.");
+ return {
+  productCategory:enumValue(body.productCategory,categories,"categoría del producto"),
+  productName:requiredText(body.productName,"producto requerido",180),
+  productCode:optionalText(body.productCode,"código del producto",80),
+  gradeOrStandard:optionalText(body.gradeOrStandard,"grado o estándar",180),
+  variety:optionalText(body.variety,"variedad o especificación",120),
+  requestedQuantity:positiveNumber(body.requestedQuantity,"cantidad requerida"),
+  quantityUnit:quantityUnit(body.quantityUnit),
+  currency:currencyCode(body.currency),
+  packaging:optionalText(body.packaging,"presentación o empaque",120),
+  allowPartial:body.allowPartial??false,
+  destinationStateCode:stateCode(body.destinationStateCode),
+  destinationDescription:requiredText(body.destinationDescription,"destino de entrega",240),
+  deliveryFrom,deliveryUntil,targetUnitPriceMinor,
+  qualityRequirements:optionalText(body.qualityRequirements,"estándar/calidad requerida",1000),
+  documentRequirements:optionalText(body.documentRequirements,"documentos requeridos",1000),
+  notes:optionalText(body.notes,"notas de compra",2000),
+  expectedVersion,
+  idempotencyKey:idempotencyKey(body.idempotencyKey)
+ };
+}
+
 export function parseSupplierQuote(body){
  const deliveryFrom=isoDate(body.deliveryFrom,"inicio de entrega");
  const deliveryUntil=isoDate(body.deliveryUntil,"fin de entrega");
@@ -332,8 +366,11 @@ export function parseSupplierQuote(body){
   supplierName:requiredText(body.supplierName,"proveedor",180),
   sourceType:enumValue(body.sourceType,["producer_network","referral","direct_outreach","supplier_submission","other"],"origen del proveedor","direct_outreach"),
   supplierContact:optionalText(body.supplierContact,"contacto del proveedor",240),
+  productCategory:enumValue(body.productCategory,["crop","livestock","dairy","eggs","honey","aquaculture","processed","inputs","feed","other"],"categoría del producto"),
   productName:requiredText(body.productName,"producto cotizado",180),
   productCode:optionalText(body.productCode,"código de producto",80),
+  gradeOrStandard:optionalText(body.gradeOrStandard,"grado o estándar",180),
+  variety:optionalText(body.variety,"variedad",120),
   quantity:positiveNumber(body.quantity,"cantidad cotizada"),
   quantityUnit:quantityUnit(body.quantityUnit),
   unitPriceMinor:minorUnits(body.unitPriceMinor,"precio unitario"),
@@ -342,6 +379,10 @@ export function parseSupplierQuote(body){
   minimumQuantity,
   freightMinor,otherCostsMinor,leadTimeDays,
   deliveryFrom,deliveryUntil,
+  deliveryDestinationConfirmed:(()=>{
+   if(typeof body.deliveryDestinationConfirmed!=="boolean")throw new AgroInputError("DESTINATION_CONFIRMATION_REQUIRED","Confirma si el proveedor entrega en el destino solicitado.");
+   return body.deliveryDestinationConfirmed;
+  })(),
   quoteValidUntil:isoDate(body.quoteValidUntil,"vigencia de cotización"),
   notes:optionalText(body.notes,"notas",2000),
   evidence:parseSupplierEvidence(body.evidence,"cotización"),

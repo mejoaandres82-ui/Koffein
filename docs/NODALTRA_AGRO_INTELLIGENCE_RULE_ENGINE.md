@@ -74,3 +74,18 @@ El flujo interno \`nodaltra.managed_supply.sourcing\` crea 17 tareas desde el ex
 - Los precios comparan cantidades y unidades explícitas; no se convierte una presentación comercial a kg o toneladas sin equivalencia documentada.
 
 La referencia HTTPS y su hash prueban qué material registró el operador, no demuestran por sí mismos autenticidad o capacidad real. El sistema conserva la revisión humana como responsable de esa decisión. El comprador contrata y paga directamente al proveedor; NODALTRA no compra inventario, no financia la operación ni opera transporte.
+
+
+## Especificación del comprador y compatibilidad de cotizaciones
+
+La migración 036 añade una especificación de compra versionada por expediente. Antes de recibir cotizaciones, un usuario autorizado confirma producto, categoría/código, grado, variedad, volumen, unidad, moneda, empaque, destino, fechas de entrega, precio objetivo y requisitos de calidad/documentación.
+
+- Una especificación confirmada queda auditada con hash, versión, actor y evento append-only.
+- Puede corregirse mientras no existan cotizaciones. Después de recibir la primera cotización queda congelada; un cambio sustancial requiere otro expediente para evitar reescribir el criterio con el que se compararon ofertas.
+- Cada cotización se compara de forma determinista contra la versión confirmada: producto/código, categoría, unidad, moneda, grado, variedad, empaque, volumen, ventana de entrega y confirmación de entrega al destino.
+- Producto, unidad, moneda, estándar, empaque, destino o ventana incompatibles bloquean la cotización como comparable. No se convierten costales/cajas/pacas ni se aceptan sustituciones por inferencia.
+- Un volumen parcial solo se registra como \`partial\` y requiere revisión cuando el comprador habilitó esa opción. Un precio mayor al objetivo queda como revisión, no se autoaprueba.
+- La compatibilidad técnica no verifica identidad, capacidad, sanidad o calidad real del proveedor. El estado de proveedor continúa siendo declarado hasta que una persona documente evidencia y revisión.
+- Los cambios de especificación quedan en el mismo tenant/ubicación y su historial no admite UPDATE/DELETE. El registro de cotización conserva el número de versión contra el que fue comparada.
+
+La confirmación de destino es una declaración del proveedor registrada por NODALTRA, no una prueba logística. El operador debe corroborarla con el proveedor y con el transportista contratado por el comprador.
