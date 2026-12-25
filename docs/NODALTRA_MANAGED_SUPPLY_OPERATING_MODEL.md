@@ -70,3 +70,19 @@ Escalate to a human and stop the relevant commitment when: product/grade is ambi
 ## Deployment gate
 
 This operating workflow is seeded in migration 034 and is usable only after the complete migration ledger and dedicated least-privilege runtime DB role are validated in the target environment. The current Supabase staging ledger discrepancy (022–032 schema objects versus recorded versions 001–021) is a hard stop. Do not apply 034 or deploy the Worker until the ledger and checksums are reconciled.
+
+
+## Cloudflare Hyperdrive and database runtime identity
+
+The Worker binding must point to a **dedicated Hyperdrive configuration** for the staging project, not the existing shared `nodaltra-postgres` configuration. The deployment preflight now queries the Cloudflare API and verifies all of the following without printing credentials:
+
+- PostgreSQL direct endpoint `db.xsiwxnjrfnnlujgfctsn.supabase.co:5432`, database `postgres`;
+- query caching disabled (the application performs authorization, stock, quality and availability reads immediately after mutations);
+- origin username exactly `nodaltra_agro_runtime`;
+- the Hyperdrive ID is the same one declared for the Worker.
+
+The database login role `nodaltra_agro_runtime` must be `LOGIN INHERIT NOSUPERUSER NOBYPASSRLS`, must inherit the privileges of the non-login grant role `nodaltra_app`, and must not own NODALTRA tables. The Worker `/readyz` checks that actual connected identity. Never connect this Worker as `postgres` or `service_role`.
+
+Hyperdrive pools in transaction mode. The API creates a new `pg.Client` per request and establishes a transaction before setting `app.user_id`, `app.tenant_id` and `app.location_id` with transaction-local `set_config(..., true)`; do not move these settings outside the transaction. Cloudflare documents that transaction mode returns a connection to the pool after each transaction and resets session state. It also documents that cached reads are not invalidated by writes; therefore the current operational binding is required to have caching disabled for correct read-after-write, authorization and stock behavior.
+
+An analytics-only, eventually consistent read path may use a separate cached Hyperdrive later. It must never serve authentication, permission, stock, reservation, quality or immediate post-write reads.

@@ -31,13 +31,14 @@ async function ready(env) {
    const applied = new Set(m.rows.map(x => x.version));
    const missing = MIGRATIONS.filter(x => !applied.has(x));
    const r = await client.query(
-    "SELECT rolname AS role,rolsuper,rolbypassrls,EXISTS("+
-    "SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "+
+    "SELECT rolname AS role,rolcanlogin,rolsuper,rolbypassrls,"+
+    "pg_has_role(current_user,'nodaltra_app','USAGE') AS inherits_app_permissions,"+
+    "EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "+
     "WHERE n.nspname='public' AND left(c.relname,9)='nodaltra_' AND c.relkind IN ('r','p') AND c.relowner=pg_roles.oid"+
     ") AS owns_protected_objects FROM pg_roles WHERE rolname=current_user"
    );
    const role = r.rows[0];
-   return { missing, role:role?.role||null, safe:Boolean(role&&!role.rolsuper&&!role.rolbypassrls&&!role.owns_protected_objects) };
+   return { missing, role:role?.role||null, safe:Boolean(role&&role.role==="nodaltra_agro_runtime"&&role.rolcanlogin&&role.inherits_app_permissions&&!role.rolsuper&&!role.rolbypassrls&&!role.owns_protected_objects) };
   });
   const blockers=[...(result.missing.length?["MIGRATIONS_PENDING"]:[]),...(!result.safe?["UNSAFE_RUNTIME_DATABASE_ROLE"]:[])];
   return Response.json({ok:!blockers.length,service:"nodaltra-agro",status:blockers.length?"not_ready":"ready",
