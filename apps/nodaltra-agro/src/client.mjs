@@ -71,11 +71,11 @@ function managedSupplyQuotesPanel(d,canManage){
  if(d.case.workflowCode!=="nodaltra.managed_supply.sourcing")return "";
  const quotes=d.supplierQuotes||[],spec=d.sourcingSpecification;
  const quoteRows=rows(
-  ["Proveedor","Producto","Volumen","Precio unitario","Total indicativo","Compatibilidad","Hallazgos","Verificación","Decisión"],
+  ["Proveedor","Producto","Volumen","Precio unitario","Total indicativo","Compatibilidad","Hallazgos","Identidad","Disponibilidad","Confirmación fresca","Decisión"],
   quotes.map(q=>[
    q.supplierName,q.productName,String(q.quantity)+" "+q.quantityUnit,
    money(q.unitPriceMinor,q.currency)+"/"+q.quantityUnit,money(q.estimatedTotalMinor,q.currency),
-   q.specificationMatchStatus,(q.specificationFindings||[]).map(f=>f.ruleCode+": "+f.message).join(" · ")||"Sin hallazgos",q.supplierVerificationStatus,q.comparisonStatus
+   q.specificationMatchStatus,(q.specificationFindings||[]).map(f=>f.ruleCode+": "+f.message).join(" · ")||"Sin hallazgos",q.supplierVerificationStatus,(q.availabilityStatus||"unconfirmed")+(q.availabilityQuantity!=null?" · "+q.availabilityQuantity+" "+q.quantityUnit:""),q.availabilityFresh?"Sí · "+fmt(q.availabilityCheckedAt):q.availabilityStatus==="confirmed"?"Vencida · "+fmt(q.availabilityCheckedAt):"No confirmada",q.comparisonStatus
   ])
  );
  const specPanel=spec
@@ -130,12 +130,12 @@ function managedSupplyQuotesPanel(d,canManage){
    formField("Entrega desde","deliveryFrom","date")+
    formField("Entrega hasta","deliveryUntil","date")+
    selectField("¿Entrega en el destino solicitado?","deliveryDestinationConfirmed",[["true","Sí, confirmado"],["false","No / por confirmar"]])+
-   formField("Vigencia de precio","quoteValidUntil","date")+
+   formField("Vigencia de precio","quoteValidUntil","date",'required')+
    formField("Referencia HTTPS de cotización","evidenceReference","url")+
    '<label class="wide">Notas y condiciones<textarea name="notes" rows="2"></textarea></label>'+
    '<button class="primary">Guardar cotización</button></form>'+
    '<p class="note">El sistema no convierte cajas, costales o pacas a kg. Flete y cargos se registran aparte. La cotización y el proveedor comienzan como declaraciones pendientes de revisión.</p>'):"";
- const quoteOptions=quotes.map(q=>[q.quoteId,q.supplierName+" · "+q.productName+" · v"+q.version]);
+ const quoteOptions=quotes.map(q=>[q.quoteId,q.supplierName+" · "+q.productName+" · "+(q.availabilityStatus||"sin confirmar")+" · v"+q.version]);
  const verificationForm=canManage&&quotes.length&& !["resolved","cancelled"].includes(d.case.status)
   ?panel("Revisión humana de proveedor",'<form id="supplier-verification-form" class="form-grid">'+
    selectField("Cotización","quoteId",quoteOptions)+
@@ -145,16 +145,32 @@ function managedSupplyQuotesPanel(d,canManage){
    '<label class="wide">Qué se comprobó<textarea name="verificationNotes" rows="2" required></textarea></label>'+
    '<button class="secondary">Guardar revisión</button></form>'+
    '<p class="note">Para marcar como verificado, el responsable debe registrar evidencia HTTPS con SHA-256 y explicar qué revisó. Una URL por sí sola no prueba autenticidad.</p>'):"";
+ const availabilityForm=canManage&&quotes.length&& !["resolved","cancelled"].includes(d.case.status)
+  ?panel("Confirmación de disponibilidad del proveedor",'<form id="supplier-availability-form" class="form-grid">'+
+   selectField("Cotización","quoteId",quoteOptions)+
+   selectField("Resultado de contacto","availabilityStatus",[["confirmed","El proveedor confirma el volumen cotizado"],["unavailable","El proveedor no tiene disponibilidad"]])+
+   formField("Cantidad que confirma disponible","availabilityQuantity","number",'min="0.001" step="any"')+
+   formField("Referencia HTTPS de evidencia","evidenceReference","url")+
+   formField("SHA-256 de evidencia","evidenceSha256","text",'pattern="[A-Fa-f0-9]{64}" maxlength="64"')+
+   '<label class="wide">Quién confirmó y qué cantidad/fecha se verificó<textarea name="availabilityNotes" rows="2" required></textarea></label>'+
+   '<button class="secondary">Registrar confirmación</button></form>'+
+   '<p class="note">La disponibilidad es distinta de la identidad del proveedor. Confirmarla requiere una cantidad suficiente y evidencia HTTPS con SHA-256. La selección se bloquea al cumplir 24 horas y requiere reconfirmación.</p>'):"";
  const decisionForm=canManage&&quotes.length&& !["resolved","cancelled"].includes(d.case.status)
   ?panel("Comparación y aprobación",'<form id="supplier-decision-form" class="form-grid">'+
    selectField("Cotización","quoteId",quoteOptions)+
    selectField("Decisión","comparisonStatus",[["shortlisted","Preseleccionada"],["selected","Seleccionada"],["rejected","Descartada"]])+
    formField("Aprobación escrita del comprador (HTTPS)","buyerApprovalReference","url")+
    '<button class="secondary">Guardar decisión</button></form>'+
-   '<p class="note">La selección exige que el proveedor esté verificado y que exista referencia de aprobación escrita del comprador. El comprador conserva el contrato y el pago directo.</p>'):"";
+   '<p class="note">La selección exige identidad verificada, cotización vigente, disponibilidad confirmada con volumen suficiente y evidencia revisada en las últimas 24 horas, además de la aprobación del comprador. El comprador conserva el contrato y el pago directo.</p>'):"";
  return specPanel+panel("Libro de cotizaciones",quoteRows+
   '<p class="note">Total indicativo = cantidad × precio unitario + flete + otros cargos declarados. La compatibilidad se calcula contra la especificación confirmada: producto/código, categoría, unidad, moneda, grado, variedad, empaque, volumen y ventana de entrega. Un estado "requires_review" o "partial" no equivale a aprobación.</p>')+
-  quoteForm+verificationForm+decisionForm;
+  panel("Bitácora de cotizaciones",rows(["Proveedor","Evento","Estado anterior","Estado nuevo","Fecha","Nota"],(d.supplierQuoteEvents||[]).map(e=>[
+   e.supplierName,
+   ({quote_received:"Cotización recibida",supplier_verification_changed:"Identidad revisada",availability_changed:"Disponibilidad actualizada",comparison_status_changed:"Decisión del comprador"})[e.eventType]||e.eventType,
+   e.beforeStatus||"—",e.afterStatus||"—",fmt(e.occurredAt),
+   e.details?.availabilityNotes||e.details?.notes||"Evento registrado"
+  ])))+
+  quoteForm+verificationForm+availabilityForm+decisionForm;
 }
 function casesPage(){
  const canManage=(state.scope.permissions||[]).includes("agro.manage"),d=state.caseDetail;
@@ -422,6 +438,17 @@ function bindForms(){
   f.evidence=f.evidenceReference?[{kind:"supplier_verification",reference:f.evidenceReference,sha256:f.evidenceSha256||null}]:[];
   delete f.evidenceReference;delete f.evidenceSha256;
   await api("/api/agro/cases/"+caseId+"/supplier-quotes/"+quote.quoteId+"/verification",{method:"POST",body:JSON.stringify(f)});
+  state.caseDetail=await api("/api/agro/cases/"+caseId);
+ });
+ bind("supplier-availability-form",async f=>{
+  const caseId=state.caseDetail?.case?.caseId;
+  const quote=(state.caseDetail?.supplierQuotes||[]).find(q=>q.quoteId===f.quoteId);
+  if(!caseId||!quote)throw new Error("Selecciona una cotización del expediente.");
+  f.expectedVersion=quote.version;
+  f.availabilityQuantity=f.availabilityStatus==="confirmed"?Number(f.availabilityQuantity):null;
+  f.evidence=f.evidenceReference?[{kind:"availability_confirmation",reference:f.evidenceReference,sha256:f.evidenceSha256||null}]:[];
+  delete f.evidenceReference;delete f.evidenceSha256;
+  await api("/api/agro/cases/"+caseId+"/supplier-quotes/"+quote.quoteId+"/availability",{method:"POST",body:JSON.stringify(f)});
   state.caseDetail=await api("/api/agro/cases/"+caseId);
  });
  bind("supplier-decision-form",async f=>{
