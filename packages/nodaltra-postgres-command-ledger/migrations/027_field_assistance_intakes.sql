@@ -37,7 +37,7 @@ DROP POLICY IF EXISTS nodaltra_field_intakes_owner_scope ON public.nodaltra_fiel
 DROP POLICY IF EXISTS nodaltra_field_intakes_read ON public.nodaltra_field_intakes;
 DROP POLICY IF EXISTS nodaltra_field_intakes_insert ON public.nodaltra_field_intakes;
 
--- Producers can read their own requests. Users with operations.manage can read
+-- Producers can read their own requests. Only users with team.manage can read
 -- all requests in the authorized tenant/location, enabling the organization to respond.
 CREATE POLICY nodaltra_field_intakes_read
   ON public.nodaltra_field_intakes
@@ -59,7 +59,7 @@ CREATE POLICY nodaltra_field_intakes_read
           AND m.status = 'active'
           AND ((b.scope_type = 'tenant' AND b.scope_id = '*')
             OR (b.scope_type = 'location' AND b.scope_id = nodaltra_field_intakes.location_id))
-          AND rp.permission_code = 'operations.manage'
+          AND rp.permission_code = 'team.manage'
       )
     )
   );
