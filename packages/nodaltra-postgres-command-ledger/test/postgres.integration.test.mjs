@@ -164,10 +164,10 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     const backfillHistory = await admin.query("SELECT revision FROM nodaltra_business_model_profile_revisions WHERE tenant_id='tenant-b' ORDER BY revision");
     assert.deepEqual(backfillHistory.rows.map(row=>row.revision),['1'],'backfill writes the initial immutable history snapshot');
     await admin.query("INSERT INTO nodaltra_roles(tenant_id,role_id,code,name,is_system) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','owner','Owner',true),('tenant-b','44444444-4444-4444-8444-444444444444','owner','Owner',true)");
-    await admin.query("INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','operations.read'),('tenant-a','33333333-3333-4333-8333-333333333333','operations.manage'),('tenant-a','33333333-3333-4333-8333-333333333333','team.manage'),('tenant-a','33333333-3333-4333-8333-333333333333','platform.organization.manage'),('tenant-b','44444444-4444-4444-8444-444444444444','operations.read')");
+    await admin.query("INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','operations.read'),('tenant-a','33333333-3333-4333-8333-333333333333','operations.manage'),('tenant-a','33333333-3333-4333-8333-333333333333','team.manage'),('tenant-a','33333333-3333-4333-8333-333333333333','field.intake.submit'),('tenant-a','33333333-3333-4333-8333-333333333333','platform.organization.manage'),('tenant-b','44444444-4444-4444-8444-444444444444','operations.read')");
     await admin.query("INSERT INTO nodaltra_memberships(tenant_id,membership_id,user_id,email,display_name) VALUES ('tenant-a','77777777-7777-4777-8777-777777777770',$1,'producer@example.com','Producer C')",[userC]);
-    await admin.query("INSERT INTO nodaltra_roles(tenant_id,role_id,code,name,is_system) VALUES ('tenant-a','88888888-8888-4888-8888-888888888880','operator','Operator',true)");
-    await admin.query("INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES ('tenant-a','88888888-8888-4888-8888-888888888880','operations.read'),('tenant-a','88888888-8888-4888-8888-888888888880','operations.manage')");
+    await admin.query("INSERT INTO nodaltra_roles(tenant_id,role_id,code,name,is_system) VALUES ('tenant-a','88888888-8888-4888-8888-888888888880','producer','Productor',true)");
+    await admin.query("INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES ('tenant-a','88888888-8888-4888-8888-888888888880','field.intake.submit')");
     await admin.query("INSERT INTO nodaltra_membership_role_bindings(tenant_id,binding_id,membership_id,role_id,scope_type,scope_id) VALUES ('tenant-a','99999999-9999-4999-8999-999999999990','77777777-7777-4777-8777-777777777770','88888888-8888-4888-8888-888888888880','location','location-a')");
     await admin.query("INSERT INTO nodaltra_membership_role_bindings(tenant_id,binding_id,membership_id,role_id,scope_type,scope_id) VALUES ('tenant-a','55555555-5555-4555-8555-555555555555','11111111-1111-4111-8111-111111111111','33333333-3333-4333-8333-333333333333','tenant','*'),('tenant-b','66666666-6666-4666-8666-666666666666','22222222-2222-4222-8222-222222222222','44444444-4444-4444-8444-444444444444','tenant','*')");
     const inviteToken = 'Z'.repeat(43);
@@ -194,8 +194,10 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
         [fieldIntakeA,userA,JSON.stringify({topic:'uso'})]
       );
       await client.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userC]);
-      const operatorScope = await authorizeScope(client,{userId:userC,tenantId:'tenant-a',locationId:'location-a'},'operations.manage');
-      assert.equal(operatorScope.permissions.includes('team.manage'),false);
+      const producerScope = await authorizeScope(client,{userId:userC,tenantId:'tenant-a',locationId:'location-a'},'field.intake.submit');
+      assert.equal(producerScope.permissions.includes('field.intake.submit'),true);
+      assert.equal(producerScope.permissions.includes('operations.manage'),false);
+      assert.equal(producerScope.permissions.includes('team.manage'),false);
       await client.query(
         "INSERT INTO nodaltra_field_intakes(tenant_id,location_id,intake_id,created_by,created_by_email,created_by_name,intake_type,payload) VALUES ('tenant-a','location-a',$1,$2,'producer@example.com','Producer C','production_record',$3::jsonb)",
         [fieldIntakeC,userC,JSON.stringify({product:'Maíz',quantity:3,unit:'costal'})]
