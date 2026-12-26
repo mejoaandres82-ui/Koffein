@@ -72,7 +72,7 @@ Requiere:
 - Sesión autenticada válida.
 - Origin exactamente permitido por APP_ORIGIN.
 - Scope de organización y sucursal seleccionado.
-- Permiso operations.manage.
+- Permiso específico field.intake.submit. La migración crea el rol Productor con solo ese permiso y agrega el permiso de envío a los roles owner/manager existentes.
 - Rate limit de mutaciones existente de Cloudflare.
 
 El cuerpo acepta únicamente intakeId, intakeType y los campos de datos propios del flujo. El servidor:
@@ -95,7 +95,7 @@ Controles:
 - FK hacia la sucursal de la organización;
 - payload JSONB de objeto y máximo 12 KB;
 - RLS habilitado y FORCE ROW LEVEL SECURITY;
-- política de inserción que limita el registro al tenant, sucursal y usuario establecidos en la transacción;
+- política de inserción que limita el registro al tenant, sucursal y usuario establecidos en la transacción y exige field.intake.submit;
 - política de lectura que permite al creador ver sus registros y a usuarios con team.manage leer las solicitudes de su alcance;
 - nodaltra_app recibe solo SELECT e INSERT;
 - sin privilegios runtime de UPDATE o DELETE;
@@ -154,7 +154,7 @@ El modelo nunca será fuente de verdad ni podrá acceder directamente a la base 
 9. Verificar el comportamiento sin micrófono, micrófono denegado y navegador sin Web Speech.
 10. Desconectar Internet durante el envío y confirmar que el borrador permanece.
 11. Enviar con consentimiento y verificar un único registro, estado received, y ausencia de publicación/orden/transporte.
-12. Intentar acceder con una membresía sin operations.manage.
+12. Intentar acceder con una membresía sin field.intake.submit; el rol Productor no debe recibir permisos administrativos.
 13. Intentar lectura/escritura cruzada con usuarios, organizaciones y sucursales distintas; verificar RLS en PostgreSQL de prueba.
 
 ### Validación de campo
