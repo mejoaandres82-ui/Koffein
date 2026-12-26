@@ -51,6 +51,19 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       authenticated_update: false, service_delete: false,
       app_read: true, app_insert: false, ingest_insert: true, ingest_source_insert: false
     });
+    const fieldIntakePrivileges = await admin.query(`
+      SELECT
+        has_table_privilege('nodaltra_app','public.nodaltra_field_intakes','SELECT') AS app_read,
+        has_table_privilege('nodaltra_app','public.nodaltra_field_intakes','INSERT') AS app_insert,
+        has_table_privilege('nodaltra_app','public.nodaltra_field_intakes','UPDATE') AS app_update,
+        has_table_privilege('nodaltra_app','public.nodaltra_field_intakes','DELETE') AS app_delete,
+        has_table_privilege('authenticated','public.nodaltra_field_intakes','SELECT') AS authenticated_read,
+        has_table_privilege('anon','public.nodaltra_field_intakes','INSERT') AS anon_insert
+    `);
+    assert.deepEqual(fieldIntakePrivileges.rows[0], {
+      app_read: true, app_insert: true, app_update: false, app_delete: false,
+      authenticated_read: false, anon_insert: false
+    });
     const ingestRole = await admin.query("SELECT rolsuper,rolbypassrls,rolcanlogin FROM pg_roles WHERE rolname='nodaltra_agro_ingest'");
     assert.deepEqual(ingestRole.rows[0], { rolsuper: false, rolbypassrls: false, rolcanlogin: false });
     assert.ok(Number((await app.query("SELECT count(*) FROM nodaltra_agro_ref_sources")).rows[0].count) > 0);
