@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {summarizePowerMonthly,CLIMATE_PARAMETERS} from "../src/climate.mjs";
+import {summarizePowerMonthly,CLIMATE_PARAMETERS,hasExplicitExternalProviderConsent} from "../src/climate.mjs";
 function fixture(){
  const t2m={},precip={};
  for(let year=1991;year<=2020;year++){t2m[year+"01"]=10;t2m[year+"02"]=20;precip[year+"01"]=2;precip[year+"02"]=4;}
@@ -25,4 +25,13 @@ test("rejects malformed payloads and returns only supported parameter definition
  const result=summarizePowerMonthly(fixture());
  assert.deepEqual(result.parameters.map(x=>x.code),["T2M","PRECTOTCORR"]);
  assert.equal(CLIMATE_PARAMETERS.length,7);
+});
+
+test("requires explicit boolean consent before transferring production coordinates",()=>{
+ assert.equal(hasExplicitExternalProviderConsent({externalProviderConsent:true}),true);
+ assert.equal(hasExplicitExternalProviderConsent({externalProviderConsent:false}),false);
+ assert.equal(hasExplicitExternalProviderConsent({externalProviderConsent:"true"}),false);
+ assert.equal(hasExplicitExternalProviderConsent({}),false);
+ assert.equal(hasExplicitExternalProviderConsent(null),false);
+ assert.equal(hasExplicitExternalProviderConsent([]),false);
 });

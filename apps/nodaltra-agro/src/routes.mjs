@@ -8,7 +8,7 @@ import { isRecord,isUuid,parseProductionUnit,parseProductionCycle,parseProductio
 import { AGRO_RULES,INTELLIGENCE_VERSION,interpretProducerText,evaluateAgroRecord } from "./intelligence.mjs";
 import { compareSupplierQuoteToSpecification } from "./sourcing.mjs";
 import { evaluateMonthlyForecast } from "./forecast.mjs";
-import { summarizePowerMonthly,CLIMATE_PARAMETERS } from "./climate.mjs";
+import { summarizePowerMonthly,CLIMATE_PARAMETERS,hasExplicitExternalProviderConsent } from "./climate.mjs";
 
 const fail=(code,message,status=400)=>{throw new HttpInputError(code,message,status)};
 const object=value=>{if(!isRecord(value))fail("INVALID_BODY","El cuerpo debe ser un objeto JSON.");return value};
@@ -363,7 +363,7 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
  r.post("/intelligence/climate/:productionUnitId",async c=>{
   origin(c);const productionUnitId=uuid(c.req.param("productionUnitId"));
   const consent=object(await read(c,2048));
-  if(consent.externalProviderConsent!==true)fail("CLIMATE_EXTERNAL_CONSENT_REQUIRED","Confirma que autorizas enviar las coordenadas de esta unidad a NASA POWER antes de consultar.",403);
+  if(!hasExplicitExternalProviderConsent(consent))fail("CLIMATE_EXTERNAL_CONSENT_REQUIRED","Confirma que autorizas enviar las coordenadas de esta unidad a NASA POWER antes de consultar.",403);
   const unit=await scoped(c,"agro.read",async(db,a)=>{
    const q=await db.query(`SELECT production_unit_id AS "productionUnitId",name,latitude,longitude
     FROM public.nodaltra_agro_production_units
@@ -414,7 +414,6 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
   const responseSha256=createHash("sha256").update(JSON.stringify(providerPayload)).digest("hex");
   await recordEvent("succeeded",response.status,responseSha256);
   return c.json({unit:{productionUnitId:unit.productionUnitId,name:unit.name},
-   requestedCoordinates:{latitude:Number(unit.latitude),longitude:Number(unit.longitude)},
    sourceUrl:"https://power.larc.nasa.gov/",...climate});
  });
  r.get("/intelligence/climate-history",async c=>c.json({events:await scoped(c,"agro.read",async(db,a)=>{

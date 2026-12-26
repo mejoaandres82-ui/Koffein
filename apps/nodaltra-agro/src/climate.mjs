@@ -49,3 +49,8 @@ export function summarizePowerMonthly(payload){
   comparisonStartYear:RECENT_START,coordinates,parameters,
   disclaimer:"Historical gridded/reanalysis context, not a weather-station observation, current weather forecast, crop-specific risk assessment or yield prediction. Anomalies are differences from the 1991–2020 mean for the same calendar month."};
 }
+
+/** Consent must be an explicit boolean true; truthy strings or arrays are rejected. */
+export function hasExplicitExternalProviderConsent(value){
+ return value!==null && typeof value==="object" && !Array.isArray(value) && value.externalProviderConsent===true;
+}
