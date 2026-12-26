@@ -53,6 +53,27 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     });
     const ingestRole = await admin.query("SELECT rolsuper,rolbypassrls,rolcanlogin FROM pg_roles WHERE rolname='nodaltra_agro_ingest'");
     assert.deepEqual(ingestRole.rows[0], { rolsuper: false, rolbypassrls: false, rolcanlogin: false });
+    const agroEventPrivileges = await admin.query(`
+      SELECT
+        has_table_privilege('nodaltra_app','public.nodaltra_agro_loss_events','INSERT') AS loss_insert,
+        has_table_privilege('nodaltra_app','public.nodaltra_agro_loss_events','UPDATE') AS loss_update,
+        has_table_privilege('nodaltra_app','public.nodaltra_agro_traceability_events','INSERT') AS trace_insert,
+        has_table_privilege('nodaltra_app','public.nodaltra_agro_traceability_events','UPDATE') AS trace_update
+    `);
+    assert.deepEqual(agroEventPrivileges.rows[0], {
+      loss_insert: true, loss_update: false,
+      trace_insert: true, trace_update: false
+    }, 'Agro loss and traceability event tables remain append-only for the runtime role');
+    const publicViews = await admin.query(`
+      SELECT c.relname, COALESCE(array_to_string(c.reloptions, ','), '') AS options
+      FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+      WHERE n.nspname='public' AND c.relkind='v'
+        AND c.relname=ANY($1)
+    `,[['nodaltra_agro_public_supply','nodaltra_agro_public_demand','nodaltra_b2b_public_listings']]);
+    assert.equal(publicViews.rowCount,3,'all public projections exist');
+    for (const view of publicViews.rows) {
+      assert.ok(view.options.includes('security_invoker=true'), view.relname + ' must use security_invoker');
+    }
     assert.ok(Number((await app.query("SELECT count(*) FROM nodaltra_agro_ref_sources")).rows[0].count) > 0);
     await admin.query("GRANT nodaltra_agro_ingest TO postgres WITH SET TRUE");
     const ingestClient = await admin.connect();
@@ -113,7 +134,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("INSERT INTO nodaltra_business_model_profiles(tenant_id,schema_version,industry_code,organization_structure,revision,profile_json,updated_by) VALUES ('tenant-a',1,'restaurant','single_location',1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
     await admin.query("INSERT INTO nodaltra_business_model_profile_revisions(tenant_id,revision,schema_version,profile_json,changed_by) VALUES ('tenant-a',1,1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
 
-    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions','nodaltra_supplier_accounts','nodaltra_supplier_items','nodaltra_purchase_orders','nodaltra_purchase_order_lines','nodaltra_goods_receipts','nodaltra_goods_receipt_lines','nodaltra_carriers','nodaltra_logistics_routes','nodaltra_shipments','nodaltra_route_stops','nodaltra_shipment_events','nodaltra_payment_records','nodaltra_payment_events','nodaltra_reconciliation_batches','nodaltra_reconciliation_lines','nodaltra_b2b_listings','nodaltra_b2b_orders','nodaltra_b2b_order_lines','nodaltra_b2b_order_events','nodaltra_platform_state','nodaltra_schema_migrations','nodaltra_agro_ref_sources','nodaltra_agro_ref_indicators','nodaltra_agro_ref_market_quotes','nodaltra_agro_ref_livestock_production','nodaltra_agro_ref_ingestion_runs'];
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions','nodaltra_supplier_accounts','nodaltra_supplier_items','nodaltra_purchase_orders','nodaltra_purchase_order_lines','nodaltra_goods_receipts','nodaltra_goods_receipt_lines','nodaltra_carriers','nodaltra_logistics_routes','nodaltra_shipments','nodaltra_route_stops','nodaltra_shipment_events','nodaltra_payment_records','nodaltra_payment_events','nodaltra_reconciliation_batches','nodaltra_reconciliation_lines','nodaltra_b2b_listings','nodaltra_b2b_orders','nodaltra_b2b_order_lines','nodaltra_b2b_order_events','nodaltra_platform_state','nodaltra_schema_migrations','nodaltra_agro_ref_sources','nodaltra_agro_ref_indicators','nodaltra_agro_ref_market_quotes','nodaltra_agro_ref_livestock_production','nodaltra_agro_ref_ingestion_runs','nodaltra_agro_production_units','nodaltra_agro_production_cycles','nodaltra_agro_lots','nodaltra_agro_loss_events','nodaltra_agro_quality_checks','nodaltra_agro_traceability_events','nodaltra_agro_supply_offers','nodaltra_agro_demand_requests','nodaltra_agro_matches','nodaltra_agro_order_reservations'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
     assert.equal(flags.rowCount, protectedTables.length);
     for (const row of flags.rows) {
