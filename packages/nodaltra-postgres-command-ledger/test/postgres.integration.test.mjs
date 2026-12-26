@@ -157,7 +157,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       await managedClient.query("UPDATE public.nodaltra_agro_supplier_quotes SET quote_valid_until='2027-02-01' WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2",[managedCaseId,supplierQuoteId]);
       await managedClient.query('SAVEPOINT supplier_direct_insert_selection_guard');
       await assert.rejects(
-        () => managedClient.query(\`INSERT INTO public.nodaltra_agro_supplier_quotes
+        () => managedClient.query(`INSERT INTO public.nodaltra_agro_supplier_quotes
          (tenant_id,location_id,case_id,quote_id,supplier_name,source_type,product_category,product_name,product_code,
           grade_or_standard,delivery_destination_confirmed,delivery_from,delivery_until,quote_valid_until,
           quantity,quantity_unit,unit_price_minor,currency,packaging,supplier_verification_status,
@@ -169,7 +169,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
           20,'t',480000,'MXN','Granel','verified','Identidad revisada',
           '[{"kind":"identity","reference":"https://supplier.example/identity.pdf","sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}]'::jsonb,
           $4,now(),'selected','https://buyer.example/approval/direct',$4,now(),
-          'quote-direct-selected-0001',$3,1,'compatible','[]'::jsonb,$4)\`,
+          'quote-direct-selected-0001',$3,1,'compatible','[]'::jsonb,$4)`,
           [managedCaseId,'bcbcbcbc-bcbc-4bcb-8bcb-bcbcbcbcbcbc','f'.repeat(64),userA]),
         /Supplier availability must be confirmed/
       );
@@ -206,34 +206,34 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       // Database requires verified supplier identity and fresh evidenced availability before buyer selection.
       await managedClient.query('SAVEPOINT supplier_availability_selection_guard');
       await assert.rejects(
-        () => managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+        () => managedClient.query(`UPDATE public.nodaltra_agro_supplier_quotes
          SET supplier_verification_status='verified',verification_notes='Identidad revisada',
           verification_evidence='[{"kind":"identity","reference":"https://supplier.example/identity.pdf","sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}]'::jsonb,
           verified_by=$3,verified_at=now(),comparison_status='selected',
           buyer_approval_reference='https://buyer.example/approval/1',buyer_approved_by=$3,buyer_approved_at=now()
-         WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+         WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2`,
          [managedCaseId,supplierQuoteId,userA]),
         /Supplier availability must be confirmed/
       );
       await managedClient.query('ROLLBACK TO SAVEPOINT supplier_availability_selection_guard');
       const availabilityEvidence=JSON.stringify([{kind:'stock_confirmation',reference:'https://supplier.example/availability.pdf',sha256:'d'.repeat(64)}]);
-      await managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+      await managedClient.query(`UPDATE public.nodaltra_agro_supplier_quotes
        SET supplier_verification_status='verified',verification_notes='Identidad revisada',
         verification_evidence='[{"kind":"identity","reference":"https://supplier.example/identity.pdf","sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}]'::jsonb,
         verified_by=$3,verified_at=now(),
         availability_status='confirmed',availability_quantity=20,availability_checked_at=now(),
         availability_checked_by=$3,availability_notes='Proveedor reconfirmó 20 toneladas disponibles para la entrega.',
         availability_evidence=$4::jsonb,version=version+1
-       WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+       WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2`,
        [managedCaseId,supplierQuoteId,userA,availabilityEvidence]);
       await managedClient.query(
        "INSERT INTO public.nodaltra_agro_supplier_quote_events(tenant_id,location_id,case_id,quote_id,event_id,event_type,before_status,after_status,details,actor_id) VALUES('tenant-a','location-a',$1,$2,gen_random_uuid(),'availability_changed','unconfirmed','confirmed',$3::jsonb,$4)",
        [managedCaseId,supplierQuoteId,JSON.stringify({availabilityQuantity:20,policy:'24h'}),userA]
       );
-      await managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+      await managedClient.query(`UPDATE public.nodaltra_agro_supplier_quotes
        SET comparison_status='selected',buyer_approval_reference='https://buyer.example/approval/1',
         buyer_approved_by=$3,buyer_approved_at=now(),version=version+1
-       WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+       WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2`,
        [managedCaseId,supplierQuoteId,userA]);
       const selectedQuote=await managedClient.query(
        "SELECT comparison_status,availability_status FROM public.nodaltra_agro_supplier_quotes WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2",
@@ -243,34 +243,34 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       assert.equal(selectedQuote.rows[0].availability_status,'confirmed');
       await managedClient.query('SAVEPOINT supplier_availability_evidence_guard');
       await assert.rejects(
-       () => managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+       () => managedClient.query(`UPDATE public.nodaltra_agro_supplier_quotes
         SET availability_evidence='[{"kind":"stock","reference":"https://supplier.example/availability.pdf"}]'::jsonb
-        WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+        WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2`,
         [managedCaseId,supplierQuoteId]),
        /Availability confirmation requires HTTPS evidence with SHA-256/
       );
       await managedClient.query('ROLLBACK TO SAVEPOINT supplier_availability_evidence_guard');
       await managedClient.query('SAVEPOINT supplier_availability_future_guard');
       await assert.rejects(
-       () => managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+       () => managedClient.query(`UPDATE public.nodaltra_agro_supplier_quotes
         SET availability_checked_at=now()+interval '1 day'
-        WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+        WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2`,
         [managedCaseId,supplierQuoteId]),
        /Confirmed availability requires sufficient volume, actor, timestamp and notes/
       );
       await managedClient.query('ROLLBACK TO SAVEPOINT supplier_availability_future_guard');
 
-      await managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+      await managedClient.query(`UPDATE public.nodaltra_agro_supplier_quotes
        SET comparison_status='shortlisted',buyer_approval_reference=NULL,buyer_approved_by=NULL,
         buyer_approved_at=NULL,availability_checked_at=now()-interval '25 hours',version=version+1
-       WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+       WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2`,
        [managedCaseId,supplierQuoteId]);
       await managedClient.query('SAVEPOINT supplier_stale_availability_guard');
       await assert.rejects(
-       () => managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+       () => managedClient.query(`UPDATE public.nodaltra_agro_supplier_quotes
         SET comparison_status='selected',buyer_approval_reference='https://buyer.example/approval/2',
          buyer_approved_by=$3,buyer_approved_at=now()
-        WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+        WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2`,
         [managedCaseId,supplierQuoteId,userA]),
        /within the last 24 hours/
       );
