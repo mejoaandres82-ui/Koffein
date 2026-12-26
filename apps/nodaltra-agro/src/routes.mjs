@@ -363,9 +363,9 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
  r.get("/intelligence/climate/:productionUnitId",async c=>{
   origin(c);const productionUnitId=uuid(c.req.param("productionUnitId"));
   const unit=await scoped(c,"agro.read",async(db,a)=>{
-   const q=await db.query(\`SELECT production_unit_id AS "productionUnitId",name,latitude,longitude
+   const q=await db.query(`SELECT production_unit_id AS "productionUnitId",name,latitude,longitude
     FROM public.nodaltra_agro_production_units
-    WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3 AND status='active'\`,
+    WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3 AND status='active'`,
     [a.tenantId,a.locationId,productionUnitId]);
    return q.rows[0]||null;
   });
