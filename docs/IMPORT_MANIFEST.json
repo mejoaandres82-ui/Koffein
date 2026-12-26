@@ -1,0 +1,854 @@
+{
+  "generated_at": "2026-12-25",
+  "target_repository": "mejoaandres82-ui/NODALTRA_FINAL",
+  "target_branch": "feat/consolidate-agro-economic-accountant",
+  "verification": "Each imported target blob SHA was compared against the original source blob SHA.",
+  "imports": [
+    {
+      "product": "economic-acquisition-os",
+      "source_repository": "mejoaandres82-ui/nodaltra-economic-acquisition-os",
+      "source_ref": "main",
+      "source_commit": "19ae09043cf3d779c02f8e3e15afe51c5e67a424",
+      "source_tree": "19ae09043cf3d779c02f8e3e15afe51c5e67a424",
+      "destination_prefix": "products/economic-acquisition-os/",
+      "file_count": 23,
+      "content_hashes_verified": true,
+      "files": [
+        {
+          "source_path": ".env.example",
+          "target_path": "products/economic-acquisition-os/.env.example",
+          "source_blob_sha": "f082e133e0f14088fa902b33f5d2c0b258d8d91f",
+          "size_bytes": 704
+        },
+        {
+          "source_path": ".github/workflows/ci.yml",
+          "target_path": "products/economic-acquisition-os/.github/workflows/ci.yml",
+          "source_blob_sha": "4f264587a79b397661a318b2eed7eb027dbfd39f",
+          "size_bytes": 289
+        },
+        {
+          "source_path": ".gitignore",
+          "target_path": "products/economic-acquisition-os/.gitignore",
+          "source_blob_sha": "564c7abaa7d2cbe5933192fd3f1aa428ddf3788d",
+          "size_bytes": 66
+        },
+        {
+          "source_path": "README.md",
+          "target_path": "products/economic-acquisition-os/README.md",
+          "source_blob_sha": "b7fa5dfeaee357dc422a329e481390779d9bdfd3",
+          "size_bytes": 2929
+        },
+        {
+          "source_path": "config/queretaro-search-plan.json",
+          "target_path": "products/economic-acquisition-os/config/queretaro-search-plan.json",
+          "source_blob_sha": "4a4b202147c8166852677c20908eeb9c93f5b834",
+          "size_bytes": 1975
+        },
+        {
+          "source_path": "docs/data-governance.md",
+          "target_path": "products/economic-acquisition-os/docs/data-governance.md",
+          "source_blob_sha": "4611cc3589562370eded18f7a457f89aa08484e7",
+          "size_bytes": 1354
+        },
+        {
+          "source_path": "docs/deployment.md",
+          "target_path": "products/economic-acquisition-os/docs/deployment.md",
+          "source_blob_sha": "cca4b6e6ab12f4d249c39984c2ea57b0c7897fea",
+          "size_bytes": 1181
+        },
+        {
+          "source_path": "docs/provider-setup.md",
+          "target_path": "products/economic-acquisition-os/docs/provider-setup.md",
+          "source_blob_sha": "874e5ee714c14bc7469e7f359378bb8515d2a6ca",
+          "size_bytes": 2182
+        },
+        {
+          "source_path": "package.json",
+          "target_path": "products/economic-acquisition-os/package.json",
+          "source_blob_sha": "46af55ee44f71b385f324a924761c5c20dc876ac",
+          "size_bytes": 389
+        },
+        {
+          "source_path": "public/app.js",
+          "target_path": "products/economic-acquisition-os/public/app.js",
+          "source_blob_sha": "b9fa3579914e45cedfce29b8e6077568a16e07b7",
+          "size_bytes": 6302
+        },
+        {
+          "source_path": "public/index.html",
+          "target_path": "products/economic-acquisition-os/public/index.html",
+          "source_blob_sha": "dd501e15a0b4781abbbf83642b688f3679e9349e",
+          "size_bytes": 5414
+        },
+        {
+          "source_path": "public/styles.css",
+          "target_path": "products/economic-acquisition-os/public/styles.css",
+          "source_blob_sha": "f3ff84eca3325cd9cf0d5abad2022be96419809e",
+          "size_bytes": 4796
+        },
+        {
+          "source_path": "sql/schema.sql",
+          "target_path": "products/economic-acquisition-os/sql/schema.sql",
+          "source_blob_sha": "a36273d9dc3836629e3c0a2c2e5977fd48effdaa",
+          "size_bytes": 3947
+        },
+        {
+          "source_path": "src/config.mjs",
+          "target_path": "products/economic-acquisition-os/src/config.mjs",
+          "source_blob_sha": "0be5cdcaa9c3db7e9e376885e8c2811d1bb6a235",
+          "size_bytes": 1211
+        },
+        {
+          "source_path": "src/db.mjs",
+          "target_path": "products/economic-acquisition-os/src/db.mjs",
+          "source_blob_sha": "aa46762fa99a18460be081b493ff6b4d1fac82c1",
+          "size_bytes": 515
+        },
+        {
+          "source_path": "src/migrate.mjs",
+          "target_path": "products/economic-acquisition-os/src/migrate.mjs",
+          "source_blob_sha": "6e21ab88ea9ca5f2204d974ef2226d6acfe24909",
+          "size_bytes": 402
+        },
+        {
+          "source_path": "src/providers/gemini.mjs",
+          "target_path": "products/economic-acquisition-os/src/providers/gemini.mjs",
+          "source_blob_sha": "148cdc8ec857e9e7227207882174666d7b6e71bf",
+          "size_bytes": 1986
+        },
+        {
+          "source_path": "src/providers/google-places.mjs",
+          "target_path": "products/economic-acquisition-os/src/providers/google-places.mjs",
+          "source_blob_sha": "ea0bb1eb76ab468f6ebc2bece052c57c81a486cc",
+          "size_bytes": 1426
+        },
+        {
+          "source_path": "src/providers/instagram.mjs",
+          "target_path": "products/economic-acquisition-os/src/providers/instagram.mjs",
+          "source_blob_sha": "2ef84786b06879a23c963020f4390f8d0737bc44",
+          "size_bytes": 1179
+        },
+        {
+          "source_path": "src/repository.mjs",
+          "target_path": "products/economic-acquisition-os/src/repository.mjs",
+          "source_blob_sha": "1298b5588b286e4cfbc9b5492146c48f8cb706dd",
+          "size_bytes": 2694
+        },
+        {
+          "source_path": "src/screening.mjs",
+          "target_path": "products/economic-acquisition-os/src/screening.mjs",
+          "source_blob_sha": "2a5dff6db9743fc2da241899854d899879df9baf",
+          "size_bytes": 1731
+        },
+        {
+          "source_path": "src/server.mjs",
+          "target_path": "products/economic-acquisition-os/src/server.mjs",
+          "source_blob_sha": "e9bbc83504933a850d901ad25a277d2518c3569f",
+          "size_bytes": 6904
+        },
+        {
+          "source_path": "tests/screening.test.mjs",
+          "target_path": "products/economic-acquisition-os/tests/screening.test.mjs",
+          "source_blob_sha": "e4b4c6e96968d9b601abb2188383f50ccf6e3f81",
+          "size_bytes": 817
+        }
+      ]
+    },
+    {
+      "product": "accountant-os",
+      "source_repository": "mejoaandres82-ui/accountant",
+      "source_ref": "main",
+      "source_commit": "7259bf58b201e5c4feaf79d2efefdebfcb2a4946",
+      "source_tree": "7259bf58b201e5c4feaf79d2efefdebfcb2a4946",
+      "destination_prefix": "products/accountant-os/",
+      "file_count": 114,
+      "content_hashes_verified": true,
+      "files": [
+        {
+          "source_path": ".github/workflows/api-tests.yml",
+          "target_path": "products/accountant-os/.github/workflows/api-tests.yml",
+          "source_blob_sha": "43a29ba2307b37ab54241553f22f0e3b7bdcd24d",
+          "size_bytes": 996
+        },
+        {
+          "source_path": ".github/workflows/deploy-accounting-api.yml",
+          "target_path": "products/accountant-os/.github/workflows/deploy-accounting-api.yml",
+          "source_blob_sha": "1595f13912106f4a25cbde4c9f48422ca4f10ead",
+          "size_bytes": 2866
+        },
+        {
+          "source_path": ".github/workflows/deploy-accounting-staging.yml",
+          "target_path": "products/accountant-os/.github/workflows/deploy-accounting-staging.yml",
+          "source_blob_sha": "62d5b61b667ad694d8bb37017a96f52d6ef51aae",
+          "size_bytes": 6043
+        },
+        {
+          "source_path": ".github/workflows/portal-tests.yml",
+          "target_path": "products/accountant-os/.github/workflows/portal-tests.yml",
+          "source_blob_sha": "89eb12585234c00d751a2085472a97f2b72b8df7",
+          "size_bytes": 689
+        },
+        {
+          "source_path": ".github/workflows/postgres-migrations.yml",
+          "target_path": "products/accountant-os/.github/workflows/postgres-migrations.yml",
+          "source_blob_sha": "84608d4a72755e7a4b8a608949afabf25c611f29",
+          "size_bytes": 2745
+        },
+        {
+          "source_path": ".github/workflows/validate-specifications.yml",
+          "target_path": "products/accountant-os/.github/workflows/validate-specifications.yml",
+          "source_blob_sha": "bd13193dde81f1574626eea97b4ff1877d9717be",
+          "size_bytes": 356
+        },
+        {
+          "source_path": ".gitignore",
+          "target_path": "products/accountant-os/.gitignore",
+          "source_blob_sha": "9cf4d9d740f17ba0a71b3a00180146d91d55d416",
+          "size_bytes": 156
+        },
+        {
+          "source_path": "README.md",
+          "target_path": "products/accountant-os/README.md",
+          "source_blob_sha": "04ccd1b58db7e3685a1921436111d0cf2a2a3095",
+          "size_bytes": 5209
+        },
+        {
+          "source_path": "SECURITY.md",
+          "target_path": "products/accountant-os/SECURITY.md",
+          "source_blob_sha": "ed526c6fb6120f632d77c78e7d7878da5f1af3cb",
+          "size_bytes": 493
+        },
+        {
+          "source_path": "apps/api/.dev.vars.example",
+          "target_path": "products/accountant-os/apps/api/.dev.vars.example",
+          "source_blob_sha": "50ed0923cfc90dd9cb60817994c466a83e9315e6",
+          "size_bytes": 180
+        },
+        {
+          "source_path": "apps/api/README.md",
+          "target_path": "products/accountant-os/apps/api/README.md",
+          "source_blob_sha": "5876a715ca82629e3101a37192344c07d88b1e3f",
+          "size_bytes": 6204
+        },
+        {
+          "source_path": "apps/api/package.json",
+          "target_path": "products/accountant-os/apps/api/package.json",
+          "source_blob_sha": "87a54526e576ad2e66cac49257a41e237bb46468",
+          "size_bytes": 620
+        },
+        {
+          "source_path": "apps/api/scripts/apply-migrations.sh",
+          "target_path": "products/accountant-os/apps/api/scripts/apply-migrations.sh",
+          "source_blob_sha": "0ca8f9c0e43fbb33b9228a53a9dc6d3cf7151b00",
+          "size_bytes": 1944
+        },
+        {
+          "source_path": "apps/api/scripts/bootstrap-runtime-role.sh",
+          "target_path": "products/accountant-os/apps/api/scripts/bootstrap-runtime-role.sh",
+          "source_blob_sha": "46c664cd48e52e6c900ce27caf0995be2586b53d",
+          "size_bytes": 1412
+        },
+        {
+          "source_path": "apps/api/scripts/deploy-preflight.mjs",
+          "target_path": "products/accountant-os/apps/api/scripts/deploy-preflight.mjs",
+          "source_blob_sha": "92b103a2fbdbb0e48f5d8a3064c6754e48f99e6b",
+          "size_bytes": 7086
+        },
+        {
+          "source_path": "apps/api/src/agro-integration.ts",
+          "target_path": "products/accountant-os/apps/api/src/agro-integration.ts",
+          "source_blob_sha": "76ce589c058766c55c37252356363b89426df618",
+          "size_bytes": 4598
+        },
+        {
+          "source_path": "apps/api/src/auth.ts",
+          "target_path": "products/accountant-os/apps/api/src/auth.ts",
+          "source_blob_sha": "cc5ffc895d09db46fb6b6a3768272297d9c9ed01",
+          "size_bytes": 1924
+        },
+        {
+          "source_path": "apps/api/src/client-workflow.ts",
+          "target_path": "products/accountant-os/apps/api/src/client-workflow.ts",
+          "source_blob_sha": "d0114d1e4d4dc02359533a67b20b035e46c4ea7a",
+          "size_bytes": 4357
+        },
+        {
+          "source_path": "apps/api/src/db.ts",
+          "target_path": "products/accountant-os/apps/api/src/db.ts",
+          "source_blob_sha": "b94bacbcfe08c6ff10ae967d1cba9d5b849c9fd0",
+          "size_bytes": 1075
+        },
+        {
+          "source_path": "apps/api/src/document-query.ts",
+          "target_path": "products/accountant-os/apps/api/src/document-query.ts",
+          "source_blob_sha": "c1075ad5250c08dec902aebb6b790e3f12104dbb",
+          "size_bytes": 2825
+        },
+        {
+          "source_path": "apps/api/src/document-validation.ts",
+          "target_path": "products/accountant-os/apps/api/src/document-validation.ts",
+          "source_blob_sha": "15bb0cb63809589c2a5bb75cb673ef1b3f4fd61e",
+          "size_bytes": 2324
+        },
+        {
+          "source_path": "apps/api/src/errors.ts",
+          "target_path": "products/accountant-os/apps/api/src/errors.ts",
+          "source_blob_sha": "fed045afd2dac48978235e5ed4ad57e14df6b75a",
+          "size_bytes": 643
+        },
+        {
+          "source_path": "apps/api/src/external-document-reference.ts",
+          "target_path": "products/accountant-os/apps/api/src/external-document-reference.ts",
+          "source_blob_sha": "07a5998dce4fe116f1932dcee7cc47ad7117c7d4",
+          "size_bytes": 3800
+        },
+        {
+          "source_path": "apps/api/src/index.ts",
+          "target_path": "products/accountant-os/apps/api/src/index.ts",
+          "source_blob_sha": "97370c7586474320085cf2629895bc87d629e09b",
+          "size_bytes": 40599
+        },
+        {
+          "source_path": "apps/api/src/nodaltra-agro-api.ts",
+          "target_path": "products/accountant-os/apps/api/src/nodaltra-agro-api.ts",
+          "source_blob_sha": "57721db79171523816dcc09cfed34a38b40bb601",
+          "size_bytes": 11398
+        },
+        {
+          "source_path": "apps/api/src/types.ts",
+          "target_path": "products/accountant-os/apps/api/src/types.ts",
+          "source_blob_sha": "ea8c99b21ac6cfa6b1b9d46ceaabd67b16e1a97a",
+          "size_bytes": 451
+        },
+        {
+          "source_path": "apps/api/test/agro-integration.test.ts",
+          "target_path": "products/accountant-os/apps/api/test/agro-integration.test.ts",
+          "source_blob_sha": "b9008a5372b7a6b530536ced677ffce9b399c1bf",
+          "size_bytes": 2763
+        },
+        {
+          "source_path": "apps/api/test/client-workflow.test.ts",
+          "target_path": "products/accountant-os/apps/api/test/client-workflow.test.ts",
+          "source_blob_sha": "272de63ee59f0c417fd87cddaa70a1b06a48bdfb",
+          "size_bytes": 2766
+        },
+        {
+          "source_path": "apps/api/test/document-query.test.ts",
+          "target_path": "products/accountant-os/apps/api/test/document-query.test.ts",
+          "source_blob_sha": "73797b61abb87d6cd422f82798c661b7cbb45aa8",
+          "size_bytes": 2652
+        },
+        {
+          "source_path": "apps/api/test/document-validation.test.ts",
+          "target_path": "products/accountant-os/apps/api/test/document-validation.test.ts",
+          "source_blob_sha": "0140e31cb573899285acea05b2d27859683658d3",
+          "size_bytes": 1637
+        },
+        {
+          "source_path": "apps/api/test/external-document-reference.test.ts",
+          "target_path": "products/accountant-os/apps/api/test/external-document-reference.test.ts",
+          "source_blob_sha": "0ca7ad54b47a0cfa237ced2d4b1bcb3d91983141",
+          "size_bytes": 3431
+        },
+        {
+          "source_path": "apps/api/tsconfig.json",
+          "target_path": "products/accountant-os/apps/api/tsconfig.json",
+          "source_blob_sha": "696286b57735c370df7973a16f925ac2bbe0c56e",
+          "size_bytes": 470
+        },
+        {
+          "source_path": "apps/api/vitest.config.ts",
+          "target_path": "products/accountant-os/apps/api/vitest.config.ts",
+          "source_blob_sha": "307d2176b3b3cfe3fcef48eeaa29d06d7de12ac4",
+          "size_bytes": 145
+        },
+        {
+          "source_path": "apps/api/wrangler.staging.toml",
+          "target_path": "products/accountant-os/apps/api/wrangler.staging.toml",
+          "source_blob_sha": "dab59fd14d0df61a1d5b9986553a5c7f703092e3",
+          "size_bytes": 616
+        },
+        {
+          "source_path": "apps/api/wrangler.toml",
+          "target_path": "products/accountant-os/apps/api/wrangler.toml",
+          "source_blob_sha": "348c0f0d8ccfa455a3b9046cd4499a9dfaa4d0cb",
+          "size_bytes": 916
+        },
+        {
+          "source_path": "apps/portal/.env.example",
+          "target_path": "products/accountant-os/apps/portal/.env.example",
+          "source_blob_sha": "3d9d557adf8c5a121067f258a2ac0d2ff9a14275",
+          "size_bytes": 678
+        },
+        {
+          "source_path": "apps/portal/README.md",
+          "target_path": "products/accountant-os/apps/portal/README.md",
+          "source_blob_sha": "0b7740146b88a388ab907066ac3a32f904c478a6",
+          "size_bytes": 4137
+        },
+        {
+          "source_path": "apps/portal/index.html",
+          "target_path": "products/accountant-os/apps/portal/index.html",
+          "source_blob_sha": "6f5be0132ea633435ed4c7a0620ff9f1ca515b80",
+          "size_bytes": 481
+        },
+        {
+          "source_path": "apps/portal/package.json",
+          "target_path": "products/accountant-os/apps/portal/package.json",
+          "source_blob_sha": "c92452a17579428b0c0b02a60db9e7c42b349fb6",
+          "size_bytes": 348
+        },
+        {
+          "source_path": "apps/portal/src/api.ts",
+          "target_path": "products/accountant-os/apps/portal/src/api.ts",
+          "source_blob_sha": "fd2e2155aca90f48e3fc96ac8f314d0d537d798b",
+          "size_bytes": 7568
+        },
+        {
+          "source_path": "apps/portal/src/auth.ts",
+          "target_path": "products/accountant-os/apps/portal/src/auth.ts",
+          "source_blob_sha": "3b31ef7123c949013ef1379b4676b1338f3c18ed",
+          "size_bytes": 1694
+        },
+        {
+          "source_path": "apps/portal/src/config.ts",
+          "target_path": "products/accountant-os/apps/portal/src/config.ts",
+          "source_blob_sha": "28ed50613ee4f52d85a6681493f03f59895742ee",
+          "size_bytes": 1203
+        },
+        {
+          "source_path": "apps/portal/src/main.ts",
+          "target_path": "products/accountant-os/apps/portal/src/main.ts",
+          "source_blob_sha": "47a75a25dc24d4c37d67131c11917508ef8253d7",
+          "size_bytes": 44019
+        },
+        {
+          "source_path": "apps/portal/src/styles.css",
+          "target_path": "products/accountant-os/apps/portal/src/styles.css",
+          "source_blob_sha": "3c09fcc13c2f924b1819d3912940052e5cdec01a",
+          "size_bytes": 16178
+        },
+        {
+          "source_path": "apps/portal/src/vite-env.d.ts",
+          "target_path": "products/accountant-os/apps/portal/src/vite-env.d.ts",
+          "source_blob_sha": "fae2ed4b47c09bdd262b549665b38df1b3a4e70f",
+          "size_bytes": 462
+        },
+        {
+          "source_path": "apps/portal/tsconfig.json",
+          "target_path": "products/accountant-os/apps/portal/tsconfig.json",
+          "source_blob_sha": "971029823969579e3cfffe68a80408c42e08ebf6",
+          "size_bytes": 520
+        },
+        {
+          "source_path": "apps/portal/wrangler.staging.toml",
+          "target_path": "products/accountant-os/apps/portal/wrangler.staging.toml",
+          "source_blob_sha": "35cfbaf83ff44333a4ce2da877788718bd6b2823",
+          "size_bytes": 175
+        },
+        {
+          "source_path": "docs/AGRO_ACCOUNTING_INTEGRATION.md",
+          "target_path": "products/accountant-os/docs/AGRO_ACCOUNTING_INTEGRATION.md",
+          "source_blob_sha": "214dbbf2f23c7d4a342b72489b9d5b1fd0c9517f",
+          "size_bytes": 5321
+        },
+        {
+          "source_path": "docs/CLIENT_AUTOMATION_OPERATING_MODEL.md",
+          "target_path": "products/accountant-os/docs/CLIENT_AUTOMATION_OPERATING_MODEL.md",
+          "source_blob_sha": "01462d6ecdd2c7d0dee030ef59e71c2b22682516",
+          "size_bytes": 7019
+        },
+        {
+          "source_path": "docs/FIRST_CLIENT_PATH.md",
+          "target_path": "products/accountant-os/docs/FIRST_CLIENT_PATH.md",
+          "source_blob_sha": "fa0be841afbdbbb592fdba308af73a184ed1c1a2",
+          "size_bytes": 2995
+        },
+        {
+          "source_path": "docs/MARKET_TRENDS_2027_2028.md",
+          "target_path": "products/accountant-os/docs/MARKET_TRENDS_2027_2028.md",
+          "source_blob_sha": "cea63a3d85caa7906196639e76fbd5edce78501b",
+          "size_bytes": 10877
+        },
+        {
+          "source_path": "docs/NOTIFICATION_ENGINE_OPERATING_MODEL.md",
+          "target_path": "products/accountant-os/docs/NOTIFICATION_ENGINE_OPERATING_MODEL.md",
+          "source_blob_sha": "d25cd7061d6311d8afdd90498ac8033f7b2adf87",
+          "size_bytes": 5941
+        },
+        {
+          "source_path": "docs/PORTAL_SETUP.md",
+          "target_path": "products/accountant-os/docs/PORTAL_SETUP.md",
+          "source_blob_sha": "f462d7dc4d8545a23ca66ccda90fe163148c08e9",
+          "size_bytes": 6542
+        },
+        {
+          "source_path": "docs/PRODUCTION_LAUNCH.md",
+          "target_path": "products/accountant-os/docs/PRODUCTION_LAUNCH.md",
+          "source_blob_sha": "0bab03bf0bb8d2c8a11b7d72af00da8a1577c929",
+          "size_bytes": 11788
+        },
+        {
+          "source_path": "docs/PRODUCT_MAP_2027_2028.md",
+          "target_path": "products/accountant-os/docs/PRODUCT_MAP_2027_2028.md",
+          "source_blob_sha": "cd6c5d263e22f3784dac1c247fd980b5a2df130b",
+          "size_bytes": 16315
+        },
+        {
+          "source_path": "docs/ROADMAP_AND_GATES_2027_2028.md",
+          "target_path": "products/accountant-os/docs/ROADMAP_AND_GATES_2027_2028.md",
+          "source_blob_sha": "1b588cd0cd54d354ce8e9a2fac5ebcaae0e6a3dc",
+          "size_bytes": 13488
+        },
+        {
+          "source_path": "docs/STAGING_SETUP.md",
+          "target_path": "products/accountant-os/docs/STAGING_SETUP.md",
+          "source_blob_sha": "002a21afafe479ba6e6646913bf64650db4cedb7",
+          "size_bytes": 7520
+        },
+        {
+          "source_path": "docs/STARTUP_BLUEPRINT_2027_2028.md",
+          "target_path": "products/accountant-os/docs/STARTUP_BLUEPRINT_2027_2028.md",
+          "source_blob_sha": "3c0ea758f35831e03d907c3e2012f4e6c0111416",
+          "size_bytes": 15356
+        },
+        {
+          "source_path": "history/v2/NODALTRA_Accounting_OS_Master_Blueprint_v2.md",
+          "target_path": "products/accountant-os/history/v2/NODALTRA_Accounting_OS_Master_Blueprint_v2.md",
+          "source_blob_sha": "f10ed1b0b2f9bb5cf6960295d9a1256260bb444a",
+          "size_bytes": 39532
+        },
+        {
+          "source_path": "history/v3/NODALTRA_Accounting_OS_Master_Blueprint_v3.md",
+          "target_path": "products/accountant-os/history/v3/NODALTRA_Accounting_OS_Master_Blueprint_v3.md",
+          "source_blob_sha": "d7a0d92cb837c6d50e7a2472cb923e9da1087be3",
+          "size_bytes": 40791
+        },
+        {
+          "source_path": "specification/IMPORT_STATUS.md",
+          "target_path": "products/accountant-os/specification/IMPORT_STATUS.md",
+          "source_blob_sha": "2d9101adc0fbbd2c3d3b8ef0cf9a6dd156e04d74",
+          "size_bytes": 3743
+        },
+        {
+          "source_path": "specification/README.md",
+          "target_path": "products/accountant-os/specification/README.md",
+          "source_blob_sha": "22348cf36067c2c08d40a42e7b44b2ef09390937",
+          "size_bytes": 61
+        },
+        {
+          "source_path": "specification/assurance/IMPLEMENTATION_PREFLIGHT.md",
+          "target_path": "products/accountant-os/specification/assurance/IMPLEMENTATION_PREFLIGHT.md",
+          "source_blob_sha": "743f5baa01527f46dd84d8fb3e16a8f709b07572",
+          "size_bytes": 1034
+        },
+        {
+          "source_path": "specification/assurance/README.md",
+          "target_path": "products/accountant-os/specification/assurance/README.md",
+          "source_blob_sha": "0f22a628333975cf332d179590d3f36519402578",
+          "size_bytes": 880
+        },
+        {
+          "source_path": "specification/assurance/decision-workbench-governance.md",
+          "target_path": "products/accountant-os/specification/assurance/decision-workbench-governance.md",
+          "source_blob_sha": "89c4b499dc2d37b51754739514fe286cc5ba0863",
+          "size_bytes": 1113
+        },
+        {
+          "source_path": "specification/assurance/financial-invariants.csv",
+          "target_path": "products/accountant-os/specification/assurance/financial-invariants.csv",
+          "source_blob_sha": "6f1097f8363410f75bdee96a00e9c6f212397f9d",
+          "size_bytes": 2757
+        },
+        {
+          "source_path": "specification/assurance/logic-invariants.md",
+          "target_path": "products/accountant-os/specification/assurance/logic-invariants.md",
+          "source_blob_sha": "d5a8a66442ba7f5520784b06dbc78d16badb7300",
+          "size_bytes": 3013
+        },
+        {
+          "source_path": "specification/assurance/standards-and-applicability.md",
+          "target_path": "products/accountant-os/specification/assurance/standards-and-applicability.md",
+          "source_blob_sha": "a6208e928daeedb42d886b0dca95efb633a02e02",
+          "size_bytes": 2389
+        },
+        {
+          "source_path": "specification/assurance/strict-contracts.md",
+          "target_path": "products/accountant-os/specification/assurance/strict-contracts.md",
+          "source_blob_sha": "abe36eca3ac01771312309f376c6891175f7903f",
+          "size_bytes": 2048
+        },
+        {
+          "source_path": "specification/assurance/test-strategy-release-gates.md",
+          "target_path": "products/accountant-os/specification/assurance/test-strategy-release-gates.md",
+          "source_blob_sha": "92cef6fe43ac2252dadf7ca69dda35967ddb5a9e",
+          "size_bytes": 2052
+        },
+        {
+          "source_path": "specification/assurance/v4-audit-findings.md",
+          "target_path": "products/accountant-os/specification/assurance/v4-audit-findings.md",
+          "source_blob_sha": "7033663f1350c9bd72909a5ca00cee8bca6334bd",
+          "size_bytes": 1392
+        },
+        {
+          "source_path": "specification/assurance/verification-test-catalog.csv",
+          "target_path": "products/accountant-os/specification/assurance/verification-test-catalog.csv",
+          "source_blob_sha": "0ac65a626814c4f042e2417fafcdab0eb26ac893",
+          "size_bytes": 2021
+        },
+        {
+          "source_path": "specification/extensions/customer-managed-document-reference.schema.json",
+          "target_path": "products/accountant-os/specification/extensions/customer-managed-document-reference.schema.json",
+          "source_blob_sha": "7ca1aa007ebf6740a7135cae7f78af777fe92b44",
+          "size_bytes": 948
+        },
+        {
+          "source_path": "specification/extensions/customer-managed-document-references.openapi.yaml",
+          "target_path": "products/accountant-os/specification/extensions/customer-managed-document-references.openapi.yaml",
+          "source_blob_sha": "99b1466aed507f5a51c23864656f0e978ca1b736",
+          "size_bytes": 6219
+        },
+        {
+          "source_path": "specification/extensions/nodaltra-agro-accounting-integration.openapi.yaml",
+          "target_path": "products/accountant-os/specification/extensions/nodaltra-agro-accounting-integration.openapi.yaml",
+          "source_blob_sha": "32a68b167cf01dba5d8e7d650c0c823ba9606c06",
+          "size_bytes": 4893
+        },
+        {
+          "source_path": "specification/source-archive-provenance/README.md",
+          "target_path": "products/accountant-os/specification/source-archive-provenance/README.md",
+          "source_blob_sha": "8b930df267992437079ea57f5ab9fabb982c2561",
+          "size_bytes": 1689
+        },
+        {
+          "source_path": "specification/source-archive-provenance/SHA256SUMS.original.txt",
+          "target_path": "products/accountant-os/specification/source-archive-provenance/SHA256SUMS.original.txt",
+          "source_blob_sha": "b63e8d969e1a8a3e029aefdf4f0f2dfec3affb43",
+          "size_bytes": 11338
+        },
+        {
+          "source_path": "specification/trust-integrity/README.md",
+          "target_path": "products/accountant-os/specification/trust-integrity/README.md",
+          "source_blob_sha": "0813ce0c4ccb27c09c90b13adea11424347cf4ec",
+          "size_bytes": 497
+        },
+        {
+          "source_path": "specification/trust-integrity/customer-trust-and-contracts.md",
+          "target_path": "products/accountant-os/specification/trust-integrity/customer-trust-and-contracts.md",
+          "source_blob_sha": "3cfb1bf883c239ddae82d8b5cfd9a24c50ee5756",
+          "size_bytes": 1182
+        },
+        {
+          "source_path": "specification/trust-integrity/financial-correctness.md",
+          "target_path": "products/accountant-os/specification/trust-integrity/financial-correctness.md",
+          "source_blob_sha": "17a4bdcd3e2dac33a55378cfcc76a848864152d3",
+          "size_bytes": 1591
+        },
+        {
+          "source_path": "specification/trust-integrity/incident-recovery.md",
+          "target_path": "products/accountant-os/specification/trust-integrity/incident-recovery.md",
+          "source_blob_sha": "059249cf0f892161452c60749ab854e6259c16a4",
+          "size_bytes": 1821
+        },
+        {
+          "source_path": "specification/trust-integrity/release-gates.md",
+          "target_path": "products/accountant-os/specification/trust-integrity/release-gates.md",
+          "source_blob_sha": "1e11d3443c16102d559ee986abd0db1d91a6b67c",
+          "size_bytes": 1104
+        },
+        {
+          "source_path": "specification/trust-integrity/security-controls.csv",
+          "target_path": "products/accountant-os/specification/trust-integrity/security-controls.csv",
+          "source_blob_sha": "0f547276d91f418c660ae9ffd7ccbf56c54f1c2c",
+          "size_bytes": 2555
+        },
+        {
+          "source_path": "specification/trust-integrity/security-privacy.md",
+          "target_path": "products/accountant-os/specification/trust-integrity/security-privacy.md",
+          "source_blob_sha": "67d76490ab6a568df5af990cac319b4cd22a780d",
+          "size_bytes": 2647
+        },
+        {
+          "source_path": "specification/trust-integrity/threat-model.md",
+          "target_path": "products/accountant-os/specification/trust-integrity/threat-model.md",
+          "source_blob_sha": "0049cf9e76ca1b75d8735f2bc25ed33d1ce9c8a6",
+          "size_bytes": 1285
+        },
+        {
+          "source_path": "specification/trust-integrity/trust-control-tower-ui.md",
+          "target_path": "products/accountant-os/specification/trust-integrity/trust-control-tower-ui.md",
+          "source_blob_sha": "e44f33bd95dc19ba6fdc3732153061286825f7ce",
+          "size_bytes": 1350
+        },
+        {
+          "source_path": "specification/v4/Continuous_Update_Intelligence.md",
+          "target_path": "products/accountant-os/specification/v4/Continuous_Update_Intelligence.md",
+          "source_blob_sha": "5ccf2a821766dd8893680f15dd60f8094cbbc1cf",
+          "size_bytes": 10605
+        },
+        {
+          "source_path": "specification/v4/Day_Zero_Business_Onboarding_and_Opening_Balances.md",
+          "target_path": "products/accountant-os/specification/v4/Day_Zero_Business_Onboarding_and_Opening_Balances.md",
+          "source_blob_sha": "9a04cf65fdae47976cd9a0706d27bfa38608c1c8",
+          "size_bytes": 8125
+        },
+        {
+          "source_path": "specification/v4/Day_Zero_Readiness_Checklist.md",
+          "target_path": "products/accountant-os/specification/v4/Day_Zero_Readiness_Checklist.md",
+          "source_blob_sha": "9afc6ee6d996c10a33cd8f64f6bec79abf5bd651",
+          "size_bytes": 4131
+        },
+        {
+          "source_path": "specification/v4/Decision_Workbench_UI_Spec.md",
+          "target_path": "products/accountant-os/specification/v4/Decision_Workbench_UI_Spec.md",
+          "source_blob_sha": "35ee88a0e8801c7e78364802b95a5e72e25b94be",
+          "size_bytes": 8381
+        },
+        {
+          "source_path": "specification/v4/Migration_and_Cutover_Spec.md",
+          "target_path": "products/accountant-os/specification/v4/Migration_and_Cutover_Spec.md",
+          "source_blob_sha": "bc52ad8240c728426e08f96bee3882b6c64c8c30",
+          "size_bytes": 2598
+        },
+        {
+          "source_path": "specification/v4/NODALTRA_Accounting_OS_Master_Blueprint_v4.md",
+          "target_path": "products/accountant-os/specification/v4/NODALTRA_Accounting_OS_Master_Blueprint_v4.md",
+          "source_blob_sha": "7fcd35e8b811605bf007707bea16749cf16a583a",
+          "size_bytes": 44603
+        },
+        {
+          "source_path": "specification/v4/Update_Control_Tower_UI_Spec.md",
+          "target_path": "products/accountant-os/specification/v4/Update_Control_Tower_UI_Spec.md",
+          "source_blob_sha": "a3b733ff3d3ebc8ff6da98b90f972cc6af2d4aeb",
+          "size_bytes": 4009
+        },
+        {
+          "source_path": "specification/v4/VALIDATION_REPORT.md",
+          "target_path": "products/accountant-os/specification/v4/VALIDATION_REPORT.md",
+          "source_blob_sha": "14fee23781df4bf7f2d787f4c6a14e90ab779ede",
+          "size_bytes": 745
+        },
+        {
+          "source_path": "specification/v4/contracts/client-automation.openapi.yaml",
+          "target_path": "products/accountant-os/specification/v4/contracts/client-automation.openapi.yaml",
+          "source_blob_sha": "797954a47392fe883eae5aacd144c9b8e1b336ea",
+          "size_bytes": 12021
+        },
+        {
+          "source_path": "specification/v4/contracts/openapi.yaml",
+          "target_path": "products/accountant-os/specification/v4/contracts/openapi.yaml",
+          "source_blob_sha": "ff2e6ef4bc9e3e0ac22faf87e7ad77123113c030",
+          "size_bytes": 68000
+        },
+        {
+          "source_path": "specification/v4/migrations/0001_full_schema.sql",
+          "target_path": "products/accountant-os/specification/v4/migrations/0001_full_schema.sql",
+          "source_blob_sha": "559c1aba3dff3fac09cb6b7adf7fb422971604e3",
+          "size_bytes": 258353
+        },
+        {
+          "source_path": "specification/v4/migrations/0002_controlled_posting_and_privileges.sql",
+          "target_path": "products/accountant-os/specification/v4/migrations/0002_controlled_posting_and_privileges.sql",
+          "source_blob_sha": "d551faa7c8445242939898191bba4e2d20dcf241",
+          "size_bytes": 12883
+        },
+        {
+          "source_path": "specification/v4/migrations/0003_continuous_update_intelligence.sql",
+          "target_path": "products/accountant-os/specification/v4/migrations/0003_continuous_update_intelligence.sql",
+          "source_blob_sha": "238b6f793828c34e130fb1bbd54f2fa564e89a19",
+          "size_bytes": 15720
+        },
+        {
+          "source_path": "specification/v4/migrations/0004_business_lifecycle_initialization.sql",
+          "target_path": "products/accountant-os/specification/v4/migrations/0004_business_lifecycle_initialization.sql",
+          "source_blob_sha": "71a091cc2872529865cebbc329e1248bb1a8fbf6",
+          "size_bytes": 20898
+        },
+        {
+          "source_path": "specification/v4/migrations/0005_day_zero_requirements_registrations_flows.sql",
+          "target_path": "products/accountant-os/specification/v4/migrations/0005_day_zero_requirements_registrations_flows.sql",
+          "source_blob_sha": "69108ca57d086f5a11a05fce7f63024038c7d2fa",
+          "size_bytes": 7317
+        },
+        {
+          "source_path": "specification/v4/migrations/0006_security_runtime_foundation.sql",
+          "target_path": "products/accountant-os/specification/v4/migrations/0006_security_runtime_foundation.sql",
+          "source_blob_sha": "c47d3800549560109c11ec1d25634240d196a4f9",
+          "size_bytes": 15903
+        },
+        {
+          "source_path": "specification/v4/migrations/0007_customer_managed_document_references.sql",
+          "target_path": "products/accountant-os/specification/v4/migrations/0007_customer_managed_document_references.sql",
+          "source_blob_sha": "dfebc00befcb70d979e591843729305a62c21222",
+          "size_bytes": 2909
+        },
+        {
+          "source_path": "specification/v4/migrations/0008_client_invitation_and_intake_automation.sql",
+          "target_path": "products/accountant-os/specification/v4/migrations/0008_client_invitation_and_intake_automation.sql",
+          "source_blob_sha": "94a021c5fd340abaa42435a8c2673743b94427c7",
+          "size_bytes": 16041
+        },
+        {
+          "source_path": "specification/v4/migrations/0009_client_notification_escalation_engine.sql",
+          "target_path": "products/accountant-os/specification/v4/migrations/0009_client_notification_escalation_engine.sql",
+          "source_blob_sha": "ab783faf918dda01411278448991d083795306a0",
+          "size_bytes": 14772
+        },
+        {
+          "source_path": "specification/v4/migrations/0010_nodaltra_agro_event_ingestion.sql",
+          "target_path": "products/accountant-os/specification/v4/migrations/0010_nodaltra_agro_event_ingestion.sql",
+          "source_blob_sha": "a126e8f399b9b3ae23f1bb056d883175fd29db4b",
+          "size_bytes": 11343
+        },
+        {
+          "source_path": "specification/v4/updates/Current_Reference_Update_Snapshot_2026-12-17.md",
+          "target_path": "products/accountant-os/specification/v4/updates/Current_Reference_Update_Snapshot_2026-12-17.md",
+          "source_blob_sha": "2818160818ad7c3b1d53586c8193e788b257b8dc",
+          "size_bytes": 5041
+        },
+        {
+          "source_path": "tests/postgres/client-automation-assertions.sql",
+          "target_path": "products/accountant-os/tests/postgres/client-automation-assertions.sql",
+          "source_blob_sha": "f2fd564fe6eea3923b6e89e8e02748935708e4cb",
+          "size_bytes": 3403
+        },
+        {
+          "source_path": "tests/postgres/nodaltra-agro-integration.sql",
+          "target_path": "products/accountant-os/tests/postgres/nodaltra-agro-integration.sql",
+          "source_blob_sha": "6263b9dcf870a547c6714b43cd8cb069a05df1bc",
+          "size_bytes": 4525
+        },
+        {
+          "source_path": "tests/postgres/notification-dispatch.sql",
+          "target_path": "products/accountant-os/tests/postgres/notification-dispatch.sql",
+          "source_blob_sha": "c5a13a3fd8caa4b3049992a7f072ef30048f9d6d",
+          "size_bytes": 8490
+        },
+        {
+          "source_path": "tests/postgres/runtime-login-role.sql",
+          "target_path": "products/accountant-os/tests/postgres/runtime-login-role.sql",
+          "source_blob_sha": "8340810c3290791328f67289d67402a6b7360238",
+          "size_bytes": 1428
+        },
+        {
+          "source_path": "tests/postgres/schema-assertions.sql",
+          "target_path": "products/accountant-os/tests/postgres/schema-assertions.sql",
+          "source_blob_sha": "6921c30001b8ee8e3c2e9833967d76ba588b2506",
+          "size_bytes": 1933
+        },
+        {
+          "source_path": "tests/postgres/tenant-isolation.sql",
+          "target_path": "products/accountant-os/tests/postgres/tenant-isolation.sql",
+          "source_blob_sha": "60c7a9970e17108c83f312a2278a2ae6a29e25c1",
+          "size_bytes": 13860
+        },
+        {
+          "source_path": "tools/validate_repo.py",
+          "target_path": "products/accountant-os/tools/validate_repo.py",
+          "source_blob_sha": "64fa78f622d3473f2cc6ec269863150cb53758ac",
+          "size_bytes": 1903
+        }
+      ]
+    }
+  ]
+}

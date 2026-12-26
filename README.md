@@ -1,120 +1,52 @@
-# Koffein — ecosistema digital
+# NODALTRA
 
-Koffein se desarrolla como tres aplicaciones conectadas, no como una única interfaz que mezcla clientes y operación.
+**Plataforma operativa e inteligencia económica para organizaciones productivas y despachos profesionales.**
 
-## Aplicaciones
+Este repositorio concentra el núcleo técnico de NODALTRA y los dominios Agro/Pecuario, Red Económica, Economic Acquisition y Accountant. Se conserva cada producto con límites claros, contratos explícitos y estado operativo verificable.
 
-| Producto | Público | Propósito | Estado real |
-|---|---|---|---|
-| [Koffein Store](apps/koffein-store/README.md) | Clientes | Marca, cafés en grano, presentaciones y acceso al checkout comercial. | Primer slice Next.js/vinext conectado a WooCommerce; **Worker `koffein` publicado** en [koffein.koffein.workers.dev](https://koffein.koffein.workers.dev), con caché ISR en Workers KV. Smoke test visual y dominio personalizado pendientes. |
-| [Koffein Menu](apps/koffein-storefront/) | Clientes del local | Carta gastronómica, 62 registros V15, filtros, favoritos, recomendaciones y QR preparado. | **Cloudflare Worker v10 publicado al 100%**: [Abrir Menu](https://koffein-digital-menu.koffein.workers.dev/). No procesa pedidos QR ni pagos. |
-| [Koffein Control](apps/koffein-control/README.md) | Propietario y equipo | POS, mesas, cocina, inventario, recetas, compras, caja, merma, finanzas y manual. | **MVP local implementado** en `apps/koffein-control`: PWA instalable, POS/KDS demo, inventario ledger, compras con recepción parcial, recetas/costos, caja, auditoría, IndexedDB y modo offline de interfaz. No publicado ni habilitado para operación real. |
+## Dominios del producto
 
-## Decisiones principales
+| Dominio | Código | Estado real |
+|---|---|---|
+| Agro y pecuario | apps/nodaltra-api/src/agro-economic-intelligence.mjs, agro-livestock-intelligence.mjs, agro-network.mjs; packages/nodaltra-postgres-command-ledger | API, modelos de inteligencia, ingesta de datos oficiales, migraciones y pruebas ya existentes. Requiere cerrar validación operativa, calidad de datos y despliegue controlado. |
+| Red Económica | apps/nodaltra-api/src/economic-network.mjs; migraciones económicas del ledger | Base de red transaccional B2B, catálogo, proveedores, pedidos y flujos económicos. No es el mismo producto que el CRM de adquisición. |
+| Economic Acquisition OS | products/economic-acquisition-os | Snapshot completo importado: descubrimiento, screening, CRM, conectores Places/Gemini y canal autorizado de Instagram. Requiere credenciales y configuración de proveedores para operación en vivo. |
+| Accountant OS | products/accountant-os | Snapshot completo importado: API, portal, onboarding por invitación, referencias documentales administradas por cliente, alertas internas, contratos, especificación v4, migraciones y pruebas. Es una foundation técnica, no un sistema contable completo listo para producción. |
+| Plataforma y arquitectura | apps/nodaltra-api, packages/nodaltra-postgres-command-ledger, packages/nodaltra-sync-protocol, docs/NODALTRA_* | Runtime, contratos, persistencia, seguridad, sincronización, backups, arquitectura, rendimiento y plan de ejecución. |
 
-- La tienda oficial ya tiene café en grano, variaciones y checkout. WooCommerce sigue como fuente de verdad de producto, precio comercial, disponibilidad, carrito, envío y pago.
-- Store y Menu son dos recorridos distintos: una bolsa de café es una compra online; una bebida preparada en barra es un pedido de restaurante.
-- Control es autoridad de servicio/inventario/caja. El navegador público no descuenta existencias ni declara pagos.
-- No se vuelve a incluir Three.js, visores 3D ni modelos GLB en la experiencia pública actual.
-- Los datos transcritos, precios conflictivos, ingredientes y especificaciones alimentarias permanecen marcados para validación.
-- Cualquier aplicación interna debe verificar permisos en servidor, dejar auditoría y poder operar en modo local si cae Internet.
+## Oferta comercial inicial
 
-## Investigación y arquitectura
+La primera oferta vendible es **NODALTRA Agro Intelligence**: diagnóstico e implementación de inteligencia operativa y económica durante 30 días, con un precio de prueba de MXN $9,900 por unidad productiva. El seguimiento mensual se propone en MXN $4,900 por unidad. El alcance, aceptación, exclusiones y precios piloto están definidos en [docs/COMMERCIAL_OFFER_FIRST_CLIENT.md](docs/COMMERCIAL_OFFER_FIRST_CLIENT.md). Son hipótesis comerciales que deben validarse con contratos, no tarifas de mercado demostradas.
 
-- [NODALTRA Enterprise Architecture Blueprint](docs/NODALTRA_ENTERPRISE_ARCHITECTURE_BLUEPRINT.md) — arquitectura objetivo multiempresa, dominios, modelo de datos, integridad, seguridad, infraestructura, operación offline, fases y criterios de aceptación.
-- [NODALTRA execution gap analysis](docs/NODALTRA_EXECUTION_GAP_ANALYSIS.md) — auditoría del repositorio, CI, Worker/Hyperdrive, brechas priorizadas, dependencias y ruta de ejecución.
-- [NODALTRA Agro — inteligencia económica oficial](docs/NODALTRA_AGRO_OFFICIAL_ECONOMIC_INTELLIGENCE.md) — INPC, INPP, SIAP, SNIIM Querétaro, PIBE, ITAEE, EAIM, metodología y API de solo lectura.
-- [NODALTRA Agro — inteligencia pecuaria oficial](docs/NODALTRA_AGRO_LIVESTOCK_INTELLIGENCE.md) — producción por especie/producto, valor SIACON, IVF, INPC/INPP y API protegida.
+## Arquitectura y estado consolidado
 
-- [Perfil comercial de Koffein y catálogo inicial de cafés](docs/KOFFEIN_BUSINESS_PROFILE.md)
-- [Investigación de repositorios GitHub, estrellas y licencias](docs/GITHUB_REPOSITORY_RESEARCH_2026-12-09.md)
-- [Arquitectura del ecosistema de tres aplicaciones](docs/KOFFEIN_ECOSYSTEM_ARCHITECTURE.md)
-- [Evaluación técnica de FloCafe y spike Windows automatizado](docs/FLOCAFE_CONTROL_SPIKE.md)
-- [Manual operativo Control v0.1 — borrador](docs/KOFFEIN_CONTROL_OPERATING_MANUAL_DRAFT.md)
-- [Estándar premium de diseño](docs/KOFFEIN_PREMIUM_DESIGN_STANDARD.md)
-- [Guía de contenido del menú](docs/KOFFEIN_MENU_CONTENT_GUIDE.md)
-- [Transcripción y estados de validación del menú](docs/MENU_TRANSCRIPTION.md)
-- [Contratos compartidos de catálogo, pedidos, inventario, compras, recetas y auditoría](packages/koffein-contracts/README.md)
-- [Seguridad](docs/SECURITY_AUDIT.md)
-- [Despliegue Cloudflare y estado de cada app](docs/ZERO_BUDGET_DEPLOYMENT_ARCHITECTURE.md)
+- [Mapa de consolidación, límites de dominio y estado real](docs/NODALTRA_REPOSITORY_CONSOLIDATION.md)
+- [Manifiesto de importación, commits de origen y hashes](docs/IMPORT_MANIFEST.json)
+- [Arquitectura empresarial](docs/NODALTRA_ENTERPRISE_ARCHITECTURE_BLUEPRINT.md)
+- [Análisis de brechas de ejecución](docs/NODALTRA_EXECUTION_GAP_ANALYSIS.md)
+- [Inteligencia económica agropecuaria oficial](docs/NODALTRA_AGRO_OFFICIAL_ECONOMIC_INTELLIGENCE.md)
+- [Inteligencia pecuaria](docs/NODALTRA_AGRO_LIVESTOCK_INTELLIGENCE.md)
+- [Canal de datos agropecuarios](docs/NODALTRA_AGRO_LIVESTOCK_DATA_PIPELINE.md)
+- [Red económica B2B](docs/NODALTRA_ECONOMIC_NETWORK.md)
 
-## Menu — aplicación publicada
+## Accountant: límites de confianza y datos
 
-La ruta de código se llama históricamente `apps/koffein-storefront`, pero representa **Koffein Menu**, no la tienda de café en grano. Contiene:
-- Catálogo V15 con 62 registros.
-- Filtros por segmento y subcategoría, búsqueda, favoritos y recomendaciones.
-- Tarjetas con hook, valor, ingredientes y ficha alimentaria.
-- Carga progresiva de 8 productos por página.
-- Hero del grano ilustrado, motion 2D SVG/CSS, parallax suave y fallback reduced-motion.
-- Sin modelos GLB ni runtime 3D en el paquete publicado.
+Accountant conserva el modelo sin almacenamiento obligatorio: los documentos permanecen en el proveedor del cliente y el sistema guarda referencias/metadatos con aislamiento y permisos. R2 está fuera del alcance activo. La integración Agro → Accountant recibe eventos idempotentes en estado de borrador; no crea asientos ni tratamiento fiscal automático. No cargar información real hasta completar las puertas de identidad, base dedicada, privacidad, permisos, recuperación y release indicadas en products/accountant-os.
 
-Límites:
-- No procesa pedidos QR a Control.
-- No descuenta inventario de cocina.
-- No está conectado al carrito o checkout de WooCommerce.
-- Los precios/datos transcritos deben validarse por el establecimiento.
+## Validación
 
-## Store — primer slice integrado
+El workflow raíz [.github/workflows/nodaltra-imported-products.yml](.github/workflows/nodaltra-imported-products.yml) activa pruebas de Economic Acquisition, typecheck/pruebas de la API Accountant, build/typecheck del portal, validación de especificaciones y pruebas PostgreSQL 17. Los despliegues siguen siendo manuales y separados de los checks de CI.
 
-La app independiente vive en `apps/koffein-store` y consulta la WooCommerce Store API del sitio oficial. Tiene:
-- Home editorial.
-- Colección y búsqueda de cafés publicados.
-- Fichas por slug con precio, imágenes, descripción y atributos de WooCommerce.
-- CTA que abre la página oficial del producto para seleccionar peso/molienda y usar checkout actual.
-- Fallback cuando la API falla; no utiliza precios demo ni afirma pagos ficticios.
+Comandos principales:
+- Economic Acquisition: instalar dependencias y ejecutar npm test desde products/economic-acquisition-os.
+- Accountant API: instalar dependencias, npm run typecheck y npm test desde products/accountant-os/apps/api.
+- Accountant Portal: instalar dependencias, npm run typecheck y npm run build desde products/accountant-os/apps/portal.
+- Accountant PostgreSQL: consultar el job accountant-postgres del workflow raíz para migraciones y pruebas aisladas.
 
-Build, compatibilidad vinext, TypeScript y pruebas unitarias pasan en CI. **Publicado** en `https://koffein.koffein.workers.dev` como Worker independiente. La compilación de producción y el despliegue de Cloudflare finalizaron correctamente; el smoke test HTTP/visual y dominio personalizado siguen pendientes. El Worker del Menu permanece separado y sin cambios.
+## Alcance excluido
 
-## Control — MVP local implementado; piloto pendiente
+La vertical de restaurantes/Restaurant OS permanece fuera del alcance activo de NODALTRA y no debe desplegarse, demostrarse ni incluirse en propuestas comerciales. Los artefactos históricos de Koffein se conservan por compatibilidad y trazabilidad; el README anterior está archivado en docs/archive/KOFFEIN_README_PRE_NODALTRA_CONSOLIDATION.md.
 
-El primer MVP funcional vive en `apps/koffein-control`. Incluye nueve espacios operativos: resumen, POS/servicio, KDS, inventario, compras, recetas/costos, caja, auditoría y manual. Permite crear órdenes demo, iniciar preparación con consumo de receta protegido contra doble descuento, generar entradas/mermas, emitir órdenes de compra, recibir parcial y conservar cortes de caja. Persiste en IndexedDB del navegador, tiene respaldo JSON y cache offline de la interfaz. Ejecuta `npm --prefix apps/koffein-control start` y abre `http://localhost:4173`; valida con `npm --prefix apps/koffein-control run check`.
+## Importación y procedencia
 
-**Límite importante:** todo catálogo, precio, stock, receta, proveedor, venta y pago está sembrado como demostración. La app no tiene autenticación, backend SQLite, sincronización, terminal, impresoras, impuestos, CFDI/SAT ni conexión al menú real. No debe usarse para operar el establecimiento ni publicarse como servicio público.
-
-FloCafe (MIT, offline-first) sigue siendo el candidato de código base para evaluación del runtime de escritorio. El workflow Windows fijado al commit `d56d1494fda7275ce42138ee3f2d4db631055c0d` compiló frontend y runtime Electron, pasó ocho grupos de pruebas y generó un instalador Windows no firmado como artefacto de evaluación. Esto no equivale a instalación física, validación de proveedores/órdenes de compra ni aprobación fiscal mexicana. FloCafe cubre POS, inventario de insumos, recetas, costo de ingredientes, backup y operación offline; no se encontró un módulo integral de proveedores/órdenes de compra en el código inspeccionado. El paquete fiscal mexicano es comunitario y limitado, no certifica CFDI/SAT ni sustituye revisión contable.
-
-El manual operativo v0.1 es un borrador de SOPs; no debe tratarse como una instrucción vigente hasta que Koffein valide los parámetros y lo apruebe.
-
-## Desarrollo y validación del Menu
-
-Requiere Node.js 20 o superior.
-
-~~~powershell
-npm --prefix apps/koffein-storefront run verify
-npm --prefix apps/koffein-storefront run deploy:dry-run
-~~~
-
-Para publicar el Worker de Menu:
-
-~~~powershell
-npm --prefix apps/koffein-storefront run deploy
-~~~
-
-## Desarrollo y validación de Store
-
-Requiere Node.js 22+ y pnpm 11.1.1.
-
-~~~powershell
-pnpm --dir apps/koffein-store install
-pnpm --dir apps/koffein-store run check:compat
-pnpm --dir apps/koffein-store run typecheck
-pnpm --dir apps/koffein-store test
-pnpm --dir apps/koffein-store run build
-~~~
-
-Store se despliega automáticamente desde Workers Builds con root `/apps/koffein-store`, build `pnpm run build` y deploy `pnpm exec vinext-cloudflare deploy --skip-build`. Su Worker independiente es `koffein`; no apuntar este build al Worker del Menu.
-
-Nunca subas credenciales a GitHub ni las pegues en chat.
-
-## Contratos compartidos
-
-`packages/koffein-contracts` contiene nueve esquemas iniciales: producto, pedido de servicio, movimiento de inventario, proveedor, artículo de proveedor, orden de compra, recepción, receta versionada y evento de auditoría. Son contratos de diseño validados en CI; aún no están conectados al runtime. Deben versionarse y probarse antes de ser consumidos por Store, Menu o Control.
-
-
-## NODALTRA authenticated command ingress
-
-The Control API now includes an opt-in `POST /api/commands` ingress boundary. It is available only when `KOFFEIN_REQUIRE_AUTH=true` and a PostgreSQL-compatible command runtime is explicitly injected by the host process. The endpoint derives tenant, location and actor from the authenticated session; it rejects identity/scope fields in the client envelope.
-
-The first domain handler is `order.submit`. It reads current active prices from the tenant/location catalog in PostgreSQL, ignores client-supplied price values, writes an immutable catalog snapshot and starts orders in `received` status. It does not mark orders as preparing, paid, or delivered. Catalog ingestion and device registration are separate trusted administrative workflows and are not exposed by this endpoint.
-
-Apply migrations 001 and 002 in order to a dedicated PostgreSQL 16+ database using a controlled migration process. The catalog must be populated by a trusted catalog synchronization process before orders can be accepted. Do not expose Control outside loopback or enable live operations until real PostgreSQL/RLS integration tests, device registration, permission-specific domain policy, catalog reconciliation and operational monitoring are complete.
+Se importaron 23 archivos de Economic Acquisition OS y 114 de Accountant OS. Los 137 hashes de blob coinciden con los repositorios fuente. Las rutas y commits originales están registrados en docs/IMPORT_MANIFEST.json. La importación no crea secretos, bindings, bases de datos, ni despliegues.
