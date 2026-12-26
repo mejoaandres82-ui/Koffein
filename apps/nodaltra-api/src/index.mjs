@@ -8,6 +8,7 @@ import { readKitchenOverview } from "./kitchen.mjs";
 import economicNetworkApi from "./economic-network.mjs";
 import { readAgroEconomicIntelligence } from "./agro-economic-intelligence.mjs";
 import { readAgroLivestockIntelligence } from "./agro-livestock-intelligence.mjs";
+import { normalizeFieldIntake, storeFieldIntake } from "./field-assistance.mjs";
 import { executeCommandIngress } from "../../../apps/koffein-control/command-ingress.mjs";
 import { createOrderSubmitHandler } from "../../../packages/nodaltra-postgres-command-ledger/src/order-submit.mjs";
 import { createOrderAcceptHandler } from "../../../packages/nodaltra-postgres-command-ledger/src/order-accept.mjs";
@@ -26,7 +27,7 @@ const SECURITY_HEADERS = {
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
   "referrer-policy": "strict-origin-when-cross-origin",
-  "permissions-policy": "camera=(), microphone=(), geolocation=()"
+  "permissions-policy": "camera=(), microphone=(self), geolocation=()"
 };
 
 function rateLimitResponse(context, status, code, message, retryAfter) {
@@ -96,6 +97,7 @@ app.use("*", async (context, next) => {
         path.startsWith("/api/inventory/") ||
         path.startsWith("/api/catalog/") ||
         path.startsWith("/api/economic/") ||
+        path.startsWith("/api/field/") ||
         path.startsWith("/api/members/invitations") ||
         /^\/api\/devices\/[^/]+\/revoke$/.test(path)
       ) {
@@ -138,6 +140,27 @@ app.use("*", async (context, next) => {
 
 app.onError((error, context) => errorResponse(context, error));
 app.route("/api/economic", economicNetworkApi);
+
+app.post("/api/field/intakes", async context => {
+  const env = context.env || {};
+  requireOrigin(context, env);
+  const user = await requireUser(context, env);
+  const body = ensureBodyObject(await readJson(context, 16 * 1024));
+  const intake = normalizeFieldIntake(body);
+  const saved = await withAuthorizedScope(
+    env,
+    user,
+    scopeHeaders(context),
+    "operations.manage",
+    (client, authorization) => storeFieldIntake(client, {
+      tenantId: authorization.tenantId,
+      locationId: authorization.locationId,
+      userId: user.userId,
+      intake
+    })
+  );
+  return context.json({ ok: true, intake: saved }, saved.duplicate ? 200 : 201);
+});
 
 // Official INEGI/SIAP/SNIIM reference intelligence. Read-only for tenant users.
 app.get("/api/agro/economic-intelligence", async context => {
