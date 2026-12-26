@@ -1,0 +1,23 @@
+{
+  "name": "@nodaltra/accounting-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy:preflight": "node scripts/deploy-preflight.mjs",
+    "deploy:dry-run": "npm run deploy:preflight && wrangler deploy --dry-run",
+    "deploy": "npm run deploy:preflight && bash scripts/apply-migrations.sh && wrangler deploy"
+  },
+  "dependencies": {
+    "jose": "^6.1.0",
+    "postgres": "^3.4.7"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "4.0.15",
+    "wrangler": "4.53.0"
+  }
+}
