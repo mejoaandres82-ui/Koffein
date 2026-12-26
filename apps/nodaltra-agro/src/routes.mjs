@@ -7,7 +7,7 @@ import { HttpInputError, readJson, scopeHeaders } from "../../nodaltra-api/src/h
 import { isRecord,isUuid,parseProductionUnit,parseProductionCycle,parseProductionLot,parseCase,parseTask,parseDocument,parseCost,parseLoss,parseQualityCheck,parseDemand,parseOffer,parseSupplierQuote,parseSupplierVerification,parseSupplierAvailabilityCheck,parseSupplierQuoteDecision,parseSourcingSpecification,requiredText,optionalText,positiveNumber,enumValue,idempotencyKey,normalizeProductName,inegiStateCode } from "./domain.mjs";
 import { AGRO_RULES,INTELLIGENCE_VERSION,interpretProducerText,evaluateAgroRecord } from "./intelligence.mjs";
 import { compareSupplierQuoteToSpecification } from "./sourcing.mjs";
-import { evaluateMonthlyForecast } from "./forecast.mjs";
+import { evaluateMonthlyForecast,isForecastableMarketSeries } from "./forecast.mjs";
 import { summarizePowerMonthly,CLIMATE_PARAMETERS,hasExplicitExternalProviderConsent } from "./climate.mjs";
 
 const fail=(code,message,status=400)=>{throw new HttpInputError(code,message,status)};
@@ -448,10 +448,10 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
  r.get("/intelligence/market-catalog",async c=>c.json({items:await scoped(c,"agro.read",async db=>{
   const q=await db.query(`
    SELECT q.source_code AS "sourceCode",s.source_name AS "sourceName",q.state_code AS "stateCode",q.market_code AS "marketCode",
-    q.market_name AS "marketName",q.product_code AS "productCode",q.product_name AS "productName",q.origin,
+    q.market_name AS "marketName",q.product_code AS "productCode",q.product_name AS "productName",q.product_category AS "productCategory",q.origin,
     q.quality_grade AS "qualityGrade",COUNT(*)::int AS "observationCount",MAX(q.observed_on)::text AS "latestObservation"
    FROM public.nodaltra_agro_ref_market_quotes q JOIN public.nodaltra_agro_ref_sources s ON s.source_code=q.source_code
-   WHERE q.source_code LIKE 'SNIIM%' AND q.normalized_mode_per_kg IS NOT NULL AND q.currency_code='MXN'
+   WHERE q.source_code='SNIIM_QRO' AND q.product_category='frutas_hortalizas' AND q.normalized_mode_per_kg IS NOT NULL AND q.currency_code='MXN'
    GROUP BY q.source_code,s.source_name,q.state_code,q.market_code,q.market_name,q.product_code,q.product_name,q.origin,q.quality_grade
    ORDER BY MAX(q.observed_on) DESC,q.state_code,q.product_name,q.origin,q.quality_grade LIMIT 500
   `);return q.rows;
@@ -461,6 +461,7 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
   const stateCode=requiredText(input.stateCode,"entidad",6),marketCode=requiredText(input.marketCode,"mercado",80),
    productCode=requiredText(input.productCode,"producto",100),sourceCode=requiredText(input.sourceCode,"fuente",80),
    productOrigin=requiredText(input.origin,"origen",180),qualityGrade=requiredText(input.qualityGrade,"calidad",120);
+  if(!isForecastableMarketSeries({sourceCode,productCategory:input.productCategory,currency:"MXN",unit:"MXN/kg"}))fail("UNSUPPORTED_MARKET_SERIES","Esta versión sólo pronostica cotizaciones SNIIM de frutas y hortalizas del Mercado de Abasto de Querétaro, normalizadas a MXN/kg.",422);
   if(!/^MX-[A-Z]{3}$/.test(stateCode))fail("INVALID_STATE_CODE","La entidad debe usar una clave MX válida.");
   const horizon=Number(input.horizon??3);if(!Number.isInteger(horizon)||horizon<1||horizon>12)fail("INVALID_HORIZON","El horizonte debe estar entre 1 y 12 meses.");
   const result=await scoped(c,"agro.read",async(db,a,u)=>{
@@ -469,7 +470,7 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
      AVG(q.normalized_mode_per_kg)::float8 AS value,COUNT(*)::int AS observations
     FROM public.nodaltra_agro_ref_market_quotes q
     WHERE q.source_code=$1 AND q.state_code=$2 AND q.market_code=$3 AND q.product_code=$4
-     AND q.origin=$5 AND q.quality_grade=$6 AND q.currency_code='MXN' AND q.normalized_mode_per_kg IS NOT NULL
+     AND q.origin=$5 AND q.quality_grade=$6 AND q.product_category='frutas_hortalizas' AND q.currency_code='MXN' AND q.normalized_mode_per_kg IS NOT NULL
     GROUP BY date_trunc('month',q.observed_on) ORDER BY date_trunc('month',q.observed_on) ASC
    `,[sourceCode,stateCode,marketCode,productCode,productOrigin,qualityGrade]);
    if(!query.rowCount)fail("MARKET_SERIES_NOT_FOUND","No existen observaciones verificables para esta serie.",404);

@@ -232,11 +232,11 @@ function intelligencePage(){
     rows(["Mes","Estimación","Banda inferior","Banda superior"],forecast.forecast.map(x=>[x.month,m(x.value),m(x.lower),m(x.upper)]))+'<p class="note">'+esc(forecast.warning)+'</p>';
   }
   const source=state.marketForecast?.source;
-  return panel("Referencia de mercado y pronóstico experimental",'<p class="note">Cotizaciones mayoristas SNIIM normalizadas a MXN/kg. No equivalen al precio medio rural ni a una oferta firme al productor. Se separan mercado, origen y calidad.</p>'+
+  return panel("Referencia de mercado y pronóstico experimental",'<p class="note">Cotizaciones mayoristas de frutas y hortalizas del SNIIM Querétaro normalizadas a MXN/kg. No equivalen al precio medio rural ni a una oferta firme al productor. Las cotizaciones pecuarias, leche y huevo no entran en este modelo; requieren series y unidades propias.</p>'+
    '<div class="form-grid"><label class="wide">Producto / mercado<select id="market-series">'+options+'</select></label>'+
    selectField("Horizonte","market-horizon",[[1,"1 mes"],[3,"3 meses"],[6,"6 meses"],[12,"12 meses"]])+
    '<button id="market-forecast-run" class="primary">Evaluar serie y estimar →</button></div>'+
-   (catalog.length?"":'<p class="note">No hay series SNIIM importadas. Debe cargarse histórico verificable; no se inventan datos.</p>')+
+   (catalog.length?"":'<p class="note">No hay histórico mensual homogéneo de frutas y hortalizas para SNIIM Querétaro. Debe cargarse evidencia histórica verificable; no se inventan datos.</p>')+
    result+(source?'<p class="note">Fuente: <a href="'+esc(source.sourceUrl||"#")+'" target="_blank" rel="noopener">'+esc(source.sourceName)+'</a></p>':""));
  })()+
   (()=>{const units=(state.data.units||[]).filter(x=>x.latitude!=null&&x.longitude!=null),result=state.climateResult;

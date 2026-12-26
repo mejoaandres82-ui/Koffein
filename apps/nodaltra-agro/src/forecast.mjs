@@ -1,3 +1,20 @@
+
+export const FORECASTABLE_MARKET_SERIES = Object.freeze({
+ sourceCode:"SNIIM_QRO",
+ productCategory:"frutas_hortalizas",
+ currency:"MXN",
+ unit:"MXN/kg"
+});
+
+/** Keep price forecasting on the single product-market-unit domain with verified semantics. */
+export function isForecastableMarketSeries(value) {
+ return value!==null && typeof value==="object" && !Array.isArray(value)
+  && value.sourceCode===FORECASTABLE_MARKET_SERIES.sourceCode
+  && value.productCategory===FORECASTABLE_MARKET_SERIES.productCategory
+  && value.currency===FORECASTABLE_MARKET_SERIES.currency
+  && value.unit===FORECASTABLE_MARKET_SERIES.unit;
+}
+
 const METHODS=Object.freeze(["naive","seasonal","mean3"]),HOLDOUT_MONTHS=12,MIN_TRAINING_MONTHS=24,REQUIRED_MONTHS=36;
 function monthIndex(month){if(typeof month!=="string"||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new TypeError("Month must use YYYY-MM.");const p=month.split("-").map(Number);return p[0]*12+p[1]-1;}
 function monthLabel(index){return String(Math.floor(index/12)).padStart(4,"0")+"-"+String(index%12+1).padStart(2,"0");}
