@@ -452,7 +452,7 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
     q.quality_grade AS "qualityGrade",COUNT(*)::int AS "observationCount",MAX(q.observed_on)::text AS "latestObservation"
    FROM public.nodaltra_agro_ref_market_quotes q JOIN public.nodaltra_agro_ref_sources s ON s.source_code=q.source_code
    WHERE q.source_code='SNIIM_QRO' AND q.product_category='frutas_hortalizas' AND q.normalized_mode_per_kg IS NOT NULL AND q.currency_code='MXN'
-   GROUP BY q.source_code,s.source_name,q.state_code,q.market_code,q.market_name,q.product_code,q.product_name,q.origin,q.quality_grade
+   GROUP BY q.source_code,s.source_name,q.state_code,q.market_code,q.market_name,q.product_code,q.product_name,q.product_category,q.origin,q.quality_grade
    ORDER BY MAX(q.observed_on) DESC,q.state_code,q.product_name,q.origin,q.quality_grade LIMIT 500
   `);return q.rows;
  })}));
