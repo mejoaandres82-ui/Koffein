@@ -95,6 +95,14 @@ export function normalizeFieldIntake(input) {
   return Object.freeze({ intakeId, intakeType, payload: Object.freeze(payload) });
 }
 
+function canonicalJson(value) {
+  if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
+  if (value && typeof value === "object") {
+    return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + canonicalJson(value[key])).join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
+
 export async function storeFieldIntake(client, { tenantId, locationId, userId, userEmail, userName, intake }) {
   const result = await client.query(
     "INSERT INTO public.nodaltra_field_intakes (tenant_id,location_id,intake_id,created_by,created_by_email,created_by_name,intake_type,payload) " +
@@ -106,7 +114,7 @@ export async function storeFieldIntake(client, { tenantId, locationId, userId, u
   if (result.rowCount) return { ...result.rows[0], duplicate: false };
 
   const existing = await client.query(
-    "SELECT intake_id AS \"intakeId\",status,created_at AS \"createdAt\" " +
+    "SELECT intake_id AS \"intakeId\",intake_type AS \"intakeType\",payload,status,created_at AS \"createdAt\" " +
     "FROM public.nodaltra_field_intakes " +
     "WHERE tenant_id=$1 AND location_id=$2 AND intake_id=$3 AND created_by=$4",
     [tenantId, locationId, intake.intakeId, userId]
@@ -114,5 +122,9 @@ export async function storeFieldIntake(client, { tenantId, locationId, userId, u
   if (!existing.rowCount) {
     throw new FieldAssistanceError("INTAKE_ID_CONFLICT", "El folio ya existe y no pertenece a esta cuenta.", 409);
   }
-  return { ...existing.rows[0], duplicate: true };
+  const prior = existing.rows[0];
+  if (prior.intakeType !== intake.intakeType || canonicalJson(prior.payload) !== canonicalJson(intake.payload)) {
+    throw new FieldAssistanceError("IDEMPOTENCY_CONFLICT", "Esta solicitud ya se envió con información diferente. Regresa al inicio y prepara una nueva solicitud.", 409);
+  }
+  return { intakeId: prior.intakeId, status: prior.status, createdAt: prior.createdAt, duplicate: true };
 }
