@@ -110,9 +110,9 @@ for (const doc of [
   "apps/koffein-control/README.md",
 ]) await access(path.join(root, doc));
 
-const readme = await readFile(path.join(root, "README.md"), "utf8");
+const readme = await readFile(path.join(root, "docs/archive/KOFFEIN_README_PRE_NODALTRA_CONSOLIDATION.md"), "utf8");
 assert.ok(readme.includes("Koffein Store") && readme.includes("Koffein Menu") && readme.includes("Koffein Control"),
-  "Root README describes all three products");
+  "Archived pre-consolidation Koffein README preserves all three historical products");
 
 console.log(JSON.stringify({
   status: "pass",
