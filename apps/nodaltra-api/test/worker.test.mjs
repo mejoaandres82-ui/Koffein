@@ -288,3 +288,25 @@ test("una transición de orden de compra acepta POST vacío sin parsear JSON inn
   assert.equal(response.status, 401);
   assert.equal((await response.json()).error, "AUTHENTICATION_REQUIRED");
 });
+
+
+test("las nuevas solicitudes de Acompaña usan el rate limit de mutaciones antes de autenticar", async () => {
+  const keys = [];
+  const response = await app.request("/api/field/intakes", {
+    method: "POST",
+    headers: {
+      origin: "https://app.example.com",
+      "cf-connecting-ip": "203.0.113.12",
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({})
+  }, {
+    APP_ORIGIN: "https://app.example.com",
+    MUTATION_LIMITER: {
+      limit: async ({ key }) => { keys.push(key); return { success: false }; }
+    }
+  });
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("retry-after"), "60");
+  assert.deepEqual(keys, ["mutations:203.0.113.12"]);
+});
