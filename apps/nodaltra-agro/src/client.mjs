@@ -1,7 +1,7 @@
 import "./styles.css";
 
 const root=document.querySelector("#app"),toastNode=document.querySelector("#toast");
-const state={user:null,scopes:[],scope:null,tab:"home",data:{},caseDetail:null,intelProposal:null,intelRecordText:"",intelAssessment:null,marketForecast:null};
+const state={user:null,scopes:[],scope:null,tab:"home",data:{},caseDetail:null,intelProposal:null,intelRecordText:"",intelAssessment:null,marketForecast:null,climateResult:null,climateVariable:"T2M"};
 const nav=[["home","Resumen"],["intelligence","Inteligencia"],["production","Producción"],["cases","Trámites"],["costs","Costos y pérdidas"],["market","Compras y ventas"],["orders","Pedidos"]];
 const states=[["MX-AGS","Aguascalientes"],["MX-BCN","Baja California"],["MX-BCS","Baja California Sur"],["MX-CAM","Campeche"],["MX-CHP","Chiapas"],["MX-CHH","Chihuahua"],["MX-CMX","Ciudad de México"],["MX-COA","Coahuila"],["MX-COL","Colima"],["MX-DUR","Durango"],["MX-GUA","Guanajuato"],["MX-GRO","Guerrero"],["MX-HID","Hidalgo"],["MX-JAL","Jalisco"],["MX-MEX","México"],["MX-MIC","Michoacán"],["MX-MOR","Morelos"],["MX-NAY","Nayarit"],["MX-NLE","Nuevo León"],["MX-OAX","Oaxaca"],["MX-PUE","Puebla"],["MX-QRO","Querétaro"],["MX-ROO","Quintana Roo"],["MX-SLP","San Luis Potosí"],["MX-SIN","Sinaloa"],["MX-SON","Sonora"],["MX-TAB","Tabasco"],["MX-TAM","Tamaulipas"],["MX-TLA","Tlaxcala"],["MX-VER","Veracruz"],["MX-YUC","Yucatán"],["MX-ZAC","Zacatecas"]];
 const categories=[["crop","Agrícola"],["livestock","Pecuario"],["dairy","Leche"],["eggs","Huevo"],["honey","Miel"],["aquaculture","Acuícola"],["feed","Forraje"],["processed","Procesado"],["inputs","Insumos"],["other","Otro"]];
@@ -60,7 +60,7 @@ function production(){
  const unitOpts=(state.data.units||[]).map(x=>[x.productionUnitId,x.name]);
  const cycleOpts=(state.data.cycles||[]).map(x=>[x.productionCycleId,x.productName+" · "+x.startsOn]);
  return heading("PRODUCCIÓN","Unidades, ciclos y lotes","Registra tus explotaciones y vincula cada lote con su origen.")+
- '<div class="grid two">'+panel("Registrar unidad",'<form id="unit-form" class="form-grid">'+formField("Código","code","text",'required maxlength="64"')+formField("Nombre","name","text",'required maxlength="180"')+selectField("Tipo","unitType",[["farm","Parcela agrícola"],["ranch","Rancho"],["greenhouse","Invernadero"],["orchard","Huerta"],["apiary","Apiario"],["dairy","Establo lechero"],["poultry_house","Granja avícola"],["feedlot","Engorda"],["aquaculture_farm","Acuicultura"],["other","Otro"]])+selectField("Estado","stateCode",states)+formField("Municipio","municipalityName")+formField("Superficie / capacidad","productiveArea","number",'min="0" step="any"')+selectField("Unidad","areaUnit",[["ha","Hectáreas"],["m2","m²"],["acre","Acres"]])+'<button class="primary">Guardar unidad</button></form>')+
+ '<div class="grid two">'+panel("Registrar unidad",'<form id="unit-form" class="form-grid">'+formField("Código","code","text",'required maxlength="64"')+formField("Nombre","name","text",'required maxlength="180"')+selectField("Tipo","unitType",[["farm","Parcela agrícola"],["ranch","Rancho"],["greenhouse","Invernadero"],["orchard","Huerta"],["apiary","Apiario"],["dairy","Establo lechero"],["poultry_house","Granja avícola"],["feedlot","Engorda"],["aquaculture_farm","Acuicultura"],["other","Otro"]])+selectField("Estado","stateCode",states)+formField("Municipio","municipalityName")+formField("Latitud","latitude","number",'min="-90" max="90" step="any" placeholder="20.58"')+formField("Longitud","longitude","number",'min="-180" max="180" step="any" placeholder="-100.38"')+formField("Superficie / capacidad","productiveArea","number",'min="0" step="any"')+selectField("Unidad","areaUnit",[["ha","Hectáreas"],["m2","m²"],["acre","Acres"]])+'<button class="primary">Guardar unidad</button></form>')+
  panel("Registrar ciclo",'<form id="cycle-form" class="form-grid">'+selectField("Unidad productiva","productionUnitId",unitOpts)+selectField("Tipo","cycleType",[["crop","Cultivo"],["livestock","Pecuario"],["apiculture","Apicultura"],["aquaculture","Acuicultura"],["mixed","Mixto"],["processing","Procesamiento"]])+selectField("Categoría","productCategory",categories)+formField("Producto / especie","productName","text","required")+formField("Variedad / raza","varietyOrBreed")+formField("Inicio","startsOn","date","required")+formField("Fin estimado","expectedEndsOn","date")+formField("Cantidad esperada","plannedQuantity","number",'min="0" step="any"')+formField("Unidad de medida","quantityUnit","text",'required placeholder="kg, toneladas, cabezas, litros"')+'<button class="primary">Guardar ciclo</button></form>')+'</div>'+
  panel("Registrar lote",'<form id="lot-form" class="form-grid four">'+selectField("Unidad","productionUnitId",unitOpts)+selectField("Ciclo","productionCycleId",cycleOpts)+formField("Código de lote","lotCode","text","required")+formField("Producto","productName","text","required")+selectField("Categoría","productCategory",categories)+formField("Cantidad producida","quantityProduced","number",'min=".001" step="any" required')+formField("Unidad","quantityUnit","text",'required placeholder="kg"')+formField("Precio indicativo (centavos)","indicativePriceMinor","number",'min="0"')+formField("Fecha de producción","producedOn","date")+formField("Cosecha","harvestOn","date")+formField("Vigencia","bestBefore","date")+formField("Municipio","municipalityName")+'<button class="primary">Registrar lote</button></form>',"INVENTARIO PRODUCTIVO")+
  panel("Unidades registradas",rows(["Unidad","Tipo","Ubicación","Superficie","Verificación"],(state.data.units||[]).map(x=>[x.name,x.unitType,(x.municipalityName||"—")+", "+x.stateName,x.productiveArea??"—",x.verificationStatus])))+
@@ -223,6 +223,27 @@ function intelligencePage(){
    (catalog.length?"":'<p class="note">No hay series SNIIM importadas. Debe cargarse histórico verificable; no se inventan datos.</p>')+
    result+(source?'<p class="note">Fuente: <a href="'+esc(source.sourceUrl||"#")+'" target="_blank" rel="noopener">'+esc(source.sourceName)+'</a></p>':""));
  })()+
+  (()=>{const units=(state.data.units||[]).filter(x=>x.latitude!=null&&x.longitude!=null),result=state.climateResult;
+   const unitOptions='<option value="">Selecciona una unidad con coordenadas</option>'+units.map(x=>'<option value="'+esc(x.productionUnitId)+'" '+(result?.unit?.productionUnitId===x.productionUnitId?'selected':'')+'>'+esc(x.name+" · "+x.stateCode)+'</option>').join("");
+   const parameters=result?.parameters||[],selected=parameters.find(x=>x.code===state.climateVariable)||parameters[0];
+   const latestRows=parameters.map(p=>[p.title,p.latest?.month||"—",p.latest?Number(p.latest.value).toFixed(2)+" "+p.units:"—",
+    p.latest?.normal==null?"—":Number(p.latest.normal).toFixed(2)+" "+p.units,
+    p.latest?.anomaly==null?"—":(p.latest.anomaly>0?"+":"")+Number(p.latest.anomaly).toFixed(2)+" "+p.units,p.latest?.normalYears??0]);
+   const trendRows=(selected?.recent||[]).map(x=>[x.month,Number(x.value).toFixed(2)+" "+selected.units,
+    x.normal==null?"—":Number(x.normal).toFixed(2)+" "+selected.units,
+    x.anomaly==null?"—":(x.anomaly>0?"+":"")+Number(x.anomaly).toFixed(2)+" "+selected.units]);
+   const parameterOptions='<option value="">Selecciona variable</option>'+parameters.map(p=>'<option value="'+esc(p.code)+'" '+(p.code===selected?.code?'selected':'')+'>'+esc(p.title)+'</option>').join("");
+   return panel("Contexto climático histórico · NASA POWER",
+    '<p class="note">Consulta basada en las coordenadas guardadas de la unidad. Las anomalías comparan cada mes con el promedio del mismo mes entre 1991 y 2020. No es un pronóstico meteorológico ni una alerta agronómica.</p>'+
+    '<div class="form-grid"><label class="wide">Unidad productiva<select id="climate-unit">'+unitOptions+'</select></label>'+
+    '<button id="climate-load" class="primary" '+(units.length?"":"disabled") +'>Consultar contexto climático →</button></div>'+
+    (units.length?"":'<p class="note">No hay unidades con coordenadas. Agrégalas en Producción mediante los campos de latitud y longitud.</p>')+
+    (result?'<div class="intel-status">'+esc(result.unit.name)+' · NASA POWER · Referencia 1991–2020 · Histórico hasta 2025</div>'+
+     rows(["Variable","Último mes","Valor","Normal del mes","Anomalía","Años base"],latestRows)+
+     '<label>Detalle de variable<select id="climate-param">'+parameterOptions+'</select></label>'+
+     rows(["Mes","Valor observado","Normal del mes","Anomalía"],trendRows)+
+     '<p class="note">'+esc(result.disclaimer)+'</p><p class="note"><a href="'+esc(result.sourceUrl)+'" target="_blank" rel="noopener">Documentación NASA POWER</a></p>':""));
+  })()+
  panel("Historial de pronósticos",rows(["Producto","Mercado","Estado","Modelo","Meses","Fecha"],(state.data.forecastHistory?.runs||[]).map(x=>[x.productCode,x.marketCode,x.status,x.model||"—",x.observations,fmt(x.createdAt)])))+
  panel("Historial de validaciones",rows(["Operación","Estado","Motor","Fecha"],(state.data.intelligenceHistory?.runs||[]).map(x=>[x.operation,x.status,x.engineVersion,fmt(x.createdAt)])));
 }
@@ -237,10 +258,17 @@ function render(){
  root.innerHTML='<div class="shell"><aside class="sidebar"><div class="brand"><span class="mark">N.</span><span><b>NODALTRA</b><small>AGRO OPERATIONS</small></span></div><div class="profile"><span class="avatar">'+esc((state.user?.displayName||state.user?.email||"P").slice(0,1).toUpperCase())+'</span><div><b>'+esc(state.user?.displayName||state.user?.email)+'</b><small>'+esc(state.scope.tenantName)+'</small></div></div><nav>'+nav.map(([id,label])=>'<button data-tab="'+id+'" class="'+(state.tab===id?"active":"")+'">'+label+'</button>').join("")+'</nav><div class="side-bottom"><span><i class="online-dot"></i>Espacio seguro</span><button id="logout" class="logout">Cerrar sesión</button></div></aside><main class="workspace"><header class="topbar"><div><span class="eyebrow">PRODUCTOR WORKBENCH</span><b>'+esc(state.scope.locationName)+'</b></div><div class="scope-select"><select id="scope">'+state.scopes.map((x,i)=>'<option value="'+i+'" '+(x===state.scope?"selected":"")+'>'+esc(x.tenantName)+" · "+esc(x.locationName)+'</option>').join("")+'</select></div><button id="refresh" class="secondary small">Actualizar ↻</button></header><section class="page">'+(views[state.tab]||home)()+'</section></main></div>';
  root.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;state.caseDetail=null;render();});
  $("#logout").onclick=logout;
- $("#scope").onchange=async e=>{state.scope=state.scopes[Number(e.target.value)];sessionStorage.setItem("nodaltra.agro.scope",JSON.stringify({tenantId:state.scope.tenantId,locationId:state.scope.locationId}));state.caseDetail=null;state.marketForecast=null;await refreshData();render();};
+ $("#scope").onchange=async e=>{state.scope=state.scopes[Number(e.target.value)];sessionStorage.setItem("nodaltra.agro.scope",JSON.stringify({tenantId:state.scope.tenantId,locationId:state.scope.locationId}));state.caseDetail=null;state.marketForecast=null;state.climateResult=null;await refreshData();render();};
  $("#refresh").onclick=async()=>{await refreshData();render();flash("Información actualizada.");};
  bindForms();
- $("#market-forecast-run")?.addEventListener("click",async()=>{
+   $("#climate-load")?.addEventListener("click",async()=>{
+   try{const unitId=$("#climate-unit").value;if(!unitId)throw new Error("Selecciona una unidad productiva.");
+    state.climateResult=await api("/api/agro/intelligence/climate/"+encodeURIComponent(unitId));
+    state.climateVariable="T2M";render();flash("Contexto climático histórico cargado.");
+   }catch(e){flash(e.message,true);}
+  });
+  $("#climate-param")?.addEventListener("change",e=>{state.climateVariable=e.target.value;render();});
+$("#market-forecast-run")?.addEventListener("click",async()=>{
   try{const index=Number($("#market-series").value),selected=(state.data.marketCatalog||[])[index];
    if(!Number.isInteger(index)||!selected)throw new Error("Selecciona una serie de mercado.");
    const result=await api("/api/agro/intelligence/market-forecast",{method:"POST",body:JSON.stringify({...selected,horizon:Number($("#market-horizon").value)})});
