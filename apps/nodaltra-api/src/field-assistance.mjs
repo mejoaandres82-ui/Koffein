@@ -39,7 +39,8 @@ function cleanQuantity(value) {
 function cleanDate(value, field) {
   const date = cleanText(value, field, 10, false);
   if (!date) return undefined;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || new Date(date + "T00:00:00.000Z").toISOString().slice(0, 10) !== date) {
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + "T00:00:00.000Z") : null;
+  if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
     throw new FieldAssistanceError("INVALID_DATE", "La fecha de " + field + " no es válida.");
   }
   return date;
