@@ -50,10 +50,25 @@ El pipeline de integración debe comprobar RLS/FORCE RLS para ambas tablas de si
 
 
 
-## Migración 021 — permisos del subsistema agro de referencia
+## Migración 024 — permisos del subsistema agro de referencia
 
 Cuando el subsistema opcional `nodaltra_agro_ref_*` existe, la migración 021 exige las cinco tablas completas y una política SELECT pública explícita; de lo contrario falla cerrada ante un esquema parcial o una política de lectura inesperada. Activa y fuerza RLS. Mantiene las referencias oficiales disponibles en lectura, pero elimina DML/TRUNCATE/DDL de `anon`, `authenticated`, `service_role` y del runtime de aplicación. El rol `nodaltra_app` recibe SELECT solamente.
 
 El rol `nodaltra_agro_ingest` debe ser NOLOGIN, NOSUPERUSER y NOBYPASSRLS. Si no existe, la migración lo crea con esos atributos; si existe, valida esos atributos y aborta si no son seguros (no intenta alterar roles administrados de Supabase). Solo recibe INSERT/UPDATE en `nodaltra_agro_ref_ingestion_runs` y `nodaltra_agro_ref_livestock_production`; las demás tablas agro permanecen en solo lectura para ese rol.
 
 La migración es opcional para despliegues que no tengan ninguna de esas cinco tablas; si solo existe una parte del subsistema, no sigue adelante. El runner concede SELECT al runtime y excluye el prefijo `nodaltra_agro_ref_` del grant genérico de escritura.
+
+
+## Migraciones 027–033 — red agropecuaria, privilegios y proyecciones públicas
+
+La secuencia se integra después de la migración 026 que ya existe en `main`. Las migraciones agro de referencia y SIAP que aparecían con números 021–027 en la rama de consolidación fueron verificadas contra las migraciones 021–026 de `main`: sus contenidos son idénticos y no se vuelven a aplicar.
+
+- **027 — red de producción y comercialización agropecuaria:** unidades productivas, ciclos, lotes, mermas, controles de calidad, trazabilidad, ofertas, solicitudes de demanda, coincidencias y reservas. Activa RLS y FORCE RLS, restringe los datos a tenant/ubicación y conserva la inmutabilidad de eventos de merma y trazabilidad.
+- **028 — industrias agropecuarias:** amplía los códigos de industria permitidos en los perfiles empresariales.
+- **029 — privilegios runtime y vistas públicas:** aplica permisos por clase de tabla y crea proyecciones públicas sanitizadas para oferta y demanda.
+- **030 — seguridad de vistas:** configura las vistas de proyección con `security_invoker`, para que respeten los permisos del solicitante.
+- **031 — lectura exclusiva:** limita las proyecciones públicas a SELECT.
+- **032 — allowlist de privilegios:** revoca concesiones generales heredadas y restaura únicamente permisos explícitos, políticas de ingestión y privilegios de columnas necesarios.
+- **033 — referencias públicas:** incorpora identificadores públicos opacos a las proyecciones; evita exponer claves internas como identificadores de oferta, demanda o listado.
+
+El runtime mantiene las tablas oficiales `nodaltra_agro_ref_*` en solo lectura; los eventos de merma y trazabilidad permiten INSERT, pero no UPDATE. Las nuevas migraciones se incluyen en `MIGRATION_FILES` y en la prueba PostgreSQL de CI.

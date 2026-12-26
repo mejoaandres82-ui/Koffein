@@ -3,13 +3,17 @@
 ## Incorporado en GitHub
 
 - Blueprint maestro v4 y documentos consolidados de Day Zero, readiness, Decision Workbench, cutover, actualización continua y Update Control Tower.
-- Migraciones de trabajo SQL 0001–0006:
+- Migraciones de trabajo SQL 0001–0010:
   - 0001: esquema base (incluye corrección de constraint duplicado).
   - 0002: privilegios y posting controlado.
   - 0003: Continuous Update Intelligence / M27.
   - 0004: inicialización del ciclo de negocio / M28.
   - 0005: requisitos y flujos Day Zero.
   - 0006: seguridad de runtime, contexto de tenant, permisos, RLS, idempotencia, audit/outbox.
+  - 0007: referencias documentales administradas por el cliente.
+  - 0008: invitación de un solo uso e intake inicial.
+  - 0009: notificaciones internas y escalamiento.
+  - 0010: ingestión de eventos idempotentes desde NODALTRA Agro.
 - API Worker OIDC/JWKS: health, memberships, legal entities y recepción documental en cuarentena.
 - Pruebas PostgreSQL 17 de migraciones, esquema, RLS, aislamiento y auditoría.
 - Typecheck y pruebas unitarias de API.
@@ -39,7 +43,7 @@ Mantener abierto el Issue #1 hasta que los ZIP y los 106 archivos estén efectiv
 - Las PR de foundation API/M27/M28, ruta al primer cliente y pipeline de despliegue están integradas en `main`.
 - CI de API, validación estructural y PostgreSQL 17 pasó en el último commit de main.
 - Worker `nodaltra-accounting-api`: no desplegado todavía.
-- El deploy de producción es manual y está protegido por preflight. Bloqueado hasta provisionar PostgreSQL dedicado vacío, Hyperdrive dedicado, R2 habilitado + bucket privado y OIDC/CORS reales.
+- El deploy de producción es manual y está protegido por preflight. Sigue bloqueado hasta provisionar PostgreSQL dedicado vacío, Hyperdrive dedicado y OIDC/CORS reales. R2 permanece deliberadamente fuera del alcance activo: el flujo usa referencias y metadatos mientras el archivo permanece en el proveedor del cliente; no requiere bucket, binding ni gasto de almacenamiento.
 - No se reutiliza el Worker `nodaltra-api` ni el Hyperdrive compartido `nodaltra-postgres`.
 
 ## Producto y operación aún no completos

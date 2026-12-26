@@ -39,3 +39,21 @@ El manifiesto docs/IMPORT_MANIFEST.json registra los repositorios, commits, ruta
 ## Validación del monorepo
 
 El workflow raíz .github/workflows/nodaltra-imported-products.yml activa las comprobaciones de ambos productos desde sus nuevos directorios. Los workflows originales de cada repositorio se preservan dentro de sus snapshots; GitHub Actions no ejecuta workflows almacenados en subcarpetas de productos, por lo que el workflow raíz define los jobs efectivos del monorepo.
+
+## Extensión de migraciones Agro 027–033
+
+La base de `main` ya contiene el pipeline oficial agropecuario y SIAP hasta la migración 026. La rama de importación tenía siete migraciones con contenido idéntico a las que ya estaban en el núcleo (021–027 bajo otra numeración); esos duplicados se omitieron. Las siete migraciones únicas del modelo de red productiva y sus proyecciones se incorporan con la secuencia 027–033:
+
+| Nueva versión | Archivo | Responsabilidad |
+|---|---|---|
+| 027 | `027_agro_producer_buyer_network.sql` | Unidades productivas, ciclos, lotes, mermas, calidad, trazabilidad, ofertas, demanda, coincidencias y reservas. |
+| 028 | `028_agro_business_model_industries.sql` | Industrias y perfiles empresariales agropecuarios. |
+| 029 | `029_agro_runtime_privileges_and_public_views.sql` | Privilegios runtime por clase de tabla y vistas públicas. |
+| 030 | `030_agro_public_views_security_invoker.sql` | Vistas públicas con permisos del invocador. |
+| 031 | `031_agro_public_view_select_only.sql` | Proyecciones de solo lectura. |
+| 032 | `032_agro_public_privilege_allowlist.sql` | Allowlist explícita de privilegios y políticas de ingestión. |
+| 033 | `033_public_projection_refs.sql` | Referencias públicas opacas sin exposición de claves internas. |
+
+El registro central `MIGRATION_FILES` debe ejecutar 001–033 en orden. Las tablas oficiales `nodaltra_agro_ref_*` permanecen en solo lectura para el runtime; las tablas de eventos de merma y trazabilidad admiten INSERT, no UPDATE ni DELETE. La suite PostgreSQL de CI valida RLS/FORCE RLS, permisos append-only y vistas `security_invoker`.
+
+Esta extensión de esquema no realiza ninguna migración contra bases reales por sí sola. Su primera validación debe ser sobre PostgreSQL efímero en CI y después en una base de staging aislada.
