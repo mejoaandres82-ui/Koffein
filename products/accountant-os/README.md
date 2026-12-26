@@ -8,7 +8,7 @@
 - Descubrimiento de membresías y entidades legales.
 - API de documentos: referencias HTTPS privadas al almacenamiento del cliente, listado filtrado y consulta de metadatos con permisos `document.read` / `document.read_own`.
 - Portal web en `apps/portal`: login OIDC/PKCE, workbench documental y circuito de alta de clientes por enlace de un solo uso, checklist inicial de 7 documentos, recepción por referencia externa, revisión del despacho y centro de alertas interno con vencimientos y escalamiento.
-- Migraciones PostgreSQL 0001–0009, incluyendo Continuous Update Intelligence (M27), Day Zero / ciclo de negocio (M28) y base de seguridad/runtime.
+- Migraciones PostgreSQL 0001–0010, incluyendo Continuous Update Intelligence (M27), Day Zero / ciclo de negocio (M28), seguridad/runtime, referencias documentales, intake, notificaciones e integración de eventos Agro.
 - Pruebas PostgreSQL 17 de migraciones, esquema, RLS, aislamiento entre tenants, auditoría append-only y despacho idempotente de notificaciones.
 - Pruebas unitarias y typecheck de la API, más assertions PostgreSQL para invitaciones, notificaciones, RLS y privilegios mínimos.
 - Workflow de despliegue manual protegido por preflight de base dedicada, Hyperdrive y OIDC; R2 está fuera del alcance activo.
@@ -53,7 +53,12 @@ Estos documentos son estrategia y especificación. No cambian el estado operativ
 
 - [Conexión del portal, OIDC y runbook de release](docs/PORTAL_SETUP.md)
 
-## Integración NODALTRA Agro\n\n- [Contrato operativo y runbook de conexión Agro → Accountant](docs/AGRO_ACCOUNTING_INTEGRATION.md)\n- [OpenAPI de la integración](specification/extensions/nodaltra-agro-accounting-integration.openapi.yaml)\n\n## Seguimiento automático
+## Integración NODALTRA Agro
+
+- [Contrato operativo y runbook de conexión Agro → Accountant](docs/AGRO_ACCOUNTING_INTEGRATION.md)
+- [OpenAPI de la integración](specification/extensions/nodaltra-agro-accounting-integration.openapi.yaml)
+
+## Seguimiento automático
 
 - El Worker ejecuta `platform.dispatch_due_client_notifications` mediante un Cron Trigger cada 15 minutos.
 - El motor genera alertas internas para clientes por vencimiento próximo, vencimiento alcanzado y retrasos de 1, 3 y 7 días; para el despacho genera escalamiento de vencimientos y recordatorios de revisión documental atrasada.
