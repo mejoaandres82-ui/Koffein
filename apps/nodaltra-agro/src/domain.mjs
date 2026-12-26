@@ -383,7 +383,7 @@ export function parseSupplierQuote(body){
    if(typeof body.deliveryDestinationConfirmed!=="boolean")throw new AgroInputError("DESTINATION_CONFIRMATION_REQUIRED","Confirma si el proveedor entrega en el destino solicitado.");
    return body.deliveryDestinationConfirmed;
   })(),
-  quoteValidUntil:isoDate(body.quoteValidUntil,"vigencia de cotización"),
+  quoteValidUntil:isoDate(body.quoteValidUntil,"vigencia de cotización",{optional:false}),
   notes:optionalText(body.notes,"notas",2000),
   evidence:parseSupplierEvidence(body.evidence,"cotización"),
   idempotencyKey:idempotencyKey(body.idempotencyKey)
@@ -400,6 +400,19 @@ export function parseSupplierVerification(body){
   throw new AgroInputError("VERSION_REQUIRED","Se requiere la versión actual de la cotización.");
  return {verificationStatus,verificationNotes,evidence,expectedVersion};
 }
+export function parseSupplierAvailabilityCheck(body){
+ const availabilityStatus=enumValue(body.availabilityStatus,["confirmed","unavailable"],"disponibilidad");
+ const availabilityNotes=requiredText(body.availabilityNotes,"notas de disponibilidad",2000);
+ const availabilityQuantity=availabilityStatus==="confirmed"?positiveNumber(body.availabilityQuantity,"volumen confirmado"):null;
+ const evidence=parseSupplierEvidence(body.evidence,"confirmación de disponibilidad",{requireHash:availabilityStatus==="confirmed"});
+ if(availabilityStatus==="confirmed"&&!evidence.length)
+  throw new AgroInputError("AVAILABILITY_EVIDENCE_REQUIRED","Confirmar disponibilidad requiere evidencia HTTPS con SHA-256.");
+ const expectedVersion=Number(body.expectedVersion);
+ if(!Number.isInteger(expectedVersion)||expectedVersion<1)
+  throw new AgroInputError("VERSION_REQUIRED","Se requiere la versión actual de la cotización.");
+ return {availabilityStatus,availabilityQuantity,availabilityNotes,evidence,expectedVersion};
+}
+
 export function parseSupplierQuoteDecision(body){
  const comparisonStatus=enumValue(body.comparisonStatus,["shortlisted","selected","rejected"],"decisión de comparación");
  const buyerApprovalReference=body.buyerApprovalReference==null||body.buyerApprovalReference===""?null:httpsReference(body.buyerApprovalReference,"aprobación del comprador");
