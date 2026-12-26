@@ -13,7 +13,7 @@ test('creates a 256-bit invitation and stores only its digest in a URL fragment'
   const calls = [];
   const tx = { async query(sql, params = []) {
     calls.push({ sql, params });
-    if (sql.includes('SELECT role_id FROM nodaltra_roles')) return { rowCount: 1, rows: [{ role_id: roleId }] };
+    if (sql.includes('SELECT role_id,code FROM nodaltra_roles')) return { rowCount: 1, rows: [{ role_id: roleId, code: 'operator' }] };
     if (sql.includes('SELECT permission_code FROM nodaltra_role_permissions')) return { rowCount: 1, rows: [{ permission_code: 'operations.read' }] };
     if (sql.includes('SELECT location_id FROM nodaltra_locations')) return { rowCount: 1, rows: [{ location_id: 'location-a' }] };
     return { rowCount: 1, rows: [] };
@@ -38,9 +38,25 @@ test('creates a 256-bit invitation and stores only its digest in a URL fragment'
   assert.notEqual(insert.params[3], token);
 });
 
+test('producer invitation opens the simple field portal directly', async () => {
+  const tx = { async query(sql) {
+    if (sql.includes('SELECT role_id,code FROM nodaltra_roles')) return { rowCount:1, rows:[{role_id:roleId,code:'producer'}] };
+    if (sql.includes('SELECT permission_code FROM nodaltra_role_permissions')) return { rowCount:1, rows:[{permission_code:'field.intake.submit'}] };
+    if (sql.includes('SELECT location_id FROM nodaltra_locations')) return { rowCount:1, rows:[{location_id:'location-a'}] };
+    return { rowCount:1, rows:[] };
+  }};
+  const invitation = await createInvitation(tx,{
+    ...base,email:'producer@example.com',roleId,scopeType:'location',
+    appOrigin:'https://app.example.com',permissions:['field.intake.submit']
+  });
+  const url = new URL(invitation.inviteUrl);
+  assert.equal(url.pathname,'/campo');
+  assert.equal(new URLSearchParams(url.hash.slice(1)).has('token'),true);
+});
+
 test('does not allow an inviter to assign permissions they do not hold', async () => {
   const tx = { async query(sql) {
-    if (sql.includes('SELECT role_id FROM nodaltra_roles')) return { rowCount: 1, rows: [{ role_id: roleId }] };
+    if (sql.includes('SELECT role_id,code FROM nodaltra_roles')) return { rowCount: 1, rows: [{ role_id: roleId, code: 'operator' }] };
     if (sql.includes('SELECT permission_code FROM nodaltra_role_permissions')) return { rowCount: 1, rows: [{ permission_code: 'platform.organization.manage' }] };
     return { rowCount: 1, rows: [] };
   }};
