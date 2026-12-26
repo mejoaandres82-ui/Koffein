@@ -130,7 +130,7 @@ $selection$;
 REVOKE ALL ON FUNCTION nodaltra_private.enforce_supplier_quote_selection_readiness() FROM PUBLIC,anon,authenticated,service_role;
 DROP TRIGGER IF EXISTS nodaltra_agro_supplier_quote_selection_readiness ON public.nodaltra_agro_supplier_quotes;
 CREATE TRIGGER nodaltra_agro_supplier_quote_selection_readiness
- BEFORE UPDATE OF comparison_status,availability_status,availability_checked_at,availability_quantity,quantity,quote_valid_until
+ BEFORE INSERT OR UPDATE
  ON public.nodaltra_agro_supplier_quotes
  FOR EACH ROW EXECUTE FUNCTION nodaltra_private.enforce_supplier_quote_selection_readiness();
 

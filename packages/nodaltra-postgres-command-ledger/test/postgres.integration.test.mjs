@@ -155,6 +155,25 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       );
 
       await managedClient.query("UPDATE public.nodaltra_agro_supplier_quotes SET quote_valid_until='2027-02-01' WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2",[managedCaseId,supplierQuoteId]);
+      await managedClient.query('SAVEPOINT supplier_direct_insert_selection_guard');
+      await assert.rejects(
+        () => managedClient.query(\`INSERT INTO public.nodaltra_agro_supplier_quotes
+         (tenant_id,location_id,case_id,quote_id,supplier_name,source_type,product_category,product_name,product_code,
+          grade_or_standard,delivery_destination_confirmed,delivery_from,delivery_until,quote_valid_until,
+          quantity,quantity_unit,unit_price_minor,currency,packaging,supplier_verification_status,
+          verification_notes,verification_evidence,verified_by,verified_at,comparison_status,
+          buyer_approval_reference,buyer_approved_by,buyer_approved_at,idempotency_key,request_sha256,
+          sourcing_spec_version,specification_match_status,specification_findings,created_by)
+         VALUES('tenant-a','location-a',$1,$2,'Proveedor insertado directamente','direct_outreach','crop',
+          'Maíz blanco','MAIZ-B','Grado 2',true,'2027-02-02','2027-02-09','2027-02-01',
+          20,'t',480000,'MXN','Granel','verified','Identidad revisada',
+          '[{"kind":"identity","reference":"https://supplier.example/identity.pdf","sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}]'::jsonb,
+          $4,now(),'selected','https://buyer.example/approval/direct',$4,now(),
+          'quote-direct-selected-0001',$3,1,'compatible','[]'::jsonb,$4)\`,
+          [managedCaseId,'bcbcbcbc-bcbc-4bcb-8bcb-bcbcbcbcbcbc','f'.repeat(64),userA]),
+        /Supplier availability must be confirmed/
+      );
+      await managedClient.query('ROLLBACK TO SAVEPOINT supplier_direct_insert_selection_guard');
       await managedClient.query('SAVEPOINT supplier_spec_match_guard');
       await assert.rejects(
         () => managedClient.query("INSERT INTO public.nodaltra_agro_supplier_quotes(tenant_id,location_id,case_id,quote_id,supplier_name,source_type,product_category,product_name,product_code,grade_or_standard,delivery_destination_confirmed,delivery_from,delivery_until,quantity,quantity_unit,unit_price_minor,currency,packaging,idempotency_key,request_sha256,sourcing_spec_version,specification_match_status,specification_findings,created_by) VALUES('tenant-a','location-a',$1,$2,'Proveedor incompatible','direct_outreach','crop','Maíz blanco','MAIZ-B','Grado 2',true,'2027-02-02','2027-02-09',20,'kg',480000,'MXN','Granel','quote-test-key-0002',$3,1,'compatible','[]'::jsonb,$4)",[managedCaseId,'bcbcbcbc-bcbc-4bcb-8bcb-bcbcbcbcbcbc','c'.repeat(64),userA]),
