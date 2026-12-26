@@ -87,6 +87,18 @@ async function api(path, options={}, retry=true) {
   }
   return body;
 }
+function pendingInvitation() {
+  const params=new URLSearchParams(location.hash.startsWith("#")?location.hash.slice(1):"");
+  const token=params.get("token"),tenantId=params.get("tenantId"),locationId=params.get("locationId");
+  return token&&tenantId&&locationId?{token,tenantId,locationId}:null;
+}
+async function acceptPendingInvitation() {
+  const invitation=pendingInvitation();
+  if (!invitation) return false;
+  await api("/api/members/invitations/accept",{method:"POST",body:JSON.stringify(invitation)},false);
+  history.replaceState(null,"",location.pathname+location.search);
+  return true;
+}
 function showWelcome(message="") {
   document.title="NODALTRA Acompaña — Ayuda para el campo";
   root.innerHTML=
@@ -94,7 +106,7 @@ function showWelcome(message="") {
     '<section class="field-welcome"><span class="field-kicker">AQUÍ TE ACOMPAÑAMOS</span><h1>Tu trabajo en el campo, con más apoyo.</h1>'+
     '<p>No necesitas saber usar tecnología. Cuéntanos qué necesitas y te guiamos paso a paso.</p>'+
     '<button class="field-button field-button-light" type="button" data-action="about">¿Qué hace NODALTRA?</button></section>'+
-    '<section class="field-login"><h2>Entrar a mi espacio</h2><p>Usa la cuenta que te compartió el equipo de NODALTRA.</p>'+
+    '<section class="field-login"><h2>Entrar a mi espacio</h2><p>'+(pendingInvitation()?"Recibiste una invitación. Entra con el correo al que fue enviada.":"Usa la cuenta que te compartió el equipo de NODALTRA.")+'</p>'+
     (message?'<p class="field-error" role="alert">'+esc(message)+'</p>':'')+
     '<form id="field-login-form"><label for="field-email">Correo electrónico</label><input id="field-email" name="email" type="email" autocomplete="username" inputmode="email" required>'+
     '<label for="field-password">Contraseña</label><input id="field-password" name="password" type="password" autocomplete="current-password" required>'+
@@ -121,9 +133,18 @@ function chooseScopeScreen() {
     '<section class="field-card"><span class="field-kicker">TU ESPACIO</span><h1>¿En cuál lugar quieres trabajar?</h1><p>Elige el nombre de tu organización o unidad de trabajo.</p><div class="field-actions">'+scopeOptions()+'</div></section>'+
     '<div id="field-toast" class="field-toast" role="status" aria-live="polite"></div></main>';
 }
+function showNoFieldPermission() {
+  root.innerHTML=
+    '<main class="field-auth"><header class="field-brand"><span class="field-mark">N.</span><span><strong>NODALTRA</strong><small>AYUDA PARA EL CAMPO</small></span></header>'+
+    '<section class="field-login"><span class="field-kicker">ACCESO LIMITADO</span><h1>Tu cuenta todavía no puede enviar solicitudes.</h1>'+
+    '<p>Pide al responsable de tu organización que te habilite el acceso para registrar producción y solicitar servicios. No necesitas crear otra cuenta.</p>'+
+    '<button class="field-button field-button-secondary" data-action="logout" type="button">Salir</button></section>'+
+    '<div id="field-toast" class="field-toast" role="status" aria-live="polite"></div></main>';
+}
 function setScope(scope) {
   state.scope=scope;
   try { localStorage.setItem("nodaltra-field-scope",JSON.stringify({tenantId:scope.tenantId,locationId:scope.locationId})); } catch {}
+  if (!scope.permissions?.includes("operations.manage")) return showNoFieldPermission();
   renderHome();
 }
 function draftKey() {
@@ -365,8 +386,12 @@ function highlightAnswer() {
 async function afterLogin() {
   const identity=await api("/api/auth/me",{},false);
   state.user=identity.user;
-  state.scopes=identity.scopes||[];
-  if (!state.scopes.length) { showNoScope(); return; }
+  state.scopes=(identity.scopes||[]).filter(scope=>scope.permissions?.includes("operations.manage"));
+  if (!state.scopes.length) {
+    if ((identity.scopes||[]).length) showNoFieldPermission();
+    else showNoScope();
+    return;
+  }
   let saved=null;
   try { saved=JSON.parse(localStorage.getItem("nodaltra-field-scope")||"null"); } catch {}
   state.scope=state.scopes.find(scope=>scope.tenantId===saved?.tenantId&&scope.locationId===saved?.locationId)||null;
@@ -376,8 +401,17 @@ async function afterLogin() {
 }
 async function start() {
   showWelcome();
-  try { await afterLogin(); }
-  catch(error) {
+  try {
+    if (pendingInvitation()) {
+      try {
+        await api("/api/auth/me",{},false);
+        await acceptPendingInvitation();
+      } catch(error) {
+        if (error.status!==401) throw error;
+      }
+    }
+    await afterLogin();
+  } catch(error) {
     if (error.status===401) return showWelcome();
     showWelcome(error.message||"No se pudo conectar. Revisa tu conexión e intenta de nuevo.");
   }
@@ -393,6 +427,7 @@ root.addEventListener("submit",async event=>{
       email:form.elements.email.value.trim(),
       password:form.elements.password.value
     })},false);
+    if (pendingInvitation()) await acceptPendingInvitation();
     await afterLogin();
   } catch(error) {
     showWelcome(error.message||"No se pudo iniciar sesión.");
