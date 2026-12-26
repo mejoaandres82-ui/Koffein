@@ -80,11 +80,11 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
      VALUES
      ('tenant-a','location-a','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa01','SNIIM_QRO','MX-QRO','QRO_MERCADO_ABASTO','tomate_saladette','Michoacán','Primera',3,1,'test','insufficient_data',repeat('a',64),'[]'::jsonb,'{}'::jsonb,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
      ('tenant-b','location-b','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb01','SNIIM_QRO','MX-QRO','QRO_MERCADO_ABASTO','tomate_saladette','Michoacán','Primera',3,1,'test','insufficient_data',repeat('b',64),'[]'::jsonb,'{}'::jsonb,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')`);
-     await admin.query(\`INSERT INTO nodaltra_agro_climate_request_events
+     await admin.query(`INSERT INTO nodaltra_agro_climate_request_events
       (tenant_id,location_id,event_id,request_id,production_unit_id,provider_code,event_type,consent_policy_version,requested_parameters,created_by)
       VALUES
       ('tenant-a','location-a','dddddddd-dddd-4ddd-8ddd-dddddddddd01','eeeeeeee-eeee-4eee-8eee-eeeeeeeeee01','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa01','NASA_POWER','consent_granted','climate-external-provider-v1','["T2M","PRECTOTCORR"]'::jsonb,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
-      ('tenant-b','location-b','dddddddd-dddd-4ddd-8ddd-dddddddddd02','eeeeeeee-eeee-4eee-8eee-eeeeeeeeee02','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','NASA_POWER','consent_granted','climate-external-provider-v1','["T2M","PRECTOTCORR"]'::jsonb,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')\`);
+      ('tenant-b','location-b','dddddddd-dddd-4ddd-8ddd-dddddddddd02','eeeeeeee-eeee-4eee-8eee-eeeeeeeeee02','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','NASA_POWER','consent_granted','climate-external-provider-v1','["T2M","PRECTOTCORR"]'::jsonb,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')`);
     await admin.query("INSERT INTO nodaltra_memberships(tenant_id,membership_id,user_id,email,display_name) VALUES ('tenant-a','11111111-1111-4111-8111-111111111111',$1,'a@example.com','User A'),('tenant-b','22222222-2222-4222-8222-222222222222',$2,'b@example.com','User B')",[userA,userB]);
     const migration015 = await readFile(new URL("../migrations/015_business_model_profiles.sql", import.meta.url), "utf8");
     await admin.query(migration015);

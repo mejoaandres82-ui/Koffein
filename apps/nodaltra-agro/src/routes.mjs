@@ -365,9 +365,9 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
   const consent=object(await read(c,2048));
   if(consent.externalProviderConsent!==true)fail("CLIMATE_EXTERNAL_CONSENT_REQUIRED","Confirma que autorizas enviar las coordenadas de esta unidad a NASA POWER antes de consultar.",403);
   const unit=await scoped(c,"agro.read",async(db,a)=>{
-   const q=await db.query(\`SELECT production_unit_id AS "productionUnitId",name,latitude,longitude
+   const q=await db.query(`SELECT production_unit_id AS "productionUnitId",name,latitude,longitude
     FROM public.nodaltra_agro_production_units
-    WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3 AND status='active'\`,
+    WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3 AND status='active'`,
     [a.tenantId,a.locationId,productionUnitId]);
    return q.rows[0]||null;
   });
@@ -376,12 +376,12 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
   const requestId=randomUUID(),consentVersion="climate-external-provider-v1";
   const recordEvent=async(eventType,providerHttpStatus=null,responseSha256=null)=>{
    try{
-    await scoped(c,"agro.read",async(db,a,u)=>db.query(\`
+    await scoped(c,"agro.read",async(db,a,u)=>db.query(`
      INSERT INTO public.nodaltra_agro_climate_request_events
       (tenant_id,location_id,event_id,request_id,production_unit_id,provider_code,event_type,
        consent_policy_version,requested_parameters,provider_http_status,response_sha256,created_by)
      VALUES($1,$2,$3,$4,$5,'NASA_POWER',$6,$7,$8::jsonb,$9,$10,$11)
-    \`,[a.tenantId,a.locationId,randomUUID(),requestId,productionUnitId,eventType,consentVersion,
+    `,[a.tenantId,a.locationId,randomUUID(),requestId,productionUnitId,eventType,consentVersion,
       JSON.stringify(CLIMATE_PARAMETERS.map(x=>x.code)),providerHttpStatus,responseSha256,u.userId]));
    }catch(error){fail("CLIMATE_AUDIT_UNAVAILABLE","No se pudo registrar el consentimiento y la consulta climática; no se compartirán los datos.",503);}
   };
