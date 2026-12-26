@@ -141,12 +141,6 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
 
       // Buyer sourcing specification is tenant/case scoped and explicitly confirmed.
 
-      await managedClient.query('SAVEPOINT rfq_freeze_specification_guard');
-      await assert.rejects(
-       ()=>managedClient.query("UPDATE public.nodaltra_agro_sourcing_specifications SET product_name='Maíz modificado',version=version+1 WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1",[managedCaseId]),
-       /frozen after first supplier quote or RFQ outreach/
-      );
-      await managedClient.query('ROLLBACK TO SAVEPOINT rfq_freeze_specification_guard');
       const supplierQuoteId = 'acacacac-acac-4cac-8cac-acacacacacac';
       await managedClient.query(
         "INSERT INTO public.nodaltra_agro_sourcing_specifications(tenant_id,location_id,case_id,product_category,product_name,product_code,grade_or_standard,requested_quantity,quantity_unit,currency,packaging,destination_state_code,destination_description,delivery_from,delivery_until,version,idempotency_key,request_sha256,confirmed_by) VALUES('tenant-a','location-a',$1,'crop','Maíz blanco','MAIZ-B','Grado 2',20,'t','MXN','Granel','MX-QRO','Parque industrial Querétaro','2027-02-01','2027-02-10',1,'spec-test-key-0001',$2,$3)",
@@ -170,6 +164,13 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
        "INSERT INTO public.nodaltra_agro_supplier_outreach_events(tenant_id,location_id,case_id,outreach_id,event_id,event_type,after_status,specification_version,request_sha256,details,actor_id) VALUES('tenant-a','location-a',$1,$2,$3,'outreach_created','draft',1,$4,$5::jsonb,$6)",
        [managedCaseId,outreachId,outreachEventCreatedId,outreachRequestSha,JSON.stringify({supplierName:'Productor candidato',contactChannel:'email'}),userA]
       );
+      await managedClient.query('SAVEPOINT rfq_freeze_specification_guard');
+      await assert.rejects(
+       ()=>managedClient.query("UPDATE public.nodaltra_agro_sourcing_specifications SET product_name='Maíz modificado',version=version+1 WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1",[managedCaseId]),
+       /frozen after first supplier quote or RFQ outreach/
+      );
+      await managedClient.query('ROLLBACK TO SAVEPOINT rfq_freeze_specification_guard');
+
       await managedClient.query('SAVEPOINT rfq_event_state_guard');
       await assert.rejects(
        ()=>managedClient.query("INSERT INTO public.nodaltra_agro_supplier_outreach_events(tenant_id,location_id,case_id,outreach_id,event_id,event_type,before_status,after_status,specification_version,request_sha256,details,actor_id) VALUES('tenant-a','location-a',$1,$2,gen_random_uuid(),'outreach_sent','draft','sent',1,$3,'{}'::jsonb,$4)",
