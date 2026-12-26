@@ -145,6 +145,7 @@ app.post("/api/field/intakes", async context => {
   const env = context.env || {};
   requireOrigin(context, env);
   const user = await requireUser(context, env);
+  const verifiedEmail = await requireVerifiedEmail(context, env, user);
   const body = ensureBodyObject(await readJson(context, 16 * 1024));
   const intake = normalizeFieldIntake(body);
   const saved = await withAuthorizedScope(
@@ -156,10 +157,34 @@ app.post("/api/field/intakes", async context => {
       tenantId: authorization.tenantId,
       locationId: authorization.locationId,
       userId: user.userId,
+      userEmail: verifiedEmail,
+      userName: user.displayName,
       intake
     })
   );
   return context.json({ ok: true, intake: saved }, saved.duplicate ? 200 : 201);
+});
+
+app.get("/api/field/intakes", async context => {
+  const env = context.env || {};
+  const user = await requireUser(context, env);
+  const intakes = await withAuthorizedScope(
+    env,
+    user,
+    scopeHeaders(context),
+    "operations.manage",
+    async (client, authorization) => {
+      const result = await client.query(
+        "SELECT intake_id AS \"intakeId\",intake_type AS \"intakeType\",payload,status," +
+        "created_by_email AS \"createdByEmail\",created_by_name AS \"createdByName\",created_at AS \"createdAt\" " +
+        "FROM public.nodaltra_field_intakes WHERE tenant_id=$1 AND location_id=$2 " +
+        "ORDER BY created_at DESC LIMIT 100",
+        [authorization.tenantId, authorization.locationId]
+      );
+      return result.rows;
+    }
+  );
+  return context.json({ intakes });
 });
 
 // Official INEGI/SIAP/SNIIM reference intelligence. Read-only for tenant users.
