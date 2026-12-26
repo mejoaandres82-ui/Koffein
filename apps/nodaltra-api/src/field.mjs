@@ -144,7 +144,7 @@ function showNoFieldPermission() {
 function setScope(scope) {
   state.scope=scope;
   try { localStorage.setItem("nodaltra-field-scope",JSON.stringify({tenantId:scope.tenantId,locationId:scope.locationId})); } catch {}
-  if (!scope.permissions?.includes("operations.manage")) return showNoFieldPermission();
+  if (!scope.permissions?.includes("field.intake.submit")) return showNoFieldPermission();
   renderHome();
 }
 function draftKey() {
@@ -386,7 +386,7 @@ function highlightAnswer() {
 async function afterLogin() {
   const identity=await api("/api/auth/me",{},false);
   state.user=identity.user;
-  state.scopes=(identity.scopes||[]).filter(scope=>scope.permissions?.includes("operations.manage"));
+  state.scopes=(identity.scopes||[]).filter(scope=>scope.permissions?.includes("field.intake.submit"));
   if (!state.scopes.length) {
     if ((identity.scopes||[]).length) showNoFieldPermission();
     else showNoScope();
