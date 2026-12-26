@@ -104,6 +104,32 @@ test("guarda con parámetros, nunca acepta scope del navegador y devuelve un rec
   ]);
 });
 
+test("reintentar el mismo folio y payload devuelve el recibo existente sin duplicar", async () => {
+  let calls = 0;
+  const saved = { intakeId, intakeType: "sale_request", payload: { product: "Maíz", quantity: 5 }, status: "received", createdAt: "2026-12-26T00:00:00.000Z" };
+  const client = { query: async sql => {
+    calls += 1;
+    if (calls === 1) return { rowCount: 0, rows: [] };
+    return { rowCount: 1, rows: [saved] };
+  }};
+  const intake = normalizeFieldIntake({ intakeId, intakeType: "sale_request", product: "Maíz", quantity: 5 });
+  const result = await storeFieldIntake(client, { tenantId:"t", locationId:"l", userId:"9e0a8c18-e5b8-4f86-b6f8-a2e5bcb4b151", userEmail:"p@example.com", intake });
+  assert.equal(result.duplicate, true);
+  assert.equal(calls, 2);
+});
+
+test("reutilizar un folio con contenido distinto devuelve conflicto", async () => {
+  const client = { query: async (sql) => sql.startsWith("INSERT")
+    ? { rowCount: 0, rows: [] }
+    : { rowCount: 1, rows: [{ intakeId, intakeType:"sale_request", payload:{ product:"Frijol" }, status:"received", createdAt:"2026-12-26T00:00:00.000Z" }] }
+  };
+  const intake = normalizeFieldIntake({ intakeId, intakeType:"sale_request", product:"Maíz" });
+  await assert.rejects(
+    storeFieldIntake(client,{tenantId:"t",locationId:"l",userId:"9e0a8c18-e5b8-4f86-b6f8-a2e5bcb4b151",userEmail:"p@example.com",intake}),
+    { code:"IDEMPOTENCY_CONFLICT", status:409 }
+  );
+});
+
 test("una colisión de folio de otra persona no revela el registro", async () => {
   let calls = 0;
   const client = { query: async () => {
