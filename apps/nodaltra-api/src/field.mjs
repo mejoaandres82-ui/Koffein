@@ -384,7 +384,7 @@ function highlightAnswer() {
   if (target.focus) target.focus({preventScroll:true});
 }
 async function afterLogin() {
-  const identity=await api("/api/auth/me",{},false);
+  const identity=await api("/api/auth/me");
   state.user=identity.user;
   state.scopes=(identity.scopes||[]).filter(scope=>scope.permissions?.includes("field.intake.submit"));
   if (!state.scopes.length) {
