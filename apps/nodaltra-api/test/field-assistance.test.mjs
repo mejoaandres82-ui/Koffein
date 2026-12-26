@@ -84,18 +84,23 @@ test("guarda con parámetros, nunca acepta scope del navegador y devuelve un rec
     tenantId: "tenant-from-session",
     locationId: "location-from-session",
     userId: "9e0a8c18-e5b8-4f86-b6f8-a2e5bcb4b151",
+    userEmail: "productor@example.com",
+    userName: "Productor de prueba",
     intake
   });
   assert.equal(result.status, "received");
   assert.equal(result.duplicate, false);
   assert.equal(calls.length, 1);
-  assert.match(calls[0].sql, /VALUES \(\$1,\$2,\$3,\$4,\$5,\$6::jsonb\)/);
-  assert.deepEqual(calls[0].params.slice(0, 5), [
+  assert.match(calls[0].sql, /VALUES \(\$1,\$2,\$3,\$4,\$5,\$6,\$7,\$8::jsonb\)/);
+  assert.deepEqual(calls[0].params, [
     "tenant-from-session",
     "location-from-session",
     intakeId,
     "9e0a8c18-e5b8-4f86-b6f8-a2e5bcb4b151",
-    "production_record"
+    "productor@example.com",
+    "Productor de prueba",
+    "production_record",
+    JSON.stringify(intake.payload)
   ]);
 });
 
