@@ -1,5 +1,5 @@
 -- NODALTRA Acompaña: producer-submitted requests and guided workflow outcomes.
--- Runtime writes are append-only; users can only see their own submissions in their active scope.
+-- Producers see their own submissions; team managers may review requests within their authorized scope.
 
 CREATE TABLE IF NOT EXISTS public.nodaltra_field_intakes (
   tenant_id text NOT NULL,
