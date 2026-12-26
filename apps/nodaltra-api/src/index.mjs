@@ -92,7 +92,8 @@ app.use("*", async (context, next) => {
         path.startsWith("/api/inventory/") ||
         path.startsWith("/api/catalog/") ||
         path.startsWith("/api/members/invitations") ||
-        /^\/api\/devices\/[^/]+\/revoke$/.test(path)
+        /^\/api\/devices\/[^/]+\/revoke$/.test(path) ||
+        path.startsWith("/api/agro/")
       ) {
         bindingName = "MUTATION_LIMITER";
         keyPrefix = "mutations";
@@ -342,10 +343,11 @@ app.post("/api/platform/bootstrap", async context => {
   const roleId = randomUUID();
   const bindingId = randomUUID();
   const roles = [
-    { roleId, code: "owner", name: "Propietario", permissions: ["operations.read", "operations.manage", "team.manage", "platform.organization.manage", "catalog.manage"] },
-    { roleId: randomUUID(), code: "manager", name: "Gerente", permissions: ["operations.read", "operations.manage", "team.manage", "catalog.manage"] },
-    { roleId: randomUUID(), code: "operator", name: "Operador", permissions: ["operations.read", "operations.manage"] },
-    { roleId: randomUUID(), code: "viewer", name: "Solo lectura", permissions: ["operations.read"] }
+    { roleId, code: "owner", name: "Propietario", permissions: ["operations.read", "operations.manage", "team.manage", "platform.organization.manage", "catalog.manage", "agro.read", "agro.manage"] },
+    { roleId: randomUUID(), code: "manager", name: "Gerente", permissions: ["operations.read", "operations.manage", "team.manage", "catalog.manage", "agro.read", "agro.manage"] },
+    { roleId: randomUUID(), code: "operator", name: "Operador", permissions: ["operations.read", "operations.manage", "agro.read", "agro.manage"] },
+    { roleId: randomUUID(), code: "viewer", name: "Solo lectura", permissions: ["operations.read", "agro.read"] },
+    { roleId: randomUUID(), code: "quality_inspector", name: "Inspector de calidad", permissions: ["agro.read", "agro.quality.verify"] }
   ];
   await withTransaction(getPool(context.env || {}), async client => {
     await client.query("SELECT set_config('app.user_id',$1,true)", [user.userId]);

@@ -1,0 +1,27 @@
+{
+  "name": "@nodaltra/agro-workbench",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.0"
+  },
+  "scripts": {
+    "dev": "cf dev",
+    "build": "vite build",
+    "test": "node --check src/index.mjs && node --check src/routes.mjs && node --check src/domain.mjs && node --check src/intelligence.mjs && node --check src/climate.mjs && node --test",
+    "check:deploy": "node scripts/check-deploy-config.mjs",
+    "check:budget": "node scripts/check-bundle-budget.mjs",
+    "deploy": "npm run check:deploy && cf deploy"
+  },
+  "dependencies": {
+    "hono": "4.13.24",
+    "jose": "6.3.1",
+    "pg": "8.16.3"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.0",
+    "cf": "1.0.0",
+    "vite": "8.3.0"
+  }
+}
