@@ -363,6 +363,7 @@ export function parseSupplierQuote(body){
  const freightMinor=body.freightMinor==null||body.freightMinor===""?null:minorUnits(body.freightMinor,"flete",{allowZero:true});
  const otherCostsMinor=body.otherCostsMinor==null||body.otherCostsMinor===""?null:minorUnits(body.otherCostsMinor,"otros cargos",{allowZero:true});
  return {
+  outreachId:body.outreachId==null||body.outreachId===""?null:(()=>{if(!isUuid(body.outreachId))throw new AgroInputError("INVALID_RFQ_ID","El RFQ de origen no tiene un identificador válido.");return body.outreachId;})(),
   supplierName:requiredText(body.supplierName,"proveedor",180),
   sourceType:enumValue(body.sourceType,["producer_network","referral","direct_outreach","supplier_submission","other"],"origen del proveedor","direct_outreach"),
   supplierContact:optionalText(body.supplierContact,"contacto del proveedor",240),
