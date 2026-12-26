@@ -58,6 +58,7 @@ test("rechaza tipos, folios, unidades, cantidades y fechas inválidos", () => {
     { intakeId, intakeType: "admin_command", product: "Maíz" },
     { intakeId, intakeType: "sale_request", product: "Maíz", unit: "pesos" },
     { intakeId, intakeType: "sale_request", product: "Maíz", quantity: -4 },
+    { intakeId, intakeType: "sale_request", product: "Maíz", quantity: true },
     { intakeId, intakeType: "production_record", product: "Maíz", observedOn: "2026-02-31" },
     { intakeId, intakeType: "support_request", topic: "admin" }
   ];
