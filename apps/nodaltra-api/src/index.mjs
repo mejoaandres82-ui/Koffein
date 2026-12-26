@@ -172,7 +172,7 @@ app.get("/api/field/intakes", async context => {
     env,
     user,
     scopeHeaders(context),
-    "operations.manage",
+    "team.manage",
     async (client, authorization) => {
       const result = await client.query(
         "SELECT intake_id AS \"intakeId\",intake_type AS \"intakeType\",payload,status," +
