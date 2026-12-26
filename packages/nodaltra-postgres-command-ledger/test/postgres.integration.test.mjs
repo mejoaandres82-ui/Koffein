@@ -259,6 +259,28 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
        /Confirmed availability requires sufficient volume, actor, timestamp and notes/
       );
       await managedClient.query('ROLLBACK TO SAVEPOINT supplier_availability_future_guard');
+      await managedClient.query('SAVEPOINT supplier_unavailable_evidence_guard');
+      await assert.rejects(
+       () => managedClient.query(`UPDATE public.nodaltra_agro_supplier_quotes
+        SET comparison_status='shortlisted',buyer_approval_reference=NULL,buyer_approved_by=NULL,
+         buyer_approved_at=NULL,availability_status='unavailable',availability_quantity=NULL,
+         availability_checked_at=now(),availability_checked_by=$3,
+         availability_notes='El proveedor informó que no hay inventario.',
+         availability_evidence=$4::jsonb
+        WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2`,
+        [managedCaseId,supplierQuoteId,userA,availabilityEvidence]),
+       /cannot retain availability evidence/
+      );
+      await managedClient.query('ROLLBACK TO SAVEPOINT supplier_unavailable_evidence_guard');
+      await managedClient.query('SAVEPOINT supplier_buyer_approval_https_guard');
+      await assert.rejects(
+       () => managedClient.query(`UPDATE public.nodaltra_agro_supplier_quotes
+        SET buyer_approval_reference='http://buyer.example/approval/invalid'
+        WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2`,
+        [managedCaseId,supplierQuoteId]),
+       /Buyer approval requires an HTTPS reference/
+      );
+      await managedClient.query('ROLLBACK TO SAVEPOINT supplier_buyer_approval_https_guard');
 
       await managedClient.query(`UPDATE public.nodaltra_agro_supplier_quotes
        SET comparison_status='shortlisted',buyer_approval_reference=NULL,buyer_approved_by=NULL,
