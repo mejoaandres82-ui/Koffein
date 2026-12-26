@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS public.nodaltra_agro_supplier_outreach (
  request_sha256 char(64) NOT NULL CHECK(request_sha256 ~ '^[0-9a-f]{64}$'),
  version integer NOT NULL DEFAULT 1 CHECK(version>0),created_by uuid NOT NULL,updated_by uuid,
  created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),
- PRIMARY KEY(tenant_id,location_id,outreach_id),UNIQUE(tenant_id,location_id,case_id,idempotency_key),
+ PRIMARY KEY(tenant_id,location_id,outreach_id),UNIQUE(tenant_id,location_id,case_id,outreach_id),UNIQUE(tenant_id,location_id,case_id,idempotency_key),
  FOREIGN KEY(tenant_id,location_id,case_id) REFERENCES public.nodaltra_agro_cases(tenant_id,location_id,case_id) ON DELETE RESTRICT,
  FOREIGN KEY(tenant_id,location_id,case_id,sourcing_spec_version) REFERENCES public.nodaltra_agro_sourcing_specifications(tenant_id,location_id,case_id,version) ON UPDATE RESTRICT ON DELETE RESTRICT,
  CHECK(response_due_at>created_at),
@@ -40,9 +40,9 @@ CREATE TABLE IF NOT EXISTS public.nodaltra_agro_supplier_outreach_events (
  event_type text NOT NULL CHECK(event_type IN ('outreach_created','outreach_sent','outreach_responded','outreach_declined','outreach_no_response','outreach_cancelled')),
  before_status text,after_status text NOT NULL CHECK(after_status IN ('draft','sent','responded','declined','no_response','cancelled')),
  specification_version integer NOT NULL CHECK(specification_version>0),request_sha256 char(64) NOT NULL CHECK(request_sha256 ~ '^[0-9a-f]{64}$'),
- details jsonb NOT NULL DEFAULT '{}'::jsonb CHECK(jsonb_typeof(details)='object'),actor_id uuid NOT NULL,occurred_at timestamptz NOT NULL DEFAULT now(),
+ details jsonb NOT NULL DEFAULT '{}'::jsonb CHECK(jsonb_typeof(details)='object' AND NOT(details ? 'supplierContact') AND NOT(details ? 'contact')),actor_id uuid NOT NULL,occurred_at timestamptz NOT NULL DEFAULT now(),
  PRIMARY KEY(tenant_id,location_id,event_id),
- FOREIGN KEY(tenant_id,location_id,outreach_id) REFERENCES public.nodaltra_agro_supplier_outreach(tenant_id,location_id,outreach_id) ON DELETE RESTRICT,
+ FOREIGN KEY(tenant_id,location_id,case_id,outreach_id) REFERENCES public.nodaltra_agro_supplier_outreach(tenant_id,location_id,case_id,outreach_id) ON DELETE RESTRICT,
  FOREIGN KEY(tenant_id,location_id,case_id) REFERENCES public.nodaltra_agro_cases(tenant_id,location_id,case_id) ON DELETE RESTRICT
 );
 CREATE INDEX IF NOT EXISTS nodaltra_agro_supplier_outreach_events_timeline ON public.nodaltra_agro_supplier_outreach_events(tenant_id,location_id,case_id,occurred_at DESC);
@@ -63,6 +63,41 @@ REVOKE ALL ON FUNCTION nodaltra_private.reject_agro_supplier_outreach_event_muta
 DROP TRIGGER IF EXISTS nodaltra_agro_supplier_outreach_events_append_only ON public.nodaltra_agro_supplier_outreach_events;
 CREATE TRIGGER nodaltra_agro_supplier_outreach_events_append_only BEFORE UPDATE OR DELETE ON public.nodaltra_agro_supplier_outreach_events
  FOR EACH ROW EXECUTE FUNCTION nodaltra_private.reject_agro_supplier_outreach_event_mutation();
+CREATE OR REPLACE FUNCTION nodaltra_private.enforce_agro_supplier_outreach_event_integrity()
+RETURNS trigger LANGUAGE plpgsql SET search_path=''
+AS $event$
+DECLARE current_status text; current_version integer; current_sha char(64);
+BEGIN
+ SELECT outreach_status,sourcing_spec_version,request_sha256
+ INTO current_status,current_version,current_sha
+ FROM public.nodaltra_agro_supplier_outreach
+ WHERE tenant_id=NEW.tenant_id AND location_id=NEW.location_id
+   AND case_id=NEW.case_id AND outreach_id=NEW.outreach_id;
+ IF NOT FOUND THEN
+  RAISE EXCEPTION 'Supplier outreach event has no matching RFQ' USING ERRCODE='23503';
+ END IF;
+ IF current_version<>NEW.specification_version OR current_sha<>NEW.request_sha256 THEN
+  RAISE EXCEPTION 'Supplier outreach event does not match the RFQ version/hash' USING ERRCODE='23514';
+ END IF;
+ IF NOT (
+  (NEW.event_type='outreach_created' AND NEW.before_status IS NULL AND NEW.after_status='draft' AND current_status='draft')
+  OR (NEW.event_type='outreach_sent' AND NEW.before_status='draft' AND NEW.after_status='sent' AND current_status='sent')
+  OR (NEW.event_type='outreach_responded' AND NEW.before_status='sent' AND NEW.after_status='responded' AND current_status='responded')
+  OR (NEW.event_type='outreach_declined' AND NEW.before_status='sent' AND NEW.after_status='declined' AND current_status='declined')
+  OR (NEW.event_type='outreach_no_response' AND NEW.before_status='sent' AND NEW.after_status='no_response' AND current_status='no_response')
+  OR (NEW.event_type='outreach_cancelled' AND NEW.before_status IN ('draft','sent') AND NEW.after_status='cancelled' AND current_status='cancelled')
+ ) THEN
+  RAISE EXCEPTION 'Supplier outreach event does not match the RFQ state transition' USING ERRCODE='23514';
+ END IF;
+ RETURN NEW;
+END;
+$event$;
+REVOKE ALL ON FUNCTION nodaltra_private.enforce_agro_supplier_outreach_event_integrity() FROM PUBLIC,anon,authenticated,service_role;
+DROP TRIGGER IF EXISTS nodaltra_agro_supplier_outreach_event_integrity ON public.nodaltra_agro_supplier_outreach_events;
+CREATE TRIGGER nodaltra_agro_supplier_outreach_event_integrity
+ BEFORE INSERT ON public.nodaltra_agro_supplier_outreach_events
+ FOR EACH ROW EXECUTE FUNCTION nodaltra_private.enforce_agro_supplier_outreach_event_integrity();
+
 CREATE OR REPLACE FUNCTION nodaltra_private.enforce_agro_supplier_outreach_transition()
 RETURNS trigger LANGUAGE plpgsql SET search_path=''
 AS $outreach$
@@ -115,3 +150,21 @@ REVOKE ALL ON FUNCTION nodaltra_private.enforce_agro_supplier_outreach_transitio
 DROP TRIGGER IF EXISTS nodaltra_agro_supplier_outreach_transition ON public.nodaltra_agro_supplier_outreach;
 CREATE TRIGGER nodaltra_agro_supplier_outreach_transition BEFORE INSERT OR UPDATE ON public.nodaltra_agro_supplier_outreach
  FOR EACH ROW EXECUTE FUNCTION nodaltra_private.enforce_agro_supplier_outreach_transition();
+
+CREATE OR REPLACE FUNCTION nodaltra_private.freeze_sourcing_specification_after_quote()
+RETURNS trigger LANGUAGE plpgsql SET search_path=''
+AS $freeze$
+BEGIN
+ IF EXISTS(
+  SELECT 1 FROM public.nodaltra_agro_supplier_quotes
+  WHERE tenant_id=OLD.tenant_id AND location_id=OLD.location_id AND case_id=OLD.case_id
+ ) OR EXISTS(
+  SELECT 1 FROM public.nodaltra_agro_supplier_outreach
+  WHERE tenant_id=OLD.tenant_id AND location_id=OLD.location_id AND case_id=OLD.case_id
+ ) THEN
+  RAISE EXCEPTION 'Sourcing specification is frozen after first supplier quote or RFQ outreach' USING ERRCODE='55000';
+ END IF;
+ RETURN NEW;
+END;
+$freeze$;
+REVOKE ALL ON FUNCTION nodaltra_private.freeze_sourcing_specification_after_quote() FROM PUBLIC,anon,authenticated,service_role;

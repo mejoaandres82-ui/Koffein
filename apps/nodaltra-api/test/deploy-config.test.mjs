@@ -26,7 +26,7 @@ test("deploy preflight accepts the complete, checksum-tracked migration series",
   assert.match(result.stdout, new RegExp(`${MIGRATION_FILES.length} migraciones versionadas disponibles`));
   assert.equal(MIGRATION_FILES.at(-1), "040_agro_supplier_outreach_tracking.sql");
   assert.match(result.stdout, /001, 002, 003/);
-  assert.match(result.stdout, /032, 033, 034, 035, 036, 037, 038, 039/);
+  assert.match(result.stdout, /032, 033, 034, 035, 036, 037, 038, 039, 040/);
   assert.equal(result.stdout.includes(baseEnv.SUPABASE_PUBLISHABLE_KEY), false);
 });
 
