@@ -51,6 +51,19 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       authenticated_update: false, service_delete: false,
       app_read: true, app_insert: false, ingest_insert: true, ingest_source_insert: false
     });
+    const fieldIntakePrivileges = await admin.query(`
+      SELECT
+        has_table_privilege('nodaltra_app','public.nodaltra_field_intakes','SELECT') AS app_read,
+        has_table_privilege('nodaltra_app','public.nodaltra_field_intakes','INSERT') AS app_insert,
+        has_table_privilege('nodaltra_app','public.nodaltra_field_intakes','UPDATE') AS app_update,
+        has_table_privilege('nodaltra_app','public.nodaltra_field_intakes','DELETE') AS app_delete,
+        has_table_privilege('authenticated','public.nodaltra_field_intakes','SELECT') AS authenticated_read,
+        has_table_privilege('anon','public.nodaltra_field_intakes','INSERT') AS anon_insert
+    `);
+    assert.deepEqual(fieldIntakePrivileges.rows[0], {
+      app_read: true, app_insert: true, app_update: false, app_delete: false,
+      authenticated_read: false, anon_insert: false
+    });
     const ingestRole = await admin.query("SELECT rolsuper,rolbypassrls,rolcanlogin FROM pg_roles WHERE rolname='nodaltra_agro_ingest'");
     assert.deepEqual(ingestRole.rows[0], { rolsuper: false, rolbypassrls: false, rolcanlogin: false });
     const agroEventPrivileges = await admin.query(`
@@ -129,12 +142,13 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     });
     const userA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
     const userB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+    const userC = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
     await admin.query("INSERT INTO nodaltra_tenants(tenant_id,name) VALUES ('tenant-a','Tenant A'),('tenant-b','Tenant B'),('tenant-c','Tenant C')");
     const modelProfile = { schemaVersion:1, industryCode:"restaurant", organizationStructure:"single_location", enabledModules:["identity_access","catalog_basic","orders_basic","kitchen_kds","inventory_ingredient_ledger"], settings:{ currencyCode:"MXN", timeZone:"America/Mexico_City", channels:["counter","pickup"], inventoryMode:"ingredients" } };
     await admin.query("INSERT INTO nodaltra_business_model_profiles(tenant_id,schema_version,industry_code,organization_structure,revision,profile_json,updated_by) VALUES ('tenant-a',1,'restaurant','single_location',1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
     await admin.query("INSERT INTO nodaltra_business_model_profile_revisions(tenant_id,revision,schema_version,profile_json,changed_by) VALUES ('tenant-a',1,1,$1::jsonb,$2)",[JSON.stringify(modelProfile),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']);
 
-    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions','nodaltra_supplier_accounts','nodaltra_supplier_items','nodaltra_purchase_orders','nodaltra_purchase_order_lines','nodaltra_goods_receipts','nodaltra_goods_receipt_lines','nodaltra_carriers','nodaltra_logistics_routes','nodaltra_shipments','nodaltra_route_stops','nodaltra_shipment_events','nodaltra_payment_records','nodaltra_payment_events','nodaltra_reconciliation_batches','nodaltra_reconciliation_lines','nodaltra_b2b_listings','nodaltra_b2b_orders','nodaltra_b2b_order_lines','nodaltra_b2b_order_events','nodaltra_platform_state','nodaltra_schema_migrations','nodaltra_agro_ref_sources','nodaltra_agro_ref_indicators','nodaltra_agro_ref_market_quotes','nodaltra_agro_ref_livestock_production','nodaltra_agro_ref_ingestion_runs','nodaltra_agro_production_units','nodaltra_agro_production_cycles','nodaltra_agro_lots','nodaltra_agro_loss_events','nodaltra_agro_quality_checks','nodaltra_agro_traceability_events','nodaltra_agro_supply_offers','nodaltra_agro_demand_requests','nodaltra_agro_matches','nodaltra_agro_order_reservations'];
+    const protectedTables = ['nodaltra_devices','nodaltra_aggregate_versions','nodaltra_command_receipts','nodaltra_domain_events','nodaltra_outbox','nodaltra_catalog_items','nodaltra_orders','nodaltra_order_lines','nodaltra_catalog_sync_state','nodaltra_consumer_inbox','nodaltra_kitchen_tickets','nodaltra_kitchen_ticket_lines','nodaltra_kitchen_ticket_transitions','nodaltra_tenants','nodaltra_locations','nodaltra_memberships','nodaltra_roles','nodaltra_role_permissions','nodaltra_membership_role_bindings','nodaltra_inventory_items','nodaltra_inventory_balances','nodaltra_product_recipes','nodaltra_product_recipe_lines','nodaltra_inventory_movements','nodaltra_invitations','nodaltra_catalog_control','nodaltra_business_model_profiles','nodaltra_business_model_profile_revisions','nodaltra_supplier_accounts','nodaltra_supplier_items','nodaltra_purchase_orders','nodaltra_purchase_order_lines','nodaltra_goods_receipts','nodaltra_goods_receipt_lines','nodaltra_carriers','nodaltra_logistics_routes','nodaltra_shipments','nodaltra_route_stops','nodaltra_shipment_events','nodaltra_payment_records','nodaltra_payment_events','nodaltra_reconciliation_batches','nodaltra_reconciliation_lines','nodaltra_b2b_listings','nodaltra_b2b_orders','nodaltra_b2b_order_lines','nodaltra_b2b_order_events','nodaltra_platform_state','nodaltra_schema_migrations','nodaltra_agro_ref_sources','nodaltra_agro_ref_indicators','nodaltra_agro_ref_market_quotes','nodaltra_agro_ref_livestock_production','nodaltra_agro_ref_ingestion_runs','nodaltra_agro_production_units','nodaltra_agro_production_cycles','nodaltra_agro_lots','nodaltra_agro_loss_events','nodaltra_agro_quality_checks','nodaltra_agro_traceability_events','nodaltra_agro_supply_offers','nodaltra_agro_demand_requests','nodaltra_agro_matches','nodaltra_agro_order_reservations','nodaltra_field_intakes'];
     const flags = await admin.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1)", [protectedTables]);
     assert.equal(flags.rowCount, protectedTables.length);
     for (const row of flags.rows) {
@@ -151,7 +165,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     await admin.query("INSERT INTO nodaltra_product_recipe_lines(tenant_id,location_id,product_id,ingredient_id,quantity_per_product) VALUES ('tenant-a','location-a','sku-a','beans',18)");
     await admin.query("INSERT INTO nodaltra_inventory_movements(tenant_id,location_id,movement_id,ingredient_id,movement_type,quantity_delta,unit_cost_minor,idempotency_key,request_hash,actor_id) VALUES ('tenant-a','location-a','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','beans','receipt',1000,20,'seed:beans','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','admin')");
     await admin.query("INSERT INTO nodaltra_locations(tenant_id,location_id,name) VALUES ('tenant-a','location-a','Location A'),('tenant-a','location-a2','Location A2'),('tenant-b','location-b','Location B'),('tenant-c','location-c','Location C')");
-    await admin.query("INSERT INTO nodaltra_memberships(tenant_id,membership_id,user_id,email,display_name) VALUES ('tenant-a','11111111-1111-4111-8111-111111111111',$1,'a@example.com','User A'),('tenant-b','22222222-2222-4222-8222-222222222222',$2,'b@example.com','User B')",[userA,userB]);
+    await admin.query("INSERT INTO nodaltra_memberships(tenant_id,membership_id,user_id,email,display_name) VALUES ('tenant-a','11111111-1111-4111-8111-111111111111',$1,'a@example.com','User A'),('tenant-b','22222222-2222-4222-8222-222222222222',$2,'b@example.com','User B'),('tenant-a','77777777-7777-4777-8777-777777777770',$3,'producer@example.com','Producer C')",[userA,userB,userC]);
     await admin.query(
       "INSERT INTO nodaltra_supplier_accounts(tenant_id,location_id,supplier_id,display_name,status,verification_status,created_by) VALUES ('tenant-a','location-a','88888888-8888-4888-8888-888888888888','Supplier A','active','pending',$1)",
       [userA]
@@ -171,8 +185,10 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
     const backfillHistory = await admin.query("SELECT revision FROM nodaltra_business_model_profile_revisions WHERE tenant_id='tenant-b' ORDER BY revision");
     assert.deepEqual(backfillHistory.rows.map(row=>row.revision),['1'],'backfill writes the initial immutable history snapshot');
     await admin.query("INSERT INTO nodaltra_roles(tenant_id,role_id,code,name,is_system) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','owner','Owner',true),('tenant-b','44444444-4444-4444-8444-444444444444','owner','Owner',true)");
-    await admin.query("INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','operations.read'),('tenant-a','33333333-3333-4333-8333-333333333333','operations.manage'),('tenant-a','33333333-3333-4333-8333-333333333333','team.manage'),('tenant-a','33333333-3333-4333-8333-333333333333','platform.organization.manage'),('tenant-b','44444444-4444-4444-8444-444444444444','operations.read')");
-    await admin.query("INSERT INTO nodaltra_membership_role_bindings(tenant_id,binding_id,membership_id,role_id,scope_type,scope_id) VALUES ('tenant-a','55555555-5555-4555-8555-555555555555','11111111-1111-4111-8111-111111111111','33333333-3333-4333-8333-333333333333','tenant','*'),('tenant-b','66666666-6666-4666-8666-666666666666','22222222-2222-4222-8222-222222222222','44444444-4444-4444-8444-444444444444','tenant','*')");
+    await admin.query("INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES ('tenant-a','33333333-3333-4333-8333-333333333333','operations.read'),('tenant-a','33333333-3333-4333-8333-333333333333','operations.manage'),('tenant-a','33333333-3333-4333-8333-333333333333','team.manage'),('tenant-a','33333333-3333-4333-8333-333333333333','field.intake.submit'),('tenant-a','33333333-3333-4333-8333-333333333333','platform.organization.manage'),('tenant-b','44444444-4444-4444-8444-444444444444','operations.read')");
+    await admin.query("INSERT INTO nodaltra_roles(tenant_id,role_id,code,name,is_system) VALUES ('tenant-a','88888888-8888-4888-8888-888888888880','producer','Productor',true)");
+    await admin.query("INSERT INTO nodaltra_role_permissions(tenant_id,role_id,permission_code) VALUES ('tenant-a','88888888-8888-4888-8888-888888888880','field.intake.submit')");
+    await admin.query("INSERT INTO nodaltra_membership_role_bindings(tenant_id,binding_id,membership_id,role_id,scope_type,scope_id) VALUES ('tenant-a','55555555-5555-4555-8555-555555555555','11111111-1111-4111-8111-111111111111','33333333-3333-4333-8333-333333333333','tenant','*'),('tenant-b','66666666-6666-4666-8666-666666666666','22222222-2222-4222-8222-222222222222','44444444-4444-4444-8444-444444444444','tenant','*'),('tenant-a','99999999-9999-4999-8999-999999999990','77777777-7777-4777-8777-777777777770','88888888-8888-4888-8888-888888888880','location','location-a')");
     const inviteToken = 'Z'.repeat(43);
     const inviteTokenHash = createHash('sha256').update(inviteToken).digest('hex');
     await admin.query("INSERT INTO nodaltra_invitations(tenant_id,invitation_id,email,token_hash,role_id,scope_type,scope_id,invited_by,expires_at) VALUES ('tenant-a','77777777-7777-4777-8777-777777777777','new@example.com',$1,'33333333-3333-4333-8333-333333333333','location','location-a',$2,now()+interval '7 days')",[inviteTokenHash,userA]);
@@ -190,6 +206,32 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       const { authorizeScope } = await import('../../../apps/nodaltra-api/src/authorization.mjs');
       const authorized = await authorizeScope(client,{userId:userA,tenantId:'tenant-a',locationId:'location-a'},'operations.manage');
       assert.equal(authorized.permissions.includes('operations.manage'),true);
+      const fieldIntakeA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2';
+      const fieldIntakeC = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd2';
+      await client.query(
+        "INSERT INTO nodaltra_field_intakes(tenant_id,location_id,intake_id,created_by,created_by_email,created_by_name,intake_type,payload) VALUES ('tenant-a','location-a',$1,$2,'a@example.com','User A','support_request',$3::jsonb)",
+        [fieldIntakeA,userA,JSON.stringify({topic:'uso'})]
+      );
+      await client.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userC]);
+      const producerScope = await authorizeScope(client,{userId:userC,tenantId:'tenant-a',locationId:'location-a'},'field.intake.submit');
+      assert.equal(producerScope.permissions.includes('field.intake.submit'),true);
+      assert.equal(producerScope.permissions.includes('operations.manage'),false);
+      assert.equal(producerScope.permissions.includes('team.manage'),false);
+      await client.query(
+        "INSERT INTO nodaltra_field_intakes(tenant_id,location_id,intake_id,created_by,created_by_email,created_by_name,intake_type,payload) VALUES ('tenant-a','location-a',$1,$2,'producer@example.com','Producer C','production_record',$3::jsonb)",
+        [fieldIntakeC,userC,JSON.stringify({product:'Maíz',quantity:3,unit:'costal'})]
+      );
+      const producerVisibleIntakes = await client.query("SELECT intake_id,created_by_email FROM nodaltra_field_intakes ORDER BY intake_id");
+      assert.deepEqual(producerVisibleIntakes.rows.map(row=>row.intake_id),[fieldIntakeC],'producer can only read their own submitted request');
+      await client.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
+      const managerVisibleIntakes = await client.query("SELECT intake_id,created_by_email FROM nodaltra_field_intakes ORDER BY intake_id");
+      assert.deepEqual(managerVisibleIntakes.rows.map(row=>row.intake_id),[fieldIntakeA,fieldIntakeC].sort(),'team manager can review requests from their authorized location');
+      await client.query('SAVEPOINT field_intake_immutable');
+      await assert.rejects(
+        () => client.query("UPDATE nodaltra_field_intakes SET status='reviewed' WHERE intake_id=$1",[fieldIntakeA]),
+        error => error.code === '42501'
+      );
+      await client.query('ROLLBACK TO SAVEPOINT field_intake_immutable');
       await assert.rejects(
         () => authorizeScope(client,{userId:userA,tenantId:'tenant-b',locationId:'location-b'},'operations.read'),
         { code:'SCOPE_NOT_AUTHORIZED' }
@@ -330,7 +372,7 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       await memberAdmin.query('BEGIN');
       await memberAdmin.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
       const memberList = await memberAdmin.query("SELECT * FROM public.nodaltra_list_members($1,$2,$3,true,200)",['tenant-a','location-a',userA]);
-      assert.equal(memberList.rowCount,2);
+      assert.equal(memberList.rowCount,3,'owner sees original member, producer and newly accepted invite');
       const invitedMember = memberList.rows.find(row=>row.email==='new@example.com');
       assert.ok(invitedMember);
       const suspended = await memberAdmin.query("SELECT public.nodaltra_suspend_member($1,$2,$3,$4) AS membership_id",['tenant-a','location-a',userA,invitedMember.membership_id]);

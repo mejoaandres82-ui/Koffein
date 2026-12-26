@@ -12,7 +12,7 @@ export const MIGRATION_FILES=Object.freeze([
  '017_economic_network.sql','018_b2b_order_lines.sql','019_economic_network_integrity.sql','020_public_schema_rls_and_definer_hardening.sql','021_agro_official_economic_intelligence.sql','022_livestock_economic_intelligence.sql','023_agro_livestock_data_pipeline.sql','024_agro_reference_data_permissions.sql','025_agro_livestock_ingestion_policy_hardening.sql','026_siap_livestock_source_registry.sql',
  '027_agro_producer_buyer_network.sql','028_agro_business_model_industries.sql','029_agro_runtime_privileges_and_public_views.sql',
  '030_agro_public_views_security_invoker.sql','031_agro_public_view_select_only.sql','032_agro_public_privilege_allowlist.sql',
- '033_public_projection_refs.sql'
+ '033_public_projection_refs.sql','034_field_assistance_intakes.sql'
 ]);
 
 export async function createPostgresPool({connectionString=process.env.DATABASE_URL,max=10,connectionTimeoutMillis=5000,idleTimeoutMillis=30000}={}){
@@ -62,7 +62,8 @@ export async function runMigrations(pool,{appRole=null}={}){
     'nodaltra_payment_events',
     'nodaltra_b2b_order_events',
     'nodaltra_agro_loss_events',
-    'nodaltra_agro_traceability_events'
+    'nodaltra_agro_traceability_events',
+    'nodaltra_field_intakes'
    ]);
    for(const row of tables.rows){
     const table=quoteIdent(row.tablename);
@@ -74,7 +75,7 @@ export async function runMigrations(pool,{appRole=null}={}){
      await client.query('GRANT SELECT,INSERT,UPDATE ON TABLE public.'+table+' TO '+role);
     }
    }
-   await client.query('REVOKE UPDATE ON TABLE public.nodaltra_domain_events, public.nodaltra_kitchen_ticket_transitions, public.nodaltra_business_model_profile_revisions, public.nodaltra_shipment_events, public.nodaltra_payment_events, public.nodaltra_b2b_order_events, public.nodaltra_agro_loss_events, public.nodaltra_agro_traceability_events FROM '+role);
+   await client.query('REVOKE UPDATE ON TABLE public.nodaltra_domain_events, public.nodaltra_kitchen_ticket_transitions, public.nodaltra_business_model_profile_revisions, public.nodaltra_shipment_events, public.nodaltra_payment_events, public.nodaltra_b2b_order_events, public.nodaltra_agro_loss_events, public.nodaltra_agro_traceability_events, public.nodaltra_field_intakes FROM '+role);
    await client.query('GRANT SELECT ON TABLE public.nodaltra_schema_migrations TO '+role);
    const sequences=await client.query("SELECT sequencename FROM pg_sequences WHERE schemaname='public' AND left(sequencename,9)='nodaltra_'");
    for(const row of sequences.rows)await client.query('GRANT USAGE,SELECT ON SEQUENCE public.'+quoteIdent(row.sequencename)+' TO '+role);

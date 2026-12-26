@@ -8,6 +8,7 @@ import { readKitchenOverview } from "./kitchen.mjs";
 import economicNetworkApi from "./economic-network.mjs";
 import { readAgroEconomicIntelligence } from "./agro-economic-intelligence.mjs";
 import { readAgroLivestockIntelligence } from "./agro-livestock-intelligence.mjs";
+import { normalizeFieldIntake, storeFieldIntake } from "./field-assistance.mjs";
 import { executeCommandIngress } from "../../../apps/koffein-control/command-ingress.mjs";
 import { createOrderSubmitHandler } from "../../../packages/nodaltra-postgres-command-ledger/src/order-submit.mjs";
 import { createOrderAcceptHandler } from "../../../packages/nodaltra-postgres-command-ledger/src/order-accept.mjs";
@@ -26,7 +27,7 @@ const SECURITY_HEADERS = {
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
   "referrer-policy": "strict-origin-when-cross-origin",
-  "permissions-policy": "camera=(), microphone=(), geolocation=()"
+  "permissions-policy": "camera=(), microphone=(self), geolocation=()"
 };
 
 function rateLimitResponse(context, status, code, message, retryAfter) {
@@ -96,6 +97,7 @@ app.use("*", async (context, next) => {
         path.startsWith("/api/inventory/") ||
         path.startsWith("/api/catalog/") ||
         path.startsWith("/api/economic/") ||
+        path.startsWith("/api/field/") ||
         path.startsWith("/api/members/invitations") ||
         /^\/api\/devices\/[^/]+\/revoke$/.test(path)
       ) {
@@ -138,6 +140,52 @@ app.use("*", async (context, next) => {
 
 app.onError((error, context) => errorResponse(context, error));
 app.route("/api/economic", economicNetworkApi);
+
+app.post("/api/field/intakes", async context => {
+  const env = context.env || {};
+  requireOrigin(context, env);
+  const user = await requireUser(context, env);
+  const verifiedEmail = await requireVerifiedEmail(context, env, user);
+  const body = ensureBodyObject(await readJson(context, 16 * 1024));
+  const intake = normalizeFieldIntake(body);
+  const saved = await withAuthorizedScope(
+    env,
+    user,
+    scopeHeaders(context),
+    "field.intake.submit",
+    (client, authorization) => storeFieldIntake(client, {
+      tenantId: authorization.tenantId,
+      locationId: authorization.locationId,
+      userId: user.userId,
+      userEmail: verifiedEmail,
+      userName: user.displayName,
+      intake
+    })
+  );
+  return context.json({ ok: true, intake: saved }, saved.duplicate ? 200 : 201);
+});
+
+app.get("/api/field/intakes", async context => {
+  const env = context.env || {};
+  const user = await requireUser(context, env);
+  const intakes = await withAuthorizedScope(
+    env,
+    user,
+    scopeHeaders(context),
+    "team.manage",
+    async (client, authorization) => {
+      const result = await client.query(
+        "SELECT intake_id AS \"intakeId\",intake_type AS \"intakeType\",payload,status," +
+        "created_by_email AS \"createdByEmail\",created_by_name AS \"createdByName\",created_at AS \"createdAt\" " +
+        "FROM public.nodaltra_field_intakes WHERE tenant_id=$1 AND location_id=$2 " +
+        "ORDER BY created_at DESC LIMIT 100",
+        [authorization.tenantId, authorization.locationId]
+      );
+      return result.rows;
+    }
+  );
+  return context.json({ intakes });
+});
 
 // Official INEGI/SIAP/SNIIM reference intelligence. Read-only for tenant users.
 app.get("/api/agro/economic-intelligence", async context => {
@@ -387,10 +435,11 @@ app.post("/api/platform/bootstrap", async context => {
   const roleId = randomUUID();
   const bindingId = randomUUID();
   const roles = [
-    { roleId, code: "owner", name: "Propietario", permissions: ["operations.read", "operations.manage", "team.manage", "platform.organization.manage", "catalog.manage", "procurement.read", "procurement.manage", "logistics.read", "logistics.manage", "finance.read", "finance.manage", "b2b.read", "b2b.manage"] },
-    { roleId: randomUUID(), code: "manager", name: "Gerente", permissions: ["operations.read", "operations.manage", "team.manage", "catalog.manage", "procurement.read", "procurement.manage", "logistics.read", "logistics.manage", "finance.read", "finance.manage", "b2b.read", "b2b.manage"] },
+    { roleId, code: "owner", name: "Propietario", permissions: ["operations.read", "operations.manage", "team.manage", "field.intake.submit", "platform.organization.manage", "catalog.manage", "procurement.read", "procurement.manage", "logistics.read", "logistics.manage", "finance.read", "finance.manage", "b2b.read", "b2b.manage"] },
+    { roleId: randomUUID(), code: "manager", name: "Gerente", permissions: ["operations.read", "operations.manage", "team.manage", "field.intake.submit", "catalog.manage", "procurement.read", "procurement.manage", "logistics.read", "logistics.manage", "finance.read", "finance.manage", "b2b.read", "b2b.manage"] },
     { roleId: randomUUID(), code: "operator", name: "Operador", permissions: ["operations.read", "operations.manage", "procurement.read", "logistics.read", "finance.read", "b2b.read"] },
-    { roleId: randomUUID(), code: "viewer", name: "Solo lectura", permissions: ["operations.read", "procurement.read", "logistics.read", "finance.read", "b2b.read"] }
+    { roleId: randomUUID(), code: "viewer", name: "Solo lectura", permissions: ["operations.read", "procurement.read", "logistics.read", "finance.read", "b2b.read"] },
+    { roleId: randomUUID(), code: "producer", name: "Productor", permissions: ["field.intake.submit"] }
   ];
   await withTransaction(getPool(context.env || {}), async client => {
     await client.query("SELECT set_config('app.user_id',$1,true)", [user.userId]);

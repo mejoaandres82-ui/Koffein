@@ -165,3 +165,31 @@ La ruta `GET /api/agro/economic-intelligence?state=MX-QRO` es de solo lectura, r
 La migración 022 agrega `nodaltra_agro_ref_livestock_production`, con especies, productos, etapas, volumen, precio medio rural, valor, peso vivo/canal, sacrificio e inventario. La primera carga incluye valor SIACON 2025 nacional/Querétaro, volúmenes IVF de diciembre de 2025 y los indicadores oficiales de 2026. Ver [NODALTRA Agro — inteligencia pecuaria oficial](../../docs/NODALTRA_AGRO_LIVESTOCK_INTELLIGENCE.md).
 
 La ruta `GET /api/agro/livestock?state=MX-QRO` es de solo lectura, requiere sesión, scope y `operations.read`. Conserva las unidades y periodos originales; no confunde INPC, INPP y precio medio rural. La descarga e importación completa del CSV municipal de cierre pecuario 2025 y la programación de actualizaciones quedan pendientes.
+
+
+## NODALTRA Acompaña — experiencia guiada para productores
+
+La ruta `/campo` sirve una experiencia móvil simplificada y separada de la consola operativa `/`. Reutiliza la sesión Supabase Auth, memberships, scope multiempresa y PostgreSQL del Worker; no crea otro sistema de identidad ni otra base.
+
+Primera entrega:
+- Cuatro tareas en lenguaje cotidiano: preparar una solicitud de venta, registrar producción, solicitar transporte y pedir ayuda.
+- Flujos paso a paso, una pregunta por pantalla, controles grandes, progreso, volver, omitir datos opcionales y resumen antes del envío.
+- Resaltado de la respuesta activa con «Muéstrame dónde tocar» y lectura de instrucciones mediante SpeechSynthesis del navegador.
+- Dictado opcional mediante Web Speech Recognition si el navegador lo soporta y la persona pulsa el botón. Disponibilidad/procesamiento depende del navegador y su proveedor; NODALTRA no conserva grabaciones.
+- Borradores locales en el dispositivo para continuar después. No están cifrados ni sincronizados en esta versión; en dispositivos compartidos otra persona con acceso al mismo perfil del navegador podría verlos.
+- El envío requiere consentimiento. Se comparte nombre y correo verificado de la cuenta con la organización para seguimiento.
+
+Acceso y seguimiento:
+- La migración `034_field_assistance_intakes.sql` crea `nodaltra_field_intakes`, el permiso `field.intake.submit` y el rol `producer` con únicamente ese permiso. Los roles `owner` y `manager` existentes reciben el permiso de envío.
+- `POST /api/field/intakes` exige sesión, correo Supabase verificado, Origin permitido, scope activo y `field.intake.submit`. Tenant, sucursal y usuario se derivan de la sesión/scope; nunca del JSON del navegador.
+- `GET /api/field/intakes` requiere `team.manage`; la consola muestra la bandeja «Solicitudes de campo» solo a usuarios con ese permiso, limitada a tenant/sucursal.
+- RLS permite que cada productor lea sus propios envíos y que usuarios con `team.manage` revisen las solicitudes de su alcance. El rol Productor no puede consultar solicitudes ajenas ni administrar operaciones.
+- Las invitaciones con rol Productor abren `/campo` directamente. El responsable comparte manualmente el enlace generado; este caduca a los siete días y solo puede usarse una vez. La invitación no crea ni envía automáticamente una cuenta: el destinatario debe tener una cuenta Supabase con correo verificado.
+
+Límites deliberados:
+- Esta versión es un motor guiado determinista, no un agente LLM ni agentes autónomos.
+- Una solicitud no publica producto, no confirma comprador/precio/venta ni contrata transporte.
+- No ejecuta pagos/contratos, no acepta ofertas, no carga fotografías/documentos y no ofrece funcionamiento offline integral.
+- El equipo recibe el envío y puede contactar a la persona; el estado queda en `received` y todavía no existe una acción de cambio de estado en la bandeja.
+
+Ver [especificación NODALTRA Acompaña](../../docs/NODALTRA_ACOMPANA_SPEC.md). No desplegar la migración ni la ruta en producción hasta que el PR y las pruebas de integración sean aprobados.
