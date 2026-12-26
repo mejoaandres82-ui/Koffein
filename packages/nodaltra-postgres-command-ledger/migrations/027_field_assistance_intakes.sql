@@ -103,7 +103,7 @@ CREATE POLICY nodaltra_field_intakes_insert
   );
 
 REVOKE ALL ON TABLE public.nodaltra_field_intakes
-  FROM PUBLIC, anon, authenticated, service_role;
+  FROM PUBLIC, anon, authenticated, service_role, nodaltra_app;
 
 GRANT USAGE ON SCHEMA public TO nodaltra_app;
 GRANT SELECT, INSERT ON TABLE public.nodaltra_field_intakes TO nodaltra_app;
