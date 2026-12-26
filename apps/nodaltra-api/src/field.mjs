@@ -259,7 +259,7 @@ function renderReview() {
     '<main class="field-page"><header class="field-top"><button class="field-back" data-action="cancel-flow" type="button">← Inicio</button><span class="field-step-label">REVISAR</span></header>'+
     '<section class="field-card"><span class="field-kicker">ANTES DE ENVIAR</span><h1>¿Así está bien?</h1><p>Revisa lo que nos contaste. Puedes volver y cambiar cualquier respuesta.</p>'+
     '<div class="field-summary">'+summaryRows()+'</div>'+
-    '<label class="field-consent"><input id="field-consent" type="checkbox"><span>Autorizo enviar esta información al equipo de mi organización en NODALTRA para que pueda atender mi solicitud.</span></label>'+
+    '<label class="field-consent"><input id="field-consent" type="checkbox"><span>Autorizo enviar la información anterior, junto con el nombre y correo de mi cuenta, al equipo de mi organización en NODALTRA para que pueda dar seguimiento a mi solicitud.</span></label>'+
     '<p class="field-small">No se publicará un producto ni se contratará transporte automáticamente. El equipo debe revisar y confirmar los siguientes pasos contigo.</p>'+
     '<button class="field-button field-button-primary" data-action="submit-intake" type="button">Enviar al equipo NODALTRA</button>'+
     '<button class="field-button field-button-secondary" data-action="previous-step" data-review="true" type="button">Volver a revisar</button>'+
