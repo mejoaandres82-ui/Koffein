@@ -95,13 +95,13 @@ export function normalizeFieldIntake(input) {
   return Object.freeze({ intakeId, intakeType, payload: Object.freeze(payload) });
 }
 
-export async function storeFieldIntake(client, { tenantId, locationId, userId, intake }) {
+export async function storeFieldIntake(client, { tenantId, locationId, userId, userEmail, userName, intake }) {
   const result = await client.query(
-    "INSERT INTO public.nodaltra_field_intakes (tenant_id,location_id,intake_id,created_by,intake_type,payload) " +
-    "VALUES ($1,$2,$3,$4,$5,$6::jsonb) " +
+    "INSERT INTO public.nodaltra_field_intakes (tenant_id,location_id,intake_id,created_by,created_by_email,created_by_name,intake_type,payload) " +
+    "VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb) " +
     "ON CONFLICT (tenant_id,location_id,intake_id) DO NOTHING " +
     "RETURNING intake_id AS \"intakeId\",status,created_at AS \"createdAt\"",
-    [tenantId, locationId, intake.intakeId, userId, intake.intakeType, JSON.stringify(intake.payload)]
+    [tenantId, locationId, intake.intakeId, userId, userEmail, String(userName || "").slice(0, 160), intake.intakeType, JSON.stringify(intake.payload)]
   );
   if (result.rowCount) return { ...result.rows[0], duplicate: false };
 
