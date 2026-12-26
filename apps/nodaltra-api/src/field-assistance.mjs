@@ -28,6 +28,9 @@ function cleanText(value, field, max = 120, required = false) {
 
 function cleanQuantity(value) {
   if (value === undefined || value === null || value === "") return undefined;
+  if (typeof value !== "number" && typeof value !== "string") {
+    throw new FieldAssistanceError("INVALID_QUANTITY", "La cantidad debe ser un número mayor que cero.");
+  }
   const raw = typeof value === "string" ? value.trim().replace(",", ".") : value;
   const quantity = typeof raw === "number" ? raw : Number(raw);
   if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1_000_000_000) {
