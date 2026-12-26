@@ -87,7 +87,7 @@ El endpoint GET /api/field/intakes requiere team.manage y devuelve como máximo 
 
 ## 8. Persistencia PostgreSQL y aislamiento
 
-Migración: 027_field_assistance_intakes.sql.  
+Migración: 034_field_assistance_intakes.sql.  
 Tabla: public.nodaltra_field_intakes.
 
 Controles:
@@ -163,7 +163,7 @@ Probar con personas de distintas edades, comunidades y niveles de experiencia di
 ## 12. Despliegue y estado
 
 - Trabajo aislado en feat/nodaltra-acompana-field-guidance.
-- La migración 027 debe pasar el workflow de integración PostgreSQL antes de considerarse válida.
+- La migración 034 debe pasar el workflow de integración PostgreSQL antes de considerarse válida.
 - La rama no debe desplegar automáticamente a producción.
 - No se declara aplicado el esquema en Supabase ni publicado el Worker hasta ejecutar un despliegue manual aprobado y pruebas contra un entorno separado.
 - La entrega no se considera lista para piloto hasta validar autorización real, aislamiento RLS, restauración, usabilidad y canal de seguimiento de solicitudes.
