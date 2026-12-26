@@ -30,7 +30,18 @@ This is not a public marketplace launch promise and it is not an AI-tool sale. T
 11. **Buyer approval and direct purchase:** record the buyer's written selection and ensure buyer and supplier confirm the purchase directly.
 12. **Delivery and closeout:** track milestones, quantity/quality received, discrepancies, claims and resolution; score supplier performance from observed outcomes.
 
-The seeded workflow nodaltra.managed_supply.sourcing creates these stages as required case tasks in the existing Agro case/event ledger. It does not create fictitious supplier verification or mark the sourcing work complete automatically.
+The seeded workflow nodaltra.managed_supply.sourcing creates 17 required tasks in the existing Agro case/event ledger. It does not create fictitious supplier verification or mark the sourcing work complete automatically.
+
+### What the current Managed Supply implementation actually enforces
+
+- Each Managed Supply case owns its specification and private supplier quote set. Quote creation is versioned, idempotent and tenant/location-scoped; the API returns no quote records outside the selected case scope.
+- Supplier identity verification and current availability are distinct states. A supplier starts as declared/unverified. A human operator records identity evidence (HTTPS reference + SHA-256), review notes and reviewer; a URL/hash is traceability evidence, not independent proof that the document is authentic.
+- Availability is recorded separately as `unconfirmed`, `confirmed` or `unavailable`. A positive confirmation requires sufficient volume for the quote, the checking actor and timestamp, notes, and HTTPS evidence with a 64-character SHA-256. The database rejects future timestamps and incomplete evidence.
+- Buyer selection is blocked unless supplier identity is `verified`, the quoted quantity has a positive availability confirmation from the preceding 24 hours, the quote validity date has not expired, and the buyer's written approval has an HTTPS reference and actor. The 24-hour check is a freshness gate at the moment of selection, not a guarantee that inventory remains available afterwards.
+- Marking a supplier unavailable cannot retain the prior positive availability quantity or evidence. Legacy selections made before the new availability gate are moved back to shortlist and a reason is preserved in the append-only event ledger.
+- The workflow does not independently validate supplier legal identity, inspect physical inventory, certify quality, authenticate source documents or bind the buyer/supplier contract. Those remain human/commercial or competent-authority checks.
+
+The complete implementation is covered by PostgreSQL 16 integration tests for RLS, immutable quote events, stale availability, missing evidence, future timestamps and buyer-approval checks. Migration 039 adds the supplier-availability gate.
 
 ## Mapping to the current Agro architecture
 
@@ -41,7 +52,7 @@ The seeded workflow nodaltra.managed_supply.sourcing creates these stages as req
 | Supplier offers and buyer requirements | Demand, offer, public supply/demand, matching | Only published, quality-verified listings are public/matchable. No external supplier lead CRM yet. |
 | Supplier quality | Quality checks, evidence references, lot quarantine/expiry guards | Evidence URI and metadata are stored; file bytes and independent authenticity verification are not provided in this release. |
 | Buyer sourcing assignment | Commercial case + generated Managed Supply tasks | Provides queue, required stages, task status and event history. |
-| Quotes and comparison | Human operator using standardized RFQ/comparison pack | Structured multi-supplier RFQ/quote table is not implemented yet. Keep quotes in an approved private evidence repository; do not place confidential price or bank details in public listing fields. |
+| Quotes and comparison | Private per-case supplier quote ledger, sourcing specification comparison, quote evidence and case events | Structured multi-supplier quotes are implemented for Managed Supply cases. The ledger captures supplier, product/category/code, quality, variety, volume/unit, price/currency, packaging, MOQ, freight/other charges, lead time, delivery window/destination, quote validity, notes and evidence references. The deterministic comparison blocks product/unit/currency/grade/variety/packaging/window/destination incompatibilities and flags partial volume or missing evidence. Quotes remain private to the authorized buyer case and tenant/location. |
 | Purchase commitment | Buyer/supplier direct purchase; existing B2B order workflow when both parties transact within NODALTRA | No payment collection, escrow, settlement or financing. |
 | Freight and delivery | Order state and case follow-up | No carrier marketplace, dispatch optimization, freight contract or proof-of-delivery integration. Use independent carriers and manual confirmation. |
 | Audit and controls | Idempotency, append-only intelligence run, case events, RLS | Staging ledger must be reconciled before deployment; external vendor/certificate verification remains human. |
@@ -69,7 +80,7 @@ Escalate to a human and stop the relevant commitment when: product/grade is ambi
 
 ## Deployment gate
 
-This operating workflow is seeded in migration 034 and is usable only after the complete migration ledger and dedicated least-privilege runtime DB role are validated in the target environment. The current Supabase staging ledger discrepancy (022–032 schema objects versus recorded versions 001–021) is a hard stop. Do not apply 034 or deploy the Worker until the ledger and checksums are reconciled.
+This operating workflow is seeded in migrations 034–039 and is usable only after the complete migration ledger and dedicated least-privilege runtime DB role are validated in the target environment. The current Supabase staging ledger discrepancy (022–032 schema objects versus recorded versions 001–021) is a hard stop. The current repository migration series contains 039 migrations. Do not apply 033–039 or deploy the Worker until the ledger and checksums are reconciled.
 
 
 ## Cloudflare Hyperdrive and database runtime identity
