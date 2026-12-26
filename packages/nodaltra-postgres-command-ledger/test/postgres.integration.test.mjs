@@ -222,6 +222,25 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       );
       assert.equal(selectedQuote.rows[0].comparison_status,'selected');
       assert.equal(selectedQuote.rows[0].availability_status,'confirmed');
+      await managedClient.query('SAVEPOINT supplier_availability_evidence_guard');
+      await assert.rejects(
+       () => managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+        SET availability_evidence='[{"kind":"stock","reference":"https://supplier.example/availability.pdf"}]'::jsonb
+        WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+        [managedCaseId,supplierQuoteId]),
+       /Availability confirmation requires HTTPS evidence with SHA-256/
+      );
+      await managedClient.query('ROLLBACK TO SAVEPOINT supplier_availability_evidence_guard');
+      await managedClient.query('SAVEPOINT supplier_availability_future_guard');
+      await assert.rejects(
+       () => managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+        SET availability_checked_at=now()+interval '1 day'
+        WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+        [managedCaseId,supplierQuoteId]),
+       /Confirmed availability requires sufficient volume, actor, timestamp and notes/
+      );
+      await managedClient.query('ROLLBACK TO SAVEPOINT supplier_availability_future_guard');
+
       await managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
        SET comparison_status='shortlisted',buyer_approval_reference=NULL,buyer_approved_by=NULL,
         buyer_approved_at=NULL,availability_checked_at=now()-interval '25 hours',version=version+1

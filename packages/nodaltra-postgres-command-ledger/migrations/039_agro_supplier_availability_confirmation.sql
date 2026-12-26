@@ -70,15 +70,70 @@ AS $availability$
 BEGIN
  IF NEW.availability_status='confirmed' THEN
   IF NEW.availability_quantity IS NULL OR NEW.availability_quantity<NEW.quantity
-     OR NEW.availability_checked_at IS NULL OR NEW.availability_checked_by IS NULL
-     OR length(trim(NEW.availability_notes))=0 THEN
+     OR NEW.availability_checked_at IS NULL OR NEW.availability_checked_at>now()
+     OR NEW.availability_checked_by IS NULL OR length(trim(NEW.availability_notes))=0 THEN
    RAISE EXCEPTION 'Confirmed availability requires sufficient volume, actor, timestamp and notes' USING ERRCODE='23514';
   END IF;
   IF jsonb_array_length(NEW.availability_evidence)=0 OR EXISTS(
-   SELECT 1 FROM jsonb_array_elements(NEW.availability_evidence) AS item
-   WHERE COALESCE(item->>'kind','')=''
-      OR lower(COALESCE(item->>'reference','')) !~ '^https://'
-      OR COALESCE(item->>'sha256','') !~ '^[0-9a-f]{64}$'
+   SELECT 1 FROM jsonb_array_elements(NEW.availability_evidence) AS evidence_item(value)
+   WHERE COALESCE(evidence_item.value->>'kind','')=''
+      OR lower(COALESCE(evidence_item.value->>'reference','')) !~ '^https://'
+      OR COALESCE(evidence_item.value->>'sha256','') !~ '^[0-9a-f]{64}
+  ) THEN
+   RAISE EXCEPTION 'Availability confirmation requires HTTPS evidence with SHA-256' USING ERRCODE='23514';
+  END IF;
+ ELSIF NEW.availability_status='unavailable' THEN
+  IF NEW.availability_quantity IS NOT NULL OR NEW.availability_checked_at IS NULL
+     OR NEW.availability_checked_by IS NULL OR length(trim(NEW.availability_notes))=0 THEN
+   RAISE EXCEPTION 'Unavailable status requires timestamp, actor and notes, and no available quantity' USING ERRCODE='23514';
+  END IF;
+ ELSE
+  IF NEW.availability_quantity IS NOT NULL OR NEW.availability_checked_at IS NOT NULL
+     OR NEW.availability_checked_by IS NOT NULL OR NEW.availability_notes<>''
+     OR NEW.availability_evidence<>'[]'::jsonb THEN
+   RAISE EXCEPTION 'Unconfirmed status cannot retain a previous confirmation' USING ERRCODE='23514';
+  END IF;
+ END IF;
+ RETURN NEW;
+END;
+$availability$;
+REVOKE ALL ON FUNCTION nodaltra_private.enforce_supplier_quote_availability_integrity() FROM PUBLIC,anon,authenticated,service_role;
+DROP TRIGGER IF EXISTS nodaltra_agro_supplier_quote_availability_integrity ON public.nodaltra_agro_supplier_quotes;
+CREATE TRIGGER nodaltra_agro_supplier_quote_availability_integrity
+ BEFORE INSERT OR UPDATE ON public.nodaltra_agro_supplier_quotes
+ FOR EACH ROW EXECUTE FUNCTION nodaltra_private.enforce_supplier_quote_availability_integrity();
+
+CREATE OR REPLACE FUNCTION nodaltra_private.enforce_supplier_quote_selection_readiness()
+RETURNS trigger LANGUAGE plpgsql SET search_path=''
+AS $selection$
+BEGIN
+ IF NEW.comparison_status='selected' THEN
+  IF NEW.supplier_verification_status<>'verified' THEN
+   RAISE EXCEPTION 'Supplier identity must be verified before selection' USING ERRCODE='23514';
+  END IF;
+  IF NEW.availability_status<>'confirmed'
+     OR NEW.availability_checked_at IS NULL
+     OR NEW.availability_checked_at<now()-interval '24 hours'
+     OR NEW.availability_quantity IS NULL OR NEW.availability_quantity<NEW.quantity THEN
+   RAISE EXCEPTION 'Supplier availability must be confirmed for the quoted volume within the last 24 hours before buyer selection' USING ERRCODE='23514';
+  END IF;
+  IF NEW.quote_valid_until IS NULL OR NEW.quote_valid_until<current_date THEN
+   RAISE EXCEPTION 'Supplier quote must have a current explicit validity date before buyer selection' USING ERRCODE='23514';
+  END IF;
+  IF NEW.buyer_approval_reference IS NULL OR NEW.buyer_approved_by IS NULL OR NEW.buyer_approved_at IS NULL THEN
+   RAISE EXCEPTION 'Buyer approval is required before selection' USING ERRCODE='23514';
+  END IF;
+ END IF;
+ RETURN NEW;
+END;
+$selection$;
+REVOKE ALL ON FUNCTION nodaltra_private.enforce_supplier_quote_selection_readiness() FROM PUBLIC,anon,authenticated,service_role;
+DROP TRIGGER IF EXISTS nodaltra_agro_supplier_quote_selection_readiness ON public.nodaltra_agro_supplier_quotes;
+CREATE TRIGGER nodaltra_agro_supplier_quote_selection_readiness
+ BEFORE UPDATE OF comparison_status,availability_status,availability_checked_at,availability_quantity,quantity,quote_valid_until
+ ON public.nodaltra_agro_supplier_quotes
+ FOR EACH ROW EXECUTE FUNCTION nodaltra_private.enforce_supplier_quote_selection_readiness();
+
   ) THEN
    RAISE EXCEPTION 'Availability confirmation requires HTTPS evidence with SHA-256' USING ERRCODE='23514';
   END IF;
