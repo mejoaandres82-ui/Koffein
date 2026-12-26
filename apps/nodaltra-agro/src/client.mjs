@@ -234,8 +234,9 @@ function intelligencePage(){
     x.anomaly==null?"—":(x.anomaly>0?"+":"")+Number(x.anomaly).toFixed(2)+" "+selected.units]);
    const parameterOptions='<option value="">Selecciona variable</option>'+parameters.map(p=>'<option value="'+esc(p.code)+'" '+(p.code===selected?.code?'selected':'')+'>'+esc(p.title)+'</option>').join("");
    return panel("Contexto climático histórico · NASA POWER",
-    '<p class="note">Consulta basada en las coordenadas guardadas de la unidad. Las anomalías comparan cada mes con el promedio del mismo mes entre 1991 y 2020. No es un pronóstico meteorológico ni una alerta agronómica.</p>'+
+    '<p class="note">Al consultar, NODALTRA enviará la latitud y longitud de la unidad seleccionada a la API pública de NASA POWER. La consulta queda registrada sin copiar las coordenadas a la bitácora. Las anomalías comparan cada mes con el promedio del mismo mes entre 1991 y 2020; no es un pronóstico meteorológico ni una alerta agronómica.</p>'+
     '<div class="form-grid"><label class="wide">Unidad productiva<select id="climate-unit">'+unitOptions+'</select></label>'+
+     '<label class="wide"><input id="climate-consent" type="checkbox"> Autorizo enviar las coordenadas de esta unidad a NASA POWER para consultar el contexto climático.</label>'+
     '<button id="climate-load" class="primary" '+(units.length?"":"disabled") +'>Consultar contexto climático →</button></div>'+
     (units.length?"":'<p class="note">No hay unidades con coordenadas. Agrégalas en Producción mediante los campos de latitud y longitud.</p>')+
     (result?'<div class="intel-status">'+esc(result.unit.name)+' · NASA POWER · Referencia 1991–2020 · Histórico hasta 2025</div>'+
@@ -263,7 +264,8 @@ function render(){
  bindForms();
    $("#climate-load")?.addEventListener("click",async()=>{
    try{const unitId=$("#climate-unit").value;if(!unitId)throw new Error("Selecciona una unidad productiva.");
-    state.climateResult=await api("/api/agro/intelligence/climate/"+encodeURIComponent(unitId));
+    if(!$("#climate-consent")?.checked)throw new Error("Autoriza el envío de coordenadas a NASA POWER para continuar.");
+     state.climateResult=await api("/api/agro/intelligence/climate/"+encodeURIComponent(unitId),{method:"POST",body:JSON.stringify({externalProviderConsent:true})});
     state.climateVariable="T2M";render();flash("Contexto climático histórico cargado.");
    }catch(e){flash(e.message,true);}
   });

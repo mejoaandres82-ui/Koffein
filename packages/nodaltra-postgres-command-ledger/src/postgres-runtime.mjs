@@ -19,7 +19,7 @@ export const MIGRATION_FILES=Object.freeze([
  '028_agro_producer_buyer_network.sql','029_agro_business_model_industries.sql',
  '030_agro_runtime_privileges_and_public_views.sql','031_agro_public_views_security_invoker.sql',
  '032_agro_public_view_select_only.sql','033_agro_producer_workbench.sql','034_agro_intelligence_and_integrity.sql',
- '035_agro_managed_supply_supplier_quotes.sql','036_agro_managed_supply_specifications.sql','037_agro_forecast_runs.sql'
+ '035_agro_managed_supply_supplier_quotes.sql','036_agro_managed_supply_specifications.sql','037_agro_forecast_runs.sql','038_agro_climate_request_events.sql'
 ]);
 
 export async function createPostgresPool({connectionString=process.env.DATABASE_URL,max=10,connectionTimeoutMillis=5000,idleTimeoutMillis=30000}={}){
@@ -72,7 +72,8 @@ export async function runMigrations(pool,{appRole=null}={}){
     'nodaltra_agro_intelligence_runs',
     'nodaltra_agro_supplier_quote_events',
     'nodaltra_agro_sourcing_specification_events',
-     'nodaltra_agro_forecast_runs'
+     'nodaltra_agro_forecast_runs',
+    'nodaltra_agro_climate_request_events'
    ]);
    for(const row of tables.rows){
     const table=quoteIdent(row.tablename);

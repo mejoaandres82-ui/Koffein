@@ -360,17 +360,32 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
  const q=await db.query("SELECT run_id AS \"runId\",operation_code AS \"operation\",capture_mode AS \"captureMode\",status,engine_version AS \"engineVersion\",findings,proposed_record AS \"proposedRecord\",created_at AS \"createdAt\" FROM public.nodaltra_agro_intelligence_runs WHERE tenant_id=$1 AND location_id=$2 ORDER BY created_at DESC LIMIT 100",[a.tenantId,a.locationId]);return q.rows;
 })}));
 
- r.get("/intelligence/climate/:productionUnitId",async c=>{
+ r.post("/intelligence/climate/:productionUnitId",async c=>{
   origin(c);const productionUnitId=uuid(c.req.param("productionUnitId"));
+  const consent=object(await read(c,2048));
+  if(consent.externalProviderConsent!==true)fail("CLIMATE_EXTERNAL_CONSENT_REQUIRED","Confirma que autorizas enviar las coordenadas de esta unidad a NASA POWER antes de consultar.",403);
   const unit=await scoped(c,"agro.read",async(db,a)=>{
-   const q=await db.query(`SELECT production_unit_id AS "productionUnitId",name,latitude,longitude
+   const q=await db.query(\`SELECT production_unit_id AS "productionUnitId",name,latitude,longitude
     FROM public.nodaltra_agro_production_units
-    WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3 AND status='active'`,
+    WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3 AND status='active'\`,
     [a.tenantId,a.locationId,productionUnitId]);
    return q.rows[0]||null;
   });
   if(!unit)fail("PRODUCTION_UNIT_NOT_FOUND","La unidad productiva no existe o no está activa en el espacio actual.",404);
   if(unit.latitude==null||unit.longitude==null)fail("CLIMATE_COORDINATES_REQUIRED","Registra latitud y longitud de la unidad productiva antes de consultar el contexto climático.",409);
+  const requestId=randomUUID(),consentVersion="climate-external-provider-v1";
+  const recordEvent=async(eventType,providerHttpStatus=null,responseSha256=null)=>{
+   try{
+    await scoped(c,"agro.read",async(db,a,u)=>db.query(\`
+     INSERT INTO public.nodaltra_agro_climate_request_events
+      (tenant_id,location_id,event_id,request_id,production_unit_id,provider_code,event_type,
+       consent_policy_version,requested_parameters,provider_http_status,response_sha256,created_by)
+     VALUES($1,$2,$3,$4,$5,'NASA_POWER',$6,$7,$8::jsonb,$9,$10,$11)
+    \`,[a.tenantId,a.locationId,randomUUID(),requestId,productionUnitId,eventType,consentVersion,
+      JSON.stringify(CLIMATE_PARAMETERS.map(x=>x.code)),providerHttpStatus,responseSha256,u.userId]));
+   }catch(error){fail("CLIMATE_AUDIT_UNAVAILABLE","No se pudo registrar el consentimiento y la consulta climática; no se compartirán los datos.",503);}
+  };
+  await recordEvent("consent_granted");
   const url=new URL("https://power.larc.nasa.gov/api/temporal/monthly/point");
   url.searchParams.set("parameters",CLIMATE_PARAMETERS.map(x=>x.code).join(","));
   url.searchParams.set("community","AG");
@@ -383,12 +398,21 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
   try{
    response=await fetch(url.toString(),{cf:{cacheEverything:true,cacheTtl:86400},signal:AbortSignal.timeout(25000)});
   }catch(error){
+   await recordEvent("provider_error");
    fail("CLIMATE_PROVIDER_UNAVAILABLE","NASA POWER no respondió dentro del tiempo esperado. Reintenta más tarde.",503);
   }
-  if(!response.ok)fail("CLIMATE_PROVIDER_ERROR","NASA POWER devolvió un error ("+response.status+").",503);
-  let climate;
-  try{climate=summarizePowerMonthly(await response.json());}
-  catch(error){fail("CLIMATE_RESPONSE_INVALID","La respuesta de NASA POWER no contiene una serie mensual utilizable.",502);}
+  if(!response.ok){
+   await recordEvent("provider_error",response.status);
+   fail("CLIMATE_PROVIDER_ERROR","NASA POWER devolvió un error ("+response.status+").",503);
+  }
+  let climate,providerPayload;
+  try{providerPayload=await response.json();climate=summarizePowerMonthly(providerPayload);}
+  catch(error){
+   await recordEvent("invalid_response",response.status);
+   fail("CLIMATE_RESPONSE_INVALID","La respuesta de NASA POWER no contiene una serie mensual utilizable.",502);
+  }
+  const responseSha256=createHash("sha256").update(JSON.stringify(providerPayload)).digest("hex");
+  await recordEvent("succeeded",response.status,responseSha256);
   return c.json({unit:{productionUnitId:unit.productionUnitId,name:unit.name},
    requestedCoordinates:{latitude:Number(unit.latitude),longitude:Number(unit.longitude)},
    sourceUrl:"https://power.larc.nasa.gov/",...climate});
