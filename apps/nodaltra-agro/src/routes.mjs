@@ -4,7 +4,7 @@ import { requireUser, requireOrigin } from "../../nodaltra-api/src/auth.mjs";
 import { authorizeScope } from "../../nodaltra-api/src/authorization.mjs";
 import { createPgPool, withTransaction } from "../../nodaltra-api/src/db.mjs";
 import { HttpInputError, readJson, scopeHeaders } from "../../nodaltra-api/src/http.mjs";
-import { isRecord,isUuid,parseProductionUnit,parseProductionCycle,parseProductionLot,parseCase,parseTask,parseDocument,parseCost,parseLoss,parseQualityCheck,parseDemand,parseOffer,parseSupplierQuote,parseSupplierVerification,parseSupplierAvailabilityCheck,parseSupplierQuoteDecision,parseSourcingSpecification,requiredText,optionalText,positiveNumber,enumValue,idempotencyKey,normalizeProductName,inegiStateCode } from "./domain.mjs";
+import { isRecord,isUuid,parseProductionUnit,parseProductionCycle,parseProductionLot,parseCase,parseTask,parseDocument,parseCost,parseLoss,parseQualityCheck,parseDemand,parseOffer,parseSupplierQuote,parseSupplierVerification,parseSupplierAvailabilityCheck,parseSupplierQuoteDecision,parseSourcingSpecification,parseSupplierOutreach,parseSupplierOutreachTransition,requiredText,optionalText,positiveNumber,enumValue,idempotencyKey,normalizeProductName,inegiStateCode } from "./domain.mjs";
 import { AGRO_RULES,INTELLIGENCE_VERSION,interpretProducerText,evaluateAgroRecord } from "./intelligence.mjs";
 import { compareSupplierQuoteToSpecification } from "./sourcing.mjs";
 import { evaluateMonthlyForecast,isForecastableMarketSeries } from "./forecast.mjs";
@@ -752,7 +752,59 @@ r.get("/cases/:caseId/supplier-quotes",async c=>{
   if(result.blocked)return c.json({ok:false,...result},409);
   return c.json({ok:true,...result,message:result.replayed?"La cotización ya estaba registrada; se devolvió la original.":"Cotización registrada y comparada contra la especificación confirmada."},result.replayed?200:201);
  });
- r.post("/cases/:caseId/supplier-quotes/:quoteId/verification",async c=>{
+ r.post("/cases/:caseId/supplier-outreach",async c=>{
+  origin(c);const caseId=uuid(c.req.param("caseId")),x=parseSupplierOutreach(await read(c,8192));
+  const result=await scoped(c,"agro.manage",async(db,a,u)=>{
+   const parent=await db.query("SELECT workflow_code,status FROM public.nodaltra_agro_cases WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 FOR UPDATE",[a.tenantId,a.locationId,caseId]);
+   if(!parent.rowCount)fail("CASE_NOT_FOUND","No se encontró el expediente.",404);
+   if(parent.rows[0].workflow_code!=="nodaltra.managed_supply.sourcing")fail("NOT_MANAGED_SUPPLY_CASE","Los contactos RFQ sólo se pueden asociar a Managed Supply.",409);
+   if(["resolved","cancelled"].includes(parent.rows[0].status))fail("CASE_CLOSED","El expediente está cerrado y no admite nuevos contactos RFQ.",409);
+   const spec=await db.query("SELECT product_category AS \"productCategory\",product_name AS \"productName\",product_code AS \"productCode\",grade_or_standard AS \"gradeOrStandard\",variety,requested_quantity AS \"requestedQuantity\",quantity_unit AS \"quantityUnit\",currency,packaging,allow_partial AS \"allowPartial\",destination_state_code AS \"destinationStateCode\",destination_description AS \"destinationDescription\",delivery_from AS \"deliveryFrom\",delivery_until AS \"deliveryUntil\",quality_requirements AS \"qualityRequirements\",document_requirements AS \"documentRequirements\",version FROM public.nodaltra_agro_sourcing_specifications WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 FOR SHARE",[a.tenantId,a.locationId,caseId]);
+   if(!spec.rowCount)fail("SOURCING_SPECIFICATION_REQUIRED","Confirma primero la especificación de compra.",409);
+   const snapshot=spec.rows[0],snapshotJson=JSON.stringify(snapshot);
+   const specificationSha256=createHash("sha256").update(canonicalJson(snapshot)).digest("hex");
+   const requestHash=createHash("sha256").update(canonicalJson({...x,sourcingSpecVersion:snapshot.version,specificationSha256})).digest("hex");
+   const outreachId=randomUUID();
+   const inserted=await db.query("INSERT INTO public.nodaltra_agro_supplier_outreach(tenant_id,location_id,case_id,outreach_id,supplier_name,supplier_contact,contact_channel,outreach_status,sourcing_spec_version,specification_sha256,specification_snapshot,response_due_at,notes,idempotency_key,request_sha256,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,'draft',$8,$9,$10::jsonb,$11,$12,$13,$14,$15) ON CONFLICT(tenant_id,location_id,case_id,idempotency_key) DO NOTHING RETURNING outreach_id AS \"outreachId\",supplier_name AS \"supplierName\",supplier_contact AS \"supplierContact\",contact_channel AS \"contactChannel\",outreach_status AS status,sourcing_spec_version AS \"sourcingSpecVersion\",specification_sha256 AS \"specificationSha256\",response_due_at AS \"responseDueAt\",version",
+    [a.tenantId,a.locationId,caseId,outreachId,x.supplierName,x.supplierContact,x.contactChannel,snapshot.version,specificationSha256,snapshotJson,x.responseDueAt,x.notes,x.idempotencyKey,requestHash,u.userId]);
+   if(!inserted.rowCount){
+    const prior=await db.query("SELECT outreach_id AS \"outreachId\",request_sha256,supplier_name AS \"supplierName\",supplier_contact AS \"supplierContact\",contact_channel AS \"contactChannel\",outreach_status AS status,sourcing_spec_version AS \"sourcingSpecVersion\",specification_sha256 AS \"specificationSha256\",response_due_at AS \"responseDueAt\",version FROM public.nodaltra_agro_supplier_outreach WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 AND idempotency_key=$4 FOR UPDATE",[a.tenantId,a.locationId,caseId,x.idempotencyKey]);
+    if(!prior.rowCount)fail("SUPPLIER_OUTREACH_IDEMPOTENCY_UNAVAILABLE","No se pudo recuperar el RFQ previo.",503);
+    if(prior.rows[0].request_sha256!==requestHash)fail("IDEMPOTENCY_KEY_REUSED","La clave RFQ ya se utilizó con datos distintos.",409);
+    const {request_sha256,...outreach}=prior.rows[0];return {outreach,replayed:true};
+   }
+   await db.query("INSERT INTO public.nodaltra_agro_supplier_outreach_events(tenant_id,location_id,case_id,outreach_id,event_id,event_type,after_status,specification_version,request_sha256,details,actor_id) VALUES($1,$2,$3,$4,$5,'outreach_created','draft',$6,$7,$8::jsonb,$9)",
+    [a.tenantId,a.locationId,caseId,outreachId,randomUUID(),snapshot.version,requestHash,JSON.stringify({supplierName:x.supplierName,contactChannel:x.contactChannel,responseDueAt:x.responseDueAt,notes:x.notes}),u.userId]);
+   return {outreach:inserted.rows[0],replayed:false};
+  });
+  return c.json({ok:true,...result,message:result.replayed?"El RFQ ya estaba registrado.":"RFQ preparado y ligado a la versión exacta de la especificación. Aún no se ha enviado."},result.replayed?200:201);
+ });
+r.post("/cases/:caseId/supplier-outreach/:outreachId/transition",async c=>{
+  origin(c);const caseId=uuid(c.req.param("caseId")),outreachId=uuid(c.req.param("outreachId"));
+  const x=parseSupplierOutreachTransition(await read(c,8192));
+  const result=await scoped(c,"agro.manage",async(db,a,u)=>{
+   const parent=await db.query("SELECT workflow_code,status FROM public.nodaltra_agro_cases WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 FOR UPDATE",[a.tenantId,a.locationId,caseId]);
+   if(!parent.rowCount)fail("CASE_NOT_FOUND","No se encontró el expediente.",404);
+   if(parent.rows[0].workflow_code!=="nodaltra.managed_supply.sourcing")fail("NOT_MANAGED_SUPPLY_CASE","El contacto RFQ no corresponde a Managed Supply.",409);
+   if(["resolved","cancelled"].includes(parent.rows[0].status))fail("CASE_CLOSED","El expediente está cerrado.",409);
+   const current=await db.query("SELECT outreach_status AS status,version,response_due_at AS \"responseDueAt\" FROM public.nodaltra_agro_supplier_outreach WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 AND outreach_id=$4 FOR UPDATE",[a.tenantId,a.locationId,caseId,outreachId]);
+   if(!current.rowCount)fail("SUPPLIER_OUTREACH_NOT_FOUND","No se encontró el RFQ.",404);
+   if(Number(current.rows[0].version)!==x.expectedVersion)fail("VERSION_CONFLICT","El RFQ cambió en otra sesión.",409);
+   const prior=current.rows[0].status,allowed={draft:["sent","cancelled"],sent:["responded","declined","no_response","cancelled"]};
+   if(!(allowed[prior]||[]).includes(x.outreachStatus))fail("INVALID_OUTREACH_TRANSITION","No se permite pasar de "+prior+" a "+x.outreachStatus+". Crea otro RFQ para un nuevo intento.",409);
+   if(x.outreachStatus==="no_response"&&new Date(current.rows[0].responseDueAt).getTime()>Date.now())fail("RESPONSE_DEADLINE_NOT_REACHED","No se puede marcar sin respuesta antes de la fecha límite.",409);
+   const updated=await db.query("UPDATE public.nodaltra_agro_supplier_outreach SET outreach_status=$5,sent_at=CASE WHEN $5='sent' THEN now() ELSE sent_at END,responded_at=CASE WHEN $5 IN ('responded','declined','no_response') THEN now() ELSE responded_at END,message_reference=CASE WHEN $5='sent' THEN $6 ELSE message_reference END,updated_by=$7,updated_at=now(),version=version+1 WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 AND outreach_id=$4 AND version=$8 RETURNING outreach_id AS \"outreachId\",supplier_name AS \"supplierName\",contact_channel AS \"contactChannel\",outreach_status AS status,response_due_at AS \"responseDueAt\",sent_at AS \"sentAt\",responded_at AS \"respondedAt\",message_reference AS \"messageReference\",version",
+    [a.tenantId,a.locationId,caseId,outreachId,x.outreachStatus,x.messageReference,u.userId,x.expectedVersion]);
+   if(!updated.rowCount)fail("VERSION_CONFLICT","El RFQ cambió en otra sesión.",409);
+   const eventType={sent:"outreach_sent",responded:"outreach_responded",declined:"outreach_declined",no_response:"outreach_no_response",cancelled:"outreach_cancelled"}[x.outreachStatus];
+   await db.query("INSERT INTO public.nodaltra_agro_supplier_outreach_events(tenant_id,location_id,case_id,outreach_id,event_id,event_type,before_status,after_status,specification_version,request_sha256,details,actor_id) SELECT tenant_id,location_id,case_id,outreach_id,$5,$6,$7,$8,sourcing_spec_version,request_sha256,$9::jsonb,$10 FROM public.nodaltra_agro_supplier_outreach WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 AND outreach_id=$4",
+    [a.tenantId,a.locationId,caseId,outreachId,randomUUID(),eventType,prior,x.outreachStatus,JSON.stringify({notes:x.transitionNotes,messageReference:x.messageReference}),u.userId]);
+   return updated.rows[0];
+  });
+  const labels={sent:"Envío confirmado por el operador.",responded:"Respuesta recibida.",declined:"Proveedor declinó.",no_response:"Fecha límite vencida; sin respuesta.",cancelled:"Contacto RFQ cancelado."};
+  return c.json({ok:true,outreach:result,message:labels[x.outreachStatus]});
+ });
+r.post("/cases/:caseId/supplier-quotes/:quoteId/verification",async c=>{
   origin(c);
   const caseId=uuid(c.req.param("caseId")),quoteId=uuid(c.req.param("quoteId")),input=object(await read(c,16384)),x=parseSupplierVerification(input);
   const result=await scoped(c,"agro.manage",async(db,a,u)=>{
@@ -883,7 +935,9 @@ r.get("/cases/:caseId/supplier-quotes",async c=>{
      ORDER BY e.occurred_at DESC LIMIT 200
     `,[a.tenantId,a.locationId,id])).rows:[];
 
-   return {case:q.rows[0],tasks:tasks.rows,events:events.rows,sourcingSpecification,supplierQuotes,supplierQuoteEvents};
+    const supplierOutreach=q.rows[0].workflowCode==="nodaltra.managed_supply.sourcing"?(await db.query("SELECT outreach_id AS \"outreachId\",supplier_name AS \"supplierName\",supplier_contact AS \"supplierContact\",contact_channel AS \"contactChannel\",outreach_status AS status,sourcing_spec_version AS \"sourcingSpecVersion\",specification_sha256 AS \"specificationSha256\",response_due_at AS \"responseDueAt\",sent_at AS \"sentAt\",responded_at AS \"respondedAt\",message_reference AS \"messageReference\",notes,version,created_at AS \"createdAt\",updated_at AS \"updatedAt\" FROM public.nodaltra_agro_supplier_outreach WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 ORDER BY created_at DESC LIMIT 200",[a.tenantId,a.locationId,id])).rows:[];
+    const supplierOutreachEvents=q.rows[0].workflowCode==="nodaltra.managed_supply.sourcing"?(await db.query("SELECT event_id AS \"eventId\",outreach_id AS \"outreachId\",event_type AS \"eventType\",before_status AS \"beforeStatus\",after_status AS \"afterStatus\",specification_version AS \"specificationVersion\",details,actor_id AS \"actorId\",occurred_at AS \"occurredAt\" FROM public.nodaltra_agro_supplier_outreach_events WHERE tenant_id=$1 AND location_id=$2 AND case_id=$3 ORDER BY occurred_at DESC LIMIT 300",[a.tenantId,a.locationId,id])).rows:[];
+    return {case:q.rows[0],tasks:tasks.rows,events:events.rows,sourcingSpecification,supplierQuotes,supplierQuoteEvents,supplierOutreach,supplierOutreachEvents};
   });return c.json(result);
  });
 

@@ -389,6 +389,27 @@ export function parseSupplierQuote(body){
   idempotencyKey:idempotencyKey(body.idempotencyKey)
  };
 }
+export function parseSupplierOutreach(body){
+ const supplierName=requiredText(body.supplierName,"proveedor",180);
+ const supplierContact=requiredText(body.supplierContact,"contacto del proveedor",240);
+ const contactChannel=enumValue(body.contactChannel,["email","phone","whatsapp","portal","in_person","other"],"canal de contacto");
+ if(contactChannel==="email"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supplierContact))
+  throw new AgroInputError("INVALID_SUPPLIER_EMAIL","El correo del proveedor no tiene un formato válido.");
+ if(["phone","whatsapp"].includes(contactChannel)&&! /^\+?[0-9][0-9()\s.-]{6,30}$/.test(supplierContact))
+  throw new AgroInputError("INVALID_SUPPLIER_PHONE","El teléfono del proveedor no tiene un formato válido.");
+ const responseDueAt=isoTimestamp(body.responseDueAt,"fecha límite de respuesta",{optional:false});
+ if(Date.parse(responseDueAt)<=Date.now())throw new AgroInputError("INVALID_RESPONSE_DEADLINE","La fecha límite de respuesta debe estar en el futuro.");
+ return {supplierName,supplierContact,contactChannel,responseDueAt,notes:requiredText(body.notes,"resumen de RFQ",2000),idempotencyKey:idempotencyKey(body.idempotencyKey)};
+}
+export function parseSupplierOutreachTransition(body){
+ const outreachStatus=enumValue(body.outreachStatus,["sent","responded","declined","no_response","cancelled"],"estado de RFQ");
+ const transitionNotes=requiredText(body.transitionNotes,"nota de transición",2000);
+ const messageReference=body.messageReference==null||body.messageReference===""?null:httpsReference(body.messageReference,"referencia de envío/respuesta");
+ const expectedVersion=Number(body.expectedVersion);
+ if(!Number.isInteger(expectedVersion)||expectedVersion<1)throw new AgroInputError("VERSION_REQUIRED","Se requiere la versión actual del registro RFQ.");
+ return {outreachStatus,transitionNotes,messageReference,expectedVersion};
+}
+
 export function parseSupplierVerification(body){
  const verificationStatus=enumValue(body.verificationStatus,["under_review","verified","rejected"],"estado de verificación");
  const verificationNotes=requiredText(body.verificationNotes,"notas de verificación",2000);
