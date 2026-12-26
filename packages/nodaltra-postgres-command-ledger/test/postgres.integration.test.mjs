@@ -51,6 +51,19 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       authenticated_update: false, service_delete: false,
       app_read: true, app_insert: false, ingest_insert: true, ingest_source_insert: false
     });
+    const fieldIntakePrivileges = await admin.query(`
+      SELECT
+        has_table_privilege('nodaltra_app','public.nodaltra_field_intakes','SELECT') AS app_read,
+        has_table_privilege('nodaltra_app','public.nodaltra_field_intakes','INSERT') AS app_insert,
+        has_table_privilege('nodaltra_app','public.nodaltra_field_intakes','UPDATE') AS app_update,
+        has_table_privilege('nodaltra_app','public.nodaltra_field_intakes','DELETE') AS app_delete,
+        has_table_privilege('authenticated','public.nodaltra_field_intakes','SELECT') AS authenticated_read,
+        has_table_privilege('anon','public.nodaltra_field_intakes','INSERT') AS anon_insert
+    `);
+    assert.deepEqual(fieldIntakePrivileges.rows[0], {
+      app_read: true, app_insert: true, app_update: false, app_delete: false,
+      authenticated_read: false, anon_insert: false
+    });
     const ingestRole = await admin.query("SELECT rolsuper,rolbypassrls,rolcanlogin FROM pg_roles WHERE rolname='nodaltra_agro_ingest'");
     assert.deepEqual(ingestRole.rows[0], { rolsuper: false, rolbypassrls: false, rolcanlogin: false });
     const agroEventPrivileges = await admin.query(`
@@ -193,6 +206,32 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       const { authorizeScope } = await import('../../../apps/nodaltra-api/src/authorization.mjs');
       const authorized = await authorizeScope(client,{userId:userA,tenantId:'tenant-a',locationId:'location-a'},'operations.manage');
       assert.equal(authorized.permissions.includes('operations.manage'),true);
+      const fieldIntakeA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2';
+      const fieldIntakeC = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd2';
+      await client.query(
+        "INSERT INTO nodaltra_field_intakes(tenant_id,location_id,intake_id,created_by,created_by_email,created_by_name,intake_type,payload) VALUES ('tenant-a','location-a',$1,$2,'a@example.com','User A','support_request',$3::jsonb)",
+        [fieldIntakeA,userA,JSON.stringify({topic:'uso'})]
+      );
+      await client.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userC]);
+      const producerScope = await authorizeScope(client,{userId:userC,tenantId:'tenant-a',locationId:'location-a'},'field.intake.submit');
+      assert.equal(producerScope.permissions.includes('field.intake.submit'),true);
+      assert.equal(producerScope.permissions.includes('operations.manage'),false);
+      assert.equal(producerScope.permissions.includes('team.manage'),false);
+      await client.query(
+        "INSERT INTO nodaltra_field_intakes(tenant_id,location_id,intake_id,created_by,created_by_email,created_by_name,intake_type,payload) VALUES ('tenant-a','location-a',$1,$2,'producer@example.com','Producer C','production_record',$3::jsonb)",
+        [fieldIntakeC,userC,JSON.stringify({product:'Maíz',quantity:3,unit:'costal'})]
+      );
+      const producerVisibleIntakes = await client.query("SELECT intake_id,created_by_email FROM nodaltra_field_intakes ORDER BY intake_id");
+      assert.deepEqual(producerVisibleIntakes.rows.map(row=>row.intake_id),[fieldIntakeC],'producer can only read their own submitted request');
+      await client.query("SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-a',true),set_config('app.location_id','location-a',true)",[userA]);
+      const managerVisibleIntakes = await client.query("SELECT intake_id,created_by_email FROM nodaltra_field_intakes ORDER BY intake_id");
+      assert.deepEqual(managerVisibleIntakes.rows.map(row=>row.intake_id),[fieldIntakeA,fieldIntakeC].sort(),'team manager can review requests from their authorized location');
+      await client.query('SAVEPOINT field_intake_immutable');
+      await assert.rejects(
+        () => client.query("UPDATE nodaltra_field_intakes SET status='reviewed' WHERE intake_id=$1",[fieldIntakeA]),
+        error => error.code === '42501'
+      );
+      await client.query('ROLLBACK TO SAVEPOINT field_intake_immutable');
       await assert.rejects(
         () => authorizeScope(client,{userId:userA,tenantId:'tenant-b',locationId:'location-b'},'operations.read'),
         { code:'SCOPE_NOT_AUTHORIZED' }
