@@ -13,3 +13,7 @@ Existing migrations seed only point-in-time SNIIM Querétaro examples from 2026-
 - SIAP open municipal agricultural data: https://nube.agricultura.gob.mx/datosAbiertos/Agricola.php
 - SNIIM FAQ: https://www.economia-sniim.gob.mx/Nuevo/Preguntas%20Frecuentes.htm
 - NASA POWER monthly API: https://power.larc.nasa.gov/docs/services/api/temporal/monthly/
+
+
+## Official indicator context in the Workbench
+The operator view exposes preloaded SIAP-IVF, SIAP-SIACON, SIAP municipal and Querétaro INEGI-ITAEE indicator observations from the read-only reference schema. Each row carries period, geography, unit, variation basis, status, publisher date when available, source URL and notes. These are contextual official snapshots, not live market quotes or producer-level current prices. The 2025 annual livestock municipal dataset has a separate CSV/dictionary; automated loading is withheld until the actual current dictionary and source headers can be verified.

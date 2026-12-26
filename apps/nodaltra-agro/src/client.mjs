@@ -21,7 +21,7 @@ async function api(path,options={},retry=true){
  const body=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(body.message||body.error||"No se pudo completar la operación.");e.status=r.status;e.body=body;throw e;}return body;
 }
 async function refreshData(){
- const routes={overview:"/api/agro/overview",units:"/api/agro/units",cycles:"/api/agro/cycles",lots:"/api/agro/lots",cases:"/api/agro/cases",costs:"/api/agro/costs",documents:"/api/agro/documents",offers:"/api/agro/offers",demands:"/api/agro/market/demand",supply:"/api/agro/market/supply",matches:"/api/agro/matches",orders:"/api/agro/orders",workflows:"/api/agro/workflows",intelligenceRules:"/api/agro/intelligence/rules",intelligenceHistory:"/api/agro/intelligence/history",marketCatalog:"/api/agro/intelligence/market-catalog",forecastHistory:"/api/agro/intelligence/forecast-history",climateHistory:"/api/agro/intelligence/climate-history"};
+ const routes={overview:"/api/agro/overview",units:"/api/agro/units",cycles:"/api/agro/cycles",lots:"/api/agro/lots",cases:"/api/agro/cases",costs:"/api/agro/costs",documents:"/api/agro/documents",offers:"/api/agro/offers",demands:"/api/agro/market/demand",supply:"/api/agro/market/supply",matches:"/api/agro/matches",orders:"/api/agro/orders",workflows:"/api/agro/workflows",intelligenceRules:"/api/agro/intelligence/rules",intelligenceHistory:"/api/agro/intelligence/history",marketCatalog:"/api/agro/intelligence/market-catalog",forecastHistory:"/api/agro/intelligence/forecast-history",climateHistory:"/api/agro/intelligence/climate-history",officialIndicators:"/api/agro/intelligence/official-indicators"};
  const result=await Promise.allSettled(Object.entries(routes).map(async([k,url])=>({k,p:await api(url)})));
  for(const item of result)if(item.status==="fulfilled"){const {k,p}=item.value;state.data[k]=p[k]??p.items??p.overview??p;}
 }
@@ -233,7 +233,26 @@ function intelligencePage(){
     x.normal==null?"—":Number(x.normal).toFixed(2)+" "+selected.units,
     x.anomaly==null?"—":(x.anomaly>0?"+":"")+Number(x.anomaly).toFixed(2)+" "+selected.units]);
    const parameterOptions='<option value="">Selecciona variable</option>'+parameters.map(p=>'<option value="'+esc(p.code)+'" '+(p.code===selected?.code?'selected':'')+'>'+esc(p.title)+'</option>').join("");
-   return panel("Contexto climático histórico · NASA POWER",
+   return panel("Indicadores oficiales de contexto · SIAP / INEGI",rows(
+   ["Indicador","Valor","Geografía","Periodo","Publicación","Estado"],
+   (state.data.officialIndicators?.indicators||[]).map(x=>[
+    x.indicatorName,
+    (Number(x.value).toLocaleString("es-MX",{maximumFractionDigits:3})+" "+x.unit),
+    x.geographyLabel,
+    fmt(x.periodEnd),
+    x.publishedAt?fmt(x.publishedAt):"Fecha de publicación no informada",
+    x.observationStatus
+   ])
+  ))+
+  panel("Procedencia de indicadores oficiales",rows(
+   ["Fuente","Indicador","Referencia","Nota"],
+   (state.data.officialIndicators?.indicators||[]).slice(0,20).map(x=>[
+    x.sourceName,x.indicatorCode,
+    '<a href="'+esc(x.sourceUrl)+'" target="_blank" rel="noopener">Abrir fuente oficial ↗</a>',
+    x.notes||x.referenceBase||"—"
+   ])
+  ))+
+  panel("Contexto climático histórico · NASA POWER",
     '<p class="note">Al consultar, NODALTRA enviará la latitud y longitud de la unidad seleccionada a la API pública de NASA POWER. La consulta queda registrada sin copiar las coordenadas a la bitácora. Las anomalías comparan cada mes con el promedio del mismo mes entre 1991 y 2020; no es un pronóstico meteorológico ni una alerta agronómica.</p>'+
     '<div class="form-grid"><label class="wide">Unidad productiva<select id="climate-unit">'+unitOptions+'</select></label>'+
      '<label class="wide"><input id="climate-consent" type="checkbox"> Autorizo enviar las coordenadas de esta unidad a NASA POWER para consultar el contexto climático.</label>'+

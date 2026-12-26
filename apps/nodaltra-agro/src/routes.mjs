@@ -429,6 +429,22 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
    ORDER BY e.created_at DESC LIMIT 100
   `,[a.tenantId,a.locationId]);return q.rows;
  })}));
+ r.get("/intelligence/official-indicators",async c=>c.json({indicators:await scoped(c,"agro.read",async db=>{
+  const q=await db.query(`
+   SELECT i.source_code AS "sourceCode",s.source_name AS "sourceName",
+    i.indicator_code AS "indicatorCode",i.indicator_name AS "indicatorName",
+    i.period_start AS "periodStart",i.period_end AS "periodEnd",
+    i.published_at AS "publishedAt",i.geography_code AS "geographyCode",
+    i.geography_label AS "geographyLabel",i.value::float8 AS value,
+    i.unit,i.variation_basis AS "variationBasis",i.reference_base AS "referenceBase",
+    i.observation_status AS "observationStatus",i.source_url AS "sourceUrl",i.notes
+   FROM public.nodaltra_agro_ref_indicators i
+   JOIN public.nodaltra_agro_ref_sources s ON s.source_code=i.source_code
+   WHERE i.source_code IN ('SIAP_IVF','SIAP_SIACON','SIAP_MUNICIPAL','INEGI_ITAEE_QRO')
+    AND i.geography_code IN ('MX','MX-QRO')
+   ORDER BY i.period_end DESC,i.geography_code,i.indicator_code LIMIT 100
+  `);return q.rows;
+ })}));
  r.get("/intelligence/market-catalog",async c=>c.json({items:await scoped(c,"agro.read",async db=>{
   const q=await db.query(`
    SELECT q.source_code AS "sourceCode",s.source_name AS "sourceName",q.state_code AS "stateCode",q.market_code AS "marketCode",
