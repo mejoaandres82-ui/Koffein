@@ -72,7 +72,7 @@ Requiere:
 - Sesión autenticada válida.
 - Origin exactamente permitido por APP_ORIGIN.
 - Scope de organización y sucursal seleccionado.
-- Permiso específico field.intake.submit. La migración crea el rol Productor con solo ese permiso y agrega el permiso de envío a los roles owner/manager existentes.
+- Permiso específico field.intake.submit. La migración crea el rol Productor con solo ese permiso y agrega el permiso de envío a los roles owner/manager existentes. Las invitaciones Productor abren `/campo` directamente y caducan a los siete días; el destinatario debe tener una cuenta Supabase con correo verificado. El sistema genera el enlace para que el responsable lo comparta, pero aún no crea ni envía automáticamente cuentas.
 - Rate limit de mutaciones existente de Cloudflare.
 
 El cuerpo acepta únicamente intakeId, intakeType y los campos de datos propios del flujo. El servidor:
