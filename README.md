@@ -1,6 +1,19 @@
-# Koffein — ecosistema digital
+# NODALTRA — plataforma operativa para redes productivas
 
-Koffein se desarrolla como tres aplicaciones conectadas, no como una única interfaz que mezcla clientes y operación.
+Este es el monorepo central de NODALTRA. La línea activa prioriza productores agrícolas y pecuarios, pérdidas y producción, inteligencia económica, comercialización B2B, logística y automatización de servicios. La experiencia de campo se desarrolla en la aplicación NODALTRA Edge.
+
+## Capacidades activas del producto
+
+- **NODALTRA Agro:** inteligencia económica y pecuaria con datos oficiales, API protegida y metodologías documentadas.
+- **NODALTRA Acompaña:** experiencia guiada para productores en `/campo`, con tareas paso a paso, ayuda contextual, voz opcional, borradores locales y envío de solicitudes con autorización explícita.
+- **NODALTRA Edge API:** Cloudflare Workers + Hono, autenticación Supabase, PostgreSQL/Hyperdrive, autorización por organización/sucursal y RLS.
+- **Arquitectura:** contratos de dominio, ledger, idempotencia y controles de seguridad documentados.
+
+Especificación de Acompaña: [docs/NODALTRA_ACOMPANA_SPEC.md](docs/NODALTRA_ACOMPANA_SPEC.md).
+
+## Contexto técnico heredado de Koffein — no es la vertical activa de NODALTRA
+
+Los siguientes directorios y documentos conservan trabajo realizado para el cliente Koffein. Se mantienen como contexto técnico/histórico y no definen el alcance comercial actual de NODALTRA. La vertical de restaurantes permanece fuera del alcance activo y no debe ampliarse, desplegarse ni utilizarse en demostraciones de NODALTRA sin autorización expresa.
 
 ## Aplicaciones
 
@@ -10,7 +23,7 @@ Koffein se desarrolla como tres aplicaciones conectadas, no como una única inte
 | [Koffein Menu](apps/koffein-storefront/) | Clientes del local | Carta gastronómica, 62 registros V15, filtros, favoritos, recomendaciones y QR preparado. | **Cloudflare Worker v10 publicado al 100%**: [Abrir Menu](https://koffein-digital-menu.koffein.workers.dev/). No procesa pedidos QR ni pagos. |
 | [Koffein Control](apps/koffein-control/README.md) | Propietario y equipo | POS, mesas, cocina, inventario, recetas, compras, caja, merma, finanzas y manual. | **MVP local implementado** en `apps/koffein-control`: PWA instalable, POS/KDS demo, inventario ledger, compras con recepción parcial, recetas/costos, caja, auditoría, IndexedDB y modo offline de interfaz. No publicado ni habilitado para operación real. |
 
-## Decisiones principales
+## Decisiones técnicas del trabajo heredado de Koffein
 
 - La tienda oficial ya tiene café en grano, variaciones y checkout. WooCommerce sigue como fuente de verdad de producto, precio comercial, disponibilidad, carrito, envío y pago.
 - Store y Menu son dos recorridos distintos: una bolsa de café es una compra online; una bebida preparada en barra es un pedido de restaurante.
@@ -19,7 +32,7 @@ Koffein se desarrolla como tres aplicaciones conectadas, no como una única inte
 - Los datos transcritos, precios conflictivos, ingredientes y especificaciones alimentarias permanecen marcados para validación.
 - Cualquier aplicación interna debe verificar permisos en servidor, dejar auditoría y poder operar en modo local si cae Internet.
 
-## Investigación y arquitectura
+## Investigación y arquitectura de NODALTRA
 
 - [NODALTRA Enterprise Architecture Blueprint](docs/NODALTRA_ENTERPRISE_ARCHITECTURE_BLUEPRINT.md) — arquitectura objetivo multiempresa, dominios, modelo de datos, integridad, seguridad, infraestructura, operación offline, fases y criterios de aceptación.
 - [NODALTRA execution gap analysis](docs/NODALTRA_EXECUTION_GAP_ANALYSIS.md) — auditoría del repositorio, CI, Worker/Hyperdrive, brechas priorizadas, dependencias y ruta de ejecución.
