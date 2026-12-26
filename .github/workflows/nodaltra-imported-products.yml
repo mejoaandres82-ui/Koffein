@@ -1,0 +1,144 @@
+name: NODALTRA imported products validation
+
+on:
+  push:
+    paths:
+      - "products/economic-acquisition-os/**"
+      - "products/accountant-os/**"
+      - ".github/workflows/nodaltra-imported-products.yml"
+  pull_request:
+    paths:
+      - "products/economic-acquisition-os/**"
+      - "products/accountant-os/**"
+      - ".github/workflows/nodaltra-imported-products.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  economic-acquisition:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: products/economic-acquisition-os
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run tests
+        run: npm test
+
+  accountant-api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: products/accountant-os/apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Validate deployment scripts
+        run: |
+          node --check scripts/deploy-preflight.mjs
+          bash -n scripts/apply-migrations.sh
+          bash -n scripts/bootstrap-runtime-role.sh
+
+  accountant-portal:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: products/accountant-os/apps/portal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
+
+  accountant-specifications:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: products/accountant-os
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate repository specifications
+        run: python tools/validate_repo.py
+
+  accountant-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: nodaltra_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nodaltra_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: products/accountant-os
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Apply ordered migrations to clean PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          for migration in specification/v4/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
+            echo "Applying $migration"
+            psql -h localhost -U postgres -d nodaltra_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Verify least-privilege runtime login
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d nodaltra_test -v ON_ERROR_STOP=1 -f tests/postgres/runtime-login-role.sql
+      - name: Verify schema and RLS coverage
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d nodaltra_test -v ON_ERROR_STOP=1 -f tests/postgres/schema-assertions.sql
+      - name: Verify client intake and task isolation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d nodaltra_test -v ON_ERROR_STOP=1 -f tests/postgres/client-automation-assertions.sql
+      - name: Verify notification dispatch and recipient isolation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d nodaltra_test -v ON_ERROR_STOP=1 -f tests/postgres/notification-dispatch.sql
+      - name: Verify tenant isolation and append-only audit
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d nodaltra_test -v ON_ERROR_STOP=1 -f tests/postgres/tenant-isolation.sql
+      - name: Verify Agro integration idempotency and draft-only intake
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d nodaltra_test -v ON_ERROR_STOP=1 -f tests/postgres/nodaltra-agro-integration.sql
