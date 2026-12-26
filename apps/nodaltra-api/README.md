@@ -165,3 +165,29 @@ La ruta `GET /api/agro/economic-intelligence?state=MX-QRO` es de solo lectura, r
 La migración 022 agrega `nodaltra_agro_ref_livestock_production`, con especies, productos, etapas, volumen, precio medio rural, valor, peso vivo/canal, sacrificio e inventario. La primera carga incluye valor SIACON 2025 nacional/Querétaro, volúmenes IVF de diciembre de 2025 y los indicadores oficiales de 2026. Ver [NODALTRA Agro — inteligencia pecuaria oficial](../../docs/NODALTRA_AGRO_LIVESTOCK_INTELLIGENCE.md).
 
 La ruta `GET /api/agro/livestock?state=MX-QRO` es de solo lectura, requiere sesión, scope y `operations.read`. Conserva las unidades y periodos originales; no confunde INPC, INPP y precio medio rural. La descarga e importación completa del CSV municipal de cierre pecuario 2025 y la programación de actualizaciones quedan pendientes.
+
+
+## NODALTRA Acompaña — experiencia guiada para productores
+
+La ruta `/campo` sirve una experiencia móvil simplificada y separada de la consola operativa `/`. Reutiliza la sesión Supabase Auth, memberships, scope de tenant/sucursal y PostgreSQL del Worker; no crea otro sistema de identidad ni otra base.
+
+Capacidades de la primera entrega:
+- Inicio con cuatro tareas expresadas en lenguaje cotidiano: preparar una solicitud de venta, registrar producción, solicitar transporte y pedir ayuda.
+- Flujos guiados paso a paso con instrucciones breves, botones grandes, progreso, volver atrás, omitir campos opcionales y resumen antes de enviar.
+- Resaltado del control activo con «Muéstrame dónde tocar» y lectura de las instrucciones mediante SpeechSynthesis del navegador.
+- Dictado opcional mediante Web Speech Recognition, cuando el navegador lo soporte y el usuario pulse el botón. La disponibilidad y el tratamiento del audio dependen del navegador/proveedor; NODALTRA no guarda grabaciones.
+- Borradores locales en el dispositivo para continuar después. No se sincronizan ni cifran en esta versión; en teléfonos compartidos, otros usuarios del mismo perfil del navegador podrían verlos.
+- Envío explícito tras revisión y consentimiento. La solicitud recibida no crea una oferta publicada, no confirma comprador, precio, contrato, pago ni transporte.
+
+API: `POST /api/field/intakes`. Requiere sesión autenticada, Origin permitido, scope activo y permiso `operations.manage`. El servidor valida una lista blanca de cuatro tipos, límites de texto/tamaño, unidades, cantidades y fechas. Tenant, sucursal y usuario se obtienen de la sesión/scope autorizado, no del cuerpo. Los registros se guardan en `nodaltra_field_intakes` mediante la migración 027, con RLS por tenant/sucursal/creador, claves idempotentes y privilegios runtime solo SELECT/INSERT.
+
+Límites deliberados: esta versión no usa un LLM, no ejecuta agentes autónomos, no busca ni contacta compradores, no calcula ofertas, no gestiona pagos, no carga fotografías y no funciona sin conexión para el primer inicio. Los flujos son deterministas y versionables; una integración de modelos podrá añadirse después detrás de contratos de herramientas autorizadas, nunca con acceso SQL libre.
+
+Para probar localmente:
+```sh
+npm test
+npm run build
+npm run check:budget
+``
+
+La experiencia está en desarrollo en una rama independiente. No se ha desplegado en producción.
