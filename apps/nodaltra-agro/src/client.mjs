@@ -234,22 +234,13 @@ function intelligencePage(){
     x.anomaly==null?"—":(x.anomaly>0?"+":"")+Number(x.anomaly).toFixed(2)+" "+selected.units]);
    const parameterOptions='<option value="">Selecciona variable</option>'+parameters.map(p=>'<option value="'+esc(p.code)+'" '+(p.code===selected?.code?'selected':'')+'>'+esc(p.title)+'</option>').join("");
    return panel("Indicadores oficiales de contexto · SIAP / INEGI",rows(
-   ["Indicador","Valor","Geografía","Periodo","Publicación","Estado"],
+   ["Fuente","Indicador","Valor","Geografía","Periodo","Publicación","Base / nota","URL oficial"],
    (state.data.officialIndicators?.indicators||[]).map(x=>[
-    x.indicatorName,
+    x.sourceName,x.indicatorName,
     (Number(x.value).toLocaleString("es-MX",{maximumFractionDigits:3})+" "+x.unit),
-    x.geographyLabel,
-    fmt(x.periodEnd),
-    x.publishedAt?fmt(x.publishedAt):"Fecha de publicación no informada",
-    x.observationStatus
-   ])
-  ))+
-  panel("Procedencia de indicadores oficiales",rows(
-   ["Fuente","Indicador","Referencia","Nota"],
-   (state.data.officialIndicators?.indicators||[]).slice(0,20).map(x=>[
-    x.sourceName,x.indicatorCode,
-    '<a href="'+esc(x.sourceUrl)+'" target="_blank" rel="noopener">Abrir fuente oficial ↗</a>',
-    x.notes||x.referenceBase||"—"
+    x.geographyLabel,fmt(x.periodEnd),
+    x.publishedAt?fmt(x.publishedAt):"No informada",
+    x.referenceBase||x.notes||"—",x.sourceUrl
    ])
   ))+
   panel("Contexto climático histórico · NASA POWER",
