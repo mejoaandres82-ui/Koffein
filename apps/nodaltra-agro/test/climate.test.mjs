@@ -4,14 +4,14 @@ import {summarizePowerMonthly,CLIMATE_PARAMETERS} from "../src/climate.mjs";
 function fixture(){
  const t2m={},precip={};
  for(let year=1991;year<=2020;year++){t2m[year+"01"]=10;t2m[year+"02"]=20;precip[year+"01"]=2;precip[year+"02"]=4;}
- t2m["202101"]=15;t2m["202102"]=25;t2m["202103"]=-999;precip["202101"]=5;precip["202102"]=3;
+ t2m["202101"]=15;t2m["202102"]=25;t2m["202103"]=-999;t2m["202104"]=null;t2m["202105"]="";precip["202101"]=5;precip["202102"]=3;
  return {geometry:{coordinates:[-100.4,20.6,1800]},parameters:{T2M:{units:"C",longname:"Temperature at 2 Meters"},PRECTOTCORR:{units:"mm/day",longname:"Precipitation Corrected"}},
   properties:{parameter:{T2M:t2m,PRECTOTCORR:precip}}};
 }
 test("computes same-month anomalies against the 1991-2020 baseline",()=>{
  const result=summarizePowerMonthly(fixture()),t=result.parameters.find(x=>x.code==="T2M");
  assert.equal(result.baseline.startYear,1991);assert.equal(result.baseline.endYear,2020);
- assert.equal(t.latest.month,"2021-02");assert.equal(t.latest.normal,20);assert.equal(t.latest.anomaly,5);
+ assert.equal(t.latest.month,"2021-02");assert.equal(t.latest.normal,20);assert.equal(t.latest.anomaly,5);assert.equal(t.recent.some(x=>x.month==="2021-04"||x.month==="2021-05"),false);
  assert.equal(t.latest.normalYears,30);assert.equal(t.units,"C");
 });
 test("preserves provider units and excludes NASA's -999 missing-value sentinel",()=>{
