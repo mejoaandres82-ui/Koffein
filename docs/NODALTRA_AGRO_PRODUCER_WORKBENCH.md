@@ -51,9 +51,9 @@ La captura de cotizaciones y sus referencias de evidencia está implementada; el
 
 ## Bloqueo actual de staging
 
-Las tablas Agro/B2B y funciones de reserva/liberación ya existen. La tabla nodaltra_schema_migrations registra 001–021, pero objetos 022–032 están presentes en el esquema. Reconciliar historial y checksums antes de aplicar 033–039 o conectar el Worker. El preflight exige NODALTRA_AGRO_STAGING_LEDGER_RECONCILED=true; /readyz devolverá 503 hasta que las 39 migraciones estén registradas y el rol sea seguro.
+Las tablas Agro/B2B y funciones de reserva/liberación ya existen. La tabla nodaltra_schema_migrations registra 001–021, pero objetos 022–032 están presentes en el esquema. Reconciliar historial y checksums antes de aplicar 033–039 o conectar el Worker. El preflight exige NODALTRA_AGRO_STAGING_LEDGER_RECONCILED=true; /readyz devolverá 503 hasta que las 40 migraciones estén registradas y el rol sea seguro.
 
-No ejecutar el migrador general contra staging antes de reconciliar 022–032 y verificar que el historial refleje las 39 migraciones versionadas. No cambiar el Worker principal ni su Hyperdrive.
+No ejecutar el migrador general contra staging antes de reconciliar 022–032 y verificar que el historial refleje las 40 migraciones versionadas. No cambiar el Worker principal ni su Hyperdrive.
 
 ## Roles y métricas
 

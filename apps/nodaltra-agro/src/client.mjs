@@ -135,6 +135,35 @@ function managedSupplyQuotesPanel(d,canManage){
    '<label class="wide">Notas y condiciones<textarea name="notes" rows="2"></textarea></label>'+
    '<button class="primary">Guardar cotización</button></form>'+
    '<p class="note">El sistema no convierte cajas, costales o pacas a kg. Flete y cargos se registran aparte. La cotización y el proveedor comienzan como declaraciones pendientes de revisión.</p>'):"";
+
+ const outreach=d.supplierOutreach||[];
+ const outreachOptions=outreach.map(x=>[x.outreachId,x.supplierName+" · "+x.status+" · v"+x.version]);
+ const outreachRows=rows(["Proveedor","Canal","Estado","Especificación","Vence","Enviado","Respuesta","Contacto"],
+  outreach.map(x=>[x.supplierName,x.contactChannel,x.status,"v"+x.sourcingSpecVersion,fmt(x.responseDueAt),fmt(x.sentAt),fmt(x.respondedAt),x.supplierContact]));
+ const outreachEvents=panel("Bitácora de RFQ",rows(["Proveedor","Evento","Estado anterior","Estado nuevo","Fecha","Detalle"],
+  (d.supplierOutreachEvents||[]).map(e=>[
+   (outreach.find(x=>x.outreachId===e.outreachId)||{}).supplierName||"Proveedor",
+   ({outreach_created:"RFQ preparado",outreach_sent:"Envío confirmado",outreach_responded:"Respuesta recibida",outreach_declined:"Declinó",outreach_no_response:"Sin respuesta",outreach_cancelled:"Cancelado"})[e.eventType]||e.eventType,
+   e.beforeStatus||"—",e.afterStatus||"—",fmt(e.occurredAt),e.details?.notes||"Evento registrado"
+  ])));
+ const outreachForms=spec&&canManage&&!["resolved","cancelled"].includes(d.case.status)
+  ?panel("Preparar solicitud de cotización (RFQ)",'<form id="supplier-outreach-form" class="form-grid four">'+
+   formField("Proveedor candidato","supplierName","text",'required maxlength="180"')+
+   selectField("Canal de contacto","contactChannel",[["email","Correo electrónico"],["phone","Teléfono"],["whatsapp","WhatsApp"],["portal","Portal del proveedor"],["in_person","Presencial"],["other","Otro"]])+
+   formField("Correo / teléfono / contacto","supplierContact","text",'required maxlength="240"')+
+   formField("Fecha límite de respuesta","responseDueAt","datetime-local","required")+
+   '<label class="wide">Resumen de solicitud<textarea name="notes" rows="2" required placeholder="Volumen, calidad, destino, ventana de entrega y fecha de respuesta…"></textarea></label>'+
+   '<button class="primary">Guardar RFQ borrador →</button></form>'+
+   '<p class="note">El registro queda ligado a la versión exacta de la especificación. NODALTRA no envía el mensaje: el operador lo envía por el canal indicado y después confirma aquí el envío real.</p>'+
+   (outreach.length?panel("Registrar resultado de contacto",'<form id="supplier-outreach-transition-form" class="form-grid">'+
+    selectField("Contacto RFQ","outreachId",outreachOptions)+
+    selectField("Resultado","outreachStatus",[["sent","Confirmar que se envió"],["responded","Respuesta recibida"],["declined","Proveedor declinó"],["no_response","Venció sin respuesta"],["cancelled","Cancelar contacto"]])+
+    formField("Referencia HTTPS del mensaje (opcional)","messageReference","url")+
+    '<label class="wide">Qué ocurrió / nota de seguimiento<textarea name="transitionNotes" rows="2" required></textarea></label>'+
+    '<button class="secondary">Registrar resultado</button></form>'+
+    '<p class="note">“Sin respuesta” sólo se permite después de la fecha límite. Para un nuevo intento crea otro RFQ; el historial anterior no se reescribe.</p>'):"")
+  :panel("Seguimiento RFQ","Confirma primero la especificación y usa un usuario con permiso de gestión para preparar contactos.");
+
  const quoteOptions=quotes.map(q=>[q.quoteId,q.supplierName+" · "+q.productName+" · "+(q.availabilityStatus||"sin confirmar")+" · v"+q.version]);
  const verificationForm=canManage&&quotes.length&& !["resolved","cancelled"].includes(d.case.status)
   ?panel("Revisión humana de proveedor",'<form id="supplier-verification-form" class="form-grid">'+
@@ -162,7 +191,7 @@ function managedSupplyQuotesPanel(d,canManage){
    formField("Aprobación escrita del comprador (HTTPS)","buyerApprovalReference","url")+
    '<button class="secondary">Guardar decisión</button></form>'+
    '<p class="note">La selección exige identidad verificada, cotización vigente, disponibilidad confirmada con volumen suficiente y evidencia revisada en las últimas 24 horas, además de la aprobación del comprador. El comprador conserva el contrato y el pago directo.</p>'):"";
- return specPanel+panel("Libro de cotizaciones",quoteRows+
+ return specPanel+outreachForms+panel("Contactos RFQ",outreachRows)+outreachEvents+panel("Libro de cotizaciones",quoteRows+
   '<p class="note">Total indicativo = cantidad × precio unitario + flete + otros cargos declarados. La compatibilidad se calcula contra la especificación confirmada: producto/código, categoría, unidad, moneda, grado, variedad, empaque, volumen y ventana de entrega. Un estado "requires_review" o "partial" no equivale a aprobación.</p>')+
   panel("Bitácora de cotizaciones",rows(["Proveedor","Evento","Estado anterior","Estado nuevo","Fecha","Nota"],(d.supplierQuoteEvents||[]).map(e=>[
    e.supplierName,
@@ -412,7 +441,26 @@ function bindForms(){
   state.caseDetail=await api("/api/agro/cases/"+caseId);
  });
 
- bind("supplier-quote-form",async f=>{
+  bind("supplier-outreach-form",async f=>{
+  const caseId=state.caseDetail?.case?.caseId;
+  if(!caseId)throw new Error("Abre primero un expediente Managed Supply.");
+  const due=new Date(f.responseDueAt);
+  if(Number.isNaN(due.valueOf())||due<=new Date())throw new Error("La fecha límite debe estar en el futuro.");
+  f.responseDueAt=due.toISOString();
+  f.idempotencyKey="rfq-"+crypto.randomUUID();
+  await api("/api/agro/cases/"+caseId+"/supplier-outreach",{method:"POST",body:JSON.stringify(f)});
+  state.caseDetail=await api("/api/agro/cases/"+caseId);
+ });
+ bind("supplier-outreach-transition-form",async f=>{
+  const caseId=state.caseDetail?.case?.caseId;
+  const outreach=(state.caseDetail?.supplierOutreach||[]).find(x=>x.outreachId===f.outreachId);
+  if(!caseId||!outreach)throw new Error("Selecciona un contacto RFQ del expediente.");
+  f.expectedVersion=outreach.version;
+  if(!f.messageReference)delete f.messageReference;
+  await api("/api/agro/cases/"+caseId+"/supplier-outreach/"+outreach.outreachId+"/transition",{method:"POST",body:JSON.stringify(f)});
+  state.caseDetail=await api("/api/agro/cases/"+caseId);
+ });
+bind("supplier-quote-form",async f=>{
   const caseId=state.caseDetail?.case?.caseId;
   if(!caseId)throw new Error("Abre primero un expediente Managed Supply.");
   f.quantity=Number(f.quantity);

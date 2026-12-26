@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {AgroInputError,isUuid,parseProductionUnit,parseProductionCycle,parseProductionLot,parseCase,parseDocument,parseCost,parseDemand,parseOffer,parseSupplierQuote,parseSupplierAvailabilityCheck} from "../src/domain.mjs";
+import {AgroInputError,isUuid,parseProductionUnit,parseProductionCycle,parseProductionLot,parseCase,parseDocument,parseCost,parseDemand,parseOffer,parseSupplierQuote,parseSupplierAvailabilityCheck,parseSupplierOutreach,parseSupplierOutreachTransition} from "../src/domain.mjs";
 const id="1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c8d";
 test("UUID",()=>{assert.equal(isUuid(id),true);assert.equal(isUuid("../../tenant"),false);});
 test("unidad productiva",()=>{assert.equal(parseProductionUnit({code:"RANCHO-01",name:"Rancho",unitType:"ranch",stateCode:"MX-QRO",stateName:"Querétaro",idempotencyKey:"unit-create-0001",productiveArea:12.5,areaUnit:"ha"}).stateCode,"MX-QRO");assert.throws(()=>parseProductionUnit({code:"x",name:"x",unitType:"ranch",stateCode:"QRO",stateName:"Qro"}),AgroInputError);});
@@ -30,4 +30,20 @@ test("confirmación de disponibilidad exige volumen y evidencia con hash",()=>{
 test("no disponible se registra sin inventar una cantidad",()=>{
  const unavailable=parseSupplierAvailabilityCheck({availabilityStatus:"unavailable",availabilityNotes:"El proveedor informó que ya agotó el lote.",expectedVersion:2});
  assert.equal(unavailable.availabilityQuantity,null);assert.equal(unavailable.evidence.length,0);
+});
+
+test("RFQ contact requires channel, valid contact and future response deadline",()=>{
+ const future=new Date(Date.now()+60_000).toISOString();
+ const parsed=parseSupplierOutreach({supplierName:"Productor Querétaro",supplierContact:"compras@example.com",contactChannel:"email",responseDueAt:future,notes:"Pedir precio y disponibilidad según la especificación.",idempotencyKey:"rfq-request-00001"});
+ assert.equal(parsed.contactChannel,"email");assert.equal(parsed.supplierContact,"compras@example.com");assert.ok(Date.parse(parsed.responseDueAt)>Date.now());
+ assert.throws(()=>parseSupplierOutreach({supplierName:"Productor",supplierContact:"no-es-email",contactChannel:"email",responseDueAt:future,notes:"RFQ",idempotencyKey:"rfq-request-00002"}),AgroInputError);
+ assert.throws(()=>parseSupplierOutreach({supplierName:"Productor",supplierContact:"555-123-4567",contactChannel:"fax",responseDueAt:future,notes:"RFQ",idempotencyKey:"rfq-request-00003"}),AgroInputError);
+ assert.throws(()=>parseSupplierOutreach({supplierName:"Productor",supplierContact:"555-123-4567",contactChannel:"phone",responseDueAt:new Date(Date.now()-60_000).toISOString(),notes:"RFQ",idempotencyKey:"rfq-request-00004"}),AgroInputError);
+});
+test("RFQ transition requires valid result, notes, version and HTTPS reference",()=>{
+ const sent=parseSupplierOutreachTransition({outreachStatus:"sent",transitionNotes:"El operador confirmó el envío manual.",messageReference:"https://mail.example/thread/123",expectedVersion:1});
+ assert.equal(sent.outreachStatus,"sent");assert.equal(sent.expectedVersion,1);
+ assert.throws(()=>parseSupplierOutreachTransition({outreachStatus:"sent",transitionNotes:"Enviado",messageReference:"http://mail.example/thread/123",expectedVersion:1}),AgroInputError);
+ assert.throws(()=>parseSupplierOutreachTransition({outreachStatus:"draft",transitionNotes:"Borrador",expectedVersion:1}),AgroInputError);
+ assert.throws(()=>parseSupplierOutreachTransition({outreachStatus:"responded",transitionNotes:"Respondió",expectedVersion:0}),AgroInputError);
 });
