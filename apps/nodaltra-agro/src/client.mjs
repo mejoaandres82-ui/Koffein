@@ -21,7 +21,7 @@ async function api(path,options={},retry=true){
  const body=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(body.message||body.error||"No se pudo completar la operación.");e.status=r.status;e.body=body;throw e;}return body;
 }
 async function refreshData(){
- const routes={overview:"/api/agro/overview",units:"/api/agro/units",cycles:"/api/agro/cycles",lots:"/api/agro/lots",cases:"/api/agro/cases",costs:"/api/agro/costs",documents:"/api/agro/documents",offers:"/api/agro/offers",demands:"/api/agro/market/demand",supply:"/api/agro/market/supply",matches:"/api/agro/matches",orders:"/api/agro/orders",workflows:"/api/agro/workflows",intelligenceRules:"/api/agro/intelligence/rules",intelligenceHistory:"/api/agro/intelligence/history",marketCatalog:"/api/agro/intelligence/market-catalog",forecastHistory:"/api/agro/intelligence/forecast-history"};
+ const routes={overview:"/api/agro/overview",units:"/api/agro/units",cycles:"/api/agro/cycles",lots:"/api/agro/lots",cases:"/api/agro/cases",costs:"/api/agro/costs",documents:"/api/agro/documents",offers:"/api/agro/offers",demands:"/api/agro/market/demand",supply:"/api/agro/market/supply",matches:"/api/agro/matches",orders:"/api/agro/orders",workflows:"/api/agro/workflows",intelligenceRules:"/api/agro/intelligence/rules",intelligenceHistory:"/api/agro/intelligence/history",marketCatalog:"/api/agro/intelligence/market-catalog",forecastHistory:"/api/agro/intelligence/forecast-history",climateHistory:"/api/agro/intelligence/climate-history"};
  const result=await Promise.allSettled(Object.entries(routes).map(async([k,url])=>({k,p:await api(url)})));
  for(const item of result)if(item.status==="fulfilled"){const {k,p}=item.value;state.data[k]=p[k]??p.items??p.overview??p;}
 }
@@ -205,7 +205,7 @@ function intelligencePage(){
  (accepted.length?'<div class="intel-accept"><b>Confirmación de avisos</b><p class="note">Marca cada aviso que revisaste. Esto no elimina su trazabilidad ni transforma declaraciones en hechos verificados.</p>'+accepted.map(f=>'<label class="intel-check"><input type="checkbox" data-accept-warning="'+esc(f.ruleCode)+'"> Confirmo que revisé: '+esc(f.title)+'</label>').join("")+'</div>':"")+
  (report.status!=="blocked"?'<div class="intel-actions"><button id="intel-register" class="primary">4. Confirmar y registrar</button></div>':'<p class="intel-stop">Registro detenido. Corrige los hallazgos bloqueantes y vuelve a evaluar.</p>')+
  '<p class="note">El resultado y sus reglas se guardan en un historial auditable. No se conserva el texto original: se conserva su huella SHA-256, la propuesta estructurada y los hallazgos.</p>'): "")+
- panel("Cobertura del motor",'<div class="intel-stats"><div><b>'+ruleCounts.total+'</b><small>reglas catalogadas</small></div><div><b>'+ruleCounts.enforced+'</b><small>controles ejecutados</small></div><div><b>'+ruleCounts.advisory+'</b><small>requieren revisión</small></div><div><b>'+ruleCounts.planned+'</b><small>pendientes de integrar</small></div></div><p class="note">Los controles de identidad, fechas, unidades, geografía, inventario, mermas, costos y flujo comercial están en las operaciones conectadas. Los controles pecuarios individuales, sensores, trazabilidad avanzada y predicción permanecen catalogados como pendientes hasta conectar sus módulos y pruebas. La IA determinista no inventa campos y exige confirmación.</p>')+
+ panel("Cobertura del motor",'<div class="intel-stats"><div><b>'+ruleCounts.total+'</b><small>reglas catalogadas</small></div><div><b>'+ruleCounts.enforced+'</b><small>controles ejecutados</small></div><div><b>'+ruleCounts.advisory+'</b><small>requieren revisión</small></div><div><b>'+ruleCounts.planned+'</b><small>pendientes de integrar</small></div></div><p class="note">Los controles de identidad, fechas, unidades, geografía, inventario, mermas, costos y flujo comercial están en las operaciones conectadas. El contexto climático histórico está conectado mediante NASA POWER. El módulo de precios sólo evalúa series mensuales homogéneas con 24 meses de entrenamiento y 12 de prueba; no inventa cotizaciones. Los controles pecuarios individuales, sensores, alertas agronómicas y predicción de rendimiento siguen pendientes de integración y validación. La IA determinista no inventa campos y exige confirmación.</p>')+
  (()=>{const catalog=state.data.marketCatalog||[],forecast=state.marketForecast?.evaluation;const options=opts(catalog.map((x,i)=>[String(i),x.productName+" · "+x.marketName+" · "+x.origin+" · "+x.qualityGrade+" ("+x.stateCode+")"]),"Selecciona una serie");
   let result="";
   if(forecast?.status==="insufficient_data")result='<p class="note">Datos insuficientes: '+forecast.observations+' meses; se requieren '+forecast.required+' (24 para selección y 12 para prueba independiente). No se genera pronóstico.</p>';
@@ -245,6 +245,7 @@ function intelligencePage(){
      rows(["Mes","Valor observado","Normal del mes","Anomalía"],trendRows)+
      '<p class="note">'+esc(result.disclaimer)+'</p><p class="note"><a href="'+esc(result.sourceUrl)+'" target="_blank" rel="noopener">Documentación NASA POWER</a></p>':""));
   })()+
+ panel("Bitácora de consultas climáticas",rows(["Unidad","Evento","Proveedor","HTTP","Política de consentimiento","Fecha"],(state.data.climateHistory?.events||[]).map(x=>[x.productionUnitName||"Unidad ya no disponible",({consent_granted:"Consentimiento registrado",succeeded:"Consulta exitosa",provider_error:"Error del proveedor",invalid_response:"Respuesta inválida"})[x.eventType]||x.eventType,x.provider,x.providerHttpStatus??"—",x.consentVersion,fmt(x.createdAt)])))+
  panel("Historial de pronósticos",rows(["Producto","Mercado","Estado","Modelo","Meses","Fecha"],(state.data.forecastHistory?.runs||[]).map(x=>[x.productCode,x.marketCode,x.status,x.model||"—",x.observations,fmt(x.createdAt)])))+
  panel("Historial de validaciones",rows(["Operación","Estado","Motor","Fecha"],(state.data.intelligenceHistory?.runs||[]).map(x=>[x.operation,x.status,x.engineVersion,fmt(x.createdAt)])));
 }
@@ -266,7 +267,7 @@ function render(){
    try{const unitId=$("#climate-unit").value;if(!unitId)throw new Error("Selecciona una unidad productiva.");
     if(!$("#climate-consent")?.checked)throw new Error("Autoriza el envío de coordenadas a NASA POWER para continuar.");
      state.climateResult=await api("/api/agro/intelligence/climate/"+encodeURIComponent(unitId),{method:"POST",body:JSON.stringify({externalProviderConsent:true})});
-    state.climateVariable="T2M";render();flash("Contexto climático histórico cargado.");
+    state.climateVariable="T2M";await refreshData();render();flash("Contexto climático histórico cargado.");
    }catch(e){flash(e.message,true);}
   });
   $("#climate-param")?.addEventListener("change",e=>{state.climateVariable=e.target.value;render();});

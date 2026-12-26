@@ -417,6 +417,19 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
    requestedCoordinates:{latitude:Number(unit.latitude),longitude:Number(unit.longitude)},
    sourceUrl:"https://power.larc.nasa.gov/",...climate});
  });
+ r.get("/intelligence/climate-history",async c=>c.json({events:await scoped(c,"agro.read",async(db,a)=>{
+  const q=await db.query(`
+   SELECT e.request_id AS "requestId",u.name AS "productionUnitName",
+    e.provider_code AS provider,e.event_type AS "eventType",
+    e.provider_http_status AS "providerHttpStatus",
+    e.consent_policy_version AS "consentVersion",e.created_at AS "createdAt"
+   FROM public.nodaltra_agro_climate_request_events e
+   LEFT JOIN public.nodaltra_agro_production_units u
+    ON u.tenant_id=e.tenant_id AND u.location_id=e.location_id AND u.production_unit_id=e.production_unit_id
+   WHERE e.tenant_id=$1 AND e.location_id=$2
+   ORDER BY e.created_at DESC LIMIT 100
+  `,[a.tenantId,a.locationId]);return q.rows;
+ })}));
  r.get("/intelligence/market-catalog",async c=>c.json({items:await scoped(c,"agro.read",async db=>{
   const q=await db.query(`
    SELECT q.source_code AS "sourceCode",s.source_name AS "sourceName",q.state_code AS "stateCode",q.market_code AS "marketCode",
