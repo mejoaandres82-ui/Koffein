@@ -262,7 +262,7 @@ function renderReview() {
     '<label class="field-consent"><input id="field-consent" type="checkbox"><span>Autorizo enviar esta información al equipo de mi organización en NODALTRA para que pueda atender mi solicitud.</span></label>'+
     '<p class="field-small">No se publicará un producto ni se contratará transporte automáticamente. El equipo debe revisar y confirmar los siguientes pasos contigo.</p>'+
     '<button class="field-button field-button-primary" data-action="submit-intake" type="button">Enviar al equipo NODALTRA</button>'+
-    '<button class="field-button field-button-secondary" data-action="previous-step" type="button">Volver a revisar</button>'+
+    '<button class="field-button field-button-secondary" data-action="previous-step" data-review="true" type="button">Volver a revisar</button>'+
     '<button class="field-save-link" data-action="save-draft" type="button">Guardar sin enviar</button></section>'+
     '<div id="field-toast" class="field-toast" role="status" aria-live="polite"></div></main>';
 }
@@ -431,8 +431,8 @@ root.addEventListener("click",async event=>{
   }
   if (action==="previous-step") {
     if (!state.flow) return;
-    if (state.flow.stepIndex>=FLOW_DEFS[state.flow.type].steps.length) state.flow.stepIndex=FLOW_DEFS[state.flow.type].steps.length-1;
-    state.flow.stepIndex=Math.max(0,state.flow.stepIndex-1);
+    if (button.dataset.review==="true") state.flow.stepIndex=FLOW_DEFS[state.flow.type].steps.length-1;
+    else state.flow.stepIndex=Math.max(0,state.flow.stepIndex-1);
     persistDraft(); return renderStep();
   }
   if (action==="cancel-flow") { persistDraft(); state.flow=null; return renderHome(); }
