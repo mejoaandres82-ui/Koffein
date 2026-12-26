@@ -71,7 +71,7 @@ function renderShell(){
  const groups=[
   {label:"DASHBOARDS",items:[["overview","◫","Analytics"]]},
   {label:"TEAMS & INSIGHTS",items:[...(state.scope?.permissions?.includes("operations.read")?[["agro","◉","Agro intelligence"]]:[]),...(enabled.has("orders_basic")?[["orders","▤","Orders"]]:[]),...(enabled.has("kitchen_kds")?[["kitchen","⌁","Kitchen"]]:[]),...(enabled.has("catalog_basic")?[["catalog","▦","Catalog"]]:[]),...(enabled.has("inventory_ingredient_ledger")?[["inventory","◈","Inventory"]]:[]),...(enabled.has("identity_access")?[["devices","⌘","Terminals"]]:[])]},
-  {label:"FIELD SERVICE",items:[...(state.scope?.permissions?.includes("operations.manage")?[["field-intakes","◈","Solicitudes de campo"]]:[])]},
+  {label:"FIELD SERVICE",items:[...(state.scope?.permissions?.includes("team.manage")?[["field-intakes","◈","Solicitudes de campo"]]:[])]},
   {label:"SETTINGS",items:[...(state.scope?.permissions?.includes("team.manage")&&enabled.has("identity_access")?[["team","♙","People & culture"]]:[]),...(state.scope?.permissions?.includes("platform.organization.manage")?[["organization","⚙","Organization"]]:[])]}
  ];
  if(!groups.some(group=>group.items.some(item=>item[0]===state.tab)))state.tab="overview";
@@ -79,7 +79,7 @@ function renderShell(){
  const tabs=[["overview","Overview"]];
  if(enabled.has("orders_basic"))tabs.push(["orders","Orders"]);
  if(state.scope?.permissions?.includes("operations.read"))tabs.push(["agro","Agro"]);
- if(state.scope?.permissions?.includes("operations.manage"))tabs.push(["field-intakes","Solicitudes"]);
+ if(state.scope?.permissions?.includes("team.manage"))tabs.push(["field-intakes","Solicitudes"]);
  if(enabled.has("inventory_ingredient_ledger")||enabled.has("catalog_basic"))tabs.push([enabled.has("inventory_ingredient_ledger")?"inventory":"catalog","Performance"]);
  const tabMarkup=tabs.map(item=>'<button class="top-tab '+(state.tab===item[0]?"active":"")+'" data-tab="'+item[0]+'" type="button">'+item[1]+'</button>').join("");
  const initials=(state.user.displayName||state.user.email||"N").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
@@ -638,7 +638,7 @@ async function enterWorkspace(preferredTab=null){
   if(required&&!state.enabledModules.includes(required))state.tab="overview";
   if(state.tab==="team"&&!state.scope?.permissions?.includes("team.manage"))state.tab="overview";
   if(state.tab==="organization"&&!canManage)state.tab="overview";
-   if(state.tab==="field-intakes"&&!state.scope?.permissions?.includes("operations.manage"))state.tab="overview";
+   if(state.tab==="field-intakes"&&!state.scope?.permissions?.includes("team.manage"))state.tab="overview";
    if(state.tab==="agro"&&!state.scope?.permissions?.includes("operations.read"))state.tab="overview";
  }
  renderShell();
