@@ -69,11 +69,11 @@ function production(){
 
 function managedSupplyQuotesPanel(d,canManage){
  if(d.case.workflowCode!=="nodaltra.managed_supply.sourcing")return "";
- const quotes=d.supplierQuotes||[],spec=d.sourcingSpecification;
+ const quotes=d.supplierQuotes||[],spec=d.sourcingSpecification,outreach=d.supplierOutreach||[];
  const quoteRows=rows(
-  ["Proveedor","Producto","Volumen","Precio unitario","Total indicativo","Compatibilidad","Hallazgos","Identidad","Disponibilidad","Confirmación fresca","Decisión"],
+  ["Proveedor","RFQ de origen","Producto","Volumen","Precio unitario","Total indicativo","Compatibilidad","Hallazgos","Identidad","Disponibilidad","Confirmación fresca","Decisión"],
   quotes.map(q=>[
-   q.supplierName,q.productName,String(q.quantity)+" "+q.quantityUnit,
+   q.supplierName,q.outreachId?((outreach.find(x=>x.outreachId===q.outreachId)||{}).supplierName||"Vinculada"):"Sin RFQ",q.productName,String(q.quantity)+" "+q.quantityUnit,
    money(q.unitPriceMinor,q.currency)+"/"+q.quantityUnit,money(q.estimatedTotalMinor,q.currency),
    q.specificationMatchStatus,(q.specificationFindings||[]).map(f=>f.ruleCode+": "+f.message).join(" · ")||"Sin hallazgos",q.supplierVerificationStatus,(q.availabilityStatus||"unconfirmed")+(q.availabilityQuantity!=null?" · "+q.availabilityQuantity+" "+q.quantityUnit:""),q.availabilityFresh?"Sí · "+fmt(q.availabilityCheckedAt):q.availabilityStatus==="confirmed"?"Vencida · "+fmt(q.availabilityCheckedAt):"No confirmada",q.comparisonStatus
   ])
@@ -113,6 +113,7 @@ function managedSupplyQuotesPanel(d,canManage){
    formField("Proveedor","supplierName","text","required maxlength=\"180\"")+
    selectField("Origen del contacto","sourceType",[["producer_network","Red de productores"],["referral","Referencia"],["direct_outreach","Contacto directo"],["supplier_submission","Proveedor entrante"],["other","Otro"]])+
    formField("Contacto","supplierContact")+
+   selectField("RFQ de origen (opcional)","outreachId",outreach.filter(x=>x.status==="sent").map(x=>[x.outreachId,x.supplierName+" · vence "+fmt(x.responseDueAt)]))+
    selectField("Categoría","productCategory",categories)+
    formField("Producto","productName","text","required")+
    formField("Código de producto","productCode")+
@@ -136,7 +137,6 @@ function managedSupplyQuotesPanel(d,canManage){
    '<button class="primary">Guardar cotización</button></form>'+
    '<p class="note">El sistema no convierte cajas, costales o pacas a kg. Flete y cargos se registran aparte. La cotización y el proveedor comienzan como declaraciones pendientes de revisión.</p>'):"";
 
- const outreach=d.supplierOutreach||[];
  const outreachOptions=outreach.map(x=>[x.outreachId,x.supplierName+" · "+x.status+" · v"+x.version]);
  const outreachRows=rows(["Proveedor","Canal","Estado","Especificación","Vence","Enviado","Respuesta","Contacto"],
   outreach.map(x=>[x.supplierName,x.contactChannel,x.status,"v"+x.sourcingSpecVersion,fmt(x.responseDueAt),fmt(x.sentAt),fmt(x.respondedAt),x.supplierContact]));
@@ -464,6 +464,7 @@ bind("supplier-quote-form",async f=>{
   const caseId=state.caseDetail?.case?.caseId;
   if(!caseId)throw new Error("Abre primero un expediente Managed Supply.");
   f.quantity=Number(f.quantity);
+  if(!f.outreachId)delete f.outreachId;
   f.unitPriceMinor=Math.round(Number(f.unitPrice)*100);delete f.unitPrice;
   f.productCategory=f.productCategory||"other";
   f.deliveryDestinationConfirmed=f.deliveryDestinationConfirmed==="true";

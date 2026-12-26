@@ -15,6 +15,8 @@ test("oferta",()=>{const x={productionLotId:id,quantityOffered:10,minimumQuantit
 test("cotización declarada puede registrarse sin vigencia; su selección se bloquea en la capa de compra",()=>{
  const quote={supplierName:"Productor de prueba",productCategory:"crop",productName:"Maíz blanco",quantity:20,quantityUnit:"t",unitPriceMinor:480000,currency:"MXN",deliveryDestinationConfirmed:true,quoteValidUntil:"2027-02-01",idempotencyKey:"quote-test-key-0001"};
  assert.equal(parseSupplierQuote(quote).quoteValidUntil,"2027-02-01");
+ assert.equal(parseSupplierQuote({...quote,outreachId:id}).outreachId,id);
+ assert.throws(()=>parseSupplierQuote({...quote,outreachId:"not-a-uuid"}),e=>e instanceof AgroInputError&&e.code==="INVALID_RFQ_ID");
  const {quoteValidUntil,...withoutValidity}=quote;
  assert.equal(parseSupplierQuote(withoutValidity).quoteValidUntil,null);
 });
