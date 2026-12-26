@@ -53,6 +53,7 @@ export async function runMigrations(pool,{appRole=null}={}){
    const tables=await client.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND left(tablename,9)='nodaltra_' AND tablename<>'nodaltra_schema_migrations' AND left(tablename,18)<>'nodaltra_agro_ref_'");
    for(const row of tables.rows){
      if(row.tablename==='nodaltra_field_intakes'){
+      await client.query('REVOKE UPDATE,DELETE,TRUNCATE ON TABLE public.'+quoteIdent(row.tablename)+' FROM '+role);
       await client.query('GRANT SELECT,INSERT ON TABLE public.'+quoteIdent(row.tablename)+' TO '+role);
      }else{
       await client.query('GRANT SELECT,INSERT,UPDATE ON TABLE public.'+quoteIdent(row.tablename)+' TO '+role);
