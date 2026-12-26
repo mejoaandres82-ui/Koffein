@@ -29,7 +29,7 @@ export async function createInvitation(tx, {
   try { origin = new URL(appOrigin); } catch { throw fail('INVITATION_ORIGIN_UNAVAILABLE', 'El origen de la aplicación no está configurado.', 503); }
   if (origin.protocol !== 'https:' || origin.origin !== appOrigin.replace(/\/+$/, '')) throw fail('INVITATION_ORIGIN_UNAVAILABLE', 'El origen de invitación debe ser HTTPS.', 503);
 
-  const role = await tx.query('SELECT role_id FROM nodaltra_roles WHERE tenant_id=$1 AND role_id=$2',[tenantId,roleId]);
+  const role = await tx.query('SELECT role_id,code FROM nodaltra_roles WHERE tenant_id=$1 AND role_id=$2',[tenantId,roleId]);
   if (!role.rowCount) throw fail('INVITATION_ROLE_NOT_FOUND', 'El rol no existe en esta organización.', 404);
   const targetPermissions = await tx.query(
     'SELECT permission_code FROM nodaltra_role_permissions WHERE tenant_id=$1 AND role_id=$2',
@@ -52,7 +52,7 @@ export async function createInvitation(tx, {
     'INSERT INTO nodaltra_invitations(tenant_id,invitation_id,email,token_hash,role_id,scope_type,scope_id,invited_by,expires_at,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
     [tenantId,invitationId,normalizedEmail,digest(token),roleId,scopeType,scopeId,userId,expiresAt,createdAt]
   );
-  const inviteUrl = new URL('/invite', origin);
+  const inviteUrl = new URL(role.rows[0].code === 'producer' ? '/campo' : '/invite', origin);
   // Keep the bearer token in the URL fragment: browsers do not send fragments
   // in HTTP requests or Referer headers.
   inviteUrl.hash = new URLSearchParams({
