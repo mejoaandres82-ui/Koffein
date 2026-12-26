@@ -19,8 +19,8 @@ const FLOW_DEFS = {
     ]
   },
   production_record: {
-    title: "Registrar mi producción",
-    intro: "Anota qué produjiste. Puedes guardar solo lo que sabes y completar lo demás después.",
+    title: "Compartir mi producción",
+    intro: "Cuéntanos qué produjiste. Por ahora enviaremos la información al equipo para revisión; no modifica inventarios ni registros oficiales.",
     steps: [
       { key:"product", label:"¿Qué produjiste?", help:"Escribe o dicta el nombre del cultivo, producto o animal. Por ejemplo: frijol, jitomate o huevo.", kind:"text", required:true, placeholder:"Ej. frijol, jitomate o huevo" },
       { key:"quantity", label:"¿Cuánto produjiste?", help:"Anota la cantidad que tienes o que obtuviste.", kind:"number", placeholder:"Ej. 25" },
@@ -215,8 +215,8 @@ function renderStep() {
   const progress=Math.round((current/definition.steps.length)*100);
   let control="";
   if (step.kind==="choice") {
-    control='<div class="field-choice-list" data-help-id="answer">'+step.options.map(option=>
-      '<button type="button" class="field-choice" data-choice="'+esc(option[0])+'">'+
+    control='<div class="field-choice-list" data-help-id="answer" role="group" aria-label="'+esc(step.label)+'" tabindex="-1">'+step.options.map(option=>
+      '<button type="button" class="field-choice" aria-pressed="'+(state.flow.answers[step.key]===option[0]?'true':'false')+'" data-choice="'+esc(option[0])+'">'+
       (state.flow.answers[step.key]===option[0]?'✓ ':'')+esc(option[1])+'</button>'
     ).join("")+'</div>';
   } else if (step.kind==="textarea") {
@@ -239,7 +239,7 @@ function renderStep() {
     '<button class="field-save-link" data-action="save-draft" type="button">Guardar y continuar después</button></section>'+
     '<div id="field-toast" class="field-toast" role="status" aria-live="polite"></div></main>';
   const target=$("#field-answer")||$('[data-help-id="answer"]');
-  if (target && target.tagName!=="DIV") target.focus({preventScroll:true});
+  if (target?.focus) target.focus({preventScroll:true});
 }
 function stepValue() {
   const step=currentStep();
