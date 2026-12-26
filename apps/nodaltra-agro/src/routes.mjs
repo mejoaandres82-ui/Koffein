@@ -8,6 +8,7 @@ import { isRecord,isUuid,parseProductionUnit,parseProductionCycle,parseProductio
 import { AGRO_RULES,INTELLIGENCE_VERSION,interpretProducerText,evaluateAgroRecord } from "./intelligence.mjs";
 import { compareSupplierQuoteToSpecification } from "./sourcing.mjs";
 import { evaluateMonthlyForecast } from "./forecast.mjs";
+import { summarizePowerMonthly,CLIMATE_PARAMETERS } from "./climate.mjs";
 
 const fail=(code,message,status=400)=>{throw new HttpInputError(code,message,status)};
 const object=value=>{if(!isRecord(value))fail("INVALID_BODY","El cuerpo debe ser un objeto JSON.");return value};
@@ -359,6 +360,39 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
  const q=await db.query("SELECT run_id AS \"runId\",operation_code AS \"operation\",capture_mode AS \"captureMode\",status,engine_version AS \"engineVersion\",findings,proposed_record AS \"proposedRecord\",created_at AS \"createdAt\" FROM public.nodaltra_agro_intelligence_runs WHERE tenant_id=$1 AND location_id=$2 ORDER BY created_at DESC LIMIT 100",[a.tenantId,a.locationId]);return q.rows;
 })}));
 
+ r.get("/intelligence/climate/:productionUnitId",async c=>{
+  origin(c);const productionUnitId=uuid(c.req.param("productionUnitId"));
+  const unit=await scoped(c,"agro.read",async(db,a)=>{
+   const q=await db.query(\`SELECT production_unit_id AS "productionUnitId",name,latitude,longitude
+    FROM public.nodaltra_agro_production_units
+    WHERE tenant_id=$1 AND location_id=$2 AND production_unit_id=$3 AND status='active'\`,
+    [a.tenantId,a.locationId,productionUnitId]);
+   return q.rows[0]||null;
+  });
+  if(!unit)fail("PRODUCTION_UNIT_NOT_FOUND","La unidad productiva no existe o no está activa en el espacio actual.",404);
+  if(unit.latitude==null||unit.longitude==null)fail("CLIMATE_COORDINATES_REQUIRED","Registra latitud y longitud de la unidad productiva antes de consultar el contexto climático.",409);
+  const url=new URL("https://power.larc.nasa.gov/api/temporal/monthly/point");
+  url.searchParams.set("parameters",CLIMATE_PARAMETERS.map(x=>x.code).join(","));
+  url.searchParams.set("community","AG");
+  url.searchParams.set("longitude",String(unit.longitude));
+  url.searchParams.set("latitude",String(unit.latitude));
+  url.searchParams.set("start","1991");
+  url.searchParams.set("end","2025");
+  url.searchParams.set("format","JSON");
+  let response;
+  try{
+   response=await fetch(url.toString(),{cf:{cacheEverything:true,cacheTtl:86400},signal:AbortSignal.timeout(25000)});
+  }catch(error){
+   fail("CLIMATE_PROVIDER_UNAVAILABLE","NASA POWER no respondió dentro del tiempo esperado. Reintenta más tarde.",503);
+  }
+  if(!response.ok)fail("CLIMATE_PROVIDER_ERROR","NASA POWER devolvió un error ("+response.status+").",503);
+  let climate;
+  try{climate=summarizePowerMonthly(await response.json());}
+  catch(error){fail("CLIMATE_RESPONSE_INVALID","La respuesta de NASA POWER no contiene una serie mensual utilizable.",502);}
+  return c.json({unit:{productionUnitId:unit.productionUnitId,name:unit.name},
+   requestedCoordinates:{latitude:Number(unit.latitude),longitude:Number(unit.longitude)},
+   sourceUrl:"https://power.larc.nasa.gov/",...climate});
+ });
  r.get("/intelligence/market-catalog",async c=>c.json({items:await scoped(c,"agro.read",async db=>{
   const q=await db.query(`
    SELECT q.source_code AS "sourceCode",s.source_name AS "sourceName",q.state_code AS "stateCode",q.market_code AS "marketCode",
@@ -419,7 +453,7 @@ r.get("/intelligence/history",async c=>c.json({runs:await scoped(c,"agro.read",a
  });
 
  r.get("/units",async c=>c.json({units:await scoped(c,"agro.read",async(db,a)=>{
-  const q=await db.query("SELECT production_unit_id AS productionUnitId,code,name,unit_type AS unitType,state_code AS stateCode,state_name AS stateName,municipality_name AS municipalityName,productive_area AS productiveArea,area_unit AS areaUnit,verification_status AS verificationStatus,status FROM nodaltra_agro_production_units WHERE tenant_id=$1 AND location_id=$2 ORDER BY created_at DESC LIMIT 300",[a.tenantId,a.locationId]);return q.rows;
+  const q=await db.query("SELECT production_unit_id AS productionUnitId,code,name,unit_type AS unitType,state_code AS stateCode,state_name AS stateName,latitude,longitude,municipality_name AS municipalityName,productive_area AS productiveArea,area_unit AS areaUnit,verification_status AS verificationStatus,status FROM nodaltra_agro_production_units WHERE tenant_id=$1 AND location_id=$2 ORDER BY created_at DESC LIMIT 300",[a.tenantId,a.locationId]);return q.rows;
  })}));
  r.post("/units",async c=>{
   origin(c);const x=parseProductionUnit(await read(c,24576));
