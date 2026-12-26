@@ -71,6 +71,7 @@ function renderShell(){
  const groups=[
   {label:"DASHBOARDS",items:[["overview","◫","Analytics"]]},
   {label:"TEAMS & INSIGHTS",items:[...(state.scope?.permissions?.includes("operations.read")?[["agro","◉","Agro intelligence"]]:[]),...(enabled.has("orders_basic")?[["orders","▤","Orders"]]:[]),...(enabled.has("kitchen_kds")?[["kitchen","⌁","Kitchen"]]:[]),...(enabled.has("catalog_basic")?[["catalog","▦","Catalog"]]:[]),...(enabled.has("inventory_ingredient_ledger")?[["inventory","◈","Inventory"]]:[]),...(enabled.has("identity_access")?[["devices","⌘","Terminals"]]:[])]},
+  {label:"FIELD SERVICE",items:[...(state.scope?.permissions?.includes("operations.manage")?[["field-intakes","◈","Solicitudes de campo"]]:[])]},
   {label:"SETTINGS",items:[...(state.scope?.permissions?.includes("team.manage")&&enabled.has("identity_access")?[["team","♙","People & culture"]]:[]),...(state.scope?.permissions?.includes("platform.organization.manage")?[["organization","⚙","Organization"]]:[])]}
  ];
  if(!groups.some(group=>group.items.some(item=>item[0]===state.tab)))state.tab="overview";
@@ -78,6 +79,7 @@ function renderShell(){
  const tabs=[["overview","Overview"]];
  if(enabled.has("orders_basic"))tabs.push(["orders","Orders"]);
  if(state.scope?.permissions?.includes("operations.read"))tabs.push(["agro","Agro"]);
+ if(state.scope?.permissions?.includes("operations.manage"))tabs.push(["field-intakes","Solicitudes"]);
  if(enabled.has("inventory_ingredient_ledger")||enabled.has("catalog_basic"))tabs.push([enabled.has("inventory_ingredient_ledger")?"inventory":"catalog","Performance"]);
  const tabMarkup=tabs.map(item=>'<button class="top-tab '+(state.tab===item[0]?"active":"")+'" data-tab="'+item[0]+'" type="button">'+item[1]+'</button>').join("");
  const initials=(state.user.displayName||state.user.email||"N").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
@@ -89,7 +91,7 @@ function renderShell(){
    <div class="sidebar-profile"><span class="avatar">${esc(initials)}</span><span><strong>${esc(state.user.displayName||"Usuario")}</strong><small>${esc(state.user.email||"")}</small></span><button data-action="logout" title="Cerrar sesión" aria-label="Cerrar sesión">↗</button></div>
   </div></aside>
   <section class="workspace"><header class="topbar"><div class="topbar-left">
-   <div class="breadcrumbs"><span>Dashboards</span><b>›</b><span>Analytics</span><b>›</b><strong id="breadcrumb-current">${state.tab==="overview"?"Overview":state.tab[0].toUpperCase()+state.tab.slice(1)}</strong></div>
+   <div class="breadcrumbs"><span>Dashboards</span><b>›</b><span>Analytics</span><b>›</b><strong id="breadcrumb-current">${state.tab==="overview"?"Overview":state.tab==="field-intakes"?"Solicitudes de campo":state.tab[0].toUpperCase()+state.tab.slice(1)}</strong></div>
    <nav class="top-tabs" aria-label="Vistas">${tabMarkup}</nav></div>
    <div class="topbar-actions"><label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Global search…" aria-label="Buscar módulos"><kbd>⌘ K</kbd></label>
     <label class="scope-control"><span>LOCATION</span><select id="scope-select" aria-label="Organización y sucursal">${options}</select></label>
@@ -324,7 +326,23 @@ async function loadTab(){
      marketQuotesPanel+
      '<section class="panel"><header><div><span class="eyebrow">METODOLOGÍA</span><h2>Cómo interpretar estos datos</h2></div></header><div class="panel-list"><p class="muted">Carne en canal, peso vivo, leche, huevo, miel e inventario tienen unidades y periodos diferentes. El INPC mide precios al consumidor; el INPP mide precios al productor; ninguno equivale automáticamente al precio medio rural de un productor concreto.</p><p class="muted">Corte de producción más reciente: '+esc(data.asOf?.latestProductionPeriod||"—")+'. Corte de indicadores: '+esc(data.asOf?.latestPriceIndicatorPeriod||"—")+'. '+esc(ingestionLabel)+'.</p></div></section>';
     $("#updated-at").textContent="SIAP / INEGI · Corte "+(data.asOf?.latestProductionPeriod||"—");
-}else if(state.tab==="team"){
+}else if(state.tab==="field-intakes"){
+    const data=await api("/api/field/intakes");
+    const intakes=data.intakes||[];
+    const typeLabels={sale_request:"Solicitud de venta",production_record:"Registro de producción",transport_request:"Solicitud de transporte",support_request:"Solicitud de ayuda"};
+    const labels={product:"Producto",quantity:"Cantidad",unit:"Unidad",municipality:"Municipio",state:"Estado",notes:"Detalle",observedOn:"Fecha",originMunicipality:"Municipio de salida",originState:"Estado de salida",destinationMunicipality:"Municipio de destino",destinationState:"Estado de destino",neededOn:"Fecha necesaria",topic:"Tema",details:"Descripción"};
+    const statusLabels={received:"Recibida",reviewed:"En revisión",contacted:"Contactada",completed:"Atendida"};
+    const cards=intakes.map(item=>{
+     const payload=item.payload||{};
+     const details=Object.entries(payload).map(([key,value])=>'<div class="lines"><span>'+esc(labels[key]||key)+'</span><strong>'+esc(value)+'</strong></div>').join("");
+     const requester=item.createdByName||"Productor";
+     const email=String(item.createdByEmail||"");
+     return '<article class="order-card"><header><div><strong>'+esc(typeLabels[item.intakeType]||"Solicitud")+'</strong><small>'+esc(requester)+' · '+esc(email)+'</small></div><span class="status '+(item.status==="received"?"received":"accepted")+'">'+esc(statusLabels[item.status]||item.status)+'</span></header>'+details+'<footer><small>Folio '+esc(item.intakeId)+' · '+date(item.createdAt)+'</small><a class="text-link" href="mailto:'+esc(email)+'">Contactar ↗</a></footer></article>';
+    }).join("");
+    page.innerHTML=heading("ACOMPAÑAMIENTO","Solicitudes de campo","Información que las personas compartieron y autorizaron para seguimiento.",'<button class="button secondary" data-action="refresh">↻ Actualizar</button>')+
+     '<section class="panel"><header><div><span class="eyebrow">BANDEJA DE ENTRADA</span><h2>Solicitudes recibidas</h2><p class="muted">Solo ves solicitudes de esta organización y sucursal.</p></div><b>'+intakes.length+'</b></header><div class="panel-list">'+(cards||'<p class="empty">Todavía no hay solicitudes. Cuando una persona envíe información desde /campo, aparecerá aquí.</p>')+'</div></section>';
+    $("#updated-at").textContent="Solicitudes recibidas · "+intakes.length;
+   }else if(state.tab==="team"){
    const [roleData,inviteData,memberData]=await Promise.all([api("/api/members/roles"),api("/api/members/invitations"),api("/api/members")]);
    const roles=roleData.roles||[],invitations=inviteData.invitations||[],members=memberData.members||[];
    const canManageTenant=state.scope?.permissions?.includes("platform.organization.manage");
@@ -620,6 +638,7 @@ async function enterWorkspace(preferredTab=null){
   if(required&&!state.enabledModules.includes(required))state.tab="overview";
   if(state.tab==="team"&&!state.scope?.permissions?.includes("team.manage"))state.tab="overview";
   if(state.tab==="organization"&&!canManage)state.tab="overview";
+   if(state.tab==="field-intakes"&&!state.scope?.permissions?.includes("operations.manage"))state.tab="overview";
    if(state.tab==="agro"&&!state.scope?.permissions?.includes("operations.read"))state.tab="overview";
  }
  renderShell();
