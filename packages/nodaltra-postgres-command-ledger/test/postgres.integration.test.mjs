@@ -153,6 +153,8 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
         "INSERT INTO public.nodaltra_agro_supplier_quotes(tenant_id,location_id,case_id,quote_id,supplier_name,source_type,product_category,product_name,product_code,grade_or_standard,delivery_destination_confirmed,delivery_from,delivery_until,quantity,quantity_unit,unit_price_minor,currency,packaging,idempotency_key,request_sha256,sourcing_spec_version,specification_match_status,specification_findings,created_by) VALUES('tenant-a','location-a',$1,$2,'Proveedor de prueba','direct_outreach','crop','Maíz blanco','MAIZ-B','Grado 2',true,'2027-02-02','2027-02-09',20,'t',480000,'MXN','Granel','quote-test-key-0001',$3,1,'compatible','[]'::jsonb,$4)",
         [managedCaseId,supplierQuoteId,'a'.repeat(64),userA]
       );
+
+      await managedClient.query("UPDATE public.nodaltra_agro_supplier_quotes SET quote_valid_until='2027-02-01' WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2",[managedCaseId,supplierQuoteId]);
       await managedClient.query('SAVEPOINT supplier_spec_match_guard');
       await assert.rejects(
         () => managedClient.query("INSERT INTO public.nodaltra_agro_supplier_quotes(tenant_id,location_id,case_id,quote_id,supplier_name,source_type,product_category,product_name,product_code,grade_or_standard,delivery_destination_confirmed,delivery_from,delivery_until,quantity,quantity_unit,unit_price_minor,currency,packaging,idempotency_key,request_sha256,sourcing_spec_version,specification_match_status,specification_findings,created_by) VALUES('tenant-a','location-a',$1,$2,'Proveedor incompatible','direct_outreach','crop','Maíz blanco','MAIZ-B','Grado 2',true,'2027-02-02','2027-02-09',20,'kg',480000,'MXN','Granel','quote-test-key-0002',$3,1,'compatible','[]'::jsonb,$4)",[managedCaseId,'bcbcbcbc-bcbc-4bcb-8bcb-bcbcbcbcbcbc','c'.repeat(64),userA]),
@@ -181,6 +183,61 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
         /permission denied/
       );
       await managedClient.query('ROLLBACK TO SAVEPOINT spec_event_update_guard');
+
+      // Database requires verified supplier identity and fresh evidenced availability before buyer selection.
+      await managedClient.query('SAVEPOINT supplier_availability_selection_guard');
+      await assert.rejects(
+        () => managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+         SET supplier_verification_status='verified',verification_notes='Identidad revisada',
+          verification_evidence='[{"kind":"identity","reference":"https://supplier.example/identity.pdf","sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}]'::jsonb,
+          verified_by=$3,verified_at=now(),comparison_status='selected',
+          buyer_approval_reference='https://buyer.example/approval/1',buyer_approved_by=$3,buyer_approved_at=now()
+         WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+         [managedCaseId,supplierQuoteId,userA]),
+        /Supplier availability must be confirmed/
+      );
+      await managedClient.query('ROLLBACK TO SAVEPOINT supplier_availability_selection_guard');
+      const availabilityEvidence=JSON.stringify([{kind:'stock_confirmation',reference:'https://supplier.example/availability.pdf',sha256:'d'.repeat(64)}]);
+      await managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+       SET supplier_verification_status='verified',verification_notes='Identidad revisada',
+        verification_evidence='[{"kind":"identity","reference":"https://supplier.example/identity.pdf","sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}]'::jsonb,
+        verified_by=$3,verified_at=now(),
+        availability_status='confirmed',availability_quantity=20,availability_checked_at=now(),
+        availability_checked_by=$3,availability_notes='Proveedor reconfirmó 20 toneladas disponibles para la entrega.',
+        availability_evidence=$4::jsonb,version=version+1
+       WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+       [managedCaseId,supplierQuoteId,userA,availabilityEvidence]);
+      await managedClient.query(
+       "INSERT INTO public.nodaltra_agro_supplier_quote_events(tenant_id,location_id,case_id,quote_id,event_id,event_type,before_status,after_status,details,actor_id) VALUES('tenant-a','location-a',$1,$2,gen_random_uuid(),'availability_changed','unconfirmed','confirmed',$3::jsonb,$4)",
+       [managedCaseId,supplierQuoteId,JSON.stringify({availabilityQuantity:20,policy:'24h'}),userA]
+      );
+      await managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+       SET comparison_status='selected',buyer_approval_reference='https://buyer.example/approval/1',
+        buyer_approved_by=$3,buyer_approved_at=now(),version=version+1
+       WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+       [managedCaseId,supplierQuoteId,userA]);
+      const selectedQuote=await managedClient.query(
+       "SELECT comparison_status,availability_status FROM public.nodaltra_agro_supplier_quotes WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2",
+       [managedCaseId,supplierQuoteId]
+      );
+      assert.equal(selectedQuote.rows[0].comparison_status,'selected');
+      assert.equal(selectedQuote.rows[0].availability_status,'confirmed');
+      await managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+       SET comparison_status='shortlisted',buyer_approval_reference=NULL,buyer_approved_by=NULL,
+        buyer_approved_at=NULL,availability_checked_at=now()-interval '25 hours',version=version+1
+       WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+       [managedCaseId,supplierQuoteId]);
+      await managedClient.query('SAVEPOINT supplier_stale_availability_guard');
+      await assert.rejects(
+       () => managedClient.query(\`UPDATE public.nodaltra_agro_supplier_quotes
+        SET comparison_status='selected',buyer_approval_reference='https://buyer.example/approval/2',
+         buyer_approved_by=$3,buyer_approved_at=now()
+        WHERE tenant_id='tenant-a' AND location_id='location-a' AND case_id=$1 AND quote_id=$2\`,
+        [managedCaseId,supplierQuoteId,userA]),
+       /within the last 24 hours/
+      );
+      await managedClient.query('ROLLBACK TO SAVEPOINT supplier_stale_availability_guard');
+
       await managedClient.query(
         "SELECT set_config('app.user_id',$1,true),set_config('app.tenant_id','tenant-b',true),set_config('app.location_id','location-b',true)",
         [userB]
