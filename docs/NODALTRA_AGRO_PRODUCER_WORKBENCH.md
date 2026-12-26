@@ -60,3 +60,8 @@ No ejecutar el migrador general contra staging antes de reconciliar 022–032 y 
 agro.read = lectura; agro.manage = gestión operativa; agro.quality.verify = inspección de calidad. Nunca usar service_role.
 
 Medir pedidos entregados, aceptados y cobrados; recompra por frecuencia comercial; productores que vuelven a ofrecer; margen de contribución; tiempos de entrega/cobro; mermas/rechazos/disputas; tiempo de resolución y coste de captura administrativa. No medir retención por aperturas diarias.
+
+
+### RFQ y cotización vinculados
+
+La captura de una cotización puede seleccionar un RFQ previamente enviado. La base valida que coincidan proveedor, expediente y versión de especificación; registra el UUID de origen y cierra la respuesta del RFQ dentro de la misma transacción, añadiendo un evento inmutable. Un RFQ admite como máximo una cotización vinculada. El operador continúa enviando los mensajes manualmente.

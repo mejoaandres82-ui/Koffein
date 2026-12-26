@@ -212,6 +212,49 @@ test('PostgreSQL 16 migrations enforce tenant/location RLS and immutable domain 
       assert.equal(finalOutreach.rows[0].outreach_status,'responded');
       assert.equal(finalOutreach.rows[0].version,3);
       assert.equal(finalOutreach.rows[0].sourcing_spec_version,1);
+      const linkedOutreachId='dededed1-dede-4ded-8ded-dededededede';
+      const linkedOutreachSha='e'.repeat(64),linkedOutreachRequestSha='f'.repeat(64);
+      await managedClient.query(
+       "INSERT INTO public.nodaltra_agro_supplier_outreach(tenant_id,location_id,case_id,outreach_id,supplier_name,supplier_contact,contact_channel,outreach_status,sourcing_spec_version,specification_sha256,specification_snapshot,response_due_at,notes,idempotency_key,request_sha256,created_by) VALUES('tenant-a','location-a',$1,$2,'Proveedor vinculado','proveedor@linked.example','email','draft',1,$3,$4::jsonb,now()+interval '2 days','Solicitud enviada al proveedor según la especificación v1.','rfq-linked-key-0001',$5,$6)",
+       [managedCaseId,linkedOutreachId,linkedOutreachSha,JSON.stringify(specSnapshot),linkedOutreachRequestSha,userA]
+      );
+      await managedClient.query(
+       "INSERT INTO public.nodaltra_agro_supplier_outreach_events(tenant_id,location_id,case_id,outreach_id,event_id,event_type,after_status,specification_version,request_sha256,details,actor_id) VALUES('tenant-a','location-a',$1,$2,gen_random_uuid(),'outreach_created','draft',1,$3,$4::jsonb,$5)",
+       [managedCaseId,linkedOutreachId,linkedOutreachRequestSha,JSON.stringify({supplierName:'Proveedor vinculado',contactChannel:'email'}),userA]
+      );
+      await managedClient.query(
+       "UPDATE public.nodaltra_agro_supplier_outreach SET outreach_status='sent',sent_at=now(),message_reference='https://mail.example/rfq/linked',updated_by=$2,updated_at=now(),version=version+1 WHERE tenant_id='tenant-a' AND location_id='location-a' AND outreach_id=$1 AND version=1",
+       [linkedOutreachId,userA]
+      );
+      await managedClient.query(
+       "INSERT INTO public.nodaltra_agro_supplier_outreach_events(tenant_id,location_id,case_id,outreach_id,event_id,event_type,before_status,after_status,specification_version,request_sha256,details,actor_id) VALUES('tenant-a','location-a',$1,$2,gen_random_uuid(),'outreach_sent','draft','sent',1,$3,$4::jsonb,$5)",
+       [managedCaseId,linkedOutreachId,linkedOutreachRequestSha,JSON.stringify({notes:'Envío manual confirmado por operador.'}),userA]
+      );
+      await managedClient.query('SAVEPOINT rfq_quote_supplier_mismatch');
+      await assert.rejects(
+       ()=>managedClient.query("INSERT INTO public.nodaltra_agro_supplier_quotes(tenant_id,location_id,case_id,quote_id,supplier_name,source_type,product_category,product_name,product_code,grade_or_standard,delivery_destination_confirmed,delivery_from,delivery_until,quantity,quantity_unit,unit_price_minor,currency,packaging,idempotency_key,request_sha256,sourcing_spec_version,specification_match_status,specification_findings,outreach_id,created_by) VALUES('tenant-a','location-a',$1,gen_random_uuid(),'Otro proveedor','direct_outreach','crop','Maíz blanco','MAIZ-B','Grado 2',true,'2027-02-02','2027-02-09',20,'t',480000,'MXN','Granel','quote-linked-mismatch-0001',$2,1,'compatible','[]'::jsonb,$3,$4)",
+        [managedCaseId,'1'.repeat(64),linkedOutreachId,userA]),
+       /supplier does not match/
+      );
+      await managedClient.query('ROLLBACK TO SAVEPOINT rfq_quote_supplier_mismatch');
+      const linkedQuoteId='bdbdbdbd-bdbd-4bdb-8bdb-bdbdbdbdbdbd';
+      await managedClient.query(
+       "INSERT INTO public.nodaltra_agro_supplier_quotes(tenant_id,location_id,case_id,quote_id,supplier_name,source_type,product_category,product_name,product_code,grade_or_standard,delivery_destination_confirmed,delivery_from,delivery_until,quantity,quantity_unit,unit_price_minor,currency,packaging,idempotency_key,request_sha256,sourcing_spec_version,specification_match_status,specification_findings,outreach_id,created_by) VALUES('tenant-a','location-a',$1,$2,'Proveedor vinculado','direct_outreach','crop','Maíz blanco','MAIZ-B','Grado 2',true,'2027-02-02','2027-02-09',20,'t',480000,'MXN','Granel','quote-linked-test-0001',$3,1,'compatible','[]'::jsonb,$4,$5)",
+       [managedCaseId,linkedQuoteId,'2'.repeat(64),linkedOutreachId,userA]
+      );
+      const linkedOutreachState=await managedClient.query("SELECT outreach_status,version,responded_at FROM public.nodaltra_agro_supplier_outreach WHERE tenant_id='tenant-a' AND location_id='location-a' AND outreach_id=$1",[linkedOutreachId]);
+      assert.equal(linkedOutreachState.rows[0].outreach_status,'responded','a linked quote marks its sent RFQ as responded');
+      assert.equal(linkedOutreachState.rows[0].version,3,'the RFQ version increments exactly once for the received quote');
+      assert.ok(linkedOutreachState.rows[0].responded_at,'the RFQ response timestamp is recorded');
+      const linkedEvent=await managedClient.query("SELECT event_type,before_status,after_status,details,actor_id FROM public.nodaltra_agro_supplier_outreach_events WHERE tenant_id='tenant-a' AND location_id='location-a' AND outreach_id=$1 AND event_type='outreach_responded'",[linkedOutreachId]);
+      assert.equal(linkedEvent.rowCount,1,'exactly one response event is appended');
+      assert.equal(linkedEvent.rows[0].before_status,'sent');
+      assert.equal(linkedEvent.rows[0].after_status,'responded');
+      assert.equal(linkedEvent.rows[0].details.quoteId,linkedQuoteId);
+      assert.equal(linkedEvent.rows[0].actor_id,userA);
+      const linkedQuote=await managedClient.query("SELECT outreach_id FROM public.nodaltra_agro_supplier_quotes WHERE tenant_id='tenant-a' AND location_id='location-a' AND quote_id=$1",[linkedQuoteId]);
+      assert.equal(linkedQuote.rows[0].outreach_id,linkedOutreachId);
+
       await managedClient.query(
         "INSERT INTO public.nodaltra_agro_supplier_quotes(tenant_id,location_id,case_id,quote_id,supplier_name,source_type,product_category,product_name,product_code,grade_or_standard,delivery_destination_confirmed,delivery_from,delivery_until,quantity,quantity_unit,unit_price_minor,currency,packaging,idempotency_key,request_sha256,sourcing_spec_version,specification_match_status,specification_findings,created_by) VALUES('tenant-a','location-a',$1,$2,'Proveedor de prueba','direct_outreach','crop','Maíz blanco','MAIZ-B','Grado 2',true,'2027-02-02','2027-02-09',20,'t',480000,'MXN','Granel','quote-test-key-0001',$3,1,'compatible','[]'::jsonb,$4)",
         [managedCaseId,supplierQuoteId,'a'.repeat(64),userA]

@@ -100,3 +100,8 @@ The database login role `nodaltra_agro_runtime` must be `LOGIN INHERIT NOSUPERUS
 Hyperdrive pools in transaction mode. The API creates a new `pg.Client` per request and establishes a transaction before setting `app.user_id`, `app.tenant_id` and `app.location_id` with transaction-local `set_config(..., true)`; do not move these settings outside the transaction. Cloudflare documents that transaction mode returns a connection to the pool after each transaction and resets session state. It also documents that cached reads are not invalidated by writes; therefore the current operational binding is required to have caching disabled for correct read-after-write, authorization and stock behavior.
 
 An analytics-only, eventually consistent read path may use a separate cached Hyperdrive later. It must never serve authentication, permission, stock, reservation, quality or immediate post-write reads.
+
+
+## RFQ-to-quote closure (migration 041)
+
+When an operator registers a supplier quote against an RFQ marked as sent, the quote stores the originating RFQ UUID. PostgreSQL validates tenant, case, supplier name and sourcing-specification version; only one quote may be linked to an RFQ. In the same transaction, the RFQ changes from `sent` to `responded` and receives an append-only `outreach_responded` event containing the quote ID. A failed validation rolls back both records. Replaying the same idempotency key returns the original quote. NODALTRA still does not send email or WhatsApp automatically.
