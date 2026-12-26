@@ -24,8 +24,22 @@ CREATE TABLE IF NOT EXISTS public.nodaltra_field_intakes (
     REFERENCES public.nodaltra_locations(tenant_id, location_id)
     ON DELETE RESTRICT
 );
+ 
+ -- Give existing owner and manager roles the producer intake capability without
+ -- expanding their current permissions. Add a dedicated least-privilege producer role.
+ INSERT INTO public.nodaltra_roles (tenant_id, role_id, code, name, is_system)
+ SELECT t.tenant_id, gen_random_uuid(), 'producer', 'Productor', true
+ FROM public.nodaltra_tenants t
+ ON CONFLICT (tenant_id, code) DO NOTHING;
 
-CREATE INDEX IF NOT EXISTS nodaltra_field_intakes_scope_recent
+ INSERT INTO public.nodaltra_role_permissions (tenant_id, role_id, permission_code)
+ SELECT r.tenant_id, r.role_id, 'field.intake.submit'
+ FROM public.nodaltra_roles r
+ WHERE r.code = 'producer'
+    OR r.code IN ('owner', 'manager')
+ ON CONFLICT (tenant_id, role_id, permission_code) DO NOTHING;
+
+ CREATE INDEX IF NOT EXISTS nodaltra_field_intakes_scope_recent
   ON public.nodaltra_field_intakes(tenant_id, location_id, created_at DESC);
 
 CREATE INDEX IF NOT EXISTS nodaltra_field_intakes_creator_recent
@@ -72,6 +86,20 @@ CREATE POLICY nodaltra_field_intakes_insert
     tenant_id = current_setting('app.tenant_id', true)
     AND location_id = current_setting('app.location_id', true)
     AND created_by::text = current_setting('app.user_id', true)
+    AND EXISTS (
+      SELECT 1
+      FROM public.nodaltra_memberships m
+      JOIN public.nodaltra_membership_role_bindings b
+        ON b.tenant_id = m.tenant_id AND b.membership_id = m.membership_id
+      JOIN public.nodaltra_role_permissions rp
+        ON rp.tenant_id = b.tenant_id AND rp.role_id = b.role_id
+      WHERE m.tenant_id = nodaltra_field_intakes.tenant_id
+        AND m.user_id::text = current_setting('app.user_id', true)
+        AND m.status = 'active'
+        AND ((b.scope_type = 'tenant' AND b.scope_id = '*')
+          OR (b.scope_type = 'location' AND b.scope_id = nodaltra_field_intakes.location_id))
+        AND rp.permission_code = 'field.intake.submit'
+    )
   );
 
 REVOKE ALL ON TABLE public.nodaltra_field_intakes
