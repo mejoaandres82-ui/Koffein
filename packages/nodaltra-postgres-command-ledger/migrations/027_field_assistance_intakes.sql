@@ -25,21 +25,21 @@ CREATE TABLE IF NOT EXISTS public.nodaltra_field_intakes (
     ON DELETE RESTRICT
 );
  
- -- Give existing owner and manager roles the producer intake capability without
+-- Give existing owner and manager roles the producer intake capability without
  -- expanding their current permissions. Add a dedicated least-privilege producer role.
- INSERT INTO public.nodaltra_roles (tenant_id, role_id, code, name, is_system)
+INSERT INTO public.nodaltra_roles (tenant_id, role_id, code, name, is_system)
  SELECT t.tenant_id, gen_random_uuid(), 'producer', 'Productor', true
  FROM public.nodaltra_tenants t
  ON CONFLICT (tenant_id, code) DO NOTHING;
 
- INSERT INTO public.nodaltra_role_permissions (tenant_id, role_id, permission_code)
+INSERT INTO public.nodaltra_role_permissions (tenant_id, role_id, permission_code)
  SELECT r.tenant_id, r.role_id, 'field.intake.submit'
  FROM public.nodaltra_roles r
  WHERE r.code = 'producer'
     OR r.code IN ('owner', 'manager')
  ON CONFLICT (tenant_id, role_id, permission_code) DO NOTHING;
 
- CREATE INDEX IF NOT EXISTS nodaltra_field_intakes_scope_recent
+CREATE INDEX IF NOT EXISTS nodaltra_field_intakes_scope_recent
   ON public.nodaltra_field_intakes(tenant_id, location_id, created_at DESC);
 
 CREATE INDEX IF NOT EXISTS nodaltra_field_intakes_creator_recent
@@ -109,6 +109,6 @@ GRANT USAGE ON SCHEMA public TO nodaltra_app;
 GRANT SELECT, INSERT ON TABLE public.nodaltra_field_intakes TO nodaltra_app;
 
 COMMENT ON TABLE public.nodaltra_field_intakes IS
-  'Producer intake submitted through NODALTRA Acompaña; RLS permits creator reads and scoped operations.manage staff reads.';
+  'Producer intake submitted through NODALTRA Acompaña; RLS permits creator reads and scoped team.manage staff reads.';
 COMMENT ON COLUMN public.nodaltra_field_intakes.payload IS
   'Validated, bounded JSON object. No credentials, payment data, government IDs or unrestricted attachments.';
