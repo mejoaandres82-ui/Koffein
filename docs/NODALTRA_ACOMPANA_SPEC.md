@@ -38,7 +38,7 @@ No se debe inferir baja capacidad técnica por edad, ocupación, región o escol
 | Tipo interno | Nombre mostrado | Datos guiados |
 |---|---|---|
 | sale_request | Quiero vender | Producto, cantidad, unidad, municipio y detalle opcional |
-| production_record | Registrar producción | Producto, cantidad, unidad, municipio, fecha y detalle opcional |
+| production_record | Compartir producción para revisión | Producto, cantidad, unidad, municipio, fecha y detalle opcional |
 | transport_request | Necesito transporte | Producto, cantidad, unidad, municipio de origen/destino, fecha y detalle opcional |
 | support_request | Necesito ayuda | Tema y explicación opcional |
 
