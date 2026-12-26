@@ -463,3 +463,130 @@ Si no puede responderse, la funcionalidad no entra al roadmap de producción.
 ---
 
 **Decisión arquitectónica central:** NODALTRA comienza como un monolito modular multi-tenant con PostgreSQL central, ledgers transaccionales, contratos versionados y nodos locales sincronizables. Koffein valida el primer vertical gastronómico. La plataforma se expande por dominios y evidencia operativa, no por acumulación de pantallas.
+
+
+## 20. Implementación del modelo dinámico de negocio (estado del 10 de diciembre de 2026)
+
+### 20.1 Ejes independientes
+
+El perfil de una organización se compone de cuatro ejes, no de una base de datos distinta por giro:
+
+1. **Giro:** cafetería/tostador, restaurante, panadería/obrador, proveedor/distribuidor, productor/fabricante u operación híbrida.
+2. **Estructura:** negocio independiente o multi-sucursal. Franquicia y grupo multi-entidad permanecen bloqueados hasta implementar sus contratos y permisos.
+3. **Módulos:** catálogo explícito de capacidades con estado `implemented`, `partial` o `planned`.
+4. **Ajustes tipados:** moneda ISO, zona horaria IANA, canales por giro y modo de inventario compatible. El ledger habilitado cubre ingredientes/recetas; mercancía y modo mixto se rechazan hasta implementar esos ledgers.
+
+La primera versión de este registro se implementa en `packages/nodaltra-business-models`. El API ofrece el perfil y el catálogo disponible; la pantalla Organización permite que un propietario lo configure. El servidor normaliza y valida la entrada antes de persistirla.
+
+### 20.2 Perfiles publicados en el registro
+
+| Perfil | Uso principal | Capacidades no disponibles todavía |
+|---|---|---|
+| `cafe` | Cafetería y tostador | Compras, pagos/caja avanzada, analítica y workforce |
+| `restaurant` | Restaurante | Compras, pagos/caja avanzada, analítica y workforce |
+| `bakery` | Panadería y obrador | BOM/producción, compras, pagos/caja y analítica |
+| `supplier_distributor` | Proveedor y distribuidor | Compras, B2B, finanzas y analítica |
+| `producer_manufacturer` | Productor y fabricante | Producción, compras, B2B, finanzas y analítica |
+| `hybrid_food_network` | Operación alimentaria híbrida | Producción, compras, B2B, finanzas, analítica y workforce |
+
+El registro refleja la disponibilidad real del runtime en la fecha indicada; no debe utilizarse como lista comercial de funciones terminadas.
+
+Cada plantilla expone valores iniciales específicos: cafetería (mostrador/recoger), restaurante (mostrador/mesa/recoger/entrega), panadería (mostrador/recoger), proveedor y productor (mayoreo), e híbrido (mostrador/mayoreo). El modo `none` de inventario está permitido para el perfil de proveedor mientras su ledger de mercancía siga planeado.
+
+### 20.3 Persistencia y gobierno
+
+La migración `015_business_model_profiles.sql` añade:
+
+- `nodaltra_business_model_profiles`: una configuración vigente por tenant, con schema version, giro, estructura, revisión, JSONB validado, actor y timestamp.
+- `nodaltra_business_model_profile_revisions`: snapshots históricos append-only por tenant y revisión.
+- RLS y FORCE RLS en ambas tablas.
+- Política de solo lectura/escritura dentro del tenant activo; el historial no se puede actualizar ni borrar desde el rol runtime.
+
+La escritura pasa por `POST /api/platform/business-model-profile`, exige sesión, Origin permitido, scope válido y `platform.organization.manage`. `expectedRevision` aplica control optimista y devuelve conflicto HTTP 409 ante una edición concurrente. No se acepta SQL, nombres de tabla, scripts ni DDL suministrados por el cliente o por un agente de IA.
+
+El runtime ya aplica `assertBusinessModelModule` después de RBAC y dentro de la transacción: cocina y comandos KDS requieren `kitchen_kds`; pedidos, `orders_basic`; catálogo y sincronización firmada, `catalog_basic`; inventario, `inventory_ingredient_ledger`. `order.accept` requiere además ledger de ingredientes. Un módulo planeado devuelve 403, un módulo no incluido devuelve 403 y un tenant sin perfil devuelve 409. El menú de la SPA se deriva de los módulos habilitados, pero la autoridad final permanece en el servidor.
+
+**Límite actual:** el perfil se almacena a nivel de tenant. No existe todavía herencia o sobreescritura por entidad legal, unidad de negocio o sucursal. Las reglas futuras serán: defaults de plataforma → plantilla de giro → tenant → entidad/unidad → sucursal, con precedencia explícita, permiso, historial y pruebas. No implementar esa jerarquía como una mezcla de JSON sin esquema.
+
+Los pedidos históricos, precios aplicados, recetas consumidas y movimientos de ledger conservan sus snapshots originales: cambiar el giro no reescribe operaciones pasadas.
+
+### 20.4 Regla de activación
+
+- `implemented`: puede aparecer y utilizarse solo si el endpoint, persistencia, permisos y pruebas existen.
+- `partial`: se informa la limitación y no se vende como operación completa.
+- `planned`: se muestra como roadmap y el validador rechaza su activación.
+
+La compatibilidad de un perfil no se determina por el nombre del giro, sino por contratos reales. Agregar un módulo exige migración reversible, API, permisos, RLS, pruebas negativas entre tenants, integración y experiencia de usuario.
+
+## 21. Infraestructura empresarial — controles y estado verificable
+
+### 21.1 Entornos y despliegues
+
+El estado actual dispone de un Worker de producción y un proyecto PostgreSQL/Auth conectado. Todavía no hay aislamiento completo entre desarrollo, staging y producción.
+
+Arquitectura requerida antes de ampliar clientes:
+- **Development:** datos sintéticos, credenciales independientes y migraciones efímeras.
+- **Staging:** proyecto/base de datos propia, Worker y Hyperdrive propios; datos anonimizados o sintéticos. Validación E2E y restauración antes de producción.
+- **Production:** proyecto y credenciales dedicados, cambios por migración versionada, aprobación humana y despliegue controlado.
+
+El workflow ahora ejecuta verificaciones para pushes y PRs, pero solo publica el Worker al invocarse manualmente (`workflow_dispatch`) desde la rama de infraestructura. Los cambios de código no deben desplegar producción automáticamente. La protección de entorno en GitHub —revisores requeridos, permisos mínimos y reglas de rama— todavía debe comprobarse y configurarse.
+
+No crear un segundo entorno reutilizando el mismo proyecto de datos de producción. Crear staging requiere un proyecto Supabase/DB distinto y bindings Cloudflare separados; no debe simularse con un prefijo de tenant dentro de producción.
+
+### 21.2 Aislamiento y seguridad
+
+- El tenant procede de una membership y de la autorización en servidor; los encabezados del navegador solo seleccionan scope.
+- Cada operación de negocio debe establecer contexto transaccional RLS.
+- La identidad runtime PostgreSQL debe seguir siendo `NOSUPERUSER NOBYPASSRLS`, sin propiedad de tablas protegidas.
+- Las funciones `SECURITY DEFINER` deben ser estrechas, con `search_path` fijo, permisos revocados a PUBLIC y pruebas de abuso.
+- Los secretos de bootstrap son temporales: ya se retiró el binding del Worker y se eliminó su referencia del workflow. Los despliegues rutinarios no deben volver a crearlo.
+- Rotación de credenciales, MFA/SSO, gestión de soporte y exportación/borrado contractual de datos requieren diseño adicional.
+
+### 21.3 Procesamiento asíncrono y coordinación
+
+La autoridad de eventos sigue siendo la transacción PostgreSQL y su outbox/inbox:
+- **Outbox actual:** dispatcher limitado desde el Worker programado; entrega at-least-once, con fencing y consumer inbox para evitar duplicados internos.
+- **Cloudflare Queues (siguiente etapa):** separar notificaciones, integraciones, importaciones y trabajos en ráfaga cuando se necesite desacoplar consumidores. Todo consumidor debe ser idempotente; la entrega at-least-once no equivale a exactly-once.
+- **Cloudflare Workflows (siguiente etapa):** procesos durables con varias fases, espera, reintento y aprobación — por ejemplo, importaciones y conciliaciones. No usarlo para cada lectura o escritura HTTP.
+- **Durable Objects (condicional):** coordinación realtime por ubicación o estación KDS cuando se requiera estado coordinado o WebSockets. No convertirlos en fuente de verdad de inventario, pagos o libro mayor.
+
+Ninguna de estas tres capas adicionales debe provisionarse por moda: se activa al identificar el workload, límites, retry policy, DLQ, coste y criterio de recuperación. A fecha de este documento no se declara Queue, Workflow ni Durable Object de NODALTRA como desplegado.
+
+### 21.4 Observabilidad y rendimiento
+
+La configuración de Worker en la rama activa habilita logs estructurados y añade explícitamente `traces.enabled`, con muestreo configurado. El middleware de esta rama genera `X-Request-ID` y logs JSON por petición (`requestId`, método, ruta normalizada, estado, duración y código de error). Todo requiere el siguiente despliegue manual para reflejarse en la versión activa; no debe describirse como ya desplegado.
+
+Siguiente contrato de telemetría:
+- Propagar el mismo `request_id` desde entrada hasta comando, outbox y consumidor; hoy la correlación está implementada en HTTP, no completa en todas las tareas asíncronas.
+- Incorporar tenant pseudonimizado y métricas agregadas sin PII; no añadir cuerpos, IPs, cookies, JWT ni secretos a logs.
+- Nunca registrar contraseñas, cookies, JWT, publishable/secret keys, tokens de invitación, cuerpos de pedidos ni datos personales innecesarios.
+- Métricas: tasa de 4xx/5xx, p50/p95/p99, conexiones/errores DB, edad del outbox, reintentos, dead letters, cola de KDS y éxito de backup.
+- Alertas y runbooks para disponibilidad, saturación, migraciones, backup, restauración y seguridad.
+
+Hyperdrive aporta pooling y acceso al origen, pero no garantiza que el Worker se ejecute cerca de PostgreSQL. La región del proyecto Supabase aún debe confirmarse en el dashboard; no se debe inferir a partir del hostname. Después de identificarla, medir consultas representativas desde tráfico real y probar Workers Placement. No activar Smart Placement sin tráfico y medición que justifiquen la decisión.
+
+### 21.5 Backups, recuperación y disponibilidad
+
+El flujo actual crea backups PostgreSQL cifrados con age como artefactos de GitHub Actions con retención de 14 días. La prueba de restauración del CI utiliza PostgreSQL efímero. No se ha demostrado todavía una restauración desde un dump real de Supabase a una base desechable, ni se ha medido RPO/RTO real.
+
+El nivel gratuito de Supabase no incluye backups diarios automáticos; el proyecto debe exportarse regularmente de forma independiente. Los planes Pro/Team/Enterprise incluyen backups automáticos diarios; PITR es una capacidad adicional sujeta al plan. Por tanto, el stack actual de coste mínimo no ofrece todavía continuidad empresarial ni SLA. Consultar la documentación de [Supabase Backups](https://supabase.com/docs/guides/platform/backups) y el [modelo de madurez para entornos](https://supabase.com/docs/guides/deployment/managing-environments).
+
+Objetivos de recuperación iniciales propuestos, no medidos ni garantizados:
+- RPO objetivo: 24 horas con exportación diaria automatizada y copia fuera del repositorio.
+- RTO objetivo: 8 horas tras un fallo de base de datos.
+- Para reducir RPO, habilitar PITR y retención apropiada, con el coste asociado aprobado.
+- Ensayar restauración y reconciliar secuencias, roles, extensiones, políticas RLS y checksums; medir tiempo real y actualizar el runbook.
+
+## 22. Aceptación de esta etapa de infraestructura
+
+No declarar cerrada la base empresarial hasta que:
+1. La migración 015 esté aplicada en staging y luego en producción mediante el flujo manual.
+2. Pasen pruebas PostgreSQL de RLS entre tenants, revisión optimista y apéndice inmutable.
+3. Pasen pruebas API de sesión, Origin, permiso propietario, módulo planeado y conflicto 409.
+4. La pantalla Organización permita configurar y volver a leer el perfil guardado.
+5. Las trazas estén visibles en el Worker activo y la política de redacción esté probada.
+6. Existan proyectos y bindings aislados de development/staging/production.
+7. Se complete y documente un restore real de Supabase y un ejercicio de recuperación.
+8. Se mida latencia desde ubicación de usuario y desde región de base de datos conocida antes de ajustar placement.
+
+Hasta completar esos puntos, NODALTRA tiene un primer fundamento empresarial versionado, no una certificación de producción empresarial.

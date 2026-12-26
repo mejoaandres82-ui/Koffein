@@ -27,7 +27,7 @@ async function scopedUpdate(pool, tenantId, locationId, sql, params) {
   } catch (error) {
     if (open) { try { await tx.query('ROLLBACK'); } catch {} }
     throw error;
-  } finally { tx.release(); }
+  } finally { await tx.release(); }
 }
 
 const safeErrorCode = error => {
@@ -68,7 +68,7 @@ export async function claimOutboxBatch(pool, { context, workerId = randomUUID(),
   } catch (error) {
     try { await tx.query('ROLLBACK'); } catch {}
     throw error;
-  } finally { tx.release(); }
+  } finally { await tx.release(); }
 }
 
 /** Marks delivery only after the downstream confirms success; lease ownership is mandatory. */

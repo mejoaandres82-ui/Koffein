@@ -20,7 +20,7 @@ export async function consumeOrderAcceptedEvent(pool,{context,event}) {
     const error=new Error('El pedido no existe o no está aceptado.'); error.code='ORDER_NOT_ACCEPTED'; error.status=409; throw error;
    }
    const lines=await tx.query(
-    'SELECT line_number,item_id,quantity,item_name_snapshot FROM nodaltra_order_lines WHERE tenant_id=$1 AND location_id=$2 AND order_id=$3 ORDER BY line_number',
+    'SELECT line_number,item_id,quantity,item_name_snapshot,station FROM nodaltra_order_lines WHERE tenant_id=$1 AND location_id=$2 AND order_id=$3 ORDER BY line_number',
     [scope.tenantId,scope.locationId,payload.payload.orderId]
    );
    if(!lines.rowCount) { const error=new Error('El pedido aceptado no contiene partidas.'); error.code='ORDER_LINES_MISSING'; error.status=409; throw error; }
@@ -29,8 +29,8 @@ export async function consumeOrderAcceptedEvent(pool,{context,event}) {
     [scope.tenantId,scope.locationId,payload.eventId,payload.payload.orderId,payload.payload.acceptedAt]
    );
    for(const line of lines.rows) await tx.query(
-    'INSERT INTO nodaltra_kitchen_ticket_lines(tenant_id,location_id,ticket_id,line_number,item_id,quantity,item_name_snapshot) VALUES($1,$2,$3,$4,$5,$6,$7)',
-    [scope.tenantId,scope.locationId,payload.eventId,line.line_number,line.item_id,line.quantity,line.item_name_snapshot]
+    'INSERT INTO nodaltra_kitchen_ticket_lines(tenant_id,location_id,ticket_id,line_number,item_id,quantity,item_name_snapshot,station) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
+    [scope.tenantId,scope.locationId,payload.eventId,line.line_number,line.item_id,line.quantity,line.item_name_snapshot,line.station||'bar']
    );
    return {ticketId:payload.eventId,orderId:payload.payload.orderId,status:'queued',lineCount:lines.rowCount};
   }

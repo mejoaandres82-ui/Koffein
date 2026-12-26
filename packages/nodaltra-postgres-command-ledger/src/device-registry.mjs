@@ -24,7 +24,7 @@ export async function registerDevice(pool, { tenantId, locationId, deviceId }) {
     await tx.query('COMMIT');
     return { deviceId, status: 'active', alreadyRegistered: false };
   } catch (error) { try { await tx.query('ROLLBACK'); } catch {} throw error; }
-  finally { tx.release(); }
+  finally { await tx.release(); }
 }
 
 export async function revokeDevice(pool, { tenantId, locationId, deviceId }) {
@@ -40,5 +40,5 @@ export async function revokeDevice(pool, { tenantId, locationId, deviceId }) {
     if (!result.rowCount) throw new DeviceRegistryError('DEVICE_NOT_ACTIVE', 'No existe un dispositivo activo en esta sucursal.', 404);
     return { deviceId, status: 'revoked' };
   } catch (error) { try { await tx.query('ROLLBACK'); } catch {} throw error; }
-  finally { tx.release(); }
+  finally { await tx.release(); }
 }

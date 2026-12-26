@@ -73,6 +73,6 @@ export async function consumeEventOnce(pool, {
     if (open) { try { await client.query('ROLLBACK'); } catch {} }
     throw error;
   } finally {
-    client.release();
+    await client.release();
   }
 }
