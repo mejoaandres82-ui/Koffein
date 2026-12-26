@@ -58,7 +58,7 @@ const fieldLabels = {
   originState:"Estado de salida", destinationMunicipality:"Municipio de destino",
   destinationState:"Estado de destino", neededOn:"Fecha necesaria", topic:"Tema", details:"Detalle"
 };
-function today() { return new Date().toISOString().slice(0,10); }
+function today() { const now=new Date(); return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10); }
 function notify(message, error=false) {
   const node=$("#field-toast");
   if (!node) return;
