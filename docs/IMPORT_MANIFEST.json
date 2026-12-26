@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-25",
+  "generated_at": "2026-12-26",
   "target_repository": "mejoaandres82-ui/NODALTRA_FINAL",
   "target_branch": "feat/consolidate-agro-economic-accountant",
-  "verification": "Each imported target blob SHA was compared against the original source blob SHA.",
+  "verification": "All 137 original product snapshot blobs matched their source repository blobs at initial import. Post-import documentation edits are listed separately with their final target blob SHAs.",
   "imports": [
     {
       "product": "economic-acquisition-os",
@@ -849,6 +849,22 @@
           "size_bytes": 1903
         }
       ]
+    }
+  ],
+  "final_target_branch": "main",
+  "integrated_main_commit": "4f0166fe4b91761a8dd0d260c5c8275987b71caf",
+  "post_import_modifications": [
+    {
+      "target_path": "products/accountant-os/README.md",
+      "original_source_blob_sha": "04ccd1b58db7e3685a1921436111d0cf2a2a3095",
+      "current_target_blob_sha": "12ce5761d82ed743424e502c10937328d0b7de4c",
+      "reason": "Updated the PostgreSQL migration inventory from 0001–0009 to 0001–0010 and replaced literal escaped newline markers with real Markdown line breaks. Documentation-only correction after source hash verification."
+    },
+    {
+      "target_path": "products/accountant-os/specification/IMPORT_STATUS.md",
+      "original_source_blob_sha": "2d9101adc0fbbd2c3d3b8ef0cf9a6dd156e04d74",
+      "current_target_blob_sha": "0570f438c4dd2c751e30bbc64ec9125ff2c10090",
+      "reason": "Updated the migration inventory to 0001–0010 and removed R2 as a deployment prerequisite, matching the active customer-managed document reference mode. Original ZIP archives and the 106-file archive payload remain separately identified as outstanding."
     }
   ]
 }
