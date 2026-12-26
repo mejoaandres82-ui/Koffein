@@ -83,7 +83,7 @@ El cuerpo acepta únicamente intakeId, intakeType y los campos de datos propios 
 - inserta con parámetros SQL y devuelve un recibo;
 - utiliza el folio generado por el cliente como clave idempotente, acotada por tenant y sucursal; una colisión perteneciente a otra cuenta responde conflicto sin revelar el registro.
 
-No hay endpoint de listado ni de cambio de estado en esta entrega. Los registros aceptados quedan con estado inicial received.
+El endpoint GET /api/field/intakes requiere team.manage y devuelve como máximo 100 solicitudes de la organización/sucursal activa. La consola administrativa muestra esta bandeja y el correo de contacto autorizado. RLS permite lectura al creador de cada solicitud y a miembros con team.manage dentro del tenant/sucursal; por ello, un operador sin team.manage no puede consultar solicitudes ajenas. No hay endpoint de cambio de estado en esta entrega. Los registros aceptados quedan con estado inicial received.
 
 ## 8. Persistencia PostgreSQL y aislamiento
 
@@ -95,7 +95,8 @@ Controles:
 - FK hacia la sucursal de la organización;
 - payload JSONB de objeto y máximo 12 KB;
 - RLS habilitado y FORCE ROW LEVEL SECURITY;
-- política que limita lectura/escritura al tenant, sucursal y usuario establecidos en la transacción;
+- política de inserción que limita el registro al tenant, sucursal y usuario establecidos en la transacción;
+- política de lectura que permite al creador ver sus registros y a usuarios con team.manage leer las solicitudes de su alcance;
 - nodaltra_app recibe solo SELECT e INSERT;
 - sin privilegios runtime de UPDATE o DELETE;
 - PUBLIC, anon, authenticated y service_role no reciben privilegios sobre la tabla.
@@ -116,7 +117,7 @@ Acompaña no hace ninguna de las siguientes cosas:
 - no carga fotografías/documentos todavía;
 - no sustituye asesoría agronómica, veterinaria, jurídica o financiera.
 
-La pantalla de confirmación aclara que el envío es una solicitud para revisión y seguimiento, no una operación finalizada.
+La pantalla de confirmación aclara que el envío es una solicitud para revisión y seguimiento, no una operación finalizada. El consentimiento identifica expresamente que también se comparte el nombre y correo verificado de la cuenta con el equipo de la organización.
 
 ## 10. Evolución prevista de agentes
 
@@ -143,15 +144,18 @@ El modelo nunca será fuente de verdad ni podrá acceder directamente a la base 
 
 ### Pruebas manuales requeridas antes del piloto
 1. Abrir /campo con sesión activa y sin sesión.
-2. Iniciar sesión y seleccionar scope si existe más de una organización/sucursal.
-3. Completar cada uno de los cuatro flujos; comprobar los campos requeridos y opcionales.
-4. Volver, continuar, omitir, guardar y reanudar un borrador.
-5. Probar VoiceOver/TalkBack o lector de pantalla, navegación por teclado y zoom del navegador.
-6. Verificar el comportamiento sin micrófono, micrófono denegado y navegador sin Web Speech.
-7. Desconectar Internet durante el envío y confirmar que el borrador permanece.
-8. Enviar con consentimiento y verificar un único registro, estado received, y ausencia de publicación/orden/transporte.
-9. Intentar acceder con una membresía sin operations.manage.
-10. Intentar lectura/escritura cruzada con usuarios, organizaciones y sucursales distintas; verificar RLS en PostgreSQL de prueba.
+2. Enviar una solicitud y verificar que su nombre/correo aparecen solo para el equipo con team.manage.
+3. Verificar que un operador con operations.manage pero sin team.manage no puede consultar la bandeja ni leer solicitudes ajenas.
+4. Verificar que un gerente con team.manage solo ve solicitudes de su tenant y sucursal.
+5. Iniciar sesión y seleccionar scope si existe más de una organización/sucursal.
+6. Completar cada uno de los cuatro flujos; comprobar los campos requeridos y opcionales.
+7. Volver, continuar, omitir, guardar y reanudar un borrador.
+8. Probar VoiceOver/TalkBack o lector de pantalla, navegación por teclado y zoom del navegador.
+9. Verificar el comportamiento sin micrófono, micrófono denegado y navegador sin Web Speech.
+10. Desconectar Internet durante el envío y confirmar que el borrador permanece.
+11. Enviar con consentimiento y verificar un único registro, estado received, y ausencia de publicación/orden/transporte.
+12. Intentar acceder con una membresía sin operations.manage.
+13. Intentar lectura/escritura cruzada con usuarios, organizaciones y sucursales distintas; verificar RLS en PostgreSQL de prueba.
 
 ### Validación de campo
 Probar con personas de distintas edades, comunidades y niveles de experiencia digital. Medir finalización sin ayuda externa, errores por paso, tiempo, abandonos, comprensión del recibo y preferencia de voz/texto/botones. Las metas iniciales (por ejemplo, 80% de finalización) deben tratarse como hipótesis de piloto, no como resultados ya medidos.
