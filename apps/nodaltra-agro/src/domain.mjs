@@ -383,7 +383,7 @@ export function parseSupplierQuote(body){
    if(typeof body.deliveryDestinationConfirmed!=="boolean")throw new AgroInputError("DESTINATION_CONFIRMATION_REQUIRED","Confirma si el proveedor entrega en el destino solicitado.");
    return body.deliveryDestinationConfirmed;
   })(),
-  quoteValidUntil:isoDate(body.quoteValidUntil,"vigencia de cotización",{optional:false}),
+  quoteValidUntil:isoDate(body.quoteValidUntil,"vigencia de cotización"),
   notes:optionalText(body.notes,"notas",2000),
   evidence:parseSupplierEvidence(body.evidence,"cotización"),
   idempotencyKey:idempotencyKey(body.idempotencyKey)

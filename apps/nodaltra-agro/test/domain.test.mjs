@@ -12,11 +12,11 @@ test("costo",()=>{const x={expenseType:"fertilizer",description:"Fertilizante",a
 test("demanda",()=>{const x={productCategory:"crop",productName:"Maíz",quantityRequested:20,quantityUnit:"ton",destinationStateCode:"MX-QRO",idempotencyKey:"demand-create-0001"};assert.equal(parseDemand(x).visibility,"private");assert.throws(()=>parseDemand({...x,destinationStateCode:"QRO"}),AgroInputError);const {idempotencyKey,...withoutKey}=x;assert.throws(()=>parseDemand(withoutKey),AgroInputError);});
 test("oferta",()=>{const x={productionLotId:id,quantityOffered:10,minimumQuantity:1,priceMinor:50000,currency:"MXN",idempotencyKey:"offer-create-0001"};assert.equal(parseOffer(x).quantityOffered,10);assert.throws(()=>parseOffer({...x,quantityOffered:0}),AgroInputError);const {idempotencyKey,...withoutKey}=x;assert.throws(()=>parseOffer(withoutKey),AgroInputError);});
 
-test("cotización Managed Supply requiere fecha de vigencia explícita",()=>{
+test("cotización declarada puede registrarse sin vigencia; su selección se bloquea en la capa de compra",()=>{
  const quote={supplierName:"Productor de prueba",productCategory:"crop",productName:"Maíz blanco",quantity:20,quantityUnit:"t",unitPriceMinor:480000,currency:"MXN",deliveryDestinationConfirmed:true,quoteValidUntil:"2027-02-01",idempotencyKey:"quote-test-key-0001"};
  assert.equal(parseSupplierQuote(quote).quoteValidUntil,"2027-02-01");
  const {quoteValidUntil,...withoutValidity}=quote;
- assert.throws(()=>parseSupplierQuote(withoutValidity),AgroInputError);
+ assert.equal(parseSupplierQuote(withoutValidity).quoteValidUntil,null);
 });
 test("confirmación de disponibilidad exige volumen y evidencia con hash",()=>{
  const confirmed={availabilityStatus:"confirmed",availabilityQuantity:25,availabilityNotes:"El proveedor confirmó existencia disponible para esta entrega.",evidence:[{kind:"stock_confirmation",reference:"https://supplier.example/availability.pdf",sha256:"a".repeat(64)}],expectedVersion:1};
