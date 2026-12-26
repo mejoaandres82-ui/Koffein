@@ -161,7 +161,7 @@ function managedSupplyQuotesPanel(d,canManage){
     formField("Referencia HTTPS del mensaje (opcional)","messageReference","url")+
     '<label class="wide">Qué ocurrió / nota de seguimiento<textarea name="transitionNotes" rows="2" required></textarea></label>'+
     '<button class="secondary">Registrar resultado</button></form>'+
-    '<p class="note">“Sin respuesta” sólo se permite después de la fecha límite. Para un nuevo intento crea otro RFQ; el historial anterior no se reescribe.</p>'):"")
+    '<p class="note">“Sin respuesta” sólo se permite después de la fecha límite. Para un nuevo intento crea otro RFQ; el historial anterior no se reescribe.</p>'):""))
   :panel("Seguimiento RFQ","Confirma primero la especificación y usa un usuario con permiso de gestión para preparar contactos.");
 
  const quoteOptions=quotes.map(q=>[q.quoteId,q.supplierName+" · "+q.productName+" · "+(q.availabilityStatus||"sin confirmar")+" · v"+q.version]);
